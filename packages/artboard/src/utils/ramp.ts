@@ -6,7 +6,7 @@
  * cool and more saturated, lights warm and paler; every step is clamped to sRGB.
  */
 import type { ArtboardDocument, ColorRamp } from '../types'
-import { parseColor } from './color'
+import { formatColor, parseColor } from './color'
 
 export type Oklch = [l: number, c: number, h: number]
 
@@ -92,9 +92,9 @@ function turnTowards(h: number, target: number, deg: number): number {
 export function makeRamp(color: string, steps = 7): string[] {
   const n = Math.max(5, Math.min(9, Math.round(steps)))
   const base = parseColor(color)
-  const own = base
-    ? `#${[base.r, base.g, base.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
-    : '#000000'
+  if (!base) throw new Error(`not a colour shades can be made from: ${color}`)
+  // #rrggbb, its channels rounded and clamped (rgb() may give fractions)
+  const own = formatColor({ ...base, a: 1 })
   const [l0, c0, h0] = hexToOklch(own)
   const s0 = Math.min(1, c0 / Math.max(1e-6, maxChroma(l0, h0)))
   const mid = Math.floor((n - 1) / 2)

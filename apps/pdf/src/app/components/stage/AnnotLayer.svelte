@@ -119,7 +119,7 @@
 </script>
 
 <div class="absolute inset-0" style:pointer-events="none" data-testid={`annot-layer-${pageIndex}`}>
-  {#each items as { info, device } (info.name || info.index)}
+  {#each items as { info, device } (info.index)}
     {@const isSel = selected?.pageIndex === pageIndex && selected.name === info.name}
     {@const isEditing = isSel && editing?.name === info.name}
     {@const box = drag && drag.index === info.index ? drag.preview : device}

@@ -30,7 +30,12 @@
   import PagesBar from './components/panels/PagesBar.svelte'
   import Splitter from './components/panels/Splitter.svelte'
   import { t } from './i18n'
-  import { RAIL } from './components/panels/paneSize'
+  import {
+    CANVAS_MIN_HEIGHT,
+    ICON_RAIL,
+    RAIL,
+    rowRoom,
+  } from './components/panels/paneSize'
   import SlideSorter from './components/canvas/SlideSorter.svelte'
   import OutlineView from './components/canvas/OutlineView.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
@@ -67,6 +72,26 @@
   const deck = $derived(kind === 'deck')
   /** the accent follows the kind of document (theme.css): Website & App share one */
   const accentKind = $derived(kind === 'app' ? 'site' : kind)
+
+  // the panes never take the canvas: the room each may show in, from the measured window
+  // (docs/spec/editors.md, Resizable panes)
+  let rowWidth = $state(0)
+  let canvasHeight = $state(0)
+  $effect(() => {
+    const room = rowRoom(
+      rowWidth - (narrow.current ? 0 : ICON_RAIL),
+      editor.activePanel && !narrow.current ? ui.panelWidth : null,
+      deck && !narrow.current ? ui.railWidth : null,
+    )
+    ui.panelRoom = rowWidth ? room.panel : Infinity
+    ui.railRoom = rowWidth ? room.rail : Infinity
+  })
+  $effect(() => {
+    ui.notesRoom =
+      canvasHeight && ui.notesMeasured
+        ? canvasHeight + ui.notesMeasured - CANVAS_MIN_HEIGHT
+        : Infinity
+  })
 
   // phones open on the design, not on a sheet covering it; a deck opens on its slide
   $effect(() => {
@@ -117,18 +142,19 @@
   <div bind:this={root} class="artboard-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900">
     <TopBar />
     <ContextToolbar />
-    <div class="relative flex min-h-0 flex-1">
+    <div class="relative flex min-h-0 flex-1" bind:clientWidth={rowWidth}>
       {#if !narrow.current}<PanelRail {kind} />{/if}
       {#if deck && !narrow.current}<PagesBar vertical /><Splitter
           pane={RAIL}
           {kind}
           label={t('Resize slide thumbnails')}
           bind:value={ui.railWidth}
+          max={ui.railRoom}
           data-rail-resize
         />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         {#if editor.masterView}<MasterViewBar />{/if}
-        <div class="relative min-h-0 flex-1">
+        <div class="relative min-h-0 flex-1" bind:clientHeight={canvasHeight}>
           {#if deck && ui.sorter}<SlideSorter />{:else if deck && ui.outline}<OutlineView
             />{:else}<CanvasViewport />{/if}
           {#if ui.find}<FindBar />{/if}

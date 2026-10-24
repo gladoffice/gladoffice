@@ -282,7 +282,7 @@ export default {
   guideSteps_firefoxAndroid: 'เปิดเมนู (⋮) › ติดตั้ง หรือ เพิ่มไปยังหน้าจอหลัก',
   guideTitle_firefoxWindows: 'Firefox บน Windows',
   guideSteps_firefoxWindows:
-    'ใน Firefox 143 หรือใหม่กว่า ให้คลิกไอคอน เพิ่มไปยังแถบงาน ที่ท้ายแถบที่อยู่',
+    'ใน Firefox 143 หรือใหม่กว่า (150 หรือใหม่กว่าสำหรับรุ่นจาก Microsoft Store) ให้คลิกไอคอน เพิ่มไปยังแถบงาน ที่ท้ายแถบที่อยู่ หากไม่พบไอคอน ให้อัปเดต Firefox',
   guideTitle_firefox: 'Firefox บน Mac หรือ Linux',
   guideSteps_firefox:
     'Firefox ไม่สามารถติดตั้งเว็บแอปบนระบบนี้ได้ หากต้องการติดตั้ง GladOffice ให้เปิดใน Chrome, Edge หรือ Safari',

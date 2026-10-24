@@ -54,3 +54,33 @@ export function writeSize(pane: PaneSize, kind: string, size: number): void {
     /* private mode or blocked storage: the size lasts for this visit */
   }
 }
+
+/** the side panel's icon column, px (PanelRail.svelte, `w-[68px]`) */
+export const ICON_RAIL = 68
+
+/** the least the canvas keeps beside the side panel and the rail, and above the notes, px */
+export const CANVAS_MIN_WIDTH = 240
+export const CANVAS_MIN_HEIGHT = 120
+
+/** the size a pane shows: the size chosen, but no more than the room left (and never below its minimum) */
+export function shownSize(pane: PaneSize, size: number, room = Infinity): number {
+  return Math.max(pane.min, Math.min(size, room))
+}
+
+/**
+ * The most the side panel and the slide rail may show in a row `width` px wide (the icon
+ * rail excluded), each given the other's chosen size (null: not shown), so that the canvas
+ * keeps CANVAS_MIN_WIDTH. The side panel comes first: the rail gives way down to its
+ * minimum before the panel does.
+ */
+export function rowRoom(
+  width: number,
+  panel: number | null,
+  rail: number | null,
+): { panel: number; rail: number } {
+  const free = width - CANVAS_MIN_WIDTH
+  const panelShown =
+    panel === null ? 0 : shownSize(SIDE_PANEL, panel, free - (rail === null ? 0 : RAIL.min))
+  const railShown = rail === null ? 0 : shownSize(RAIL, rail, free - panelShown)
+  return { panel: free - railShown, rail: free - panelShown }
+}

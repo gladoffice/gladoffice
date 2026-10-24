@@ -39,7 +39,7 @@
   aria-labelledby={`${id}-title`}
   aria-describedby={`${id}-description`}
   class={[
-    'fixed inset-0 z-50 m-auto max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 text-inherit shadow-2xl outline-none backdrop:bg-black/30',
+    'fixed inset-0 z-50 m-auto max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 text-inherit shadow-2xl outline-none backdrop:bg-(--color-bg-overlay)',
     width === 'sm' && 'w-[380px]',
     width === 'md' && 'w-[520px]',
     width === 'lg' && 'w-[720px]',

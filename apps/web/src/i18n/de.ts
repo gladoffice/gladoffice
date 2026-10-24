@@ -297,7 +297,7 @@ export default {
     'Öffne das Menü (⋮) › Installieren oder Zum Startbildschirm hinzufügen.',
   guideTitle_firefoxWindows: 'Firefox unter Windows',
   guideSteps_firefoxWindows:
-    'Klicke in Firefox 143 oder neuer auf das Symbol „Zur Taskleiste hinzufügen“ am Ende der Adressleiste.',
+    'Klicke in Firefox 143 oder neuer (bei der Version aus dem Microsoft Store 150 oder neuer) auf das Symbol „Zur Taskleiste hinzufügen“ am Ende der Adressleiste. Wenn das Symbol fehlt, aktualisiere Firefox.',
   guideTitle_firefox: 'Firefox auf dem Mac oder unter Linux',
   guideSteps_firefox:
     'Firefox kann hier keine Web-Apps installieren. Öffne GladOffice zum Installieren in Chrome, Edge oder Safari.',

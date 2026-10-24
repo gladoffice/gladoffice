@@ -2292,4 +2292,10 @@ export default {
   'The annotated picture could not be made. Try again.': '无法生成带标注的图片，请重试。',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '第{page}页的标注：{marks}处标记，{pins}个图钉',
+  'Too many marks to send. Remove some and try again.': '标记太多，无法发送。请删除一些后重试。',
+  'Measured text': '已测量文本',
+  'Found {count} pictures': '找到{count}张图片',
+  'Replaced a picture': '已替换一张图片',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    '点击图片中主体所在的位置，或用方向键移动焦点后按Enter键',
 } satisfies Record<MessageKey, string>

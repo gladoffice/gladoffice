@@ -32,8 +32,8 @@
         style:top={`${r.top - 1}px`}
         style:width={`${r.width + 2}px`}
         style:height={`${r.height + 2}px`}
-        style:outline={r.current ? '1px solid #ea580c' : undefined}
-        style:background={r.current ? 'rgba(249, 115, 22, 0.45)' : 'rgba(250, 204, 21, 0.4)'}
+        style:outline={r.current ? '1px solid var(--pdf-search-hit-outline)' : undefined}
+        style:background={r.current ? 'var(--pdf-search-hit-active)' : 'var(--pdf-search-hit)'}
       ></div>
     {/each}
   </div>

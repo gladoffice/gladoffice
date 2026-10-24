@@ -2425,4 +2425,11 @@ export default {
     'Das Bild mit Anmerkungen konnte nicht erstellt werden. Versuchen Sie es erneut.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Anmerkungen auf Seite {page}: {marks} Markierungen, {pins} Pins',
+  'Too many marks to send. Remove some and try again.':
+    'Zu viele Markierungen zum Senden. Entfernen Sie einige und versuchen Sie es erneut.',
+  'Measured text': 'Text vermessen',
+  'Found {count} pictures': '{count} Bilder gefunden',
+  'Replaced a picture': 'Ein Bild ersetzt',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Klicken Sie im Bild auf das Motiv oder verschieben Sie den Punkt mit den Pfeiltasten und drücken Sie die Eingabetaste',
 } satisfies Record<MessageKey, string>

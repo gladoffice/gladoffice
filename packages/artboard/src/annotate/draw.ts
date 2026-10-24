@@ -6,7 +6,7 @@
 import type { AgentImage } from '@gladoffice/platform'
 import type { ArtboardDocument } from '../types'
 import { pageHeight } from '../utils/pages'
-import { MARK_COLORS, PIN_TEXT, type AnnotationSet } from './payload'
+import { MARK_COLORS, PIN_TEXT, type AnnotationSet, type AnnotationView } from './payload'
 
 /** The part of a 2D context the marks need (a canvas's, or a test's). */
 export type MarkContext = Pick<
@@ -94,23 +94,29 @@ export function drawMarks(
   ctx.restore()
 }
 
-/** The page of `set` drawn clean and with its marks, as model pictures. */
+/**
+ * The page of `set` drawn clean and with its marks, as model pictures; at `view`, the
+ * preview width the marks were drawn at, when there is one.
+ */
 export async function annotationImages(
   doc: ArtboardDocument,
   pageIndex: number,
   set: AnnotationSet,
+  view?: AnnotationView,
 ): Promise<{ annotated: AgentImage; clean: AgentImage }> {
-  const page = doc.pages[pageIndex]
-  if (!page) throw new Error('The annotated page is gone.')
-  const height = pageHeight(doc, page)
+  const stored = doc.pages[pageIndex]
+  if (!stored) throw new Error('The annotated page is gone.')
+  const page = view?.page ?? stored
+  const width = view?.width ?? doc.width
+  const height = view?.height ?? pageHeight(doc, stored)
   const [{ canvasImage, renderRatio }, { ensureDocumentFonts }, raster] = await Promise.all([
     import('@gladoffice/platform/agent-render'),
     import('../fonts/loader'),
     import('../export/rasterize'),
   ])
   await ensureDocumentFonts({ pages: [page] }).catch(() => undefined)
-  const canvas = await raster.rasterizePageToCanvas(page, doc.width, height, {
-    scale: renderRatio(doc.width, height, 1),
+  const canvas = await raster.rasterizePageToCanvas(page, width, height, {
+    scale: renderRatio(width, height, 1),
     number: pageIndex + 1,
     fonts: raster.pictureFonts(),
   })
@@ -121,6 +127,6 @@ export async function annotationImages(
   const ctx = marked.getContext('2d')
   if (!ctx) throw new Error('No canvas here.')
   ctx.drawImage(canvas, 0, 0)
-  drawMarks(ctx, set, canvas.width / doc.width, Math.max(canvas.width, canvas.height))
+  drawMarks(ctx, set, canvas.width / width, Math.max(canvas.width, canvas.height))
   return { annotated: await canvasImage(marked), clean }
 }

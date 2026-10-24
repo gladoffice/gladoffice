@@ -9,6 +9,7 @@
     suffix,
     width = 64,
     label,
+    ariaLabel,
   }: {
     value: number
     onCommit: (v: number) => void
@@ -18,6 +19,8 @@
     suffix?: string
     width?: number
     label?: string
+    /** the field's name when its visible name is elsewhere (a row heading) */
+    ariaLabel?: string
   } = $props()
 
   /** what the user is typing; null shows the value */
@@ -37,6 +40,7 @@
   <input
     type="text"
     inputmode="decimal"
+    aria-label={ariaLabel}
     value={text ?? String(Math.round(value * 100) / 100)}
     style:width="{width}px"
     oninput={(e) => (text = e.currentTarget.value)}

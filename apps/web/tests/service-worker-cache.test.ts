@@ -391,6 +391,13 @@ describe('service worker across a release', () => {
       const eng = `${SCOPE}${ocr}eng.traineddata.gz`
       expect(await next.get(`${ocr}eng.traineddata.gz`)).toBe(`network ${eng}`)
       await next.get(`${writer}wasm.0.aaaaaaaaaaaa.gz`)
+      next.network.mockImplementationOnce(async () =>
+        Object.defineProperty(
+          new Response(JSON.stringify({ modules: { writer } })),
+          'type',
+          { value: 'basic' },
+        ),
+      )
       await next.get('convert/manifest.json')
       expect(stores.get('gladoffice-ocr')?.entries.has(eng)).toBe(true)
       next.network.mockClear()
@@ -400,15 +407,46 @@ describe('service worker across a release', () => {
       await release('v3', stores).activate()
       expect(stores.get('gladoffice-ocr')?.entries.has(eng)).toBe(true)
       expect(stores.get('gladoffice-convert')?.entries.size).toBe(2)
-      // a new converter package and new OCR data: the old files go, the module list stays
+      // a new converter package and new OCR data: the old files go, and so does the
+      // module list naming them, so offline the converter is not offered without its files
       await release('v4', stores, {
         converter: ['convert/writer.ba9876543210/'],
         ocr: 'pdf/tessdata/fedcba987654/',
       }).activate()
       expect(stores.get('gladoffice-ocr')?.entries.size).toBe(0)
-      expect([...stores.get('gladoffice-convert')!.entries.keys()]).toEqual([
-        `${SCOPE}convert/manifest.json`,
-      ])
+      expect(stores.get('gladoffice-convert')?.entries.size).toBe(0)
+    })
+
+    it("answers the converter's other files from the cache when the host answers with an error", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      await next.get('convert/manifest.json')
+      next.network.mockImplementation(async () => new Response('down', { status: 503 }))
+      expect(await next.get('convert/manifest.json')).toBe(`network ${SCOPE}convert/manifest.json`)
+      // nothing cached: the host's own answer
+      expect((await next.respond(`${writer}runner.js`))?.status).toBe(503)
+    })
+
+    it("never caches the host's fallback page in place of the converter frame", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      const html = (body: string) => async () =>
+        Object.defineProperty(
+          new Response(body, { headers: { 'Content-Type': 'text/html' } }),
+          'type',
+          { value: 'basic' },
+        )
+      const frame = '<!doctype html><title>GladOffice converter</title><script src="runner.js"></script>'
+      next.network.mockImplementation(html(frame))
+      expect(await next.get(`${writer}runner.html`)).toBe(frame)
+      // the module is gone from the host: its fallback page answers with 200
+      next.network.mockImplementation(html('<!doctype html><title>GladOffice</title>'))
+      expect(await next.get(`${writer}runner.html`)).toBe(frame)
+      expect(await stores.get('gladoffice-convert')!.match(`${SCOPE}${writer}runner.html`)?.then((r) => r?.text())).toBe(frame)
+      const other = 'convert/calc.0123456789ab/'
+      expect((await next.respond(`${other}runner.html`))?.status).toBe(404)
     })
 
     it("never caches the host's fallback page in place of a converter piece", async () => {

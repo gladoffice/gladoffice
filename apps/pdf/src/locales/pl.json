@@ -897,6 +897,7 @@
     "expandRibbon": "Rozwiń wstążkę",
     "facingPages": "Sąsiadujące strony",
     "headingOutline": "Nagłówki",
-    "subheadings": "Podnagłówki"
+    "subheadings": "Podnagłówki",
+    "pageLabel": "Strona {{page}}"
   }
 }

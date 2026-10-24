@@ -114,7 +114,7 @@
       post({ type: 'progress', id, phase: 'download', fraction })
     }
     post({ type: 'progress', id, phase: 'download', fraction: 0 })
-    const wasm = download(parts.wasm, count)
+    let wasm = download(parts.wasm, count)
     // reported once, by whichever waits for it first
     wasm.catch(() => {})
     let data
@@ -136,7 +136,11 @@
         return bytes
       },
       instantiateWasm(imports, receive) {
-        wasm
+        // Module lives as long as the frame: a fulfilled promise here would keep the
+        // whole downloaded wasm (about 100 MB) after it is compiled
+        const pending = wasm
+        wasm = null
+        pending
           .then((bytes) => {
             post({ type: 'progress', id, phase: 'start' })
             return WebAssembly.instantiate(bytes, imports)

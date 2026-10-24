@@ -2430,4 +2430,11 @@ export default {
     'Impossible de créer l’image annotée. Réessayez.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Annotations sur la page {page} : {marks} marques, {pins} épingles',
+  'Too many marks to send. Remove some and try again.':
+    'Trop de marques à envoyer. Supprimez-en quelques-unes et réessayez.',
+  'Measured text': 'Texte mesuré',
+  'Found {count} pictures': '{count} images trouvées',
+  'Replaced a picture': 'Une image remplacée',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Cliquez sur le sujet de l’image, ou déplacez le point avec les touches fléchées et appuyez sur Entrée',
 } satisfies Record<MessageKey, string>

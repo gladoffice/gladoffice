@@ -33,6 +33,7 @@
     ctaBarOf,
     pinOf,
     pinPatch,
+    switchValue,
     type FieldPath,
   } from './ops'
   import {
@@ -227,7 +228,13 @@
       </div>
       <div class={ROW}>
         {@render label(t('Gap'), 'autoLayout.gap')}
-        <NumberField value={al.gap} min={0} width={48} onCommit={(gap) => setAl({ gap })} />
+        <NumberField
+          value={al.gap}
+          min={0}
+          width={48}
+          ariaLabel={t('Gap')}
+          onCommit={(gap) => setAl({ gap })}
+        />
       </div>
       <div class={ROW}>
         {@render label(t('Padding'), 'autoLayout.padding')}
@@ -388,7 +395,7 @@
       <Switch
         label={t('Ignore auto layout')}
         on={!!eff.layout?.absolute}
-        onChange={(on) => setLayout({ absolute: on || undefined })}
+        onChange={(on) => setLayout({ absolute: switchValue(on, bp) })}
       />
     </div>
   {/if}
@@ -456,6 +463,7 @@
           min={1}
           max={999}
           width={48}
+          ariaLabel={t('Font size')}
           onCommit={(fontSize) => writeLayout(el.id, { fontSize })}
         />
       </div>
@@ -480,7 +488,7 @@
         <Switch
           label={t('Swipe row')}
           on={!!al.swipe}
-          onChange={(on) => writePattern({ autoLayout: { swipe: on || undefined } })}
+          onChange={(on) => writePattern({ autoLayout: { swipe: switchValue(on, bp) ?? false } })}
         />
       </div>
     {/if}
@@ -490,7 +498,7 @@
         <Switch
           label={t('Accordion')}
           on={!!pattern.accordion}
-          onChange={(on) => writePattern({ accordion: on || undefined })}
+          onChange={(on) => writePattern({ accordion: switchValue(on, bp) })}
         />
       </div>
     {/if}
@@ -528,6 +536,7 @@
           max={4}
           step={0.05}
           width={48}
+          ariaLabel={t('Line height')}
           onCommit={(lineHeight) => writePattern({ lineHeight })}
         />
       </div>

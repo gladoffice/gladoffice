@@ -897,6 +897,7 @@
     "expandRibbon": "Rozbalit pás karet",
     "facingPages": "Protilehlé stránky",
     "headingOutline": "Nadpisy",
-    "subheadings": "Podnadpisy"
+    "subheadings": "Podnadpisy",
+    "pageLabel": "Stránka {{page}}"
   }
 }

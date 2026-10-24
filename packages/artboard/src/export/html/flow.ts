@@ -35,7 +35,7 @@ img[src=""]{visibility:hidden}
 .al-acc details>:not(summary){margin-top:10px!important}
 .al-cta-bar{display:none}
 @media (max-width:639.98px){
-a.artboard-el,[data-href]{min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
+:where(a.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
 }
 @media (max-width:639.98px){
 .al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}
@@ -216,6 +216,13 @@ function strip(n: HTMLElement): HTMLElement {
   return n
 }
 
+/**
+ * An element's attribute selector. Ids are document content: every character but a letter,
+ * a digit, `-` or `_` is a CSS escape, so no id can end the string or the `<style>` block.
+ */
+export const elSel = (id: string): string =>
+  `[data-el-id="${id.replace(/[^A-Za-z0-9_-]/gu, (c) => `\\${c.codePointAt(0)!.toString(16)} `)}"]`
+
 const style = (d: Decls) => Object.entries(d).map(([k, v]) => `${k}:${v}`).join(';')
 
 function diff(a: Decls, b: Decls): Decls {
@@ -293,10 +300,13 @@ export function flowMarkup(
   rules.push({ sel: '.al-page', decls: rootDecls })
 
   const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean) => {
-    for (const el of els) {
+    // a reorder at a breakpoint: every sibling gets its place there (its index by default),
+    // as the engine sorts them; CSS would put an unordered sibling first
+    const ordered = BPS.map((bp) => bp !== 'desktop' && els.some((e) => overrideAt(e.responsive, bp).order !== undefined))
+    for (const [index, el] of els.entries()) {
       const n = nodes.get(el.id)
       if (!n) continue
-      const sel = `[data-el-id="${el.id.replace(/["\\]/g, '\\$&')}"]`
+      const sel = elSel(el.id)
       const eff = BPS.map((bp) => effectiveElement(el, bp))
       const kept = { transform: n.style.transform, opacity: n.style.opacity, filter: n.style.filter }
       // design chrome (a drawn status bar) is never exported: the device draws its own
@@ -308,7 +318,7 @@ export function flowMarkup(
         const decls = BPS.map((bp, i) => {
           const o = overrideAt(el.responsive, bp)
           const hidden = bp === 'desktop' ? !!el.hidden : (o.hidden ?? !!el.hidden)
-          const d = childDecls(eff[i]!, hidden, bp === 'desktop' ? undefined : o.order, parent(bp), design)
+          const d = childDecls(eff[i]!, hidden, bp === 'desktop' ? undefined : (o.order ?? (ordered[i] ? index : undefined)), parent(bp), design)
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it
           if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
@@ -533,20 +543,25 @@ export function flowMarkup(
         `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`,
         `@media (max-width:${BREAKPOINTS.phone.below - 0.02}px){`,
       ]
-  const blocks = (opts.app ? [1] : [1, 2]).map((i) => {
-    const lines: string[] = []
-    for (const r of rules) {
-      const d = i === 1 ? diff(r.decls[0], r.decls[1]) : diff(r.decls[1], r.decls[2])
-      const own = i === 1 ? r.decls[1] : r.decls[2]
-      // rules that only add (font factors, menus) are not diffs of a full set
-      const body = Object.keys(r.decls[0]).length ? d : own
+  // rules that only add (menus, accordions, swipe rows) have no desktop set to diff against:
+  // each breakpoint's own declarations, scoped to its own range, so a phone that turns one
+  // off again is not left with the tablet's
+  const tabletOnly = `@media (min-width:${BREAKPOINTS.phone.below}px) and (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`
+  /** breakpoint `i`'s rules: full sets as changes from the width above, additive ones whole */
+  const lines = (i: 1 | 2, which: 'full' | 'additive' | 'all'): string[] =>
+    rules.flatMap((r) => {
+      const additive = !Object.keys(r.decls[0]).length
+      if ((which === 'full' && additive) || (which === 'additive' && !additive)) return []
+      const body = additive ? r.decls[i] : diff(r.decls[i - 1]!, r.decls[i])
       const decl = Object.entries(body)
         .map(([k, v]) => `${k}:${v}!important`)
         .join(';')
-      if (decl) lines.push(`${r.sel}{${decl}}`)
-    }
-    return lines.length ? `${media[i - 1]}\n${lines.join('\n')}\n}` : ''
-  })
+      return decl ? [`${r.sel}{${decl}}`] : []
+    })
+  const wrap = (head: string, ls: string[]) => (ls.length ? `${head}\n${ls.join('\n')}\n}` : '')
+  const blocks = opts.app
+    ? [wrap(media[0]!, lines(1, 'all'))]
+    : [wrap(media[0]!, lines(1, 'full')), wrap(tabletOnly, lines(1, 'additive')), wrap(media[1]!, lines(2, 'all'))]
   void menus
   // around an app on a desktop window: a quiet backdrop
   const around = opts.app ? `\n@media (min-width:${APP.desktopFrom}px){body{background:#eceef3}}` : ''

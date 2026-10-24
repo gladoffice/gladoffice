@@ -19,6 +19,7 @@ import type {
   TextElement,
 } from '../types'
 import { designScaleOf, pageHeight } from '../utils/pages'
+import { rectCenter, rotatePoint } from '../utils/geometry'
 
 export type Severity = 'error' | 'warn' | 'info'
 export const CRITIC_CHECKS = [
@@ -75,6 +76,9 @@ export interface GroundSample {
   /** 10th and 90th percentile */
   lo: number
   hi: number
+  /** the colours at those percentiles, where the caller has them */
+  loRgb?: [number, number, number]
+  hiRgb?: [number, number, number]
   /** standard deviation */
   std: number
 }
@@ -163,21 +167,30 @@ interface Item {
   opacity: number
   /** part of a status bar or other device chrome */
   chrome: boolean
+  /** drawn turned: its own rotation or an ancestor group's */
+  turned: boolean
 }
 
+/** Every visible element with its box on the page; a rotated group turns its children's boxes about its centre. */
 function flatten(page: Page): Item[] {
   const out: Item[] = []
-  const walk = (els: CanvasElement[], dx: number, dy: number, parent: string, auto: boolean, opacity: number, chrome: boolean) => {
+  type Pivot = { center: { x: number; y: number }; rotation: number }
+  const walk = (els: CanvasElement[], dx: number, dy: number, pivots: Pivot[], parent: string, auto: boolean, opacity: number, chrome: boolean, turned: boolean) => {
     for (const el of els) {
       if (!el || el.hidden) continue
-      const box: Box = [el.x + dx, el.y + dy, el.width, el.height]
+      const raw = { x: el.x + dx, y: el.y + dy, width: el.width, height: el.height }
+      let center = rectCenter(raw)
+      for (const p of pivots) center = rotatePoint(center, p.center, p.rotation)
+      const box: Box = [center.x - el.width / 2, center.y - el.height / 2, el.width, el.height]
       const o = opacity * (el.opacity ?? 1)
       const c = chrome || !!el.chrome
-      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c })
-      if (el.type === 'group') walk(el.children, box[0], box[1], el.id, !!el.autoLayout, o, c)
+      const t = turned || rotated(el)
+      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t })
+      if (el.type === 'group')
+        walk(el.children, raw.x, raw.y, el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots, el.id, !!el.autoLayout, o, c, t)
     }
   }
-  walk(page.elements, 0, 0, '', !!page.autoLayout, 1, false)
+  walk(page.elements, 0, 0, [], '', !!page.autoLayout, 1, false, false)
   return out
 }
 
@@ -232,6 +245,13 @@ interface Para {
   text: string
 }
 
+interface RunPaint {
+  rgb: Rgb
+  a: number
+  size: number
+  bold: boolean
+}
+
 interface TextInfo {
   item: Item
   el: TextElement
@@ -244,6 +264,8 @@ interface TextInfo {
   minSize: number
   maxSize: number
   colors: Rgb[]
+  /** each drawn run's colour (with its alpha), size and weight */
+  runs: RunPaint[]
   bold: boolean
   cjk: boolean
   families: Set<string>
@@ -253,7 +275,7 @@ interface TextInfo {
 const LAYOUT_WIDE = 100_000
 
 /** the text's paragraphs laid out at its box (with its cached shrink step) */
-function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: Para[]; sizes: number[]; colors: string[]; families: string[]; bold: boolean } {
+function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: Para[]; sizes: number[]; colors: string[]; styles: { color: string; size: number; bold: boolean }[]; families: string[]; bold: boolean } {
   const f = fitted(el)
   const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const list = !!el.listStyle && el.listStyle !== 'none'
@@ -261,6 +283,7 @@ function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: 
   const paras: Para[] = []
   const sizes: number[] = []
   const colors: string[] = []
+  const styles: { color: string; size: number; bold: boolean }[] = []
   const families: string[] = []
   let bold = f.fontWeight >= 600
   for (const p of textParagraphs(f)) {
@@ -271,6 +294,7 @@ function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: 
         if (r.text.trim()) {
           sizes.push(s.fontSize)
           colors.push(s.color)
+          styles.push({ color: s.color, size: s.fontSize, bold: s.fontWeight >= 600 })
           families.push(s.fontFamily)
           if (s.fontWeight >= 600) bold = true
         }
@@ -290,7 +314,8 @@ function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: 
     height += lines.length * lineHeight + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0)
   }
   if (!sizes.length) sizes.push(f.fontSize)
-  return { height, paras, sizes, colors: colors.length ? colors : [f.color], families: families.length ? families : [f.fontFamily], bold }
+  if (!styles.length) styles.push({ color: f.color, size: f.fontSize, bold: f.fontWeight >= 600 })
+  return { height, paras, sizes, colors: colors.length ? colors : [f.color], styles, families: families.length ? families : [f.fontFamily], bold }
 }
 
 function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
@@ -311,6 +336,11 @@ function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
         ? x + el.width - ins.r - w
         : x + ins.l
   const colors = laid.colors.map((c) => parse(c)).filter((c) => !!c)
+  const runs = new Map<string, RunPaint>()
+  for (const st of laid.styles) {
+    const p = parse(st.color)
+    if (p) runs.set(`${p.rgb}|${p.a}|${st.size}|${st.bold}`, { ...p, size: st.size, bold: st.bold })
+  }
   return {
     item,
     el,
@@ -320,6 +350,7 @@ function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
     minSize: Math.min(...laid.sizes),
     maxSize: Math.max(...laid.sizes),
     colors: colors.map((c) => c.rgb),
+    runs: [...runs.values()],
     bold: laid.bold,
     cjk: CJK_RE.test(el.text),
     families: new Set(laid.families),
@@ -490,7 +521,7 @@ function checkOverflow(c: Ctx, t: TextInfo): void {
 }
 
 function checkOffPage(c: Ctx, t: TextInfo): void {
-  if (rotated(t.el)) return
+  if (t.item.turned) return
   const [x, y, w, h] = t.ink
   const out = Math.max(-x, -y, x + w - c.W, y + h - c.H)
   if (out > 2)
@@ -526,7 +557,7 @@ function checkCovered(c: Ctx, t: TextInfo): boolean {
         ? !!el.src && !el.generated && el.role !== 'icon' && el.role !== 'logo'
         : el.type === 'shape' && (!!el.fillImage?.src || (fillColor(el.fill)?.a ?? 0) >= 0.9)
     if (!opaque) continue
-    const cut = intersect(it.box, glyphs)
+    const cut = intersect(paintedCore(it), glyphs)
     if (cut[2] <= 0 || cut[3] <= 0 || area(cut) < 0.5 * area(glyphs)) continue
     push(c, {
       check: 'overlap',
@@ -543,7 +574,7 @@ function checkCovered(c: Ctx, t: TextInfo): boolean {
 
 function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
   // a hidden text is reported once, as hidden
-  const ts = c.texts.filter((t) => !hidden.has(t) && !rotated(t.el) && t.item.opacity >= 0.5 && area(t.ink) > 0)
+  const ts = c.texts.filter((t) => !hidden.has(t) && !t.item.turned && t.item.opacity >= 0.5 && area(t.ink) > 0)
   const glyphs = new Map(ts.map((t) => [t, glyphBox(t)]))
   for (let i = 0; i < ts.length; i++)
     for (let j = i + 1; j < ts.length; j++) {
@@ -575,6 +606,18 @@ interface Ground {
 
 const RECT_SHAPES = /^(rect|round|snip|square|frame)/i
 
+/**
+ * Where an item surely paints: a rectangle fills its box; any other outline (an ellipse, a
+ * preset, a freeform path) only near the middle of its box.
+ */
+function paintedCore(it: Item): Box {
+  const el = it.el
+  const [x, y, w, h] = it.box
+  return el.type === 'shape' && (!RECT_SHAPES.test(el.shapeId) || !!el.path)
+    ? [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7]
+    : it.box
+}
+
 /** the ground behind a text's centre, composited in paint order from the page background */
 function groundOf(c: Ctx, t: TextInfo): Ground {
   const bg = fillColor(c.page.background)
@@ -586,13 +629,9 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
   }
   const covered = (b: Box) => area(intersect(b, t.ink)) >= 0.5 * area(t.ink)
   for (const it of c.items) {
-    if (it.order >= t.item.order || rotated(it.el)) continue
+    if (it.order >= t.item.order || it.turned) continue
     const el = it.el
-    // a shape that is not a rectangle fills its box only near the middle
-    const [x, y, w, h] = it.box
-    const inner: Box =
-      el.type === 'shape' && !RECT_SHAPES.test(el.shapeId) ? [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7] : it.box
-    if (!covered(inner)) continue
+    if (!covered(paintedCore(it))) continue
     let paint: { rgb: Rgb; a: number } | undefined
     let picture = false
     if (el.type === 'shape') {
@@ -617,29 +656,44 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
   return g
 }
 
+/** the sRGB grey of a relative luminance */
+function greyOf(lum: number): Rgb {
+  const s = lum <= 0.03928 / 12.92 ? lum * 12.92 : 1.055 * lum ** (1 / 2.4) - 0.055
+  const v = Math.max(0, Math.min(255, s * 255))
+  return [v, v, v]
+}
+
 function checkContrast(c: Ctx, t: TextInfo): void {
-  if (t.item.opacity < 0.35 || !t.colors.length) return
+  if (t.item.opacity < 0.35 || !t.runs.length) return
   const g = groundOf(c, t)
-  const size = wcagSize(c, t.maxSize)
-  const large = size >= 24 || (t.bold && size >= 18.66)
-  const need = large ? 3 : 4.5
   const helped = !!(t.el.shadow || (t.el.strokeWidth && t.el.strokeColor))
   const pictured = !!g.picture && g.through > 0.05
   // the pixels behind the text where the caller drew the page, else the composited fills
   const sample = c.opts.ground?.(c.index, t.ink)
   const scrimmed = pictured && g.through <= 0.5
+  const grounds: Rgb[] = sample
+    ? [sample.loRgb ?? greyOf(sample.lo), sample.hiRgb ?? greyOf(sample.hi)]
+    : [g.lo, g.hi]
+  // each run against its own AA threshold: the worst share of its need
   let worst = Infinity
-  let worstColor: Rgb = t.colors[0]!
-  const a = t.item.opacity
-  for (const col of t.colors) {
-    const ratios = sample
-      ? [sample.lo, sample.hi].map((gl) => ratio(a * relLum(col) + (1 - a) * gl, gl))
-      : [g.lo, g.hi].map((ground) => ratio(relLum(mix(ground, col, a)), relLum(ground)))
-    for (const r of ratios)
-      if (r < worst) {
+  let worstColor: Rgb = t.runs[0]!.rgb
+  let need = 4.5
+  let large = false
+  for (const run of t.runs) {
+    const size = wcagSize(c, run.size)
+    const big = size >= 24 || (run.bold && size >= 18.66)
+    const needs = big ? 3 : 4.5
+    // the colour's own alpha and the element's opacity, composited in sRGB
+    const a = run.a * t.item.opacity
+    for (const ground of grounds) {
+      const r = ratio(relLum(mix(ground, run.rgb, a)), relLum(ground))
+      if (r / needs < worst / need) {
         worst = r
-        worstColor = col
+        worstColor = run.rgb
+        need = needs
+        large = big
       }
+    }
   }
   if (worst >= need) return
   const ids = [t.el.id, ...(g.picture ? [g.picture.el.id] : [])]
@@ -773,7 +827,7 @@ function checkAlignment(c: Ctx, textOf: Map<Item, TextInfo>): void {
   const groups = new Map<string, Item[]>()
   for (const it of c.items) {
     const el = it.el
-    if (it.auto || it.chrome || rotated(el) || (el.deco && (GROUND_DECO.has(el.deco) || el.deco === 'border'))) continue
+    if (it.auto || it.chrome || it.turned || (el.deco && (GROUND_DECO.has(el.deco) || el.deco === 'border'))) continue
     if (it.box[2] >= 0.9 * c.W || it.box[3] >= 0.9 * c.H) continue
     if (el.type === 'text' ? !textOf.get(it) : Math.max(it.box[2], it.box[3]) < small) continue
     const list = groups.get(it.parent) ?? []
@@ -901,7 +955,7 @@ function checkGaps(c: Ctx): void {
   const byParent = new Map<string, Item[]>()
   for (const it of c.items) {
     const el = it.el
-    if (it.auto || el.type === 'text' || el.type === 'line' || rotated(el)) continue
+    if (it.auto || el.type === 'text' || el.type === 'line' || it.turned) continue
     if (el.deco && GROUND_DECO.has(el.deco)) continue
     if (it.box[2] >= 0.9 * c.W || it.box[3] >= 0.9 * c.H) continue
     const list = byParent.get(it.parent) ?? []
@@ -1238,7 +1292,7 @@ export function textBars(
   at: { x: number; y: number },
   layouter: TextLayouter,
 ): { box: Box; color: string }[] {
-  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false }, layouter)
+  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false, turned: false }, layouter)
   if (!t) return []
   const bars: { box: Box; color: string }[] = []
   let y = t.ink[1]

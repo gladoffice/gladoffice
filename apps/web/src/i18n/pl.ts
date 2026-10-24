@@ -291,7 +291,7 @@ export default {
   guideSteps_firefoxAndroid: 'Otwórz menu (⋮) › Zainstaluj lub Dodaj do ekranu głównego.',
   guideTitle_firefoxWindows: 'Firefox w systemie Windows',
   guideSteps_firefoxWindows:
-    'W przeglądarce Firefox 143 lub nowszej kliknij ikonę „Dodaj kartę do paska zadań” na końcu paska adresu.',
+    'W przeglądarce Firefox 143 lub nowszej (150 lub nowszej w przypadku wersji z Microsoft Store) kliknij ikonę „Dodaj kartę do paska zadań” na końcu paska adresu. Jeśli ikony nie ma, zaktualizuj przeglądarkę Firefox.',
   guideTitle_firefox: 'Firefox na komputerze Mac lub w systemie Linux',
   guideSteps_firefox:
     'Firefox nie może tu instalować aplikacji internetowych. Aby zainstalować GladOffice, otwórz je w Chrome, Edge lub Safari.',

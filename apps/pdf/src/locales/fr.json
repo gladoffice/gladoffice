@@ -897,6 +897,7 @@
     "expandRibbon": "Développer le ruban",
     "facingPages": "Pages en vis-à-vis",
     "headingOutline": "Titres",
-    "subheadings": "Sous-titres"
+    "subheadings": "Sous-titres",
+    "pageLabel": "Page {{page}}"
   }
 }

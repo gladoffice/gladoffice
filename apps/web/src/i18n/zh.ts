@@ -266,7 +266,8 @@ export default {
   guideTitle_firefoxAndroid: 'Android版Firefox',
   guideSteps_firefoxAndroid: '打开菜单（⋮） › 安装，或添加到主屏幕。',
   guideTitle_firefoxWindows: 'Windows上的Firefox',
-  guideSteps_firefoxWindows: '在Firefox 143或更高版本中，点击地址栏末尾的“添加到任务栏”图标。',
+  guideSteps_firefoxWindows:
+    '在Firefox 143或更高版本（Microsoft Store版需150或更高版本）中，点击地址栏末尾的“添加到任务栏”图标。如果没有该图标，请更新Firefox。',
   guideTitle_firefox: 'Mac或Linux上的Firefox',
   guideSteps_firefox:
     'Firefox在此系统上无法安装网页应用。要安装GladOffice，请用Chrome、Edge或Safari打开。',

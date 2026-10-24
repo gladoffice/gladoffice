@@ -897,6 +897,7 @@
     "expandRibbon": "ขยายริบบอน",
     "facingPages": "หน้าคู่",
     "headingOutline": "หัวข้อ",
-    "subheadings": "หัวข้อย่อย"
+    "subheadings": "หัวข้อย่อย",
+    "pageLabel": "หน้า {{page}}"
   }
 }

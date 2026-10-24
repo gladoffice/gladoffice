@@ -41,6 +41,8 @@ interface Ctx {
   rtl: boolean
   n: number
   prefix: string
+  /** ids already in use (the page's, or the group's): a new wrapper never takes one */
+  taken: Set<string>
   /** the ids of new wrapper groups */
   wrappers: string[]
   /** building a topbar: its columns keep their widths */
@@ -67,6 +69,15 @@ function over<T extends CanvasElement>(
   return ctx.app ? el : setOverride(el, bp, patch)
 }
 
+/** every id in `els`, their descendants' too, added to `to` */
+function idsOf(els: CanvasElement[], to: Set<string>): Set<string> {
+  for (const e of els) {
+    to.add(e.id)
+    if (e.type === 'group') idsOf(e.children, to)
+  }
+  return to
+}
+
 function placedById(page: Page): Map<string, Placed> {
   const out = new Map<string, Placed>()
   const walk = (els: CanvasElement[], dx: number, dy: number) => {
@@ -85,7 +96,9 @@ function wrapper(
   children: CanvasElement[],
   more: Partial<GroupElement> = {},
 ): GroupElement {
-  const id = `${ctx.prefix}-al-${++ctx.n}`
+  let id = `${ctx.prefix}-al-${++ctx.n}`
+  while (ctx.taken.has(id)) id = `${ctx.prefix}-al-${++ctx.n}`
+  ctx.taken.add(id)
   ctx.wrappers.push(id)
   return {
     id,
@@ -324,13 +337,18 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
         autoLayout: auto({ padding: inset(node.box, node.inner.box, inner) }),
         // a card keeps its designed size on the desktop (a hover lift is sized for it)
         layout: { width: 'fixed', height: 'hug', minHeight: r1(node.box.h) },
-        responsive: {
-          ...p.el.responsive,
-          phone: {
-            ...p.el.responsive?.phone,
-            layout: { ...p.el.responsive?.phone?.layout, minHeight: 0 },
-          },
-        },
+        // a website's phone lets it shrink to its content (an app has no phone breakpoint)
+        ...(ctx.app
+          ? {}
+          : {
+              responsive: {
+                ...p.el.responsive,
+                phone: {
+                  ...p.el.responsive?.phone,
+                  layout: { ...p.el.responsive?.phone?.layout, minHeight: 0 },
+                },
+              },
+            }),
       } as GroupElement
     }
   }
@@ -986,7 +1004,7 @@ function withoutIds(page: Page, ids: Set<string>): Page {
 export function convertGroup(
   group: GroupElement,
   measure: MeasureText,
-  opts: { rtl?: boolean; designWidth?: number; kind?: LayoutKind } = {},
+  opts: { rtl?: boolean; designWidth?: number; kind?: LayoutKind; taken?: Iterable<string> } = {},
 ): GroupElement {
   const at0 = { ...group, x: 0, y: 0 } as GroupElement
   const page: Page = {
@@ -1000,11 +1018,19 @@ export function convertGroup(
     els: placedById(page),
     measure,
     rtl: !!opts.rtl,
+    app: opts.kind === 'app',
     H: group.height,
     n: 0,
     prefix: group.id,
+    taken: idsOf([group], new Set(opts.taken)),
     wrappers: [],
   }
+  // hidden children (and descendants) take no place in the flow: they stay where they were
+  // drawn, absolute, as the page converter keeps them; the converter never drops an element
+  const pinned = (els: CanvasElement[]): CanvasElement[] =>
+    els.map((e) => withLayout(e, { absolute: true, constraints: { h: 'left', v: 'top' } }))
+  if (!group.children.some((c) => !c.hidden))
+    return { ...group, autoLayout: auto({}), children: pinned(group.children) }
   const { node, floaters } = cutChildren(group.children, { rtl: opts.rtl })
   const built = build(ctx, {
     kind: 'group',
@@ -1034,7 +1060,15 @@ export function convertGroup(
     ...(opts.kind ? { kind: opts.kind } : {}),
   })
   const g = laid.elements[0] as GroupElement
+  const kept = idsOf([g], new Set())
+  const missing = (els: CanvasElement[]): CanvasElement[] =>
+    els.flatMap((e) => (!kept.has(e.id) ? [e] : e.type === 'group' ? missing(e.children) : []))
+  const left = missing(group.children).map((e) => {
+    const p = ctx.els.get(e.id)!
+    return { ...e, x: p.x, y: p.y } as CanvasElement
+  })
   const out: GroupElement = { ...g, x: group.x, y: group.y }
+  if (left.length) out.children = [...g.children, ...pinned(left)]
   if (group.layout) out.layout = group.layout
   else delete out.layout
   return out
@@ -1086,6 +1120,7 @@ export function convertPage(
     H: height,
     n: 0,
     prefix: page.id,
+    taken: idsOf(page.elements, new Set([page.id])),
     wrappers: [],
   }
   ctx.sections = cut.sections

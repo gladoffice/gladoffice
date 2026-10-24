@@ -897,6 +897,7 @@
     "expandRibbon": "Espandi la barra multifunzione",
     "facingPages": "Pagine affiancate",
     "headingOutline": "Titoli",
-    "subheadings": "Sottotitoli"
+    "subheadings": "Sottotitoli",
+    "pageLabel": "Pagina {{page}}"
   }
 }

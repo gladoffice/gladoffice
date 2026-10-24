@@ -2400,4 +2400,11 @@ export default {
     'Не удалось создать изображение с пометками. Повторите попытку.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Пометки на странице {page}: выделений — {marks}, меток — {pins}',
+  'Too many marks to send. Remove some and try again.':
+    'Слишком много выделений для отправки. Удалите часть и попробуйте снова.',
+  'Measured text': 'Текст измерен',
+  'Found {count} pictures': 'Найдено изображений: {count}',
+  'Replaced a picture': 'Изображение заменено',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Щёлкните по главному объекту на изображении или переместите точку клавишами со стрелками и нажмите Ввод',
 } satisfies Record<MessageKey, string>

@@ -302,6 +302,26 @@ describe('agents.md', () => {
     expect(kinds).toEqual(['design', 'deck', 'site', 'app', undefined])
   })
 
+  it("agents.md groups place their children in the group's own coordinates", () => {
+    type El = { x: number; y: number; width: number; height: number; children?: El[] }
+    const groups: El[] = []
+    const walk = (els: El[]) =>
+      els.forEach((el) => (el.children ? (groups.push(el), walk(el.children)) : undefined))
+    for (const example of examples)
+      for (const page of (JSON.parse(example).pages ?? []) as { elements: El[] }[])
+        walk(page.elements)
+    expect(groups.length).toBeGreaterThan(0)
+    // the canvas draws a child at the group's position plus its own: it must lie in the box
+    for (const g of groups)
+      for (const c of g.children!) {
+        expect(c.x).toBeGreaterThanOrEqual(0)
+        expect(c.y).toBeGreaterThanOrEqual(0)
+        expect(c.x + c.width).toBeLessThanOrEqual(g.width)
+        expect(c.y + c.height).toBeLessThanOrEqual(g.height)
+      }
+    expect(text).toMatch(/children[^.]*relative to the group/i)
+  })
+
   it('the shortest agents.md file opens with the defaults it names', () => {
     const doc = parseGladOfficeFile(examples.at(-1)!)
     expect(doc.pages[0]!.elements[0]).toMatchObject({

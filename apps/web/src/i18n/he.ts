@@ -279,7 +279,7 @@ export default {
   guideSteps_firefoxAndroid: 'פתחו את התפריט (⋮) › התקנה או הוספה למסך הבית.',
   guideTitle_firefoxWindows: 'Firefox ב-Windows',
   guideSteps_firefoxWindows:
-    'ב-Firefox 143 ואילך, לחצו על הסמל ״הוספת לשונית לשורת המשימות״ בקצה סרגל הכתובות.',
+    'ב-Firefox 143 ואילך (150 ואילך בגרסה מ-Microsoft Store), לחצו על הסמל ״הוספת לשונית לשורת המשימות״ בקצה סרגל הכתובות. אם הסמל חסר, עדכנו את Firefox.',
   guideTitle_firefox: 'Firefox ב-Mac או ב-Linux',
   guideSteps_firefox:
     'Firefox לא יכול להתקין כאן אפליקציות אינטרנט. כדי להתקין את GladOffice, פתחו אותו ב-Chrome, ב-Edge או ב-Safari.',

@@ -105,8 +105,9 @@ const dots =
     const out: string[] = []
     let row = 0
     for (let y = gap / 2; y < size; y += gap, row++)
-      // offset rows sit on the tile edge: the dot cut on the left is completed on the right
-      for (let x = offsetRows && row % 2 ? 0 : gap / 2; x <= size; x += gap)
+      // offset rows sit on the tile edge: the dot at x = 0 is drawn once, and the tile's
+      // wrapped copy completes it on the right (a second dot at x = size would double it)
+      for (let x = offsetRows && row % 2 ? 0 : gap / 2; x < size; x += gap)
         out.push(`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="${c}" fill-opacity="${a}"/>`)
     return out.join('')
   }

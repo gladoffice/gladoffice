@@ -267,6 +267,7 @@
   "apps/pdf/src/locales|ribbon.tabs.home": ["it"],
   "apps/pdf/src/locales|status.page": ["fr"],
   "apps/pdf/src/locales|status.zoom": ["fr", "de", "es", "pt", "it", "nl", "id"],
+  "apps/pdf/src/locales|view.pageLabel": ["fr"],
   "apps/sheets/src/renderer/i18n/app|appAuto": ["ms"],
   "apps/sheets/src/renderer/i18n/app|appAxisMax": ["fr", "de", "nl", "cs"],
   "apps/sheets/src/renderer/i18n/app|appAxisMin": ["fr", "de", "nl", "pl", "cs", "id", "ms"],

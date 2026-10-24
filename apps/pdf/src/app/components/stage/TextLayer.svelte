@@ -171,10 +171,10 @@
       style:width={`${r.width}px`}
       style:height={`${r.height}px`}
       style:background={tool === 'redact-text'
-        ? 'rgba(220, 38, 38, 0.35)'
+        ? 'var(--pdf-redaction-selection)'
         : isMarkup
           ? `${style.highlightColor}66`
-          : 'rgba(37, 99, 235, 0.3)'}
+          : 'var(--pdf-selection)'}
     ></div>
   {/each}
 </div>

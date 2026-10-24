@@ -8,6 +8,9 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
 import { annotate } from './state.svelte'
+import { annotationImages } from './draw'
+import { preview } from '../components/responsive/preview.svelte'
+import { createDocument, createShape } from '../utils/factory'
 
 // drawing the page needs a browser: the pictures are stand-ins here
 vi.mock('./draw', () => ({
@@ -156,4 +159,86 @@ it('the annotate bar arms tools, places pins with notes and leaves with Esc', as
   expect($('[data-annotate-bar]')).toBeNull()
   handle.dispose()
   expect(annotate.set).toBeNull()
+})
+
+it('a keyboard pin lands at the centre of a page taller than the design', async () => {
+  const handle = await open()
+  const doc = createDocument({ width: 1000, height: 800 })
+  doc.pages[0]!.height = 2400
+  editor.loadDoc(doc)
+  handle.setAi(true)
+  flushSync()
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 0 })
+  flushSync()
+  expect(annotate.set!.pins[0]).toMatchObject({ x: 500, y: 1200 })
+  handle.dispose()
+})
+
+it('annotating is not offered in Slide Master view', async () => {
+  const handle = await open({ blank: { width: 1920, height: 1080, kind: 'deck' } })
+  handle.setAi(true)
+  flushSync()
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  expect(annotate.active).toBe(true)
+  editor.enterMasterView()
+  flushSync()
+  expect(annotate.active).toBe(false)
+  expect($('[data-annotate-bar]')).toBeNull()
+  expect($('[data-annotate-open]')).toBeNull()
+  editor.closeMasterView()
+  flushSync()
+  expect($('[data-annotate-open]')).not.toBeNull()
+  handle.dispose()
+})
+
+it('marks on a responsive preview are sent as the preview draws the page', async () => {
+  const requestAgent = vi.fn<(request: AgentLaunchRequest) => void>()
+  const handle = await open({
+    agentSessionId: 's1',
+    agentHost: { requestAgent },
+    blank: { width: 1000, height: 800, kind: 'site' },
+  })
+  const doc = { ...createDocument({ width: 1000, height: 800 }), kind: 'site' as const }
+  doc.pages[0]!.elements = [
+    Object.assign(createShape({ x: 600, y: 100, width: 100, height: 100 }), {
+      id: 'box',
+      responsive: { phone: { x: 20 } },
+    }),
+  ]
+  editor.loadDoc(doc)
+  handle.setAi(true)
+  flushSync()
+  preview.show(390)
+  flushSync()
+  expect(preview.active).toBe(true)
+  try {
+    await fireEvent.click($('[data-annotate-open]')!)
+    flushSync()
+    await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 1 })
+    flushSync()
+    const layer = $('[data-annotate-layer]')!
+    await fireEvent.pointerDown(layer, {
+      clientX: editor.pan.x + 50 * editor.zoom,
+      clientY: editor.pan.y + 150 * editor.zoom,
+      button: 0,
+    })
+    flushSync()
+    expect(annotate.set).toMatchObject({ width: 390 })
+    await fireEvent.click($('[data-annotate-send]')!)
+    await vi.waitFor(() => expect(requestAgent).toHaveBeenCalledOnce())
+    const text = requestAgent.mock.calls[0]![0].annotation!.text
+    const json = JSON.parse(/```json\n(.*)\n```/s.exec(text)![1]!)
+    expect(json.page.width).toBe(390)
+    expect(json.preview).toEqual({ width: 390, breakpoint: 'phone' })
+    expect(json.pins[0].elements.map((e: { id: string }) => e.id)).toEqual(['box'])
+    // the pictures are drawn at the same width
+    const call = vi.mocked(annotationImages).mock.calls.at(-1)!
+    expect(call[3]).toMatchObject({ width: 390 })
+  } finally {
+    preview.reset()
+    handle.dispose()
+  }
 })

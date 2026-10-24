@@ -375,9 +375,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   5. **Prompt style**: keep hard, measurable rules as rules (licences, sizes, contrast, motion policy), and turn taste-level bans into positive options plus reference renders from our own template library, for the generation prompts. Compare on a small batch before switching.
 
 - [x] **Annotate for AI** (2026-10-23, `feat/annotate-ai`, not merged): Design, Website & App and Slides get "Annotate for AI" in the top bar while an in-app provider is configured or an outside AI is connected through the bridge. Marker, rectangle and ellipse highlights in three colours, numbered pins with notes, one comment, Clear, Esc; marks are an overlay (never in the document, its history, saves or exports). Send to the in-app AI launches the dock with the comment, the marks as JSON (each mark and pin with the elements under it) and the annotated plus clean page as inline pictures; for an outside AI the editor lists `annotations_read` (via `live_tab_execute`, no new MCP tool) until the AI's first change lands. Spec: `ai.md` › Annotate for AI, `editors.md` › Annotate for AI. 15 new UI strings translated (Codex `gpt-6.1-sol` xhigh). Left: PDF after its Svelte rewrite; the multi-browser E2E queue: `e2e/web/annotate.spec.ts` (Chromium passed on the branch build).
-- [x] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
 - [x] **Translation** (2026-10-23, `feat/text-height-handles`; translated 2026-10-23 on `feat/annotate-ai` with every other artboard string still in English, Codex `gpt-6.1-sol` xhigh, zh-TW generated, `--check` 0): 2 new UI strings in `packages/artboard/src/i18n/en.ts`, English placeholders in the 19 locales (marked with a comment); translator per AGENTS.md, zh-TW generated: `Drawing · Esc to stop` (the canvas chip while a pen is armed; keep "Esc" as the key name), `Select tool (put the pen down)` (the shortcuts dialog's row for V).
-- [ ] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
+- [x] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
   - `render` 的截图以 base64 写在 JSON 文本里（`packages/cli/src/mcp/live.ts` 把结果整个 `JSON.stringify` 成一个 text 块），每次 15–50 万字符，超过 MCP 客户端单次结果上限，AI 要自己落盘解码才能看图。改为 MCP 图片内容块（`type: "image"`），默认 JPEG/WebP、尺寸更小。
   - `write_content` 遇到模板槽位不够时悄悄把内容塞进演讲者备注（时间线节点、卡片、多个数字共 18 段），返回只有 `"moved":18`。应按角色补元素或补页；放不下时在结果里逐条列出。中文内容写进只有拉丁字形的字体（Big Shoulders、Public Sans）也不换字体，要等 `design_check` 报错才知道；写入时应按文字的书写系统换成能覆盖的字体（`packages/fonts` 已有按书写系统回退）。
   - 模板「content」版式的正文框固定在 y=850，长内容写进去后标题和正文之间空一大块；`write_content` 不重新排版。
@@ -388,7 +387,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - 设计文档没有改名操作（未保存的标签名是模板自带的文档名），只能靠 `live_document_save` 写文件改名。
   - `design_read` 和 `live_tab_inspect` 的结果是 JSON 里再套 JSON 字符串，`tab_inspect` 还带 40 个字体名，占 token 又难读。
   - 模板配图和主题绑定（如电影放映机），换题材后不搭，外部 AI 又不能生成图片；考虑让模板标出可换的装饰图或给通用插图。
-  - 【已修，2026-10-23，分支 `fix/live-mcp-1023`，未合并】逐条：
+  - 【已修，2026-10-23，分支 `fix/live-mcp-1023`，已合并到 next】逐条：
     1. 截图：`tab_execute` 对桥接调用方默认把图片重画成 JPEG（质量 0.8，长边 ≤1280），`pictures: "full"` 取原图；`live_tab_execute` 把图片作为 MCP 图片块（`type: "image"`）返回，`output` 单独一个文本块。CLI 自己的 PDF `render` 本来就是图片块，未改（72 dpi 的普通页面长边已在 1280 以内）。
     2. `write_content`：统计/条目/人物多于模板页槽位时自动拆成多页（续页重复标题）；仍放不下的在结果里以 `unplaced`（页、去向 notes 或新页、文字摘录）加 `hint` 列出，`apply_template` 和 CLI `design write` 同样；文字所用字体画不出其书写系统时写入时换字体（中日韩按模板翻译用的 `mapFont`，其他按脚本回退），结果里 `fonts` 计数。
     3. 重排：放不下的文字先向上长到上方元素下面（保留 0.6 字号间距），再缩小；放得下的不动。没有依赖 `feat/responsive-web`。

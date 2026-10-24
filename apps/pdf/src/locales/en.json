@@ -897,6 +897,7 @@
     "expandRibbon": "Expand ribbon",
     "facingPages": "Facing pages",
     "headingOutline": "Headings",
-    "subheadings": "Subheadings"
+    "subheadings": "Subheadings",
+    "pageLabel": "Page {{page}}"
   }
 }

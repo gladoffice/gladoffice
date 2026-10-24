@@ -281,7 +281,9 @@ function layoutAuto(
         const stretch = al.align === 'stretch' && it.s.height !== 'fixed' && it.s.height !== 'ratio'
         return { ...it, w: wv, h: stretch && it.s.height === 'fill' ? 0 : heightAt(it.c, wv, ctx) }
       })
-      const tall = Math.max(0, ...sized.map((it) => it.h + it.mm.t + it.mm.b))
+      // one line in a row of definite height: the line is the content box's height (CSS)
+      const own = lines.length === 1 && h !== undefined ? Math.max(0, h - pad.t - pad.b) : 0
+      const tall = Math.max(own, ...sized.map((it) => it.h + it.mm.t + it.mm.b))
       for (const it of sized)
         if (it.s.height === 'fill' || (al.align === 'stretch' && it.s.height !== 'fixed' && it.s.height !== 'ratio' && it.c.type !== 'text'))
           it.h = tall - it.mm.t - it.mm.b

@@ -52,6 +52,15 @@ describe('resolveLayout', () => {
     expect(xywh(b.get('b'))).toEqual([280, 0, 720, 10])
   })
 
+  it('a fixed-height row aligns its children across its own height', () => {
+    const row = group('r', 400, 300, [box('a', 50, 50)], {
+      autoLayout: al({ direction: 'row', align: 'center' }),
+      layout: { height: 'fixed' },
+    })
+    const b = at(page([row]), 1440)
+    expect(xywh(b.get('a'))).toEqual([0, 125, 50, 50])
+  })
+
   it('hug groups take their content size', () => {
     const g = group('g', 300, 999, [text('t', 50)], { autoLayout: al(), layout: { width: 'fill', height: 'hug' } })
     const b = at(page([g]), 1440)

@@ -293,7 +293,7 @@ export default {
   guideSteps_firefoxAndroid: 'Abre el menú (⋮) › Instalar o Añadir a pantalla de inicio.',
   guideTitle_firefoxWindows: 'Firefox en Windows',
   guideSteps_firefoxWindows:
-    'En Firefox 143 o posterior, haz clic en el icono «Añadir a la barra de tareas» al final de la barra de direcciones.',
+    'En Firefox 143 o posterior (150 o posterior para la versión de Microsoft Store), haz clic en el icono «Añadir a la barra de tareas» al final de la barra de direcciones. Si no aparece el icono, actualiza Firefox.',
   guideTitle_firefox: 'Firefox en un Mac o en Linux',
   guideSteps_firefox:
     'Firefox no permite instalar aplicaciones web aquí. Para instalar GladOffice, ábrelo en Chrome, Edge o Safari.',

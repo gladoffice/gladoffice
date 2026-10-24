@@ -59,13 +59,14 @@ describe('texture library', () => {
       if (kind !== 'dot-grid') expect(rows.length % 2, kind).toBe(0)
       const gaps = rows.map((y, i) => (i ? y - rows[i - 1]! : y + size - rows.at(-1)!))
       expect(new Set(gaps.map((g) => g.toFixed(1))).size, kind).toBe(1)
-      // a dot cut by the left edge has its other part at the right edge
-      for (const [x, y, r] of grid)
-        if (x! - r! < 0)
-          expect(
-            grid.some(([x2, y2]) => y2 === y && Math.abs(x2! - x! - size) < 0.01),
-            kind,
-          ).toBe(true)
+      // a dot cut by an edge is drawn once: the tile's wrapped copies complete it, so a
+      // second dot one tile across would paint the edge twice (a visible seam)
+      for (const [x, y] of grid)
+        expect(
+          grid.some(([x2, y2]) => y2 === y && Math.abs(Math.abs(x2! - x!) - size) < 0.01),
+          `${kind} ${x},${y}`,
+        ).toBe(false)
+      expect(svg, kind).toContain("<use href='#t'")
     }
   })
 })

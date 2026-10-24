@@ -2382,4 +2382,11 @@ export default {
   'The annotated picture could not be made. Try again.':
     'निशान वाली तस्वीर नहीं बन सकी। फिर कोशिश करें।',
   'Annotations on page {page}: marks {marks}, pins {pins}': 'पेज {page}: {marks} निशान, {pins} पिन',
+  'Too many marks to send. Remove some and try again.':
+    'भेजने के लिए बहुत ज़्यादा निशान हैं। कुछ हटाकर फिर कोशिश करें।',
+  'Measured text': 'टेक्स्ट का माप लिया गया',
+  'Found {count} pictures': '{count} चित्र मिले',
+  'Replaced a picture': 'एक चित्र बदला गया',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'चित्र में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
 } satisfies Record<MessageKey, string>

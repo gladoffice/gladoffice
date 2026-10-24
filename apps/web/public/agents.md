@@ -107,8 +107,9 @@ drops the address. `cropX`, `cropY` (0 to 1, default 0.5: the part of the pictur
 frame shows when the aspect ratios differ), `cropScale` (default 1), `radius` (px, or
 `"circle"`), `flipH`, `flipV`, `filters`.
 
-**Group** (`"type": "group"`): `children`, a list of elements in page coordinates. Its
-box should enclose them. Use it for a button (a shape and its label) or a card.
+**Group** (`"type": "group"`): `children`, a list of elements whose `x` and `y` are
+relative to the group: (0, 0) is the group's top-left corner, and the box should enclose
+them. Use it for a button (a shape and its label) or a card.
 
 **Table** (`"type": "table"`): `columns` (widths in px, each above 0), `rows`
 (`[{ "height": 48, "cells": [{ "text": "…" }, …] }]`, one cell per column), `fontFamily`,
@@ -229,8 +230,8 @@ A website (two pages, linked):
         { "id": "hero", "type": "text", "role": "title", "x": 80, "y": 280, "width": 800, "height": 220, "rotation": 0, "opacity": 1, "text": "Bread from the harbour, every morning", "fontFamily": "Fraunces", "fontSize": 80, "fontWeight": 600, "italic": false, "underline": false, "strike": false, "align": "left", "lineHeight": 1.1, "letterSpacing": 0, "color": "#3b2a1a", "animation": { "effect": "fade", "duration": 800, "delay": 0, "trigger": "auto", "order": 0 } },
         { "id": "hero-photo", "type": "image", "role": "picture", "x": 920, "y": 200, "width": 440, "height": 560, "rotation": 0, "opacity": 1, "src": "", "cropX": 0.5, "cropY": 0.5, "cropScale": 1, "radius": 16, "flipH": false, "flipV": false, "filters": { "brightness": 100, "contrast": 100, "saturate": 100, "blur": 0, "grayscale": 0, "sepia": 0, "hueRotate": 0 } },
         { "id": "order", "type": "group", "role": "cta", "x": 80, "y": 560, "width": 260, "height": 64, "rotation": 0, "opacity": 1, "link": { "url": "mailto:hello@example.com" }, "children": [
-          { "id": "order-bg", "type": "shape", "shapeId": "pill", "x": 80, "y": 560, "width": 260, "height": 64, "rotation": 0, "opacity": 1, "fill": "#c8553d", "strokeWidth": 0 },
-          { "id": "order-label", "type": "text", "x": 80, "y": 576, "width": 260, "height": 32, "rotation": 0, "opacity": 1, "text": "Order for pickup", "fontFamily": "Inter", "fontSize": 22, "fontWeight": 600, "italic": false, "underline": false, "strike": false, "align": "center", "lineHeight": 1.25, "letterSpacing": 0, "color": "#ffffff" }
+          { "id": "order-bg", "type": "shape", "shapeId": "pill", "x": 0, "y": 0, "width": 260, "height": 64, "rotation": 0, "opacity": 1, "fill": "#c8553d", "strokeWidth": 0 },
+          { "id": "order-label", "type": "text", "x": 0, "y": 16, "width": 260, "height": 32, "rotation": 0, "opacity": 1, "text": "Order for pickup", "fontFamily": "Inter", "fontSize": 22, "fontWeight": 600, "italic": false, "underline": false, "strike": false, "align": "center", "lineHeight": 1.25, "letterSpacing": 0, "color": "#ffffff" }
         ] }
       ]
     },
@@ -264,8 +265,8 @@ An app (two screens; the button opens the second):
       "elements": [
         { "id": "w-title", "type": "text", "role": "title", "x": 32, "y": 420, "width": 326, "height": 96, "rotation": 0, "opacity": 1, "text": "Your plants, happy", "fontFamily": "DM Sans", "fontSize": 36, "fontWeight": 700, "italic": false, "underline": false, "strike": false, "align": "left", "lineHeight": 1.2, "letterSpacing": 0, "color": "#1d3b2a" },
         { "id": "start", "type": "group", "role": "cta", "x": 32, "y": 720, "width": 326, "height": 56, "rotation": 0, "opacity": 1, "link": { "page": "today" }, "children": [
-          { "id": "start-bg", "type": "shape", "shapeId": "rounded-rect", "x": 32, "y": 720, "width": 326, "height": 56, "rotation": 0, "opacity": 1, "fill": "#2f6b45", "strokeWidth": 0 },
-          { "id": "start-label", "type": "text", "x": 32, "y": 735, "width": 326, "height": 26, "rotation": 0, "opacity": 1, "text": "Get started", "fontFamily": "DM Sans", "fontSize": 18, "fontWeight": 600, "italic": false, "underline": false, "strike": false, "align": "center", "lineHeight": 1.25, "letterSpacing": 0, "color": "#ffffff" }
+          { "id": "start-bg", "type": "shape", "shapeId": "rounded-rect", "x": 0, "y": 0, "width": 326, "height": 56, "rotation": 0, "opacity": 1, "fill": "#2f6b45", "strokeWidth": 0 },
+          { "id": "start-label", "type": "text", "x": 0, "y": 15, "width": 326, "height": 26, "rotation": 0, "opacity": 1, "text": "Get started", "fontFamily": "DM Sans", "fontSize": 18, "fontWeight": 600, "italic": false, "underline": false, "strike": false, "align": "center", "lineHeight": 1.25, "letterSpacing": 0, "color": "#ffffff" }
         ] }
       ]
     },

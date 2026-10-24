@@ -897,6 +897,7 @@
     "expandRibbon": "הרחבת רצועת הכלים",
     "facingPages": "עמודים זה מול זה",
     "headingOutline": "כותרות",
-    "subheadings": "כותרות משנה"
+    "subheadings": "כותרות משנה",
+    "pageLabel": "עמוד {{page}}"
   }
 }

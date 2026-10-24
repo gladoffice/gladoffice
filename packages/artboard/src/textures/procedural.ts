@@ -257,6 +257,27 @@ const KINDS: Record<TextureKind, Field> = {
   }),
 }
 
+const fields = new Map<string, Float32Array>()
+
+/**
+ * A texture's field before contrast, cached: a change of colour, blend, opacity or contrast
+ * re-encodes the tile without working the field out again.
+ */
+export function textureField(kind: TextureKind, seed: number, size = TILE): Float32Array {
+  const key = `${kind} ${seed} ${size}`
+  let field = fields.get(key)
+  if (field) {
+    // most recently used last
+    fields.delete(key)
+  } else {
+    field = KINDS[kind](size, seed)
+    // the picker's tile and its ten thumbnails, and a few more
+    if (fields.size >= 24) fields.delete(fields.keys().next().value!)
+  }
+  fields.set(key, field)
+  return field
+}
+
 /**
  * The texture's marks, one level 0..LEVELS-1 per pixel row by row, with contrast applied:
  * strength × 2 × contrast, clamped.
@@ -265,7 +286,7 @@ export function textureLevels(
   spec: Pick<TextureSpec, 'kind' | 'seed' | 'contrast'>,
   size = TILE,
 ): Uint8Array {
-  const field = KINDS[spec.kind](size, spec.seed)
+  const field = textureField(spec.kind, spec.seed, size)
   const gain = 2 * spec.contrast
   const out = new Uint8Array(size * size)
   for (let i = 0; i < out.length; i++) out[i] = Math.round(clamp01(field[i]! * gain) * (LEVELS - 1))
@@ -274,11 +295,12 @@ export function textureLevels(
 
 // ── colour
 
-type Rgb = [number, number, number]
+type Rgba = [number, number, number, number]
 
-const rgbOf = (c: string, fallback: Rgb): Rgb => {
+/** a colour as 0–1 channels and alpha; names, rgb() and #rrggbbaa as `parseColor` reads them */
+const rgbaOf = (c: string, fallback: Rgba): Rgba => {
   const p = parseColor(c)
-  return p ? [p.r / 255, p.g / 255, p.b / 255] : fallback
+  return p ? [p.r / 255, p.g / 255, p.b / 255, clamp01(p.a)] : fallback
 }
 
 const blendChannel = (mode: TextureSpec['blend'], base: number, top: number) =>
@@ -290,31 +312,34 @@ const blendChannel = (mode: TextureSpec['blend'], base: number, top: number) =>
         : 1 - 2 * (1 - base) * (1 - top)
       : top
 
-/** the colour (RGBA, 0–255) of each level */
+/**
+ * The colour (RGBA, 0–255) of each level. The colours' own alpha counts: a translucent
+ * ink or ground marks less, and a base with no alpha (or `transparent`) gives a
+ * translucent tile.
+ */
 export function texturePalette(spec: TextureSpec): Uint8Array {
   const [ink, ground] = spec.colors
-    ? [rgbOf(spec.colors[0], [0, 0, 0]), rgbOf(spec.colors[1], [1, 1, 1])]
+    ? [rgbaOf(spec.colors[0], [0, 0, 0, 1]), rgbaOf(spec.colors[1], [1, 1, 1, 1])]
     : ([
-        [0, 0, 0],
-        [1, 1, 1],
-      ] as Rgb[])
-  const translucent = spec.base === 'transparent'
-  const base = rgbOf(spec.base, [1, 1, 1])
+        [0, 0, 0, 1],
+        [1, 1, 1, 1],
+      ] as Rgba[])
+  const base: Rgba = spec.base === 'transparent' ? [0, 0, 0, 0] : rgbaOf(spec.base, [1, 1, 1, 1])
+  const translucent = base[3] === 0
   const out = new Uint8Array(LEVELS * 4)
   for (let k = 0; k < LEVELS; k++) {
     const m = k / (LEVELS - 1)
-    const mark = [0, 1, 2].map((i) => ground[i]! + (ink[i]! - ground[i]!) * m)
-    let rgb: number[]
-    let alpha = 1
-    if (translucent) {
-      // no colour under it: tinted marks are ink by their strength, two colours are opaque
-      rgb = spec.colors ? mark : ink
-      alpha = spec.opacity * (spec.colors ? 1 : m)
-    } else
-      rgb = [0, 1, 2].map(
-        (i) => base[i]! + (blendChannel(spec.blend, base[i]!, mark[i]!) - base[i]!) * spec.opacity,
-      )
-    for (let i = 0; i < 3; i++) out[k * 4 + i] = Math.round(clamp01(rgb[i]!) * 255)
+    let mark = [0, 1, 2, 3].map((i) => ground[i]! + (ink[i]! - ground[i]!) * m)
+    // no colour under it: tinted marks are ink by their strength, two colours are opaque
+    if (translucent && !spec.colors) mark = [ink[0]!, ink[1]!, ink[2]!, ink[3]! * m]
+    // the marks over the base: blended with it where there is one, then composited
+    const top = translucent ? mark : [0, 1, 2].map((i) => blendChannel(spec.blend, base[i]!, mark[i]!))
+    const over = clamp01(spec.opacity) * mark[3]!
+    const alpha = over + base[3]! * (1 - over)
+    for (let i = 0; i < 3; i++) {
+      const v = alpha ? (top[i]! * over + base[i]! * base[3]! * (1 - over)) / alpha : 0
+      out[k * 4 + i] = Math.round(clamp01(v) * 255)
+    }
     out[k * 4 + 3] = Math.round(clamp01(alpha) * 255)
   }
   return out

@@ -512,11 +512,21 @@ export function splitSlides(
   const outRoles: (PageRole | undefined)[] = []
   let split = 0
   slides.forEach((slide, i) => {
-    const left = new Set(first.unplaced.filter((u) => u.source === i).flatMap((u) => u.texts))
+    const texts = first.unplaced.filter((u) => u.source === i).flatMap((u) => u.texts)
     for (const field of LIST_FIELDS) {
       const entries = slide[field] as Record<string, string>[] | undefined
-      if (!left.size || !entries || entries.length < 2) continue
-      const missing = entries.filter((e) => Object.values(e).some((v) => left.has(v))).length
+      if (!texts.length || !entries || entries.length < 2) continue
+      // the unplaced texts as a multiset, matched from the last entry back (slots fill in
+      // order): entries that share a value, such as six "10%", count once each
+      const left = new Map<string, number>()
+      for (const t of texts) left.set(t, (left.get(t) ?? 0) + 1)
+      let missing = 0
+      for (const e of [...entries].reverse()) {
+        const values = Object.values(e).filter((v) => (left.get(v) ?? 0) > 0)
+        if (!values.length) continue
+        missing++
+        for (const v of values) left.set(v, left.get(v)! - 1)
+      }
       const room = entries.length - missing
       if (!missing || room < 1) continue
       for (let k = 0; k < entries.length; k += room) {

@@ -69,6 +69,7 @@ import {
 } from '../utils/arrange'
 import { relayoutChanged } from '../components/responsive/ops'
 import { storedMeasure } from '../components/responsive/measure'
+import { resolveKind } from '../export/html/kind'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
@@ -76,7 +77,11 @@ const HISTORY_LIMIT = 100
 function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
   const page = doc.pages[index]
   if (!page) return doc
-  const laid = relayoutChanged(page, doc.width, storedMeasure)
+  const kind = resolveKind(doc)
+  const laid = relayoutChanged(page, doc.width, storedMeasure, {
+    kind: kind === 'app' ? 'app' : 'site',
+    designHeight: doc.height,
+  })
   return laid === page ? doc : { ...doc, pages: doc.pages.map((p, i) => (i === index ? laid : p)) }
 }
 

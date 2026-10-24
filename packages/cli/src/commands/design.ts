@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -271,8 +271,9 @@ function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     const stem = basename(path).replace(/\.[^.]+$/, '')
     const pages = [...new Set(issues.map((i) => i.page))].sort((a, b) => a - b).slice(0, 4)
     const files = pages.map((page) => {
-      const target = join(out, `${stem}-check-p${page}.png`)
-      writeFileSync(target, overlayPng(doc, page, issues))
+      // each file checked itself: a link already at that name may point out of the roots
+      const target = assertAllowed(join(out, `${stem}-check-p${page}.png`), ctx.env, 'write')
+      writeOutput(target, overlayPng(doc, page, issues))
       return { page, path: target }
     })
     result.detail = { ...result.detail, files }

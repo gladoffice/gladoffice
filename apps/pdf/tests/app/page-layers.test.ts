@@ -7,13 +7,14 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import LinkLayer from '@/app/components/stage/LinkLayer.svelte';
 import FindLayer from '@/app/components/stage/FindLayer.svelte';
+import TextLayer from '@/app/components/stage/TextLayer.svelte';
 import AnnotLayer from '@/app/components/stage/AnnotLayer.svelte';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { addLink } from '@/engine/pdfium/links';
-import { searchPage } from '@/engine/pdfium/textsel';
+import { searchPage, selectionRects } from '@/engine/pdfium/textsel';
 import { rectToDevice } from '@/engine/pdfium/coords';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { createField, FIELD, FIELD_FLAG, allFields } from '@/engine/pdfium/forms';
@@ -81,6 +82,11 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
     height: `${box.height}px`,
   });
   expect(internal).toHaveAttribute('title', 'Page 2');
+  await changeLanguage('de');
+  flushSync();
+  expect(internal).toHaveAttribute('title', 'Seite 2');
+  await changeLanguage('en');
+  flushSync();
   fireEvent.click(internal);
   expect(viewStore.getState().scrollTarget?.page).toBe(1);
   fireEvent.click(view.getByTestId('link-0-1'));
@@ -91,7 +97,7 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
   expect(view.queryByTestId('link-0-0')).toBeNull();
 });
 
-it('PDF find highlights follow the current hit and page zoom', async () => {
+it('PDF find highlights follow semantic colours, the current hit and page zoom', async () => {
   await open(await makeFixture('text'));
   const doc = documentStore.getState().doc!;
   const hits = searchPage(doc, 0, 'o');
@@ -100,7 +106,9 @@ it('PDF find highlights follow the current hit and page zoom', async () => {
   const view = renderSvelte(FindLayer, props);
   const boxes = () => view.container.querySelectorAll<HTMLElement>('.rounded-sm');
   expect(boxes()).toHaveLength(hits.length);
-  expect(boxes()[0]!.style.outline).toBe('1px solid #ea580c');
+  expect(boxes()[0]!.style.outline).toBe('1px solid var(--pdf-search-hit-outline)');
+  expect(boxes()[0]!.style.background).toBe('var(--pdf-search-hit-active)');
+  expect(boxes()[1]!.style.background).toBe('var(--pdf-search-hit)');
   flushSync(() => {
     annotationStore.getState().setFindCurrent(1);
     props.zoom = 2;
@@ -110,12 +118,35 @@ it('PDF find highlights follow the current hit and page zoom', async () => {
   expect(boxes()[1]).toHaveStyle({
     left: `${box.left - 1}px`,
     width: `${box.width + 2}px`,
-    outline: '1px solid #ea580c',
+    outline: '1px solid var(--pdf-search-hit-outline)',
   });
+  expect(boxes()[0]!.style.background).toBe('var(--pdf-search-hit)');
+  expect(boxes()[1]!.style.background).toBe('var(--pdf-search-hit-active)');
   flushSync(() => {
     props.pageIndex = 1;
   });
   expect(boxes()).toHaveLength(0);
+});
+
+it('PDF text and redaction selections use semantic colours while markup keeps its colour', async () => {
+  await open(await makeFixture('text'));
+  const doc = documentStore.getState().doc!;
+  const view = renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
+  const layer = view.getByTestId('text-layer-0');
+  const start = rectToDevice(doc, 0, selectionRects(doc, 0, 0, 1)[0]!, 1);
+  const end = rectToDevice(doc, 0, selectionRects(doc, 0, 4, 1)[0]!, 1);
+  for (const [tool, background] of [
+    ['select', 'var(--pdf-selection)'],
+    ['redact-text', 'var(--pdf-redaction-selection)'],
+    ['highlight', `${annotationStore.getState().style.highlightColor}66`],
+  ] as const) {
+    flushSync(() => viewStore.getState().setTool(tool));
+    pointer(layer, 'pointerdown', start.left + start.width / 2, start.top + start.height / 2);
+    pointer(layer, 'pointermove', end.left + end.width / 2, end.top + end.height / 2);
+    expect(annotationStore.getState().textSelection).toMatchObject({ start: 0, count: 5 });
+    const box = layer.querySelector<HTMLElement>('.pointer-events-none.absolute')!;
+    expect(box).toHaveStyle({ background });
+  }
 });
 
 it('PDF annotations move, resize and edit with undo through page hit boxes', async () => {

@@ -32,6 +32,15 @@ export async function pretextMeasurer(): Promise<LineMeasurer> {
       return measureRichInlineStats(prepareRichInline(items, { whiteSpace: 'pre-wrap' }), maxWidth)
         .lineCount
     },
+    width(runs) {
+      const items = runs.map((r) => ({
+        text: r.text,
+        font: r.font,
+        ...(r.letterSpacing ? { letterSpacing: r.letterSpacing } : {}),
+      }))
+      return measureRichInlineStats(prepareRichInline(items, { whiteSpace: 'pre-wrap' }), 1e7)
+        .maxLineWidth
+    },
   }
   measurer.lines([{ text: 'x', font: '16px sans-serif', letterSpacing: 0 }], 100)
   return measurer

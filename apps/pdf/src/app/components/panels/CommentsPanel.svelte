@@ -65,7 +65,7 @@
           {t('status.page')}
           {g.pageIndex + 1}
         </div>
-        {#each g.items.filter((a) => !a.inReplyTo) as a (a.name || a.index)}
+        {#each g.items.filter((a) => !a.inReplyTo) as a (a.index)}
           {@const replies = g.items.filter((r) => r.inReplyTo === a.name)}
           {@const isSel = selected?.name === a.name && selected.pageIndex === g.pageIndex}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -115,7 +115,7 @@
                 {a.contents || t('comments.noText')}
               </p>
             {/if}
-            {#each replies as r (r.name || r.index)}
+            {#each replies as r (r.index)}
               <div class="ml-3 mt-1 border-l-2 border-slate-300 pl-2">
                 <div class="flex items-center gap-2">
                   <span class="font-medium text-slate-700"

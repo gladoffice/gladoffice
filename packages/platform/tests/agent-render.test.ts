@@ -9,7 +9,9 @@ import {
   renderRatio,
   renderScale,
   renderTool,
+  ruledRatio,
 } from '../src/agent-render'
+import { rulerBands } from '../src/rulers'
 
 describe('render tool inputs', () => {
   it('render pictures default to a 1568 px long side, scaled by the scale input', () => {
@@ -49,5 +51,19 @@ describe('render tool inputs', () => {
     expect(compactSize(1568, 882)).toEqual({ width: 1280, height: 720 })
     expect(compactSize(882, 1568)).toEqual({ width: 720, height: 1280 })
     expect(compactSize(800, 600)).toEqual({ width: 800, height: 600 })
+  })
+})
+
+describe('ruled pictures', () => {
+  it('a ruled picture keeps both sides within the long side the render aims at', () => {
+    for (const [w, h] of [[1000, 1001], [1001, 1000], [1920, 1080], [600, 3000], [1080, 1080]] as const)
+      for (const scale of [0.25, 0.5, 1]) {
+        const target = Math.max(w, h) * renderRatio(w, h, scale)
+        const r = ruledRatio(w, h, scale)
+        const bands = rulerBands(w, h)
+        const width = Math.round(w * r) + bands.left
+        const height = Math.round(h * r) + bands.top
+        expect(Math.max(width, height), `${w}×${h} at ${scale}`).toBeLessThanOrEqual(Math.round(target))
+      }
   })
 })

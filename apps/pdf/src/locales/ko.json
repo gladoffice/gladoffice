@@ -897,6 +897,7 @@
     "expandRibbon": "리본 메뉴 펼치기",
     "facingPages": "마주 보는 페이지",
     "headingOutline": "제목",
-    "subheadings": "하위 제목"
+    "subheadings": "하위 제목",
+    "pageLabel": "{{page}}페이지"
   }
 }

@@ -29,17 +29,13 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
   const pins = timeline.pins || []
   const wraps = pins.map((_, j) => inner.querySelector('.al-pin[data-pin="' + j + '"]') as HTMLElement | null)
   // below the desktop width pins and scrubs rest at their end, h-scroll at its start (a swipe
-  // row there); below the tablet width parallax is off
-  const still = below(1023.98)
+  // row there), read again on every resize; the page's colour follows at every width;
+  // below the tablet width parallax is off
   const items = (timeline.scrub || []).map((s: Step) => {
     // sticking is CSS (`position: sticky`, the export's markup)
     if (s.stick) return null
     const n = node(s.id)
     const anims = s.kf || s.parts ? player.animations(s) : []
-    if (still) {
-      for (const a of anims) a.currentTime = s.effect === 'h-scroll' ? 0 : s.duration
-      return null
-    }
     const b = band(n)
     return { s, n, b, anims, y: b ? +(b.getAttribute('data-al-y') || 0) : 0 }
   })
@@ -63,9 +59,15 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
   const frame = () => {
     queued = 0
     const vh = innerHeight
+    const still = below(1023.98)
     for (const it of items) {
-      if (!it || !it.b) continue
+      if (!it) continue
       const s = it.s
+      if (still && !s.color) {
+        for (const a of it.anims) a.currentTime = s.effect === 'h-scroll' ? 0 : s.duration
+        continue
+      }
+      if (!it.b) continue
       const w = s.w
       let p = 0
       if (s.pin != null && wraps[s.pin]) {

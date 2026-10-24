@@ -69,33 +69,44 @@ export class AnnotateState {
     else this.open()
   }
 
-  /** The set for `pageId`: a new one after a Send or on another page. */
-  private setFor(pageId: string): AnnotationSet {
-    if (this.faded || !this.set || this.set.pageId !== pageId) {
+  /**
+   * The set for `pageId` drawn at `width` (a website's or app's preview width; absent: the
+   * stored design): a new one after a Send, on another page or at another width. One set
+   * at a time: a new set replaces a sent one, which an AI can then no longer read.
+   */
+  private setFor(pageId: string, width?: number): AnnotationSet {
+    if (this.faded || !this.set || this.set.pageId !== pageId || this.set.width !== width) {
       this.faded = false
-      this.set = { pageId, marks: [], pins: [], comment: '' }
+      this.sent = null
+      this.focusPin = null
+      this.set = { pageId, marks: [], pins: [], comment: '', ...(width ? { width } : {}) }
     }
     return this.set
   }
 
-  addMark(pageId: string, mark: Mark): boolean {
-    const set = this.setFor(pageId)
+  /** The set to show for `pageId` at `width`: none for another page or width. */
+  setOn(pageId: string, width?: number): AnnotationSet | null {
+    return this.set?.pageId === pageId && this.set.width === width ? this.set : null
+  }
+
+  addMark(pageId: string, mark: Mark, width?: number): boolean {
+    const set = this.setFor(pageId, width)
     if (set.marks.length >= MAX_MARKS) return false
     set.marks.push(mark)
     return true
   }
 
   /** A numbered pin at `point`; its index, or -1 when there are already as many as allowed. */
-  addPin(pageId: string, point: Point): number {
-    const set = this.setFor(pageId)
+  addPin(pageId: string, point: Point, width?: number): number {
+    const set = this.setFor(pageId, width)
     if (set.pins.length >= MAX_PINS) return -1
     set.pins.push({ x: point.x, y: point.y, color: this.color, note: '' })
     this.focusPin = set.pins.length - 1
     return set.pins.length - 1
   }
 
-  setComment(pageId: string, comment: string) {
-    this.setFor(pageId).comment = comment
+  setComment(pageId: string, comment: string, width?: number) {
+    this.setFor(pageId, width).comment = comment
   }
 
   removePin(index: number) {
