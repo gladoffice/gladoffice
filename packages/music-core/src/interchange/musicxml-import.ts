@@ -9,15 +9,18 @@ import {
   sectionContexts,
   timeVoice,
   voiceEvents,
+  voicesIn,
   type Bar,
   type InstrumentPreset,
   type MusicDoc,
+  type Pedal,
   type TimeSig,
   type Track,
+  type VoiceNo,
 } from '../model'
 import { parseMusicFile, serialize } from '../file'
 import type { ImportResult, InterchangeNote } from './report'
-import { presetForProgram } from './gm'
+import { percussionPreset, presetForProgram } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import {
   appendChord,
@@ -52,18 +55,127 @@ function presetForPart(definition: Xml | undefined): InstrumentPreset {
     return presetForProgram(program - 1, number(midi, 'midi-channel', 1) - 1)
   return 'epiano'
 }
+/** The key an unpitched instrument without a General MIDI key plays (a woodblock). */
+const WOODBLOCK_KEY = 76
+/** An unpitched instrument of a part: its name and General MIDI percussion key (0-based). */
+interface Percussion {
+  name: string
+  key?: number
+}
 interface SourcePart {
   name: string
   preset: InstrumentPreset
   measures: Xml[]
   staves: string[]
+  /**
+   * Lanes by staff: the staff itself for pitched notes, `staff|instrument` for each
+   * unpitched instrument written on it (docs/spec/music.md, MusicXML › Percussion).
+   */
+  lanes: Map<string, string[]>
+  percussion: Map<string, Percussion>
   tracks: Map<string, Track>
+  /** the source voice → our voice of each lane in the measures so far */
   voices: Map<string, Map<string, number>>
+  /** the lane each source voice (`staff:voice`) last wrote to */
+  lastLane: Map<string, string>
 }
 interface MeasureData {
   notes: Map<string, Map<number, RawNote[]>>
   directions: DirectionMark[]
   report: Report
+  /** the source voice → our voice of each lane in this measure */
+  voices: Map<string, Map<string, number>>
+}
+/** The unpitched instruments of a part definition, by id. */
+function percussionOf(definition: Xml): Map<string, Percussion> {
+  const out = new Map<string, Percussion>()
+  const names = new Map(
+    children(definition, 'score-instrument').map((s) => [
+      s.attrs.id ?? '',
+      value(s, 'instrument-name').replace(/\s+/g, ' ').trim(),
+    ]),
+  )
+  for (const midi of children(definition, 'midi-instrument')) {
+    const id = midi.attrs.id ?? ''
+    const unpitched = number(midi, 'midi-unpitched', 0)
+    out.set(id, {
+      name: names.get(id) || id,
+      ...(unpitched >= 1 && unpitched <= 128 ? { key: unpitched - 1 } : {}),
+    })
+  }
+  for (const [id, name] of names) if (!out.has(id)) out.set(id, { name: name || id })
+  return out
+}
+/**
+ * A lane's instrument: the one its notes name, else the part's only (or first) unpitched
+ * instrument with a General MIDI key.
+ */
+function laneInstrument(part: SourcePart, lane: string): Percussion {
+  const id = lane.slice(lane.indexOf('|') + 1)
+  const named = part.percussion.get(id)
+  if (named?.key !== undefined) return named
+  const keyed = [...part.percussion.values()].find((p) => p.key !== undefined)
+  return keyed ?? named ?? { name: '' }
+}
+/**
+ * Each note's lane, and our voice for each source voice of each lane in this measure
+ * (docs/spec/music.md, MusicXML): a source voice keeps its number from earlier measures
+ * when it is free, else takes the lowest free one, so voices are counted per measure.
+ */
+function assignVoices(part: SourcePart, measure: Xml, data: MeasureData): Map<Xml, string> {
+  const laneOfNote = new Map<Xml, string>()
+  const voiceLane = new Map<string, string>()
+  const order = new Map<string, string[]>()
+  for (const node of measure.children) {
+    if (node.name !== 'note') continue
+    const staff = value(node, 'staff') || '1',
+      voice = value(node, 'voice') || '1'
+    const key = `${staff}:${voice}`
+    const first = part.lanes.get(staff)?.[0] ?? staff
+    // a rest belongs to the lane its voice writes to
+    let lane =
+      child(node, 'pitch') || child(node, 'unpitched')
+        ? laneOf(node, staff)
+        : (voiceLane.get(key) ?? part.lastLane.get(key) ?? first)
+    if (!part.tracks.has(lane) || (!lane.startsWith(`${staff}|`) && lane !== staff)) lane = first
+    voiceLane.set(key, lane)
+    laneOfNote.set(node, lane)
+    const list = order.get(lane) ?? []
+    if (!list.includes(voice)) list.push(voice)
+    order.set(lane, list)
+  }
+  for (const [key, lane] of voiceLane) part.lastLane.set(key, lane)
+  for (const [lane, sources] of order) {
+    const before = part.voices.get(lane) ?? new Map<string, number>()
+    const map = new Map<string, number>()
+    const taken = new Set<number>()
+    // numbers above 4 only when the measure has more than four voices
+    const highest = Math.max(4, sources.length)
+    for (const v of sources) {
+      const n = before.get(v)
+      if (n !== undefined && n <= highest && !taken.has(n)) {
+        map.set(v, n)
+        taken.add(n)
+      }
+    }
+    for (const v of sources)
+      if (!map.has(v)) {
+        let n = 1
+        while (taken.has(n)) n++
+        map.set(v, n)
+        taken.add(n)
+      }
+    data.voices.set(lane, map)
+    const next = new Map([...before].filter(([v, n]) => !map.has(v) && !taken.has(n)))
+    for (const [v, n] of map) next.set(v, n)
+    part.voices.set(lane, next)
+  }
+  return laneOfNote
+}
+/** The lane of a note: its staff, or `staff|instrument` for an unpitched note. */
+function laneOf(node: Xml, staff: string): string {
+  if (!child(node, 'unpitched')) return staff
+  return `${staff}|${child(node, 'instrument')?.attrs.id ?? ''}`
 }
 interface Change {
   index: number
@@ -116,18 +228,42 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             children: children(m, 'part').find((p) => p.attrs.id === id)?.children ?? [],
           }))
     const staves = new Set<string>(['1'])
+    /** lanes by staff in order of appearance; a staff's pitched lane comes first */
+    const used = new Map<string, Set<string>>()
     for (const m of measures) {
       for (const staff of descendants(m, 'staff')) staves.add(value(staff))
       for (const count of descendants(m, 'staves'))
         for (let s = 1; s <= Number(value(count)); s++) staves.add(String(s))
+      for (const n of descendants(m, 'note')) {
+        if (!child(n, 'pitch') && !child(n, 'unpitched')) continue
+        const staff = value(n, 'staff') || '1'
+        const lanes = used.get(staff) ?? new Set<string>()
+        used.set(staff, lanes)
+        lanes.add(laneOf(n, staff))
+      }
     }
+    const staffList = [...staves].filter(Boolean).sort((a, b) => Number(a) - Number(b))
+    const lanes = new Map(
+      staffList.map((staff) => {
+        const list = [...(used.get(staff) ?? [])]
+        const unpitched = list.filter((l) => l !== staff)
+        // a staff with only unpitched notes needs no pitched lane
+        return [
+          staff,
+          unpitched.length && !list.includes(staff) ? unpitched : [staff, ...unpitched],
+        ]
+      }),
+    )
     return {
       name: value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id,
       preset: presetForPart(definition),
       measures,
-      staves: [...staves].filter(Boolean).sort((a, b) => Number(a) - Number(b)),
+      staves: staffList,
+      lanes,
+      percussion: percussionOf(definition),
       tracks: new Map(),
       voices: new Map(),
+      lastLane: new Map(),
     }
   })
   const title =
@@ -155,23 +291,38 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
     tracks: [],
     master: defaultMaster(),
   }
+  /** unpitched lanes played by the woodblock fallback, reported at their first note */
+  const woodblockLanes = new Map<string, string>()
   for (const part of parts)
     for (const staff of part.staves) {
-      const preset = part.preset
-      const track: Track = {
-        id: `track${doc.tracks.length + 1}`,
-        name: part.staves.length > 1 ? `${part.name} ${staff}` : part.name,
-        kind: 'notes',
-        instrument: { preset, params: defaultParams(preset) },
-        mix: defaultMix(),
+      const lanes = part.lanes.get(staff)!
+      const staffName = part.staves.length > 1 ? `${part.name} ${staff}` : part.name
+      for (const lane of lanes) {
+        let preset = part.preset
+        let name = staffName
+        if (lane !== staff) {
+          const instrument = laneInstrument(part, lane)
+          const found = percussionPreset(instrument.key)
+          preset = found ?? 'woodblock'
+          if (!found) woodblockLanes.set(`${part.name}\u0000${lane}`, instrument.name)
+          if (lanes.length > 1 && instrument.name) name = `${staffName} ${instrument.name}`
+        }
+        const track: Track = {
+          id: `track${doc.tracks.length + 1}`,
+          name: name.slice(0, 80),
+          kind: 'notes',
+          instrument: { preset, params: defaultParams(preset) },
+          mix: defaultMix(),
+        }
+        part.tracks.set(lane, track)
+        doc.tracks.push(track)
       }
-      part.tracks.set(staff, track)
-      part.voices.set(staff, new Map())
-      doc.tracks.push(track)
     }
   const changes: Change[] = []
   const rawParts: MeasureData[][] = []
   const partials = new Map<number, { ticks: number; report: Report }>()
+  /** measures whose notes run past the time signature: the longest part's length */
+  const overfull = new Map<number, { ticks: number; report: Report; declared: boolean }>()
   const ramps: {
     index: number
     type: string
@@ -205,15 +356,17 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
       const measure = part.measures[mi],
         bar = bars[mi]!
       const r = reporter(part.name, measure, mi)
-      const data: MeasureData = { notes: new Map(), directions: [], report: r }
+      const data: MeasureData = { notes: new Map(), directions: [], report: r, voices: new Map() }
       measures.push(data)
       if (!measure) {
         r('approximated', 'missing measure filled with rests')
         continue
       }
+      const laneOfNote = assignVoices(part, measure, data)
       if (activeEnding) setField(bar, 'ending', [...activeEnding], r)
       let cursor = 0,
-        maxTime = 0
+        maxTime = 0,
+        noteEnd = 0
       /** the alteration of each letter and octave so far in the measure, by staff */
       const accidentals = new Map<string, number>()
       const keyAlter = (letter: string) => {
@@ -223,6 +376,7 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
       }
       let nextMeter: TimeSig | undefined
       const last = new Map<string, RawNote>()
+      const previousNode = new Map<string, Xml>()
       const openTuplets = new Map<string, Set<string>>()
       const addChange = (field: Change['field'], v: Change['value'], at = cursor) => {
         if (field === 'tempo' && at > 1e-6 && at < barTicks(meter) - 1e-6) {
@@ -261,8 +415,9 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
           else if (mark.marks.hairpin === 'cresc' || mark.marks.hairpin === 'dim')
             openDashes.delete(mark.staff)
         for (const mark of result.marks) {
-          const v = mark.voice ? (part.voices.get(mark.staff)?.get(mark.voice) ?? 1) : 1
-          mark.skipGrace = (data.notes.get(mark.staff)?.get(v) ?? []).filter(
+          const lane = part.lanes.get(mark.staff)?.[0] ?? mark.staff
+          const v = mark.voice ? (data.voices.get(lane)?.get(mark.voice) ?? 1) : 1
+          mark.skipGrace = (data.notes.get(lane)?.get(v) ?? []).filter(
             (n) => n.event.grace && close(n.start, at),
           ).length
         }
@@ -332,9 +487,16 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
         } else if (node.name === 'note') {
           const staff = value(node, 'staff') || '1',
             voice = value(node, 'voice') || '1'
-          const voiceMap = part.voices.get(staff)!
-          if (!voiceMap.has(voice)) voiceMap.set(voice, voiceMap.size + 1)
-          const voiceNo = voiceMap.get(voice)!
+          const lane = laneOfNote.get(node)!
+          const voiceNo = data.voices.get(lane)!.get(voice)!
+          const fallback = `${part.name}\u0000${lane}`
+          if (woodblockLanes.has(fallback)) {
+            r(
+              'approximated',
+              `unpitched ${woodblockLanes.get(fallback) || 'percussion'} without a General MIDI percussion preset played by woodblock`,
+            )
+            woodblockLanes.delete(fallback)
+          }
           const raw = readNote(
             node,
             divisions,
@@ -342,6 +504,7 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             r,
             barTicks(meter),
             (letter, octave) => accidentals.get(`${staff}:${letter}${octave}`) ?? keyAlter(letter),
+            lane === staff ? undefined : (laneInstrument(part, lane).key ?? WOODBLOCK_KEY),
           )
           const written = child(node, 'pitch')
           if (written)
@@ -382,26 +545,46 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             }
             openTuplets.set(key, open)
           }
-          raw.start = child(node, 'chord') ? (last.get(key)?.start ?? cursor) : cursor
-          if (voiceNo > 4) r('dropped', `voice ${voice} beyond four voices per staff`)
-          else {
-            if (!data.notes.has(staff)) data.notes.set(staff, new Map())
-            const voices = data.notes.get(staff)!
-            if (!voices.has(voiceNo)) voices.set(voiceNo, [])
-            if (child(node, 'chord')) appendChord(last.get(key), raw, r)
-            else {
-              voices.get(voiceNo)!.push(raw)
-              last.set(key, raw)
-            }
+          const chord = !!child(node, 'chord')
+          raw.start = chord ? (last.get(key)?.start ?? cursor) : cursor
+          if (voiceNo > 8) {
+            r('dropped', `voice ${voice} beyond eight voices per staff`)
+            if (!chord) cursor += raw.ticks
+            maxTime = Math.max(maxTime, cursor)
+            continue
           }
-          if (!child(node, 'chord')) cursor += raw.ticks
+          if (!data.notes.has(lane)) data.notes.set(lane, new Map())
+          const voices = data.notes.get(lane)!
+          if (!voices.has(voiceNo)) voices.set(voiceNo, [])
+          const previous = last.get(key)
+          // a chord member of another lane (another percussion instrument) is its own note there
+          if (chord && previous && laneOfNote.get(previousNode.get(key)!) === lane)
+            appendChord(previous, raw, r)
+          else if (chord && previous) voices.get(voiceNo)!.push(raw)
+          else if (chord) appendChord(undefined, raw, r)
+          else {
+            voices.get(voiceNo)!.push(raw)
+            last.set(key, raw)
+            previousNode.set(key, node)
+          }
+          if (!chord) cursor += raw.ticks
           maxTime = Math.max(maxTime, cursor)
+          noteEnd = Math.max(noteEnd, raw.start + raw.ticks)
         } else if (node.name === 'direction') {
           const at = cursor + (number(node, 'offset') * 48) / divisions
           direction(readDirection(node, at, r), at)
         } else if (node.name === 'sound') {
           const result: DirectionResult = { marks: [], fields: {} }
           readSound(node, result, r)
+          if (result.pedal)
+            result.marks.push({
+              at: cursor,
+              staff: '1',
+              voice: '',
+              skipGrace: 0,
+              marks: { pedal: result.pedal },
+              report: r,
+            })
           direction(result, cursor)
         } else if (node.name === 'harmony') {
           const at = cursor + (number(node, 'offset') * 48) / divisions
@@ -479,6 +662,14 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
           r('approximated', 'conflicting pickup length; longest part used')
         if (!old || old.ticks < ticks) partials.set(mi, { ticks, report: r })
       }
+      // a measure whose notes run past its time signature lasts as long as they do
+      if (noteEnd > barTicks(meter) + 1e-6) {
+        // an implicit measure is irregular by declaration (our export writes one so)
+        const ticks = Math.ceil(noteEnd / 3 - 1e-6) * 3
+        const old = overfull.get(mi)
+        if (!old || old.ticks < ticks)
+          overfull.set(mi, { ticks, report: r, declared: measure.attrs.implicit === 'yes' })
+      }
       if (nextMeter) meter = nextMeter
     }
     rawParts.push(measures)
@@ -499,6 +690,14 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
     if (change.index === 0)
       Object.assign(doc.global, { [change.field === 'tempo' ? 'bpm' : change.field]: change.value })
     else Object.assign(bars[change.index]!, { [change.field]: change.value })
+  }
+  for (const [i, p] of overfull) {
+    const ticks = barTicks(sectionContexts(doc, doc.sections[0]!)[i]!.timeSig)
+    if (p.ticks <= ticks) continue
+    bars[i]!.partial = p.ticks
+    partials.delete(i)
+    if (!p.declared)
+      p.report('approximated', `overfull measure lengthened to ${p.ticks} ticks to keep its notes`)
   }
   for (const [i, list] of tempoAt) {
     const sorted = list.sort((a, b) => a.at - b.at)
@@ -552,11 +751,116 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
     else ramp.report('dropped', 'ambiguous rit./accel. without one following bar-start tempo')
   }
   const contexts = sectionContexts(doc, doc.sections[0]!)
+  /**
+   * A pedal mark keeps its exact time: on an event of any voice that starts then, else
+   * inside the voice-1 event sounding then (`pedalAt`, docs/spec/music.md, Schema 4).
+   */
+  const placePedal = (pedal: Pedal, direction: DirectionMark, track: Track, mi: number) => {
+    let at = direction.at
+    for (let bi = mi; bi < bars.length; bi++) {
+      const length = contexts[bi]!.ticks
+      if (at >= length - 1e-6 && bi < bars.length - 1) {
+        at -= length
+        continue
+      }
+      const notes = bars[bi]!.notes[track.id]!
+      const timed = voicesIn(notes).flatMap((v) => timeVoice(voiceEvents(notes, v)))
+      const exact = timed.find((e) => !e.event.grace && close(e.start, at))
+      if (exact) {
+        exact.event.pedal = mergeMark('pedal', exact.event.pedal, pedal)!
+        return
+      }
+      const inside = timeVoice(voiceEvents(notes, 1)).find(
+        (e) => !e.event.grace && e.start < at && at < e.start + e.ticks,
+      )
+      if (!inside) {
+        // a lift at the very end changes nothing: the pedal lifts at the end anyway
+        if (pedal === 'up' && bi === bars.length - 1 && at >= length - 1e-6) return
+        break
+      }
+      const offset = Math.round((at - inside.start) * 1e6) / 1e6
+      const list = (inside.event.pedalAt ??= [])
+      const same = list.find((m) => close(m.at, offset))
+      if (same) same.pedal = mergeMark('pedal', same.pedal, pedal)!
+      else {
+        list.push({ at: offset, pedal })
+        list.sort((a, b) => a.at - b.at)
+      }
+      return
+    }
+    direction.report('dropped', 'pedal mark after final voice event')
+  }
+  /**
+   * A direction goes on the event of its voice (voice 1 unless it names one) at its time,
+   * else on any voice's event at that time, else on its voice's next event (reported).
+   */
+  const placeDirection = (
+    direction: DirectionMark,
+    track: Track,
+    voiceMap: Map<string, number> | undefined,
+    mi: number,
+  ) => {
+    if (direction.marks.pedal && Object.keys(direction.marks).length === 1)
+      return placePedal(direction.marks.pedal, direction, track, mi)
+    const voice = direction.voice ? (voiceMap?.get(direction.voice) ?? 1) : 1
+    let at = direction.at
+    for (let bi = mi; bi < bars.length; bi++) {
+      const notes = bars[bi]!.notes[track.id]!
+      const events = timeVoice(voiceEvents(notes, voice as VoiceNo))
+      let skipGrace = bi === mi ? direction.skipGrace : 0
+      let next = events.find((e) => {
+        if (e.start < at - 1e-6) return false
+        if (skipGrace && e.event.grace && close(e.start, at)) {
+          skipGrace--
+          return false
+        }
+        return true
+      })
+      if (next && !close(next.start, at)) {
+        const exact = voicesIn(notes)
+          .filter((v) => v !== voice)
+          .flatMap((v) => timeVoice(voiceEvents(notes, v)))
+          .find((e) => !e.event.grace && close(e.start, at))
+        if (exact) next = exact
+      }
+      if (next) {
+        if (!close(next.start, at)) {
+          const what = direction.marks.pedal
+            ? 'pedal mark'
+            : direction.marks.tech
+              ? 'technique mark'
+              : 'direction'
+          direction.report('approximated', `${what} moved to nearest following voice event`)
+        }
+        for (const [key, v] of Object.entries(direction.marks)) {
+          if (key === 'ornAcc') {
+            const orn = next.event.orn as ReadOrnament | undefined
+            if (!orn) {
+              direction.report('dropped', 'accidental words without an ornament')
+              continue
+            }
+            const field = orn.type === 'mordent' ? 'lower' : 'upper'
+            const natural = field === 'lower' ? orn.lowerNatural : orn.upperNatural
+            orn[field] = natural! + (v as number)
+            orn[field === 'lower' ? 'accLower' : 'accUpper'] = v as 0
+            continue
+          }
+          const merged = mergeMark(key, next.event[key as 'dyn'] as unknown, v)
+          if (merged === undefined)
+            direction.report('approximated', `colliding ${key}; last mark used`)
+          Object.assign(next.event, { [key]: merged ?? v })
+        }
+        return
+      }
+      at -= contexts[bi]!.ticks
+    }
+    direction.report('dropped', 'direction after final voice event')
+  }
   parts.forEach((part, pi) =>
     rawParts[pi]!.forEach((data, mi) => {
       const length = contexts[mi]!.ticks
-      for (const [staff, track] of part.tracks) {
-        const voices = data.notes.get(staff) ?? new Map<number, RawNote[]>()
+      for (const [lane, track] of part.tracks) {
+        const voices = data.notes.get(lane) ?? new Map<number, RawNote[]>()
         const events = [1, ...[...voices.keys()].filter((v) => v !== 1).sort()].flatMap((v) =>
           normalizeVoice(voices.get(v) ?? [], length, v, data.report),
         )
@@ -567,54 +871,43 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
   parts.forEach((part, pi) =>
     rawParts[pi]!.forEach((data, mi) => {
       for (const direction of data.directions) {
-        const track = part.tracks.get(direction.staff)
-        if (!track) {
+        const lanes = part.lanes.get(direction.staff)
+        if (!lanes) {
           direction.report('dropped', 'direction on missing staff')
           continue
         }
-        const voice = direction.voice
-          ? (part.voices.get(direction.staff)?.get(direction.voice) ?? 1)
-          : 1
-        let at = direction.at
-        let found = false
-        for (let bi = mi; bi < bars.length; bi++) {
-          const events = timeVoice(voiceEvents(bars[bi]!.notes[track.id]!, voice as 1 | 2 | 3 | 4))
-          let skipGrace = bi === mi ? direction.skipGrace : 0
-          const next = events.find((e) => {
-            if (e.start < at - 1e-6) return false
-            if (skipGrace && e.event.grace && close(e.start, at)) {
-              skipGrace--
-              return false
-            }
-            return true
-          })
-          if (next) {
-            if (!close(next.start, at))
-              direction.report('approximated', 'direction moved to nearest following voice event')
-            for (const [key, v] of Object.entries(direction.marks)) {
-              if (key === 'ornAcc') {
-                const orn = next.event.orn as ReadOrnament | undefined
-                if (!orn) {
-                  direction.report('dropped', 'accidental words without an ornament')
-                  continue
-                }
-                const field = orn.type === 'mordent' ? 'lower' : 'upper'
-                const natural = field === 'lower' ? orn.lowerNatural : orn.upperNatural
-                orn[field] = natural! + (v as number)
-                orn[field === 'lower' ? 'accLower' : 'accUpper'] = v as 0
-                continue
-              }
-              const merged = mergeMark(key, next.event[key as 'dyn'] as unknown, v)
-              if (merged === undefined)
-                direction.report('approximated', `colliding ${key}; last mark used`)
-              Object.assign(next.event, { [key]: merged ?? v })
-            }
-            found = true
-            break
+        // The levels apply to every instrument of a percussion staff, other marks to its
+        // first lane; the sustain pedal is the instrument's, so it applies to every staff.
+        const { pedal, ...rest } = direction.marks
+        lanes.forEach((lane, li) => {
+          const marks = Object.fromEntries(
+            Object.entries(rest).filter(
+              ([key]) => !li || ['dyn', 'hairpin', 'hairpinText'].includes(key),
+            ),
+          ) as DirectionMark['marks']
+          if (Object.keys(marks).length)
+            placeDirection(
+              { ...direction, marks },
+              part.tracks.get(lane)!,
+              data.voices.get(lane),
+              mi,
+            )
+        })
+        if (pedal)
+          for (const staff of part.staves) {
+            const lane = part.lanes.get(staff)![0]!
+            if (lane !== staff) continue
+            placeDirection(
+              {
+                ...direction,
+                marks: { pedal },
+                ...(staff === direction.staff ? {} : { voice: '', skipGrace: 0 }),
+              },
+              part.tracks.get(lane)!,
+              data.voices.get(lane),
+              mi,
+            )
           }
-          at -= contexts[bi]!.ticks
-        }
-        if (!found) direction.report('dropped', 'direction after final voice event')
       }
     }),
   )

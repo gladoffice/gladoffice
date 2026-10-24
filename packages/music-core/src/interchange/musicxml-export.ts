@@ -158,7 +158,12 @@ function harmonyXml(symbol: string): string {
 }
 /** How a hairpin `end` is written: after a text crescendo with dashes, as their stop. */
 type EndKind = 'dashes' | 'wedge'
-function eventDirections(e: NoteEvent, voice: number, end: EndKind | undefined): string {
+function eventDirections(
+  e: NoteEvent,
+  voice: number,
+  end: EndKind | undefined,
+  units: (ticks: number) => number,
+): string {
   let out = ''
   const v = tag('voice', voice)
   if (e.rehearsal !== undefined) out += direction(tag('rehearsal', x(e.rehearsal)), v)
@@ -198,6 +203,12 @@ function eventDirections(e: NoteEvent, voice: number, end: EndKind | undefined):
     out += direction(
       `<pedal type="${{ down: 'start', up: 'stop', change: 'change' }[e.pedal]}"/>`,
       v,
+    )
+  // schema 4: pedal marks inside the event, at their offset from its start
+  for (const mark of e.pedalAt ?? [])
+    out += direction(
+      `<pedal type="${{ down: 'start', up: 'stop', change: 'change' }[mark.pedal]}"/>`,
+      tag('offset', units(mark.at)) + v,
     )
   return out
 }
@@ -300,8 +311,11 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         divisions = lcm(divisions, denominator(((c.beat - 1) * 4) / timeSig[1]))
       const events = barEvents(doc, bar, track.id, ticks)
       for (const voice of voicesIn(events))
-        for (const e of timeVoice(voiceEvents(events, voice)))
+        for (const e of timeVoice(voiceEvents(events, voice))) {
           divisions = lcm(divisions, denominator(e.ticks / 48))
+          for (const mark of e.event.pedalAt ?? [])
+            divisions = lcm(divisions, denominator(mark.at / 48))
+        }
       for (const t of bar.tempoAt ?? []) divisions = lcm(divisions, denominator(t.at / 48))
     }
     const units = (ticks: number) => Math.round((ticks * divisions) / 48)
@@ -361,7 +375,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             if (next) pairs.add(e).add(next)
           })
           timed.forEach(({ event: e, ticks: duration }, ei) => {
-            content += eventDirections(e, voice, ends.get(e))
+            content += eventDirections(e, voice, ends.get(e), units)
             const group = tupletGroupAt(ve, ei)
             const pitches = eventPitches(e)
             const incoming =
@@ -378,7 +392,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             const arts = (e.art ?? []).filter((a) => a !== 'fermata')
             if (arts.length)
               notations.push(
-                `<articulations>${arts.map((a) => `<${a}/>`).join('')}</articulations>`,
+                `<articulations>${arts.map((a) => `<${a === 'marcato' ? 'strong-accent' : a}/>`).join('')}</articulations>`,
               )
             if (e.art?.includes('fermata')) notations.push('<fermata/>')
             for (const k of e.slur?.end ?? []) notations.push(`<slur type="stop" number="${k}"/>`)
@@ -398,7 +412,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             if (ornaments || tremolo)
               notations.push(`<ornaments>${ornaments}${tremolo}</ornaments>`)
             for (const [pi, pitch] of (pitches.length ? pitches : [null]).entries()) {
-              content += `<note${e.vel !== undefined ? ` dynamics="${e.vel * 100}"` : ''}>`
+              const vel = (pi ? e.chordVel?.[pi - 1] : undefined) ?? e.vel
+              content += `<note${vel !== undefined ? ` dynamics="${vel * 100}"` : ''}>`
               if (e.grace)
                 content += `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
               if (pi) content += '<chord/>'
@@ -423,6 +438,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 ...(stops ? ['<tied type="stop"/>'] : []),
                 ...(starts ? ['<tied type="start"/>'] : []),
                 ...(pi ? [] : notations),
+                ...(e.arp ? [`<arpeggiate${e.arp === 'down' ? ' direction="down"' : ''}/>`] : []),
               ]
               if (own.length) content += tag('notations', own.join(''))
               content += '</note>'
