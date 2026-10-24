@@ -6,7 +6,6 @@
  */
 import {
   arrange,
-  barEvents,
   fillTicks,
   TICKS_PER_QUARTER,
   type ArrangedEvent,
@@ -14,9 +13,16 @@ import {
   type TimelineBar,
   type Track,
 } from '@gladoffice/music-core'
-import { clefFor, flowSystems, sectionNotation, type FlowBar, type LaidSystem } from './layout'
+import {
+  clefFor,
+  flowSystems,
+  sectionNotation,
+  trackBarEvents,
+  type FlowBar,
+  type LaidSystem,
+} from './layout'
 import type { StaffSpec } from './notation'
-import { fromNote, type Clef, type StaffEvent } from './staff-events'
+import { kitKey, type Clef, type StaffEvent } from './staff-events'
 
 export interface FullStaff {
   /** the track's id; "drums" for the merged kit; a grand staff's lower half adds ":low" */
@@ -36,9 +42,6 @@ export interface FullScore {
   staves: FullStaff[]
 }
 
-/** Where each drum preset sits on a percussion staff (VexFlow keys). */
-const KIT: Record<string, string> = { kick: 'f/4', snare: 'c/5', hat: 'g/5/x2' }
-const OTHER_DRUM = 'e/5'
 /** A drum stroke is written until the next one, at most a beat. */
 const DRUM_MAX = TICKS_PER_QUARTER
 
@@ -176,9 +179,7 @@ export function fullScore(doc: MusicDoc): FullScore {
         clef: clefFor(doc, track.id),
         label: { track: track.id },
         bars: bars.map((t) =>
-          barEvents(doc, t.section.bars[t.bar - 1]!, track.id, t.beats * TICKS_PER_QUARTER).map(
-            fromNote,
-          ),
+          trackBarEvents(doc, t.section.bars[t.bar - 1]!, track.id, t.beats * TICKS_PER_QUARTER),
         ),
       })
       continue
@@ -223,7 +224,7 @@ export function fullScore(doc: MusicDoc): FullScore {
       events.map((e) => ({
         start: e.start * TICKS_PER_BEAT,
         length: e.dur * TICKS_PER_BEAT,
-        perc: [KIT[track.instrument.preset] ?? OTHER_DRUM],
+        perc: [kitKey(track.instrument.preset)],
       })),
     )
     staves.splice(drumsAt, 0, {
