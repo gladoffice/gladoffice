@@ -415,6 +415,41 @@ Only these sources are used:
 | `piano.bin`        | Iowa MIS piano: Steinway & Sons model B, 87 notes (pp, mf, ff)       |
 | `body-guitar.json` | Iowa MIS guitar: Raimundo 118 classical guitar, nylon strings (2011) |
 | `erhu.bin` | Freesound CC0: Hybridkin [#748144](https://freesound.org/people/Hybridkin/sounds/748144/), irzirgpznj [#477169](https://freesound.org/people/irzirgpznj/sounds/477169/), tarane468 [#569838](https://freesound.org/people/tarane468/sounds/569838/)–[#569841](https://freesound.org/people/tarane468/sounds/569841/). Each item page quoted "Creative Commons 0"; complete item/file URLs, author, dates and provenance caveat remain in the external `samples/free/erhu/SOURCE.txt`. Eight single-note harmonic/noise envelopes; no audio. |
+| `asia-koto.bin`, `body-koto.json` | Freesound CC0: zacate, [The Koto #714936](https://freesound.org/people/zacate/sounds/714936/) (ten plucks, acoustic provenance unspecified); Mondschein90, [Koto Hit #175672](https://freesound.org/people/Mondschein90/sounds/175672/) (one pluck, explicitly DSK Asian DreamZ in FL Studio 10). Each individual page quotes "Creative Commons 0". Only harmonic/noise envelopes, phases, body-control estimates and tuning parameters ship; no audio. Item/file URLs, authors, licence snapshots and access date 2026-10-24 remain in external `samples/free/koto/SOURCE.txt`. |
+| `asia-guzheng.bin`, `body-guzheng.json` | Pufermufin, [LOVELY CHINESE GUZHENG PLUCKED #396868](https://freesound.org/people/Pufermufin/sounds/396868/), Blue Spark/Blue Bluebird microphones through Scarlett 6i6. The individual page quotes "Creative Commons 0". Fifteen plain-pluck harmonic/noise envelopes and body/tuning parameters; no audio. Provenance, URLs and licence snapshot: external `samples/free/guzheng/SOURCE.txt`, accessed 2026-10-24. |
+| `asia-pipa.bin`, `body-pipa.json` | selfdestructbutton, [lil pipa riff #569572](https://freesound.org/people/selfdestructbutton/sounds/569572/), described as GarageBand. The individual page quotes "Creative Commons 0". Five pluck harmonic/noise envelopes and body/tuning parameters; no audio or certified acoustic provenance. Item/file URLs, author, licence snapshot and access date 2026-10-24: external `samples/free/pipa/SOURCE.txt`. |
+
+
+Oud and kora body models retain only commuted-loop coefficients, spectral band
+levels and ten-point amplitude corrections (no recorded audio or phases):
+
+- `body-world-oud.json`: hammondman, [G2 #172682](https://freesound.org/people/hammondman/sounds/172682/),
+  [A2 #172683](https://freesound.org/people/hammondman/sounds/172683/) and
+  [C3 #172684](https://freesound.org/people/hammondman/sounds/172684/). Each item's
+  own page quotes "Creative Commons 0". Three HQ MP3 previews; upper-register body
+  levels are acoustic extrapolations, not measured recordings.
+- `body-world-kora.json`: nome_diva, [Kora.wav #585284](https://freesound.org/people/nome_diva/sounds/585284/),
+  with Ronan Mallejac, NagraVI + QTC50. The item's own page quotes "Creative Commons 0".
+  Seven short notes from the owner-approved HQ MP3 preview; one observed dynamic.
+
+The item/file URLs, authors, licence-page snapshots and download date (2026-10-24)
+are in the external `samples/free/{oud,kora}/SOURCE.txt`. Corpus entries preserve
+cut times and highpass settings. Lossy previews, room noise and adjacent string tails
+limit these fits; no original WAV recordings were obtained.
+
+World-flute parameter models (no recorded waveform):
+
+| Data file               | Reference and licence                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flutes-dizi.bin`       | Hypnotriod, Freesound [384940](https://freesound.org/people/Hypnotriod/sounds/384940/), [384944](https://freesound.org/people/Hypnotriod/sounds/384944/), [384941](https://freesound.org/people/Hypnotriod/sounds/384941/), [384954](https://freesound.org/people/Hypnotriod/sounds/384954/), [384961](https://freesound.org/people/Hypnotriod/sounds/384961/). Each individual page: "Creative Commons 0". Five natural-note harmonic/noise envelope fits. |
+| `flutes-shakuhachi.bin` | --DeletedUser-- / SVGguru, [Commons A4 tone](https://commons.wikimedia.org/wiki/File:Shakuhachi-flute-440Hz.ogg): "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication." One harmonic/noise envelope fit. [synthtodd 588270](https://freesound.org/people/synthtodd/sounds/588270/): "Creative Commons 0"; pitch-motion reference only.                                                                       |
+| `flutes-quena.bin`      | MarleneAyni, [Freesound 569392](https://freesound.org/people/MarleneAyni/sounds/569392/): "Creative Commons 0". Fifteen detached G-scale harmonic/noise envelope fits.                                                                                                                                                                                                                                                                                      |
+| `flutes-ney.bin`        | avnonsen, [Freesound 440817](https://freesound.org/people/avnonsen/sounds/440817/): "Creative Commons 0". Seven stable single-note harmonic/noise envelope fits from the solo phrase.                                                                                                                                                                                                                                                                       |
+
+The approved local recordings, individual item-page snapshots, direct file URLs,
+quoted licences and access date (2026-10-24) remain in external
+`samples/free/<instrument>/SOURCE.txt`. Corpus cuts and limitations are specified
+in `docs/spec/music-flutes.md`; fitting is reproducible with `tools/analyze/flutes.ts`.
 
 The classic keyboard models contain only modal parameters and envelopes:
 
