@@ -1034,7 +1034,8 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   table maps GM families and representative export programs, with epiano as fallback.
 - The first tempo is global; later tempos go on the containing bar: at its start as
   `tempo`, inside it as `tempoAt` at the nearest whole tick (schema 3; reported only
-  when the tick moves it). Key changes go to the bar's start: a key change inside a
+  when the tick moves it); of several tempos at one tick the last is kept, as it is the
+  one that plays. Key changes go to the bar's start: a key change inside a
   bar reports `key change mid-bar moved to the bar start`, and the last change moved to
   the same bar wins, with a report. Defaults
   are 120 BPM, C major and 4/4. Time-signature changes retain their event time by
