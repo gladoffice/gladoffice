@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Events that tools/lilypond/events.ly records for chords.ly (LilyPond 2.24.4).
+score	1
+context	Global3	Global		
+context	Score2	Score	\new	Global3
+context	Staff1	Staff		Score2
+staff	Staff1	name=	short=	midi=	group=	groupname=	trans=
+context	Voice4	Voice		Staff1
+note	0/1	0/1	Staff1	Voice4	pitch=0/0/0/1	key=60	drum=	dur=2/0/1/1	marks=	grace=
+note	0/1	0/1	Staff1	Voice4	pitch=0/2/0/1	key=64	drum=	dur=2/0/1/1	marks=	grace=
+note	0/1	0/1	Staff1	Voice4	pitch=0/4/0/1	key=67	drum=	dur=2/0/1/1	marks=	grace=
+articulation	0/1	0/1	Staff1	Voice4	type=staccato
+timing	0/1	0/1			bar=1	pos=0/1	len=1/2	sig=2/4	timing=1
+tempo	0/1	0/1			wpm=15/1
+note	1/4	0/1	Staff1	Voice4	pitch=0/1/0/1	key=62	drum=	dur=2/0/1/1	marks=	grace=
+note	1/4	0/1	Staff1	Voice4	pitch=0/3/0/1	key=65	drum=	dur=2/0/1/1	marks=	grace=
+note	1/4	0/1	Staff1	Voice4	pitch=0/5/0/1	key=69	drum=	dur=2/0/1/1	marks=	grace=
+articulation	1/4	0/1	Staff1	Voice4	type=accent
+note	1/2	0/1	Staff1	Voice4	pitch=0/0/0/1	key=60	drum=	dur=1/0/1/1	marks=	grace=
+note	1/2	0/1	Staff1	Voice4	pitch=0/2/0/1	key=64	drum=	dur=1/0/1/1	marks=	grace=
+note	1/2	0/1	Staff1	Voice4	pitch=0/4/0/1	key=67	drum=	dur=1/0/1/1	marks=	grace=
+note	1/2	0/1	Staff1	Voice4	pitch=1/0/0/1	key=72	drum=	dur=1/0/1/1	marks=	grace=
+articulation	1/2	0/1	Staff1	Voice4	type=fermata
+timing	1/2	0/1			bar=2	pos=0/1	len=1/2	sig=2/4	timing=1
+timing	1/1	0/1			bar=3	pos=0/1	len=1/2	sig=2/4	timing=1
+end	1/1	0/1		

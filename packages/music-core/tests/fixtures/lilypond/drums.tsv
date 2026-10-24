@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# Events that tools/lilypond/events.ly records for drums.ly (LilyPond 2.24.4).
+score	1
+context	Global3	Global		
+context	Score2	Score	\new	Global3
+context	DrumStaff1	DrumStaff		Score2
+staff	DrumStaff1	name=	short=	midi=drums	group=	groupname=	trans=
+context	DrumVoice4	DrumVoice		DrumStaff1
+note	0/1	0/1	DrumStaff1	DrumVoice4	pitch=	key=36	drum=bassdrum	dur=2/0/1/1	marks=	grace=
+timing	0/1	0/1			bar=1	pos=0/1	len=1/1	sig=4/4	timing=1
+tempo	0/1	0/1			wpm=15/1
+note	1/4	0/1	DrumStaff1	DrumVoice4	pitch=	key=42	drum=hihat	dur=2/0/1/1	marks=	grace=
+note	1/2	0/1	DrumStaff1	DrumVoice4	pitch=	key=38	drum=snare	dur=2/0/1/1	marks=	grace=
+note	3/4	0/1	DrumStaff1	DrumVoice4	pitch=	key=42	drum=hihat	dur=2/0/1/1	marks=	grace=
+note	1/1	0/1	DrumStaff1	DrumVoice4	pitch=	key=36	drum=bassdrum	dur=1/0/1/1	marks=	grace=
+note	1/1	0/1	DrumStaff1	DrumVoice4	pitch=	key=49	drum=crashcymbal	dur=1/0/1/1	marks=	grace=
+timing	1/1	0/1			bar=2	pos=0/1	len=1/1	sig=4/4	timing=1
+note	3/2	0/1	DrumStaff1	DrumVoice4	pitch=	key=38	drum=snare	dur=1/0/1/1	marks=	grace=
+timing	2/1	0/1			bar=3	pos=0/1	len=1/1	sig=4/4	timing=1
+end	2/1	0/1		
