@@ -10,7 +10,7 @@ import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, shelfPool } from './shelf-co
  * together.
  */
 export const CATALOGUE_BUDGETS = {
-  catalogue: 256 * 1024,
+  catalogue: 500 * 1024,
   search: 1024 * 1024,
   shard: 128 * 1024,
   summary: 250 * 1024,

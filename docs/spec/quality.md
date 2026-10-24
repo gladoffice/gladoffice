@@ -99,16 +99,21 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   `search/<category>.json` and the lexicon shards the query needs, and each file is
   compressed, cached and reused on its own. The ceilings, Brotli quality 11, each file
   alone (`CATALOGUE_BUDGETS` in `packages/templates/scripts/catalog-files.mjs`): a category
-  catalogue or names file below 256 KiB, a category search file below 1,024 KiB, a
-  per-language shard (`search/lexicon.<lang>.json`, `search/looks.<lang>.json`) below
+  catalogue or names file below 500 KiB (512,000 bytes), a category search file below
+  1,024 KiB, a per-language shard (`search/lexicon.<lang>.json`, `search/looks.<lang>.json`) below
   128 KiB, and the global summary with the Home shelf candidates below 250 KiB together.
   The category ceilings are sized for the planned 2,000 presentations, the largest
   category: about 110 bytes of catalogue and 450 bytes of search data each (owner,
   2026-10-17: the 100 and 512 KiB first set on 2026-10-15 did not allow for the planned
   counts; with 1,108 templates Presentation reached 120 KiB of catalogue and 555 KiB of
   search data, half of it the category's lexicon). Never raise them to fit growth: a
-  category that outgrows one is split or its data trimmed. There is no ceiling over all
-  categories: the earlier 700 KiB for catalogue data and 1,800 KiB for search data were
+  category that outgrows one is split or its data trimmed. One exception, by the owner
+  (2026-10-24): the catalogue ceiling went from 256 KiB to 500 KiB when Dot's package B
+  brought Presentation to 2,267 templates and 279 KiB, instead of splitting the file. A
+  category catalogue loads only when its gallery opens, the extra ~23 KB cost nothing
+  measurable, and the growth expected (about 1,120 more of Dot's templates and about 308
+  Codex templates) reaches about 360–380 KB, which 500 KiB leaves room for. There is no
+  ceiling over all categories: the earlier 700 KiB for catalogue data and 1,800 KiB for search data were
   dropped on 2026-10-21, when 7,214 templates had brought the search data, measured as
   one merged file the browser never downloads, to 1,799.5 KiB. The global summary holds
   only id, category and available text translations, with a separate small set of Home
