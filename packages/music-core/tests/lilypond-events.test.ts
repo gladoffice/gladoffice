@@ -234,6 +234,16 @@ describe('LilyPond events → MusicXML', () => {
     expect(value(child(child(root, 'part-list'), 'score-part'), 'part-name')).toBe('Clarinet in B♭')
   })
 
+  it('lets a bar whose voice stops early (a spacer) last to its end', async () => {
+    const { root, doc } = await convert('spacer')
+    const first = children(child(root, 'part'), 'measure')[0]!
+    expect(children(first, 'forward').map((f) => value(f, 'duration'))).toEqual(['3'])
+    expect(flat(doc).map((n) => [n.pitches[0], n.start])).toEqual([
+      [60, 0],
+      [62, 4 * Q],
+    ])
+  })
+
   it('takes <sound tempo> from the given MIDI tempo map', async () => {
     const text = await fixture('pickup.tsv')
     const { xml } = eventsToMusicXml(text, {
