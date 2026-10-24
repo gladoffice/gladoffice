@@ -81,6 +81,9 @@ describe('shipped static headers', () => {
     const hash = createHash('sha256').update(scripts[0]!).digest('base64')
     for (const path of ['/web-present.html', '/web-present']) {
       const headers = headersForPath(rules, path)
+      // the frame is sandboxed, so its own origin is opaque: Firefox needs this to load it
+      // under the site's Cross-Origin-Embedder-Policy
+      expect(headers['Cross-Origin-Resource-Policy']).toBe('cross-origin')
       const policy = headers['Content-Security-Policy']!
       const directives = new Map(
         policy.split(';').map((d) => {
