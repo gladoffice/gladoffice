@@ -4,8 +4,10 @@
     BPM_RANGE,
     MASTER_RANGES,
     MIX_RANGES,
-    PRESET_NAMES,
+    PRESET_GROUPS,
     REVERB_RANGES,
+    presetAuthor,
+    presetSource,
     effectiveParams,
     paramSpecs,
     type DrumPattern,
@@ -15,6 +17,7 @@
   import {
     KEYS,
     TIME_SIGNATURES,
+    groupLabel,
     keyLabel,
     paramLabel,
     presetLabel,
@@ -109,11 +112,21 @@
                   },
                 ])}
             >
-              {#each PRESET_NAMES as preset (preset)}
-                <option value={preset}>{presetLabel(preset, strings)}</option>
+              {#each PRESET_GROUPS as { group, presets } (group)}
+                <optgroup label={groupLabel(group, strings)}>
+                  {#each presets as preset (preset)}
+                    <option value={preset}>{presetLabel(preset, strings)}</option>
+                  {/each}
+                </optgroup>
               {/each}
             </select>
           </label>
+          <p class="music-preset-credit">
+            {t('presetAuthor', {
+              author: presetAuthor(track.instrument.preset),
+            })}{#if presetSource(track.instrument.preset)}
+              · {t('presetSource', { source: presetSource(track.instrument.preset)! })}{/if}
+          </p>
           {#each [['gainDb', 'gain', MIX_RANGES.gainDb, 0.5], ['pan', 'pan', MIX_RANGES.pan, 0.05], ['reverbSend', 'reverbSend', MIX_RANGES.reverbSend, 0.05]] as const as [field, key, range, step] (field)}
             <label class="music-field">
               <span>{t(key)}</span>

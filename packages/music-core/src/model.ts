@@ -4,6 +4,10 @@
  * in ticks (1/192 of a whole note), instrument presets with their parameters, and defaults.
  */
 
+import { CLASSIC_KEYS } from './synth/instruments'
+import { VOICES } from './synth/instruments/index'
+import type { Voice } from './synth/instruments/voice'
+
 /** The newest schema this app writes and reads; schema 1 is still read and written. */
 export const SCHEMA_VERSION = 2
 export const SCHEMA_VERSIONS = [1, 2] as const
@@ -371,17 +375,8 @@ export interface ParamSpec {
   unit?: 's' | 'Hz' | 'cents' | ''
 }
 
-export const PRESETS = {
-  epiano: {
-    range: [21, 108],
-    params: {
-      index: { default: 1.6, min: 0, max: 8, step: 0.05 },
-      indexDecay: { default: 4, min: 0, max: 40, step: 0.1 },
-      decay: { default: 1.4, min: 0, max: 20, step: 0.05 },
-      release: { default: 0.35, min: 0.01, max: 5, step: 0.01, unit: 's' },
-      tine: { default: 0.06, min: 0, max: 1, step: 0.01 },
-    },
-  },
+const CORE_PRESETS = {
+  epiano: CLASSIC_KEYS.epiano,
   pluck: {
     range: [28, 100],
     params: {
@@ -435,32 +430,8 @@ export const PRESETS = {
       level: { default: 0.25, min: 0, max: 1, step: 0.01 },
     },
   },
-  organ: {
-    range: [24, 96],
-    params: {
-      d16: { default: 8, min: 0, max: 8, step: 1 },
-      d513: { default: 8, min: 0, max: 8, step: 1 },
-      d8: { default: 8, min: 0, max: 8, step: 1 },
-      d4: { default: 0, min: 0, max: 8, step: 1 },
-      d223: { default: 0, min: 0, max: 8, step: 1 },
-      d2: { default: 0, min: 0, max: 8, step: 1 },
-      d135: { default: 0, min: 0, max: 8, step: 1 },
-      d113: { default: 0, min: 0, max: 8, step: 1 },
-      d1: { default: 0, min: 0, max: 8, step: 1 },
-      attack: { default: 0.01, min: 0.001, max: 2, step: 0.001, unit: 's' },
-      release: { default: 0.08, min: 0.01, max: 3, step: 0.01, unit: 's' },
-    },
-  },
-  bell: {
-    range: [48, 108],
-    params: {
-      ratio: { default: 3.5, min: 0.5, max: 12, step: 0.01 },
-      index: { default: 4, min: 0, max: 16, step: 0.1 },
-      indexDecay: { default: 2, min: 0, max: 40, step: 0.1 },
-      decay: { default: 1.5, min: 0, max: 20, step: 0.05 },
-      release: { default: 1, min: 0.01, max: 8, step: 0.01, unit: 's' },
-    },
-  },
+  organ: CLASSIC_KEYS.organ,
+  bell: CLASSIC_KEYS.bell,
   squareLead: {
     range: [36, 96],
     params: {
@@ -484,9 +455,64 @@ export const PRESETS = {
   },
 } satisfies Record<string, { range: [number, number]; params: Record<string, ParamSpec> }>
 
+export const PRESETS: Record<
+  keyof typeof CORE_PRESETS | keyof typeof VOICES,
+  { range: [number, number]; params: Record<string, ParamSpec> }
+> = { ...CORE_PRESETS, ...VOICES }
+
 export type InstrumentPreset = keyof typeof PRESETS
 export const PRESET_NAMES = Object.keys(PRESETS) as InstrumentPreset[]
-export const DRUM_PRESETS: InstrumentPreset[] = ['kick', 'snare', 'hat']
+
+/** The families of the editor's preset menu, in menu order. */
+export const PRESET_GROUP_NAMES = [
+  'keys',
+  'plucked',
+  'bowed',
+  'winds',
+  'synth',
+  'percussion',
+] as const
+export type PresetGroup = (typeof PRESET_GROUP_NAMES)[number]
+const CORE_GROUPS: Record<keyof typeof CORE_PRESETS, PresetGroup> = {
+  epiano: 'keys',
+  organ: 'keys',
+  bell: 'keys',
+  pluck: 'synth',
+  pad: 'synth',
+  bass: 'synth',
+  squareLead: 'synth',
+  stringPad: 'synth',
+  kick: 'percussion',
+  snare: 'percussion',
+  hat: 'percussion',
+}
+const familyVoice = (preset: InstrumentPreset): Voice | undefined =>
+  (CLASSIC_KEYS as Record<string, Voice>)[preset] ?? (VOICES as Record<string, Voice>)[preset]
+export const presetGroup = (preset: InstrumentPreset): PresetGroup =>
+  preset in CORE_GROUPS
+    ? CORE_GROUPS[preset as keyof typeof CORE_PRESETS]
+    : familyVoice(preset)!.group
+/** The music editor's agent wrote the original presets. */
+const CORE_AUTHOR = 'Claude Opus 5.5'
+/** Who wrote the preset: a person, or the model and effort that did. */
+export const presetAuthor = (preset: InstrumentPreset): string =>
+  familyVoice(preset)?.author ?? CORE_AUTHOR
+/** The recordings a data-driven preset was fitted to, if any. */
+export const presetSource = (preset: InstrumentPreset): string | undefined =>
+  familyVoice(preset)?.source
+/** Every preset by family, in menu order; families without presets are left out. */
+export const PRESET_GROUPS = PRESET_GROUP_NAMES.map((group) => ({
+  group,
+  presets: PRESET_NAMES.filter((preset) => presetGroup(preset) === group),
+})).filter((g) => g.presets.length > 0)
+export const DRUM_PRESETS: InstrumentPreset[] = [
+  'kick',
+  'snare',
+  'hat',
+  ...(Object.entries(VOICES) as [InstrumentPreset, Voice][])
+    .filter(([, voice]) => voice.drum)
+    .map(([name]) => name),
+]
 
 export function paramSpecs(preset: InstrumentPreset): Record<string, ParamSpec> {
   return PRESETS[preset].params as Record<string, ParamSpec>

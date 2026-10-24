@@ -3,7 +3,14 @@
  * What the editor shows for names the app stores in English (docs/spec/i18n.md,
  * Dictionaries): presets, parameters, roles, keys, and the default track names.
  */
-import type { InstrumentPreset, Issue, MusicDoc, Track, TrackRole } from '@gladoffice/music-core'
+import type {
+  InstrumentPreset,
+  Issue,
+  MusicDoc,
+  PresetGroup,
+  Track,
+  TrackRole,
+} from '@gladoffice/music-core'
 import type { Params } from '@gladoffice/i18n'
 import { translate, type MusicKey, type MusicStrings } from './strings'
 
@@ -23,6 +30,9 @@ export function keyLabel(key: string, strings: MusicStrings): string {
 
 export const presetLabel = (preset: InstrumentPreset, strings: MusicStrings) =>
   translate(strings, `preset_${preset}` as MusicKey)
+
+export const groupLabel = (group: PresetGroup, strings: MusicStrings) =>
+  translate(strings, `group_${group}` as MusicKey)
 
 export const paramLabel = (name: string, strings: MusicStrings) =>
   translate(strings, `param_${name}` as MusicKey)

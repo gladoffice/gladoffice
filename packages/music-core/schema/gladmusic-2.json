@@ -45,7 +45,10 @@
             },
             "license": {
               "type": "string",
-              "enum": ["CC0", "public-domain"]
+              "enum": [
+                "CC0",
+                "public-domain"
+              ]
             },
             "deviations": {
               "maxItems": 100000,
@@ -55,7 +58,10 @@
                 "properties": {
                   "kind": {
                     "type": "string",
-                    "enum": ["dropped", "approximated"]
+                    "enum": [
+                      "dropped",
+                      "approximated"
+                    ]
                   },
                   "part": {
                     "type": "string",
@@ -75,16 +81,25 @@
                     "maxLength": 1000
                   }
                 },
-                "required": ["kind", "what"],
+                "required": [
+                  "kind",
+                  "what"
+                ],
                 "additionalProperties": false
               }
             }
           },
-          "required": ["url", "license", "deviations"],
+          "required": [
+            "url",
+            "license",
+            "deviations"
+          ],
           "additionalProperties": false
         }
       },
-      "required": ["title"],
+      "required": [
+        "title"
+      ],
       "additionalProperties": false
     },
     "global": {
@@ -124,7 +139,11 @@
           ]
         }
       },
-      "required": ["bpm", "key", "timeSig"],
+      "required": [
+        "bpm",
+        "key",
+        "timeSig"
+      ],
       "additionalProperties": false
     },
     "seed": {
@@ -169,7 +188,10 @@
                         "maxLength": 32
                       }
                     },
-                    "required": ["beat", "symbol"],
+                    "required": [
+                      "beat",
+                      "symbol"
+                    ],
                     "additionalProperties": false
                   }
                 },
@@ -254,7 +276,9 @@
                               ]
                             }
                           },
-                          "required": ["base"],
+                          "required": [
+                            "base"
+                          ],
                           "additionalProperties": false
                         },
                         "tie": {
@@ -342,12 +366,19 @@
                               ]
                             }
                           },
-                          "required": ["n", "m", "unit"],
+                          "required": [
+                            "n",
+                            "m",
+                            "unit"
+                          ],
                           "additionalProperties": false
                         },
                         "grace": {
                           "type": "string",
-                          "enum": ["acciaccatura", "appoggiatura"]
+                          "enum": [
+                            "acciaccatura",
+                            "appoggiatura"
+                          ]
                         },
                         "art": {
                           "minItems": 1,
@@ -355,23 +386,46 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": ["staccato", "accent", "tenuto", "fermata"]
+                            "enum": [
+                              "staccato",
+                              "accent",
+                              "tenuto",
+                              "fermata"
+                            ]
                           }
                         },
                         "dyn": {
                           "type": "string",
-                          "enum": ["pp", "p", "mp", "mf", "f", "ff"]
+                          "enum": [
+                            "pp",
+                            "p",
+                            "mp",
+                            "mf",
+                            "f",
+                            "ff"
+                          ]
                         },
                         "hairpin": {
                           "type": "string",
-                          "enum": ["cresc", "dim", "end"]
+                          "enum": [
+                            "cresc",
+                            "dim",
+                            "end"
+                          ]
                         },
                         "pedal": {
                           "type": "string",
-                          "enum": ["down", "up", "change"]
+                          "enum": [
+                            "down",
+                            "up",
+                            "change"
+                          ]
                         }
                       },
-                      "required": ["pitch", "dur"],
+                      "required": [
+                        "pitch",
+                        "dur"
+                      ],
                       "additionalProperties": false
                     }
                   }
@@ -398,7 +452,10 @@
                                 "maximum": 127
                               }
                             },
-                            "required": ["role", "low"],
+                            "required": [
+                              "role",
+                              "low"
+                            ],
                             "additionalProperties": false
                           },
                           {
@@ -455,7 +512,14 @@
                                 }
                               }
                             },
-                            "required": ["role", "low", "rootLow", "order", "rate", "velocities"],
+                            "required": [
+                              "role",
+                              "low",
+                              "rootLow",
+                              "order",
+                              "rate",
+                              "velocities"
+                            ],
                             "additionalProperties": false
                           },
                           {
@@ -492,12 +556,20 @@
                                       "maximum": 24
                                     }
                                   },
-                                  "required": ["beat", "dur", "interval"],
+                                  "required": [
+                                    "beat",
+                                    "dur",
+                                    "interval"
+                                  ],
                                   "additionalProperties": false
                                 }
                               }
                             },
-                            "required": ["role", "low", "hits"],
+                            "required": [
+                              "role",
+                              "low",
+                              "hits"
+                            ],
                             "additionalProperties": false
                           },
                           {
@@ -523,7 +595,10 @@
                                 "maximum": 127
                               }
                             },
-                            "required": ["role", "steps"],
+                            "required": [
+                              "role",
+                              "steps"
+                            ],
                             "additionalProperties": false
                           }
                         ]
@@ -588,7 +663,10 @@
                       "maximum": 512
                     }
                   },
-                  "required": ["bpm", "bars"],
+                  "required": [
+                    "bpm",
+                    "bars"
+                  ],
                   "additionalProperties": false
                 },
                 "repeatStart": {
@@ -616,7 +694,10 @@
                 },
                 "jump": {
                   "type": "string",
-                  "enum": ["dc", "ds"]
+                  "enum": [
+                    "dc",
+                    "ds"
+                  ]
                 },
                 "fine": {
                   "type": "boolean",
@@ -631,7 +712,9 @@
                   "const": true
                 }
               },
-              "required": ["notes"],
+              "required": [
+                "notes"
+              ],
               "additionalProperties": false
             }
           },
@@ -657,7 +740,10 @@
                           "maximum": 127
                         }
                       },
-                      "required": ["role", "low"],
+                      "required": [
+                        "role",
+                        "low"
+                      ],
                       "additionalProperties": false
                     },
                     {
@@ -714,7 +800,14 @@
                           }
                         }
                       },
-                      "required": ["role", "low", "rootLow", "order", "rate", "velocities"],
+                      "required": [
+                        "role",
+                        "low",
+                        "rootLow",
+                        "order",
+                        "rate",
+                        "velocities"
+                      ],
                       "additionalProperties": false
                     },
                     {
@@ -751,12 +844,20 @@
                                 "maximum": 24
                               }
                             },
-                            "required": ["beat", "dur", "interval"],
+                            "required": [
+                              "beat",
+                              "dur",
+                              "interval"
+                            ],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": ["role", "low", "hits"],
+                      "required": [
+                        "role",
+                        "low",
+                        "hits"
+                      ],
                       "additionalProperties": false
                     },
                     {
@@ -782,7 +883,10 @@
                           "maximum": 127
                         }
                       },
-                      "required": ["role", "steps"],
+                      "required": [
+                        "role",
+                        "steps"
+                      ],
                       "additionalProperties": false
                     }
                   ]
@@ -794,7 +898,11 @@
             }
           }
         },
-        "required": ["id", "name", "bars"],
+        "required": [
+          "id",
+          "name",
+          "bars"
+        ],
         "additionalProperties": false
       }
     },
@@ -823,11 +931,19 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["notes", "auto"]
+            "enum": [
+              "notes",
+              "auto"
+            ]
           },
           "role": {
             "type": "string",
-            "enum": ["pad", "arp", "bass", "drums"]
+            "enum": [
+              "pad",
+              "arp",
+              "bass",
+              "drums"
+            ]
           },
           "pattern": {
             "oneOf": [
@@ -844,7 +960,10 @@
                     "maximum": 127
                   }
                 },
-                "required": ["role", "low"],
+                "required": [
+                  "role",
+                  "low"
+                ],
                 "additionalProperties": false
               },
               {
@@ -901,7 +1020,14 @@
                     }
                   }
                 },
-                "required": ["role", "low", "rootLow", "order", "rate", "velocities"],
+                "required": [
+                  "role",
+                  "low",
+                  "rootLow",
+                  "order",
+                  "rate",
+                  "velocities"
+                ],
                 "additionalProperties": false
               },
               {
@@ -938,12 +1064,20 @@
                           "maximum": 24
                         }
                       },
-                      "required": ["beat", "dur", "interval"],
+                      "required": [
+                        "beat",
+                        "dur",
+                        "interval"
+                      ],
                       "additionalProperties": false
                     }
                   }
                 },
-                "required": ["role", "low", "hits"],
+                "required": [
+                  "role",
+                  "low",
+                  "hits"
+                ],
                 "additionalProperties": false
               },
               {
@@ -969,7 +1103,10 @@
                     "maximum": 127
                   }
                 },
-                "required": ["role", "steps"],
+                "required": [
+                  "role",
+                  "steps"
+                ],
                 "additionalProperties": false
               }
             ]
@@ -990,7 +1127,81 @@
                   "organ",
                   "bell",
                   "squareLead",
-                  "stringPad"
+                  "stringPad",
+                  "harpsichord",
+                  "celesta",
+                  "musicBox",
+                  "vibraphone",
+                  "marimba",
+                  "xylophone",
+                  "glockenspiel",
+                  "nylonGuitar",
+                  "steelGuitar",
+                  "cleanGuitar",
+                  "distortionGuitar",
+                  "fingerBass",
+                  "slapBass",
+                  "harp",
+                  "banjo",
+                  "mandolin",
+                  "ukulele",
+                  "oud",
+                  "kora",
+                  "charango",
+                  "sitar",
+                  "koto",
+                  "guzheng",
+                  "pipa",
+                  "violin",
+                  "cello",
+                  "erhu",
+                  "fiddle",
+                  "flute",
+                  "dizi",
+                  "shakuhachi",
+                  "quena",
+                  "ney",
+                  "clarinet",
+                  "saxophone",
+                  "harmonica",
+                  "trumpet",
+                  "brassSection",
+                  "frenchHorn",
+                  "trombone",
+                  "tuba",
+                  "accordion",
+                  "bandoneon",
+                  "bagpipe",
+                  "sawLead",
+                  "supersaw",
+                  "sub808",
+                  "fmBass",
+                  "choir",
+                  "clap",
+                  "shaker",
+                  "tambourine",
+                  "toms",
+                  "kickDrum",
+                  "snareDrum",
+                  "crash",
+                  "ride",
+                  "hiHat",
+                  "cowbell",
+                  "woodblock",
+                  "triangle",
+                  "congas",
+                  "bongos",
+                  "djembe",
+                  "cajon",
+                  "tabla",
+                  "taiko",
+                  "timpani",
+                  "gong",
+                  "steelpan",
+                  "piano",
+                  "viola",
+                  "doubleBass",
+                  "stringSection"
                 ]
               },
               "params": {
@@ -1003,7 +1214,10 @@
                 }
               }
             },
-            "required": ["preset", "params"],
+            "required": [
+              "preset",
+              "params"
+            ],
             "additionalProperties": false
           },
           "mix": {
@@ -1025,11 +1239,23 @@
                 "type": "boolean"
               }
             },
-            "required": ["gainDb", "pan", "reverbSend", "mute", "solo"],
+            "required": [
+              "gainDb",
+              "pan",
+              "reverbSend",
+              "mute",
+              "solo"
+            ],
             "additionalProperties": false
           }
         },
-        "required": ["id", "name", "kind", "instrument", "mix"],
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "instrument",
+          "mix"
+        ],
         "additionalProperties": false
       }
     },
@@ -1052,7 +1278,12 @@
               "type": "number"
             }
           },
-          "required": ["decay", "preDelayMs", "damping", "wet"],
+          "required": [
+            "decay",
+            "preDelayMs",
+            "damping",
+            "wet"
+          ],
           "additionalProperties": false
         },
         "driveDb": {
@@ -1065,7 +1296,12 @@
           "type": "boolean"
         }
       },
-      "required": ["reverb", "driveDb", "gainDb", "limiter"],
+      "required": [
+        "reverb",
+        "driveDb",
+        "gainDb",
+        "limiter"
+      ],
       "additionalProperties": false
     }
   },

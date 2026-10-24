@@ -1,0 +1,19 @@
+{
+  "times": [0, 0.002, 0.005, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1, 1.6, 2.56, 4, 6, 8],
+  "noiseTimes": [0, 0.002, 0.005, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 4, 8],
+  "bands": [
+    50, 71, 100, 141, 200, 283, 400, 566, 800, 1131, 1600, 2263, 3200, 4525, 6400, 9051, 12800,
+    18102
+  ],
+  "q": 1.85,
+  "notes": [
+    {
+      "midi": 49,
+      "velocity": 0.6,
+      "modes": [1, 1.5, 1.98, 2.44, 2.94, 0.7349, 2.1083, 3.2718, 4.0505, 5.0482, 6.2884],
+      "noise": "GDdqk6XFtndtYmQAAAAgPnKettG4h35zdQAAACNBcqXc3MSUioCBAAAAJkdzrcjSxJyPf3sAAAApR3e4y8Suk4h3bQAAAC0/dr+00qmclINsAAAAKjVxu6+un5OHemgAAAAhK2uxxLOrl4BycgAAABYcZLK+saiTfmpSAAAADQ9rtbGsqZ+KdlEAAAAEBGaxoqKimoRpPAAAAAAAYKuYmJaMc1IjAAAAAABaoY6JhHdcPA8AAAAAAFGQf3dxY0goAQAAAAAARXxtZF5QNhYAAAAAAAA/al5RSz4lBQAAAAAAADtaTj03KhEAAAAAAAAAJkE8IhgMAAAAAAAA",
+      "noiseRms": 0.0141,
+      "levels": "tra2traxmol4alAaAAAAAKqqqqqnrJhsaF5LFwAAAACUlJSUoqWKjIJxYkgYAAAAj4+Pj5iOgYN5aFM4DwAAAJycnJyZiY5+cmJgTSwEAACYmJiYmJlwcnBnWEUoAAAAhYWFhZibj46EcmNEEgAAAJiYmJiZi4mDdWldQxkAAACOjo6OiouJd2JeVDUSBwAAiIiIiI6FfIRuaVc9EAAAAICAgIB+gHODd1NDGAAAAAA="
+    }
+  ]
+}

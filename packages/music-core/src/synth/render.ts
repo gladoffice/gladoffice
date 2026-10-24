@@ -6,7 +6,7 @@
  * a full render.
  */
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
-import { effectiveParams, type Master, type MusicDoc, type Track } from '../model'
+import { DRUM_PRESETS, effectiveParams, type Master, type MusicDoc, type Track } from '../model'
 import { renderVoice, voiceSeconds } from './instruments'
 import { hash32, mulberry32 } from './prng'
 import { reverbPlan, reverberate } from './reverb'
@@ -72,7 +72,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
   return specs
 }
 
-const DRUMS = new Set(['kick', 'snare', 'hat'])
+const DRUMS = new Set<string>(DRUM_PRESETS)
 
 /** Rendered voices by content, so a repeated note or drum hit renders once. */
 const voices = new Map<string, Float32Array>()

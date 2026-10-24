@@ -416,3 +416,37 @@ and [license statement](https://github.com/OpenScore/Lieder#license-and-acknowle
 
 The adjacent hand-written MusicXML files are Apache-2.0 format-feature unit fixtures,
 not classical library content.
+## Instrument models fitted to recordings
+
+GladOffice ships no recorded audio. The data files in `packages/music-core/models/` are
+parameters measured from reference recordings (partial and noise envelopes, body
+responses, band energies) by the tools in `packages/music-core/tools/analyze/`
+(docs/spec/music.md, Realism). The recordings themselves stay outside the repository.
+Only these sources are used:
+
+- **University of Iowa Electronic Music Studios, Musical Instrument Samples (MIS)**,
+  https://theremin.music.uiowa.edu/MIS.html: "Since 1997, these recordings have been
+  freely available on this website and may be downloaded and used for any projects,
+  without restrictions."
+- **CC0 or public domain** recordings, each checked on its own page (Freesound items whose
+  page reads "Creative Commons 0", http://creativecommons.org/publicdomain/zero/1.0/).
+  No CC-BY, share-alike, non-commercial or no-derivatives material is used.
+
+| Data file          | Fitted to                                                            |
+| ------------------ | -------------------------------------------------------------------- |
+| `piano.bin`        | Iowa MIS piano: Steinway & Sons model B, 87 notes (pp, mf, ff)       |
+| `body-guitar.json` | Iowa MIS guitar: Raimundo 118 classical guitar, nylon strings (2011) |
+
+The classic keyboard models contain only modal parameters and envelopes:
+
+| Data file            | Reference and licence                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `classic-bell.json`  | Versilian Studios LLC, [VCSL Tubular Bells 1](https://github.com/sgossner/VCSL/tree/master/Idiophones/Struck%20Idiophones/Tubular%20Bells%201), [licence](https://github.com/sgossner/VCSL/blob/master/LICENSE): "CC0 1.0 Universal". Frequencies and amplitude envelopes measured from 18 notes. |
+| `classic-organ.json` | hammondman, [tonewheel organ sound samples](https://freesound.org/people/hammondman/packs/18844/), 13 individually checked item pages (333754, 333759–333770): "Creative Commons 0". HQ MP3 previews, real organ with slow rotary speaker; harmonic envelopes measured.                           |
+
+Per-item page URLs, preview URLs, quoted licences and retrieval date (2026-10-24)
+are in the reference folders' `SOURCE.txt` outside the repository. The electric piano
+uses published acoustics without recorded assets. jRhodes was excluded because its
+upstream sample licence conflicts with the CC0 statement in a downstream SFZ file.
+
+Each data-driven preset names its source in its `source` field, shown in the editor.

@@ -9,5 +9,5 @@
       "@gladoffice/platform/op-catalog": ["../platform/src/op-catalog.ts"]
     }
   },
-  "include": ["src", "tests", "scripts", "vitest.config.ts"]
+  "include": ["src", "tests", "scripts", "tools", "vitest.config.ts"]
 }

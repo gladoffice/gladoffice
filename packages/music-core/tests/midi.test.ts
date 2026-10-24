@@ -18,7 +18,8 @@ import {
   type NoteEvent,
 } from '../src/index'
 import { importMidi, exportMidi } from '../src/interchange/midi'
-import { programForPreset, presetForProgram } from '../src/interchange/gm'
+import { drumKeyForPreset, programForPreset, presetForProgram } from '../src/interchange/gm'
+import { DRUM_PRESETS, PRESETS, type InstrumentPreset } from '../src/model'
 
 type Wire = { at: number; data: number[] }
 const be = (n: number, length: number): number[] =>
@@ -182,14 +183,33 @@ describe('Standard MIDI File interchange', () => {
       'bell',
       'epiano',
     ] as const
-    presets.forEach((preset, family) => {
-      for (let p = family * 8; p < family * 8 + 8; p++) expect(presetForProgram(p, 0)).toBe(preset)
-    })
-    for (const preset of new Set(presets)) {
+    // a program with no exact preset falls back to its family's first preset
+    const exact = new Set(
+      Object.keys(PRESETS).flatMap((p) => {
+        const program = programForPreset(p as InstrumentPreset)
+        return presetForProgram(program, 0) === p ? [program] : []
+      }),
+    )
+    for (const program of [15, 76, 78, 79, 96, 112, 127])
+      expect(presets).toContain(presetForProgram(program, 0))
+    for (const preset of Object.keys(PRESETS) as InstrumentPreset[]) {
       expect(programForPreset(preset)).toBeGreaterThanOrEqual(0)
       expect(programForPreset(preset)).toBeLessThan(128)
-      expect(presetForProgram(programForPreset(preset), 0)).toBe(preset)
+      if (DRUM_PRESETS.includes(preset)) expect(drumKeyForPreset(preset)).toBeDefined()
     }
+    for (const preset of new Set(presets))
+      expect(presetForProgram(programForPreset(preset), 0)).toBe(preset)
+    expect(exact.size).toBeGreaterThan(50)
+    for (const [program, preset] of [
+      [0, 'piano'],
+      [24, 'nylonGuitar'],
+      [40, 'violin'],
+      [56, 'trumpet'],
+      [73, 'flute'],
+      [107, 'koto'],
+      [114, 'steelpan'],
+    ] as const)
+      expect(presetForProgram(program, 0)).toBe(preset)
     for (const [preset, keys] of [
       ['kick', [35, 36]],
       ['snare', [38, 40]],
@@ -238,7 +258,7 @@ describe('Standard MIDI File interchange', () => {
     expect(doc.meta.title).toBe('Chosen title')
     expect(doc.tracks).toHaveLength(3)
     expect(doc.tracks.map((t) => t.name)).toEqual(['Part', 'Part', 'Acoustic Guitar (nylon)'])
-    expect(doc.tracks[0]!.instrument.preset).toBe('pluck')
+    expect(doc.tracks[0]!.instrument.preset).toBe('nylonGuitar')
     expect(report.some((r) => /program change/i.test(r.what))).toBe(true)
     full(doc)
   })
@@ -384,8 +404,8 @@ describe('Standard MIDI File interchange', () => {
             ...note(0, 120, 42, 9),
             ...note(240, 360, 44, 9),
             ...note(720, 840, 46, 9),
-            ...note(0, 120, 49, 9),
-            ...note(480, 600, 49, 9),
+            ...note(0, 120, 75, 9),
+            ...note(480, 600, 75, 9),
           ],
         ],
         0,
@@ -403,7 +423,7 @@ describe('Standard MIDI File interchange', () => {
       role: 'drums',
       steps: [0.5, ...Array(15).fill(0)],
     })
-    expect(report.filter((r) => /drum note 49/.test(r.what))).toHaveLength(1)
+    expect(report.filter((r) => /drum note 75/.test(r.what))).toHaveLength(1)
     expect(arrange(doc).tracks.map((t) => t.events.length)).toEqual([2, 2, 3])
     full(doc)
   })
