@@ -416,6 +416,7 @@ and [license statement](https://github.com/OpenScore/Lieder#license-and-acknowle
 
 The adjacent hand-written MusicXML files are Apache-2.0 format-feature unit fixtures,
 not classical library content.
+
 ## Instrument models fitted to recordings
 
 GladOffice ships no recorded audio. The data files in `packages/music-core/models/` are
@@ -450,3 +451,81 @@ uses published acoustics without recorded assets. jRhodes was excluded because i
 upstream sample licence conflicts with the CC0 statement in a downstream SFZ file.
 
 Each data-driven preset names its source in its `source` field, shown in the editor.
+
+Every file in `packages/music-core/models/` and the preset that loads it (2026-10-24
+integration audit). The reference recordings, their licences and the analysis are named
+in that preset's `source` field and its family spec (`docs/spec/music-*.md`):
+
+| Data file                                                | Preset (its `source` names the reference)               |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| `bands-clap.json`                                        | clap                                                    |
+| `bands-cowbell.json`                                     | cowbell                                                 |
+| `bands-crash.json`                                       | crash                                                   |
+| `bands-gong.json`                                        | gong                                                    |
+| `bands-hihat.json`                                       | hiHat                                                   |
+| `bands-kick.json`                                        | kickDrum                                                |
+| `bands-percussion-taiko.json`                            | taiko                                                   |
+| `bands-ride.json`                                        | ride                                                    |
+| `bands-shaker.json`                                      | shaker                                                  |
+| `bands-snare.json`                                       | snareDrum                                               |
+| `bands-tambourine.json`                                  | tambourine                                              |
+| `bands-toms.json`                                        | toms                                                    |
+| `bands-triangle.json`                                    | triangle                                                |
+| `bands-woodblock.json`                                   | woodblock                                               |
+| `body-banjo.json`                                        | banjo                                                   |
+| `body-guitar.json`                                       | nylonGuitar, steelGuitar                                |
+| `body-guzheng.json`                                      | guzheng                                                 |
+| `body-harp.json`                                         | harp                                                    |
+| `body-koto.json`                                         | koto                                                    |
+| `body-mandolin.json`                                     | mandolin                                                |
+| `body-pipa.json`                                         | pipa                                                    |
+| `body-ukulele.json`                                      | ukulele                                                 |
+| `body-world-charango.json`                               | charango                                                |
+| `body-world-kora.json`                                   | kora                                                    |
+| `body-world-oud.json`                                    | oud                                                     |
+| `brass-horn.bin`                                         | frenchHorn                                              |
+| `brass-trumpet.bin`, `brass-trumpet-vib.bin`             | trumpet, brassSection                                   |
+| `brass-section-trombone.bin`                             | brassSection                                            |
+| `trombone.bin`                                           | trombone                                                |
+| `tuba.bin`                                               | tuba                                                    |
+| `violin.bin`, `viola.bin`, `cello.bin`, `doubleBass.bin` | violin, viola, cello, doubleBass, fiddle, stringSection |
+| `classic-bell.json`                                      | bell                                                    |
+| `classic-organ.json`                                     | organ                                                   |
+| `electric-cleanGuitar.json`                              | cleanGuitar                                             |
+| `electric-distortionGuitar.json`                         | distortionGuitar                                        |
+| `electric-fingerBass.json`                               | fingerBass                                              |
+| `electric-slapBass.json`                                 | slapBass                                                |
+| `flute.bin`, `flute-straight.bin`                        | flute                                                   |
+| `keys-celesta.bin`                                       | celesta                                                 |
+| `keys-glockenspiel.bin`                                  | glockenspiel                                            |
+| `keys-harpsichord.bin`                                   | harpsichord                                             |
+| `keys-marimba.bin`                                       | marimba                                                 |
+| `keys-music-box.bin`                                     | musicBox                                                |
+| `keys-vibraphone.bin`                                    | vibraphone                                              |
+| `keys-xylophone.bin`                                     | xylophone                                               |
+| `modal-steelpan.json`                                    | steelpan                                                |
+| `modal-timpani.json`                                     | timpani                                                 |
+| `modes-congas.json`                                      | congas and the other hand drums                         |
+| `piano.bin`                                              | piano                                                   |
+| `reeds-accordion.bin`                                    | accordion                                               |
+| `reeds-bagpipe.bin`, `reeds-drones.json`                 | bagpipe                                                 |
+| `winds-clarinet.bin`                                     | clarinet                                                |
+| `winds-harmonica.bin`                                    | harmonica                                               |
+| `winds-saxophone.bin`, `winds-saxophone-novib.bin`       | saxophone                                               |
+
+## Sound effects analysed from recordings
+
+The slide sound effects (`packages/music-core/src/sfx/`) ship no recorded audio. Five
+recipes carry parameters measured from CC0 reference recordings (`models.ts`,
+`applause-model.ts`, `claps.ts`, generated by `packages/music-core/scripts/sfx-models/`);
+each names its reference in its `source` field in `ids.ts`, and
+`docs/spec/sound-effects.md` (Analysed recipes) lists the exact pages and cuts: AudioSea,
+Freesound 583130 (applause); Joseph SARDIN, BigSoundBank 1765–1767 (claps), 2394 (camera)
+and 2211 (page turn); kyles, Freesound 452572 (cash register); Julien_Matthey, Freesound
+118341 (hammer). The recordings stay outside the repository.
+
+## Music library pieces
+
+The 1,100 pieces in `packages/music-library/library/pieces/` are GladOffice works (Apache-2.0),
+written by AI models; each names its author in `meta.composer`
+(`docs/spec/music-library.md`).
