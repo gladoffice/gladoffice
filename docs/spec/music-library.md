@@ -17,7 +17,7 @@ and `@gladoffice/i18n`.
 | Path                       | What                                                                                   |
 | -------------------------- | -------------------------------------------------------------------------------------- |
 | `scripts/import.ts`        | The import tool (`bun run --filter @gladoffice/music-library import`), repeatable      |
-| `scripts/reorchestrate.ts` | Deterministic style/role presets, range and level checks, statistics and MP3 excerpts |
+| `scripts/reorchestrate.ts` | Deterministic style/role presets, range and level checks, statistics and MP3 excerpts  |
 | `scripts/translations.ts`  | Translation batches for piece names and descriptions (`extract`, `apply`, `status`)    |
 | `library/`                 | What is served, written by the import tool: pieces, catalogue, search data, names      |
 | `translations/<lang>.json` | Translated names and descriptions, written by `scripts/translations.ts apply`          |
@@ -209,6 +209,31 @@ Electronic styles retain synths; jazz, soul and funk retain electric piano and o
 Only existing presets are used: gamelan uses tuned mallets and gong, brush kits use
 the existing snare parameters, and the registry has no separate pipe-organ preset.
 
+Each registry preset declares `monophonic`. The mapper checks complete arranged events,
+including ties, chords, multiple notation voices and auto-pattern overrides. Any chord
+or overlapping held notes exclude monophonic presets. Auto `pad` is always polyphonic;
+`arp` plays one pitch per step, but actual overlap still excludes single-line voices.
+Release tails are not held-note overlap. Winds and bowed strings require at least a
+32nd-note held duration at the local tempo (one eighth of a quarter-note beat). Winds
+also require holds of at most 12 seconds, using the tempo map. For either family, leaps
+greater than an octave with less than a quarter-note beat between onsets fall back to
+style-fitting polyphonic, plucked or keyboard voices. Named instruments never override
+these checks; no notes are shortened, separated, dropped or rewritten to force a swap.
+
+Chinese Jiangnan uses a soft cajon when the registry lacks a Chinese low drum, woodblock
+and shaker; Chinese festive uses gong, woodblock and crash cymbals, never Japanese taiko
+or triangle. Mariachi rotates trumpet/violin leads and nylon/steel guitar approximations
+for guitar/vihuela; guitarron uses upright double bass, with a low nylon-guitar
+approximation when the original figure cannot fit bowed-bass playing limits. Named
+mariachi parts do not pin all ten pieces to one ensemble; higher seed bits avoid
+correlated two-choice rotations. A named cantabile part identifies the primary melody.
+Japanese traditional and Okinawan melodies prefer
+koto or shakuhachi (no shamisen/sanshin preset exists); Indian classical prefers sitar
+or flute, including formerly struck/keyboard leads. Its drones use sitar/string section.
+Accordion is restricted to fitting folk, French, Slavic and related styles; Ethiopian
+uses piano, and Greek uses mandolin as a bouzouki approximation. Game adventure uses
+an acoustic fantasy palette rather than retaining every synth merely for its game tag.
+
 Source-tagged public-domain/CC0 imports retain their instrumentation. Original generated
 baroque-style pieces are not public-domain imports. Notes, chords, rhythms, velocities,
 form and master settings stay unchanged. A track may move by whole octaves only when
@@ -226,9 +251,21 @@ linear dry/reverb buses are reused while choosing gains; the unchanged master is
 and every final sample is checked. At most three render workers
 run concurrently. Failures are listed and prevent completion. The catalogue's instruments
 and byte sizes are regenerated; descriptions and translated text are untouched.
-`packages/music-library/REORCHESTRATION.md` records rules, counts and per-piece octave
-and gain changes. Twelve 20-second MP3 excerpts, at least six regional, are written
-outside the repository for listening.
+`packages/music-library/REORCHESTRATION.md` records rules, counts, per-piece octave
+and gain changes, and a reason naming the primary lead and retention policy for every
+unchanged original-synth piece. It separately
+lists every piece whose largest track boost exceeds +12 dB against the original synth
+score, with that piece's passing full-render peak and RMS. Eight new 20-second MP3
+excerpts cover Jiangnan, festive, two distinct mariachi ensembles, Japanese traditional,
+Okinawan, Indian classical and a former violin-pad piece, outside the repository with
+`index.txt` for listening.
+
+With `--baseline <previously-validated-library>`, the runner reuses a previous mix only
+when the complete proposed score equals that fixed baseline after resetting track gain.
+Every score that differs is rendered again; unchanged scores with any boost over +12 dB
+against the original synth score are also rendered again with their existing gains.
+The original source and optional baseline are explicit immutable inputs, never the
+mutable output directory. Reports distinguish new renders from reused validated scores.
 
 Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 
@@ -238,6 +275,14 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 - `re-orchestration fits written chords and auto-pattern overrides in the instrument range`
 - `re-orchestration leaves source-tagged classical imports untouched`
 - `re-orchestration rejects a range that no whole-octave shift can fit`
+- `re-orchestration rejects monophonic presets for chords and overlapping held notes`
+- `re-orchestration checks auto pads, arpeggios and pattern overrides for polyphony`
+- `re-orchestration rejects unplayable wind and bowed figures without changing notes`
+- `traditional leads and regional percussion remain idiomatic across original synth voices`
+- `mariachi rotates fitting ensembles despite named parts`
+- `unchanged synth pieces have individual reasons and acoustic adventure is remapped`
+- `a validated mix is reused only when the whole mapped score is unchanged apart from gain`
+- `every re-orchestrated library track satisfies polyphony and idiom rules`
 - `re-orchestration renders a library piece with real data and adjusts only mix gain`
 - `re-orchestration balances transient-heavy solo piano using only track gains`
 - `the re-orchestrated catalogue matches every score and every track fits its range`

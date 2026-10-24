@@ -15,7 +15,15 @@ import {
 } from '@gladoffice/music-core'
 import type { LibraryCatalog } from '../src/catalog'
 import { instrumentsOf } from '../scripts/import-core'
-import { fitOctave, reorchestrate, trackPitches, regionalAllowed } from '../scripts/reorchestration'
+import {
+  fitOctave,
+  reorchestrate,
+  trackPitches,
+  regionalAllowed,
+  playabilityFailure,
+  leadTrack,
+  canReuseMix,
+} from '../scripts/reorchestration'
 import { measure, renderAndBalance } from '../scripts/reorchestrate-render'
 
 const root = join(import.meta.dirname, '..', 'library')
@@ -186,6 +194,7 @@ describe('re-orchestration', () => {
       changes: [],
       lead: 'lead',
       protected: true,
+      keptReason: 'Source-tagged or public-domain score: preserve original instrumentation.',
     })
   })
 
@@ -193,6 +202,285 @@ describe('re-orchestration', () => {
     expect(fitOctave([24, 108], 'ukulele')).toBeNull()
     expect(fitOctave([48, 60], 'ukulele')).toBe(12)
     expect(fitOctave([60, 72], 'ukulele')).toBe(0)
+  })
+
+  it('re-orchestration rejects monophonic presets for chords and overlapping held notes', () => {
+    const doc = score()
+    doc.tracks[0]!.name = 'Violin'
+    doc.tracks[0]!.instrument.preset = 'squareLead'
+    doc.sections[0]!.bars[0]!.notes.lead![0]!.chord = [64, 67]
+    expect(playabilityFailure(doc, 'lead', 'violin')).toMatch(/polyphonic/)
+    let result = reorchestrate(doc, 'warm-acoustic-01', 'warm-acoustic')
+    expect(PRESETS[result.doc.tracks[0]!.instrument.preset].monophonic).toBe(false)
+    delete doc.sections[0]!.bars[0]!.notes.lead![0]!.chord
+    doc.schema = 2
+    doc.sections[0]!.bars[0]!.notes.lead!.push({ pitch: 67, dur: { base: 1 }, voice: 2 })
+    expect(playabilityFailure(doc, 'lead', 'flute')).toMatch(/polyphonic/)
+    result = reorchestrate(doc, 'warm-acoustic-01', 'warm-acoustic')
+    expect(PRESETS[result.doc.tracks[0]!.instrument.preset].monophonic).toBe(false)
+    expect(result.doc.sections).toEqual(doc.sections)
+  })
+
+  it('re-orchestration checks auto pads, arpeggios and pattern overrides for polyphony', () => {
+    const doc = score()
+    const track = doc.tracks[0]!
+    track.kind = 'auto'
+    track.role = 'pad'
+    track.name = 'Violin'
+    track.instrument.preset = 'stringPad'
+    track.pattern = { role: 'pad', low: 60 }
+    doc.sections[0]!.bars[0]!.notes = {}
+    expect(playabilityFailure(doc, 'lead', 'violin')).toMatch(/polyphonic/)
+    expect(
+      PRESETS[reorchestrate(doc, 'mariachi-01', 'mariachi').doc.tracks[0]!.instrument.preset]
+        .monophonic,
+    ).toBe(false)
+    const invalid = structuredClone(doc)
+    invalid.tracks[0]!.instrument.preset = 'violin'
+    expect(() => reorchestrate(invalid, 'mariachi-01', 'mariachi')).toThrow(/polyphonic/)
+    track.role = 'arp'
+    track.pattern = {
+      role: 'arp',
+      low: 60,
+      rootLow: 60,
+      rate: 8,
+      order: [0, 1, 2],
+      velocities: [1],
+    }
+    expect(playabilityFailure(doc, 'lead', 'flute')).toBeUndefined()
+    doc.sections[0]!.patterns = { lead: { ...track.pattern, rate: 4 } }
+    doc.sections[0]!.bars[0]!.patterns = { lead: { ...track.pattern, rate: 16 } }
+    expect(arrange(doc).tracks[0]!.events[0]!.dur).toBe(0.25)
+    expect(playabilityFailure(parseMusicFile(serialize(doc)), 'lead', 'flute')).toBeUndefined()
+    track.role = 'bass'
+    track.pattern = { role: 'bass', low: 60, hits: [{ beat: 0, dur: 1, interval: 0 }] }
+    doc.sections[0]!.patterns = { lead: track.pattern }
+    doc.sections[0]!.bars[0]!.patterns = {
+      lead: {
+        ...track.pattern,
+        hits: [
+          { beat: 0, dur: 2, interval: 0 },
+          { beat: 1, dur: 2, interval: 7 },
+        ],
+      },
+    }
+    expect(playabilityFailure(parseMusicFile(serialize(doc)), 'lead', 'flute')).toMatch(
+      /polyphonic/,
+    )
+  })
+
+  it('re-orchestration rejects unplayable wind and bowed figures without changing notes', () => {
+    const doc = score()
+    doc.schema = 2
+    doc.tracks[0]!.name = 'Flute'
+    doc.tracks[0]!.instrument.preset = 'squareLead'
+    doc.sections[0]!.bars[0]!.notes.lead = Array.from({ length: 64 }, () => ({
+      pitch: 72,
+      dur: { base: 64 },
+    }))
+    for (const preset of ['flute', 'violin', 'stringSection'] as const)
+      expect(playabilityFailure(doc, 'lead', preset)).toMatch(/32nd/)
+    let result = reorchestrate(doc, 'warm-acoustic-02', 'warm-acoustic')
+    expect(result.doc.tracks[0]!.instrument.preset).not.toBe('flute')
+    expect(result.doc.sections).toEqual(doc.sections)
+    doc.sections[0]!.bars[0]!.notes.lead = [{ pitch: 72, dur: { base: 1 } }]
+    doc.sections[0]!.bars[0]!.tempo = 20
+    expect(playabilityFailure(doc, 'lead', 'flute')).toBeUndefined()
+    doc.sections[0]!.bars[0]!.notes.lead![0]!.tie = true
+    doc.sections[0]!.bars.push({ notes: { lead: [{ pitch: 72, dur: { base: 1 } }] } })
+    expect(playabilityFailure(parseMusicFile(serialize(doc)), 'lead', 'flute')).toMatch(
+      /12 seconds/,
+    )
+    expect(playabilityFailure(doc, 'lead', 'violin')).toBeUndefined()
+    doc.sections[0]!.bars.pop()
+    delete doc.sections[0]!.bars[0]!.notes.lead![0]!.tie
+    delete doc.sections[0]!.bars[0]!.tempo
+    doc.sections[0]!.bars[0]!.notes.lead = Array.from({ length: 16 }, (_, i) => ({
+      pitch: i % 2 ? 84 : 60,
+      dur: { base: 16 },
+    }))
+    expect(playabilityFailure(doc, 'lead', 'flute')).toMatch(/leap/)
+    expect(playabilityFailure(doc, 'lead', 'violin')).toMatch(/leap/)
+    result = reorchestrate(doc, 'warm-acoustic-02', 'warm-acoustic')
+    expect(result.doc.sections).toEqual(doc.sections)
+  })
+
+  it('traditional leads and regional percussion remain idiomatic across original synth voices', () => {
+    const leads = {
+      'japanese-traditional': ['koto', 'shakuhachi'],
+      okinawan: ['koto', 'shakuhachi'],
+      'indian-classical': ['sitar', 'flute'],
+    }
+    for (const [style, allowed] of Object.entries(leads))
+      for (const preset of [
+        'pluck',
+        'squareLead',
+        'bell',
+        'epiano',
+        'organ',
+        'stringPad',
+      ] as const) {
+        const doc = score()
+        doc.tracks[0]!.instrument.preset = preset
+        expect(allowed, `${style}/${preset}`).toContain(
+          reorchestrate(doc, `${style}-01`, style).doc.tracks[0]!.instrument.preset,
+        )
+      }
+    for (const style of ['chinese-jiangnan', 'chinese-festive']) {
+      const doc = score()
+      doc.tracks = ['kick', 'snare', 'hat'].map(
+        (preset, i) =>
+          ({
+            ...doc.tracks[0]!,
+            id: `drum${i}`,
+            name: 'Taiko triangle',
+            kind: 'auto',
+            role: 'drums',
+            pattern: { role: 'drums', steps: [1, 0, 0, 0] },
+            instrument: { preset, params: {} },
+          }) as Track,
+      )
+      const result = reorchestrate(doc, `${style}-01`, style)
+      for (const t of result.doc.tracks)
+        expect(['taiko', 'triangle']).not.toContain(t.instrument.preset)
+    }
+    for (const style of ['indian-classical', 'ethiopian', 'greek']) {
+      const doc = score()
+      doc.tracks[0]!.name = 'Accordion'
+      doc.tracks[0]!.instrument.preset = 'organ'
+      expect(reorchestrate(doc, `${style}-01`, style).doc.tracks[0]!.instrument.preset).not.toBe(
+        'accordion',
+      )
+    }
+  })
+
+  it('mariachi rotates fitting ensembles despite named parts', () => {
+    const doc = score()
+    doc.tracks = ['Trumpet', 'Violin', 'Guitar', 'Vihuela', 'Guitarron'].map((name, i) => ({
+      ...structuredClone(doc.tracks[0]!),
+      id: i ? `part${i}` : 'lead',
+      name,
+      instrument: { preset: i < 2 ? 'squareLead' : i < 4 ? 'pluck' : 'bass', params: {} },
+    }))
+    doc.tracks[0]!.id = 'trumpet'
+    doc.tracks[0]!.name = 'Trumpet - cantabile'
+    doc.sections[0]!.bars[0]!.notes = Object.fromEntries(
+      doc.tracks.map((t, i) => [
+        t.id,
+        [{ pitch: i === 4 ? 48 : i === 3 ? 84 : 72, dur: { base: 1 } }],
+      ]),
+    )
+    const sets = new Set(
+      Array.from({ length: 10 }, (_, i) => {
+        const result = reorchestrate(doc, `mariachi-${i + 1}`, 'mariachi')
+        expect(result.lead).toBe('trumpet')
+        expect(result.doc.tracks[4]!.instrument.preset).toBe('doubleBass')
+        for (const track of result.doc.tracks.slice(0, 4))
+          expect(['trumpet', 'violin', 'nylonGuitar', 'steelGuitar']).toContain(
+            track.instrument.preset,
+          )
+        return result.doc.tracks.map((t) => t.instrument.preset).join(',')
+      }),
+    )
+    expect(sets.size).toBeGreaterThan(3)
+    doc.schema = 2
+    doc.sections[0]!.bars[0]!.notes.part4 = Array.from({ length: 64 }, () => ({
+      pitch: 48,
+      dur: { base: 64 },
+    }))
+    expect(
+      reorchestrate(doc, 'mariachi-fast-bass', 'mariachi').doc.tracks[4]!.instrument.preset,
+    ).toBe('nylonGuitar')
+  })
+
+  it('unchanged synth pieces have individual reasons and acoustic adventure is remapped', () => {
+    const doc = score()
+    doc.tracks[0]!.instrument.preset = 'bass'
+    doc.tracks[0]!.name = 'Bass'
+    doc.sections[0]!.bars[0]!.notes.lead = [{ pitch: 48, dur: { base: 1 } }]
+    const kept = reorchestrate(doc, 'house-01', 'house')
+    expect(kept.changes).toEqual([])
+    expect(kept.keptReason).toMatch(/house.*bass/)
+    for (const [id, policy] of [
+      ['ambient-09', 'ambient textures'],
+      ['chiptune-04', 'chiptune sound'],
+    ] as const) {
+      const piece = catalog.pieces.find((p) => p.id === id)!
+      const original = parseMusicFile(readFileSync(join(root, `pieces/${id}.gladmusic`)))
+      const result = reorchestrate(original, id, piece.style)
+      expect(result.changes).toEqual([])
+      expect(result.keptReason).toContain(policy)
+      expect(result.keptReason).toContain(`Primary lead ${result.lead}=`)
+    }
+    doc.tracks[0]!.instrument.preset = 'pluck'
+    doc.tracks[0]!.name = 'Little silver lute'
+    expect(
+      reorchestrate(doc, 'game-adventure-05', 'game-adventure').changes.length,
+    ).toBeGreaterThan(0)
+  })
+
+  it('every re-orchestrated library track satisfies polyphony and idiom rules', () => {
+    const mariachi = new Set<string>()
+    const mariachiPalettes = new Set<string>()
+    for (const piece of catalog.pieces) {
+      const doc = parseMusicFile(readFileSync(join(root, `pieces/${piece.id}.gladmusic`)))
+      const arranged = arrange(doc)
+      for (const track of doc.tracks)
+        expect(
+          playabilityFailure(doc, track.id, track.instrument.preset, arranged),
+          `${piece.id}/${track.id}/${track.instrument.preset}`,
+        ).toBeUndefined()
+      if (['chinese-jiangnan', 'chinese-festive'].includes(piece.style))
+        expect(
+          doc.tracks.some((t) => ['taiko', 'triangle'].includes(t.instrument.preset)),
+          piece.id,
+        ).toBe(false)
+      if (['indian-classical', 'ethiopian', 'greek'].includes(piece.style))
+        expect(
+          doc.tracks.some((t) => t.instrument.preset === 'accordion'),
+          piece.id,
+        ).toBe(false)
+      if (['japanese-traditional', 'okinawan', 'indian-classical'].includes(piece.style)) {
+        const allowed =
+          piece.style === 'indian-classical' ? ['sitar', 'flute'] : ['koto', 'shakuhachi']
+        expect(allowed, piece.id).toContain(
+          doc.tracks.find((t) => t.id === leadTrack(doc))!.instrument.preset,
+        )
+      }
+      if (piece.style === 'mariachi') {
+        mariachi.add(doc.tracks.map((t) => t.instrument.preset).join(','))
+        mariachiPalettes.add(
+          [...new Set(doc.tracks.map((t) => t.instrument.preset))].sort().join(','),
+        )
+      }
+    }
+    expect(mariachi.size).toBeGreaterThan(3)
+    expect(mariachiPalettes.size).toBeGreaterThan(1)
+  }, 120_000)
+
+  it('a validated mix is reused only when the whole mapped score is unchanged apart from gain', () => {
+    const mapped = reorchestrate(score(), 'warm-acoustic-01', 'warm-acoustic').doc
+    const baseline = structuredClone(mapped)
+    baseline.tracks[0]!.mix.gainDb += 6
+    expect(canReuseMix(mapped, baseline)).toBe(true)
+    for (const edit of [
+      (doc: MusicDoc) => {
+        doc.tracks[0]!.instrument.preset = 'piano'
+      },
+      (doc: MusicDoc) => {
+        doc.sections[0]!.bars[0]!.notes.lead![0]!.pitch! += 12
+      },
+      (doc: MusicDoc) => {
+        doc.master.gainDb += 1
+      },
+      (doc: MusicDoc) => {
+        doc.meta.title = 'Different score'
+      },
+    ]) {
+      const changed = structuredClone(baseline)
+      edit(changed)
+      expect(canReuseMix(mapped, changed)).toBe(false)
+    }
   })
 
   it('re-orchestration renders a library piece with real data and adjusts only mix gain', async () => {

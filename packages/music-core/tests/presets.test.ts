@@ -6,6 +6,7 @@ import {
   DRUM_PRESETS,
   PRESET_GROUPS,
   PRESET_NAMES,
+  PRESETS,
   checkScore,
   defaultParams,
   gladmusicJsonSchema,
@@ -38,6 +39,24 @@ describe('music presets', () => {
     const listed = PRESET_GROUPS.flatMap((g) => g.presets)
     expect([...listed].sort()).toEqual([...PRESET_NAMES].sort())
     expect(new Set(listed).size).toBe(listed.length)
+  })
+
+  it('every preset declares whether it is monophonic', () => {
+    for (const preset of PRESET_NAMES)
+      expect(typeof PRESETS[preset].monophonic, preset).toBe('boolean')
+    for (const preset of ['violin', 'fiddle', 'shakuhachi', 'flute', 'erhu', 'trumpet'] as const)
+      expect(PRESETS[preset].monophonic, preset).toBe(true)
+    for (const preset of [
+      'stringSection',
+      'choir',
+      'piano',
+      'organ',
+      'accordion',
+      'harp',
+      'guzheng',
+      'koto',
+    ] as const)
+      expect(PRESETS[preset].monophonic, preset).toBe(false)
   })
 
   it('every family drum voice is a drum preset', () => {

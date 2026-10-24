@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * bun scripts/reorchestrate.ts [--source <original-library>] [--write] [--workers 1..3]
- *   [--demos <outside-repo-directory>]
+ *   [--baseline <previously-validated-library>] [--demos <outside-repo-directory>]
  * Without --write, print the deterministic mapping and range failures only.
  * Use the original library as --source to reproduce the published before/after report.
  */
@@ -19,7 +19,14 @@ import {
 } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece } from '../src/catalog'
 import { instrumentsOf } from './import-core'
-import { assertPreserved, reorchestrate, trackPitches, type Orchestration } from './reorchestration'
+import {
+  assertPreserved,
+  canReuseMix,
+  playabilityFailure,
+  reorchestrate,
+  trackPitches,
+  type Orchestration,
+} from './reorchestration'
 import { PRESETS } from '@gladoffice/music-core'
 import type { Balanced } from './reorchestrate-render'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
@@ -30,6 +37,7 @@ interface Piece {
   entry: LibraryPiece
   before: MusicDoc
   orchestration: Orchestration
+  reused?: MusicDoc
   result?: Balanced
   error?: string
 }
@@ -40,6 +48,9 @@ function arg(name: string) {
 }
 const source = resolve(arg('--source') ?? join(PACKAGE, 'library'))
 const output = join(PACKAGE, 'library')
+const baseline = arg('--baseline')
+if (baseline && resolve(baseline) === resolve(output))
+  throw new Error('--baseline must be a fixed library copy, not the mutable output')
 const workers = Number(arg('--workers') ?? 3)
 if (!Number.isInteger(workers) || workers < 1 || workers > 3)
   throw new Error('--workers must be 1, 2 or 3')
@@ -56,18 +67,40 @@ for (const entry of catalog.pieces) {
       const [lo, hi] = PRESETS[track.instrument.preset].range
       if (trackPitches(orchestration.doc, track.id, arranged).some((p) => p < lo || p > hi))
         throw new Error(`${track.id}: pitch outside ${track.instrument.preset} range`)
+      if (!orchestration.protected) {
+        const failure = playabilityFailure(
+          orchestration.doc,
+          track.id,
+          track.instrument.preset,
+          arranged,
+        )
+        if (failure) throw new Error(`${track.id}/${track.instrument.preset}: ${failure}`)
+      }
     }
     const issues = checkScore(orchestration.doc)
     if (issues.length) throw new Error(issues.map((i) => i.message).join('; '))
-    pieces.push({ entry, before, orchestration })
+    const previous = baseline
+      ? parseMusicFile(readFileSync(join(baseline, `pieces/${entry.id}.gladmusic`)))
+      : undefined
+    const reused = previous && canReuseMix(orchestration.doc, previous) ? previous : undefined
+    if (reused) assertPreserved(before, reused, orchestration.changes)
+    pieces.push({ entry, before, orchestration, reused })
   } catch (error) {
     failures.push(`${entry.id}: ${String(error)}`)
   }
 }
 
 const changed = pieces.filter((p) => p.orchestration.changes.length)
+const finalDoc = (p: Piece) => p.result?.doc ?? p.reused ?? p.orchestration.doc
+const gainsOf = (p: Piece) =>
+  finalDoc(p).tracks.flatMap((track, i) => {
+    const db = +(track.mix.gainDb - p.before.tracks[i]!.mix.gainDb).toFixed(3)
+    return db ? [{ track: track.id, db }] : []
+  })
+const boost = (p: Piece) => Math.max(0, ...gainsOf(p).map((g) => g.db))
+const renderQueue = changed.filter((p) => !p.reused || boost(p) > 12)
 console.log(
-  `Mapped ${pieces.length}/${catalog.pieces.length}; changed ${changed.length}; protected ${pieces.filter((p) => p.orchestration.protected).length}; range failures ${failures.length}.`,
+  `Mapped ${pieces.length}/${catalog.pieces.length}; changed ${changed.length} from original, ${changed.filter((p) => !p.reused).length} from baseline; render ${renderQueue.length}; protected ${pieces.filter((p) => p.orchestration.protected).length}; failures ${failures.length}.`,
 )
 const counts = (docs: MusicDoc[], mode: 'pieces' | 'tracks' | 'lead') => {
   const count: Record<string, number> = {}
@@ -97,18 +130,26 @@ for (const failure of failures) console.error(`FAIL ${failure}`)
 if (failures.length) process.exit(1)
 if (!args.includes('--write')) process.exit(0)
 
+function writePiece(piece: Piece, doc: MusicDoc) {
+  const bytes = serialize(doc)
+  writeFileSync(join(output, `pieces/${piece.entry.id}.gladmusic`), bytes)
+  piece.entry.bytes = bytes.length
+  piece.entry.instruments = instrumentsOf(doc)
+}
+for (const piece of pieces) if (piece.reused) writePiece(piece, piece.reused)
+
 let completed = 0
 let cursor = 0
 const started = Date.now()
 async function renderWorker(): Promise<void> {
   const worker = new Worker(new URL('./reorchestrate-worker.ts', import.meta.url))
   try {
-    while (cursor < changed.length) {
-      const piece = changed[cursor++]!
+    while (cursor < renderQueue.length) {
+      const piece = renderQueue[cursor++]!
       const reply = await new Promise<{ result?: Balanced; error?: string }>((accept, reject) => {
         worker.once('message', accept)
         worker.once('error', reject)
-        worker.postMessage({ id: piece.entry.id, doc: piece.orchestration.doc })
+        worker.postMessage({ id: piece.entry.id, doc: piece.reused ?? piece.orchestration.doc })
       })
       worker.removeAllListeners('error')
       if (reply.error) {
@@ -118,15 +159,12 @@ async function renderWorker(): Promise<void> {
       } else {
         piece.result = reply.result!
         assertPreserved(piece.before, piece.result.doc, piece.orchestration.changes)
-        const bytes = serialize(piece.result.doc)
-        writeFileSync(join(output, `pieces/${piece.entry.id}.gladmusic`), bytes)
-        piece.entry.bytes = bytes.length
-        piece.entry.instruments = instrumentsOf(piece.result.doc)
+        writePiece(piece, piece.result.doc)
       }
       completed++
-      if (completed % 25 === 0 || completed === changed.length)
+      if (completed % 25 === 0 || completed === renderQueue.length)
         console.log(
-          `Rendered ${completed}/${changed.length}; failures ${failures.length}; elapsed ${Math.round((Date.now() - started) / 1000)} s.`,
+          `Rendered ${completed}/${renderQueue.length}; failures ${failures.length}; elapsed ${Math.round((Date.now() - started) / 1000)} s.`,
         )
     }
   } finally {
@@ -147,10 +185,7 @@ function report(): string {
       pieces.map((p) => p.before),
       mode,
     ),
-    counts(
-      pieces.map((p) => p.result?.doc ?? p.before),
-      mode,
-    ),
+    counts(pieces.map(finalDoc), mode),
   ])
   const lines = [
     '<!-- SPDX-License-Identifier: Apache-2.0 -->',
@@ -163,8 +198,12 @@ function report(): string {
     '## Rules',
     '',
     '- Stable FNV-1a piece/role/track seeds rotate style palettes; track names identifying an available, culturally fitting instrument take precedence.',
+    '- Every registry preset explicitly declares monophonic or polyphonic playing. Auto pads, chords and overlapping held notes exclude single-line instruments. Arpeggios are checked as rendered events; release tails do not count as held-note overlap.',
+    '- Winds and bowed strings reject notes shorter than a 32nd at the local tempo and leaps over an octave between onsets less than a quarter-note beat apart. Winds reject holds over 12 seconds. Named parts cannot override these rules; fitting plucked/polyphonic/keyboard alternatives preserve every note.',
     '- Synth pluck, bass, leads and pads remain in electronic/game styles. Electric piano remains in lo-fi, jazz, soul, city pop, funk and related styles; organ remains in gospel, reggae, funk, baroque and jazz/soul/blues.',
     '- Regional instruments stay in their cultures: Chinese guzheng/pipa/erhu/dizi; Japanese koto/shakuhachi; Middle Eastern oud/ney; Indian sitar; West African kora; Andean quena/charango; tango bandoneon; Celtic bagpipe. East Asian fusion may combine Chinese and Japanese voices.',
+    '- Jiangnan uses soft cajon (no Chinese low drum in the registry), woodblock and shaker; festive uses gong, woodblock and crash cymbals. Neither uses taiko or triangle. Japanese/Okinawan leads use koto or shakuhachi; Indian classical uses sitar/flute. No shamisen or sanshin preset exists.',
+    '- Mariachi rotates trumpet/violin leads, nylon/steel guitar and vihuela approximations, string-section or guitar harmony and upright double bass for guitarron (low nylon guitar when bowed-bass limits reject a figure). Higher seed bits avoid correlated two-choice rotations. Named cantabile parts identify the primary melody. Accordion stays in fitting folk/French/Slavic styles; Greek uses mandolin/guitar, Ethiopian piano. Game adventure uses an acoustic fantasy palette.',
     '- Only registry presets are used. Missing gayageum, morin khuur, mbira and gamelan instruments use acoustic approximations (harp, bowed strings, marimba/vibraphone). No separate pipe organ or brush preset exists; the current organ and noise-heavy snare parameters approximate these roles.',
     '- Drum tracks and every stroke/velocity stay in place. Regional kits select tabla, congas/bongos, djembe, taiko, cajon, gong, woodblock and shakers; electronic kits retain kick/snare/hat with style-specific parameters.',
     '- Notes, chords, durations, velocities, expression, structure and master settings are preserved. Both written pitches and complete arranged auto patterns are range-checked. Only necessary whole-track octave shifts are permitted, including chord/tie pitches and every auto-pattern override. Named instruments and playable regional voices take precedence, then unshifted alternatives.',
@@ -172,11 +211,12 @@ function report(): string {
     '- Full pieces, including releases and reverb tails, are rendered at 44,100 Hz with real instrument data. Every post-master sample must be finite, sound must be non-silent, peak must be below -0.5 dBFS, and stereo RMS must be -20 to -13 dBFS. Only track gain is adjusted; the normal master is preserved. At most three workers run concurrently.',
     '- Common track gain is tried first, then equalized stem peaks and a score-seeded search of constant stem gains. The full linear dry/reverb buses are reused during gain search; the unchanged master is applied and every sample checked. Tests compare this with normal renderScore output.',
     '- Catalogue instrument facets and file byte sizes are regenerated. Search descriptions, names and translated content are unchanged; preview audio is synthesized on demand and has no stored index to regenerate.',
+    '- An optional fixed, already validated baseline reuses a mix only when the entire proposed score matches apart from track gain. Every new score and every unchanged score boosted over +12 dB is rendered again; other byte-identical validated scores are reused.',
     '',
     'Reproduce against an original library copy:',
     '',
     '```sh',
-    'bun packages/music-library/scripts/reorchestrate.ts --source <original-library> --write --workers 3 --demos <outside-repo-dir>',
+    `bun packages/music-library/scripts/reorchestrate.ts --source <original-library>${baseline ? ' --baseline <previously-validated-library>' : ''} --write --workers 3 --demos <outside-repo-dir>`,
     '```',
     '',
     '## Instrument counts',
@@ -192,18 +232,39 @@ function report(): string {
       lines.push(
         `| ${preset} | ${pairs.map((pair) => `${pair[0]![preset] ?? 0} → ${pair[1]![preset] ?? 0}`).join(' | ')} |`,
       )
-  const ok = changed.filter((p) => p.result)
+  const ok = renderQueue.filter((p) => p.result)
   const peaks = ok.map((p) => p.result!.metrics.peakDb)
   const rms = ok.map((p) => p.result!.metrics.rmsDb)
+  const boosted = changed.filter((p) => boost(p) > 12 && p.result)
   lines.push(
     '',
     '## Rendering',
     '',
-    `${catalog.pieces.length} pieces; ${changed.length} changed; ${ok.length} full renders passed; ${failures.length} failures.`,
-    `${changed.filter((p) => p.orchestration.changes.some((c) => c.octave)).length} pieces have necessary octave shifts (${changed.flatMap((p) => p.orchestration.changes).filter((c) => c.octave).length} tracks); ${ok.filter((p) => p.result!.gains.length).length} pieces have mix-gain adjustments.`,
+    `${catalog.pieces.length} pieces; ${changed.length} changed from the original synths; ${changed.filter((p) => !p.reused).length} changed from the fixed baseline; ${ok.length}/${renderQueue.length} full renders passed; ${failures.length} failures.`,
+    `${pieces.filter((p) => p.reused && !p.result).length} previously validated scores are reused unchanged. Every changed score and every track boost over +12 dB was rendered again.`,
+    `${changed.filter((p) => p.orchestration.changes.some((c) => c.octave)).length} pieces have necessary octave shifts (${changed.flatMap((p) => p.orchestration.changes).filter((c) => c.octave).length} tracks); ${changed.filter((p) => gainsOf(p).length).length} pieces have mix-gain adjustments.`,
     `Peak range ${Math.min(...peaks).toFixed(3)} to ${Math.max(...peaks).toFixed(3)} dBFS; RMS ${Math.min(...rms).toFixed(3)} to ${Math.max(...rms).toFixed(3)} dBFS.`,
     '',
     ...(failures.length ? failures.map((f) => `- ${f}`) : ['Failures: none.']),
+    '',
+    '## Original synths retained',
+    '',
+    '| Piece | Reason |',
+    '| --- | --- |',
+    ...pieces
+      .filter((p) => !p.orchestration.changes.length)
+      .map((p) => `| ${p.entry.id} | ${p.orchestration.keptReason} |`),
+    '',
+    '## Track boosts over +12 dB against original synths',
+    '',
+    `${boosted.length} pieces. Each row uses the largest individual track boost, not master gain; all full-render samples pass the finite, non-silent and no-clipping gate.`,
+    '',
+    '| Piece | Largest track boost (dB) | Peak (dBFS) | Stereo RMS (dBFS) |',
+    '| --- | ---: | ---: | ---: |',
+    ...boosted.map(
+      (p) =>
+        `| ${p.entry.id} | +${boost(p).toFixed(3)} | ${p.result!.metrics.peakDb.toFixed(3)} | ${p.result!.metrics.rmsDb.toFixed(3)} |`,
+    ),
     '',
     '## Per-piece octave and mix changes',
     '',
@@ -212,15 +273,17 @@ function report(): string {
     '| Piece | Octave shifts (track: semitones) | Track gain delta (dB) |',
     '| --- | --- | ---: |',
   )
-  for (const p of changed)
+  for (const p of changed) {
+    const gains = gainsOf(p)
     lines.push(
       `| ${p.entry.id} | ${
         p.orchestration.changes
           .filter((c) => c.octave)
           .map((c) => `${c.track}: ${c.octave > 0 ? '+' : ''}${c.octave}`)
           .join('; ') || '—'
-      } | ${!p.result?.gains.length ? '—' : p.result.gains.length === p.result.doc.tracks.length && new Set(p.result.gains.map((g) => g.db)).size === 1 ? `all: ${p.result.gains[0]!.db}` : p.result.gains.map((g) => `${g.track}: ${g.db}`).join('; ')} |`,
+      } | ${!gains.length ? '—' : gains.length === finalDoc(p).tracks.length && new Set(gains.map((g) => g.db)).size === 1 ? `all: ${gains[0]!.db}` : gains.map((g) => `${g.track}: ${g.db}`).join('; ')} |`,
     )
+  }
   return `${lines.join('\n')}\n`
 }
 writeFileSync(join(PACKAGE, 'REORCHESTRATION.md'), report())
@@ -238,19 +301,15 @@ if (demos && !failures.length) {
   const demoStyles = [
     'chinese-jiangnan',
     'chinese-festive',
+    'mariachi',
+    'mariachi',
     'japanese-traditional',
-    'arabic',
+    'okinawan',
     'indian-classical',
-    'kora-west-africa',
-    'tango',
-    'andean',
-    'lofi',
-    'warm-acoustic',
-    'synthwave',
-    'solo-keys',
+    'former-violin-pad',
   ]
   const index = [
-    'GladOffice re-orchestration: twelve 20-second MP3 previews',
+    'GladOffice re-orchestration v2: eight 20-second MP3 previews',
     '44,100 Hz stereo, actual score master, no preview normalization.',
     '',
   ]
@@ -271,9 +330,28 @@ if (demos && !failures.length) {
     'bagpipe',
   ])
   let regionalCount = 0
+  const chosen: Piece[] = []
   for (let i = 0; i < demoStyles.length; i++) {
     const style = demoStyles[i]!
-    const piece = pieces.find((p) => p.entry.style === style && p.result)!
+    const piece = pieces.find(
+      (p) =>
+        p.result &&
+        !chosen.includes(p) &&
+        (style === 'former-violin-pad'
+          ? p.before.tracks.some(
+              (t) => t.kind === 'auto' && t.role === 'pad' && /\bviolin\b/i.test(t.name),
+            )
+          : p.entry.style === style &&
+            (style !== 'mariachi' ||
+              !chosen.some(
+                (old) =>
+                  old.entry.style === style &&
+                  old.result!.doc.tracks.map((t) => t.instrument.preset).join(',') ===
+                    p.result!.doc.tracks.map((t) => t.instrument.preset).join(','),
+              ))),
+    )
+    if (!piece) throw new Error(`No distinct preview for ${style}`)
+    chosen.push(piece)
     const doc = piece.result!.doc
     const arrangement = arrange(doc)
     if (
@@ -312,16 +390,18 @@ if (demos && !failures.length) {
       },
     )
     const presets = [...new Set(doc.tracks.map((t) => t.instrument.preset))].join(', ')
-    index.push(`${file} | ${piece.entry.name} | ${style} | ${presets}`)
+    index.push(
+      `${file} | ${piece.entry.name} | ${piece.entry.style}${style === 'former-violin-pad' ? ' (former violin pad)' : ''} | ${presets}`,
+    )
   }
-  if (regionalCount < 6) throw new Error(`Only ${regionalCount} regional-instrument previews`)
+  if (regionalCount < 5) throw new Error(`Only ${regionalCount} regional-instrument previews`)
   index.splice(
     2,
     0,
     `${regionalCount} previews have regional instrument events in the first 20 seconds.`,
   )
   writeFileSync(join(folder, 'index.txt'), `${index.join('\n')}\n`)
-  console.log(`Wrote 12 previews to ${folder}`)
+  console.log(`Wrote 8 previews to ${folder}`)
 }
 console.log(`Done: ${completed} rendered; ${failures.length} failures.`)
 if (failures.length) process.exitCode = 1

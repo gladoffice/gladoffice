@@ -4,6 +4,8 @@ import {
   arrange,
   DRUM_PRESETS,
   PRESETS,
+  presetGroup,
+  secondsFor,
   type AutoPattern,
   type InstrumentPreset,
   type MusicDoc,
@@ -91,12 +93,13 @@ styles('cantopop c-pop j-pop-anime', {
 styles('chinese-jiangnan chinese-festive', {
   pluck: ['guzheng', 'pipa'],
   lead: ['dizi', 'erhu'],
-  organ: ['erhu', 'guzheng'],
+  organ: ['guzheng', 'pipa'],
   bell: ['marimba', 'glockenspiel'],
   bass: ['doubleBass', 'cello'],
   pad: ['stringSection', 'cello'],
-  kit: ['taiko', 'woodblock', 'triangle'],
+  kit: ['cajon', 'woodblock', 'shaker'],
 })
+palettes['chinese-festive']!.kit = ['gong', 'woodblock', 'crash']
 styles('east-asian', {
   pluck: ['guzheng', 'pipa', 'koto'],
   lead: ['dizi', 'erhu', 'shakuhachi'],
@@ -106,9 +109,10 @@ styles('east-asian', {
   kit: ['taiko', 'woodblock', 'shaker'],
 })
 styles('japanese-traditional okinawan', {
-  pluck: ['koto', 'koto', 'harp'],
-  lead: ['shakuhachi', 'flute'],
-  organ: ['shakuhachi', 'piano'],
+  pluck: ['koto'],
+  lead: ['shakuhachi', 'koto'],
+  organ: ['koto'],
+  bell: ['koto'],
   bass: ['doubleBass', 'cello'],
   kit: ['taiko', 'woodblock', 'shaker'],
   pad: ['stringSection', 'cello'],
@@ -134,6 +138,15 @@ styles('bhangra bollywood indian-classical', {
   organ: ['accordion', 'piano'],
   bell: ['marimba', 'vibraphone'],
   bass: ['fingerBass', 'doubleBass'],
+  kit: ['tabla', 'tabla', 'shaker'],
+})
+styles('indian-classical', {
+  pluck: ['sitar'],
+  lead: ['sitar', 'flute'],
+  organ: ['sitar', 'stringSection'],
+  bell: ['sitar'],
+  bass: ['sitar', 'fingerBass'],
+  pad: ['stringSection', 'sitar'],
   kit: ['tabla', 'tabla', 'shaker'],
 })
 styles('gamelan thai-southeast-asian vietnamese', {
@@ -168,6 +181,14 @@ styles('balkan greek klezmer slavic-folk nordic-folk', {
   pad: ['stringSection', 'cello'],
   kit: ['toms', 'tambourine', 'shaker'],
 })
+styles('greek', {
+  pluck: ['mandolin', 'nylonGuitar'],
+  lead: ['mandolin', 'clarinet', 'violin'],
+  organ: ['mandolin', 'nylonGuitar'],
+  bell: ['mandolin'],
+  bass: ['doubleBass'],
+  kit: ['toms', 'tambourine', 'shaker'],
+})
 styles('flamenco fado', {
   pluck: ['nylonGuitar', 'steelGuitar'],
   lead: ['violin', 'clarinet', 'nylonGuitar'],
@@ -190,6 +211,7 @@ styles('afrobeat highlife ethiopian south-african', {
   bass: ['fingerBass', 'slapBass'],
   kit: ['congas', 'djembe', 'shaker'],
 })
+palettes.ethiopian!.organ = ['piano']
 styles('desert-blues kora-west-africa', {
   pluck: ['kora', 'kora', 'steelGuitar'],
   lead: ['cleanGuitar', 'flute'],
@@ -232,10 +254,18 @@ palettes.caribbean!.bell = ['steelpan']
 styles('mariachi', {
   pluck: ['nylonGuitar', 'steelGuitar'],
   lead: ['trumpet', 'violin'],
-  organ: ['accordion', 'piano'],
+  organ: ['nylonGuitar', 'steelGuitar'],
   bass: ['doubleBass'],
-  pad: ['stringSection', 'violin'],
+  pad: ['stringSection', 'nylonGuitar', 'steelGuitar'],
   kit: ['toms', 'snareDrum', 'tambourine'],
+})
+styles('game-adventure', {
+  pluck: ['harp', 'nylonGuitar', 'steelGuitar'],
+  lead: ['flute', 'violin', 'trumpet'],
+  organ: ['piano', 'stringSection'],
+  bass: ['doubleBass', 'fingerBass'],
+  pad: ['stringSection', 'choir'],
+  kit: ['timpani', 'woodblock', 'shaker'],
 })
 styles('cajun-zydeco country-bluegrass', {
   pluck: ['banjo', 'mandolin', 'steelGuitar'],
@@ -253,6 +283,17 @@ styles('hawaiian', {
 })
 
 const regional: Partial<Record<Preset, string[]>> = {
+  taiko: [
+    'japanese-traditional',
+    'okinawan',
+    'east-asian',
+    'korean-traditional',
+    'mongolian-steppe',
+  ],
+  accordion:
+    'warm-acoustic pastoral game-cozy game-puzzle game-jingles holiday celtic irish-folk balkan klezmer slavic-folk nordic-folk french-musette italian-tarantella polka-waltz german-oompah cajun-zydeco country-bluegrass tango fado'.split(
+      ' ',
+    ),
   guzheng: ['chinese-jiangnan', 'chinese-festive', 'east-asian'],
   pipa: ['chinese-jiangnan', 'chinese-festive', 'east-asian'],
   erhu: ['chinese-jiangnan', 'chinese-festive', 'east-asian'],
@@ -277,7 +318,7 @@ function hash(text: string): number {
   return value >>> 0
 }
 const electronic = new Set(
-  'ambient chillout light-electronic house synthwave chiptune k-pop tropical-house dancehall game-battle game-adventure game-menu game-puzzle game-jingles'.split(
+  'ambient chillout light-electronic house synthwave chiptune k-pop tropical-house dancehall game-battle game-menu game-puzzle game-jingles'.split(
     ' ',
   ),
 )
@@ -291,10 +332,44 @@ const bells = new Set(
   'music-box meditation holiday ambient suspense cinematic game-puzzle game-jingles'.split(' '),
 )
 const synthLeads = new Set(
-  'chiptune synthwave light-electronic game-battle game-adventure game-menu game-puzzle game-jingles'.split(
-    ' ',
-  ),
+  'chiptune synthwave light-electronic game-battle game-menu game-puzzle game-jingles'.split(' '),
 )
+
+/** Held events only: release tails do not turn a single line into written polyphony. */
+export function playabilityFailure(
+  doc: MusicDoc,
+  id: string,
+  preset: Preset,
+  arranged = arrange(doc),
+): string | undefined {
+  const part = arranged.tracks.find((t) => t.track.id === id)!
+  const events = part.events
+    .filter((e) => e.vel > 0 && e.pitches.length)
+    .sort((a, b) => a.start - b.start)
+  if (PRESETS[preset].monophonic) {
+    if (part.track.kind === 'auto' && part.track.role === 'pad') return 'polyphonic auto pad'
+    let end = -Infinity
+    for (const event of events) {
+      if (event.pitches.length > 1 || event.start < end - 1e-8) return 'polyphonic held notes'
+      end = Math.max(end, event.start + event.dur)
+    }
+  }
+  const family = presetGroup(preset)
+  if (family !== 'winds' && family !== 'bowed') return
+  for (const [i, event] of events.entries()) {
+    const held = secondsFor(arranged, event.start, event.dur)
+    if (held + 1e-8 < secondsFor(arranged, event.start, 1 / 8))
+      return 'shorter than a 32nd note at the local tempo'
+    if (family === 'winds' && held > 12 + 1e-8) return 'wind hold exceeds 12 seconds'
+    const previous = events[i - 1]
+    if (
+      previous &&
+      event.start - previous.start < 1 - 1e-8 &&
+      Math.abs(event.pitches[0]! - previous.pitches[0]!) > 12
+    )
+      return 'rapid leap greater than an octave'
+  }
+}
 
 /** Written pitches plus actual auto/notation pitches through the complete form. */
 export function trackPitches(doc: MusicDoc, id: string, arranged = arrange(doc)): number[] {
@@ -328,7 +403,8 @@ export function leadTrack(doc: MusicDoc): string {
   )
   const named = pitched.find(
     (t) =>
-      /^(lead|melody|main|rh)$/.test(t.id) || /main melody|right hand|lead melody/i.test(t.name),
+      /^(lead|melody|main|rh)$/.test(t.id) ||
+      /main melody|right hand|lead melody|cantabile/i.test(t.name),
   )
   if (named) return named.id
   const averages = pitched.map((t) => {
@@ -369,6 +445,7 @@ export interface Orchestration {
   changes: TrackChange[]
   lead: string
   protected: boolean
+  keptReason?: string
 }
 
 function shiftPattern(pattern: AutoPattern | null | undefined, shift: number) {
@@ -410,6 +487,15 @@ export function assertPreserved(before: MusicDoc, after: MusicDoc, changes: Trac
     throw new Error('Score changed beyond presets, track gain and recorded octaves')
 }
 
+/** Reuse a previously validated mix only for the exact same score and instruments. */
+export function canReuseMix(mapped: MusicDoc, baseline: MusicDoc): boolean {
+  const reset = structuredClone(baseline)
+  reset.tracks.forEach((track, i) => {
+    track.mix.gainDb = mapped.tracks[i]!.mix.gainDb
+  })
+  return isDeepStrictEqual(mapped, reset)
+}
+
 function choices(
   preset: Preset,
   role: Role,
@@ -419,6 +505,9 @@ function choices(
 ): Preset[] {
   const keep = hash(`${id}:${preset}`) % 100
   if (role === 'drums') return [palette.kit[preset === 'kick' ? 0 : preset === 'snare' ? 1 : 2]]
+  if (style === 'mariachi' && role === 'melody' && preset !== 'pluck') return palette.lead
+  if (role === 'melody' && ['japanese-traditional', 'okinawan', 'indian-classical'].includes(style))
+    return palette.lead
   if (preset === 'epiano') return electricKeys.has(style) ? ['epiano'] : ['piano']
   if (preset === 'pluck' && electronic.has(style) && keep < 55) return ['pluck']
   if (preset === 'bass' && electronic.has(style)) return ['bass']
@@ -443,7 +532,13 @@ export function reorchestrate(input: MusicDoc, id: string, style: string): Orche
   const doc = structuredClone(input)
   const lead = leadTrack(doc)
   if (doc.meta.source || ['classical', 'public-domain'].includes(style))
-    return { doc, changes: [], lead, protected: true }
+    return {
+      doc,
+      changes: [],
+      lead,
+      protected: true,
+      keptReason: 'Source-tagged or public-domain score: preserve original instrumentation.',
+    }
   const palette = palettes[style]
   if (!palette) throw new Error(`No orchestration palette for style ${style}`)
   const arranged = arrange(input)
@@ -453,11 +548,16 @@ export function reorchestrate(input: MusicDoc, id: string, style: string): Orche
   )
   for (const track of doc.tracks) {
     const from = track.instrument.preset
-    if (!standIns.has(from)) continue
+    if (!standIns.has(from)) {
+      const failure = playabilityFailure(input, track.id, from, arranged)
+      if (failure) throw new Error(`${id}/${track.id}/${from}: ${failure}`)
+      continue
+    }
     const role = roleOf(track, lead)
     const pitches = trackPitches(input, track.id, arranged)
     const candidates = choices(from, role, style, id, palette)
-    const start = hash(`${id}:${role}:${track.id}`) % candidates.length
+    const seed = hash(`${id}:${role}:${track.id}`)
+    const start = (style === 'mariachi' ? seed >>> 8 : seed) % candidates.length
     const rotated = candidates.map((_, i) => candidates[(start + i) % candidates.length]!)
     // A track explicitly named after an available instrument takes that voice in its own culture.
     const named = (Object.keys(PRESETS) as Preset[])
@@ -465,7 +565,10 @@ export function reorchestrate(input: MusicDoc, id: string, style: string): Orche
         if (
           standIns.has(p) ||
           !regionalAllowed(p, style) ||
-          (role !== 'drums' && DRUM_PRESETS.includes(p))
+          DRUM_PRESETS.includes(p) !== (role === 'drums') ||
+          (role === 'melody' &&
+            ['japanese-traditional', 'okinawan', 'indian-classical'].includes(style) &&
+            !palette.lead.includes(p))
         )
           return []
         const match = new RegExp(`\\b${p.replace(/([A-Z])/g, ' $1').toLowerCase()}\\b`, 'i').exec(
@@ -474,12 +577,30 @@ export function reorchestrate(input: MusicDoc, id: string, style: string): Orche
         return match ? [{ preset: p, at: match.index }] : []
       })
       .sort((a, b) => a.at - b.at)[0]?.preset
-    const eligible = named && candidates[0] !== from ? [named, ...rotated] : rotated
-    const playable = eligible.filter((p) => fitOctave(pitches, p) !== null)
-    const regionalChoice = playable.find((p) => regional[p])
-    let selected = regionalChoice ?? eligible.find((p) => fitOctave(pitches, p) === 0)
-    if (named && eligible[0] === named && fitOctave(pitches, named) !== null) selected = named
-    selected ??= eligible.find((p) => fitOctave(pitches, p) !== null)
+    const preferred =
+      named && candidates[0] !== from && style !== 'mariachi' && role !== 'drums'
+        ? named
+        : undefined
+    const eligible = preferred ? [preferred, ...rotated] : rotated
+    const fits = (p: Preset) =>
+      regionalAllowed(p, style) && !playabilityFailure(input, track.id, p, arranged)
+    const playable = eligible.filter((p) => fits(p) && fitOctave(pitches, p) !== null)
+    const regionalChoice = playable.find((p) => regional[p] && !['accordion', 'taiko'].includes(p))
+    let selected = regionalChoice ?? playable.find((p) => fitOctave(pitches, p) === 0)
+    if (preferred && playable.includes(preferred)) selected = preferred
+    selected ??= playable[0]
+    if (!selected && role !== 'drums') {
+      const fallback =
+        role === 'bass'
+          ? ([
+              ...palette.bass,
+              ...(style === 'mariachi' ? ['nylonGuitar'] : ['fingerBass', 'piano']),
+            ] as Preset[])
+          : ([...palette.pluck, ...palette.organ, ...palette.pad, 'piano'] as Preset[])
+      selected =
+        fallback.find((p) => fits(p) && fitOctave(pitches, p) === 0) ??
+        fallback.find((p) => fits(p) && fitOctave(pitches, p) !== null)
+    }
     if (!selected)
       throw new Error(`${id}/${track.id}: no playable octave in ${eligible.join(', ')}`)
     const octave = fitOctave(pitches, selected)!
@@ -519,5 +640,21 @@ export function reorchestrate(input: MusicDoc, id: string, style: string): Orche
       else changes.push({ track: track.id, from, to: 'snare', role, octave: 0 })
     }
   }
-  return { doc, changes, lead, protected: false }
+  const retainedPolicy =
+    style === 'ambient'
+      ? 'Sustained synth beds, bell colours and synth bass are intentional ambient textures; the piece seed keeps the synth pluck.'
+      : style === 'chiptune'
+        ? 'Square-wave melodic and bass parts and synthesized drums define the chiptune sound; the piece seed keeps any synth pluck.'
+        : 'The style palette explicitly retains these original synth or electric-keyboard voices.'
+  return {
+    doc,
+    changes,
+    lead,
+    protected: false,
+    ...(!changes.length
+      ? {
+          keptReason: `${style}: ${retainedPolicy} Primary lead ${lead}=${doc.tracks.find((t) => t.id === lead)!.instrument.preset}. Retained tracks: ${doc.tracks.map((t) => `${t.id}=${t.instrument.preset}`).join(', ')}.`,
+        }
+      : {}),
+  }
 }
