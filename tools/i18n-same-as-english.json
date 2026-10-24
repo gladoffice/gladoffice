@@ -53,6 +53,7 @@
   "apps/music/src/i18n|drive": ["de", "it", "nl", "id", "ms"],
   "apps/music/src/i18n|dynamicAccents": ["fr"],
   "apps/music/src/i18n|edit": ["id"],
+  "apps/music/src/i18n|exportFlac": ["it"],
   "apps/music/src/i18n|exportGroup": ["cs"],
   "apps/music/src/i18n|exportMidi": "*",
   "apps/music/src/i18n|exportMp3": "*",

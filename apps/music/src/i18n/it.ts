@@ -16,6 +16,11 @@ export default {
   exportWav24Item: 'WAV (24 bit)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportFlac: 'FLAC (lossless)…',
+  exportPdf: 'Spartito in PDF…',
+  exportSvg: 'Immagine dello spartito (SVG)…',
+  exportPng: 'Immagine dello spartito (PNG)…',
+  flacUnavailable: 'Questo browser non può eseguire il codificatore FLAC. Scegli WAV.',
   opusUnavailable: 'Questo browser non può codificare in Ogg Opus. Scegli MP3 o WAV.',
   mp3Unavailable: 'Questo browser non può eseguire il codificatore MP3. Scegli WAV.',
   importFailed:

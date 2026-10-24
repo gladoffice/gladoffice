@@ -64,7 +64,7 @@
     onSaveAs: () => void
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
     onImport: () => Promise<void>
-    audioFormats: ('mp3' | 'ogg')[]
+    audioFormats: ('mp3' | 'ogg' | 'flac')[]
     onOpenExample: () => Promise<void>
     /** the score view: the melody score (editable) or the full score (read-only) */
     view: 'melody' | 'full'
@@ -516,6 +516,7 @@
       title={[
         MP3_EXPORT_ENABLED && !audioFormats.includes('mp3') ? t('mp3Unavailable') : '',
         !audioFormats.includes('ogg') ? t('opusUnavailable') : '',
+        !audioFormats.includes('flac') ? t('flacUnavailable') : '',
       ]
         .filter(Boolean)
         .join(' ') || undefined}
@@ -546,6 +547,14 @@
             disabled: !audioFormats.includes('ogg'),
             onSelect: () => void onExport('ogg'),
           },
+          {
+            label: t('exportFlac'),
+            disabled: !audioFormats.includes('flac'),
+            onSelect: () => void onExport('flac'),
+          },
+          { label: t('exportPdf'), onSelect: () => void onExport('pdf') },
+          { label: t('exportSvg'), onSelect: () => void onExport('svg') },
+          { label: t('exportPng'), onSelect: () => void onExport('png') },
           { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
           ...(onMusicLibrary ? [{ label: t('musicLibrary'), onSelect: onMusicLibrary }] : []),
         ]}

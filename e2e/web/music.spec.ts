@@ -245,3 +245,92 @@ test('music editor makes no third-party requests', async ({ page, baseURL }) => 
   expect(fonts.every((url) => url.startsWith(new URL(baseURL!).origin))).toBe(true)
   expect(outside).toEqual([])
 })
+
+test.describe('music score and lossless exports', () => {
+  // the PNG keeps white paper in the dark theme: document content never takes chrome colours
+  test.use({ colorScheme: 'dark' })
+
+  test('music editor exports FLAC, a PDF score and score images', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Chromium only (docs/spec/music.md)')
+    test.setTimeout(300_000)
+    // GLADOFFICE_EXPORT_DEMOS: the restored Canon, with its outputs and screenshots kept there
+    const demos = process.env.GLADOFFICE_EXPORT_DEMOS
+    const source = demos
+      ? 'packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic'
+      : sample
+    const base = demos ? 'classical-pachelbel-canon' : 'morning-light'
+    await openFile(page, source)
+    const music = await editor(page, 'music')
+    await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+    await ready(music)
+    if (demos) {
+      await expect(music.locator('.music-staff-name').first()).toHaveText('Piano (Violin I)')
+      await music.locator('.music-paper').screenshot({ path: `${demos}/score-editor.png` })
+      await music.locator('.gladoffice-file-menu-trigger').click()
+      await expect(music.getByRole('menuitem', { name: /^Score image \(PNG\)/ })).toBeVisible()
+      await page.screenshot({ path: `${demos}/export-menu.png` })
+      await page.keyboard.press('Escape')
+    }
+    const saved: Record<string, Buffer> = {}
+    for (const [item, ext] of [
+      [/^FLAC \(lossless\)/, 'flac'],
+      [/^PDF score/, 'pdf'],
+      [/^Score image \(SVG\)/, 'svg'],
+      [/^Score image \(PNG\)/, 'png'],
+    ] as const) {
+      const download = page.waitForEvent('download', { timeout: 240_000 })
+      await fileMenuItem(page, item)
+      const file = await download
+      expect(file.suggestedFilename()).toBe(`${base}.${ext}`)
+      const path = demos ? `${demos}/${base}.${ext}` : testInfo.outputPath(`${base}.${ext}`)
+      await file.saveAs(path)
+      saved[ext] = await readFile(path)
+      expect(saved[ext].length).toBeGreaterThan(1000)
+    }
+    expect(saved.flac!.subarray(0, 4).toString('latin1')).toBe('fLaC')
+    expect(saved.pdf!.subarray(0, 5).toString('latin1')).toBe('%PDF-')
+    expect(saved.svg!.toString('utf8')).toMatch(
+      /^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/,
+    )
+    expect(saved.png!.subarray(0, 8)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    )
+    // the FLAC decodes in the browser to the rendered length; the PNG is white paper at 2x
+    const checked = await page.evaluate(
+      async ({ flac, png }) => {
+        const context = new AudioContext({ sampleRate: 44100 })
+        try {
+          const audio = await context.decodeAudioData(Uint8Array.from(flac).buffer)
+          const image = await createImageBitmap(
+            new Blob([Uint8Array.from(png)], { type: 'image/png' }),
+          )
+          const canvas = new OffscreenCanvas(image.width, image.height)
+          const draw = canvas.getContext('2d')!
+          draw.drawImage(image, 0, 0)
+          return {
+            seconds: audio.duration,
+            channels: audio.numberOfChannels,
+            width: image.width,
+            corner: [...draw.getImageData(4, 4, 1, 1).data],
+          }
+        } finally {
+          await context.close()
+        }
+      },
+      { flac: [...saved.flac!], png: [...saved.png!] },
+    )
+    expect(checked.channels).toBe(2)
+    expect(checked.seconds).toBeGreaterThan(10)
+    expect(checked.width).toBe(1800)
+    expect(checked.corner).toEqual([255, 255, 255, 255])
+
+    // the PDF opens in GladOffice's own PDF reader
+    await openFile(page, demos ? `${demos}/${base}.pdf` : testInfo.outputPath(`${base}.pdf`))
+    const reader = await editor(page, 'pdf')
+    await expect(reader.getByTestId('page-count')).toContainText(/[1-9]/, { timeout: 60_000 })
+    if (demos) {
+      await page.waitForTimeout(2000)
+      await page.screenshot({ path: `${demos}/pdf-page.png` })
+    }
+  })
+})

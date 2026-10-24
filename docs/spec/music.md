@@ -854,6 +854,8 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `importMidi(bytes, {title?, defaultMix?})`             | `.mid`, `.midi`             |
 | `exportMidi(doc) → {bytes, report}`                    | `.mid`                      |
 | `encodeAudio(rendered, 'mp3' or 'ogg')`                | `.mp3`, `.ogg` (Opus)       |
+| `encodeAudio(rendered, 'flac')`                        | `.flac` (24-bit, lossless)  |
+| `exportScore(doc, view, 'pdf', 'svg' or 'png')`        | `.pdf`, `.svg`, `.png`      |
 
 ### Classical and public-domain imports
 
@@ -1196,6 +1198,9 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   | Native Opus adapter                   |          967 |
   | MP3 WASM host                         |          356 |
   | MP3 WASM artifact (142,030 bytes raw) |       59,271 |
+  | FLAC encoder (TypeScript)             |        3,934 |
+  | Score drawing, outlines and SVG/PNG   |        2,651 |
+  | Score PDF pages (without `pdf-lib`)   |        3,537 |
 
   The MP3 WASM row is the upstream 1.0.5 Rust build (2026-10-24, rustc 1.94.0,
   no wasm-opt), about 58 KiB Brotli, loaded only on MP3 export. A 50 ms source at
@@ -1208,10 +1213,61 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   local verification tool, never an app dependency.
   Real Opus packets remuxed through the Ogg writer decode to 9,600 stereo samples.
 
+### FLAC
+
+- `apps/music/src/flac-encode.ts` is our own Apache-2.0 encoder in TypeScript (no library, no
+  WASM), loaded only on FLAC export, inside the same short-lived Worker as MP3 and Ogg.
+  The menu's FLAC is 24-bit stereo at the rendered rate; the encoder also writes 16-bit.
+- The float render is quantised exactly as the WAV export (`encodeWav`: clamp to ±1,
+  round to the nearest step, NaN as 0), so a FLAC decodes to the WAV's samples.
+- Fixed-blocksize stream of 4,096-sample blocks. Per subframe the smallest of CONSTANT,
+  VERBATIM, FIXED (orders 0–4) and LPC (windowed autocorrelation, Levinson-Durbin,
+  quantised coefficients); Rice-coded residuals with a partition order search (RICE2
+  when a parameter needs it). Per frame the smallest of independent, left/side,
+  right/side and mid/side stereo. STREAMINFO is the only metadata block and carries the
+  frame sizes, total samples and the MD5 of the PCM.
+- Acceptance: `music flac writes a valid STREAMINFO with the PCM's MD5`,
+  `music flac quantizes like the WAV export`, `music flac decodes bit-exactly in FFmpeg`
+  (16 and 24 bits, 44.1 and 48 kHz: 1 sample, odd lengths, silence, full-scale noise, a
+  tonal mix; `flac -t` too when installed; skipped without FFmpeg),
+  `music flac compresses tonal audio and stays near the PCM size for noise`.
+
+### Score PDF and image
+
+The score prints as the editor draws it: VexFlow systems of the view the user is in
+(Melody or Full score), with the staff names, section names and chord symbols of the
+page. `apps/music/src/score-export.ts`, loaded only on these exports, draws the systems
+off screen at a fixed layout width (900 px) with the same `layoutScore` and `layoutFull`,
+so system breaks follow the bars' natural widths as on screen, and trims each system to
+its drawn height.
+
+- **Music glyphs as paths.** The Bravura text VexFlow writes is replaced by the glyphs'
+  outlines (fontkit reads the Bravura WOFF2 the editor already serves from our origin),
+  so neither file needs the music font. Other text stays text.
+- **PDF** (`pdf-lib`, the repository's PDF writer, with `@gladoffice/pdf-text`'s fontkit):
+  vector pages, A4, or Letter where the locale's region uses it (US, Canada, Mexico,
+  the Philippines, Chile, Colombia, Venezuela and Puerto Rico; `Intl.Locale` maximised
+  from the browser's language). Margins 15 mm. Page 1 opens with the title (centred)
+  and the composer (right) when set; systems never split across pages; each page
+  number is centred at the foot. Text is real PDF text in subset Source Serif 4
+  (`sfntBytes`, served from our font folder) with the GladOffice script fallback for
+  characters it lacks, so the title is searchable and copyable.
+- **Image:** File › Export › Score image (SVG)… and Score image (PNG)… write the whole
+  score, as one tall image: the title and composer, then every system. SVG is vector
+  with the music glyphs as paths; PNG is at 2× the layout size. Both have a white paper
+  background and black ink in either theme: document content never uses chrome tokens.
+- Acceptance: `music score PDF lays the systems out on pages with title and page numbers`,
+  `music score PDF uses Letter where the locale does and A4 elsewhere`,
+  `music score PDF opens in pdf.js with its title in the text layer`,
+  `music score image draws music glyphs as paths on white paper`.
+
 ### Editor wiring
 
 - File keeps Open the example song and adds Import… plus an Export group:
-  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)….
+  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, FLAC (lossless)…,
+  PDF score…, Score image (SVG)…, Score image (PNG)….
+  A Chromium end-to-end test, `music editor exports FLAC, a PDF score and score images`,
+  checks each of the four downloads is non-empty and of its type.
   `exportFormats` exposes musicxml, mid, wav and supported compressed formats;
   `exportAs` captures bytes, and the menu writes through `context.exportFile`.
 - Import uses `platform.files.open` with MusicXML, XML, MXL, MID and MIDI filters,
@@ -1604,6 +1660,14 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music imports notation into a new gladmusic tab and shows its report`
 - `music direct imports save gladmusic under the source basename with a fresh id`
 - `music export menu writes every format through the shell`
+- `music flac writes a valid STREAMINFO with the PCM's MD5`
+- `music flac quantizes like the WAV export`
+- `music flac decodes bit-exactly in FFmpeg`
+- `music flac compresses tonal audio and stays near the PCM size for noise`
+- `music score PDF lays the systems out on pages with title and page numbers`
+- `music score PDF uses Letter where the locale does and A4 elsewhere`
+- `music score PDF opens in pdf.js with its title in the text layer`
+- `music score image draws music glyphs as paths on white paper`
 - `music import cancellation and failure preserve the current score`
 - `music kinds route notation files and keep generic XML as text`
 - `music MIME types are available to file dialogs and MusicXML cannot be renamed as text`
@@ -1725,6 +1789,7 @@ offset`, `<preset> starts and ends without a click`, `<preset> decays after the 
 - `music surface applies ops as one undoable step`
 - `music surface undoes a run only while it is the latest change`
 - `music editor opens the sample, plays, edits a note and exports wav and mp3` (E2E, Chromium)
+- `music editor exports FLAC, a PDF score and score images` (E2E, Chromium)
 - `music editor makes no third-party requests` (E2E: no jsDelivr font fetch)
 - `check-web-build keeps music out of the initial shell bundle`
 - `music marks: a slur runs from the first selected note to the last with a free number`

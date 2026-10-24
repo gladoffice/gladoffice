@@ -16,6 +16,11 @@ export default {
   exportWav24Item: 'WAV(24비트)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportFlac: 'FLAC(무손실)…',
+  exportPdf: 'PDF 악보…',
+  exportSvg: '악보 이미지(SVG)…',
+  exportPng: '악보 이미지(PNG)…',
+  flacUnavailable: '이 브라우저에서는 FLAC 인코더를 실행할 수 없습니다. WAV를 선택하세요.',
   opusUnavailable: '이 브라우저에서는 Ogg Opus로 인코딩할 수 없습니다. MP3 또는 WAV를 선택하세요.',
   mp3Unavailable: '이 브라우저에서는 MP3 인코더를 실행할 수 없습니다. WAV를 선택하세요.',
   importFailed:

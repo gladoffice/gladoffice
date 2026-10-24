@@ -3,7 +3,7 @@
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { supportsOpus } from './opus-encode'
 
-export type AudioFormat = 'mp3' | 'ogg'
+export type AudioFormat = 'mp3' | 'ogg' | 'flac'
 
 /** The pinned WASM wrapper flushes audio and writes exact gapless trimming. */
 export const MP3_EXPORT_ENABLED = true
@@ -13,6 +13,8 @@ export async function audioExportFormats(): Promise<AudioFormat[]> {
   const formats: AudioFormat[] =
     MP3_EXPORT_ENABLED && typeof WebAssembly !== 'undefined' ? ['mp3'] : []
   if (await supportsOpus()) formats.push('ogg')
+  // our own FLAC encoder needs only the Worker
+  formats.push('flac')
   return formats
 }
 

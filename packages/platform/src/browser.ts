@@ -39,6 +39,7 @@ const mimeTypes: Record<string, string> = {
   midi: 'audio/midi',
   mp3: 'audio/mpeg',
   ogg: 'audio/ogg',
+  flac: 'audio/flac',
 }
 export function mimeTypeForName(name: string): string {
   return mimeTypes[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream'

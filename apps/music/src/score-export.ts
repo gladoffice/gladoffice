@@ -1,0 +1,345 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The score as a PDF or an image (docs/spec/music.md, Score PDF and image): the systems
+ * of the view the user is in, drawn off screen with VexFlow as the editor draws them,
+ * the music glyphs turned into paths, then laid out on pages (PDF) or stacked into one
+ * image (SVG, PNG). Loaded only on these exports.
+ */
+import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
+import { TICKS_PER_WHOLE, notesTracks, type MusicDoc } from '@gladoffice/music-core'
+import { layoutFull } from './full-score'
+import { cursorX, layoutScore, type LaidSystem } from './layout'
+import { trackName } from './names'
+import { paperFor, scorePdf } from './score-pdf'
+import type { DrawnBar } from './notation'
+import { translate, type MusicStrings } from './strings'
+
+export type ScoreFormat = 'pdf' | 'svg' | 'png'
+export { paperFor, type Paper } from './score-pdf'
+
+export interface ScoreExportOptions {
+  lang: string
+  strings: MusicStrings
+  /** the reader's locale for the paper size, default the browser's language */
+  locale?: string
+}
+
+/** The width the systems are laid out at, in CSS pixels. */
+export const LAYOUT_WIDTH = 900
+const SVG_NS = 'http://www.w3.org/2000/svg'
+/** room kept above and below a system's drawn marks */
+const TRIM_PAD = 10
+const INK = '#000000'
+const PAPER = '#ffffff'
+
+/** One system as drawn: its SVG, cut to the rows it draws in. */
+export interface PrintedSystem {
+  svg: SVGSVGElement
+  width: number
+  /** the drawn rows, in the system's own coordinates */
+  top: number
+  height: number
+}
+
+export async function exportScore(
+  doc: MusicDoc,
+  view: 'melody' | 'full',
+  format: ScoreFormat,
+  options: ScoreExportOptions,
+): Promise<Uint8Array> {
+  const systems = await drawScore(doc, view, options.strings)
+  await outlineMusicGlyphs(systems.map((s) => s.svg))
+  const meta = { title: doc.meta.title, composer: doc.meta.composer ?? '' }
+  if (format === 'pdf')
+    return scorePdf(
+      systems,
+      meta,
+      LAYOUT_WIDTH,
+      paperFor(options.locale ?? globalThis.navigator?.language ?? options.lang),
+    )
+  const svg = scoreSvg(systems, meta)
+  return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
+}
+
+const laidOut = (doc: MusicDoc, view: 'melody' | 'full'): LaidSystem[] =>
+  view === 'full'
+    ? layoutFull(doc, LAYOUT_WIDTH)
+    : notesTracks(doc).length
+      ? layoutScore(doc, LAYOUT_WIDTH)
+      : []
+
+/** Draws every system off screen, with the staff names, section names and chord symbols. */
+export async function drawScore(
+  doc: MusicDoc,
+  view: 'melody' | 'full',
+  strings: MusicStrings,
+): Promise<PrintedSystem[]> {
+  const notation = await import('./notation')
+  await notation.loadNotationFont()
+  const host = document.createElement('div')
+  // measured (getBBox) but never seen
+  host.style.cssText = `position:fixed;left:-${LAYOUT_WIDTH * 4}px;top:0;width:${LAYOUT_WIDTH}px;visibility:hidden;pointer-events:none`
+  document.body.append(host)
+  try {
+    return laidOut(doc, view).map((system) => {
+      const target = host.appendChild(document.createElement('div'))
+      const bars = notation.drawSystem(target, system.spec)
+      const svg = target.querySelector('svg')!
+      addLabels(svg, system, bars, doc, strings)
+      const full = notation.systemHeight(system.spec.staves.length)
+      let top = 0
+      let height = full
+      const box = typeof svg.getBBox === 'function' ? safeBox(svg) : null
+      if (box && box.height > 0) {
+        top = Math.max(0, Math.floor(box.y - TRIM_PAD))
+        height = Math.min(full, Math.ceil(box.y + box.height + TRIM_PAD)) - top
+      }
+      return { svg, width: system.spec.width, top, height }
+    })
+  } finally {
+    host.remove()
+  }
+}
+
+function safeBox(svg: SVGSVGElement): DOMRect | null {
+  try {
+    return svg.getBBox()
+  } catch {
+    return null
+  }
+}
+
+function svgText(
+  parent: Element,
+  text: string,
+  x: number,
+  y: number,
+  font: { size: number; weight?: number; italic?: boolean },
+): SVGTextElement {
+  const node = document.createElementNS(SVG_NS, 'text')
+  node.setAttribute('x', String(x))
+  node.setAttribute('y', String(y))
+  node.setAttribute('font-family', 'serif')
+  node.setAttribute('font-size', `${font.size}px`)
+  if (font.weight && font.weight !== 400) node.setAttribute('font-weight', String(font.weight))
+  if (font.italic) node.setAttribute('font-style', 'italic')
+  node.setAttribute('fill', INK)
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+
+/** The page's HTML labels over a system (ScoreView), as SVG text in the same places. */
+function addLabels(
+  svg: SVGSVGElement,
+  system: LaidSystem,
+  bars: DrawnBar[],
+  doc: MusicDoc,
+  strings: MusicStrings,
+): void {
+  const group = document.createElementNS(SVG_NS, 'g')
+  group.setAttribute('class', 'music-print-labels')
+  bars.forEach((bar, b) => {
+    const laid = system.bars[b]
+    const first = bar.staves[0]
+    if (b === 0 && bar.staves.length > 1)
+      bar.staves.forEach((staff, k) => {
+        if (system.spec.staves[k]?.label === false) return
+        const track = doc.tracks.find((t) => t.id === staff.track)
+        const name = track ? trackName(track, strings) : translate(strings, 'role_drums')
+        svgText(group, name, bar.x + 10, staff.top - 28 + 11, { size: 11, italic: true })
+      })
+    if (laid?.sectionStart) {
+      const name =
+        laid.sectionName +
+        (laid.repeatPass && laid.repeatPass > 1
+          ? ` ${translate(strings, 'repeatPass', { n: laid.repeatPass })}`
+          : '')
+      const label = svgText(group, name, bar.x + 4, 2 + 13, { size: 12, weight: 700 })
+      const box = document.createElementNS(SVG_NS, 'rect')
+      box.setAttribute('x', String(bar.x))
+      box.setAttribute('y', '2')
+      box.setAttribute('width', String(textWidth(name, 12, label) + 8))
+      box.setAttribute('height', '18')
+      box.setAttribute('fill', 'none')
+      box.setAttribute('stroke', INK)
+      box.setAttribute('stroke-width', '1')
+      group.append(box)
+    }
+    if (!first) return
+    const top = Math.max(2, Math.min(first.top - 34, ...first.events.map((e) => e.box.y - 24)))
+    for (const chord of laid?.chords ?? []) {
+      const x = cursorX(bar, (chord.beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
+      svgText(group, chord.symbol, x, top + 15, { size: 14, weight: 600 })
+    }
+  })
+  svg.append(group)
+}
+
+/** A label's width: measured where the browser lays text out, estimated elsewhere. */
+function textWidth(text: string, size: number, node: SVGTextElement): number {
+  try {
+    const width = node.getComputedTextLength?.()
+    if (width && width > 0) return width
+  } catch {
+    // not laid out (jsdom)
+  }
+  return text.length * size * 0.6
+}
+
+// ---------------------------------------------------------------- music glyphs as paths
+
+interface GlyphFont {
+  unitsPerEm: number
+  hasGlyphForCodePoint(cp: number): boolean
+  glyphForCodePoint(cp: number): {
+    advanceWidth: number
+    path: { commands: { command: string; args: number[] }[] }
+  }
+}
+
+let bravura: Promise<GlyphFont> | undefined
+
+async function loadBravura(): Promise<GlyphFont> {
+  bravura ??= (async () => {
+    const { loadFontkit } = await import('@gladoffice/pdf-text')
+    const [fontkit, response] = await Promise.all([
+      loadFontkit(),
+      fetch(new URL(bravuraUrl, document.baseURI)),
+    ])
+    if (!response.ok) throw new Error('Could not load the music font.')
+    return fontkit.create(new Uint8Array(await response.arrayBuffer())) as unknown as GlyphFont
+  })()
+  bravura.catch(() => (bravura = undefined))
+  return bravura
+}
+
+/** The attribute an element has or inherits from its groups. */
+function inherited(element: Element, name: string): string | null {
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    const value = at.getAttribute(name)
+    if (value) return value
+    if (at.localName === 'svg') break
+  }
+  return null
+}
+
+/** A CSS font size in pixels: points are 4/3 px, numbers and px are pixels. */
+export function fontPx(size: string | null): number {
+  if (!size) return 16
+  const value = parseFloat(size)
+  if (!Number.isFinite(value)) return 16
+  return /pt\s*$/i.test(size) ? (value * 4) / 3 : value
+}
+
+const r = (n: number) => Math.round(n * 100) / 100
+
+/** Replaces the Bravura text of each SVG with the glyphs' outlines. */
+export async function outlineMusicGlyphs(svgs: SVGSVGElement[]): Promise<void> {
+  const texts = svgs.flatMap((svg) =>
+    [...svg.querySelectorAll('text')].filter((t) =>
+      /bravura/i.test(inherited(t, 'font-family') ?? ''),
+    ),
+  )
+  if (!texts.length) return
+  const font = await loadBravura()
+  for (const text of texts) {
+    const size = fontPx(inherited(text, 'font-size'))
+    const scale = size / font.unitsPerEm
+    let x = parseFloat(text.getAttribute('x') ?? '0')
+    const y = parseFloat(text.getAttribute('y') ?? '0')
+    let d = ''
+    for (const char of text.textContent ?? '') {
+      const cp = char.codePointAt(0)!
+      if (!font.hasGlyphForCodePoint(cp)) continue
+      const glyph = font.glyphForCodePoint(cp)
+      for (const { command, args } of glyph.path.commands) {
+        const p = (i: number) => `${r(x + args[i]! * scale)} ${r(y - args[i + 1]! * scale)}`
+        if (command === 'moveTo') d += `M${p(0)}`
+        else if (command === 'lineTo') d += `L${p(0)}`
+        else if (command === 'quadraticCurveTo') d += `Q${p(0)} ${p(2)}`
+        else if (command === 'bezierCurveTo') d += `C${p(0)} ${p(2)} ${p(4)}`
+        else if (command === 'closePath') d += 'Z'
+      }
+      x += glyph.advanceWidth * scale
+    }
+    const path = document.createElementNS(SVG_NS, 'path')
+    path.setAttribute('d', d)
+    path.setAttribute('fill', inherited(text, 'fill') ?? INK)
+    if (text.getAttribute('transform'))
+      path.setAttribute('transform', text.getAttribute('transform')!)
+    path.setAttribute('class', 'music-glyph')
+    text.replaceWith(path)
+  }
+}
+
+// ---------------------------------------------------------------- one image
+
+export interface ScoreMeta {
+  title: string
+  composer: string
+}
+
+const escapeXml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+/** The whole score as one SVG: white paper, the title and composer, then every system. */
+export function scoreSvg(
+  systems: PrintedSystem[],
+  meta: ScoreMeta,
+): { text: string; width: number; height: number } {
+  const width = LAYOUT_WIDTH
+  let y = 24
+  const parts: string[] = [`<rect width="100%" height="100%" fill="${PAPER}"/>`]
+  if (meta.title) {
+    y += 26
+    parts.push(
+      `<text x="${width / 2}" y="${y}" text-anchor="middle" font-family="serif" font-size="26px" font-weight="700" fill="${INK}">${escapeXml(meta.title)}</text>`,
+    )
+  }
+  if (meta.composer) {
+    y += 22
+    parts.push(
+      `<text x="${width - 24}" y="${y}" text-anchor="end" font-family="serif" font-size="14px" fill="${INK}">${escapeXml(meta.composer)}</text>`,
+    )
+  }
+  y += 12
+  const serializer = new XMLSerializer()
+  for (const system of systems) {
+    const inner = [...system.svg.childNodes]
+      .map((node) => serializer.serializeToString(node))
+      .join('')
+    parts.push(`<g transform="translate(0 ${r(y - system.top)})">${inner}</g>`)
+    y += system.height
+  }
+  const height = Math.ceil(y + 24)
+  const text =
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<svg xmlns="${SVG_NS}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<title>${escapeXml(meta.title)}</title>${parts.join('')}</svg>\n`
+  return { text, width, height }
+}
+
+/** The image at 2x, less for a score too long for the browser's largest canvas. */
+async function scorePng(svg: { text: string; width: number; height: number }): Promise<Uint8Array> {
+  const scale = Math.min(2, 32_000 / svg.height, Math.sqrt(16_000_000 / (svg.width * svg.height)))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(svg.width * scale)
+  canvas.height = Math.round(svg.height * scale)
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('This browser cannot draw the score image. Try SVG instead.')
+  const url = URL.createObjectURL(new Blob([svg.text], { type: 'image/svg+xml' }))
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    context.fillStyle = PAPER
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  if (!blob) throw new Error('This browser cannot write the score image. Try SVG instead.')
+  return new Uint8Array(await blob.arrayBuffer())
+}

@@ -16,6 +16,11 @@ export default {
   exportWav24Item: 'WAV（24ビット）…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg（Opus）…',
+  exportFlac: 'FLAC（ロスレス）…',
+  exportPdf: 'PDF楽譜…',
+  exportSvg: '楽譜画像（SVG）…',
+  exportPng: '楽譜画像（PNG）…',
+  flacUnavailable: 'このブラウザーではFLACエンコーダーを実行できません。WAVを選んでください。',
   opusUnavailable:
     'このブラウザーではOgg Opusをエンコードできません。MP3またはWAVを選んでください。',
   mp3Unavailable: 'このブラウザーではMP3エンコーダーを実行できません。WAVを選んでください。',
