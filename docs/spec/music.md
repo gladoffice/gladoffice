@@ -1144,6 +1144,10 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   menu; add, rename and delete sections; edit the form.
   Bar toolbar actions use the explicitly selected bar in either view and are disabled
   without one; the full score remains read-only for notes and chords.
+- **Toolbar on narrow screens**: at 760 px and below the toolbar hides its text labels,
+  so every toolbar button also carries an icon (16 px inline SVG, like the rest of the
+  toolbar). A button whose label is hidden keeps its translated label as its accessible
+  name (`aria-label`) and its translated tooltip.
 - **Panel**: per track the preset, every preset parameter (sliders), gain, pan, reverb send,
   mute and solo; the master (reverb, drive, gain, limiter); song settings (title,
   composer, tempo, key, time signature); the Marks tab (Editing marks).
@@ -1483,6 +1487,8 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `transposes selected notes by an octave with Ctrl or Command arrows only in melody view`
 - `inserts at the next bar boundary without overwriting its first note`
 - `bar toolbar actions use the selected full-score bar and disable without a selection`
+- `toolbar buttons keep an icon and a name when narrow screens hide their labels`
+- `music toolbar buttons are never blank at 390 px` (`e2e/web/music.spec.ts`)
 - `keyboard users switch tracks and add or edit a chord at the selected beat`
 - `native controls keep Space and Enter while score Space toggles playback`
 - `chord editors and context menus flip and clamp inside the viewport`

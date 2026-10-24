@@ -233,6 +233,36 @@ describe('music editor interaction fixes', () => {
     }
   })
 
+  it('toolbar buttons keep an icon and a name when narrow screens hide their labels', async () => {
+    const { host } = await open()
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>('.music-toolbar button')]
+    expect(buttons.length).toBeGreaterThan(10)
+    for (const button of buttons) {
+      // at 760 px and below `.music-tool-label` is display: none (music.css)
+      const narrow = button.cloneNode(true) as HTMLButtonElement
+      for (const label of narrow.querySelectorAll('.music-tool-label')) label.remove()
+      const visible = !!narrow.querySelector('svg') || !!narrow.textContent?.trim()
+      expect(visible, button.title || button.textContent || button.outerHTML).toBe(true)
+      expect(
+        button.getAttribute('aria-label') || narrow.textContent?.trim() || button.title,
+      ).toBeTruthy()
+    }
+    for (const label of [en.addEditChord, en.addBar, en.duplicate, en.delete]) {
+      const button = host.querySelector<HTMLButtonElement>(
+        `.music-toolbar button[aria-label="${label}"]`,
+      )
+      expect(button?.querySelector('svg'), label).not.toBeNull()
+      expect(button!.title).toContain(
+        {
+          [en.addEditChord]: en.addEditChord,
+          [en.addBar]: en.addBarAfter,
+          [en.duplicate]: en.duplicateBar,
+          [en.delete]: en.deleteBar,
+        }[label],
+      )
+    }
+  })
+
   it('keyboard users switch tracks and add or edit a chord at the selected beat', async () => {
     const { surface, key, controller, host, button, pick } = await open()
     expect(surface.tabIndex).toBe(0)

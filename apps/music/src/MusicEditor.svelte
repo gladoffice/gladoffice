@@ -714,33 +714,62 @@
         class="music-tool"
         title={`${t('addEditChord')} (C)`}
         disabled={view === 'full' || !currentBar}
+        aria-label={t('addEditChord')}
         onclick={openSelectedChord}
-        ><span class="music-tool-label">{t('addEditChord')}</span></button
       >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><ellipse cx="6.5" cy="12" rx="2.2" ry="1.6" /><ellipse
+            cx="6.5"
+            cy="8.5"
+            rx="2.2"
+            ry="1.6"
+          /><ellipse cx="6.5" cy="5" rx="2.2" ry="1.6" /><path d="M8.7 12V1.5" /></svg
+        >
+        <span class="music-tool-label">{t('addEditChord')}</span>
+      </button>
       <button
         type="button"
         class="music-tool"
         title={t('addBarAfter')}
         disabled={!currentBar}
+        aria-label={t('addBar')}
         onclick={() => editBar('add_bar')}
-        ><span class="music-tool-label">{t('addBar')}</span></button
       >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M2 3.5v9M8 3.5v9M2 6h6M2 10h6M12 6v4M10 8h4" /></svg
+        >
+        <span class="music-tool-label">{t('addBar')}</span>
+      </button>
       <button
         type="button"
         class="music-tool"
         title={t('duplicateBar')}
         disabled={!currentBar}
+        aria-label={t('duplicate')}
         onclick={() => editBar('duplicate_bar')}
-        ><span class="music-tool-label">{t('duplicate')}</span></button
       >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><rect x="5.5" y="5.5" width="8" height="8" rx="1" /><path
+            d="M3.5 10.5h-.5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v.5"
+          /></svg
+        >
+        <span class="music-tool-label">{t('duplicate')}</span>
+      </button>
       <button
         type="button"
         class="music-tool"
         title={t('deleteBar')}
         disabled={!currentBar}
+        aria-label={t('delete')}
         onclick={() => editBar('delete_bar')}
-        ><span class="music-tool-label">{t('delete')}</span></button
       >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path
+            d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9L12 4M6.8 6.5v5M9.2 6.5v5"
+          /></svg
+        >
+        <span class="music-tool-label">{t('delete')}</span>
+      </button>
     </div>
     {#if aiAvailable}
       <button

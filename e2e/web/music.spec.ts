@@ -205,6 +205,29 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   )
 })
 
+test('music toolbar buttons are never blank at 390 px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await ready(music)
+  const buttons = music.locator('.music-toolbar button')
+  expect(await buttons.count()).toBeGreaterThan(10)
+  const blank = await buttons.evaluateAll((all) =>
+    all
+      .filter((button) => {
+        const shown = [...button.querySelectorAll('svg, span')].some((child) => {
+          const box = child.getBoundingClientRect()
+          return box.width > 0 && box.height > 0 && getComputedStyle(child).visibility !== 'hidden'
+        })
+        return !shown && !button.closest('[hidden]')
+      })
+      .map((button) => button.getAttribute('aria-label') || button.title || button.outerHTML),
+  )
+  expect(blank).toEqual([])
+  for (const name of ['Add/Edit chord', 'Add bar', 'Duplicate', 'Delete'])
+    await expect(music.getByRole('button', { name, exact: true })).toBeVisible()
+})
+
 test('music editor makes no third-party requests', async ({ page, baseURL }) => {
   const outside = thirdParty(page, new URL(baseURL!).origin)
   const fonts: string[] = []
