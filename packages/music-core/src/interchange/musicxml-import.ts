@@ -21,7 +21,8 @@ import {
   type VoiceNo,
 } from '../model'
 import { parseMusicFile, serialize } from '../file'
-import type { ImportResult, InterchangeNote } from './report'
+import { applyImportMix } from './import-mix'
+import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { percussionPreset, presetForProgram } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import {
@@ -186,7 +187,7 @@ interface Change {
   report: Report
 }
 
-export function importScore(root: Xml, options: { title?: string }): ImportResult {
+export function importScore(root: Xml, options: ImportOptions): ImportResult {
   if (!['score-partwise', 'score-timewise'].includes(root.name))
     throw new Error('MusicXML: expected score-partwise or score-timewise')
   const report: InterchangeNote[] = [],
@@ -946,7 +947,14 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
     }),
   )
   for (const bar of bars) bar.chords?.sort((a, b) => a.beat - b.beat)
+  // the mix only: notes and instruments are already final (Default import mix)
+  const mix =
+    options.defaultMix === false
+      ? []
+      : applyImportMix(
+          parts.map((part) => ({ name: part.name, tracks: [...part.tracks.values()] })),
+        )
   // Validate against the native schema and choose its canonical schema version.
   const normalized = parseMusicFile(serialize(doc))
-  return { doc: normalized, report }
+  return { doc: normalized, report, mix }
 }

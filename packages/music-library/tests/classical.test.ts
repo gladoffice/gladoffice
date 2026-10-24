@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: Apache-2.0
+// Classical pieces (docs/spec/music-library.md, Classical pieces; music.md, Classical and
+// public-domain imports).
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import type { LibraryCatalog } from '../src/catalog'
+import { classicalMetas, classicalProblems } from '../scripts/classical'
+
+const PACKAGE = join(import.meta.dirname, '..')
+const ID = 'classical-pachelbel-canon'
+const canon = (): MusicDoc =>
+  parseMusicFile(readFileSync(join(PACKAGE, 'library', 'pieces', `${ID}.gladmusic`)))
+const record = JSON.parse(
+  readFileSync(join(PACKAGE, 'classical', `${ID}.repairs.json`), 'utf8'),
+) as {
+  repairs: { part: string; bar: number }[]
+  remainingDisagreements: {
+    strictCanon: { remainingDisagreements: unknown[] }
+    groundStrictRemainingDisagreements: unknown[]
+    continuoBassRemainingDisagreements: unknown[]
+    additionalManuscriptReadings: unknown[]
+    seiffertRemainingDisagreements: { part: string; bar: number }[]
+  }
+  mutedContinuoLongBars: { bar: number }[]
+}
+
+describe('classical pieces', () => {
+  it('the Canon parses, names its sources and licences, and has no unexplained deviation', () => {
+    const doc = canon()
+    const source = doc.meta.source!
+    expect(doc.meta.composer).toBe('Johann Pachelbel')
+    expect(source.url).toContain('1022928') // Bonds, CC0
+    expect(source.license).toBe('CC0')
+    expect(source.others?.map((other) => [other.url.split('/').at(-1), other.license])).toEqual([
+      ['44549', 'public-domain'], // Seiffert 1929
+      ['346264', 'public-domain'], // the Berlin manuscript
+    ])
+    expect(source.record).toMatch(new RegExp(`/classical/${ID}\\.repairs\\.json$`))
+    expect(existsSync(join(PACKAGE, 'classical', `${ID}.repairs.json`))).toBe(true)
+    expect(classicalProblems(doc)).toEqual([])
+    expect(source.deviations.filter((d) => !d.explained?.trim())).toEqual([])
+
+    // every repair and every remaining difference of the record has its explained deviation
+    const of = (kind: string, text: string) =>
+      source.deviations.filter((d) => d.kind === kind && d.what.includes(text))
+    const left = record.remainingDisagreements
+    expect(of('differs', 'strict canon')).toHaveLength(
+      left.strictCanon.remainingDisagreements.length,
+    )
+    expect(of('differs', 'repeating ground')).toHaveLength(
+      left.groundStrictRemainingDisagreements.length,
+    )
+    expect(of('differs', 'lowest keyboard note')).toHaveLength(
+      left.continuoBassRemainingDisagreements.length,
+    )
+    expect(of('differs', 'manuscript and Seiffert (reading')).toHaveLength(
+      left.additionalManuscriptReadings.length,
+    )
+    const seiffert = new Set(left.seiffertRemainingDisagreements.map((d) => `${d.part} ${d.bar}`))
+    expect(
+      new Set(of('differs', 'differ from the Seiffert OMR').map((d) => `${d.part} ${d.measure}`)),
+    ).toEqual(seiffert)
+    expect(of('dropped', 'both hands rest')).toHaveLength(record.mutedContinuoLongBars.length)
+    const repaired = of('repaired', '')
+    for (const repair of record.repairs.filter((r) => !r.part.startsWith('Continuo')))
+      expect(
+        repaired.some((d) => {
+          const [, first, last] = /^bars? (\d+)(?:–(\d+))?/.exec(d.what) ?? []
+          return (
+            d.part === repair.part &&
+            repair.bar >= Number(first) &&
+            repair.bar <= Number(last ?? first)
+          )
+        }),
+        `${repair.part} ${repair.bar}`,
+      ).toBe(true)
+  })
+
+  it('a classical piece with an unexplained deviation or a non-free source is refused', () => {
+    const doc = canon()
+    doc.meta.source!.deviations[0] = { ...doc.meta.source!.deviations[0]!, explained: ' ' }
+    expect(classicalProblems(doc)).toEqual([expect.stringMatching(/^deviation 0 unexplained/)])
+    const other = canon()
+    other.meta.source!.others![0]!.license = 'CC-BY' as 'CC0'
+    expect(classicalProblems(other)).toEqual(['licence CC-BY'])
+    const bare = canon()
+    delete bare.meta.source
+    expect(classicalProblems(bare)).toEqual(['no meta.source'])
+  })
+
+  it('the Canon is a strict canon over the ground except its final cadence', () => {
+    const doc = canon()
+    const bars = doc.sections[0]!.bars
+    const id = new Map(doc.tracks.map((track) => [track.name, track.id]))
+    const events = (bar: number, part: string) =>
+      (bars[bar - 1]!.notes[id.get(part)!] ?? [])
+        .filter((e) => !e.grace)
+        .map((e) => [e.pitch, e.chord ?? null, e.dur, e.tie === true])
+    const CADENCE = 113 // the final cadence: bars 113-114
+    expect(bars).toHaveLength(CADENCE + 1)
+    for (let bar = 1; bar < CADENCE; bar++) {
+      if (bar > 4)
+        expect(events(bar, 'Violin II'), `II ${bar}`).toEqual(events(bar - 4, 'Violin I'))
+      if (bar > 8)
+        expect(events(bar, 'Violin III'), `III ${bar}`).toEqual(events(bar - 8, 'Violin I'))
+      expect(events(bar, 'Cello'), `cello ${bar}`).toEqual(events(((bar - 1) % 4) + 1, 'Cello'))
+    }
+    // the cadence as the manuscript and Seiffert print it: one note, then rests
+    for (const part of ['Violin I', 'Violin II', 'Violin III', 'Cello']) {
+      const [first, ...rest] = events(CADENCE, part)
+      expect(first![0], part).not.toBeNull()
+      expect(
+        [...rest, ...events(CADENCE + 1, part)].every((e) => e[0] === null),
+        part,
+      ).toBe(true)
+    }
+  })
+
+  it("the Canon's harpsichord bass is the ground except its muted bars and the final cadence", () => {
+    const doc = canon()
+    const bars = doc.sections[0]!.bars
+    const id = new Map(doc.tracks.map((track) => [track.name, track.id]))
+    const muted = new Set(record.mutedContinuoLongBars.flatMap(({ bar }) => [2 * bar - 1, 2 * bar]))
+    // the lowest sounding pitch at a tick of the bar
+    const lowest = (bar: number, part: string, tick: number) => {
+      const at: Record<number, number> = {}
+      let low: number | null = null
+      for (const e of bars[bar - 1]!.notes[id.get(part)!] ?? []) {
+        const voice = e.voice ?? 1
+        const start = at[voice] ?? 0
+        const end = start + durationTicks(e.dur)
+        if (e.pitch !== null && !e.grace && start <= tick && tick < end)
+          low = Math.min(low ?? 999, e.pitch, ...(e.chord ?? []))
+        at[voice] = end
+      }
+      return low
+    }
+    const differ: number[] = []
+    for (let bar = 1; bar <= bars.length; bar++)
+      for (const tick of [0, 96])
+        if (lowest(bar, 'Continuo LH', tick) !== lowest(bar, 'Cello', tick)) differ.push(bar)
+    expect([...new Set(differ)]).toEqual([...[...muted].sort((a, b) => a - b), 113])
+    expect(lowest(113, 'Continuo LH', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
+  })
+
+  it('classical pieces are in the catalogue with their composer as author', () => {
+    const catalog = JSON.parse(
+      readFileSync(join(PACKAGE, 'library', 'catalog.json'), 'utf8'),
+    ) as LibraryCatalog
+    const metas = classicalMetas()
+    expect(metas.map((meta) => meta.id)).toContain(ID)
+    for (const meta of metas) {
+      const piece = catalog.pieces.find((p) => p.id === meta.id)!
+      expect(piece).toMatchObject({ name: meta.name, style: meta.style, moods: meta.moods })
+      const doc = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
+      )
+      expect(catalog.authors[piece.author]).toBe(doc.meta.composer)
+      expect(doc.meta.title).toBe(meta.name)
+    }
+  })
+})

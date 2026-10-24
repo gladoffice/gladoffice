@@ -5,7 +5,8 @@
 A searchable, playable library of ready-made `.gladmusic` pieces (about 1,100 at launch,
 owner request 2026-10-23). A reader finds a piece by words or tags, listens to it in the
 browser and opens a copy in the music editor ([music.md](music.md)). The pieces were
-composed by models; each names its author as templates do.
+composed by models; each names its author as templates do. Classical pieces restored
+from public-domain sources name their composer (Classical pieces, below).
 
 ## Package
 
@@ -18,6 +19,8 @@ and `@gladoffice/i18n`.
 | -------------------------- | -------------------------------------------------------------------------------------- |
 | `scripts/import.ts`        | The import tool (`bun run --filter @gladoffice/music-library import`), repeatable      |
 | `scripts/reorchestrate.ts` | Deterministic style/role presets, range and level checks, statistics and MP3 excerpts  |
+| `scripts/classical.ts`     | Adds the restored public-domain pieces of `classical/` (Classical pieces, below)       |
+| `classical/`               | Per classical piece its library meta and its repair record                             |
 | `scripts/translations.ts`  | Translation batches for piece names and descriptions (`extract`, `apply`, `status`)    |
 | `library/`                 | What is served, written by the import tool: pieces, catalogue, search data, names      |
 | `translations/<lang>.json` | Translated names and descriptions, written by `scripts/translations.ts apply`          |
@@ -50,6 +53,38 @@ xhigh` → "GPT 6.1 Sol xhigh". The title is the (possibly renamed) name.
    Reprise, Revisited, Variation, Encore, Echoes, Afterglow, Interlude, Refrain.
 5. **Normalised.** The file is written with `serialize`; `parseMusicFile` then
    `serialize` gives the same bytes.
+
+### Classical pieces
+
+Public-domain works restored from scans (owner, 2026-10-24) follow the import policy of
+[music.md](music.md) (Classical and public-domain imports) and join the generated
+pieces through `scripts/classical.ts` (`bun run --filter @gladoffice/music-library
+classical`), which the import also runs at its end, so a re-import keeps them.
+`classical/<id>.json` holds, per piece, the library meta (name, description, style,
+moods, uses) and `from`, the path of its finished `.gladmusic` under the classical
+source folder (default `../music-library/classical`,
+outside the repository; `--source <dir>`); `classical/<id>.repairs.json` is its repair
+record, the file `meta.source.record` links to. Ids start with `classical-`
+(`classical-pachelbel-canon`).
+
+- **Gate.** The score passes `parseMusicFile` and `checkScore` with no issue, has
+  `meta.source` with CC0 or public-domain licences only, and has no deviation without
+  `explained`; otherwise the script fails and writes nothing.
+- **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model.
+- **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
+  owner approved it; the score is only normalised (title set, `serialize`). Neither
+  near-duplicate detection nor renaming applies; a name already taken is an error.
+- The script replaces the piece's entry in `library/` (file, catalogue, search text)
+  and leaves every other piece as it is.
+- **The Canon's structure** is checked in the tests: Violin II repeats Violin I four
+  bars later and Violin III eight bars later, and the cello repeats the four-bar ground,
+  in every bar except the **final cadence** (bars 113–114). The cadence is exempt because
+  the manuscript (p.3, system 2; the bass on p.1, system 1) and Seiffert (bar 57) end
+  all parts together on one short note and rests: a strict canon and an endless ground
+  cannot both stop there. The exemption is exactly that: each string part plays one
+  note at the start of bar 113, then rests to the end. The harpsichord's lowest note equals the
+  cello's on every half bar, except the bars the record lists as muted and the final
+  cadence (its D2 is printed an octave below the cello).
 
 ### Facets
 
@@ -297,6 +332,14 @@ Import (`packages/music-library/tests/import.test.ts`):
 - `import renames a later duplicate name to a distinct title, the same on every run`
 - `import computes instruments from the score and normalises uses`
 - `import writes files that parse and serialize to the same bytes`
+
+Classical pieces (`packages/music-library/tests/classical.test.ts`):
+
+- `the Canon parses, names its sources and licences, and has no unexplained deviation`
+- `a classical piece with an unexplained deviation or a non-free source is refused`
+- `classical pieces are in the catalogue with their composer as author`
+- `the Canon is a strict canon over the ground except its final cadence`
+- `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
 
 Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.ts`):
 

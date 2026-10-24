@@ -240,5 +240,10 @@ export function checkScore(doc: MusicDoc): Issue[] {
     scope: 'master',
     parameter: 'gainDb',
   })
+  if (doc.master.compression !== undefined)
+    range(doc.master.compression, MASTER_RANGES.compression, 'master compression', {
+      scope: 'master',
+      parameter: 'compression',
+    })
   return issues
 }

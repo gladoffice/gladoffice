@@ -5,14 +5,16 @@
  * segments, adds their difference to the dry bus, and adds the reverb of the difference
  * of the send bus to the cached reverb (the reverb is linear; the difference's response
  * is cut 1.5 × the decay after it ends, below −90 dB). Only the changed span goes through
- * the master again. A new length or reverb setting rebuilds everything from the cache.
+ * the master again; with the compressor on, from its detector state before the span and on
+ * past it until the detector agrees with the stored state again. A new length or reverb
+ * setting rebuilds everything from the cache; a new master setting reruns the master.
  */
 import { arrange } from '../arrange'
 import type { Master, MusicDoc } from '../model'
 import { reverbPlan, reverberate, reverberateRange, type ReverbPlan } from './reverb'
+import { applyMaster, compressed, compressorFor, outputStage } from './master'
 import {
   SAMPLE_RATE,
-  applyMaster,
   renderLength,
   renderSegment,
   segmentSpecs,
@@ -52,6 +54,8 @@ export class MusicRenderer {
   private wetR = new Float32Array(0)
   private outL = new Float32Array(0)
   private outR = new Float32Array(0)
+  /** the compressor's detector state after each sample of the output */
+  private levels = new Float32Array(0)
   private reverbKey = ''
   private outputKey = ''
   constructor(readonly sampleRate = SAMPLE_RATE) {}
@@ -89,6 +93,7 @@ export class MusicRenderer {
       doc.master.driveDb,
       doc.master.gainDb,
       doc.master.limiter,
+      doc.master.compression,
     ])
     let changed: [number, number] | null
     const full = reverbKey !== this.reverbKey
@@ -102,9 +107,10 @@ export class MusicRenderer {
     if (full || outputKey !== this.outputKey) {
       this.outL = new Float32Array(length)
       this.outR = new Float32Array(length)
+      this.levels = new Float32Array(length)
       this.output(doc.master, 0, length)
       changed = [0, length]
-    } else if (changed) this.output(doc.master, changed[0], changed[1])
+    } else if (changed) changed = [changed[0], this.output(doc.master, changed[0], changed[1])]
     this.outputKey = outputKey
     return {
       left: this.outL.slice(),
@@ -114,16 +120,38 @@ export class MusicRenderer {
     }
   }
 
-  /** out = master(dry + wet × reverb level) over [from, to). */
-  private output(master: Master, from: number, to: number) {
+  /**
+   * out = master(dry + wet × reverb level) over [from, to), and with the compressor on
+   * beyond `to` until its detector reaches the state stored there (the rest is then
+   * unchanged). Returns the end of the samples written.
+   */
+  private output(master: Master, from: number, to: number): number {
     const wet = master.reverb.wet
-    const left = this.outL.subarray(from, to)
-    const right = this.outR.subarray(from, to)
-    for (let i = from; i < to; i++) {
-      left[i - from] = this.dryL[i]! + wet * this.wetL[i]!
-      right[i - from] = this.dryR[i]! + wet * this.wetR[i]!
+    const compressor = compressorFor(master, this.sampleRate)
+    if (!compressor) {
+      const left = this.outL.subarray(from, to)
+      const right = this.outR.subarray(from, to)
+      for (let i = from; i < to; i++) {
+        left[i - from] = this.dryL[i]! + wet * this.wetL[i]!
+        right[i - from] = this.dryR[i]! + wet * this.wetR[i]!
+      }
+      applyMaster(master, left, right, this.sampleRate)
+      return to
     }
-    applyMaster(master, left, right)
+    const out = outputStage(master)
+    const { levels, outL, outR } = this
+    compressor.level = from > 0 ? levels[from - 1]! : 0
+    for (let i = from; i < levels.length; i++) {
+      const l = this.dryL[i]! + wet * this.wetL[i]!
+      const r = this.dryR[i]! + wet * this.wetR[i]!
+      // Float32 like the stored mix, so the result equals a full render's
+      const g = compressor.step(Math.fround(l), Math.fround(r))
+      if (i >= to && compressor.level === levels[i]) return i
+      levels[i] = compressor.level
+      outL[i] = out(compressed(Math.fround(l), g))
+      outR[i] = out(compressed(Math.fround(r), g))
+    }
+    return levels.length
   }
 
   /** Add a placement's samples, signed, to the dry bus and to a send bus starting at `sendFrom`. */

@@ -29,7 +29,10 @@ describe('library files', () => {
       const path = at(`pieces/${piece.id}.gladmusic`)
       expect(statSync(path).size).toBe(piece.bytes)
       const doc = parseMusicFile(readFileSync(path))
-      expect(doc.meta).toEqual({ title: piece.name, composer: catalog.authors[piece.author] })
+      expect({ title: doc.meta.title, composer: doc.meta.composer }).toEqual({
+        title: piece.name,
+        composer: catalog.authors[piece.author],
+      })
       expect(styles.has(piece.style)).toBe(true)
     }
     for (const lang of catalog.nameLangs)

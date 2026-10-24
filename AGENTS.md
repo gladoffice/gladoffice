@@ -45,7 +45,9 @@ GladOffice.` after their SPDX line (one short sentence, the same everywhere). A 
   - the interface (UI dictionaries): Codex `gpt-6.1-sol` at xhigh effort
     (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`);
   - template text (`packages/templates/translations/`): Codex `gpt-6.1-sol` at
-    xhigh effort (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`).
+    xhigh effort (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`);
+  - when the Codex quota is used up: a Claude Sonnet subagent (`model: "sonnet"`)
+    translates instead, with the same inputs and checks (owner decision, 2026-10-25).
 
   Give the translator the English source, the glossary in `docs/spec/i18n.md` and
   the placeholder rules. Traditional Chinese is never translated: it is generated

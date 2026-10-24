@@ -295,7 +295,11 @@ export interface Master {
   driveDb: number
   gainDb: number
   limiter: boolean
+  /** schema 4: the gentle bus compressor's amount, 0 (off) to 2; 1 when omitted */
+  compression?: number
 }
+/** The compressor's amount when a score does not store one (docs/spec/music.md, Schema 4). */
+export const DEFAULT_COMPRESSION = 1
 export interface Global {
   bpm: number
   key: string
@@ -303,7 +307,8 @@ export interface Global {
 }
 /** One place where an import had to drop or approximate something (docs/spec/music.md, Interchange). */
 export interface Deviation {
-  kind: 'dropped' | 'approximated'
+  /** `repaired`, `differs` and `corrected`: schema 3 (Classical and public-domain imports) */
+  kind: 'dropped' | 'approximated' | 'repaired' | 'differs' | 'corrected'
   /** the source part (import) or track (export), by name or id */
   part?: string
   /** 1-based measure number as the source writes it */
@@ -320,6 +325,10 @@ export interface ScoreSource {
   license: 'CC0' | 'public-domain'
   /** the importer's report */
   deviations: Deviation[]
+  /** schema 3: the other sources of a piece restored from several */
+  others?: { url: string; edition?: string; license: 'CC0' | 'public-domain' }[]
+  /** schema 3: the URL of the repair record */
+  record?: string
 }
 export interface MusicDoc {
   format: 'gladmusic'
@@ -769,6 +778,7 @@ export const MIX_RANGES = {
 export const MASTER_RANGES = {
   driveDb: { min: -24, max: 24 },
   gainDb: { min: -60, max: 12 },
+  compression: { min: 0, max: 2 },
 } as const
 export const BPM_RANGE = { min: 20, max: 300 } as const
 
