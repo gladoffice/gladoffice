@@ -28,7 +28,74 @@ const PARAMS: Record<string, ParamSpec> = {
   level: { default: 0.75, min: 0.1, max: 0.9, step: 0.01, unit: '' },
 }
 
-function string(v: VoiceInput, model: PluckedModel, frequencies = [v.f], bodySeconds = 0.09) {
+export interface MandolinModel extends PluckedModel {
+  /** Length of the reconstructed pick/body response, in seconds. */
+  pickSeconds: number
+  /** Complementary body-band edges (Hz), envelope times (s), then [pitch][band][time] dB. */
+  cutoffs: number[]
+  times: number[]
+  envelopes: number[][][]
+}
+
+/** Fit body-band decay independently of the string loop's monotonic treble loss. */
+function mandolinBody(out: Float64Array, v: VoiceInput, model: MandolinModel, transpose: number) {
+  const upper = model.anchors.findIndex((midi) => midi >= v.midi)
+  const hi = upper < 0 ? model.anchors.length - 1 : upper
+  const lo = Math.max(0, hi - 1)
+  const blend =
+    hi === lo
+      ? 0
+      : Math.max(
+          0,
+          Math.min(1, (v.midi - model.anchors[lo]!) / (model.anchors[hi]! - model.anchors[lo]!)),
+        )
+  const states = new Float64Array(model.cutoffs.length)
+  const last = model.cutoffs.length
+  const coefficients = model.cutoffs.map(
+    (hz) => 1 - Math.exp((-2 * Math.PI * hz * transpose) / v.sr),
+  )
+  const gains = model.envelopes[lo]!.map((band, b) =>
+    band.map((db, t) => db + blend * (model.envelopes[hi]![b]![t]! - db)),
+  )
+  let frame = 0
+  let peak = 0
+  const times = model.times.map((t) => Math.round(t * v.p.decay! * v.sr))
+  for (let i = 0; i < out.length;) {
+    const end = times[frame + 1] ?? out.length
+    const stop = Math.min(out.length, end)
+    const level = gains.map((band) => 10 ** (band[frame]! / 20))
+    const step = gains.map((band) =>
+      frame + 1 < model.times.length
+        ? 10 ** ((band[frame + 1]! - band[frame]!) / (20 * (end - i)))
+        : 1,
+    )
+    for (; i < stop; i++) {
+      let rest = out[i]!
+      let y = 0
+      for (let b = 0; b < coefficients.length; b++) {
+        states[b] = states[b]! + coefficients[b]! * (rest - states[b]!)
+        y += states[b]! * level[b]!
+        rest -= states[b]!
+        level[b] = level[b]! * step[b]!
+      }
+      y += rest * level[last]!
+      level[last] = level[last]! * step[last]!
+      out[i] = y
+      peak = Math.max(peak, Math.abs(y))
+    }
+    frame++
+  }
+  const gain = peak > 0 ? v.p.level! / peak : 0
+  for (let i = 0; i < out.length; i++) out[i] = out[i]! * gain
+}
+
+function string(
+  v: VoiceInput,
+  model: PluckedModel,
+  frequencies = [v.f],
+  bodySeconds = 0.09,
+  transpose = 1,
+) {
   const { p, midi, vel, f, sr, n, hold } = v
   const upper = model.loop.findIndex((row) => row[0]! >= midi)
   const hi = upper < 0 ? model.loop.length - 1 : upper
@@ -40,7 +107,7 @@ function string(v: VoiceInput, model: PluckedModel, frequencies = [v.f], bodySec
   const t60 = at(1) * p.decay!
   const a = at(2)
   const b = at(3)
-  const key = `${midi}/${vel}/${sr}/${p.brightness}`
+  const key = `${midi}/${vel}/${sr}/${p.brightness}/${bodySeconds}/${transpose}`
   let cached = excitations.get(model)
   if (cached?.key !== key) {
     cached = {
@@ -49,8 +116,8 @@ function string(v: VoiceInput, model: PluckedModel, frequencies = [v.f], bodySec
         model,
         midi,
         Math.min(1, Math.max(0.3, vel + 0.35 * (2 * p.brightness! - 1))),
-        sr,
-        Math.round(bodySeconds * sr),
+        sr / transpose,
+        Math.round((bodySeconds * sr) / transpose),
         // One-dynamic corpora still need an audible brightness control.
         12 * (p.brightness! - 0.5),
       ),
@@ -93,18 +160,40 @@ function string(v: VoiceInput, model: PluckedModel, frequencies = [v.f], bodySec
 /** Two strings per course; a new pick damps the preceding stroke. */
 function mandolin(v: VoiceInput) {
   const { f, sr, n, p, hold } = v
-  const model = body('mandolin')
+  const model = body('mandolin') as MandolinModel
   const tremolo = p.tremolo!
   const step = Math.round(sr / p.tremoloRate!)
-  const strokeHold = tremolo > 0 ? step / sr : Math.min(hold, 3 * p.decay!)
+  const strokeHold = tremolo > 0 ? (0.75 * step) / sr : Math.min(hold, 3 * p.decay!)
   const length = tremolo > 0 ? Math.min(n, step + Math.ceil(p.release! * sr)) : n
   const spread = 2 ** (p.detune! / 2400)
+  // Outside the recorded octave, transpose its nearest measured excitation instead
+  // of exciting a high string with the low register's long, fixed-frequency ringing.
+  const measuredMidi = Math.max(model.anchors[0]!, Math.min(model.anchors.at(-1)!, v.midi))
+  const transpose = 2 ** ((v.midi - measuredMidi) / 12)
+  const pickSeconds =
+    tremolo > 0 ? Math.min(model.pickSeconds, (0.25 * step) / sr) : model.pickSeconds
+  // Stretch treble decay with the fundamental when the player changes decay.
+  const strings =
+    p.decay === 1
+      ? model
+      : {
+          ...model,
+          loop: model.loop.map(([midi, t60, a, b]) => [
+            midi!,
+            t60!,
+            a!,
+            -a! + (a! + b!) / p.decay!,
+          ]),
+        }
   const stroke = string(
     { ...v, n: length, hold: strokeHold },
-    model,
+    strings,
     [f / spread, f * spread],
-    0.02,
+    pickSeconds,
+    transpose,
   )
+  mandolinBody(stroke, v, model, transpose)
+  release(stroke, sr, strokeHold, p.release!)
   if (tremolo === 0) return stroke
   const out = new Float64Array(n)
   for (let start = 0; start < n; start += step) {
@@ -144,8 +233,8 @@ export const FOLK = {
   },
   mandolin: {
     group: 'plucked',
-    author: 'GPT 6 Astra xhigh',
-    source: 'published acoustics: Quintavalla, Gabrielli and Canevari; Cohen and Rossing',
+    author: 'GPT 6.1 Sol xhigh',
+    source: 'Taku19810729, mandolin-CDEFGABC.wav, Freesound 255837 (CC0)',
     data: ['body-mandolin.json'],
     range: [55, 91],
     params: {
@@ -156,9 +245,8 @@ export const FOLK = {
       tremoloRate: { default: 12, min: 4, max: 20, step: 0.1, unit: 'Hz' },
     },
     seconds: (p, hold) => (p.tremolo! > 0 ? hold : Math.min(hold, 3 * p.decay!)) + p.release!,
-    // Air mode near 200 Hz, board mode 450–700 Hz, treble rolloff above 2.5 kHz:
-    // https://doi.org/10.1163/27723194-bja10001; https://doi.org/10.1250/ast.24.1.
-    // Body gains, widths and loop losses are design choices, not recording fits.
+    // Commuted pick/body spectrum and passive loop losses fitted to the approved
+    // CC0 C4–C5 scale; paired courses and tremolo remain procedural.
     render: mandolin,
   },
   ukulele: {

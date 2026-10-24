@@ -4,9 +4,10 @@
 
 The `FOLK` voices in `packages/music-core/src/synth/instruments/folk.ts` use
 commuted waveguides. Harp, banjo and ukulele are fitted to their own recordings;
-mandolin follows published acoustics. Only parameter tables ship, loaded through
+mandolin is fitted to Taku19810729's CC0 C-major scale. Only parameter tables ship, loaded through
 `Voice.data`; no recorded waveform is included. Each model
-must stay below 50 KB. The author is `GPT 6 Astra xhigh`.
+must stay below 50 KB. The mandolin author is `GPT 6.1 Sol xhigh`; the other
+voices retain `GPT 6 Astra xhigh`.
 
 The string loop follows measured decay rates. Its excitation reconstructs a
 minimum-phase response from the measured spectrum of the pluck and body, including
@@ -14,13 +15,23 @@ the banjo's membrane. The mandolin keeps its paired strings, detuning and repeat
 tremolo picking until release. Brightness, decay, release and plucking position
 remain editable; decay scales the measured decay rather than specifying seconds.
 
-The mandolin has no usable recording: the CC0 scale by Taku19810729 at
-https://freesound.org/people/Taku19810729/sounds/255837/ could not be downloaded
-(HTTP 403). Its air mode near 200 Hz, board mode in 450–700 Hz and rolloff
-above 2.5 kHz follow Quintavalla, Gabrielli and Canevari (2022),
-https://doi.org/10.1163/27723194-bja10001, and Cohen and Rossing (2003),
-https://doi.org/10.1250/ast.24.1. Gains, widths and decay are synthesis choices;
-no measured realism score is claimed.
+The approved mandolin preview by Taku19810729 at
+https://freesound.org/people/Taku19810729/sounds/255837/ is now available locally.
+Its individual page says "Creative Commons 0". Only the first 4.65 seconds are
+used: the louder terminal handling transient is excluded. A 60 Hz highpass removes
+rumble before the eight C-major notes (C4–C5, MIDI 60–72) are cut, retaining 5 ms
+before each attack. This quiet, lossy, single-dynamic recording cannot establish
+the full playable range, velocity response, or long decays. Scores compare the
+same eight notes before and after fitting, not held-out recordings. The paired
+course, editable detuning, pick attack and tremolo remain procedural; no waveform
+ships. Outside the measured octave the nearest measured excitation and its body
+bands transpose with pitch; the envelope levels are held at the nearest anchor.
+The previous procedural loop losses are retained at the unmeasured range endpoints.
+The mandolin also fits a small body-band decay table: a complementary one-pole
+filter bank reshapes the paired waveguides' envelopes. This captures partials
+whose decay does not follow a single monotonic string-loss filter. Band gains
+interpolate over pitch and time, follow the decay control, and stop changing after
+the measured interval. They contain levels only, never samples or phases.
 
 Recording references are CC0: FreePats Concert Harp (K. Smith / Versilian Studios),
 itsclipping's SX six-string banjo, and FreePats Flight Fireball tenor ukulele
@@ -33,6 +44,8 @@ Acceptance in `packages/music-core/tests/instruments/folk.test.ts`:
 - `harp decodes its body model and renders deterministically`
 - `banjo decodes its body model and renders deterministically`
 - `mandolin decodes its body model and renders deterministically`
+- `mandolin loads the eight measured CC0 registers and preserves paired-course shimmer`
+- `mandolin body envelopes decode and decay controls the audible ringing`
 - `ukulele decodes its body model and renders deterministically`
 - `mandolin tremolo re-attacks the note within 0.15 seconds`
 - `mandolin tremolo keeps picking while held and stops on release`
@@ -92,3 +105,65 @@ No new UI parameter names are introduced. `decay` is now a multiplier with defau
 1, and `pluckPosition` 0 means the measured pluck. The mandolin also exposes the
 existing `pluckPosition` and `level` controls. Arbitrary `body` and `resonance`
 controls are removed in favor of the per-instrument responses.
+
+## Mandolin recording fit
+
+The approved reference is the HQ MP3 preview of Taku19810729's
+[mandolin-CDEFGABC.wav](https://freesound.org/people/Taku19810729/sounds/255837/).
+The individual item page, checked 2026-10-24, quotes "Creative Commons 0" and
+links the CC0 1.0 deed. Audio, licence snapshots and `SOURCE.txt` remain in
+`samples/free/mandolin/`, outside the repository. Only its first 4.65 seconds are
+used, with one fixed gain for the quiet scale and a 60 Hz highpass. Each cut starts
+5 ms before the strong pick burst: movement before E4 otherwise triggers the
+silence-based splitter about 170 ms too soon. No denoising, pitch shifting or
+extra recordings are used. The eight notes span C4–C5; the analysis convention
+labels their single, unreported dynamic as `mf` rather than claiming a recorded
+mezzo-forte layer. The recording's estimated pitch is 16–30 cents sharp; the
+synth remains in equal temperament.
+
+Fitting preserves the paired passive string loops and the existing detuning and
+tremolo controls. Inverse-filtered third-octave excitation spectra are refined
+against each note, worst notes first, then the body's seven band envelopes are
+fitted on an eight-point time grid. The reconstructed minimum-phase pick/body
+response lasts 120 ms. A single recording layer is copied across the model's
+velocity slots; velocity controls loudness and brightness retains a procedural
+spectral tilt rather than claiming measured dynamic layers.
+`decay` scales both fundamental and treble losses as well as the body time grid.
+For fast tremolo, each excitation fits within a quarter of the picking interval,
+and the previous stroke damps as the next pick approaches. The unmeasured G3/G6
+loop-loss endpoints retain the earlier procedural choices informed by Quintavalla,
+Gabrielli and Canevari (2022), https://doi.org/10.1163/27723194-bja10001, and Cohen
+and Rossing (2003), https://doi.org/10.1250/ast.24.1; these losses are not recording
+measurements.
+
+Preparation and fitting scripts remain outside the repository in
+`samples/mandolin-work/`: `prepare.ts`, `fit-init.ts`, `refine.ts`,
+`envelopes.ts`, `envelope-final.ts` and `envelope-polish.ts`. The initial commuted
+fit uses the eight observed pitches, passive loop filters, constrained FFT peak
+interpolation and 80 ms decay fits for these short notes. Refinement minimizes
+the existing loudness-weighted log-mel score; a final 0.1 dB envelope-gain pass
+improves the corpus mean by only 0.0045 dB, so refinement stops. The scripts fit
+the eight measured loop rows; unmeasured endpoint rows are restored afterward.
+This is fitting-corpus evaluation.
+The unmeasured bass, treble, dynamics, and long holds are extrapolations.
+
+The before score and previous demos use the owner's frozen HEAD export at
+`samples/head-export/9683441320/packages/music-core`, on the same final corpus.
+The listening config is external `b-plan/instruments/demos/mandolin.json`; output
+is `music-library/instrument-demos-v2/plucked/mandolin-*.mp3`. Preload that export's
+`src/synth/data-disk.ts` with `loadDataFromDisk()` before running the shared demo
+script, so previous renders load their own model, not the fitted one.
+The default demo target of 0.1 RMS clips the fitted D4 pick transient (its raw
+level-matched peak is 1.82). The delivered three single-note sequences therefore
+all use 0.045 RMS, including real and previous, through the external copy
+`samples/mandolin-work/demos-unclipped.ts`; no reference-specific compression or
+limiting is applied. Phrase pairs keep the standard 0.1 RMS and remain below full
+scale. The shared demo script in the repository is unchanged.
+
+On the same eight final cuts, envelope/MFCC distance improves from 9.41 dB / 39.93
+to 5.85 dB / 24.05. The largest remaining envelope error is G4 (7.05 dB), followed
+by B4 (6.71 dB) and F4 (6.67 dB). The quiet preview's variable noise, other strings'
+ringing and room contribution are not fully reconstructed by the paired waveguide.
+These scores do not establish a natural velocity response or realism outside C4–C5.
+
+No new UI parameter names are introduced.

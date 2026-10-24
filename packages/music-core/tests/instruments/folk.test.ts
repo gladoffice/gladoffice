@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { FOLK } from '../../src/synth/instruments/folk'
+import { FOLK, type MandolinModel } from '../../src/synth/instruments/folk'
 import { dataOf } from '../../src/synth/data'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
 import type { PluckedModel } from '../../src/synth/instruments/commuted'
@@ -36,6 +36,40 @@ for (const [name, voice] of Object.entries(FOLK) as [string, Voice][]) {
     }
   })
 }
+
+it('mandolin loads the eight measured CC0 registers and preserves paired-course shimmer', () => {
+  const voice = FOLK.mandolin
+  expect(voice.author).toBe('GPT 6.1 Sol xhigh')
+  expect(voice.source).toContain('Taku19810729')
+  const model: PluckedModel = JSON.parse(new TextDecoder().decode(dataOf('body-mandolin.json')))
+  expect(model.anchors).toEqual([60, 62, 64, 65, 67, 69, 71, 72])
+  const unison = render(voice, 67, 0.8, 0.6, { detune: 0 })
+  const paired = render(voice, 67, 0.8, 0.6, { detune: 12 })
+  const again = render(voice, 67, 0.8, 0.6, { detune: 12 })
+  expect(paired.every((v, i) => Number.isFinite(v) && v === again[i])).toBe(true)
+  const difference = paired.map((v, i) => v - unison[i]!)
+  expect(rmsAt(difference, 0.08, 0.4)).toBeGreaterThan(rmsAt(unison, 0.08, 0.4) * 0.1)
+  expect(Math.abs(cents(pitchOf(paired.subarray(2646), mtof(67)), mtof(67)))).toBeLessThan(10)
+})
+
+it('mandolin body envelopes decode and decay controls the audible ringing', () => {
+  const model: MandolinModel = JSON.parse(new TextDecoder().decode(dataOf('body-mandolin.json')))
+  expect(model.pickSeconds).toBeGreaterThan(0)
+  expect(model.times[0]).toBe(0)
+  expect(model.times.every((time, i) => i === 0 || time > model.times[i - 1]!)).toBe(true)
+  expect(model.cutoffs.every((hz, i) => hz > (model.cutoffs[i - 1] ?? 0))).toBe(true)
+  expect(model.envelopes.length).toBe(model.anchors.length)
+  expect(model.envelopes.every((row) => row.length === model.cutoffs.length + 1)).toBe(true)
+  expect(
+    model.envelopes.every((row) =>
+      row.every((band) => band.length === model.times.length && band.every(Number.isFinite)),
+    ),
+  ).toBe(true)
+  const short = render(FOLK.mandolin, 69, 1, 0.6, { decay: 0.5 })
+  const long = render(FOLK.mandolin, 69, 1, 0.6, { decay: 2 })
+  const tailRatio = (x: Float64Array) => rmsAt(x, 0.3, 0.45) / rmsAt(x, 0.01, 0.06)
+  expect(tailRatio(long)).toBeGreaterThan(tailRatio(short) * 1.5)
+})
 
 it('mandolin tremolo re-attacks the note within 0.15 seconds', () => {
   const single = render(FOLK.mandolin, 67, 1)
