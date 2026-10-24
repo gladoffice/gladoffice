@@ -196,8 +196,6 @@ export default {
   track_snare: 'Snare',
   track_hat: 'Hi-Hat',
   // instruments
-  presetAuthor: 'Von {author}',
-  presetSource: 'aus {source}',
   group_keys: 'Tasteninstrumente und Stabspiele',
   group_plucked: 'Zupfinstrumente',
   group_bowed: 'Streichinstrumente',

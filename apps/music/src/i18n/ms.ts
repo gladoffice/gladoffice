@@ -187,8 +187,6 @@ export default {
   track_snare: 'Dram getar',
   track_hat: 'Hi-hat',
   // instruments
-  presetAuthor: 'Oleh {author}',
-  presetSource: 'daripada {source}',
   group_keys: 'Kekunci dan malet',
   group_plucked: 'Tali petik',
   group_bowed: 'Tali gesek',

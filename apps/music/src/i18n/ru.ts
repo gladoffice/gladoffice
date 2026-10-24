@@ -193,8 +193,6 @@ export default {
   track_snare: 'Малый барабан',
   track_hat: 'Хай-хэт',
   // instruments
-  presetAuthor: 'Автор: {author}',
-  presetSource: 'Источник: {source}',
   group_keys: 'Клавишные и мелодические ударные',
   group_plucked: 'Струнные щипковые',
   group_bowed: 'Струнные смычковые',

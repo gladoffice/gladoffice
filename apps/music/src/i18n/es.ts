@@ -193,8 +193,6 @@ export default {
   track_snare: 'Caja',
   track_hat: 'Charles',
   // instruments
-  presetAuthor: 'Por {author}',
-  presetSource: 'de {source}',
   group_keys: 'Teclados y láminas',
   group_plucked: 'Cuerda pulsada',
   group_bowed: 'Cuerda frotada',

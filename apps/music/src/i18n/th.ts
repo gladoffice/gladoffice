@@ -184,8 +184,6 @@ export default {
   track_snare: 'สแนร์',
   track_hat: 'ไฮแฮต',
   // instruments
-  presetAuthor: 'โดย {author}',
-  presetSource: 'จาก {source}',
   group_keys: 'คีย์บอร์ดและเครื่องตีทำนอง',
   group_plucked: 'เครื่องสายดีด',
   group_bowed: 'เครื่องสายสี',

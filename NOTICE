@@ -199,3 +199,81 @@ https://github.com/Remade-With-Rust/remade_ffmpeg_rs. GladOffice's Apache-2.0 wr
 only sanitizes PCM; upstream flushes the tail and writes gapless metadata. The
 LAME-style tag describes the metadata format; LAME is not included. Full
 dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.
+
+Music instrument references
+
+No recording ships with GladOffice: every instrument is synthesized by code from small
+parameter sets. Those parameters were fitted to the public-domain or CC0 recordings,
+or derived from the published acoustics, listed here with thanks (by preset):
+
+- accordion: FreePats Button Accordion HN, Jeff Stauffer, Hohner button accordion (CC0)
+- bagpipe: IowaSpaceWizard, Great Highland bagpipe chanter and drones (Freesound CC0)
+- bandoneon: Franco Marenco, Cuarentena balcony bandoneon (Public Domain Mark 1.0)
+- banjo: itsclipping, SX six-string banjo / ganjo (CC0)
+- bell: Versilian Studios VCSL, Tubular Bells 1 (CC0)
+- bongos: Wikimedia Commons CC0 recording: "Bongo sound" by MarleneAyni
+- brassSection: University of Iowa MIS, Bb trumpet and tenor trombone; independent synthesized players
+- cajon: Wikimedia Commons CC0 recording: bulerías with palmas and cajón by Santiago Sánchez Cifuentes (bass stroke only)
+- celesta: stamperadam, Celeste Samples (CC0)
+- cello: University of Iowa MIS, cello (Charles Quenoil 1923, Yoo-Jung Chang, 2012)
+- charango: Freesound CC0, Bmangelo: Charango_improv.wav (HQ MP3 preview, short monophonic cuts)
+- clap: Wikimedia Commons CC0: Palmas sevillanas (flamenco clapping), 160 BPM, by Santiago Sánchez Cifuentes
+- clarinet: University of Iowa MIS, Bb clarinet (Christine Bellomy)
+- cleanGuitar: FreePats CC0, FSBS Fender electric guitar, clean bridge pickup
+- congas: FreePats World Percussion (2020-09-05), Versilian Studios conga recordings (CC0); slap modeled from open/muted strokes
+- cowbell: Wikimedia Commons public domain: Cowbell, by Freddythehat
+- crash: University of Iowa MIS, Cymbals: 13", 17", 18" and 20" crash, stick
+- distortionGuitar: FreePats CC0, FSBS Fender electric guitar, distorted bridge pickup
+- dizi: Hypnotriod, Freesound CC0 dizi natural notes G4–D6 (five notes)
+- djembe: Wikimedia Commons recordings: "Djembe accompaniment" by Michi Henning (CC0), "Djembe" by Freddythehat (public domain)
+- doubleBass: University of Iowa MIS, double bass (Wurlitzer upright, Alison Mann, 2001)
+- epiano: published acoustics: Florian Pfeifle; Shear and Wright
+- erhu: Freesound CC0: Hybridkin #748144, irzirgpznj #477169, tarane468 #569838–#569841
+- fingerBass: Karoryfer Samples CC0, Black And Blue Basses, Darkblack finger plucks
+- flute: University of Iowa MIS, Sonja Feig, concert flute
+- frenchHorn: University of Iowa MIS, French horn (Jessica Wiskus)
+- glockenspiel: University of Iowa MIS, bells plastic mallets (sounding pitch)
+- gong: University of Iowa MIS, Gongs/Tamtams: 20" wind gong, 22", 28" and 40" tam-tams
+- guzheng: Freesound CC0: Pufermufin, LOVELY CHINESE GUZHENG PLUCKED (#396868, microphone recording)
+- harmonica: VCSL CC0, Hohner Special 20 C harmonica (Versilian Studios LLC)
+- harp: FreePats Concert Harp, K. Smith / Versilian Studios (CC0)
+- harpsichord: VCSL, Italian harpsichord stop 1 (Versilian Studios LLC, CC0)
+- hiHat: University of Iowa MIS, Cymbals: hi-hat, stick and foot close
+- kickDrum: Freesound CC0: Sonor kick drum, three heads, six pressures (gerudobombshell)
+- kora: Freesound CC0, nome_diva: Kora.wav with Ronan Mallejac (HQ MP3 preview)
+- koto: Freesound CC0: zacate, The Koto (#714936, provenance unspecified); Mondschein90, Koto Hit (#175672, DSK Asian DreamZ)
+- mandolin: Taku19810729, mandolin-CDEFGABC.wav, Freesound 255837 (CC0)
+- marimba: University of Iowa MIS, marimba yarn mallets
+- musicBox: Joseph Sardin, BigSoundBank music box (CC0)
+- ney: avnonsen, Freesound CC0 #440817, Ney Melody_09 (stable single-note cuts)
+- nylonGuitar: University of Iowa MIS, Guitar (Raimundo 118 classical guitar, nylon strings)
+- organ: hammondman, real tonewheel organ with slow rotary speaker (CC0)
+- oud: Freesound CC0, hammondman: real oud G2, A2 and C3 (HQ MP3 previews)
+- piano: University of Iowa MIS, Steinway & Sons model B
+- pipa: Freesound CC0: selfdestructbutton, lil pipa riff (#569572, GarageBand); register extrapolation after Chen and Huang (2011)
+- quena: MarleneAyni, Freesound CC0 #569392, unprocessed reed quena G scale
+- ride: University of Iowa MIS, Cymbals: 21" ride, stick
+- saxophone: University of Iowa MIS, alto saxophone with and without vibrato (Michael Giles)
+- shaker: Wikimedia Commons public domain: Caxixi, by Freddythehat
+- shakuhachi: --DeletedUser--, Commons CC0 Shakuhachi-flute-440Hz; synthtodd CC0 phrase (pitch motion only)
+- sitar: Freesound CC0 recordings: "Raw Sitar Hits" by jonsept (#418063) and a sitar string by #42192
+- slapBass: published acoustics: Issanchou, Le Carrou, Touzé, Fabre and Doaré (2018)
+- snareDrum: Freesound CC0: Premier Artist Maple tight and loose (bigjoedrummer), acoustic snares (johnnydekk, KEVOY)
+- steelGuitar: University of Iowa MIS, Guitar (Raimundo 118 classical guitar), with steel strings: brighter and longer
+- steelpan: Jack Learman jSteelDrum v2, hand-made Trinidad steelpan, CC0 / Unlicense public domain
+- stringSection: University of Iowa MIS, violin, viola, cello and double bass (as for the solo strings)
+- tabla: Freesound CC0 recordings: tabla bols by mmiron (pack 8162), dha strokes by subodh3012, na by Ninad_P
+- taiko: Wikimedia Commons CC0, Scott Harding's Taiko, Singapore Wind Symphony Percussion Ensemble
+- tambourine: University of Iowa MIS, Tambourines: three tambourines, normal stroke
+- timpani: Wikimedia Commons CC0, spt3125, 64 cm timpani, yarn mallet, centre strike
+- toms: Freesound CC0: Gretsch Catalina Maple 8", 12", 14" floor (bigjoedrummer), Pearl MLX 16" floor (stuntstudio), floor tom (kiddinla), high and low tom (johnnydekk)
+- triangle: University of Iowa MIS, Hand Percussion: 6" and 8" triangles
+- trombone: University of Iowa MIS, tenor trombone (1997)
+- trumpet: University of Iowa MIS, Bb trumpet (Aren Van Houzen), vibrato and non-vibrato
+- tuba: University of Iowa MIS, Mirafone 1865U CC tuba, David Spies (2003)
+- ukulele: FreePats Flight Fireball tenor ukulele, Mateusz Dąbrowski (CC0)
+- vibraphone: University of Iowa MIS, vibraphone sustain
+- viola: University of Iowa MIS, viola (Charletta Taylor, anechoic, 1996)
+- violin, fiddle: University of Iowa MIS, violin (Josue Jean-Francois, anechoic, pre-2012)
+- woodblock: University of Iowa MIS, Hand Percussion: 5.5", 6.5", 7", 8.5" and 10" woodblocks
+- xylophone: University of Iowa MIS, xylophone hard rubber mallets

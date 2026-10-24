@@ -185,8 +185,6 @@ export default {
   track_snare: 'סנר',
   track_hat: 'היי־האט',
   // instruments
-  presetAuthor: 'מאת {author}',
-  presetSource: 'מתוך {source}',
   group_keys: 'קלידים וכלי הקשה מלודיים',
   group_plucked: 'כלי מיתר בפריטה',
   group_bowed: 'כלי מיתר בקשת',

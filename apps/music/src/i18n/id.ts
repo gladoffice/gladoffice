@@ -189,8 +189,6 @@ export default {
   track_snare: 'Snare',
   track_hat: 'Hi-hat',
   // instruments
-  presetAuthor: 'Oleh {author}',
-  presetSource: 'dari {source}',
   group_keys: 'Kibor dan perkusi bernada',
   group_plucked: 'Alat musik petik',
   group_bowed: 'Alat musik gesek',

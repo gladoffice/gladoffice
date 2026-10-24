@@ -185,8 +185,6 @@ export default {
   track_snare: '스네어',
   track_hat: '하이햇',
   // instruments
-  presetAuthor: '제작: {author}',
-  presetSource: '출처: {source}',
   group_keys: '건반·말렛',
   group_plucked: '발현악기',
   group_bowed: '찰현악기',

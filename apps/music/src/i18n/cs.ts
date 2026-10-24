@@ -191,8 +191,6 @@ export default {
   track_snare: 'Malý buben',
   track_hat: 'Hi-hat',
   // instruments
-  presetAuthor: 'Autor: {author}',
-  presetSource: 'ze zdroje {source}',
   group_keys: 'Klávesy a laděné bicí',
   group_plucked: 'Drnkací nástroje',
   group_bowed: 'Smyčcové nástroje',

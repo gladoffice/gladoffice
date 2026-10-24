@@ -189,8 +189,6 @@ export default {
   track_snare: 'スネア',
   track_hat: 'ハイハット',
   // instruments
-  presetAuthor: '作者：{author}',
-  presetSource: '出典：{source}',
   group_keys: '鍵盤・マレット',
   group_plucked: '撥弦楽器',
   group_bowed: '擦弦楽器',

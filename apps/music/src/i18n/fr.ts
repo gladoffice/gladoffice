@@ -194,8 +194,6 @@ export default {
   track_snare: 'Caisse claire',
   track_hat: 'Charleston',
   // instruments
-  presetAuthor: 'Par {author}',
-  presetSource: 'de {source}',
   group_keys: 'Claviers et percussions à lames',
   group_plucked: 'Cordes pincées',
   group_bowed: 'Cordes frottées',

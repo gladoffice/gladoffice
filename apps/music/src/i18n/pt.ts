@@ -193,8 +193,6 @@ export default {
   track_snare: 'Caixa',
   track_hat: 'Chimbal',
   // instruments
-  presetAuthor: 'Por {author}',
-  presetSource: 'de {source}',
   group_keys: 'Teclados e percussão melódica',
   group_plucked: 'Cordas dedilhadas',
   group_bowed: 'Cordas de arco',

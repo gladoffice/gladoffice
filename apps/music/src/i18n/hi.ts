@@ -187,8 +187,6 @@ export default {
   track_snare: 'स्नेयर',
   track_hat: 'हाई-हैट',
   // instruments
-  presetAuthor: '{author} द्वारा',
-  presetSource: '{source} से',
   group_keys: 'कीबोर्ड और मैलेट',
   group_plucked: 'तार वाद्य (झंकार)',
   group_bowed: 'तार वाद्य (गज)',

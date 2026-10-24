@@ -179,8 +179,6 @@ export default {
   track_snare: '军鼓',
   track_hat: '踩镲',
   // instruments
-  presetAuthor: '作者：{author}',
-  presetSource: '来源：{source}',
   group_keys: '键盘与槌击乐器',
   group_plucked: '弹拨弦乐',
   group_bowed: '弓弦乐器',

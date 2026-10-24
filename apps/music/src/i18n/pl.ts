@@ -192,8 +192,6 @@ export default {
   track_snare: 'Werbel',
   track_hat: 'Hi-hat',
   // instruments
-  presetAuthor: 'Autor: {author}',
-  presetSource: 'źródło: {source}',
   group_keys: 'Klawiszowe i sztabkowe',
   group_plucked: 'Strunowe szarpane',
   group_bowed: 'Smyczkowe',

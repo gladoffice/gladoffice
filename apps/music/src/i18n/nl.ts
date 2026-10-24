@@ -192,8 +192,6 @@ export default {
   track_snare: 'Snare',
   track_hat: 'Hihat',
   // instruments
-  presetAuthor: 'Door {author}',
-  presetSource: 'van {source}',
   group_keys: 'Toetsen en melodisch slagwerk',
   group_plucked: 'Tokkelinstrumenten',
   group_bowed: 'Strijkinstrumenten',

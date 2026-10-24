@@ -192,8 +192,6 @@ export default {
   track_snare: 'Rullante',
   track_hat: 'Charleston',
   // instruments
-  presetAuthor: 'Di {author}',
-  presetSource: 'da {source}',
   group_keys: 'Tastiere e percussioni melodiche',
   group_plucked: 'Corde pizzicate',
   group_bowed: 'Archi',

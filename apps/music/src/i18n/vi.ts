@@ -185,8 +185,6 @@ export default {
   track_snare: 'Trống lẫy',
   track_hat: 'Hi-hat',
   // instruments
-  presetAuthor: 'Tác giả: {author}',
-  presetSource: 'từ {source}',
   group_keys: 'Phím và gõ định âm',
   group_plucked: 'Dây gảy',
   group_bowed: 'Dây kéo',

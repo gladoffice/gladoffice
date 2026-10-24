@@ -184,8 +184,6 @@ export default {
   track_snare: 'سنير',
   track_hat: 'هاي هات',
   // instruments
-  presetAuthor: 'إعداد {author}',
-  presetSource: 'من {source}',
   group_keys: 'آلات المفاتيح والمطارق',
   group_plucked: 'وتريات منقورة',
   group_bowed: 'وتريات بالقوس',
