@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+import { parentPort } from 'node:worker_threads'
+import type { MusicDoc } from '@gladoffice/music-core'
+import { renderAndBalance } from './reorchestrate-render'
+
+parentPort!.on('message', async ({ id, doc }: { id: string; doc: MusicDoc }) => {
+  try {
+    parentPort!.postMessage({ id, result: await renderAndBalance(doc) })
+  } catch (error) {
+    parentPort!.postMessage({ id, error: String(error) })
+  }
+})
