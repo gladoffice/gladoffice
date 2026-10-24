@@ -473,8 +473,13 @@
   margin-top: var(--space-2);
 }
 .music-marks-text .music-field {
-  flex: 1 1 140px;
+  flex: 1 1 96px;
   margin: 0;
+}
+.music-marks-text input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .music-marks .music-form {
   margin-bottom: var(--space-2);
