@@ -44,7 +44,7 @@ export default {
   renderInvalidSettings:
     '音声をレンダリングできませんでした。楽譜の問題一覧に表示されたテンポやサウンド設定を修正して、再試行してください。',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'AIアシスタントを開く',
   // transport
   transport: '再生',
   play: '再生',

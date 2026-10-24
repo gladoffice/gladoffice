@@ -41,7 +41,7 @@ export default {
   renderInvalidSettings:
     'เรนเดอร์เพลงไม่สำเร็จ แก้ไขความเร็วเพลงหรือการตั้งค่าเสียงที่ระบุในรายการปัญหาของโน้ตเพลง แล้วลองใหม่',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'เปิดผู้ช่วย AI',
   // transport
   transport: 'การเล่น',
   play: 'เล่น',

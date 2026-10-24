@@ -40,8 +40,8 @@ export default {
   renderFailed: 'تعذر توليد الصوت: {reason}. أعد فتح المدونة الموسيقية وحاول مجددًا.',
   renderInvalidSettings:
     'تعذر توليد الصوت. صحح السرعة أو إعدادات الصوت المشار إليها في مشكلات المدونة، ثم حاول مجددًا.',
-  ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  ai: 'الذكاء الاصطناعي',
+  aiOpenAssistant: 'فتح مساعد الذكاء الاصطناعي',
   // transport
   transport: 'التشغيل',
   play: 'تشغيل',

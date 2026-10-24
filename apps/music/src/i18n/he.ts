@@ -41,7 +41,7 @@ export default {
   renderInvalidSettings:
     'לא ניתן לעבד את המוזיקה. תקנו את הטמפו או את הגדרות הצליל שצוינו ברשימת הבעיות בפרטיטורה, ונסו שוב.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'פתיחת עוזר AI',
   // transport
   transport: 'השמעה',
   play: 'נגן',

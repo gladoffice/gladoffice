@@ -46,7 +46,7 @@ export default {
   renderInvalidSettings:
     'De muziek kon niet worden gerenderd. Corrigeer het tempo of de geluidsinstellingen die bij de partituurproblemen staan en probeer het opnieuw.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'AI-assistent openen',
   // transport
   transport: 'Afspelen',
   play: 'Afspelen',

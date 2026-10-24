@@ -47,7 +47,7 @@ export default {
   renderInvalidSettings:
     'Impossible d’effectuer le rendu audio. Corrigez le tempo ou les réglages du son signalés dans les problèmes de la partition, puis réessayez.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'Ouvrir l’assistant IA',
   // transport
   transport: 'Lecture',
   play: 'Lire',

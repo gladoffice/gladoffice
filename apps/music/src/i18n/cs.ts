@@ -45,7 +45,7 @@ export default {
   renderInvalidSettings:
     'Zvuk se nepodařilo vygenerovat. Opravte tempo nebo nastavení zvuku uvedené v problémech partitury a zkuste to znovu.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'Otevřít asistenta AI',
   // transport
   transport: 'Přehrávání',
   play: 'Přehrát',

@@ -41,7 +41,7 @@ export default {
   renderInvalidSettings:
     'Không thể kết xuất âm thanh. Hãy sửa nhịp độ hoặc cài đặt âm thanh được nêu trong danh sách vấn đề của bản nhạc, rồi thử lại.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'Mở trợ lý AI',
   // transport
   transport: 'Phát nhạc',
   play: 'Phát',

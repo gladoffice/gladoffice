@@ -43,7 +43,7 @@ export default {
   renderInvalidSettings:
     'संगीत रेंडर नहीं हो सका। स्वरलिपि की समस्याओं में बताई गई लय या ध्वनि सेटिंग ठीक करके फिर कोशिश करें।',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'AI सहायक खोलें',
   // transport
   transport: 'प्लेबैक',
   play: 'चलाएँ',

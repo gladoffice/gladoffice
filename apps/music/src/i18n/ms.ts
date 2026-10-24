@@ -43,7 +43,7 @@ export default {
   renderInvalidSettings:
     'Gagal merender muzik. Betulkan tempo atau tetapan bunyi yang disenaraikan dalam masalah skor, kemudian cuba lagi.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'Buka pembantu AI',
   // transport
   transport: 'Main balik',
   play: 'Main',

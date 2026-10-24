@@ -46,7 +46,7 @@ export default {
   renderInvalidSettings:
     'Não foi possível renderizar o áudio. Corrija o andamento ou os ajustes de som indicados nos problemas da partitura e tente novamente.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'Abrir assistente de IA',
   // transport
   transport: 'Reprodução',
   play: 'Reproduzir',

@@ -49,7 +49,7 @@ export default {
   renderInvalidSettings:
     'Die Musik konnte nicht gerendert werden. Korrigieren Sie das Tempo oder die Klangeinstellungen, die unter den Partiturproblemen aufgeführt sind, und versuchen Sie es erneut.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'KI-Assistenten öffnen',
   // transport
   transport: 'Wiedergabe',
   play: 'Wiedergeben',

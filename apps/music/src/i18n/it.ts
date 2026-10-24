@@ -45,7 +45,7 @@ export default {
   renderInvalidSettings:
     'Impossibile eseguire il rendering audio. Correggi il tempo o le impostazioni audio segnalate nei problemi dello spartito e riprova.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'Apri assistente AI',
   // transport
   transport: 'Riproduzione',
   play: 'Riproduci',

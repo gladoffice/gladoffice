@@ -43,7 +43,7 @@ export default {
   renderInvalidSettings:
     'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: 'Buka asisten AI',
   // transport
   transport: 'Pemutaran',
   play: 'Putar',

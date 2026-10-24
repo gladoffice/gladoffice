@@ -38,7 +38,7 @@ export default {
   renderFailed: '无法渲染音频：{reason}。请重新打开乐谱后重试。',
   renderInvalidSettings: '无法渲染音频。请根据乐谱问题提示修正速度或声音设置后重试。',
   ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
+  aiOpenAssistant: '打开AI助手',
   // transport
   transport: '播放',
   play: '播放',
