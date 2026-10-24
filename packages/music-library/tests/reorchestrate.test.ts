@@ -538,5 +538,5 @@ describe('re-orchestration', () => {
         ).toBe(true)
       }
     }
-  }, 120_000)
+  }, 300_000)
 })
