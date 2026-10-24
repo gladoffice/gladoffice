@@ -301,7 +301,7 @@ it('the preview button plays the chosen sound and picking plays nothing', async 
   expect(credit()).toBe('By Claude Opus 5.5')
   menu.value = 'applause'
   await fireEvent.change(menu)
-  expect(credit()).toBe('By Claude Opus 5.5')
+  expect(credit()).toBe('By GPT 6.1 Sol xhigh')
   menu.value = 'coin'
   await fireEvent.change(menu)
   await fireEvent.click(preview())

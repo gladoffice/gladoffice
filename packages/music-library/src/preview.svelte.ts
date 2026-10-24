@@ -5,6 +5,7 @@
  * as soon as it is ready; the whole piece then takes over at the same moment.
  */
 import type { MusicDoc } from '@gladoffice/music-core'
+import { loadPreviewData } from './data-source'
 import { renderParts, type RenderPart } from './preview-render'
 import type { PreviewReply, PreviewRequest } from './preview-worker'
 
@@ -59,7 +60,10 @@ function workerRenderer(): PartRenderer | null {
 const inThread: PartRenderer = (doc, emit) => {
   let cancelled = false
   setTimeout(() => {
-    if (!cancelled) renderParts(doc, (part) => !cancelled && emit(part))
+    if (cancelled) return
+    void loadPreviewData(doc).then(() => {
+      if (!cancelled) renderParts(doc, (part) => !cancelled && emit(part))
+    })
   }, 0)
   return () => (cancelled = true)
 }

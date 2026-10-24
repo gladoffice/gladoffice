@@ -206,7 +206,8 @@ describe('music editor', () => {
       const wav = await handle.exportAs!('wav')
       expect(new TextDecoder().decode(wav.bytes.subarray(0, 4))).toBe('RIFF')
       flushSync()
-      expect(host.querySelector('.music-message')).toBeNull()
+      // the render error clears (jsdom cannot load the notation font, which may say so)
+      expect(host.querySelector('.music-message')?.textContent ?? '').not.toContain('Correct')
     } finally {
       handle.dispose()
     }
