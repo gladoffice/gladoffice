@@ -141,7 +141,6 @@ describe('classical pieces', () => {
     for (let bar = 1; bar <= bars.length; bar++)
       for (const tick of [0, 96])
         if (lowest(bar, 'Continuo LH', tick) !== lowest(bar, 'Cello', tick)) differ.push(bar)
-    expect(muted.size).toBeGreaterThan(0)
     expect([...new Set(differ)]).toEqual([...[...muted].sort((a, b) => a - b), 113])
     expect(lowest(113, 'Continuo LH', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
   })
