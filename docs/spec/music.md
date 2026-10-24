@@ -1001,7 +1001,8 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   offsets exactly when their group closes on the grid.
   Every voice fills its bar. A measure whose notes (in any part, by their source
   `<duration>`s) run past its time signature by a 64th or more lasts as long as they do
-  (to the nearest 64th; less is the rounding of the source's divisions) (a long `partial`, schema 4; reported as
+  (to the nearest 64th, at most 16 whole notes; less is the rounding of the source's
+  divisions) (a long `partial`, schema 4; reported as
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. Cue notes become ordinary notes (reported). Multiple-rest
   layout is ignored when underlying measures exist; absent measures are reported.

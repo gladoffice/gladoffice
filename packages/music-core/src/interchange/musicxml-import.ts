@@ -683,7 +683,8 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
       // than a 64th over is the rounding of the source's divisions (as in tuplets).
       if (noteEnd >= barTicks(meter) + 3 - 1e-6) {
         // an implicit measure is irregular by declaration (our export writes one so)
-        const ticks = Math.round(noteEnd / 3) * 3
+        // at most the longest bar the format holds (16 whole notes); the rest is cut, reported
+        const ticks = Math.min(16 * 192, Math.round(noteEnd / 3) * 3)
         const old = overfull.get(mi)
         if (!old || old.ticks < ticks)
           overfull.set(mi, { ticks, report: r, declared: measure.attrs.implicit === 'yes' })
