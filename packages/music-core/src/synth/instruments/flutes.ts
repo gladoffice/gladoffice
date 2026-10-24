@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Flutes (docs/spec/music-flutes.md): measured concert flute and acoustic edge tones. */
-import { SILENT_DB } from '../spectral/format'
+/** Flutes (docs/spec/music-flutes.md): measured harmonic and breath envelopes. */
+import { SILENT_DB, type SpectralModel } from '../spectral/format'
 import { modelOf } from '../spectral/models'
-import { blend, dynamicPosition } from '../spectral/voice'
+import { blend, dynamicPosition, renderSpectral, type BlendedNote } from '../spectral/voice'
 import { addShapedNoise } from '../spectral/noise'
-import { biquad, fadeIn, highpass1, lowpass1, release, type Voice, type VoiceInput } from './voice'
+import { biquad, fadeIn, release, type Voice, type VoiceInput } from './voice'
 
 const PERIOD = 512
 const SINE = Float64Array.from({ length: PERIOD }, (_, i) => Math.sin((2 * Math.PI * i) / PERIOD))
@@ -145,85 +145,94 @@ function concertFlute(v: VoiceInput) {
   return out
 }
 
-/**
- * An open air column: higher modes build after the fundamental; broadband jet noise
- * has a bore-coloured component and a high-frequency component outside the bore.
- * Numerical gains below are voicing choices, not measurements from the cited papers.
- */
-function airColumn(
+/** Half-rate jet noise, with the same interpolation-response correction as concert flute. */
+function measuredBreath(
+  out: Float64Array,
+  model: SpectralModel,
+  note: BlendedNote,
   v: VoiceInput,
-  harmonics: number[],
-  vibratoDelay: number,
-  chiff = 0,
-  halfRate = false,
+  gain: number,
 ) {
-  const { f, hold, vel, p, rng } = v
-  const sr = halfRate ? v.sr / 2 : v.sr
-  const n = halfRate ? Math.ceil(v.n / 2) : v.n
-  const out = new Float64Array(n)
-  const air = new Float64Array(n)
-  // As in the spectral noise engine, one event RNG draw seeds the faster noise stream.
-  let noiseState = ((rng.next() * 4294967296) >>> 0) | 1
-  for (let i = 0; i < n; i++) {
-    noiseState ^= noiseState << 13
-    noiseState ^= noiseState >>> 17
-    noiseState ^= noiseState << 5
-    air[i] = (noiseState >>> 0) / 2147483648 - 1
+  if (gain === 0) return
+  const noise = new Float64Array(Math.ceil(v.n / 2))
+  const bands = model.bands.filter((hz) => hz < v.sr / 4)
+  const compensation = bands.map(
+    (hz) =>
+      20 * Math.log10(gain) - 10 * Math.log10(2) - 40 * Math.log10(Math.cos((Math.PI * hz) / v.sr)),
+  )
+  const grid = model.grid.slice(0, note.sustain + 1).map((ms) => (ms * v.sr) / 1000)
+  const cursors = bands.map(() => 0)
+  addShapedNoise(
+    noise,
+    bands,
+    v.sr / 2,
+    (band, sample) => {
+      sample *= 2
+      let at = cursors[band]!
+      while (at + 1 < grid.length && sample >= grid[at + 1]!) at++
+      cursors[band] = at
+      const next = Math.min(at + 1, grid.length - 1)
+      const mix = next === at ? 0 : Math.max(0, (sample - grid[at]!) / (grid[next]! - grid[at]!))
+      const env = note.noise[band]!
+      return env[at]! + mix * (env[next]! - env[at]!) + compensation[band]!
+    },
+    noise.length,
+    v.rng,
+  )
+  for (let i = 0; i < noise.length; i++) {
+    const at = 2 * i
+    out[at] = out[at]! + noise[i]!
+    if (at + 1 < v.n) out[at + 1] = out[at + 1]! + 0.5 * (noise[i]! + (noise[i + 1] ?? 0))
   }
-  const hiss = air.slice()
-  biquad(air, 'bandpass', f, Math.SQRT1_2, sr)
-  highpass1(hiss, 700, sr)
-  lowpass1(hiss, 4500 + 5000 * p.brightness!, sr)
+}
 
-  // Leave room for the vibrato excursion when excluding harmonics above Nyquist.
-  const excursion = 2 ** (p.vibratoDepth! / 1200)
-  const count = Math.min(harmonics.length, Math.ceil(sr / (2 * f * excursion)) - 1)
-  const audible = harmonics.slice(0, count)
-  const level =
-    0.45 /
-    Math.max(
-      Math.sqrt(audible.reduce((sum, a) => sum + a * a, 0)),
-      0.75 * audible.reduce((sum, a) => sum + Math.abs(a), 0),
+/** Single-dynamic CC0 envelopes: brightness tilts harmonics, breath scales the residual. */
+function measuredFlute(
+  name: 'dizi' | 'shakuhachi' | 'quena' | 'ney',
+  v: VoiceInput,
+  defaults: { attack: number; brightness: number; breath: number },
+) {
+  const model = modelOf(`flutes-${name}`)
+  const note = blend(model, v.midi, 0)
+  const tilt = 8 * (v.p.brightness! - defaults.brightness) + 2 * (v.vel - 0.6)
+  for (const partial of note.partials) {
+    const membrane = name === 'dizi' && partial.k >= 3 && partial.k % 2 ? v.p.buzz! / 0.75 : 1
+    const db = tilt * Math.log2(partial.k) + 20 * Math.log10(membrane)
+    partial.env = partial.env.map((level) =>
+      level <= SILENT_DB ? level : Math.max(-160, level + db),
     )
-  const baseStep = (f * PERIOD) / sr
-  let step = baseStep
-  const attackSamples = p.attack! * sr
-  const chiffDecay = Math.exp(-1 / attackSamples)
-  const breath = p.breath! * (0.5 + 0.5 * vel)
-  const brightness = p.brightness!
-  // Pitch-scaled filters admit more noise in higher octaves; compensate their bandwidth.
-  const airLevel = (0.65 * Math.sqrt((220 / f) * (sr / v.sr))) / (1 + brightness)
-  let transient = chiff * (0.5 + 0.5 * vel)
-  const held = harmonicTable(audible)
-  const onset = harmonicTable(audible.map((amplitude, k) => amplitude * 0.4 ** k))
-  let cycle = rng.next() * PERIOD
-  for (let i = 0; i < n; i++) {
-    const attack = Math.min(1, i / attackSamples)
-    const toneEnvelope = attack * attack * (3 - 2 * attack)
-    const core = attack < 1 ? waveAt(onset, cycle) : 0
-    const tone =
-      attack < 1 ? core + toneEnvelope * (waveAt(held, cycle) - core) : waveAt(held, cycle)
-    const turbulence = 0.18 * air[i]! + (0.25 + 0.75 * brightness) * hiss[i]!
-    out[i] =
-      level * tone * toneEnvelope +
-      airLevel * Math.sqrt(attack) * (breath * turbulence + transient * hiss[i]!)
-    transient *= chiffDecay
-
-    if ((i & 63) === 0 && p.vibratoDepth! > 0)
-      step = baseStep * vibratoRatio(i / sr, vibratoDelay, p.vibratoDepth!, p.vibratoRate!)
-    cycle += step
-    if (cycle >= PERIOD) cycle -= PERIOD
   }
-  highpass1(out, 20, sr)
-  fadeIn(out, sr, 0.002)
-  release(out, sr, hold, p.release!)
-  if (!halfRate) return out
-  const result = new Float64Array(v.n)
-  for (let i = 0; i < result.length; i++) {
-    const at = i >> 1
-    result[i] = i & 1 ? 0.5 * (out[at]! + (out[at + 1] ?? 0)) : out[at]!
+  const attackScale = v.p.attack! / defaults.attack
+  const grid = model.grid.map((ms) => (ms <= 160 ? ms * attackScale : ms + 160 * (attackScale - 1)))
+  // A single noise/tonal field follows the held envelope; the release control fades both.
+  const pitch = new Float64Array(Math.ceil(v.n / 64) + 1)
+  const delay = v.p.vibratoDelay ?? v.p.attack! + 1 / v.p.vibratoRate!
+  for (let block = 0; block < pitch.length; block++) {
+    const t = (block * 64) / v.sr
+    // synthtodd's phrase has meri/kari motion: a falling breath approaches the centre
+    // before the delayed yuri. Depth 0 remains exactly in equal temperament.
+    const bend = name === 'shakuhachi' ? -1.4 * v.p.vibratoDepth! * Math.exp(-t / 0.23) : 0
+    pitch[block] = vibratoRatio(t, delay, v.p.vibratoDepth!, v.p.vibratoRate!) * 2 ** (bend / 1200)
   }
-  return result
+  const shaped = { ...model, grid }
+  const out = renderSpectral(
+    shaped,
+    { ...v, hold: v.n / v.sr },
+    Infinity,
+    name === 'ney' ? 0 : v.p.breath! / defaults.breath,
+    {
+      note,
+      pitchRatios: pitch,
+    },
+  )
+  if (name === 'ney') measuredBreath(out, shaped, note, v, v.p.breath! / defaults.breath)
+  fadeIn(out, v.sr, v.p.attack!)
+  release(out, v.sr, v.hold, v.p.release!)
+  let peak = 0
+  for (const sample of out) peak = Math.max(peak, Math.abs(sample))
+  const gain = Math.min(1.8, 0.9 / peak)
+  for (let i = 0; i < out.length; i++) out[i] = out[i]! * gain
+  return out
 }
 
 export const FLUTES = {
@@ -249,7 +258,8 @@ export const FLUTES = {
   dizi: {
     group: 'winds',
     author: 'GPT 6.1 Sol xhigh',
-    source: 'published acoustics: Chen-Gia Tsai; Tsai, Wolfe and Smith',
+    source: 'Hypnotriod, Freesound CC0 dizi natural notes G4–D6 (five notes)',
+    data: ['flutes-dizi.bin'],
     range: [67, 96],
     params: {
       attack: { default: 0.02, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -261,27 +271,14 @@ export const FLUTES = {
       vibratoRate: { default: 5.5, min: 1, max: 8, step: 0.1, unit: 'Hz' },
     },
     seconds: (p, hold) => hold + p.release!,
-    render(v) {
-      const b = v.p.brightness! * (0.5 + 0.5 * v.vel)
-      const buzz = b * v.p.buzz!
-      // Tsai, JASA 131 (2012), doi:10.1121/1.4708325: membrane harmonics at 4–7 kHz.
-      // Tsai, Wolfe & Smith, SMAC 2003: odd modes dominate in the second register.
-      // https://www.speech.kth.se/smac03/abs05_link.html
-      const harmonics = Array.from({ length: 24 }, (_, index) => {
-        const k = index + 1
-        if (k === 1) return 1
-        const hz = k * v.f
-        const formant = Math.exp(-0.5 * ((hz - 5500) / 1500) ** 2)
-        const membrane = k % 2 ? buzz * (0.35 / Math.sqrt(k) + 0.3 * formant) : 0
-        return (b * 0.28) / k ** 1.4 + membrane
-      })
-      return airColumn(v, harmonics, v.p.attack! + 1 / v.p.vibratoRate!)
-    },
+    render: (v) => measuredFlute('dizi', v, { attack: 0.02, brightness: 0.65, breath: 0.16 }),
   },
   shakuhachi: {
     group: 'winds',
     author: 'GPT 6.1 Sol xhigh',
-    source: 'published acoustics: Michele Castellengo; Joe Wolfe and John Smith',
+    source:
+      '--DeletedUser--, Commons CC0 Shakuhachi-flute-440Hz; synthtodd CC0 phrase (pitch motion only)',
+    data: ['flutes-shakuhachi.bin'],
     range: [55, 84],
     params: {
       attack: { default: 0.14, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -293,27 +290,13 @@ export const FLUTES = {
       vibratoDelay: { default: 0.35, min: 0, max: 2, step: 0.01, unit: 's' },
     },
     seconds: (p, hold) => hold + p.release!,
-    render(v) {
-      const b = v.p.brightness! * (0.5 + 0.5 * v.vel)
-      // Castellengo (1993), flute timbre: persistent high-frequency breath, harmonics
-      // established about 125 ms after a strong attack. Wolfe & Smith (ASA 2000):
-      // face baffling colours an open bore, not an odd-only stopped pipe.
-      // https://phys.unsw.edu.au/jw/ASA.html
-      const register = Math.max(0, Math.min(1, (v.midi - 55) / 29))
-      const strength = b * (0.7 + register)
-      return airColumn(
-        v,
-        [1, 0.55 * strength, 0.7 * strength, 0.28 * strength, 0.24 * strength, 0.12 * strength],
-        v.p.vibratoDelay!,
-        0.3 * v.p.breath!,
-        true,
-      )
-    },
+    render: (v) => measuredFlute('shakuhachi', v, { attack: 0.14, brightness: 0.18, breath: 0.7 }),
   },
   quena: {
     group: 'winds',
     author: 'GPT 6.1 Sol xhigh',
-    source: 'published acoustics: Aldo Diaz and Rafael Mendes',
+    source: 'MarleneAyni, Freesound CC0 #569392, unprocessed reed quena G scale',
+    data: ['flutes-quena.bin'],
     range: [55, 88],
     params: {
       attack: { default: 0.055, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -325,22 +308,13 @@ export const FLUTES = {
       vibratoDelay: { default: 0.2, min: 0, max: 2, step: 0.01, unit: 's' },
     },
     seconds: (p, hold) => hold + p.release!,
-    render(v) {
-      // Diaz & Mendes, DAFx 2015: a pseudo-periodic harmonic sound with 1/f residual.
-      // https://dafx.de/paper-archive/2015/DAFx-15_submission_74_v3.pdf
-      // The open notched bore supports both even and odd modes, strengthening with jet pressure.
-      const register = 0.2 + (0.8 * (v.midi - 55)) / (88 - 55)
-      const b = v.p.brightness! * register * (0.5 + 0.5 * v.vel)
-      const harmonics = Array.from({ length: 12 }, (_, i) =>
-        i === 0 ? 1 : (1.8 * b) / (i + 1) ** (1.35 + 0.4 * (1 - b)),
-      )
-      return airColumn(v, harmonics, v.p.vibratoDelay!, 0.12 * v.p.breath!, true)
-    },
+    render: (v) => measuredFlute('quena', v, { attack: 0.055, brightness: 0.55, breath: 0.35 }),
   },
   ney: {
     group: 'winds',
     author: 'GPT 6.1 Sol xhigh',
-    source: 'published acoustics: Emmanouil Benetos and Andre Holzapfel',
+    source: 'avnonsen, Freesound CC0 #440817, Ney Melody_09 (stable single-note cuts)',
+    data: ['flutes-ney.bin'],
     range: [55, 84],
     params: {
       attack: { default: 0.1, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -352,19 +326,6 @@ export const FLUTES = {
       vibratoDelay: { default: 0.25, min: 0, max: 2, step: 0.01, unit: 's' },
     },
     seconds: (p, hold) => hold + p.release!,
-    render(v) {
-      const b = v.p.brightness! * (0.5 + 0.5 * v.vel)
-      // Benetos & Holzapfel, JASA 138 (2015), section III A:
-      // https://doi.org/10.1121/1.4930187 — the end-blown ney has a large noise component.
-      // Its open air column supports even modes as well as the stronger odd modes.
-      const register = Math.max(0, Math.min(1, (v.midi - 55) / 29))
-      const strength = b * (0.6 + 1.2 * register)
-      return airColumn(
-        v,
-        [1, 0.16 * strength, 0.65 * strength, 0.08 * strength, 0.23 * strength, 0.04 * strength],
-        v.p.vibratoDelay!,
-        0.2 * v.p.breath!,
-      )
-    },
+    render: (v) => measuredFlute('ney', v, { attack: 0.1, brightness: 0.22, breath: 0.6 }),
   },
 } satisfies Record<string, Voice>

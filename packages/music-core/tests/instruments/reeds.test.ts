@@ -9,7 +9,7 @@ import { cents, checkFamily, pitchOf, render, rms, rmsAt } from './family'
 
 loadDataFromDisk()
 
-it.each(['accordion', 'bagpipe'] as const)(
+it.each(['accordion', 'bandoneon', 'bagpipe'] as const)(
   '%s decodes its model and renders deterministically',
   (name) => {
     const voice = REEDS[name]
@@ -140,4 +140,30 @@ it('bellows swell grows the free reeds after their initial attack', () => {
 it('accordion holds interpolated notes beyond their reference durations', () => {
   const note = render(REEDS.accordion, 63, 3, 1, { detune: 0 })
   expect(rmsAt(note, 2.4, 2.8)).toBeGreaterThan(0.4 * rmsAt(note, 0.3, 0.5))
+})
+
+it('bandoneon holds its measured spectrum beyond the short reference cuts', () => {
+  const note = render(REEDS.bandoneon, 67, 4, 1, { detune: 0 })
+  expect(rmsAt(note, 3.2, 3.8)).toBeGreaterThan(0.7 * rmsAt(note, 0.6, 0.8))
+  const released = render(REEDS.bandoneon, 67, 0.4)
+  expect(rmsAt(released, 0.51, 0.52)).toBeLessThan(0.05 * rmsAt(note, 0.3, 0.4))
+})
+
+it('bandoneon tone and brightness controls change the rendered sound', () => {
+  for (const param of ['tone', 'brightness'] as const) {
+    const voice = REEDS.bandoneon
+    const dark = render(voice, 67, 1.5, 1, { [param]: voice.params[param].min })
+    const bright = render(voice, 67, 1.5, 1, { [param]: voice.params[param].max })
+    expect(filteredLevel(bright, 'highpass', 1800) / rms(bright)).toBeGreaterThan(
+      (1.2 * filteredLevel(dark, 'highpass', 1800)) / rms(dark),
+    )
+  }
+})
+
+it('bandoneon detune moves the upper octave rank', () => {
+  const plain = render(REEDS.bandoneon, 60, 2, 1, { detune: 0 })
+  const detuned = render(REEDS.bandoneon, 60, 2, 1, { detune: 5 })
+  const difference = detuned.map((sample, i) => sample - plain[i]!)
+  expect(rmsAt(difference, 0.6, 1.6)).toBeGreaterThan(0.2 * rmsAt(plain, 0.6, 1.6))
+  expect(Math.abs(cents(pitchOf(detuned.subarray(22050), mtof(60)), mtof(60)))).toBeLessThan(10)
 })

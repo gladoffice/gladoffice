@@ -62,10 +62,13 @@ it('breath raises the noise floor between harmonics', () => {
   }
 })
 
-it('shakuhachi is breathier than flute by default', () => {
-  const flute = render(FLUTES.flute, 72, 1, 1, steady)
-  const shakuhachi = render(FLUTES.shakuhachi, 72, 1, 1, steady)
-  expect(noiseFloor(shakuhachi, mtof(72))).toBeGreaterThan(4 * noiseFloor(flute, mtof(72)))
+it('shakuhachi retains the recorded sustained breath level', () => {
+  // Commons CC0 A4: the same 0.35 s Hann measurement is 1.646e-6. This actual tone
+  // is cleaner than Iowa's flute; forcing four times its noise would falsify the source.
+  const shakuhachi = render(FLUTES.shakuhachi, 69, 1, 0.6, steady)
+  const ratio = noiseFloor(shakuhachi, 440) / 1.646e-6
+  expect(ratio).toBeGreaterThan(0.5)
+  expect(ratio).toBeLessThan(2)
 })
 
 it('dizi has more energy above 3 kHz than flute', () => {
@@ -90,19 +93,35 @@ it('flute chiff adds air to the onset without changing the held tone', () => {
   expect(rmsAt(difference, 0.6, 0.8)).toBeLessThan(0.001)
 })
 
-it('ney has weaker even harmonics than odd harmonics', () => {
-  const x = render(FLUTES.ney, 67, 1, 1, { ...steady, breath: 0 })
-  const f = mtof(67)
-  expect(powerAt(x, 2 * f) + powerAt(x, 4 * f)).toBeLessThan(0.1 * powerAt(x, 3 * f))
+it('ney follows the recorded even and odd harmonic balance', () => {
+  // avnonsen CC0, 15.0–15.72 s: demodulated 0.2–0.6 s harmonic levels re fundamental.
+  const x = render(FLUTES.ney, 60, 1, 0.6, { ...steady, breath: 0 })
+  const f = mtof(60)
+  for (const [k, db] of [
+    [2, -6.1],
+    [3, -21.7],
+  ] as const) {
+    const actual = 10 * Math.log10(powerAt(x, k * f) / powerAt(x, f))
+    expect(Math.abs(actual - db), `harmonic ${k}`).toBeLessThan(3)
+  }
 })
 
-it('quena becomes brighter in its upper register', () => {
-  const overtones = (midi: number) => {
-    const x = render(FLUTES.quena, midi, 1, 1, { ...steady, breath: 0 })
+it('quena follows the recorded harmonic balance in both registers', () => {
+  // MarleneAyni CC0 G4/C6: measured 0.2–0.6 s second and third harmonics, dB re fundamental.
+  for (const [midi, second, third] of [
+    [67, -14.5, -20.7],
+    [84, -10.8, -15.9],
+  ] as const) {
+    const x = render(FLUTES.quena, midi, 1, 0.6, { ...steady, breath: 0 })
     const f = mtof(midi)
-    return [2, 3, 4, 5].reduce((sum, k) => sum + powerAt(x, k * f), 0) / powerAt(x, f)
+    for (const [k, db] of [
+      [2, second],
+      [3, third],
+    ] as const) {
+      const actual = 10 * Math.log10(powerAt(x, k * f) / powerAt(x, f))
+      expect(Math.abs(actual - db), `MIDI ${midi}, harmonic ${k}`).toBeLessThan(3)
+    }
   }
-  expect(overtones(84)).toBeGreaterThan(2 * overtones(60))
 })
 
 it('flute vibrato enters after the attack and varies the sustained pitch', () => {
@@ -176,10 +195,18 @@ it('flute embouchure selects the two measured tone colours', () => {
 })
 
 it.each(['dizi', 'shakuhachi', 'quena', 'ney'] as const)(
-  '%s keeps its acoustic voicing deterministic under pitch and breath changes',
+  '%s decodes its fitted data and renders deterministically',
   (name) => {
     const voice = FLUTES[name]
-    expect(voice.source).toMatch(/^published acoustics:/)
+    expect(voice.source).toMatch(/CC0/)
+    expect(voice.data).toEqual([`flutes-${name}.bin`])
+    const bytes = readFileSync(new URL(`../../models/flutes-${name}.bin`, import.meta.url))
+    expect(bytes.byteLength).toBeLessThanOrEqual(50 * 1024)
+    const model = decodeModel(bytes)
+    expect(model.kind).toBe('sustained')
+    expect(model.notes.length).toBeGreaterThanOrEqual(name === 'shakuhachi' ? 1 : 5)
+    expect(new Set(model.notes.map((note) => note.velocity)).size).toBe(1)
+    expect(model.notes.every((note) => note.partials.length > 0)).toBe(true)
     for (const midi of voice.range) {
       const parameters = { breath: 0.4, vibratoDepth: 25 }
       const a = render(voice, midi, 0.7, 0.6, parameters, 31)
@@ -191,3 +218,21 @@ it.each(['dizi', 'shakuhachi', 'quena', 'ney'] as const)(
     }
   },
 )
+
+it('shakuhachi pitch motion follows the depth and delay controls', () => {
+  const straight = render(FLUTES.shakuhachi, 69, 1.6, 1, { breath: 0, vibratoDepth: 0 })
+  const expressive = render(FLUTES.shakuhachi, 69, 1.6, 1, {
+    breath: 0,
+    vibratoDepth: 35,
+    vibratoDelay: 0.5,
+  })
+  const early = cents(pitchOf(expressive.subarray(Math.round(0.1 * SR)), 440), 440)
+  expect(early).toBeLessThan(-10)
+  expect(Math.abs(cents(pitchOf(straight.subarray(Math.round(0.1 * SR)), 440), 440))).toBeLessThan(
+    2,
+  )
+  const moving = [0.8, 0.9, 1, 1.1].map((t) =>
+    cents(pitchOf(expressive.subarray(Math.round(t * SR)), 440), 440),
+  )
+  expect(Math.max(...moving) - Math.min(...moving)).toBeGreaterThan(20)
+})

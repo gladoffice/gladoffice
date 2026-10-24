@@ -3,31 +3,59 @@
 import { expect, it } from 'vitest'
 import { dataOf } from '../../src/synth/data'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
-import { ASIA } from '../../src/synth/instruments/asia'
-import type { PluckedModel } from '../../src/synth/instruments/commuted'
+import { ASIA, type AsianBody } from '../../src/synth/instruments/asia'
+import { decodeModel } from '../../src/synth/spectral/format'
 import { biquad, type Voice } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rmsAt } from './family'
 
 loadDataFromDisk()
 
+it('short reference cuts do not prematurely silence a held Asian pluck', () => {
+  for (const [name, midi] of [
+    ['koto', 76],
+    ['pipa', 64],
+  ] as const) {
+    const note = render(ASIA[name], midi, 1.5, 0.6)
+    expect(rmsAt(note, 0.65, 0.75), name).toBeGreaterThan(0.0002)
+    expect(rmsAt(note, 0.65, 0.75), name).toBeLessThan(rmsAt(note, 0.05, 0.15))
+  }
+})
+
 it.each(['koto', 'guzheng', 'pipa'] as const)(
-  '%s decodes its acoustic model and renders deterministically',
+  '%s decodes its recording fit and renders deterministically',
   (name) => {
     const voice: Voice = ASIA[name]
+    expect(voice.source).toContain('Freesound CC0')
     const file = `body-${name}.json`
-    expect(voice.data).toEqual([file])
+    expect(voice.data).toEqual([file, `asia-${name}.bin`])
     const bytes = dataOf(file)
-    expect(bytes.length).toBeLessThan(50_000)
-    const model = JSON.parse(new TextDecoder().decode(bytes)) as PluckedModel
-    expect(model.anchors.length).toBeGreaterThanOrEqual(3)
-    expect(model.bands.flat(2).every(Number.isFinite)).toBe(true)
-    expect(model.detail.every(Number.isFinite)).toBe(true)
-    expect(model.loop.every((row) => row.length === 4 && row.every(Number.isFinite))).toBe(true)
+    const partials = dataOf(`asia-${name}.bin`)
+    expect(bytes.length + partials.length).toBeLessThan(50_000)
+    const body = JSON.parse(new TextDecoder().decode(bytes)) as AsianBody
+    expect(body.modes.every((row) => row.length === 3 && row.every(Number.isFinite))).toBe(true)
+    expect(body.decay.every((row) => row.length === 2 && row.every(Number.isFinite))).toBe(true)
+    const model = decodeModel(partials)
+    expect(model.kind).toBe('decaying')
+    expect(model.notes.length).toBeGreaterThanOrEqual(5)
+    expect(model.notes.every((note) => note.partials.length > 0)).toBe(true)
+    expect(
+      model.notes.flatMap((note) => note.noise).every((env) => env.every(Number.isFinite)),
+    ).toBe(true)
     const first = render(voice, 64, 1, 0.6)
     expect(first).toEqual(render(voice, 64, 1, 0.6))
     expect(rmsAt(first, 0.03, 0.2)).toBeGreaterThan(0.01)
   },
 )
+
+it('Asian pluck position changes the harmonic balance without moving the string pitch', () => {
+  for (const name of ['koto', 'guzheng', 'pipa'] as const) {
+    const bridge = render(ASIA[name], 64, 1, 0.6, { pluckPosition: 0.06 })
+    const centre = render(ASIA[name], 64, 1, 0.6, { pluckPosition: 0.35 })
+    expect(bridge).not.toEqual(centre)
+    for (const x of [bridge, centre])
+      expect(Math.abs(cents(pitchOf(x.subarray(2646), 329.628), 329.628))).toBeLessThan(10)
+  }
+})
 
 it('Asian plucks change their body colour without moving the string pitch', () => {
   for (const name of ['koto', 'guzheng', 'pipa'] as const) {
