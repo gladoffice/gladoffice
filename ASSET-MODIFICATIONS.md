@@ -437,6 +437,7 @@ Only these sources are used:
 | ------------------ | -------------------------------------------------------------------- |
 | `piano.bin`        | Iowa MIS piano: Steinway & Sons model B, 87 notes (pp, mf, ff)       |
 | `body-guitar.json` | Iowa MIS guitar: Raimundo 118 classical guitar, nylon strings (2011) |
+| `erhu.bin` | Freesound CC0: Hybridkin [#748144](https://freesound.org/people/Hybridkin/sounds/748144/), irzirgpznj [#477169](https://freesound.org/people/irzirgpznj/sounds/477169/), tarane468 [#569838](https://freesound.org/people/tarane468/sounds/569838/)–[#569841](https://freesound.org/people/tarane468/sounds/569841/). Each item page quoted "Creative Commons 0"; complete item/file URLs, author, dates and provenance caveat remain in the external `samples/free/erhu/SOURCE.txt`. Eight single-note harmonic/noise envelopes; no audio. |
 
 The classic keyboard models contain only modal parameters and envelopes:
 

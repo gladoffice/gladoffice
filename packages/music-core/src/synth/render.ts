@@ -8,6 +8,7 @@
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import { DRUM_PRESETS, effectiveParams, type Master, type MusicDoc, type Track } from '../model'
 import { renderVoice, voiceSeconds } from './instruments'
+import { voiceOf } from './instruments/index'
 import { hash32, mulberry32 } from './prng'
 import { reverbPlan, reverberate } from './reverb'
 
@@ -22,7 +23,7 @@ export interface SegmentSpec {
   start: number
   /** samples the segment lasts */
   length: number
-  events: { offset: number; hold: number; pitches: number[]; vel: number }[]
+  events: { offset: number; hold: number; pitches: number[]; vel: number; previousMidi?: number }[]
   params: Record<string, number>
 }
 
@@ -39,6 +40,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
   const specs: SegmentSpec[] = []
   for (const { track, events } of arrangement.tracks) {
     const params = effectiveParams(track)
+    const legato = voiceOf(track.instrument.preset)?.legato
     const byBar = new Map<number, typeof events>()
     for (const event of events) {
       const list = byBar.get(event.bar)
@@ -47,12 +49,24 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
     }
     for (const [bar, list] of byBar) {
       const barStart = arrangement.bars[bar]!.start
-      const placed = list.map((e) => ({
-        offset: Math.round(secondsFor(arrangement, barStart, e.start - barStart) * sr),
-        hold: secondsFor(arrangement, e.start, e.dur),
-        pitches: e.pitches,
-        vel: e.vel,
-      }))
+      const placed = list.map((e) => {
+        const previous = legato ? events[events.indexOf(e) - 1] : undefined
+        // legato instruments glide from the previous note when it reaches this one (in beats,
+        // so tempo changes do not matter)
+        const connected =
+          previous &&
+          e.pitches.length === 1 &&
+          previous.pitches.length === 1 &&
+          previous.start < e.start &&
+          previous.start + previous.dur >= e.start - 1e-9
+        return {
+          ...(connected ? { previousMidi: previous.pitches[0]! } : {}),
+          offset: Math.round(secondsFor(arrangement, barStart, e.start - barStart) * sr),
+          hold: secondsFor(arrangement, e.start, e.dur),
+          pitches: e.pitches,
+          vel: e.vel,
+        }
+      })
       const length = Math.max(
         ...placed.map(
           (e) => e.offset + Math.ceil(voiceSeconds(track.instrument.preset, params, e.hold) * sr),
@@ -91,7 +105,7 @@ function voiceFor(
 ): Float32Array {
   const preset = spec.track.instrument.preset
   const content = `${preset}:${event.pitches.join(',')}:${event.hold}:${event.vel}${DRUMS.has(preset) ? `:${event.offset}` : ''}`
-  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}`
+  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}${event.previousMidi === undefined ? '' : `|from:${event.previousMidi}`}`
   const cached = voices.get(key)
   if (cached) return cached
   const rendered = Float32Array.from(
@@ -103,6 +117,7 @@ function voiceFor(
       event.vel,
       sr,
       mulberry32(hash32(content, seed)),
+      { previousMidi: event.previousMidi },
     ),
   )
   if (voiceSamples + rendered.length > VOICE_BUDGET) {

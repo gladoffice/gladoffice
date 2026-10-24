@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Bowed strings (docs/spec/music.md, Instrument families). */
 import { biquad, fadeIn, highpass1, release, type Voice, type VoiceInput } from './voice'
+import { erhuVoice } from '../spectral/erhu'
 
 type Resonance = readonly [frequency: number, strength: number, width: number]
 type BowDefaults = {
@@ -41,32 +42,6 @@ const sawThrough =
     }
     return (body * taper) / k ** (1.8 - pressure)
   }
-
-/**
- * Erhu harmonic levels in dB at third-octave steps from 200 Hz to 12.8 kHz, fitted to six
- * notes cut from two CC0 Freesound erhu recordings (Hybridkin #748144, irzirgpznj #477169):
- * the held part's harmonic medians, corrected three times by the mean log-mel difference
- * between render and recording, then a search on the realism score (tools/analyze/score.ts)
- * above 400 Hz. The python-skin membrane puts the body's main resonance near 500-650 Hz,
- * with a second one near 1.6 kHz and a dip around 1-1.3 kHz. Below 320 Hz the fit gave
- * about -15 dB; it is held at -3 dB so the fundamental is still heard as the pitch (the
- * recordings' weak low fundamentals are partly the room and the microphone).
- */
-const ERHU_DB = [
-  -3, -3, -3, 3.4, 4.8, 6.7, 1.4, -16, -18.3, 3.3, -23, -33.2, -31.3, -36.9, -37, -40.5, -42.8,
-  -52.9, -56.2,
-]
-/** the bow pressure the table was measured at: default brightness at mezzo-forte */
-const ERHU_PRESSURE = 0.62 * (0.55 + 0.45 * 0.6)
-
-/** Harmonics at the fitted levels; more bow pressure tilts them up 12 dB/octave above 1 kHz. */
-const erhuSpectrum: Spectrum = (_k, hz, pressure, taper) => {
-  const x = Math.max(0, Math.min(ERHU_DB.length - 1, 3 * Math.log2(hz / 200)))
-  const i = Math.min(ERHU_DB.length - 2, Math.floor(x))
-  const db = ERHU_DB[i]! + (x - i) * (ERHU_DB[i + 1]! - ERHU_DB[i]!)
-  const tilt = 12 * (pressure - ERHU_PRESSURE) * Math.max(0, Math.log2(hz / 1000))
-  return taper * 10 ** ((db + tilt) / 20)
-}
 
 /**
  * A bowed string: harmonics shaped by `spectrum` in a wavetable, with a separate bow
@@ -199,26 +174,7 @@ export const BOWED = {
     vibratoRate: 4.8,
     vibratoDelay: 0.26,
   }),
-  erhu: stringVoice(
-    [55, 91],
-    erhuSpectrum,
-    1600,
-    {
-      attack: 0.045,
-      release: 0.16,
-      brightness: 0.62,
-      noise: 0.1,
-      vibratoDepth: 30,
-      vibratoRate: 4.8,
-      vibratoDelay: 0.14,
-    },
-    35,
-    {
-      author: 'Claude Opus 5.5',
-      source:
-        'Freesound CC0 recordings: erhu phrases by Hybridkin (#748144) and irzirgpznj (#477169)',
-    },
-  ),
+  erhu: erhuVoice,
   fiddle: stringVoice([55, 96], sawThrough(violinBody), 2750, {
     attack: 0.018,
     release: 0.12,

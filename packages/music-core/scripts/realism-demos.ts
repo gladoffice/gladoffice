@@ -22,6 +22,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  defaultParams,
   DRUM_PRESETS,
   PRESETS,
   presetAuthor,
@@ -29,7 +30,10 @@ import {
   presetSource,
   type InstrumentPreset,
 } from '../src'
-import { mtof } from '../src/synth/instruments/voice'
+import { mtof, type VoiceContext } from '../src/synth/instruments/voice'
+import { renderVoice } from '../src/synth/instruments'
+import { voiceOf } from '../src/synth/instruments/index'
+import { mulberry32 } from '../src/synth/prng'
 import {
   SR,
   VELOCITY,
@@ -42,7 +46,7 @@ import {
 import { soundingSeconds } from '../tools/analyze/audio'
 import { distance, renderNote } from '../tools/analyze/score'
 
-type Render = (midi: number, vel: number, hold: number) => Float64Array
+type Render = (midi: number, vel: number, hold: number, context?: VoiceContext) => Float64Array
 
 interface Entry {
   /** the new voice */
@@ -105,7 +109,7 @@ function sequence(clips: Float64Array[], seconds = 2.5, gap = 0.3): Float64Array
 }
 
 /** A short phrase around `tonic`: a rising line, a turn, and a held last note. */
-function phrase(render: Render, tonic: number, vel: number): Float64Array {
+function phrase(render: Render, tonic: number, vel: number, legato = false): Float64Array {
   const beat = 0.42
   const notes: [number, number][] = [
     [0, 1],
@@ -122,8 +126,19 @@ function phrase(render: Render, tonic: number, vel: number): Float64Array {
   ]
   const parts: { at: number; x: Float64Array }[] = []
   let at = 0
+  let previousMidi: number | undefined
   for (const [step, beats] of notes) {
-    parts.push({ at, x: render(tonic + step, vel, beats * beat * 0.95) })
+    const midi = tonic + step
+    parts.push({
+      at,
+      x: render(
+        midi,
+        vel,
+        beats * beat * (legato ? 1 : 0.95),
+        legato ? { previousMidi } : undefined,
+      ),
+    })
+    previousMidi = midi
     at += Math.round(beats * beat * SR)
   }
   const out = new Float64Array(Math.max(...parts.map((p) => p.at + p.x.length)))
@@ -218,7 +233,10 @@ async function main(argv: string[]) {
     const family = presetGroup(preset)
     mkdirSync(join(out, family), { recursive: true })
     const previous = entry.previous ? await previousRenderer(entry.previous) : null
-    const ours: Render = (midi, vel, hold) => renderNote(entry.preset, midi, vel, hold)
+    const ours: Render = (midi, vel, hold, context) =>
+      context
+        ? renderVoice(preset, defaultParams(preset), [midi], hold, vel, SR, mulberry32(1), context)
+        : renderNote(entry.preset, midi, vel, hold)
     const corpus = entry.instrument
     const notes = corpus ? pick(corpusIndex(corpus)) : rangeNotes(entry.preset)
     const refs = corpus ? notes.map((n) => corpusAudio(corpus, n)) : null
@@ -240,8 +258,9 @@ async function main(argv: string[]) {
     }
     for (const [kind, list] of Object.entries(clips)) write(kind, sequence(list))
     const tonic = notes[Math.min(1, notes.length - 1)]!.midi
-    write('phrase', phrase(ours, tonic, 0.6))
-    if (previous) write('phrase-previous', phrase(previous, tonic, 0.6))
+    const legato = voiceOf(preset)?.legato === true
+    write('phrase', phrase(ours, tonic, 0.6, legato))
+    if (previous) write('phrase-previous', phrase(previous, tonic, 0.6, legato))
     const scores = corpus
       ? {
           before: previous ? scoreAll(corpus, previous) : null,

@@ -472,17 +472,27 @@ function levelAt(
     : Math.max(d0, -160) + u * (Math.max(d1, -160) - Math.max(d0, -160))
 }
 
+/** Optional expressive controls; absent options preserve all existing voices exactly. */
+export interface SpectralRenderOptions {
+  note?: BlendedNote
+  /** Per-64-sample pitch ratios, including vibrato and portamento. */
+  pitchRatios?: Float64Array
+  /** Samples per power-weighted harmonic in held wavetables (default 48). */
+  tableResolution?: number
+}
+
 /** One note of `model` (see the module comment). */
 export function renderSpectral(
   model: SpectralModel,
   v: VoiceInput,
   undampedFrom = Infinity,
   noiseGain = 1,
+  options?: SpectralRenderOptions,
 ): Float64Array {
   const { f, midi, hold, vel, p, sr, n, rng } = v
   const out = new Float64Array(n)
   const position = dynamicPosition(model, vel, p.brightness ?? 0.5)
-  const note = blend(model, midi, position)
+  const note = options?.note ?? blend(model, midi, position)
   const keys = model.calibration && keyCalibration(model.calibration, midi, position)
   if (keys) {
     note.b = keys.b
@@ -519,7 +529,8 @@ export function renderSpectral(
   // a held instrument's vibrato: the parameters, else what the recordings had
   const vibratoCents = p.vibrato ?? note.vibratoCents
   const vibrato =
-    model.kind === 'sustained' && vibratoCents > 0
+    options?.pitchRatios ??
+    (model.kind === 'sustained' && vibratoCents > 0
       ? vibratoRatios(
           n,
           sr,
@@ -528,7 +539,7 @@ export function renderSpectral(
           p.vibratoDelay ?? 0.15,
           rng,
         )
-      : null
+      : null)
   // Partial k sits at k·f·ratio_k (stiffness and its measured deviation). The pitch heard
   // (and a tuner's) follows the loud low partials, not a weak first one, so the ratios are
   // divided by their power-weighted mean over the first PITCH_PARTIALS at PITCH_MS; `stretch` keeps that much of the
@@ -560,11 +571,12 @@ export function renderSpectral(
       : null
   const partialTop = Math.max(...note.partials.map((partial) => Math.max(...partial.env)))
   const partialFloor = partialTop - 55
+  const pitchCeiling = options?.pitchRatios?.reduce((peak, ratio) => Math.max(peak, ratio), 1) ?? 1
   for (const [i, partial] of note.partials.entries()) {
     const hz = f * partial.k * ratios[i]! * scale
     const randomPhase = phases?.[partial.k - 1] ?? rng.next() * 2 * Math.PI
     const phase = partial.phase ?? randomPhase
-    if (hz >= sr * 0.47) continue
+    if (hz * pitchCeiling >= sr * 0.47) continue
     // Keep consuming phases for omitted partials, so their removal leaves the noise and
     // every remaining oscillator unchanged. Interpolation can otherwise retain dozens
     // of partials that are below both neighbouring recordings' useful signal.
@@ -607,7 +619,15 @@ export function renderSpectral(
   }
   if (sharedAt) {
     if (model.kind === 'sustained' && note.partials.every((partial) => !partial.beatDb))
-      addHarmonicTables(out, oscillators, kept, sharedAt, vibrato, (2 * Math.PI * f * scale) / sr)
+      addHarmonicTables(
+        out,
+        oscillators,
+        kept,
+        sharedAt,
+        vibrato,
+        (2 * Math.PI * f * scale) / sr,
+        options?.tableResolution,
+      )
     else addPartials(out, oscillators, sharedAt, vibrato)
   }
   if (noiseGain > 0) {

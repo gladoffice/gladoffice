@@ -59,6 +59,8 @@ const HARMONIC_CENTS = 30
 
 export interface AnalyseOptions {
   kind: 'decaying' | 'sustained'
+  /** An externally tracked harmonic series, for expressive held notes with wide slides. */
+  harmonic?: { fundamental: number; ratios: Float64Array }
   grid?: number[]
   /** Preserve the hammer's partial phases instead of starting them at random. */
   phases?: boolean
@@ -163,7 +165,16 @@ export function analyseNote(
   while (size < 2 * length && size < 1 << 18) size <<= 1
   const spectrum = longSpectrum(x, from, length, size)
   const nominal = mtof(midi)
-  const fit = fitPartials(spectrum, SR / size, nominal, MAX_HZ, 255, 10, options.bHint)
+  const fit = options.harmonic
+    ? {
+        f0: options.harmonic.fundamental,
+        b: 0,
+        peaks: Array.from(
+          { length: Math.min(255, Math.floor(MAX_HZ / options.harmonic.fundamental)) },
+          (_, i) => ({ k: i + 1, hz: (i + 1) * options.harmonic!.fundamental, db: 0 }),
+        ),
+      }
+    : fitPartials(spectrum, SR / size, nominal, MAX_HZ, 255, 10, options.bHint)
   const { f0 } = fit
   // a bowed or blown note's partials are locked to exact harmonics: B is 0, and a peak far
   // from its harmonic is noise, not a partial
@@ -173,10 +184,10 @@ export function analyseNote(
     : fit.peaks
 
   // vibrato: the pitch track of the strongest partial below 2 kHz
-  let phase: Float64Array | undefined
+  let phase = options.harmonic ? integratePhase(options.harmonic.ratios, SR) : undefined
   let vibratoHz = 0
   let vibratoCents = 0
-  if (sustained && peaks.length) {
+  if (sustained && peaks.length && !options.harmonic) {
     const strongest = peaks.filter((p) => p.hz < 2000).sort((a, c) => c.db - a.db)[0] ?? peaks[0]!
     const ratio = pitchTrack(x, strongest.hz, f0, SR)
     const cents = Float64Array.from(
