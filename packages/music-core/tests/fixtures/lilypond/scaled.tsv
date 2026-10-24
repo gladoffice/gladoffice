@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Events that tools/lilypond/events.ly records for scaled.ly (LilyPond 2.24.4).
+score	1
+context	Global3	Global		
+context	Score2	Score	\new	Global3
+context	Staff1	Staff		Score2
+staff	Staff1	name=	short=	midi=	group=	groupname=	trans=	clef=
+context	Voice4	Voice		Staff1
+note	0/1	0/1	Staff1	Voice4	pitch=0/6/0/1	key=71	drum=	dur=3/0/7/8	marks=	grace=
+timing	0/1	0/1			bar=1	pos=0/1	len=1/2	sig=2/4	timing=1
+tempo	0/1	0/1			wpm=15/1
+rest	7/64	0/1	Staff1	Voice4	dur=3/0/1/8	grace=
+tuplet	1/8	0/1	Staff1	Voice4	dir=start	ratio=2/3
+note	1/8	0/1	Staff1	Voice4	pitch=1/0/0/1	key=72	drum=	dur=3/0/2/3	marks=	grace=
+note	5/24	0/1	Staff1	Voice4	pitch=1/1/0/1	key=74	drum=	dur=3/0/2/3	marks=	grace=
+note	7/24	0/1	Staff1	Voice4	pitch=1/2/0/1	key=76	drum=	dur=3/0/2/3	marks=	grace=
+tuplet	3/8	0/1	Staff1	Voice4	dir=stop	ratio=/
+rest	3/8	0/1	Staff1	Voice4	dur=3/0/1/1	grace=
+note	1/2	0/1	Staff1	Voice4	pitch=1/0/0/1	key=72	drum=	dur=2/0/5/4	marks=	grace=
+timing	1/2	0/1			bar=2	pos=0/1	len=1/2	sig=2/4	timing=1
+rest	13/16	0/1	Staff1	Voice4	dur=4/0/1/1	grace=
+note	7/8	0/1	Staff1	Voice4	pitch=1/0/0/1	key=72	drum=	dur=3/0/1/1	marks=	grace=
+timing	1/1	0/1			bar=3	pos=0/1	len=1/2	sig=2/4	timing=1
+end	1/1	0/1		

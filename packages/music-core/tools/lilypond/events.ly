@@ -84,7 +84,13 @@
                       (if group (glad-text (glad-own group 'instrumentName)) "")
                       (if (ly:pitch? trans)
                           (format #f "~a/~a" (ly:pitch-steps trans) (ly:pitch-semitones trans))
-                          ""))))
+                          "")
+                      (let ((glyph (ly:context-property staff 'clefGlyph #f)))
+                        (if (string? glyph)
+                            (format #f "~a/~a/~a" glyph
+                                    (ly:context-property staff 'clefPosition 0)
+                                    (ly:context-property staff 'clefTransposition 0))
+                            "")))))
      (if (not (equal? info (hashq-ref glad-staff-seen staff)))
          (begin
           (hashq-set! glad-staff-seen staff info)
@@ -94,7 +100,8 @@
                            (string-append "midi=" (list-ref info 2))
                            (string-append "group=" (list-ref info 3))
                            (string-append "groupname=" (list-ref info 4))
-                           (string-append "trans=" (list-ref info 5))))))
+                           (string-append "trans=" (list-ref info 5))
+                           (string-append "clef=" (list-ref info 6))))))
      id))
 
 #(define (glad-event ctx kind fields)

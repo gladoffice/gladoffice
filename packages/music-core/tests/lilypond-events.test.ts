@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { importMusicXml } from '../src/interchange/musicxml'
+import { harmlessEntry } from '../src/interchange/report'
 import { readMidi } from '../src/interchange/midi-smf'
 import { child, children, readXml, value, type Xml } from '../src/interchange/musicxml-xml'
 import {
@@ -128,10 +129,18 @@ describe('LilyPond events → MusicXML', () => {
     expect(notes.filter((n) => !n.event.voice).map((n) => n.pitches[0])).toEqual([72, 74, 76, 77])
   })
 
-  it('puts cross-staff notes on the staff they moved to, at their time', async () => {
+  it('writes a piano as one part of two staves, cross-staff notes on the staff they moved to', async () => {
     const { root, doc } = await convert('cross')
     const names = children(child(root, 'part-list'), 'score-part').map((p) => value(p, 'part-name'))
-    expect(names).toEqual(['Piano 1', 'Piano 2'])
+    expect(names).toEqual(['Piano'])
+    const attributes = child(children(child(root, 'part'), 'measure')[0], 'attributes')
+    expect(value(attributes, 'staves')).toBe('2')
+    expect(children(attributes, 'clef').map((c) => value(c, 'sign') + value(c, 'line'))).toEqual([
+      'G2',
+      'F4',
+    ])
+    const upper = notesOf(root).filter((n) => value(n, 'voice') === '1')
+    expect(upper.map((n) => value(n, 'staff'))).toEqual(['1', '1', '2', '2', '1'])
     const notes = flat(doc)
     expect(notes.filter((n) => n.track === 'Piano 2').map((n) => [n.pitches[0], n.start])).toEqual([
       [60, Q],
@@ -207,7 +216,7 @@ describe('LilyPond events → MusicXML', () => {
   })
 
   it('writes drums as unpitched notes with General MIDI keys in the part list', async () => {
-    const { root, importReport } = await convert('drums')
+    const { root, doc, importReport } = await convert('drums')
     const part = child(child(root, 'part-list'), 'score-part')!
     expect(value(part, 'part-name')).toBe('Drums')
     const keys = children(part, 'midi-instrument').map((m) => [
@@ -223,7 +232,8 @@ describe('LilyPond events → MusicXML', () => {
     const used = notesOf(root).map((n) => child(n, 'instrument')!.attrs.id)
     expect(used).toEqual(['P1-I36', 'P1-I42', 'P1-I38', 'P1-I42', 'P1-I36', 'P1-I49', 'P1-I38'])
     expect(notesOf(root).every((n) => child(n, 'unpitched'))).toBe(true)
-    expect(importReport.some((r) => r.what.includes('unpitched'))).toBe(true)
+    expect(importReport.filter((r) => !harmlessEntry(r))).toEqual([])
+    expect(flat(doc).map((n) => n.pitches)).toEqual([[36], [42], [38], [42], [36], [49], [38]])
   })
 
   it('writes the transposition so the importer plays the sounding pitches', async () => {
@@ -268,6 +278,41 @@ describe('LilyPond events → MusicXML', () => {
       [71, 9 * Q],
       [72, 10 * Q],
       [74, 12 * Q],
+    ])
+  })
+
+  it('writes a scaled duration outside a tuplet as plain values, inside one as a tuplet', async () => {
+    const { root, doc, importReport } = await convert('scaled')
+    const written = notesOf(root).map(
+      (n) =>
+        value(n, 'type') +
+        '.'.repeat(children(n, 'dot').length) +
+        (child(n, 'time-modification') ? ' 3:2' : '') +
+        children(n, 'tie')
+          .map((t) => ` ${t.attrs.type}`)
+          .join(''),
+    )
+    expect(written).toEqual([
+      '16th..',
+      '64th',
+      'eighth 3:2',
+      'eighth 3:2',
+      'eighth 3:2',
+      'eighth',
+      'quarter start',
+      '16th stop',
+      '16th',
+      'eighth',
+    ])
+    expect(importReport.filter((r) => !harmlessEntry(r))).toEqual([])
+    expect(flat(doc).map((n) => [n.pitches[0], n.start, n.ticks])).toEqual([
+      [71, 0, (Q * 7) / 16],
+      [72, Q / 2, Q / 3],
+      [74, Q / 2 + Q / 3, Q / 3],
+      [76, Q / 2 + (2 * Q) / 3, Q / 3],
+      [72, 2 * Q, Q],
+      [72, 3 * Q, Q / 4],
+      [72, 3 * Q + Q / 2, Q / 2],
     ])
   })
 
