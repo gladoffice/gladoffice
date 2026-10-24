@@ -3,28 +3,8 @@
 import { dataOf } from '../data'
 import { modelOf } from '../spectral/models'
 import { fft } from '../spectral/noise'
-import { blend, dynamicPosition } from '../spectral/voice'
+import { blend, dynamicPosition, renderSpectral } from '../spectral/voice'
 import { biquad, fadeIn, highpass1, mtof, release, type Voice, type VoiceInput } from './voice'
-
-/** A pulse-like reed spectrum below Nyquist, stored in a small per-render Fourier table. */
-function addReed(
-  out: Float64Array,
-  f: number,
-  sr: number,
-  brightness: number,
-  tone: number,
-  level: number,
-) {
-  const cutoff = tone * (1 + brightness)
-  const count = Math.min(Math.ceil(sr / (2 * f)) - 1, Math.ceil((4 * cutoff) / f))
-  const amps = new Float64Array(count)
-  for (let k = 1; k <= count; k++) {
-    const even = k % 2 ? 1 : 0.35 + 0.65 * brightness
-    const rolloff = Math.exp(-0.5 * ((k * f) / cutoff) ** 2)
-    amps[k - 1] = (even * rolloff) / k ** (1.4 - 0.4 * brightness)
-  }
-  addHarmonics(out, f, sr, amps, level)
-}
 
 /** A band-limited Fourier table generated from amplitudes, never from recorded samples. */
 function addHarmonics(out: Float64Array, f: number, sr: number, amps: Float64Array, level: number) {
@@ -146,24 +126,21 @@ function bellows(out: Float64Array, { p, sr, hold }: VoiceInput) {
 }
 
 /**
- * Octave ranks, not three unison ranks: the Italian Bandoneon Academy describes
- * two reeds tuned in octaves (accademiaitalianadelbandoneon.it/specifiche-tecniche?lang=en).
- * Cottingham, Acoustics of free-reed instruments, Physics Today 64 (2011),
- * doi:10.1063/1.3563819: the reed gates airflow; chambers shape the radiated spectrum.
- * The chamber values and rank balance below are a synthesis design, not measured data.
+ * A measured harmonic reed spectrum. Cottingham (2011), doi:10.1063/1.3563819,
+ * informs bellows pressure; the Italian Bandoneon Academy documents octave ranks.
+ * The field recordings cannot separate those ranks: detune offsets the even partials,
+ * where the upper reed overlaps the lower reed's series, without adding unison chorus.
  */
 function bandoneon(v: VoiceInput): Float64Array {
-  const { f, vel, p, sr, n } = v
-  const out = new Float64Array(n)
-  const upper = new Float64Array(n)
-  const brightness = p.brightness! * (0.6 + 0.4 * vel)
-  addReed(out, f, sr, brightness, p.tone!, p.level! * 0.8)
-  addReed(upper, 2 * f * 2 ** (p.detune! / 1200), sr, brightness, p.tone! * 1.4, p.level! * 0.6)
-  // Small reeds speak sooner; the upper octave has its own onset before pressure settles.
-  fadeIn(out, sr, p.attack! * Math.sqrt(220 / f))
-  fadeIn(upper, sr, p.attack! * 0.65 * Math.sqrt(220 / f))
-  for (let i = 0; i < n; i++) out[i] = out[i]! + upper[i]!
-  biquad(out, 'peak', p.tone!, 1.1, sr, 3 * brightness)
+  const { midi, vel, p, sr } = v
+  const model = modelOf('reeds-bandoneon')
+  const note = blend(model, midi, dynamicPosition(model, vel))
+  for (const partial of note.partials) if (partial.k % 2 === 0) partial.cents = p.detune!
+  // Bellows owns key release; do not also apply the spectral engine's piano damper.
+  const out = renderSpectral(model, { ...v, hold: v.n / sr }, Infinity, 0, { note })
+  if (p.brightness !== 0.35) biquad(out, 'peak', 2400, 0.5, sr, 18 * (p.brightness! - 0.35))
+  if (p.tone !== 1100) biquad(out, 'peak', 3000, 0.5, sr, 16 * Math.log2(p.tone! / 1100))
+  for (let i = 0; i < out.length; i++) out[i] = out[i]! * (5.6 * p.level!)
   bellows(out, v)
   return out
 }
@@ -200,8 +177,9 @@ export const REEDS = {
   },
   bandoneon: {
     group: 'keys',
-    source: 'published acoustics: James P. Cottingham; Italian Bandoneon Academy',
-    author: 'GPT 6 Astra high',
+    source: 'Franco Marenco, Cuarentena balcony bandoneon (Public Domain Mark 1.0)',
+    data: ['reeds-bandoneon.bin'],
+    author: 'GPT 6.1 Sol xhigh',
     range: [36, 91],
     params: {
       attack: { default: 0.02, min: 0.003, max: 0.2, step: 0.001, unit: 's' },
