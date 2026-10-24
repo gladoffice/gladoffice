@@ -17,6 +17,7 @@ and `@gladoffice/i18n`.
 | Path                       | What                                                                                   |
 | -------------------------- | -------------------------------------------------------------------------------------- |
 | `scripts/import.ts`        | The import tool (`bun run --filter @gladoffice/music-library import`), repeatable      |
+| `scripts/reorchestrate.ts` | Deterministic style/role presets, range and level checks, statistics and MP3 excerpts |
 | `scripts/translations.ts`  | Translation batches for piece names and descriptions (`extract`, `apply`, `status`)    |
 | `library/`                 | What is served, written by the import tool: pieces, catalogue, search data, names      |
 | `translations/<lang>.json` | Translated names and descriptions, written by `scripts/translations.ts apply`          |
@@ -198,6 +199,49 @@ Nobody translates in the coordinating session (AGENTS.md). Prepared for the tran
   `translations/<lang>.json`, rebuilds `library/i18n/` and generates zh-TW. A
   translation keeps the English source's hash, so a renamed piece is offered again.
 
+## Re-orchestration
+
+The owner-approved plan replaces the original eleven stand-in voices using the real
+`music-core` registry. `scripts/reorchestrate.ts` selects instruments by style and track
+role, with a stable piece-id seed for variation. Regional palettes belong to their
+named cultures, with occasional use in East Asian, cinematic and world fusion styles.
+Electronic styles retain synths; jazz, soul and funk retain electric piano and organ.
+Only existing presets are used: gamelan uses tuned mallets and gong, brush kits use
+the existing snare parameters, and the registry has no separate pipe-organ preset.
+
+Source-tagged public-domain/CC0 imports retain their instrumentation. Original generated
+baroque-style pieces are not public-domain imports. Notes, chords, rhythms, velocities,
+form and master settings stay unchanged. A track may move by whole octaves only when
+its chosen instrument requires it; the smallest valid shift wins. Named and regional
+instruments take precedence, followed by unshifted alternatives. Both written and
+arranged pitches (including auto-pattern overrides) must fit. An impossible range is
+an error, never a clamped note.
+
+Every changed piece is rendered in full at 44,100 Hz after loading the same instrument
+data as the preview worker. The post-master output must be finite and non-silent,
+peak strictly below -0.5 dBFS, and stereo RMS between -20 and -13 dBFS (the generator's
+existing loudness range). Only track gain may fix levels. Transient-heavy scores first
+balance stem peaks, then search constant per-track gains using the score's seed. The
+linear dry/reverb buses are reused while choosing gains; the unchanged master is applied
+and every final sample is checked. At most three render workers
+run concurrently. Failures are listed and prevent completion. The catalogue's instruments
+and byte sizes are regenerated; descriptions and translated text are untouched.
+`packages/music-library/REORCHESTRATION.md` records rules, counts and per-piece octave
+and gain changes. Twelve 20-second MP3 excerpts, at least six regional, are written
+outside the repository for listening.
+
+Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
+
+- `re-orchestration is deterministic and rotates instruments within a style`
+- `re-orchestration uses only registry presets and culturally fitting regional instruments`
+- `re-orchestration preserves notes and arrangement except recorded necessary octaves`
+- `re-orchestration fits written chords and auto-pattern overrides in the instrument range`
+- `re-orchestration leaves source-tagged classical imports untouched`
+- `re-orchestration rejects a range that no whole-octave shift can fit`
+- `re-orchestration renders a library piece with real data and adjusts only mix gain`
+- `re-orchestration balances transient-heavy solo piano using only track gains`
+- `the re-orchestrated catalogue matches every score and every track fits its range`
+
 ## Acceptance (test names)
 
 Import (`packages/music-library/tests/import.test.ts`):
@@ -265,3 +309,4 @@ End to end (`e2e/web/music-library.spec.ts`, Chromium):
 
 - `the music library searches, filters, previews and opens a piece`
 - `the music library opens from the music editor's File menu`
+- `the music library filters, previews and opens re-orchestrated regional instruments`

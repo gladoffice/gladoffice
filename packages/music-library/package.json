@@ -13,6 +13,7 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "import": "bun scripts/import.ts",
+    "reorchestrate": "bun scripts/reorchestrate.ts",
     "translations": "bun scripts/translations.ts"
   },
   "dependencies": {

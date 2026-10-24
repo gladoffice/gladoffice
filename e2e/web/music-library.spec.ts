@@ -117,3 +117,34 @@ test("the music library opens from the music editor's File menu", async ({ page 
   await expect.poll(() => new URL(page.url()).hash).toBe(address)
   await expect(page.locator('.editor-page[data-editor-kind="music"]')).toBeVisible()
 })
+
+test('the music library filters, previews and opens re-orchestrated regional instruments', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  const modelFiles: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('guzheng')) modelFiles.push(request.url())
+  })
+  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  const library = page.locator('dialog.music-library')
+  await library.getByRole('button', { name: /^Instrument/ }).click()
+  await library
+    .locator('.ml-popover')
+    .getByRole('button', { name: /^Guzheng/ })
+    .click()
+  await page.keyboard.press('Escape')
+  const row = library.locator('.ml-rows > li').first()
+  const name = (await row.locator('.ml-name-text').textContent())!
+  await row.getByRole('button', { name: `Play ${name}` }).click()
+  await expect.poll(async () => (await starts(page)).length, { timeout: 60_000 }).toBeGreaterThan(0)
+  expect(modelFiles.length).toBeGreaterThan(0)
+  await row.getByRole('button', { name: `Open a copy of ${name} in the music editor` }).click()
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-title')).toHaveText(name)
+  expect(
+    await music
+      .locator('.music-track select')
+      .evaluateAll((selects) => selects.map((select) => (select as HTMLSelectElement).value)),
+  ).toContain('guzheng')
+})
