@@ -222,6 +222,19 @@ docs/spec/template-semantics.md, Visual styles).
   a vignette are listed as candidates for review, not as verdicts. Across the existing
   catalogue, 253 templates match.
 
+### Picture sites
+
+A picture site holds at most 20,000 files (docs/spec/architecture.md, Pictures site);
+`img0` is full since package B. Before committing, move the batch's new pictures to the
+open site, `img1`, and keep the mapping beside the import's report:
+
+```bash
+node tools/images/move-to-site.mjs --site 1 --map reports/<import>-picture-renames.json --write @<new pictures>
+node scripts/build-index.mjs
+```
+
+The test `every picture site holds at most 20,000 files` fails while a site is over.
+
 ### Commit the mechanical import
 
 ```bash

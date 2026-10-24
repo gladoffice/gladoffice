@@ -7,7 +7,8 @@
 // main site's own templates/ folder. With
 // GLADOFFICE_TEST_IMAGES_URL (a build with GLADOFFICE_IMAGES_URL) the pictures come from
 // the picture site (docs/spec/architecture.md, Pictures site), another origin of the same
-// site in production; without it from the template files' img/ folder.
+// site in production; without it from the template files' img/ folder. Several picture
+// sites are listed in order, comma-separated, as GLADOFFICE_IMAGES_URL lists them.
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -16,7 +17,8 @@ import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 let site = templateSite
-const pictureSite = process.env.GLADOFFICE_TEST_IMAGES_URL
+const pictureSites = process.env.GLADOFFICE_TEST_IMAGES_URL?.split(',').map((url) => url.trim())
+const pictureSite = pictureSites?.[0]
 let pictureBase = pictureSite
 test.skip(
   !!process.env.GLADOFFICE_TEST_DEV && !templateSite,
@@ -27,8 +29,8 @@ const templates = resolve(repoRoot, 'packages/templates')
 const firstId = (
   JSON.parse(readFileSync(resolve(templates, 'src/index.json'), 'utf8')) as { id: string }[]
 )[0]!.id
-const firstPicture = readdirSync(resolve(templates, 'assets/img')).find((name) =>
-  /^[^.].*\.(webp|svg|png|jpg)$/.test(name),
+const firstPicture = readdirSync(resolve(templates, 'assets/img')).find(
+  (name) => /^[^.].*\.(webp|svg|png|jpg)$/.test(name) && !/^img[1-9]\d*-/.test(name),
 )!
 // a style picture of the picture library, which has a thumbnail (IMAGES.md, Style pictures)
 const styleThumb = readdirSync(resolve(templates, 'assets/img/thumb')).sort()[0]!
@@ -133,6 +135,63 @@ test('the picture site serves pictures to the main site', async ({ request }) =>
   const origin = new URL(pictureBase!).origin
   expect(csp).toMatch(new RegExp(`img-src [^;]*${origin}`))
   expect(csp).toMatch(new RegExp(`connect-src [^;]*${origin}`))
+})
+
+test('pictures of a further picture site come from that site', async ({ page, request }) => {
+  test.skip(
+    (pictureSites?.length ?? 0) < 2,
+    'Needs two picture sites in GLADOFFICE_TEST_IMAGES_URL (a build with two in GLADOFFICE_IMAGES_URL)',
+  )
+  const second = pictureSites![1]!
+  // a picture named for site 1 is served there, with the picture-site headers, and not on site 0
+  const name = readdirSync(resolve(templates, 'assets/img')).find((n) => n.startsWith('img1-'))!
+  const response = await request.get(new URL(encodeURIComponent(name), second).href)
+  expect(response.status()).toBe(200)
+  expect(response.headers()['access-control-allow-origin']).toBe('*')
+  expect(response.headers()['cross-origin-resource-policy']).toBe('same-site')
+  expect((await request.get(new URL(encodeURIComponent(name), pictureSite).href)).status()).toBe(
+    404,
+  )
+  const csp = (await request.get('/')).headers()['content-security-policy']
+  const origin = new URL(second).origin
+  expect(csp).toMatch(new RegExp(`img-src [^;]*${origin}`))
+  expect(csp).toMatch(new RegExp(`connect-src [^;]*${origin}`))
+  // a presentation that uses site-1 pictures, found by its name (one no other template
+  // has), opens with them, read from site 1
+  const read = (file: string) =>
+    JSON.parse(readFileSync(resolve(templates, 'templates', file), 'utf8')) as {
+      name: string
+      category: string
+    }
+  const files = readdirSync(resolve(templates, 'templates')).filter((f) => f.endsWith('.json'))
+  const nameCount = new Map<string, number>()
+  for (const file of files) {
+    const { name } = read(file)
+    nameCount.set(name, (nameCount.get(name) ?? 0) + 1)
+  }
+  const file = files.find(
+    (f) =>
+      f.startsWith('presentation-') &&
+      readFileSync(resolve(templates, 'templates', f), 'utf8').includes('"asset:img1-') &&
+      nameCount.get(read(f).name) === 1,
+  )!
+  const title = read(file).name
+  const refusals = watchRefusals(page)
+  const fromSecond: string[] = []
+  page.on('requestfinished', (r) => {
+    if (r.url().startsWith(second)) fromSecond.push(r.url())
+  })
+  await page.goto('/')
+  await page
+    .locator('.templates-section')
+    .getByRole('button', { name: 'Presentation', exact: true })
+    .click()
+  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  await gallery.getByPlaceholder('Search by name, tag or style').fill(title)
+  await useTemplate(gallery.getByTestId('template-card').first(), { timeout: 30_000 })
+  expect(await picturesInlined(await designReady(page))).toBeGreaterThan(0)
+  expect(fromSecond.some((url) => url.includes('/img1-'))).toBe(true)
+  expect(refusals).toEqual([])
 })
 
 test('style pictures and their thumbnails are served beside the template pictures', async ({

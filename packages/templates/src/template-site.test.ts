@@ -167,6 +167,23 @@ it("a picture's name gives its picture site", () => {
   expect(pictureSite('img01-sea.webp')).toBe(0)
 })
 
+it('every picture site holds at most 20,000 files', async () => {
+  // docs/spec/architecture.md, Pictures site: a Cloudflare Pages project per site, each
+  // its pictures, their thumbnails and _headers
+  const { readdirSync } = await import('node:fs')
+  const { fileURLToPath } = await import('node:url')
+  const dir = fileURLToPath(new URL('../assets/img/', import.meta.url))
+  const files = (path: string) =>
+    readdirSync(path, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+      .map((entry) => entry.name)
+  const counts: number[] = []
+  for (const name of [...files(dir), ...files(`${dir}thumb`)])
+    counts[pictureSite(name)] = (counts[pictureSite(name)] ?? 1) + 1
+  expect(counts.length).toBeGreaterThan(0)
+  counts.forEach((count, site) => expect(count, `img${site}`).toBeLessThanOrEqual(20_000))
+})
+
 it('picture URLs resolve in dev servers', async () => {
   // no template files and no picture site: the package's own pictures and thumbnails
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', '')

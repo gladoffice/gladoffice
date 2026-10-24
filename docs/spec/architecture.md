@@ -649,13 +649,30 @@ templates in the template cache and serves them offline`). The files under
   - Further sites. A picture's site is given by its name alone (`pictureSite`,
     `packages/templates/scripts/picture-sites.mjs`): a name that starts with
     `img<N>-` (N ≥ 1) is on site N, `img<N>.gladoffice.com`; every other name is on
-    site 0, `img0`. Every current picture is on `img0`. When a site is full the picture
-    tools name each new picture with the next site's prefix, so adding a site never
-    moves a picture and needs no table. `GLADOFFICE_IMAGES_URL` then lists the sites in
-    order, comma-separated (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`),
-    and the build writes site N to `dist-img<N>/` (site 0 to `dist-img/`); a build
-    fails when a picture's site is not listed. Each picture site is its own Cloudflare
-    Pages project with at most 20,000 files.
+    site 0, `img0`. When a site is full, new pictures take the next site's prefix, so
+    adding a site never moves an existing picture and needs no table.
+    `GLADOFFICE_IMAGES_URL` then lists the sites in order, comma-separated
+    (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`), and the build writes
+    site N to `dist-img<N>/` (site 0 to `dist-img/`); a build fails when a picture's site
+    is not listed. Each picture site is its own Cloudflare Pages project with at most
+    20,000 files (pictures, thumbnails and `_headers`).
+  - `img1` (2026-10-24). Dot's package B would have put `img0` at 20,141 files, so its
+    1,819 new pictures (B01–B06) moved to `img1` as `img1-<old name>`:
+    `packages/templates/tools/images/move-to-site.mjs --site 1` renames the files, the
+    manifest keys, the library records and every template's `asset:` reference, changing
+    nothing else, and writes the mapping, old name → new
+    (`packages/templates/reports/dot-b-picture-renames.json`). `img0` keeps 15,727
+    pictures and 2,594 thumbnails (18,322 files with `_headers`); `img1` has 1,820. Later
+    pictures go to `img1` the same way: the picture tools and the delivery import still
+    write plain names, so a new batch is moved with the script before it is committed
+    (`IMPORT.md`). The deploy build sets
+    `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/` and
+    deploys `dist-img/` to `img0` and `dist-img1/` to `img1`. Acceptance:
+    `every picture site holds at most 20,000 files`
+    (`packages/templates/src/template-site.test.ts`),
+    `moves pictures to another site, renaming only names` (`src/move-to-site.test.ts`),
+    `pictures of a further picture site come from that site`
+    (`e2e/web/template-site.spec.ts`, with two picture sites).
   - The service worker answers picture-site requests from the template cache,
     `gladoffice-templates`, stale-while-revalidate, as it does template-site requests,
     and keeps only successful CORS or same-origin responses: a template opened once
