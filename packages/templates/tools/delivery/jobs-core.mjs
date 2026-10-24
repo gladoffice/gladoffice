@@ -373,7 +373,7 @@ const PROCESS_WORDS = new Set(
     ' ',
   ),
 )
-const LANG_CODE = /^[a-z]{2}(-[A-Za-z]{2,4})?$/
+const LANG_CODE = /^(?!ai$)[a-z]{2}(-([A-Z]{2}|[A-Z][a-z]{3}))?$/ // not the word "ai", not "lo-fi" or "co-op"
 
 /** a list of tags: `min`-`max` non-empty, trimmed strings, no case-insensitive duplicates */
 export function tagListProblems(where, list, { min = 3, max = 22, zh = false } = {}) {

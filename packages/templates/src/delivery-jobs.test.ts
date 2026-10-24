@@ -251,6 +251,11 @@ describe('delivery model jobs', () => {
       'a: process word "editable"',
       'a: bare language code "en"',
     ])
+    // words that look like a code are tags: AI, lo-fi, co-op
+    expect(checkTagsEn({ a: ['AI', 'ai', 'lo-fi', 'co-op', 'ar-SA'] }, ['a'])).toEqual([
+      'a: duplicate "ai"',
+      'a: bare language code "ar-SA"',
+    ])
     expect(
       checkTagsEn({ a: ['x', 'y', 'z'] }, ['a'], { lang: { a: 'english' }, und: ['a'] }),
     ).toEqual(['a: lang "english" is not an ISO 639-1 code'])
