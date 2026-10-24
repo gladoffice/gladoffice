@@ -34,21 +34,23 @@ afterEach(async () => {
   documentStore.getState().close();
 });
 
-function render(component: Parameters<typeof mount>[0], props: Record<string, unknown> = {}) {
-  const target = document.createElement('div');
-  document.body.append(target);
-  mounted.push(mount(component, { target, props }));
-  flushSync();
-  return target;
+function target() {
+  const element = document.createElement('div');
+  document.body.append(element);
+  return element;
 }
 
 it('the comments panel lists annotations that share a name', () => {
-  const panel = render(CommentsPanel);
+  const panel = target();
+  mounted.push(mount(CommentsPanel, { target: panel }));
+  flushSync();
   expect(panel.textContent).toContain('First note');
   expect(panel.textContent).toContain('Second note');
 });
 
 it('the annotation layer draws annotations that share a name', () => {
-  const layer = render(AnnotLayer, { pageIndex: 0, zoom: 1, revision: 0 });
+  const layer = target();
+  mounted.push(mount(AnnotLayer, { target: layer, props: { pageIndex: 0, zoom: 1, revision: 0 } }));
+  flushSync();
   expect(layer.querySelectorAll('[data-testid^="annot-0-"]')).toHaveLength(2);
 });
