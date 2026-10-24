@@ -38,6 +38,11 @@ export default {
   fullAutoHint:
     'La traccia {track} viene riprodotta in base ai simboli degli accordi e al suo pattern di accompagnamento. Modificali nel pannello «Tracce».',
   scoreUnavailable: 'Impossibile visualizzare lo spartito. Puoi comunque riprodurlo e modificarlo.',
+  noNotesTracks:
+    'Questo brano contiene solo tracce di accompagnamento. Apri “Partitura completa” per vederle.',
+  renderFailed: 'Impossibile eseguire il rendering audio: {reason}. Riapri lo spartito e riprova.',
+  renderInvalidSettings:
+    'Impossibile eseguire il rendering audio. Correggi il tempo o le impostazioni audio segnalate nei problemi dello spartito e riprova.',
   // transport
   transport: 'Riproduzione',
   play: 'Riproduci',
@@ -90,12 +95,23 @@ export default {
   duplicateBar: 'Duplica la battuta',
   delete: 'Elimina',
   deleteBar: 'Elimina la battuta',
+  addEditChord: 'Aggiungi/modifica accordo',
+  keyboardShortcuts:
+    '←/→: seleziona le note; Alt+↑/↓: cambia traccia; C: aggiungi o modifica un accordo; Barra spaziatrice: riproduci o ferma.',
   editChord: "Modifica l'accordo",
   hintSelect:
     'Fai clic su una nota per selezionarla; fai clic su una pausa sul pentagramma per inserire una nota al suo posto.',
   selectionInfo: '{section}, battuta {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemi: {count}',
-  shortDurationsLater: 'Biscrome e semibiscrome non sono ancora disponibili.',
+  issueBarLength: 'La durata della battuta equivale a {value} semicrome anziché {max}.',
+  issuePitchRange: 'L’altezza {value} è fuori dall’estensione di “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Tonalità “{value}” sconosciuta.',
+  issueParameterRange: '{parameter}: {value} è fuori dall’intervallo {min}–{max}.',
+  issueEmptyForm:
+    'L’ordine di riproduzione non contiene sezioni. Aggiungi una sezione in “Impostazioni del brano”.',
+  issueLocation: '{section}, battuta {bar}',
+  issueNote: 'Nota {note}',
+  issueBeat: 'Movimento {beat}',
   // refused edits
   crossesBarLine: 'Questa durata supera la stanghetta di battuta.',
   unknownChord:
@@ -104,7 +120,6 @@ export default {
   lastSection: 'Un brano deve contenere almeno una sezione.',
   formEmpty: "L'ordine di riproduzione sarebbe vuoto.",
   pitchOutOfRange: "La nota sarebbe fuori dall'estensione riproducibile.",
-  noDottedSixteenth: 'La semicroma non può essere puntata.',
   editRefused: 'Impossibile apportare questa modifica.',
   // chords
   chordAt: 'Accordo alla battuta {bar}, movimento {beat}',

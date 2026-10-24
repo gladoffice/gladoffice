@@ -37,6 +37,10 @@ export default {
   fullAutoHint:
     '{track} ट्रैक कॉर्ड चिह्नों और अपने पैटर्न के आधार पर बजाया जाता है। इन्हें “ट्रैक” पैनल में बदलें।',
   scoreUnavailable: 'स्वरलिपि दिखाई नहीं जा सकी। प्लेबैक और संपादन अब भी काम करते हैं।',
+  noNotesTracks: 'इस गीत में केवल संगत ट्रैक हैं। उन्हें देखने के लिए “पूर्ण स्वरलिपि” खोलें।',
+  renderFailed: 'संगीत रेंडर नहीं हो सका: {reason}। स्वरलिपि दोबारा खोलकर फिर कोशिश करें।',
+  renderInvalidSettings:
+    'संगीत रेंडर नहीं हो सका। स्वरलिपि की समस्याओं में बताई गई लय या ध्वनि सेटिंग ठीक करके फिर कोशिश करें।',
   // transport
   transport: 'प्लेबैक',
   play: 'चलाएँ',
@@ -87,12 +91,22 @@ export default {
   duplicateBar: 'बार की प्रतिलिपि बनाएँ',
   delete: 'हटाएँ',
   deleteBar: 'बार हटाएँ',
+  addEditChord: 'कॉर्ड जोड़ें/संपादित करें',
+  keyboardShortcuts:
+    '←/→: नोट चुनें; Alt+↑/↓: ट्रैक बदलें; C: कॉर्ड जोड़ें या बदलें; Space: बजाएँ या रोकें।',
   editChord: 'कॉर्ड संपादित करें',
   hintSelect:
     'नोट चुनने के लिए उस पर क्लिक करें; स्टाफ़ पर किसी विराम की जगह नोट लिखने के लिए उस पर क्लिक करें।',
   selectionInfo: '{section}, बार {bar}, नोट {note}: {pitch}, {duration}',
   issueCount: 'समस्याएँ: {count}',
-  shortDurationsLater: '1/32 और 1/64 नोट अभी उपलब्ध नहीं हैं।',
+  issueBarLength: 'बार की अवधि 1/16 नोट की इकाइयों में {value} है; अपेक्षित अवधि {max} है।',
+  issuePitchRange: 'पिच {value} “{preset}” की स्वर सीमा {min}–{max} से बाहर है।',
+  issueUnknownKey: 'अज्ञात स्केल “{value}”।',
+  issueParameterRange: '{parameter}: {value} मान {min}–{max} की सीमा से बाहर है।',
+  issueEmptyForm: 'बजाने के क्रम में कोई खंड नहीं है। “गीत की सेटिंग” में खंड जोड़ें।',
+  issueLocation: '{section}, बार {bar}',
+  issueNote: 'नोट {note}',
+  issueBeat: 'बीट {beat}',
   // refused edits
   crossesBarLine: 'इस अवधि का नोट बार लाइन से पहले नहीं समाएगा।',
   unknownChord:
@@ -101,7 +115,6 @@ export default {
   lastSection: 'गीत में कम से कम एक खंड होना चाहिए।',
   formEmpty: 'बजाने का क्रम खाली हो जाएगा।',
   pitchOutOfRange: 'यह नोट बजाने योग्य स्वर सीमा से बाहर होगा।',
-  noDottedSixteenth: '1/16 नोट पर बिंदु नहीं लगाया जा सकता।',
   editRefused: 'यह बदलाव नहीं किया जा सका।',
   // chords
   chordAt: 'बार {bar}, बीट {beat} पर कॉर्ड',

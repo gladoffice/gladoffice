@@ -11,16 +11,17 @@ export interface RenderRequest {
   id: number
   doc: MusicDoc
 }
-export interface RenderReply {
-  id: number
-  left: Float32Array
-  right: Float32Array
-  sampleRate: number
-  ms: number
-  rendered: number
-  full: boolean
-  error?: string
-}
+export type RenderReply =
+  | { id: number; error: string }
+  | {
+      id: number
+      left: Float32Array
+      right: Float32Array
+      sampleRate: number
+      ms: number
+      rendered: number
+      full: boolean
+    }
 
 const renderer = new MusicRenderer()
 let latest = 0
@@ -45,7 +46,10 @@ function run(): void {
     }
     postMessage(reply, { transfer: [result.left.buffer, result.right.buffer] })
   } catch (error) {
-    postMessage({ id: request.id, error: String(error) } as Partial<RenderReply>)
+    postMessage({
+      id: request.id,
+      error: error instanceof Error ? error.message : String(error),
+    } satisfies RenderReply)
   } finally {
     busy = false
     // only the latest request matters: older ones are dropped

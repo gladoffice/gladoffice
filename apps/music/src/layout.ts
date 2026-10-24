@@ -240,6 +240,7 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
 
 export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
   const tracks = notesTracks(doc)
+  if (!tracks.length) return []
   const bars: FlowBar[] = doc.sections.flatMap((section) => {
     const contexts = sectionNotation(doc, section)
     return section.bars.map((bar, i) => ({

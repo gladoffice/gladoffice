@@ -35,6 +35,10 @@ export default {
   fullAutoHint:
     'Rãnh {track} được phát dựa trên các ký hiệu hợp âm và mẫu đệm của rãnh đó. Thay đổi chúng trong bảng “Rãnh”.',
   scoreUnavailable: 'Không thể hiển thị bản nhạc. Bạn vẫn có thể phát và chỉnh sửa.',
+  noNotesTracks: 'Bài hát này chỉ có các rãnh đệm. Mở “Tổng phổ” để xem chúng.',
+  renderFailed: 'Không thể kết xuất âm thanh: {reason}. Hãy mở lại bản nhạc rồi thử lại.',
+  renderInvalidSettings:
+    'Không thể kết xuất âm thanh. Hãy sửa nhịp độ hoặc cài đặt âm thanh được nêu trong danh sách vấn đề của bản nhạc, rồi thử lại.',
   // transport
   transport: 'Phát nhạc',
   play: 'Phát',
@@ -86,11 +90,21 @@ export default {
   duplicateBar: 'Nhân đôi ô nhịp',
   delete: 'Xóa',
   deleteBar: 'Xóa ô nhịp',
+  addEditChord: 'Thêm/sửa hợp âm',
+  keyboardShortcuts:
+    '←/→: chọn nốt; Alt+↑/↓: chuyển rãnh; C: thêm hoặc sửa hợp âm; Phím cách: phát hoặc dừng.',
   editChord: 'Chỉnh sửa hợp âm',
   hintSelect: 'Nhấp vào nốt để chọn; nhấp vào dấu lặng trên khuông nhạc để thêm nốt tại đó.',
   selectionInfo: '{section}, ô nhịp {bar}, nốt {note}: {pitch}, {duration}',
   issueCount: 'Vấn đề: {count}',
-  shortDurationsLater: 'Nốt móc ba và nốt móc tư hiện chưa khả dụng.',
+  issueBarLength: 'Ô nhịp dài tương đương {value} nốt móc kép thay vì {max}.',
+  issuePitchRange: 'Cao độ {value} nằm ngoài âm vực của “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Không nhận ra giọng “{value}”.',
+  issueParameterRange: '{parameter}: {value} nằm ngoài khoảng {min}–{max}.',
+  issueEmptyForm: 'Thứ tự phát chưa có đoạn nào. Hãy thêm đoạn trong “Cài đặt bài hát”.',
+  issueLocation: '{section}, ô nhịp {bar}',
+  issueNote: 'Nốt {note}',
+  issueBeat: 'Phách {beat}',
   // refused edits
   crossesBarLine: 'Trường độ đó vượt quá vạch nhịp.',
   unknownChord:
@@ -99,7 +113,6 @@ export default {
   lastSection: 'Mỗi bài hát phải có ít nhất một đoạn.',
   formEmpty: 'Thứ tự phát sẽ trống.',
   pitchOutOfRange: 'Nốt đó sẽ nằm ngoài âm vực cho phép.',
-  noDottedSixteenth: 'Không thể thêm chấm dôi cho nốt móc kép.',
   editRefused: 'Không thể thực hiện thay đổi đó.',
   // chords
   chordAt: 'Hợp âm ở ô nhịp {bar}, phách {beat}',

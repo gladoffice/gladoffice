@@ -2,6 +2,9 @@
 export * from './model'
 export * from './theory'
 export {
+  MAX_BARS,
+  MAX_FORM,
+  MAX_SECTIONS,
   MusicFileError,
   gladmusicJsonSchema,
   parseMusicFile,

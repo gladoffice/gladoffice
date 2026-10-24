@@ -80,6 +80,8 @@
   "apps/music/src/i18n|gain": ["id"],
   "apps/music/src/i18n|importScore": ["ms"],
   "apps/music/src/i18n|instrument": ["fr", "de", "nl", "pl"],
+  "apps/music/src/i18n|issueLocation": ["ms"],
+  "apps/music/src/i18n|issueNote": ["fr", "de"],
   "apps/music/src/i18n|keyMajor": ["ms"],
   "apps/music/src/i18n|keyMinor": ["id", "ms"],
   "apps/music/src/i18n|kindNotes": ["fr"],

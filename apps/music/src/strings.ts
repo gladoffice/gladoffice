@@ -36,6 +36,10 @@ export const en = {
   fullAutoHint:
     '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: 'The score could not be drawn. Playback and editing still work.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Playback',
   play: 'Play',
@@ -87,10 +91,20 @@ export const en = {
   delete: 'Delete',
   deleteBar: 'Delete the bar',
   editChord: 'Edit the chord',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   hintSelect: 'Click a note to select it; click a rest on the staff to write a note there.',
   selectionInfo: '{section}, bar {bar}, note {note}: {pitch}, {duration}',
   issueCount: 'Issues: {count}',
-  shortDurationsLater: '32nd and 64th notes are not available yet.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'That length does not fit before the bar line.',
   unknownChord:
@@ -99,7 +113,6 @@ export const en = {
   lastSection: 'A song keeps at least one section.',
   formEmpty: 'The play order would be empty.',
   pitchOutOfRange: 'That note would be outside the playable range.',
-  noDottedSixteenth: 'A 16th note cannot be dotted.',
   editRefused: 'That change could not be made.',
   // chords
   chordAt: 'Chord at bar {bar}, beat {beat}',
@@ -219,6 +232,10 @@ export const en = {
 }
 export type MusicKey = keyof typeof en
 export type MusicStrings = Record<MusicKey, string>
+export interface MusicMessage {
+  key: MusicKey
+  params?: Params
+}
 
 const shards = import.meta.glob<{ default: MusicStrings }>('./i18n/*.ts')
 

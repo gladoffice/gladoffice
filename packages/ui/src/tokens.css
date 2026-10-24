@@ -169,6 +169,16 @@ html {
   --kind-music-accent: #ad1457;
   --kind-music-accent-hover: #880e4f;
   --kind-music-on-accent: #ffffff;
+
+  /* Music feedback on its fixed white score paper. */
+  --music-select: rgb(25 113 194 / 22%);
+  --music-select-edge: #1971c2;
+  --music-cursor: #e8590c;
+  --music-loop: #2f9e44;
+  --music-loop-band: rgb(47 158 68 / 10%);
+  --music-bar-number: #868e96;
+  --music-issue: rgb(224 49 49 / 55%);
+  --music-chord-hover: rgb(25 113 194 / 12%);
   /* Design's tile: amber, a white palette and four coloured dots (owner, 2026-10-20) */
   --kind-design-tile-bg: #f4b400;
   --kind-design-tile-fill: #ffffff;
@@ -266,6 +276,14 @@ html {
   --kind-music-accent: #f06292;
   --kind-music-accent-hover: #f48fb1;
   --kind-music-on-accent: #18191d;
+  --music-select: rgb(25 113 194 / 28%);
+  --music-select-edge: #1864ab;
+  --music-cursor: #c2410c;
+  --music-loop: #237c35;
+  --music-loop-band: rgb(35 124 53 / 14%);
+  --music-bar-number: #495057;
+  --music-issue: rgb(201 42 42 / 65%);
+  --music-chord-hover: rgb(25 113 194 / 18%);
 
   color-scheme: dark;
 }
@@ -346,6 +364,14 @@ html {
     --kind-music-accent: #f06292;
     --kind-music-accent-hover: #f48fb1;
     --kind-music-on-accent: #18191d;
+    --music-select: rgb(25 113 194 / 28%);
+    --music-select-edge: #1864ab;
+    --music-cursor: #c2410c;
+    --music-loop: #237c35;
+    --music-loop-band: rgb(35 124 53 / 14%);
+    --music-bar-number: #495057;
+    --music-issue: rgb(201 42 42 / 65%);
+    --music-chord-hover: rgb(25 113 194 / 18%);
 
     color-scheme: dark;
   }

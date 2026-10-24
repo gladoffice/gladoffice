@@ -1,11 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
+
+// Keep the real notation; jsdom supplies neither fonts nor canvas text metrics.
+vi.mock('../src/notation', async (original) => ({
+  ...(await original<typeof import('../src/notation')>()),
+  loadNotationFont: async () => {},
+}))
+beforeAll(() => {
+  HTMLCanvasElement.prototype.getContext = (() => ({
+    font: '',
+    measureText: (text: string) => ({
+      width: text.length * 10,
+      actualBoundingBoxAscent: 8,
+      actualBoundingBoxDescent: 2,
+      actualBoundingBoxLeft: 0,
+      actualBoundingBoxRight: 10,
+      fontBoundingBoxAscent: 10,
+      fontBoundingBoxDescent: 3,
+    }),
+  })) as unknown as HTMLCanvasElement['getContext']
+})
 
 const sampleBytes = new TextEncoder().encode(sample)
 
@@ -31,6 +51,36 @@ const musicFile = (bytes: Uint8Array): OfficeFile => ({
 afterEach(() => document.body.replaceChildren())
 
 describe('music editor', () => {
+  it('WAV export rejects for a zero-tempo file while the score stays open for correction', async () => {
+    const doc = parseMusicFile(sample)
+    doc.global.bpm = 0
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(
+      host,
+      context(musicFile(new TextEncoder().encode(JSON.stringify(doc)))),
+    )
+    try {
+      const exported = vi.fn()
+      void handle.exportAs!('wav').then(
+        () => exported('resolved'),
+        (error: Error) => exported(error.message),
+      )
+      await vi.waitFor(() => expect(exported).toHaveBeenCalled())
+      expect(exported.mock.calls[0]![0]).toContain('tempo')
+      expect(host.querySelector('.music-message')?.textContent).toContain('Correct')
+      const tempo = host.querySelector<HTMLInputElement>('.music-tempo input')!
+      expect(tempo.value).toBe('0')
+      tempo.value = '120'
+      tempo.dispatchEvent(new Event('change', { bubbles: true }))
+      const wav = await handle.exportAs!('wav')
+      expect(new TextDecoder().decode(wav.bytes.subarray(0, 4))).toBe('RIFF')
+      flushSync()
+      expect(host.querySelector('.music-message')).toBeNull()
+    } finally {
+      handle.dispose()
+    }
+  })
+
   it('saves an unedited score byte for byte', async () => {
     const original = musicFile(sampleBytes)
     const host = document.body.appendChild(document.createElement('div'))

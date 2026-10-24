@@ -18,6 +18,7 @@ import {
   voicesIn,
   voiceTicks,
   eventPitches,
+  type InstrumentPreset,
   type MusicDoc,
   type VoiceNo,
   type NoteEvent,
@@ -38,6 +39,7 @@ export type IssueCode =
 export interface Issue {
   severity: 'error' | 'warning'
   code: IssueCode
+  /** English fallback for non-UI consumers. */
   message: string
   section?: string
   /** 1-based */
@@ -47,7 +49,17 @@ export interface Issue {
   track?: string
   /** the voice, when it is not 1 */
   voice?: 2 | 3 | 4
+  beat?: number
+  value?: number | string
+  min?: number
+  max?: number
+  preset?: InstrumentPreset
+  scope?: 'tempo' | 'instrument' | 'mix' | 'reverb' | 'master'
+  parameter?: string
 }
+
+/** ticks as sixteenths, to two decimals (tuplets give fractions) */
+const sixteenths = (ticks: number) => Math.round((ticks * 400) / TICKS_PER_QUARTER) / 100
 
 export function checkScore(doc: MusicDoc): Issue[] {
   const issues: Issue[] = []
@@ -63,6 +75,9 @@ export function checkScore(doc: MusicDoc): Issue[] {
         severity: 'error',
         code: 'param-range',
         message: `${message} ${value} is outside ${r.min}-${r.max}`,
+        value,
+        min: r.min,
+        max: r.max,
         ...extra,
       })
   }
@@ -73,8 +88,9 @@ export function checkScore(doc: MusicDoc): Issue[] {
       severity: 'error',
       code: 'unknown-key',
       message: `unknown key "${doc.global.key}"`,
+      value: doc.global.key,
     })
-  range(doc.global.bpm, BPM_RANGE, 'tempo')
+  range(doc.global.bpm, BPM_RANGE, 'tempo', { scope: 'tempo' })
   /** an open hairpin per track, in written order */
   const hairpins = new Map<string, Issue>()
   for (const section of doc.sections) {
@@ -87,16 +103,19 @@ export function checkScore(doc: MusicDoc): Issue[] {
           severity: 'error',
           code: 'unknown-key',
           message: `unknown key "${bar.key}"`,
+          value: bar.key,
           ...at,
         })
-      if (bar.tempo !== undefined) range(bar.tempo, BPM_RANGE, 'tempo', at)
-      if (bar.ramp) range(bar.ramp.bpm, BPM_RANGE, 'tempo', at)
+      if (bar.tempo !== undefined) range(bar.tempo, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
+      if (bar.ramp) range(bar.ramp.bpm, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
       for (const chord of bar.chords ?? [])
         if (!parseChord(chord.symbol))
           issues.push({
             severity: 'error',
             code: 'unknown-chord',
             message: `unknown chord symbol "${chord.symbol}"`,
+            value: chord.symbol,
+            beat: chord.beat,
             ...at,
           })
       for (const [trackId, events] of Object.entries(bar.notes)) {
@@ -111,6 +130,8 @@ export function checkScore(doc: MusicDoc): Issue[] {
               severity: 'error',
               code: total < length ? 'bar-underfull' : 'bar-overfull',
               message: `${voice !== 1 ? `voice ${voice} of ` : ''}the bar holds ${total / TICKS_PER_QUARTER} of ${length / TICKS_PER_QUARTER} quarter beats`,
+              value: sixteenths(total),
+              max: sixteenths(length),
               ...where,
             })
           own.forEach((e, n) => {
@@ -136,6 +157,10 @@ export function checkScore(doc: MusicDoc): Issue[] {
                 severity: 'warning',
                 code: 'out-of-range',
                 message: `pitch ${out} is outside ${track.instrument.preset}'s range ${low}-${high}`,
+                value: out,
+                min: low,
+                max: high,
+                preset: track.instrument.preset,
                 note: n + 1,
                 ...where,
               })
@@ -163,18 +188,42 @@ export function checkScore(doc: MusicDoc): Issue[] {
     const specs = paramSpecs(track.instrument.preset)
     for (const [name, value] of Object.entries(effectiveParams(track))) {
       const spec = specs[name]
-      if (spec) range(value, spec, `${track.name}: ${name}`, { track: track.id })
+      if (spec)
+        range(value, spec, `${track.name}: ${name}`, {
+          track: track.id,
+          scope: 'instrument',
+          parameter: name,
+        })
     }
-    range(track.mix.gainDb, MIX_RANGES.gainDb, `${track.name}: gain`, { track: track.id })
-    range(track.mix.pan, MIX_RANGES.pan, `${track.name}: pan`, { track: track.id })
+    range(track.mix.gainDb, MIX_RANGES.gainDb, `${track.name}: gain`, {
+      track: track.id,
+      scope: 'mix',
+      parameter: 'gainDb',
+    })
+    range(track.mix.pan, MIX_RANGES.pan, `${track.name}: pan`, {
+      track: track.id,
+      scope: 'mix',
+      parameter: 'pan',
+    })
     range(track.mix.reverbSend, MIX_RANGES.reverbSend, `${track.name}: reverb send`, {
       track: track.id,
+      scope: 'mix',
+      parameter: 'reverbSend',
     })
   }
   const { reverb } = doc.master
   for (const [name, r] of Object.entries(REVERB_RANGES))
-    range(reverb[name as keyof typeof reverb], r, `reverb ${name}`)
-  range(doc.master.driveDb, MASTER_RANGES.driveDb, 'master drive')
-  range(doc.master.gainDb, MASTER_RANGES.gainDb, 'master gain')
+    range(reverb[name as keyof typeof reverb], r, `reverb ${name}`, {
+      scope: 'reverb',
+      parameter: name,
+    })
+  range(doc.master.driveDb, MASTER_RANGES.driveDb, 'master drive', {
+    scope: 'master',
+    parameter: 'driveDb',
+  })
+  range(doc.master.gainDb, MASTER_RANGES.gainDb, 'master gain', {
+    scope: 'master',
+    parameter: 'gainDb',
+  })
   return issues
 }

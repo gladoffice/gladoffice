@@ -37,6 +37,12 @@ export default {
   fullAutoHint:
     'Ścieżka {track} jest odtwarzana na podstawie symboli akordów i jej wzorca akompaniamentu. Zmień je w panelu „Ścieżki”.',
   scoreUnavailable: 'Nie udało się wyświetlić partytury. Odtwarzanie i edycja nadal działają.',
+  noNotesTracks:
+    'Ten utwór zawiera tylko ścieżki akompaniamentu. Otwórz widok „Pełna partytura”, aby je zobaczyć.',
+  renderFailed:
+    'Nie udało się wyrenderować muzyki: {reason}. Otwórz partyturę ponownie i spróbuj jeszcze raz.',
+  renderInvalidSettings:
+    'Nie udało się wyrenderować muzyki. Popraw tempo lub ustawienia dźwięku wskazane w problemach partytury i spróbuj ponownie.',
   // transport
   transport: 'Odtwarzanie',
   play: 'Odtwórz',
@@ -89,11 +95,23 @@ export default {
   duplicateBar: 'Powiel takt',
   delete: 'Usuń',
   deleteBar: 'Usuń takt',
+  addEditChord: 'Dodaj/edytuj akord',
+  keyboardShortcuts:
+    '←/→: wybór nut; Alt+↑/↓: zmiana ścieżki; C: dodanie lub edycja akordu; Spacja: odtwarzanie lub zatrzymanie.',
   editChord: 'Edytuj akord',
   hintSelect: 'Kliknij nutę, aby ją zaznaczyć; kliknij pauzę na pięciolinii, aby wstawić tam nutę.',
   selectionInfo: '{section}, takt {bar}, nuta {note}: {pitch}, {duration}',
   issueCount: 'Problemy: {count}',
-  shortDurationsLater: 'Trzydziestodwójki i sześćdziesięcioczwórki nie są jeszcze dostępne.',
+  issueBarLength: 'Długość taktu w szesnastkach: {value} zamiast {max}.',
+  issuePitchRange:
+    'Wysokość dźwięku {value} jest poza zakresem instrumentu „{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Nieznana tonacja „{value}”.',
+  issueParameterRange: '{parameter}: {value} jest poza zakresem {min}–{max}.',
+  issueEmptyForm:
+    'Kolejność odtwarzania nie zawiera sekcji. Dodaj sekcję w panelu „Ustawienia utworu”.',
+  issueLocation: '{section}, takt {bar}',
+  issueNote: 'Nuta {note}',
+  issueBeat: 'Miara {beat}',
   // refused edits
   crossesBarLine: 'Ta wartość rytmiczna wykracza poza kreskę taktową.',
   unknownChord:
@@ -102,7 +120,6 @@ export default {
   lastSection: 'Utwór musi zawierać co najmniej jedną sekcję.',
   formEmpty: 'Kolejność odtwarzania byłaby pusta.',
   pitchOutOfRange: 'Ta nuta wykraczałaby poza dostępny zakres dźwięków.',
-  noDottedSixteenth: 'Szesnastki nie można wydłużyć kropką.',
   editRefused: 'Nie udało się wprowadzić tej zmiany.',
   // chords
   chordAt: 'Akord: takt {bar}, miara {beat}',

@@ -3,7 +3,8 @@
  * What the editor shows for names the app stores in English (docs/spec/i18n.md,
  * Dictionaries): presets, parameters, roles, keys, and the default track names.
  */
-import type { InstrumentPreset, Track, TrackRole } from '@gladoffice/music-core'
+import type { InstrumentPreset, Issue, MusicDoc, Track, TrackRole } from '@gladoffice/music-core'
+import type { Params } from '@gladoffice/i18n'
 import { translate, type MusicKey, type MusicStrings } from './strings'
 
 /** Major keys around the circle of fifths, then minor keys. */
@@ -43,4 +44,84 @@ const DEFAULT_NAMES: Record<string, MusicKey> = {
 export function trackName(track: Track, strings: MusicStrings): string {
   const key = DEFAULT_NAMES[track.name]
   return key ? translate(strings, key) : track.name
+}
+
+/** The same localized check explanation for the issue count and the affected bar. */
+export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings): string {
+  const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
+  const location: string[] = []
+  if (issue.section)
+    location.push(
+      t('issueLocation', {
+        section: doc.sections.find((s) => s.id === issue.section)!.name,
+        bar: issue.bar!,
+      }),
+    )
+  if (issue.track)
+    location.push(
+      trackName(
+        doc.tracks.find((track) => track.id === issue.track)!,
+        strings,
+      ),
+    )
+  if (issue.note) location.push(t('issueNote', { note: issue.note }))
+  if (issue.beat) location.push(t('issueBeat', { beat: issue.beat }))
+  let text: string
+  switch (issue.code) {
+    case 'bar-underfull':
+    case 'bar-overfull':
+      text = t('issueBarLength', { value: issue.value!, max: issue.max! })
+      break
+    case 'out-of-range':
+      text = t('issuePitchRange', {
+        value: issue.value!,
+        min: issue.min!,
+        max: issue.max!,
+        preset: presetLabel(issue.preset!, strings),
+      })
+      break
+    case 'unknown-chord':
+      text = t('unknownChord', { symbol: issue.value! })
+      break
+    case 'unknown-key':
+      text = t('issueUnknownKey', { value: issue.value! })
+      break
+    case 'empty-form':
+      text = t('issueEmptyForm')
+      break
+    case 'param-range': {
+      const labels: Record<string, MusicKey> = {
+        gainDb: 'gain',
+        pan: 'pan',
+        reverbSend: 'reverbSend',
+        driveDb: 'drive',
+        decay: 'reverbDecay',
+        preDelayMs: 'reverbPreDelay',
+        damping: 'reverbDamping',
+        wet: 'reverbWet',
+      }
+      const parameter =
+        issue.scope === 'tempo'
+          ? t('tempo')
+          : issue.scope === 'instrument'
+            ? paramLabel(issue.parameter!, strings)
+            : t(labels[issue.parameter!]!)
+      const scope =
+        issue.scope === 'reverb'
+          ? `${t('reverb')}: `
+          : issue.scope === 'master'
+            ? `${t('master')}: `
+            : ''
+      text = t('issueParameterRange', {
+        parameter: scope + parameter,
+        value: issue.value!,
+        min: issue.min!,
+        max: issue.max!,
+      })
+      break
+    }
+    default:
+      text = issue.message
+  }
+  return [...location, text].join(': ')
 }

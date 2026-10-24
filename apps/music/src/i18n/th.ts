@@ -35,6 +35,10 @@ export default {
   fullAutoHint:
     'แทร็ก {track} เล่นตามสัญลักษณ์คอร์ดและแพตเทิร์นของแทร็กนั้น เปลี่ยนได้ในแผง “แทร็ก”',
   scoreUnavailable: 'ไม่สามารถแสดงโน้ตเพลงได้ ยังเล่นและแก้ไขได้',
+  noNotesTracks: 'เพลงนี้มีเฉพาะแทร็กดนตรีประกอบ เปิด “สกอร์รวม” เพื่อดูแทร็กเหล่านี้',
+  renderFailed: 'เรนเดอร์เพลงไม่สำเร็จ: {reason} เปิดโน้ตเพลงอีกครั้งแล้วลองใหม่',
+  renderInvalidSettings:
+    'เรนเดอร์เพลงไม่สำเร็จ แก้ไขความเร็วเพลงหรือการตั้งค่าเสียงที่ระบุในรายการปัญหาของโน้ตเพลง แล้วลองใหม่',
   // transport
   transport: 'การเล่น',
   play: 'เล่น',
@@ -85,11 +89,21 @@ export default {
   duplicateBar: 'ทำสำเนาห้องเพลง',
   delete: 'ลบ',
   deleteBar: 'ลบห้องเพลง',
+  addEditChord: 'เพิ่ม/แก้ไขคอร์ด',
+  keyboardShortcuts:
+    '←/→: เลือกโน้ต; Alt+↑/↓: สลับแทร็ก; C: เพิ่มหรือแก้ไขคอร์ด; Space: เล่นหรือหยุด',
   editChord: 'แก้ไขคอร์ด',
   hintSelect: 'คลิกโน้ตเพื่อเลือก คลิกตัวหยุดบนบรรทัดห้าเส้นเพื่อใส่โน้ตที่ตำแหน่งนั้น',
   selectionInfo: '{section}, ห้องเพลงที่ {bar}, โน้ตตัวที่ {note}: {pitch}, {duration}',
   issueCount: 'ปัญหา: {count}',
-  shortDurationsLater: 'ยังไม่รองรับโน้ตตัวเขบ็ตสามชั้นและสี่ชั้น',
+  issueBarLength: 'ความยาวห้องเพลงเทียบเท่าโน้ตตัวเขบ็ตสองชั้น {value} ตัว จากที่ควรเป็น {max} ตัว',
+  issuePitchRange: 'ระดับเสียง {value} อยู่นอกช่วงเสียงของ “{preset}” ({min}–{max})',
+  issueUnknownKey: 'ไม่รู้จักคีย์ “{value}”',
+  issueParameterRange: '{parameter}: ค่า {value} อยู่นอกช่วง {min}–{max}',
+  issueEmptyForm: 'ลำดับการเล่นไม่มีท่อนเพลง เพิ่มท่อนเพลงใน “การตั้งค่าเพลง”',
+  issueLocation: '{section}, ห้องเพลง {bar}',
+  issueNote: 'โน้ตที่ {note}',
+  issueBeat: 'จังหวะที่ {beat}',
   // refused edits
   crossesBarLine: 'ความยาวนี้เกินพื้นที่ก่อนเส้นกั้นห้อง',
   unknownChord:
@@ -98,7 +112,6 @@ export default {
   lastSection: 'เพลงต้องมีอย่างน้อยหนึ่งท่อน',
   formEmpty: 'ลำดับการเล่นจะว่างเปล่า',
   pitchOutOfRange: 'โน้ตนี้จะอยู่นอกช่วงเสียงที่เล่นได้',
-  noDottedSixteenth: 'โน้ตตัวเขบ็ตสองชั้นประจุดไม่ได้',
   editRefused: 'ไม่สามารถเปลี่ยนแปลงได้',
   // chords
   chordAt: 'คอร์ดที่ห้องเพลง {bar} จังหวะที่ {beat}',

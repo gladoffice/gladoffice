@@ -38,6 +38,12 @@ export default {
     'La pista {track} se reproduce a partir de los símbolos de acordes y su patrón de acompañamiento. Modifícalos en el panel «Pistas».',
   scoreUnavailable:
     'No se pudo mostrar la partitura. La reproducción y la edición siguen funcionando.',
+  noNotesTracks:
+    'Esta canción solo tiene pistas de acompañamiento. Abre «Partitura general» para verlas.',
+  renderFailed:
+    'No se pudo generar el audio: {reason}. Vuelve a abrir la partitura e inténtalo de nuevo.',
+  renderInvalidSettings:
+    'No se pudo generar el audio. Corrige el tempo o los ajustes de sonido indicados en los problemas de la partitura e inténtalo de nuevo.',
   // transport
   transport: 'Reproducción',
   play: 'Reproducir',
@@ -90,12 +96,23 @@ export default {
   duplicateBar: 'Duplicar el compás',
   delete: 'Eliminar',
   deleteBar: 'Eliminar el compás',
+  addEditChord: 'Añadir/editar acorde',
+  keyboardShortcuts:
+    '←/→: seleccionar notas; Alt+↑/↓: cambiar de pista; C: añadir o editar un acorde; Barra espaciadora: reproducir o detener.',
   editChord: 'Editar el acorde',
   hintSelect:
     'Haz clic en una nota para seleccionarla; haz clic en un silencio del pentagrama para escribir una nota en su lugar.',
   selectionInfo: '{section}, compás {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemas: {count}',
-  shortDurationsLater: 'Las fusas y semifusas aún no están disponibles.',
+  issueBarLength: 'La duración del compás equivale a {value} semicorcheas en lugar de {max}.',
+  issuePitchRange: 'La altura {value} está fuera del rango de «{preset}» ({min}–{max}).',
+  issueUnknownKey: 'Tonalidad «{value}» desconocida.',
+  issueParameterRange: '{parameter}: {value} está fuera del rango {min}–{max}.',
+  issueEmptyForm:
+    'El orden de reproducción no contiene ninguna sección. Añade una en «Ajustes de la canción».',
+  issueLocation: '{section}, compás {bar}',
+  issueNote: 'Nota {note}',
+  issueBeat: 'Tiempo {beat}',
   // refused edits
   crossesBarLine: 'Esa duración no cabe antes de la línea divisoria.',
   unknownChord:
@@ -104,7 +121,6 @@ export default {
   lastSection: 'Cada canción debe tener al menos una sección.',
   formEmpty: 'El orden de reproducción quedaría vacío.',
   pitchOutOfRange: 'Esa nota quedaría fuera del rango reproducible.',
-  noDottedSixteenth: 'No se puede añadir un puntillo a una semicorchea.',
   editRefused: 'No se pudo realizar ese cambio.',
   // chords
   chordAt: 'Acorde en el compás {bar}, tiempo {beat}',

@@ -37,6 +37,12 @@ export default {
   fullAutoHint:
     'Stopa {track} se přehrává podle akordových značek a svého doprovodného vzoru. Změňte je v panelu „Stopy“.',
   scoreUnavailable: 'Notový zápis se nepodařilo vykreslit. Přehrávání a úpravy nadále fungují.',
+  noNotesTracks:
+    'Tato skladba obsahuje pouze doprovodné stopy. Otevřete zobrazení „Úplná partitura“, kde je uvidíte.',
+  renderFailed:
+    'Zvuk se nepodařilo vygenerovat: {reason}. Otevřete partituru znovu a zkuste to ještě jednou.',
+  renderInvalidSettings:
+    'Zvuk se nepodařilo vygenerovat. Opravte tempo nebo nastavení zvuku uvedené v problémech partitury a zkuste to znovu.',
   // transport
   transport: 'Přehrávání',
   play: 'Přehrát',
@@ -88,12 +94,23 @@ export default {
   duplicateBar: 'Duplikovat takt',
   delete: 'Odstranit',
   deleteBar: 'Odstranit takt',
+  addEditChord: 'Přidat/upravit akord',
+  keyboardShortcuts:
+    '←/→: výběr not; Alt+↑/↓: přepnutí stopy; C: přidání nebo úprava akordu; Mezerník: přehrávání nebo zastavení.',
   editChord: 'Upravit akord',
   hintSelect:
     'Kliknutím na notu ji vyberete; kliknutím na pomlku v notové osnově místo ní zapíšete notu.',
   selectionInfo: '{section}, takt {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problémy: {count}',
-  shortDurationsLater: 'Dvaatřicetinové a čtyřiašedesátinové noty zatím nejsou k dispozici.',
+  issueBarLength: 'Délka taktu v šestnáctinách je {value} místo {max}.',
+  issuePitchRange: 'Výška tónu {value} je mimo rozsah nástroje „{preset}“ ({min}–{max}).',
+  issueUnknownKey: 'Neznámá tónina „{value}“.',
+  issueParameterRange: '{parameter}: {value} je mimo rozsah {min}–{max}.',
+  issueEmptyForm:
+    'Pořadí přehrávání neobsahuje žádnou část. Přidejte ji v panelu „Nastavení skladby“.',
+  issueLocation: '{section}, takt {bar}',
+  issueNote: 'Nota {note}',
+  issueBeat: 'Doba {beat}',
   // refused edits
   crossesBarLine: 'Tato délka přesahuje taktovou čáru.',
   unknownChord:
@@ -102,7 +119,6 @@ export default {
   lastSection: 'Skladba musí obsahovat alespoň jednu část.',
   formEmpty: 'Pořadí přehrávání by bylo prázdné.',
   pitchOutOfRange: 'Tato nota by byla mimo hratelný rozsah.',
-  noDottedSixteenth: 'Šestnáctinovou notu nelze prodloužit tečkou.',
   editRefused: 'Tuto změnu se nepodařilo provést.',
   // chords
   chordAt: 'Akord v taktu {bar}, na době {beat}',

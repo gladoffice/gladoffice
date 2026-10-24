@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { diatonicChords, parseKey } from '@gladoffice/music-core'
-  import { translate, type MusicKey, type MusicStrings } from './strings'
+  import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
+  import { fitOverlay } from './overlay'
   import type { Params } from '@gladoffice/i18n'
 
   let {
@@ -20,15 +21,15 @@
     beat: number
     current: string
     at: { x: number; y: number }
-    /** set (or with null remove) the chord; an error message when refused */
-    onSet: (symbol: string | null) => string | null
+    /** set (or with null remove) the chord; a message key when refused */
+    onSet: (symbol: string | null) => MusicMessage | null
     onClose: () => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   // svelte-ignore state_referenced_locally
   let value = $state(current)
-  let error = $state('')
+  let error = $state<MusicMessage | null>(null)
   const suggestions = $derived(diatonicChords(parseKey(keyName) ?? parseKey('C major')!))
   let input: HTMLInputElement
 
@@ -50,8 +51,7 @@
   role="dialog"
   tabindex="-1"
   aria-label={t('chordAt', { bar, beat })}
-  style:left="{at.x}px"
-  style:top="{at.y + 12}px"
+  use:fitOverlay={{ ...at, gap: 12 }}
   onkeydown={(event) => {
     event.stopPropagation()
     if (event.key === 'Escape') onClose()
@@ -74,7 +74,7 @@
         aria-invalid={!!error}
       />
     </label>
-    {#if error}<p class="music-error" role="alert">{error}</p>{/if}
+    {#if error}<p class="music-error" role="alert">{t(error.key, error.params)}</p>{/if}
     <div class="music-suggestions" role="group" aria-label={t('diatonicChords')}>
       {#each suggestions as symbol (symbol)}
         <button type="button" class="music-chip-button" onclick={() => commit(symbol)}

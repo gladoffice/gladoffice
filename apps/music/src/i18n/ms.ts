@@ -37,6 +37,10 @@ export default {
   fullAutoHint:
     'Trek {track} dimainkan berdasarkan simbol kord dan corak iringannya. Ubah kedua-duanya dalam panel “Trek”.',
   scoreUnavailable: 'Skor tidak dapat dipaparkan. Main balik dan penyuntingan masih berfungsi.',
+  noNotesTracks: 'Lagu ini hanya mempunyai trek iringan. Buka “Skor penuh” untuk melihatnya.',
+  renderFailed: 'Gagal merender muzik: {reason}. Buka semula skor dan cuba lagi.',
+  renderInvalidSettings:
+    'Gagal merender muzik. Betulkan tempo atau tetapan bunyi yang disenaraikan dalam masalah skor, kemudian cuba lagi.',
   // transport
   transport: 'Main balik',
   play: 'Main',
@@ -88,11 +92,21 @@ export default {
   duplicateBar: 'Gandakan bar',
   delete: 'Padam',
   deleteBar: 'Padam bar',
+  addEditChord: 'Tambah/sunting kord',
+  keyboardShortcuts:
+    '←/→: pilih not; Alt+↑/↓: tukar trek; C: tambah atau sunting kord; Space: mainkan atau hentikan.',
   editChord: 'Sunting kord',
   hintSelect: 'Klik not untuk memilihnya; klik tanda rehat pada baluk untuk menulis not di situ.',
   selectionInfo: '{section}, bar {bar}, not {note}: {pitch}, {duration}',
   issueCount: 'Masalah: {count}',
-  shortDurationsLater: 'Not 1/32 dan 1/64 belum tersedia.',
+  issueBarLength: 'Panjang bar bersamaan {value} not semikuaver, sepatutnya {max}.',
+  issuePitchRange: 'Pic {value} di luar julat “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Nada “{value}” tidak dikenali.',
+  issueParameterRange: '{parameter}: {value} di luar julat {min}–{max}.',
+  issueEmptyForm: 'Urutan main tidak mengandungi bahagian. Tambah bahagian dalam “Tetapan lagu”.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Not {note}',
+  issueBeat: 'Detik {beat}',
   // refused edits
   crossesBarLine: 'Nilai not itu tidak muat sebelum garis bar.',
   unknownChord:
@@ -101,7 +115,6 @@ export default {
   lastSection: 'Lagu mesti mempunyai sekurang-kurangnya satu bahagian.',
   formEmpty: 'Urutan main akan menjadi kosong.',
   pitchOutOfRange: 'Not itu di luar julat yang boleh dimainkan.',
-  noDottedSixteenth: 'Not semikuaver tidak boleh bertitik.',
   editRefused: 'Perubahan itu tidak dapat dibuat.',
   // chords
   chordAt: 'Kord pada bar {bar}, detik {beat}',

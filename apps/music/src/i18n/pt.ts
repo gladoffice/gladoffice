@@ -39,6 +39,11 @@ export default {
     'A faixa {track} é reproduzida com base nos símbolos de acordes e no seu padrão de acompanhamento. Altere-os no painel “Faixas”.',
   scoreUnavailable:
     'Não foi possível exibir a partitura. A reprodução e a edição continuam funcionando.',
+  noNotesTracks: 'Esta música só tem faixas de acompanhamento. Abra “Partitura geral” para vê-las.',
+  renderFailed:
+    'Não foi possível renderizar o áudio: {reason}. Reabra a partitura e tente novamente.',
+  renderInvalidSettings:
+    'Não foi possível renderizar o áudio. Corrija o andamento ou os ajustes de som indicados nos problemas da partitura e tente novamente.',
   // transport
   transport: 'Reprodução',
   play: 'Reproduzir',
@@ -91,12 +96,23 @@ export default {
   duplicateBar: 'Duplicar o compasso',
   delete: 'Excluir',
   deleteBar: 'Excluir o compasso',
+  addEditChord: 'Adicionar/editar acorde',
+  keyboardShortcuts:
+    '←/→: selecionar notas; Alt+↑/↓: trocar de faixa; C: adicionar ou editar um acorde; Barra de espaços: reproduzir ou parar.',
   editChord: 'Editar o acorde',
   hintSelect:
     'Clique em uma nota para selecioná-la; clique em uma pausa na pauta para inserir uma nota nessa posição.',
   selectionInfo: '{section}, compasso {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemas: {count}',
-  shortDurationsLater: 'Fusas e semifusas ainda não estão disponíveis.',
+  issueBarLength: 'A duração do compasso equivale a {value} semicolcheias em vez de {max}.',
+  issuePitchRange: 'A altura {value} está fora da extensão de “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Tonalidade “{value}” desconhecida.',
+  issueParameterRange: '{parameter}: {value} está fora do intervalo {min}–{max}.',
+  issueEmptyForm:
+    'A ordem de reprodução não contém nenhuma seção. Adicione uma em “Configurações da música”.',
+  issueLocation: '{section}, compasso {bar}',
+  issueNote: 'Nota {note}',
+  issueBeat: 'Tempo {beat}',
   // refused edits
   crossesBarLine: 'Essa duração não cabe antes da barra de compasso.',
   unknownChord:
@@ -105,7 +121,6 @@ export default {
   lastSection: 'Uma música deve ter pelo menos uma seção.',
   formEmpty: 'A ordem de reprodução ficaria vazia.',
   pitchOutOfRange: 'Essa nota ficaria fora da extensão reproduzível.',
-  noDottedSixteenth: 'Uma semicolcheia não pode ser pontuada.',
   editRefused: 'Não foi possível fazer essa alteração.',
   // chords
   chordAt: 'Acorde no compasso {bar}, tempo {beat}',

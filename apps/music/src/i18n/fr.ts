@@ -39,6 +39,12 @@ export default {
     'La piste {track} est jouée à partir des symboles d’accords et de son motif d’accompagnement. Modifiez-les dans le panneau « Pistes ».',
   scoreUnavailable:
     'Impossible d’afficher la partition. La lecture et la modification restent possibles.',
+  noNotesTracks:
+    'Ce morceau ne contient que des pistes d’accompagnement. Ouvrez « Conducteur » pour les voir.',
+  renderFailed:
+    'Impossible d’effectuer le rendu audio : {reason}. Rouvrez la partition et réessayez.',
+  renderInvalidSettings:
+    'Impossible d’effectuer le rendu audio. Corrigez le tempo ou les réglages du son signalés dans les problèmes de la partition, puis réessayez.',
   // transport
   transport: 'Lecture',
   play: 'Lire',
@@ -91,12 +97,23 @@ export default {
   duplicateBar: 'Dupliquer la mesure',
   delete: 'Supprimer',
   deleteBar: 'Supprimer la mesure',
+  addEditChord: 'Ajouter/modifier un accord',
+  keyboardShortcuts:
+    '←/→ : sélectionner les notes ; Alt+↑/↓ : changer de piste ; C : ajouter ou modifier un accord ; Espace : lire ou arrêter.',
   editChord: 'Modifier l’accord',
   hintSelect:
     'Cliquez sur une note pour la sélectionner ; cliquez sur un silence de la portée pour y écrire une note.',
   selectionInfo: '{section}, mesure {bar}, note {note} : {pitch}, {duration}',
   issueCount: 'Problèmes : {count}',
-  shortDurationsLater: 'Les triples et quadruples croches ne sont pas encore disponibles.',
+  issueBarLength: 'La mesure dure l’équivalent de {value} doubles croches au lieu de {max}.',
+  issuePitchRange: 'La hauteur {value} est hors de la tessiture de « {preset} » ({min}–{max}).',
+  issueUnknownKey: 'Tonalité « {value} » inconnue.',
+  issueParameterRange: '{parameter} : {value} est hors de la plage {min}–{max}.',
+  issueEmptyForm:
+    'L’ordre de lecture ne contient aucune section. Ajoutez-en une dans « Réglages du morceau ».',
+  issueLocation: '{section}, mesure {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Temps {beat}',
   // refused edits
   crossesBarLine: 'Cette durée dépasse la barre de mesure.',
   unknownChord:
@@ -105,7 +122,6 @@ export default {
   lastSection: 'Un morceau doit contenir au moins une section.',
   formEmpty: 'L’ordre de lecture serait vide.',
   pitchOutOfRange: 'Cette note serait hors de la tessiture jouable.',
-  noDottedSixteenth: 'Une double croche ne peut pas être pointée.',
   editRefused: 'Impossible d’effectuer cette modification.',
   // chords
   chordAt: 'Accord à la mesure {bar}, temps {beat}',

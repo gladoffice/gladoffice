@@ -36,6 +36,11 @@ export default {
   fullAutoHint:
     'Trek {track} dimainkan berdasarkan simbol akor dan pola iringannya. Ubah keduanya di panel “Trek”.',
   scoreUnavailable: 'Partitur tidak dapat ditampilkan. Pemutaran dan pengeditan tetap berfungsi.',
+  noNotesTracks:
+    'Lagu ini hanya memiliki trek pengiring. Buka “Partitur lengkap” untuk melihatnya.',
+  renderFailed: 'Musik tidak dapat dirender: {reason}. Buka kembali partitur dan coba lagi.',
+  renderInvalidSettings:
+    'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
   // transport
   transport: 'Pemutaran',
   play: 'Putar',
@@ -87,12 +92,23 @@ export default {
   duplicateBar: 'Gandakan birama',
   delete: 'Hapus',
   deleteBar: 'Hapus birama',
+  addEditChord: 'Tambah/edit akor',
+  keyboardShortcuts:
+    '←/→: pilih not; Alt+↑/↓: ganti trek; C: tambah atau edit akor; Space: putar atau hentikan.',
   editChord: 'Edit akor',
   hintSelect:
     'Klik not untuk memilihnya; klik tanda istirahat pada paranada untuk menulis not di sana.',
   selectionInfo: '{section}, birama {bar}, not {note}: {pitch}, {duration}',
   issueCount: 'Masalah: {count}',
-  shortDurationsLater: 'Not 1/32 dan 1/64 belum tersedia.',
+  issueBarLength: 'Panjang birama setara {value} not 1/16, seharusnya {max}.',
+  issuePitchRange: 'Tinggi nada {value} di luar rentang “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Tangga nada “{value}” tidak dikenal.',
+  issueParameterRange: '{parameter}: {value} di luar rentang {min}–{max}.',
+  issueEmptyForm:
+    'Urutan putar tidak berisi bagian apa pun. Tambahkan bagian di “Pengaturan lagu”.',
+  issueLocation: '{section}, birama {bar}',
+  issueNote: 'Not {note}',
+  issueBeat: 'Ketukan {beat}',
   // refused edits
   crossesBarLine: 'Durasi itu melewati garis birama.',
   unknownChord:
@@ -101,7 +117,6 @@ export default {
   lastSection: 'Lagu harus memiliki setidaknya satu bagian.',
   formEmpty: 'Urutan putar akan menjadi kosong.',
   pitchOutOfRange: 'Nada itu akan berada di luar rentang yang dapat dimainkan.',
-  noDottedSixteenth: 'Not 1/16 tidak dapat diberi titik.',
   editRefused: 'Perubahan itu tidak dapat dilakukan.',
   // chords
   chordAt: 'Akor pada birama {bar}, ketukan {beat}',

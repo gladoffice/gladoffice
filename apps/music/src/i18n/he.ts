@@ -35,6 +35,10 @@ export default {
   fullAutoHint:
     'הרצועה {track} מנוגנת לפי סימני האקורדים ותבנית הליווי שלה. ניתן לשנות אותם בחלונית ״רצועות״.',
   scoreUnavailable: 'לא ניתן להציג את הפרטיטורה. עדיין אפשר לנגן ולערוך.',
+  noNotesTracks: 'בשיר הזה יש רק ערוצי ליווי. פתחו את הפרטיטורה המלאה כדי לראות אותם.',
+  renderFailed: 'לא ניתן לעבד את המוזיקה: {reason}. פתחו מחדש את הפרטיטורה ונסו שוב.',
+  renderInvalidSettings:
+    'לא ניתן לעבד את המוזיקה. תקנו את הטמפו או את הגדרות הצליל שצוינו ברשימת הבעיות בפרטיטורה, ונסו שוב.',
   // transport
   transport: 'השמעה',
   play: 'נגן',
@@ -86,11 +90,21 @@ export default {
   duplicateBar: 'שכפול התיבה',
   delete: 'מחיקה',
   deleteBar: 'מחיקת התיבה',
+  addEditChord: 'הוספה/עריכה של אקורד',
+  keyboardShortcuts:
+    '←/→: בחירת תווים; Alt+↑/↓: מעבר בין ערוצים; C: הוספת אקורד או עריכתו; מקש רווח: נגינה או עצירה.',
   editChord: 'עריכת האקורד',
   hintSelect: 'לחצו על תו כדי לבחור בו; לחצו על הפסקה בחמשה כדי לכתוב שם תו.',
   selectionInfo: '{section}, תיבה {bar}, תו {note}: {pitch}, {duration}',
   issueCount: 'בעיות: {count}',
-  shortDurationsLater: 'חלקי שלושים ושתיים וחלקי שישים וארבע עדיין אינם זמינים.',
+  issueBarLength: 'אורך התיבה הוא {value} חלקי שש־עשרה במקום {max}.',
+  issuePitchRange: 'גובה הצליל {value} חורג מהטווח של “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'סולם לא מוכר: “{value}”.',
+  issueParameterRange: '{parameter}: הערך {value} מחוץ לטווח {min}–{max}.',
+  issueEmptyForm: 'סדר הנגינה אינו מכיל קטעים. הוסיפו קטע בחלונית “הגדרות השיר”.',
+  issueLocation: '{section}, תיבה {bar}',
+  issueNote: 'תו {note}',
+  issueBeat: 'פעמה {beat}',
   // refused edits
   crossesBarLine: 'משך זה לא נכנס לפני קו התיבה.',
   unknownChord:
@@ -99,7 +113,6 @@ export default {
   lastSection: 'בכל שיר חייב להישאר לפחות קטע אחד.',
   formEmpty: 'סדר הנגינה יהיה ריק.',
   pitchOutOfRange: 'התו יהיה מחוץ לטווח הנגינה.',
-  noDottedSixteenth: 'לא ניתן לנקד תו של חלק שש־עשרה.',
   editRefused: 'לא ניתן לבצע את השינוי.',
   // chords
   chordAt: 'אקורד בתיבה {bar}, פעמה {beat}',

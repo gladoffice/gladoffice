@@ -35,6 +35,10 @@ export default {
   fullAutoHint:
     'يُعزف المسار {track} وفقًا لرموز التآلفات ونمط مرافقته. غيّرها في لوحة «المسارات».',
   scoreUnavailable: 'تعذر رسم المدونة. لا يزال التشغيل والتحرير متاحين.',
+  noNotesTracks: 'تحتوي هذه الأغنية على مسارات مرافقة فقط. افتح «المدونة الكاملة» لعرضها.',
+  renderFailed: 'تعذر توليد الصوت: {reason}. أعد فتح المدونة الموسيقية وحاول مجددًا.',
+  renderInvalidSettings:
+    'تعذر توليد الصوت. صحح السرعة أو إعدادات الصوت المشار إليها في مشكلات المدونة، ثم حاول مجددًا.',
   // transport
   transport: 'التشغيل',
   play: 'تشغيل',
@@ -85,11 +89,21 @@ export default {
   duplicateBar: 'تكرار المازورة',
   delete: 'حذف',
   deleteBar: 'حذف المازورة',
+  addEditChord: 'إضافة/تعديل تآلف',
+  keyboardShortcuts:
+    '←/→: تحديد النوتات؛ Alt+↑/↓: تبديل المسارات؛ C: إضافة تآلف أو تعديله؛ مفتاح المسافة: تشغيل أو إيقاف.',
   editChord: 'تحرير التآلف',
   hintSelect: 'انقر على نوتة لتحديدها؛ وانقر على سكتة في المدرج لكتابة نوتة مكانها.',
   selectionInfo: '{section}، المازورة {bar}، النوتة {note}: {pitch}، {duration}',
   issueCount: 'المشكلات: {count}',
-  shortDurationsLater: 'نوتات 1/32 و1/64 غير متاحة بعد.',
+  issueBarLength: 'طول المازورة يعادل {value} من ذات السنين بدلًا من {max}.',
+  issuePitchRange: 'حدة الصوت {value} خارج نطاق «{preset}» ({min}–{max}).',
+  issueUnknownKey: 'السلم «{value}» غير معروف.',
+  issueParameterRange: '{parameter}: القيمة {value} خارج النطاق {min}–{max}.',
+  issueEmptyForm: 'لا يحتوي ترتيب التشغيل على أي مقطع. أضف مقطعًا في «إعدادات الأغنية».',
+  issueLocation: '{section}، المازورة {bar}',
+  issueNote: 'النوتة {note}',
+  issueBeat: 'النبضة {beat}',
   // refused edits
   crossesBarLine: 'هذه المدة لا تتسع قبل خط المازورة.',
   unknownChord:
@@ -98,7 +112,6 @@ export default {
   lastSection: 'يجب أن تحتوي الأغنية على مقطع واحد على الأقل.',
   formEmpty: 'سيصبح ترتيب التشغيل فارغًا.',
   pitchOutOfRange: 'ستقع هذه النوتة خارج نطاق العزف.',
-  noDottedSixteenth: 'لا يمكن تنقيط نوتة ذات سنين.',
   editRefused: 'تعذر إجراء هذا التغيير.',
   // chords
   chordAt: 'التآلف في المازورة {bar}، النبضة {beat}',

@@ -3,12 +3,25 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { untrack } from 'svelte'
-  import { parseKey, pitchName, sectionContexts, type Duration } from '@gladoffice/music-core'
+  import {
+    TICKS_PER_WHOLE,
+    barEvents,
+    durationTicks,
+    notesTracks,
+    parseKey,
+    pitchName,
+    sectionContexts,
+    timeVoice,
+    voiceEvents,
+    type Duration,
+  } from '@gladoffice/music-core'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
   import ScoreView from './ScoreView.svelte'
   import { melodyIsEmpty } from './starter'
+  import { formatIssue, trackName } from './names'
+  import { fitOverlay } from './overlay'
   import {
     barsAt,
     barsOf,
@@ -20,7 +33,7 @@
   } from './loop'
   import type { Address, MusicController } from './controller.svelte'
   import type { Player } from './player.svelte'
-  import { translate, type MusicKey, type MusicStrings } from './strings'
+  import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
 
   let {
     controller,
@@ -52,11 +65,12 @@
     view: 'melody' | 'full'
     onView: (view: 'melody' | 'full') => void
   } = $props()
-  let hint = $state('')
+  let hint = $state<{ key: 'fullReadOnly' | 'fullAutoHint'; track?: string } | null>(null)
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
-  let message = $state('')
+  let message = $state<MusicMessage | null>(null)
+  const statusMessage = $derived(player.error ?? message)
   let chord = $state<{
     section: string
     bar: number
@@ -67,17 +81,17 @@
   let looping = $state(false)
 
   /** What a refused edit says, in the user's language. */
-  function explain(failure: OpFailure): string {
+  function explain(failure: OpFailure): MusicMessage {
     const error = failure.error
     const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
-    if (symbol !== undefined) return t('unknownChord', { symbol })
-    if (/crosses the bar line/.test(error)) return t('crossesBarLine')
-    if (/at least one bar/.test(error)) return t('lastBar')
-    if (/at least one section/.test(error)) return t('lastSection')
-    if (/form would be empty/.test(error)) return t('formEmpty')
-    if (/MIDI 0-127/.test(error)) return t('pitchOutOfRange')
-    if (/dot is allowed/.test(error)) return t('noDotted64th')
-    return t('editRefused')
+    if (symbol !== undefined) return { key: 'unknownChord', params: { symbol } }
+    if (/crosses the bar line/.test(error)) return { key: 'crossesBarLine' }
+    if (/at least one bar/.test(error)) return { key: 'lastBar' }
+    if (/at least one section/.test(error)) return { key: 'lastSection' }
+    if (/form would be empty/.test(error)) return { key: 'formEmpty' }
+    if (/MIDI 0-127/.test(error)) return { key: 'pitchOutOfRange' }
+    if (/dot is allowed/.test(error)) return { key: 'noDotted64th' }
+    return { key: 'editRefused' }
   }
 
   function apply(ops: unknown[]): boolean {
@@ -86,7 +100,7 @@
       message = explain(result.failure)
       return false
     }
-    message = ''
+    message = null
     return true
   }
 
@@ -176,7 +190,7 @@
     const event = a && controller.event(a)
     if (!a || !event) return
     if (event.dur.base === 64) {
-      message = t('noDotted64th')
+      message = { key: 'noDotted64th' }
       return
     }
     eachSelected(
@@ -220,9 +234,10 @@
       return
     }
     const ops: unknown[] = []
-    if (a.bar === section.bars.length) ops.push({ op: 'add_bar', section: a.section })
+    const newBar = a.bar === section.bars.length
+    if (newBar) ops.push({ op: 'add_bar', section: a.section })
     ops.push({
-      op: 'set_note',
+      op: newBar ? 'set_note' : 'insert_note',
       section: a.section,
       bar: a.bar + 1,
       voice: a.voice ?? 1,
@@ -246,8 +261,13 @@
 
   function keydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement
-    if (target.closest('input, select, textarea, [contenteditable], .music-panel, .music-popover'))
+    if (
+      target.closest(
+        'button, input, select, textarea, summary, [contenteditable], [role="button"], [role="menu"], .music-panel, .music-popover',
+      )
+    )
       return
+    if (!target.closest('.music-score') && !target.matches('.gladoffice-music, .music-body')) return
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
     let handled = true
@@ -255,19 +275,25 @@
       if (event.shiftKey) controller.redo()
       else controller.undo()
     } else if (mod && key.toLowerCase() === 'y') controller.redo()
-    else if (mod) handled = false
+    else if (view === 'melody' && (key === 'ArrowUp' || key === 'ArrowDown')) {
+      if (event.altKey && !mod) switchTrack(key === 'ArrowUp' ? -1 : 1)
+      else transpose(event, key === 'ArrowUp')
+    } else if (mod) handled = false
     else if (view === 'full' && key !== ' ' && key !== 'Escape') handled = false
-    else if (key === 'ArrowUp' || key === 'ArrowDown') transpose(event, key === 'ArrowUp')
-    else if (key === 'ArrowLeft' || key === 'ArrowRight')
-      controller.step(key === 'ArrowLeft' ? -1 : 1)
-    else if (key in DURATION_KEYS) setDuration(DURATION_KEYS[key]!)
+    else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      if (!first && currentBar) controller.select({ ...currentBar, note: 1 })
+      else controller.step(key === 'ArrowLeft' ? -1 : 1)
+      barSelection = null
+    } else if (key in DURATION_KEYS) setDuration(DURATION_KEYS[key]!)
     else if (key === '.') toggleDot()
     else if (key === '0' || key === 'Delete' || key === 'Backspace') rest()
     else if (key === 'n' || key === 'N') stepInput()
+    else if (key === 'c' || key === 'C') openSelectedChord()
     else if (key === ' ') togglePlay()
     else if (key === 'Escape') {
       controller.select(null)
       barSelection = null
+      pickedBar = null
       menu = null
     } else handled = false
     if (handled) event.preventDefault()
@@ -275,6 +301,7 @@
 
   /** bars clicked on the score (or its bar-number strip), in the shown view */
   let barSelection = $state<BarSelection | null>(null)
+  let pickedBar = $state<{ section: string; bar: number } | null>(null)
   /** the bars the loop covers in the shown view, while it is on */
   let loopBars = $state<BarRange | null>(null)
 
@@ -298,7 +325,14 @@
 
   function togglePlay(): void {
     if (player.playing) player.stop()
-    else void player.play()
+    else
+      void player.play().catch((error) => {
+        if (!player.error)
+          message = {
+            key: 'renderFailed',
+            params: { reason: error instanceof Error ? error.message : String(error) },
+          }
+      })
   }
   function toggleLoop(): void {
     if (looping) {
@@ -315,6 +349,7 @@
   function selectBars(index: number, extend: boolean): void {
     controller.select(null)
     barSelection = selectBar(barSelection, index, extend)
+    pickedBar = displayBars(controller.doc, view)[index] ?? null
     if (looping) applyLoop()
   }
 
@@ -326,11 +361,72 @@
     })
   })
 
-  /** The bar the toolbar's bar buttons act on: the selection's, else the last one. */
-  function currentBar(): { section: string; bar: number } {
-    if (first) return { section: first.section, bar: first.bar }
-    const last = controller.doc.sections.at(-1)!
-    return { section: last.id, bar: last.bars.length }
+  /** The explicitly selected bar, shared by the score and the toolbar. */
+  const currentBar = $derived.by(() => {
+    const address = first ?? pickedBar
+    return address &&
+      controller.doc.sections.find((s) => s.id === address.section)?.bars[address.bar - 1]
+      ? { section: address.section, bar: address.bar }
+      : null
+  })
+
+  function editBar(op: 'add_bar' | 'duplicate_bar' | 'delete_bar'): void {
+    if (!currentBar) return
+    const { section, bar } = currentBar
+    if (apply([op === 'add_bar' ? { op, section, at: bar + 1 } : { op, section, bar }])) {
+      controller.select(null)
+      barSelection = null
+      pickedBar = null
+    }
+  }
+
+  function switchTrack(by: -1 | 1): void {
+    const tracks = notesTracks(controller.doc)
+    const next = tracks[tracks.findIndex((t) => t.id === controller.track) + by]
+    if (!next) return
+    const address =
+      controller.selection?.focus ??
+      (currentBar && { ...currentBar, note: 1 }) ??
+      controller.addresses()[0]
+    if (!address) return
+    const bar = controller.doc.sections.find((s) => s.id === address.section)!.bars[
+      address.bar - 1
+    ]!
+    const tick = barEvents(controller.doc, bar, controller.track)
+      .slice(0, address.note - 1)
+      .reduce((sum, e) => sum + durationTicks(e.dur), 0)
+    controller.track = next.id
+    let start = 0
+    const events = barEvents(controller.doc, bar, next.id)
+    const note = events.findIndex((e) => (start += durationTicks(e.dur)) > tick) + 1
+    controller.select({ ...address, note })
+    barSelection = null
+  }
+
+  function openSelectedChord(): void {
+    if (view !== 'melody' || !currentBar) return
+    const section = controller.doc.sections.find((s) => s.id === currentBar.section)!
+    const bar = section.bars[currentBar.bar - 1]!
+    const context = sectionContexts(controller.doc, section)[currentBar.bar - 1]!
+    const tick = first
+      ? (timeVoice(
+          voiceEvents(barEvents(controller.doc, bar, controller.track, context.ticks), first.voice ?? 1),
+        )[first.note - 1]?.start ?? 0)
+      : 0
+    const anchor = (editor.querySelector('.music-selected') ??
+      editor.querySelector('.music-bar-number.selected') ??
+      editor.querySelector('.music-score'))!.getBoundingClientRect()
+    chord = {
+      ...currentBar,
+      beat: 1 + Math.floor(tick / (TICKS_PER_WHOLE / context.timeSig[1])),
+      at: { x: anchor.left, y: anchor.bottom },
+    }
+  }
+
+  let editor: HTMLDivElement
+  function closeChord(): void {
+    chord = null
+    editor.querySelector<HTMLElement>('.music-score')!.focus()
   }
 
   const clock = (seconds: number) =>
@@ -345,7 +441,15 @@
     return () => clearInterval(timer)
   })
 
-  const issueText = $derived(controller.issues.map((i) => i.message).join('\n'))
+  const issueText = $derived(
+    controller.issues.map((i) => formatIssue(i, controller.doc, strings)).join('\n'),
+  )
+  const hintText = $derived.by(() => {
+    const current = hint
+    if (!current) return ''
+    const track = controller.doc.tracks.find((track) => track.id === current.track)
+    return t(current.key, { track: track ? trackName(track, strings) : t('role_drums') })
+  })
   const chordSymbol = (section: string, bar: number, beat: number) =>
     controller.doc.sections
       .find((s) => s.id === section)
@@ -377,7 +481,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="gladoffice-music" onkeydown={keydown}>
+<div class="gladoffice-music" bind:this={editor} onkeydown={keydown}>
   <div class="music-toolbar">
     <div
       title={[
@@ -424,9 +528,10 @@
             controller.select(null)
             chord = null
             menu = null
-            message = ''
-            hint = ''
+            message = null
+            hint = null
             barSelection = null
+            pickedBar = null
             onView(id)
             // the loop keeps its time; its band moves to the new view's bars
             if (looping && player.loop) loopBars = barsAt(controller.doc, id, player.loop)
@@ -560,24 +665,33 @@
       <button
         type="button"
         class="music-tool"
+        title={`${t('addEditChord')} (C)`}
+        disabled={view === 'full' || !currentBar}
+        onclick={openSelectedChord}
+        ><span class="music-tool-label">{t('addEditChord')}</span></button
+      >
+      <button
+        type="button"
+        class="music-tool"
         title={t('addBarAfter')}
-        onclick={() => {
-          const b = currentBar()
-          apply([{ op: 'add_bar', section: b.section, at: b.bar + 1 }])
-        }}><span class="music-tool-label">{t('addBar')}</span></button
+        disabled={!currentBar}
+        onclick={() => editBar('add_bar')}
+        ><span class="music-tool-label">{t('addBar')}</span></button
       >
       <button
         type="button"
         class="music-tool"
         title={t('duplicateBar')}
-        onclick={() => apply([{ op: 'duplicate_bar', ...currentBar() }])}
+        disabled={!currentBar}
+        onclick={() => editBar('duplicate_bar')}
         ><span class="music-tool-label">{t('duplicate')}</span></button
       >
       <button
         type="button"
         class="music-tool"
         title={t('deleteBar')}
-        onclick={() => apply([{ op: 'delete_bar', ...currentBar() }])}
+        disabled={!currentBar}
+        onclick={() => editBar('delete_bar')}
         ><span class="music-tool-label">{t('delete')}</span></button
       >
     </div>
@@ -590,7 +704,7 @@
     >
   </div>
 
-  {#if melodyIsEmpty(controller.doc)}
+  {#if notesTracks(controller.doc).length && melodyIsEmpty(controller.doc)}
     <div class="music-banner" role="status">
       <span>{t('emptyMelody')}</span>
       <button type="button" class="music-tool" onclick={() => void onOpenExample()}
@@ -607,23 +721,34 @@
       onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
       onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
       onFill={(address, pitch) => apply([{ op: 'set_note', ...address, track: track(), pitch }])}
-      onFailure={(text) => (message = text)}
+      onFailure={(key) => (message = { key })}
       {view}
       bars={barsOf(barSelection)}
       {loopBars}
       onBar={selectBars}
-      onReadOnly={(text) => {
-        message = ''
-        hint = text
+      onReadOnly={(track) => {
+        message = null
+        hint = { key: track ? 'fullAutoHint' : 'fullReadOnly', track }
       }}
     />
     <Panel {controller} {strings} {apply} />
   </div>
 
   <div class="music-status">
-    <span>{view === 'full' ? t('fullReadOnly') : first ? describe(first) : t('hintSelect')}</span>
-    {#if message}<span class="music-message" role="status">{message}</span>
-    {:else if hint}<span class="music-hint" role="status">{hint}</span>{/if}
+    <span
+      >{view === 'full'
+        ? t('fullReadOnly')
+        : first
+          ? `${trackName(
+              controller.doc.tracks.find((t) => t.id === controller.track)!,
+              strings,
+            )}: ${describe(first)}`
+          : t('hintSelect')}</span
+    >
+    {#if statusMessage}<span class="music-message" role="status"
+        >{t(statusMessage.key, statusMessage.params)}</span
+      >
+    {:else if hint}<span class="music-hint" role="status">{hintText}</span>{/if}
     <span class="music-status-end">
       {#if controller.issues.length}
         <span class="music-issues" title={issueText}
@@ -654,13 +779,13 @@
         ])
         return 'failure' in result ? explain(result.failure) : null
       }}
-      onClose={() => (chord = null)}
+      onClose={closeChord}
     />
   {/if}
 
   {#if menu}
     {@const m = menu}
-    <div class="music-menu" role="menu" style:left="{m.at.x}px" style:top="{m.at.y}px">
+    <div class="music-menu" role="menu" use:fitOverlay={m.at}>
       {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })]] as const as [key, run] (key)}
         <button
           type="button"

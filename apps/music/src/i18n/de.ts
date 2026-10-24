@@ -41,6 +41,12 @@ export default {
     '{track} wird anhand der Akkordsymbole und des zugehörigen Begleitmusters gespielt. Ändern Sie diese im Bereich „Spuren“.',
   scoreUnavailable:
     'Die Partitur konnte nicht angezeigt werden. Wiedergabe und Bearbeitung sind weiterhin möglich.',
+  noNotesTracks:
+    'Dieser Song enthält nur Begleitspuren. Öffnen Sie die Gesamtpartitur, um sie zu sehen.',
+  renderFailed:
+    'Die Musik konnte nicht gerendert werden: {reason}. Öffnen Sie die Partitur erneut und versuchen Sie es noch einmal.',
+  renderInvalidSettings:
+    'Die Musik konnte nicht gerendert werden. Korrigieren Sie das Tempo oder die Klangeinstellungen, die unter den Partiturproblemen aufgeführt sind, und versuchen Sie es erneut.',
   // transport
   transport: 'Wiedergabe',
   play: 'Wiedergeben',
@@ -93,12 +99,23 @@ export default {
   duplicateBar: 'Takt duplizieren',
   delete: 'Löschen',
   deleteBar: 'Takt löschen',
+  addEditChord: 'Akkord hinzufügen/bearbeiten',
+  keyboardShortcuts:
+    '←/→: Noten auswählen; Alt+↑/↓: Spur wechseln; C: Akkord hinzufügen oder bearbeiten; Leertaste: abspielen oder stoppen.',
   editChord: 'Akkord bearbeiten',
   hintSelect:
     'Klicken Sie auf eine Note, um sie auszuwählen, oder auf eine Pause im Notensystem, um dort eine Note einzugeben.',
   selectionInfo: '{section}, Takt {bar}, Note {note}: {pitch}, {duration}',
   issueCount: 'Probleme: {count}',
-  shortDurationsLater: 'Zweiunddreißigstel- und Vierundsechzigstelnoten sind noch nicht verfügbar.',
+  issueBarLength: 'Die Taktlänge beträgt {value} statt {max} Sechzehntel.',
+  issuePitchRange: 'Tonhöhe {value} liegt außerhalb des Tonumfangs von „{preset}“ ({min}–{max}).',
+  issueUnknownKey: 'Unbekannte Tonart „{value}“.',
+  issueParameterRange: '{parameter}: {value} liegt außerhalb des Bereichs {min}–{max}.',
+  issueEmptyForm:
+    'Die Wiedergabereihenfolge enthält keinen Abschnitt. Fügen Sie unter „Song-Einstellungen“ einen Abschnitt hinzu.',
+  issueLocation: '{section}, Takt {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Zählzeit {beat}',
   // refused edits
   crossesBarLine: 'Dieser Notenwert reicht über den Taktstrich hinaus.',
   unknownChord:
@@ -107,7 +124,6 @@ export default {
   lastSection: 'Ein Song muss mindestens einen Abschnitt enthalten.',
   formEmpty: 'Die Wiedergabereihenfolge wäre leer.',
   pitchOutOfRange: 'Diese Note läge außerhalb des spielbaren Tonumfangs.',
-  noDottedSixteenth: 'Eine Sechzehntelnote kann nicht punktiert werden.',
   editRefused: 'Diese Änderung konnte nicht vorgenommen werden.',
   // chords
   chordAt: 'Akkord in Takt {bar}, Zählzeit {beat}',

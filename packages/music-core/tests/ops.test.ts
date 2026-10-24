@@ -6,8 +6,11 @@ import {
   durationTicks,
   musicOpCatalogBody,
   newScore,
+  parseMusicFile,
+  serialize,
   type MusicDoc,
 } from '../src'
+import { MAX_BARS, MAX_FORM, MAX_SECTIONS } from '../src/file'
 import { sample } from './helpers'
 
 function ok(doc: MusicDoc, ops: unknown[]): MusicDoc {
@@ -114,6 +117,114 @@ describe('music ops', () => {
     expect('failure' in typo && typo.failure.did_you_mean).toBe('set_note')
     const section = applyMusicOps(doc, [{ op: 'delete_bar', section: 'B', bar: 1 }])
     expect('failure' in section && section.failure.did_you_mean).toBe('b')
+  })
+
+  it('music ops enforce bar limits atomically and round-trip at capacity', () => {
+    for (const op of ['add_bar', 'duplicate_bar']) {
+      const doc = newScore()
+      doc.sections[0]!.bars = Array.from({ length: MAX_BARS }, () => ({ notes: {} }))
+      expect(parseMusicFile(serialize(doc))).toEqual(doc)
+      const before = structuredClone(doc)
+      const growth = op === 'add_bar' ? { op, section: 'a' } : { op, section: 'a', bar: 1 }
+      const result = applyMusicOps(doc, [{ op: 'set_meta', title: 'Changed' }, growth])
+      expect('failure' in result && result.failure).toMatchObject({
+        index: 1,
+        op,
+        reason: 'op_rejected',
+        error: expect.stringContaining(`${MAX_BARS} bars`),
+        usage: expect.stringContaining(`Usage: ${op}`),
+      })
+      expect(doc).toEqual(before)
+      doc.sections[0]!.bars.pop()
+      const grown = ok(doc, [growth])
+      expect(grown.sections[0]!.bars).toHaveLength(MAX_BARS)
+      expect(parseMusicFile(serialize(grown))).toEqual(grown)
+    }
+  })
+
+  it('music ops enforce section limits atomically and round-trip at capacity', () => {
+    for (const op of ['add_section', 'duplicate_section']) {
+      for (const inForm of [true, false]) {
+        const doc = newScore()
+        doc.sections = Array.from({ length: MAX_SECTIONS }, (_, i) => ({
+          id: `s${i}`,
+          name: `Section ${i}`,
+          bars: [{ notes: {} }],
+        }))
+        doc.form = ['s0']
+        expect(parseMusicFile(serialize(doc))).toEqual(doc)
+        const before = structuredClone(doc)
+        const growth =
+          op === 'add_section' ? { op, name: 'Added', inForm } : { op, section: 's0', inForm }
+        const result = applyMusicOps(doc, [{ op: 'set_meta', title: 'Changed' }, growth])
+        expect('failure' in result && result.failure).toMatchObject({
+          index: 1,
+          op,
+          reason: 'op_rejected',
+          error: expect.stringContaining(`${MAX_SECTIONS} sections`),
+          usage: expect.stringContaining(`Usage: ${op}`),
+        })
+        expect(doc).toEqual(before)
+        doc.sections.pop()
+        const grown = ok(doc, [growth])
+        expect(grown.sections).toHaveLength(MAX_SECTIONS)
+        expect(parseMusicFile(serialize(grown))).toEqual(grown)
+      }
+    }
+  })
+
+  it('music ops enforce implicit form growth atomically and round-trip at capacity', () => {
+    for (const op of ['add_section', 'duplicate_section']) {
+      const doc = newScore()
+      doc.form = Array.from({ length: MAX_FORM }, () => 'a')
+      expect(parseMusicFile(serialize(doc))).toEqual(doc)
+      const before = structuredClone(doc)
+      const growth = op === 'add_section' ? { op, name: 'Added' } : { op, section: 'a' }
+      const result = applyMusicOps(doc, [{ op: 'set_meta', title: 'Changed' }, growth])
+      expect('failure' in result && result.failure).toMatchObject({
+        index: 1,
+        op,
+        reason: 'op_rejected',
+        error: expect.stringContaining(`${MAX_FORM} form entries`),
+        usage: expect.stringContaining(`Usage: ${op}`),
+      })
+      expect(doc).toEqual(before)
+      const outsideForm = ok(doc, [{ ...growth, inForm: false }])
+      expect(outsideForm.sections).toHaveLength(doc.sections.length + 1)
+      expect(outsideForm.form).toEqual(doc.form)
+      expect(parseMusicFile(serialize(outsideForm))).toEqual(outsideForm)
+      doc.form.pop()
+      const grown = ok(doc, [growth])
+      expect(grown.form).toHaveLength(MAX_FORM)
+      expect(grown.form.at(-1)).toBe(grown.sections[1]!.id)
+      expect(parseMusicFile(serialize(grown))).toEqual(grown)
+    }
+  })
+
+  it('music ops enforce the form limit atomically and round-trip at capacity', () => {
+    const doc = newScore()
+    const form = Array.from({ length: MAX_FORM }, () => 'a')
+    const before = structuredClone(doc)
+    const result = applyMusicOps(doc, [
+      { op: 'set_meta', title: 'Changed' },
+      { op: 'set_form', form: [...form, 'a'] },
+    ])
+    expect('failure' in result && result.failure).toMatchObject({
+      index: 1,
+      op: 'set_form',
+      reason: 'op_rejected',
+    })
+    expect(doc).toEqual(before)
+    doc.form = form.slice(1)
+    const grown = ok(doc, [{ op: 'set_form', form }])
+    expect(grown.form).toHaveLength(MAX_FORM)
+    expect(parseMusicFile(serialize(grown))).toEqual(grown)
+  })
+
+  it('music ops allow adding a section with the maximum bar count', () => {
+    const doc = ok(newScore(), [{ op: 'add_section', name: 'Long', bars: MAX_BARS }])
+    expect(doc.sections.at(-1)!.bars).toHaveLength(MAX_BARS)
+    expect(parseMusicFile(serialize(doc))).toEqual(doc)
   })
 
   it('edits structure, sound and patterns', () => {
