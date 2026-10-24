@@ -394,11 +394,16 @@ asset that only the music editor loads (`apps/music/src/notation.ts`); its SHA-2
 `tools/web-notices/font-provenance.json`. No glyph, name or metric is changed, so the
 Reserved Font Name is kept as it is.
 
-`apps/music/src/glint.wasm` is `bindings/wasm/glint.wasm` from
-<https://github.com/CrispStrobe/glint> at revision `77738f3ed9b15f627196cc5bbd7f6406814ba2fb`
-(MIT), rebuilt with binaryen 123.0.0 by `apps/music/scripts/prepare-mp3.mjs`: the encode
-function's format argument is fixed to MP3, the AAC and Opus paths and the decoder exports
-are removed, and the module is optimized. The licence is in `THIRD-PARTY-NOTICES.txt`.
+## MP3 encoder
+
+`apps/music/src/rusty_mp3.wasm` is built from the Apache-2.0 wrapper in `tools/mp3-wasm/`
+with the unmodified Apache-2.0 `rusty_mp3` 1.0.2 crate (crates.io, pinned in Cargo.lock;
+<https://github.com/Remade-With-Rust/remade_ffmpeg_rs/tree/2c9e5c5ebd010f815a7769929ca261e643643ae5/crates/rusty_mp3>).
+The wrapper sanitizes PCM, appends two silent frames and rewrites the Info frame's
+count and LAME-style delay/padding fields. Build with `node tools/mp3-wasm/build.mjs`
+(Rust release for wasm32-unknown-unknown, four jobs; wasm-opt -Oz when available).
+The dependency itself is not patched. Full Apache-2.0 and Rust runtime legal texts
+are included by the web notice generator from the locked Cargo graph.
 
 ## MusicXML interoperability fixtures
 

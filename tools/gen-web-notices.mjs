@@ -149,7 +149,7 @@ export function rustPackages(metadata) {
     .sort((a, b) => `${a.name}@${a.version}`.localeCompare(`${b.name}@${b.version}`))
 }
 
-function cargoMetadata(root) {
+function cargoMetadata(root, manifest) {
   try {
     return JSON.parse(
       execFileSync(
@@ -163,7 +163,7 @@ function cargoMetadata(root) {
           '--filter-platform',
           'wasm32-unknown-unknown',
           '--manifest-path',
-          join(root, 'packages/xlsx-wasm/rust/Cargo.toml'),
+          join(root, manifest),
         ],
         {
           cwd: root,
@@ -386,13 +386,27 @@ export function generateWebNotices({
     }
   }
 
-  const wasm =
+  const manifests = []
+  if (
     files.some((path) => /gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(path)) ||
     modules.some((id) => /packages\/xlsx-wasm\//.test(slash(id)))
+  )
+    manifests.push('packages/xlsx-wasm/rust/Cargo.toml')
+  if (
+    files.some((path) => /rusty_mp3[^/]*\.wasm$/.test(path)) ||
+    modules.some((id) => /apps\/music\/src\/mp3-encode\.ts/.test(slash(id)))
+  )
+    manifests.push('tools/mp3-wasm/Cargo.toml')
   let crates = []
-  if (wasm) {
-    const metadata = cargoMetadata(root)
-    crates = rustPackages(metadata)
+  const wrappers = ['gladoffice-xlsx-wasm', 'xlsx-sidecar', 'gladoffice-mp3-wasm']
+  if (manifests.length) {
+    crates = [
+      ...new Map(
+        manifests
+          .flatMap((manifest) => rustPackages(cargoMetadata(root, manifest)))
+          .map((pkg) => [pkg.id, pkg]),
+      ).values(),
+    ]
     const standardLibrary = rustStandardLibrary(root)
     add(
       standardLibrary.name,
@@ -405,7 +419,7 @@ export function generateWebNotices({
     for (const pkg of crates) {
       // The new wrapper and the Apache-licensed upstream engine crate are covered by
       // the distribution's root licenses, not presented as third-party MIT.
-      if (pkg.name === 'gladoffice-xlsx-wasm' || pkg.name === 'xlsx-sidecar') continue
+      if (wrappers.includes(pkg.name)) continue
       const directory = dirname(pkg.manifest_path)
       let texts = textsAt(directory, true)
       if (pkg.license_file && !texts.some(({ file }) => file === pkg.license_file)) {
@@ -470,8 +484,7 @@ export function generateWebNotices({
   return {
     output,
     npmPackages: packages.length,
-    rustCrates: crates.filter((pkg) => !['gladoffice-xlsx-wasm', 'xlsx-sidecar'].includes(pkg.name))
-      .length,
+    rustCrates: crates.filter((pkg) => !wrappers.includes(pkg.name)).length,
     components: components.length,
   }
 }

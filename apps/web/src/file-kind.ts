@@ -146,7 +146,12 @@ export const homeCategories: {
   },
   { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
   // MP3 stays out while its export is hidden (docs/spec/music.md, Audio export)
-  { id: 'music', kind: 'music', opensAndSaves: opensAndSaves('music'), exports: ['.wav', '.ogg'] },
+  {
+    id: 'music',
+    kind: 'music',
+    opensAndSaves: opensAndSaves('music'),
+    exports: ['.wav', '.mp3', '.ogg'],
+  },
 ]
 
 /** A bubble's most lines: a longer list shows `BUBBLE_LINES - 1` formats and "+N". */

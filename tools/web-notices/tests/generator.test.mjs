@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -298,4 +299,34 @@ test('a nested component license does not hide a missing parent package license'
     () => generateWebNotices({ root, graph: { modules: { home: [module] } } }),
     /Missing full license text for npm: missing-parent/,
   )
+})
+
+test('music MP3 notices include the pinned encoder and exclude the MIT wrapper', (t) => {
+  const root = fixture(t)
+  const result = generateWebNotices({
+    root: repo,
+    dist: join(root, 'dist'),
+    graph: { modules: { audio: ['apps/music/src/mp3-encode.ts'] } },
+  })
+  const text = readFileSync(result.output, 'utf8')
+  assert.match(text, /Rust\/WASM: rusty_mp3@1\.0\.2\nLicense: Apache-2\.0/)
+  const metadata = JSON.parse(
+    execFileSync(
+      'cargo',
+      [
+        'metadata',
+        '--format-version',
+        '1',
+        '--locked',
+        '--offline',
+        '--manifest-path',
+        join(repo, 'tools/mp3-wasm/Cargo.toml'),
+      ],
+      { encoding: 'utf8' },
+    ),
+  )
+  const encoder = metadata.packages.find(({ name }) => name === 'rusty_mp3')
+  assert.ok(text.includes(readFileSync(join(dirname(encoder.manifest_path), 'LICENSE'), 'utf8')))
+  assert.doesNotMatch(text, /Rust\/WASM: gladoffice-mp3-wasm/)
+  assert.equal(result.rustCrates, 1)
 })
