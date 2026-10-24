@@ -16,6 +16,7 @@
     type Duration,
   } from '@gladoffice/music-core'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
+  import { MP3_EXPORT_ENABLED } from './audio-encode'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
   import ScoreView from './ScoreView.svelte'
@@ -412,7 +413,10 @@
     const context = sectionContexts(controller.doc, section)[currentBar.bar - 1]!
     const tick = first
       ? (timeVoice(
-          voiceEvents(barEvents(controller.doc, bar, controller.track, context.ticks), first.voice ?? 1),
+          voiceEvents(
+            barEvents(controller.doc, bar, controller.track, context.ticks),
+            first.voice ?? 1,
+          ),
         )[first.note - 1]?.start ?? 0)
       : 0
     const anchor = (editor.querySelector('.music-selected') ??
@@ -487,7 +491,7 @@
   <div class="music-toolbar">
     <div
       title={[
-        !audioFormats.includes('mp3') ? t('mp3Unavailable') : '',
+        MP3_EXPORT_ENABLED && !audioFormats.includes('mp3') ? t('mp3Unavailable') : '',
         !audioFormats.includes('ogg') ? t('opusUnavailable') : '',
       ]
         .filter(Boolean)
@@ -505,11 +509,15 @@
           { label: t('exportMidi'), onSelect: () => void onExport('mid') },
           { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
           { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
-          {
-            label: t('exportMp3'),
-            disabled: !audioFormats.includes('mp3'),
-            onSelect: () => void onExport('mp3'),
-          },
+          ...(MP3_EXPORT_ENABLED
+            ? [
+                {
+                  label: t('exportMp3'),
+                  disabled: !audioFormats.includes('mp3'),
+                  onSelect: () => void onExport('mp3'),
+                },
+              ]
+            : []),
           {
             label: t('exportOgg'),
             disabled: !audioFormats.includes('ogg'),

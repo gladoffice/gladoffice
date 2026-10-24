@@ -24,6 +24,8 @@ it('the real render worker reports a zero-tempo failure and renders the correcte
   score.sections[0]!.bars = [{ notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } }]
   const doc = parseMusicFile(JSON.stringify(score))
   receive(new MessageEvent('message', { data: { id: 1, doc } }))
+  // rendering waits for the voices' data files first
+  await vi.runAllTimersAsync()
   expect(post.mock.calls[0]![0]).toEqual({
     id: 1,
     error: expect.stringContaining('Invalid typed array length'),
@@ -31,6 +33,7 @@ it('the real render worker reports a zero-tempo failure and renders the correcte
 
   doc.global.bpm = 120
   receive(new MessageEvent('message', { data: { id: 2, doc } }))
+  await vi.runAllTimersAsync()
   const reply = post.mock.calls[1]![0] as RenderReply
   expect(reply.id).toBe(2)
   if ('error' in reply) throw new Error(reply.error)

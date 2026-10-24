@@ -831,6 +831,13 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 
 ### Audio
 
+- **MP3 export is hidden** (owner decision, 2026-10-24): glint failed the evaluation
+  (truncated tail, wrong duration metadata). `MP3_EXPORT_ENABLED` in
+  `apps/music/src/audio-encode.ts` is `false`: the File menu shows no MP3… item,
+  `exportFormats` leaves out `mp3`, and Home's Music card does not list `.mp3`. The
+  encoder code stays for the next candidate (`rusty_mp3` is being evaluated). WAV and
+  Ogg (Opus) remain. Acceptance: `music audio exports only supported compressed formats`,
+  `music export menu writes every format through the shell`.
 - MP3 uses the MIT-licensed glint WebAssembly encoder: CBR 192 kbit/s, stereo,
   44.1 kHz, dynamically imported only for MP3. Unused codecs and decoder exports
   are removed with `prepare-mp3.mjs` (binaryen 123.0.0, development only). The pinned
@@ -877,7 +884,8 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 ### Editor wiring
 
 - File keeps Open the example song and adds Import… plus an Export group:
-  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)….
+  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, Ogg (Opus)… (MP3… only when
+  `MP3_EXPORT_ENABLED`; see Audio).
   `exportFormats` exposes musicxml, mid, wav and supported compressed formats;
   `exportAs` captures bytes, and the menu writes through `context.exportFile`.
 - Import uses `platform.files.open` with MusicXML, XML, MXL, MID and MIDI filters,

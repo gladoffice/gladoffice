@@ -34,7 +34,12 @@ test('each create card names its file types in two bubbles, and the template edi
   await expect(bubble('slides', 'exportsOnly').locator('.visually-hidden')).toHaveText(
     'Exports to these formats: .pdf, .html, .mp4, .png',
   )
-  await expect(lines('music', 'opensAndSaves')).toHaveText(['.gladmusic', '.mid', '.musicxml', '.mxl'])
+  await expect(lines('music', 'opensAndSaves')).toHaveText([
+    '.gladmusic',
+    '.mid',
+    '.musicxml',
+    '.mxl',
+  ])
   await expect(lines('music', 'exportsOnly')).toHaveText(['.wav', '.ogg'])
   await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(8)
   await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)

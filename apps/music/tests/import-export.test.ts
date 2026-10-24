@@ -18,7 +18,8 @@ vi.mock('@gladoffice/music-core', async (original) => ({
   ...converters,
 }))
 const audio = vi.hoisted(() => ({
-  audioExportFormats: vi.fn(async () => ['mp3', 'ogg']),
+  MP3_EXPORT_ENABLED: false,
+  audioExportFormats: vi.fn(async () => ['ogg']),
   encodeAudio: vi.fn(async () => new Uint8Array([42])),
 }))
 vi.mock('../src/audio-encode', () => audio)
@@ -120,19 +121,20 @@ it('music export menu writes every format through the shell', async () => {
   converters.exportMusicXml.mockReturnValue({ text: '<score-partwise/>', report: [] })
   converters.exportMidi.mockReturnValue({ bytes: new Uint8Array([77, 84, 104, 100]), report: [] })
   const app = await editor()
-  expect(app.handle.exportFormats!().map((f) => f.id)).toEqual([
-    'musicxml',
-    'mid',
-    'wav',
-    'mp3',
-    'ogg',
-  ])
+  expect(app.handle.exportFormats!().map((f) => f.id)).toEqual(['musicxml', 'mid', 'wav', 'ogg'])
+  // the MP3 export is hidden (docs/spec/music.md, Audio export)
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  const items = [...app.host.querySelectorAll('[role=menuitem]')].map((b) => b.textContent?.trim())
+  expect(items).toContain('Ogg (Opus)…')
+  expect(items).not.toContain('MP3…')
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
   for (const [label, ext, mime] of [
     ['MusicXML…', 'musicxml', 'application/vnd.recordare.musicxml+xml'],
     ['MIDI…', 'mid', 'audio/midi'],
     ['WAV (16-bit)…', 'wav', 'audio/wav'],
     ['WAV (24-bit)…', 'wav', 'audio/wav'],
-    ['MP3…', 'mp3', 'audio/mpeg'],
     ['Ogg (Opus)…', 'ogg', 'audio/ogg'],
   ]) {
     vi.mocked(app.context.exportFile).mockClear()
@@ -148,7 +150,7 @@ it('music export menu writes every format through the shell', async () => {
       )
     if (ext === 'musicxml') expect(new TextDecoder().decode(output.bytes)).toBe('<score-partwise/>')
   }
-  for (const format of ['musicxml', 'mid', 'mp3', 'ogg'])
+  for (const format of ['musicxml', 'mid', 'ogg'])
     expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
 })
 

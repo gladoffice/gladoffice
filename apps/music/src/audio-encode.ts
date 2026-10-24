@@ -5,9 +5,16 @@ import { supportsOpus } from './opus-encode'
 
 export type AudioFormat = 'mp3' | 'ogg'
 
+/**
+ * MP3 export is hidden until an encoder passes the evaluation (docs/spec/music.md, Audio
+ * export): the code stays, the menu item and the format are off.
+ */
+export const MP3_EXPORT_ENABLED = false
+
 export async function audioExportFormats(): Promise<AudioFormat[]> {
   if (typeof Worker === 'undefined') return []
-  const formats: AudioFormat[] = typeof WebAssembly === 'undefined' ? [] : ['mp3']
+  const formats: AudioFormat[] =
+    MP3_EXPORT_ENABLED && typeof WebAssembly !== 'undefined' ? ['mp3'] : []
   if (await supportsOpus()) formats.push('ogg')
   return formats
 }

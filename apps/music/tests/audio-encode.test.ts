@@ -1,26 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
-import { audioExportFormats, encodeAudio } from '../src/audio-encode'
+import { MP3_EXPORT_ENABLED, audioExportFormats, encodeAudio } from '../src/audio-encode'
 import { encodeOpus } from '../src/opus-encode'
 
 const pcm = { left: new Float32Array(1000), right: new Float32Array(1000), sampleRate: 44100 }
 afterEach(() => vi.unstubAllGlobals())
 
 it('music audio exports only supported compressed formats', async () => {
+  // MP3 is hidden behind a flag that is off (docs/spec/music.md, Audio export)
+  expect(MP3_EXPORT_ENABLED).toBe(false)
   vi.stubGlobal('Worker', class {})
   vi.stubGlobal('AudioEncoder', undefined)
-  expect(await audioExportFormats()).toEqual(['mp3'])
+  expect(await audioExportFormats()).toEqual([])
   const supported = vi.fn(async () => ({ supported: true }))
   vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
   vi.stubGlobal('AudioData', class {})
-  expect(await audioExportFormats()).toEqual(['mp3', 'ogg'])
+  expect(await audioExportFormats()).toEqual(['ogg'])
   expect(supported).toHaveBeenCalledWith(
     expect.objectContaining({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 }),
   )
   supported.mockResolvedValue({ supported: false })
-  expect(await audioExportFormats()).toEqual(['mp3'])
+  expect(await audioExportFormats()).toEqual([])
   supported.mockRejectedValue(new Error('unsupported'))
-  expect(await audioExportFormats()).toEqual(['mp3'])
+  expect(await audioExportFormats()).toEqual([])
   vi.stubGlobal('Worker', undefined)
   expect(await audioExportFormats()).toEqual([])
 })
