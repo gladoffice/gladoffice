@@ -343,14 +343,15 @@ interface Master {
   `ffmpeg acompressor threshold=-24dB ratio=3 attack=20 release=400 makeup=4dB` then
   `loudnorm`, at amount `a`:
 
-  | Parameter | Value                                                                                                                                                      |
-  | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | threshold | −24 dBFS                                                                                                                                                   |
-  | ratio     | `1 + 2a` (3:1 at 1)                                                                                                                                        |
-  | knee      | soft, 9 dB wide (ffmpeg's default knee 2.828, ±4.5 dB around the threshold)                                                                                |
-  | detector  | stereo-linked: the mean of \|L\| and \|R\|, squared and smoothed (RMS); one gain for both channels                                                         |
-  | attack    | 20 ms, release 400 ms, with ffmpeg's coefficients: each sample moves the detector by `min(1, 4000 / (ms × rate))` of the way (time constants 5 and 100 ms) |
-  | makeup    | `12 × (1 − 1/ratio)` dB (8 dB at 3:1)                                                                                                                      |
+  | Parameter | Value                                                                                                                                                                                                                       |
+  | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | threshold | −24 dBFS                                                                                                                                                                                                                    |
+  | ratio     | `1 + 2a` (3:1 at 1)                                                                                                                                                                                                         |
+  | knee      | soft, 9 dB wide (ffmpeg's default knee 2.828, ±4.5 dB around the threshold)                                                                                                                                                 |
+  | detector  | stereo-linked: the mean of \|L\| and \|R\|, squared and smoothed (RMS); one gain for both channels                                                                                                                          |
+  | attack    | 20 ms, release 400 ms, with ffmpeg's coefficients: each sample moves the detector by `min(1, 4000 / (ms × rate))` of the way (time constants 5 and 100 ms)                                                                  |
+  | makeup    | `12 × (1 − 1/ratio)` dB (8 dB at 3:1)                                                                                                                                                                                       |
+  | ceiling   | the compressor never lifts a sample above −1 dBFS: a sample its gain would raise past that stays at the larger of −1 dBFS and its own level, so the compressor alone never makes a sample clip, with or without the limiter |
 
   The makeup is the reference's 4 dB plus 4 dB that stands in for its loudness stage:
   `loudnorm` measures a whole file first, which a live, partial or incremental render

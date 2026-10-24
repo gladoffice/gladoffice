@@ -108,6 +108,16 @@ describe('music master compression', () => {
     for (const track of hot.tracks) track.mix.gainDb = 12
     expect(peak(renderScore(hot))).toBeLessThan(1)
     for (const amount of [0, 1, 2]) expect(peak(renderScore(canonLike(amount)))).toBeLessThan(1)
+    // without the limiter, the compressor never lifts a sample above −1 dBFS
+    for (const gainDb of [0, 6, 12]) {
+      const bare = (amount: number) => {
+        const doc = canonLike(amount)
+        doc.master = { ...doc.master, driveDb: 0, gainDb: 0, limiter: false }
+        for (const track of doc.tracks) track.mix.gainDb = gainDb
+        return peak(renderScore(doc))
+      }
+      expect(bare(1)).toBeLessThanOrEqual(Math.max(bare(0), 10 ** (-1 / 20)) + 1e-6)
+    }
     // the loud part is levelled, not pushed up: its peak stays near the uncompressed one
     const loud = (b: StereoBuffer) => {
       const from = 9 * BAR * SR

@@ -12,7 +12,7 @@
 import { arrange } from '../arrange'
 import type { Master, MusicDoc } from '../model'
 import { reverbPlan, reverberate, reverberateRange, type ReverbPlan } from './reverb'
-import { applyMaster, compressorFor, outputStage } from './master'
+import { applyMaster, compressed, compressorFor, outputStage } from './master'
 import {
   SAMPLE_RATE,
   renderLength,
@@ -148,8 +148,8 @@ export class MusicRenderer {
       const g = compressor.step(Math.fround(l), Math.fround(r))
       if (i >= to && compressor.level === levels[i]) return i
       levels[i] = compressor.level
-      outL[i] = out(Math.fround(l) * g)
-      outR[i] = out(Math.fround(r) * g)
+      outL[i] = out(compressed(Math.fround(l), g))
+      outR[i] = out(compressed(Math.fround(r), g))
     }
     return levels.length
   }

@@ -166,20 +166,26 @@ function commonGain(raw: StereoBuffer, doc: MusicDoc): { delta: number; metrics:
   const rawPeak = 10 ** (measure(raw).peakDb / 20)
   const wantedPeak = 10 ** (-0.65 / 20) / outputGain
   const peakInput = doc.master.limiter && wantedPeak < 1 ? Math.atanh(wantedPeak) : wantedPeak
-  // with the compressor the peak is not a function of the input peak alone: the gate decides
+  // the compressor never lifts a sample above −1 dBFS, so the input peak still bounds the gain
   const compressing = !!compressorFor(doc.master, raw.sampleRate)
   const peakDb =
-    compressing || (doc.master.limiter && wantedPeak >= 1)
+    doc.master.limiter && wantedPeak >= 1
       ? Infinity
       : 20 * Math.log10(peakInput / (rawPeak * drive))
+  const quarter: StereoBuffer = {
+    left: compressing ? raw.left.filter((_, i) => i % 4 === 0) : raw.left,
+    right: compressing ? raw.right.filter((_, i) => i % 4 === 0) : raw.right,
+    sampleRate: raw.sampleRate / 4,
+  }
   let lo = Math.max(...doc.tracks.map((t) => -60 - t.mix.gainDb))
   let hi = Math.min(peakDb, ...doc.tracks.map((t) => 12 - t.mix.gainDb))
   for (let iteration = 0; iteration < 11; iteration++) {
     const db = (lo + hi) / 2
     let rms: number
     if (compressing) {
-      // the compressor's detector needs every sample: master the whole render
-      rms = measure(mastered(raw, doc, db)).rmsDb
+      // the compressor needs a continuous signal: master every 4th sample at a quarter of the
+      // rate (its time constants scale with it). The acceptance gate below visits all samples.
+      rms = measure(mastered(quarter, doc, db)).rmsDb
     } else {
       const scale = drive * 10 ** (db / 20)
       let sum = 0

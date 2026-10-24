@@ -21,7 +21,21 @@ export const COMPRESSOR = {
   releaseMs: 400,
   /** the input level (dB above the threshold) the makeup restores */
   unityAboveDb: 12,
+  /** dBFS: the compressor never lifts a sample above this (it may still lower louder ones) */
+  ceilingDb: -1,
 } as const
+
+const CEILING = 10 ** (COMPRESSOR.ceilingDb / 20)
+
+/**
+ * A sample times the compressor's gain, except that a lift never takes it above the
+ * ceiling: the compressor alone never makes a sample clip that did not before.
+ */
+export function compressed(x: number, gain: number): number {
+  const y = x * gain
+  if (gain <= 1 || Math.abs(y) <= CEILING) return y
+  return Math.sign(x) * Math.max(Math.abs(x), CEILING)
+}
 
 const dbToGain = (db: number) => 10 ** (db / 20)
 
@@ -36,6 +50,9 @@ export class Compressor {
   private readonly makeup: number
   /** the power below which no gain reduction happens (the knee's start) */
   private readonly quiet: number
+  /** the power above which the reduction is the full ratio (the knee's end) */
+  private readonly loud: number
+  private readonly thresholdPower: number
 
   constructor(amount: number, sampleRate: number) {
     const ratio = 1 + 2 * amount
@@ -46,6 +63,8 @@ export class Compressor {
     this.attack = Math.min(1, 4000 / (COMPRESSOR.attackMs * sampleRate))
     this.release = Math.min(1, 4000 / (COMPRESSOR.releaseMs * sampleRate))
     this.quiet = 10 ** ((COMPRESSOR.thresholdDb - COMPRESSOR.kneeDb / 2) / 10)
+    this.loud = 10 ** ((COMPRESSOR.thresholdDb + COMPRESSOR.kneeDb / 2) / 10)
+    this.thresholdPower = 10 ** (COMPRESSOR.thresholdDb / 10)
   }
 
   step(left: number, right: number): number {
@@ -54,6 +73,9 @@ export class Compressor {
     const level = this.level
     this.level = Math.fround(level + (power - level) * (power > level ? this.attack : this.release))
     if (this.level <= this.quiet) return this.makeup
+    // above the knee: makeup × (level / threshold)^(−slope / 2), one power instead of two logs
+    if (this.level >= this.loud)
+      return this.makeup * (this.level / this.thresholdPower) ** (-this.slope / 2)
     const over = 10 * Math.log10(this.level) - COMPRESSOR.thresholdDb
     const knee = COMPRESSOR.kneeDb
     const reduction =
@@ -103,7 +125,7 @@ export function applyMaster(
     const l = left[i]!
     const r = right[i]!
     const g = compressor.step(l, r)
-    left[i] = out(l * g)
-    right[i] = out(r * g)
+    left[i] = out(compressed(l, g))
+    right[i] = out(compressed(r, g))
   }
 }
