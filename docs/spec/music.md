@@ -1016,7 +1016,9 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   stop and start at one time are a `change`; otherwise the later mark holds. A lift at
   the very end of the score is not stored (the pedal lifts there anyway).
   `<sound damper-pedal>` without a written pedal mark is one (`no` or 0 lifts, other
-  values press); written with one, it is the same mark's playback hint. Dynamics pppp–ffff
+  values press); written with one, it is the same mark's playback hint.
+  A level dynamic and an accent dynamic on one event (ff written with fz) keep the
+  level, which holds for the notes after it (reported). Dynamics pppp–ffff
   and the accents (sf, sfz, sffz, fz, rf, rfz, fp, sfp, sfpp, and fzp written as
   other-dynamics) are kept; quieter or louder ones clamp to pppp/ffff and sfzp becomes
   sfp (reported). Other-dynamics text that is not a dynamic is `words`; parentheses

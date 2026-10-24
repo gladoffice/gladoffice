@@ -13,6 +13,8 @@ import {
   type Bar,
   type InstrumentPreset,
   type MusicDoc,
+  isAccentDynamic,
+  type Dynamic,
   type Pedal,
   type TimeSig,
   type Track,
@@ -864,7 +866,19 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             orn[field === 'lower' ? 'accLower' : 'accUpper'] = v as 0
             continue
           }
-          const merged = mergeMark(key, next.event[key as 'dyn'] as unknown, v)
+          const before = next.event[key as 'dyn'] as unknown
+          // a level and an accent at one event (ff with fz): the level holds on after it
+          if (
+            key === 'dyn' &&
+            before !== undefined &&
+            before !== v &&
+            isAccentDynamic(before as Dynamic) !== isAccentDynamic(v as Dynamic)
+          ) {
+            direction.report('approximated', 'level and accent dynamic at one event; level kept')
+            if (isAccentDynamic(before as Dynamic)) next.event.dyn = v as Dynamic
+            continue
+          }
+          const merged = mergeMark(key, before, v)
           if (merged === undefined)
             direction.report('approximated', `colliding ${key}; last mark used`)
           Object.assign(next.event, { [key]: merged ?? v })

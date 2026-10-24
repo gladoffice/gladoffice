@@ -743,6 +743,25 @@ describe('MusicXML import fidelity (schema 4)', () => {
     await roundTrip(doc)
   })
 
+  it('musicxml keeps the level when a level and an accent dynamic meet', async () => {
+    const dyn = (mark: string) =>
+      `<direction><direction-type><dynamics><${mark}/></dynamics></direction-type></direction>`
+    const { doc, report } = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${dyn('ff')}${dyn('fz')}${note()}${dyn('sf')}${dyn('p')}${note()}${note()}${note()}</measure>`,
+      ),
+    )
+    expect(track(doc, 0).map((e) => e.dyn)).toEqual(['ff', 'p', undefined, undefined])
+    // one report per part, measure and kind
+    expect(report.filter((r) => /dynamic/.test(r.what))).toEqual([
+      {
+        kind: 'approximated',
+        part: 'Piano',
+        measure: 1,
+        what: 'level and accent dynamic at one event; level kept',
+      },
+    ])
+  })
   it('musicxml applies the pedal to every staff at its exact time and merges stop-start into change', async () => {
     const pedal = (type: string, offset = 0) =>
       `<direction><direction-type><pedal type="${type}"/></direction-type>${offset ? `<offset>${offset}</offset>` : ''}<staff>2</staff></direction>`
