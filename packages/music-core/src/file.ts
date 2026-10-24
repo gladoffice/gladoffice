@@ -252,7 +252,7 @@ export const musicDocSchema = z.strictObject({
         deviations: z
           .array(
             z.strictObject({
-              kind: z.enum(['dropped', 'approximated']),
+              kind: z.enum(['dropped', 'approximated', 'repaired', 'differs', 'corrected']),
               part: z.string().max(200).optional(),
               measure: z.number().int().min(0).optional(),
               what: z.string().max(400),
@@ -260,6 +260,17 @@ export const musicDocSchema = z.strictObject({
             }),
           )
           .max(100_000),
+        others: z
+          .array(
+            z.strictObject({
+              url: z.string().min(1).max(2000),
+              edition: z.string().max(400).optional(),
+              license: z.enum(['CC0', 'public-domain']),
+            }),
+          )
+          .max(16)
+          .optional(),
+        record: z.string().min(1).max(2000).optional(),
       })
       .optional(),
   }),
@@ -401,6 +412,13 @@ const EVENT_V3: (keyof NoteEvent)[] = [
 
 /** The JSON path of the first schema 3 feature the score uses, or undefined. */
 export function schema3Path(doc: MusicDoc): string | undefined {
+  const source = doc.meta.source
+  if (source?.others) return 'meta.source.others'
+  if (source?.record !== undefined) return 'meta.source.record'
+  const kind = source?.deviations.findIndex(
+    (d) => d.kind === 'repaired' || d.kind === 'differs' || d.kind === 'corrected',
+  )
+  if (kind !== undefined && kind >= 0) return `meta.source.deviations[${kind}].kind`
   for (const [s, section] of doc.sections.entries())
     for (const [b, bar] of section.bars.entries()) {
       const at = `sections[${s}].bars[${b}]`
@@ -756,6 +774,16 @@ function canonical(doc: MusicDoc): MusicDoc {
                 what: d.what,
                 ...(d.explained !== undefined ? { explained: d.explained } : {}),
               })),
+              ...(doc.meta.source.others
+                ? {
+                    others: doc.meta.source.others.map((o) => ({
+                      url: o.url,
+                      ...(o.edition !== undefined ? { edition: o.edition } : {}),
+                      license: o.license,
+                    })),
+                  }
+                : {}),
+              ...(doc.meta.source.record !== undefined ? { record: doc.meta.source.record } : {}),
             },
           }
         : {}),

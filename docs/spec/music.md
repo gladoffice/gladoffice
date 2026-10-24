@@ -246,6 +246,13 @@ interface Bar {
   // … schema 2 …
   tempoAt?: { at: number; bpm: number }[] // schema 3: tempo changes inside the bar, at ticks
 }
+interface ScoreSource {
+  // … schema 2: url, edition?, license, deviations …
+  // schema 3 (Classical and public-domain imports: a piece restored from several sources)
+  others?: { url: string; edition?: string; license: 'CC0' | 'public-domain' }[]
+  record?: string // the URL of the repair record
+  // deviations[].kind adds 'repaired', 'differs' and 'corrected'
+}
 ```
 
 - **Extreme dynamics.** pppp 0.1, ppp 0.16, fff 1.15, ffff 1.3 continue the level
@@ -799,6 +806,29 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   `license` (`'CC0'` or `'public-domain'`) and `deviations`, the importer's report
   (`{kind, part?, measure?, what, explained?}`); `explained` is filled in only by a
   person who has checked that deviation.
+- **A piece restored from several sources** (2026-10-24, Pachelbel's Canon) names the
+  edition most of its notes come from in `url`, `edition` and `license`, and every
+  other source in `others` (`[{url, edition?, license}]`, CC0 or public domain each,
+  including a manuscript used only to check readings). `record` is the URL of the
+  machine-readable repair record: every changed bar with the source, part and bar its
+  notes were copied from, the readings that confirm it, and every remaining difference
+  from the other sources. Its `deviations` hold, besides the importers' reports, kind
+  `repaired` (notes copied from another of its sources or from another part) and kind
+  `differs` (a remaining difference from another source, kept as the main source or
+  the repair prints it); `measure` is then the piece's own bar number, and `what`
+  names the source's bar where it differs. Each needs `explained` like any deviation.
+  `others`, `record` and these two kinds are schema 3.
+- **Correcting an OMR misreading** (owner decision, 2026-10-24) is the one exception to
+  "never fix notes": a note, rest or mark that OMR read wrongly may be set to what the
+  same public-domain print shows, only when the print is unambiguous and two
+  independent readings of the same crop agree: the agent's own and a separate Codex
+  `gpt-6.1-sol` xhigh reading made with no access to the first or to the OMR result.
+  Each correction is a deviation of kind `corrected` (schema 3) whose `what` gives
+  the crop's path, the OMR's text before and the print's after, and whose `explained`
+  gives both readings and "owner decision 2026-10-24". A spot where the readings
+  disagree, or the print is unclear, stays as imported and goes to the owner. The
+  correction only restores the print: arranging, writing from memory and choosing
+  between editions stay forbidden.
 - **A piece ships only with zero unexplained deviations.** OMR imports also need a
   page-by-page comparison of our rendering against the scan.
 - Hand-written fixtures are for unit tests of single format features only, never
@@ -1400,6 +1430,8 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music MIDI plays tremolos, ornaments, accents and pizzicato`
 - `music file writes schema 3 only for a schema 3 mark and round-trips every one`
 - `music parse refuses a schema 3 mark in a schema 2 file`
+- `music file writes several sources and a repair record as schema 3`
+- `music file writes a corrected OMR reading as schema 3`
 - `music parse refuses an ornament without its auxiliary and stray tremolo pairs`
 - `music arrange plays extreme dynamics and accents with a recovery`
 - `music arrange connects slurred notes and leaves the last one alone`

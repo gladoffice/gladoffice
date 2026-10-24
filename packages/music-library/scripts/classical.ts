@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Classical pieces (docs/spec/music-library.md, Classical pieces):
+ *
+ *   bun scripts/classical.ts [--source <dir>]
+ *
+ * Adds the public-domain pieces listed in `classical/<id>.json` to `library/`: each
+ * score is read from `<source>/<from>`, gated (parses, checks, names its sources, every
+ * deviation explained), normalised with its title and composer, and its entry replaces
+ * the piece's old one in the catalogue and search text. Every other piece stays as it is.
+ * The import runs this at its end.
+ */
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { checkScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import type { LibraryPiece } from '../src/catalog'
+import { pieceFile } from '../src/catalog'
+import { libraryFile, pieceEntry, type PieceMeta } from './import-core'
+import { readIndex, writeIndex } from './library-files'
+import { PACKAGE } from './names'
+
+export const CLASSICAL_SOURCE = '../music-library/classical'
+
+/** `classical/<id>.json`: the library meta and where the finished score is */
+export interface ClassicalMeta extends PieceMeta {
+  /** the `.gladmusic` path under the classical source folder */
+  from: string
+}
+
+/** Why a classical score cannot ship, or none (Classical pieces, Gate). */
+export function classicalProblems(doc: MusicDoc): string[] {
+  const problems = checkScore(doc).map((issue) => `check: ${issue.code}`)
+  const source = doc.meta.source
+  if (!doc.meta.composer?.trim()) problems.push('no composer')
+  if (!source) return [...problems, 'no meta.source']
+  for (const license of [source.license, ...(source.others ?? []).map((o) => o.license)])
+    if (license !== 'CC0' && license !== 'public-domain') problems.push(`licence ${license}`)
+  source.deviations.forEach((deviation, i) => {
+    if (!deviation.explained?.trim())
+      problems.push(`deviation ${i} unexplained: ${deviation.part ?? ''} ${deviation.what}`)
+  })
+  return problems
+}
+
+/** The classical metas in `classical/`, in id order. */
+export function classicalMetas(root = PACKAGE): ClassicalMeta[] {
+  const folder = join(root, 'classical')
+  if (!existsSync(folder)) return []
+  return readdirSync(folder)
+    .filter((file) => file.endsWith('.json') && !file.endsWith('.repairs.json'))
+    .sort()
+    .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as ClassicalMeta)
+}
+
+/** Adds every classical piece to `library`; throws, writing nothing, when one fails the gate. */
+export function addClassical(
+  source = CLASSICAL_SOURCE,
+  library = join(PACKAGE, 'library'),
+): string[] {
+  const metas = classicalMetas()
+  const { catalog, descriptions } = readIndex(library)
+  const ids = new Set(metas.map((meta) => meta.id))
+  const others = catalog.pieces.filter((piece) => !ids.has(piece.id))
+  const taken = new Set(others.map((piece) => piece.name.trim().toLowerCase()))
+  const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
+  const ready: { meta: ClassicalMeta; doc: MusicDoc; composer: string }[] = []
+  for (const meta of metas) {
+    if (!meta.id.startsWith('classical-')) throw new Error(`${meta.id}: ids start with classical-`)
+    if (!styleOrder.has(meta.style)) throw new Error(`${meta.id}: unknown style ${meta.style}`)
+    if (taken.has(meta.name.trim().toLowerCase()))
+      throw new Error(`${meta.id}: the name "${meta.name}" is taken`)
+    if (!existsSync(join(PACKAGE, 'classical', `${meta.id}.repairs.json`)))
+      throw new Error(`${meta.id}: no repair record`)
+    const doc = parseMusicFile(readFileSync(join(source, meta.from)))
+    const problems = classicalProblems(doc)
+    if (problems.length) throw new Error(`${meta.id}: ${problems.join('; ')}`)
+    ready.push({ meta, doc, composer: doc.meta.composer!.trim() })
+  }
+  const authorNames = [
+    ...new Set([
+      ...others.map((piece) => catalog.authors[piece.author]!),
+      ...ready.map((entry) => entry.composer),
+    ]),
+  ].sort()
+  const pieces: LibraryPiece[] = others.map((piece) => ({
+    ...piece,
+    author: authorNames.indexOf(catalog.authors[piece.author]!),
+  }))
+  const kept: Record<string, string> = {}
+  for (const piece of others) kept[piece.id] = descriptions[piece.id] ?? ''
+  for (const { meta, doc, composer } of ready) {
+    const name = meta.name.trim()
+    const bytes = libraryFile(doc, name, composer)
+    writeFileSync(join(library, pieceFile(meta.id)), bytes)
+    pieces.push(
+      pieceEntry(
+        { ...doc, meta: { ...doc.meta, title: name } },
+        meta,
+        authorNames.indexOf(composer),
+        bytes.length,
+      ),
+    )
+    kept[meta.id] = meta.description.trim()
+  }
+  pieces.sort(
+    (a, b) =>
+      styleOrder.get(a.style)! - styleOrder.get(b.style)! ||
+      a.name.localeCompare(b.name, 'en') ||
+      a.id.localeCompare(b.id),
+  )
+  writeIndex({ authors: authorNames, styles: catalog.styles, pieces }, kept, library)
+  return ready.map(({ meta }) => meta.id)
+}
+
+if (import.meta.main) {
+  const args = process.argv.slice(2)
+  const at = args.indexOf('--source')
+  const added = addClassical(at >= 0 ? args[at + 1]! : CLASSICAL_SOURCE)
+  console.log(`Classical pieces: ${added.join(', ') || 'none'}`)
+}

@@ -278,7 +278,8 @@ export interface Global {
 }
 /** One place where an import had to drop or approximate something (docs/spec/music.md, Interchange). */
 export interface Deviation {
-  kind: 'dropped' | 'approximated'
+  /** `repaired`, `differs` and `corrected`: schema 3 (Classical and public-domain imports) */
+  kind: 'dropped' | 'approximated' | 'repaired' | 'differs' | 'corrected'
   /** the source part (import) or track (export), by name or id */
   part?: string
   /** 1-based measure number as the source writes it */
@@ -295,6 +296,10 @@ export interface ScoreSource {
   license: 'CC0' | 'public-domain'
   /** the importer's report */
   deviations: Deviation[]
+  /** schema 3: the other sources of a piece restored from several */
+  others?: { url: string; edition?: string; license: 'CC0' | 'public-domain' }[]
+  /** schema 3: the URL of the repair record */
+  record?: string
 }
 export interface MusicDoc {
   format: 'gladmusic'
