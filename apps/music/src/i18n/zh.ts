@@ -37,6 +37,8 @@ export default {
   noNotesTracks: '这首乐曲只有伴奏音轨。请打开总谱查看。',
   renderFailed: '无法渲染音频：{reason}。请重新打开乐谱后重试。',
   renderInvalidSettings: '无法渲染音频。请根据乐谱问题提示修正速度或声音设置后重试。',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: '播放',
   play: '播放',

@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { editor, fallbackFileApis, fileMenuItem, openFile } from './helpers'
+import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
 // run from the repository root, as the other suites' fixtures are
 const sample = 'fixtures/music/morning-light.gladmusic'
@@ -25,6 +26,48 @@ function thirdParty(page: Page, origin: string): string[] {
 
 const ready = (music: Awaited<ReturnType<typeof editor>>) =>
   expect(music.locator('.music-render-state')).toHaveText('Ready', { timeout: 120_000 })
+
+test.describe('music AI', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  test('music toolbar opens the shared dock and answers with music tools', async ({ page }) => {
+    const requests = await mockMessages(page, [
+      toolReply('music_read', { section: 'a' }),
+      toolReply('guide', { topic: 'notes' }),
+      textReply('The score is in D major at 96 BPM; set_note edits its notes.'),
+    ])
+    await openFile(page, sample)
+    const music = await editor(page, 'music')
+    const button = music.getByRole('button', { name: 'Open AI assistant', exact: true })
+    await expect(button).toHaveCount(0)
+    await configureProvider(page)
+    await expect(button).toBeVisible()
+    await button.click()
+    const dock = page.locator('#agent-dock')
+    await expect(dock).toBeVisible()
+    const composer = dock.getByRole('textbox', { name: 'Your message' })
+    await expect(composer).toBeFocused()
+    expect(requests).toHaveLength(0)
+    await composer.fill('Read section a and the notes guide. What is the key and tempo?')
+    await composer.press('Enter')
+    await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText(
+      'The score is in D major at 96 BPM; set_note edits its notes.',
+    )
+    expect(JSON.parse(requests[0]!).tools.map((tool: { name: string }) => tool.name)).toEqual(
+      expect.arrayContaining(['music_read', 'music_apply', 'guide']),
+    )
+    const results = JSON.parse(requests[2]!).messages.flatMap(
+      (message: { content: { type: string; content?: string }[] }) =>
+        Array.isArray(message.content)
+          ? message.content
+              .filter((part) => part.type === 'tool_result')
+              .map((part) => part.content)
+          : [],
+    )
+    expect(results.join('\n')).toContain('bar 1 | chords D@1')
+    expect(results.join('\n')).toContain('set_note')
+  })
+})
 
 test('music editor opens the sample, plays, edits a note and exports wav', async ({
   page,

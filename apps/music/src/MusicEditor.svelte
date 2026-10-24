@@ -51,6 +51,8 @@
     view,
     onView,
     onMusicLibrary,
+    aiAvailable = false,
+    onAi,
   }: {
     controller: MusicController
     player: Player
@@ -67,6 +69,8 @@
     view: 'melody' | 'full'
     onView: (view: 'melody' | 'full') => void
     onMusicLibrary?: () => void
+    aiAvailable?: boolean
+    onAi?: () => void
   } = $props()
   let hint = $state<{ key: 'fullReadOnly' | 'fullAutoHint'; track?: string } | null>(null)
 
@@ -706,6 +710,26 @@
         ><span class="music-tool-label">{t('delete')}</span></button
       >
     </div>
+    {#if aiAvailable}
+      <button
+        type="button"
+        class="music-tool"
+        title={t('aiOpenAssistant')}
+        aria-label={t('aiOpenAssistant')}
+        onclick={onAi}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="3.76" width="10.01" height="8.47" rx="0.62" />
+          <path d="M9.39 3.76v8.47" />
+          <path
+            d="m10.31 6.61.39 1 1 .39-1 .39-.38 1-.38-1-1-.38 1-.38Z"
+            class="filled"
+            stroke="none"
+          />
+        </svg>
+        <span class="music-tool-label">{t('ai')}</span>
+      </button>
+    {/if}
     <span
       class="music-render-state"
       aria-live="polite"

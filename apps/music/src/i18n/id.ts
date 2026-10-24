@@ -42,6 +42,8 @@ export default {
   renderFailed: 'Musik tidak dapat dirender: {reason}. Buka kembali partitur dan coba lagi.',
   renderInvalidSettings:
     'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: 'Pemutaran',
   play: 'Putar',

@@ -42,6 +42,8 @@ export default {
   renderFailed: 'संगीत रेंडर नहीं हो सका: {reason}। स्वरलिपि दोबारा खोलकर फिर कोशिश करें।',
   renderInvalidSettings:
     'संगीत रेंडर नहीं हो सका। स्वरलिपि की समस्याओं में बताई गई लय या ध्वनि सेटिंग ठीक करके फिर कोशिश करें।',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: 'प्लेबैक',
   play: 'चलाएँ',

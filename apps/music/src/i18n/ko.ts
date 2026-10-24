@@ -41,6 +41,8 @@ export default {
   renderFailed: '음악을 렌더링할 수 없습니다: {reason}. 악보를 다시 열고 재시도하세요.',
   renderInvalidSettings:
     '음악을 렌더링할 수 없습니다. 악보 문제 목록에 표시된 템포나 사운드 설정을 수정한 후 다시 시도하세요.',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: '재생',
   play: '재생',

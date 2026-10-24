@@ -45,6 +45,8 @@ export default {
     'No se pudo generar el audio: {reason}. Vuelve a abrir la partitura e inténtalo de nuevo.',
   renderInvalidSettings:
     'No se pudo generar el audio. Corrige el tempo o los ajustes de sonido indicados en los problemas de la partitura e inténtalo de nuevo.',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: 'Reproducción',
   play: 'Reproducir',

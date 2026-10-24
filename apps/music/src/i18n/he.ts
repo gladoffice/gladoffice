@@ -40,6 +40,8 @@ export default {
   renderFailed: 'לא ניתן לעבד את המוזיקה: {reason}. פתחו מחדש את הפרטיטורה ונסו שוב.',
   renderInvalidSettings:
     'לא ניתן לעבד את המוזיקה. תקנו את הטמפו או את הגדרות הצליל שצוינו ברשימת הבעיות בפרטיטורה, ונסו שוב.',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: 'השמעה',
   play: 'נגן',

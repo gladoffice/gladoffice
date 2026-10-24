@@ -44,6 +44,8 @@ export default {
     'Nie udało się wyrenderować muzyki: {reason}. Otwórz partyturę ponownie i spróbuj jeszcze raz.',
   renderInvalidSettings:
     'Nie udało się wyrenderować muzyki. Popraw tempo lub ustawienia dźwięku wskazane w problemach partytury i spróbuj ponownie.',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: 'Odtwarzanie',
   play: 'Odtwórz',

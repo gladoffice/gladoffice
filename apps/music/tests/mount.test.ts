@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { AgentLaunchRequest, EditorContext, OfficeFile } from '@gladoffice/platform'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
@@ -51,6 +51,137 @@ const musicFile = (bytes: Uint8Array): OfficeFile => ({
 afterEach(() => document.body.replaceChildren())
 
 describe('music editor', () => {
+  it('music AI button follows provider availability', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const requestAgent = vi.fn()
+    const handle = await mountEditor(host, {
+      ...context(),
+      agentSessionId: 'music-session',
+      agentHost: { requestAgent },
+    })
+    const button = () =>
+      host.querySelector<HTMLButtonElement>('.music-toolbar [title="Open AI assistant"]')
+    try {
+      flushSync()
+      expect(button()).toBeNull()
+      handle.setAi!(true)
+      flushSync()
+      expect(button()?.textContent?.trim()).toBe('AI')
+      handle.setAi!(false)
+      flushSync()
+      expect(button()).toBeNull()
+      expect(requestAgent).not.toHaveBeenCalled()
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it('music AI button opens the shared composer for its mount session', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const requestAgent = vi.fn<(request: AgentLaunchRequest) => void>()
+    const handle = await mountEditor(host, {
+      ...context(),
+      agentSessionId: 'music-session',
+      agentHost: { requestAgent },
+    })
+    try {
+      const before = await handle.save()
+      handle.setAi!(true)
+      flushSync()
+      const button = host.querySelector<HTMLButtonElement>(
+        '.music-toolbar [title="Open AI assistant"]',
+      )!
+      expect(button).not.toBeNull()
+      button.click()
+      expect(requestAgent).toHaveBeenCalledExactlyOnceWith({
+        requestId: expect.any(String),
+        sessionId: 'music-session',
+        intent: 'compose',
+      })
+      const request = requestAgent.mock.calls[0]![0]
+      expect(request.requestId).not.toBe('')
+      const inspected = await handle.agent!.inspect({})
+      expect(inspected).toMatchObject({
+        ok: true,
+        value: { manifest: { domain: 'music' }, selection: null },
+      })
+      if (!inspected.ok) throw new Error(inspected.message)
+      expect(inspected.value.manifest.tools.map((tool) => tool.name)).toEqual([
+        'music_read',
+        'music_apply',
+        'guide',
+      ])
+      button.click()
+      expect(requestAgent.mock.calls[1]![0].requestId).not.toBe(request.requestId)
+      expect((await handle.save()).bytes).toEqual(before.bytes)
+      expect(await handle.undo!()).toBe(false)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it('music AI button captures selected notes for the shared composer', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const requestAgent = vi.fn<(request: AgentLaunchRequest) => void>()
+    const handle = await mountEditor(host, {
+      ...context(musicFile(sampleBytes)),
+      agentSessionId: 'music-selected',
+      agentHost: { requestAgent },
+    })
+    try {
+      flushSync()
+      const melody = [...host.querySelectorAll<HTMLButtonElement>('.music-views button')].find(
+        (button) => button.textContent?.trim() === en.viewMelody,
+      )!
+      melody.click()
+      flushSync()
+      const score = host.querySelector<HTMLElement>('.music-score')!
+      score.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+      flushSync()
+      handle.setAi!(true)
+      flushSync()
+      const button = host.querySelector<HTMLButtonElement>(
+        '.music-toolbar [title="Open AI assistant"]',
+      )!
+      expect(button).not.toBeNull()
+      button.click()
+      const request = requestAgent.mock.calls[0]![0]
+      expect(request).toEqual({
+        requestId: expect.any(String),
+        sessionId: 'music-selected',
+        intent: 'compose',
+        selectionId: expect.any(String),
+      })
+      const inspected = await handle.agent!.inspect({ selectionId: request.selectionId })
+      expect(inspected).toMatchObject({
+        ok: true,
+        value: {
+          selection: { id: request.selectionId, summary: expect.stringContaining('Track melody:') },
+        },
+      })
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it('music AI button requires a mount session and agent host', async () => {
+    for (const extra of [
+      {},
+      { agentSessionId: 'music-session' },
+      { agentHost: { requestAgent: vi.fn() } },
+    ]) {
+      const host = document.body.appendChild(document.createElement('div'))
+      const handle = await mountEditor(host, { ...context(), ...extra })
+      try {
+        handle.setAi!(true)
+        flushSync()
+        expect(host.querySelector('.music-toolbar [title="Open AI assistant"]')).toBeNull()
+      } finally {
+        handle.dispose()
+      }
+    }
+  })
+
   it('WAV export rejects for a zero-tempo file while the score stays open for correction', async () => {
     const doc = parseMusicFile(sample)
     doc.global.bpm = 0

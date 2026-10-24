@@ -998,8 +998,8 @@ playback inside the loop`.
 - **Theme and language**: chrome takes the tokens and `--kind-music*`; 21 languages, live.
   Selection, cursor, loop, bar-number, issue and chord-hover feedback use semantic
   light/dark tokens; the paper, notation ink and paper edge stay fixed.
-- **AI**: phase 1 has no AI control of its own; the shell's agent dock reaches the editor
-  through its agent surface. `setAi` is kept for the controls phase 2 adds.
+- **AI**: the toolbar entry opens the shell's shared agent dock through the music
+  agent surface (see Agent surface).
 
 ### Full score
 
@@ -1051,6 +1051,23 @@ branch, **Music library…**). Test: `starts a new song from a starter that play
 and accompaniment, no melody` (`apps/music/tests/mount.test.ts`).
 
 ### Agent surface
+
+The toolbar has an **AI** button with the shared assistant icon and the tooltip
+**Open AI assistant**. It is hidden until the shell calls `setAi(true)` after a provider
+is configured, and hidden again by `setAi(false)`. It also requires the mount's
+`agentSessionId` and `agentHost`. Clicking sends an `AgentLaunchRequest` with a fresh
+`requestId`, this mount's `sessionId` and `intent: 'compose'`; selected notes are captured
+on the existing surface and attached as `selectionId`. The shell opens and focuses its
+shared dock/composer for this tab. Opening it sends no provider request and changes no
+score. All edits still use the existing `music_apply` tool below.
+
+Acceptance (`apps/music/tests/mount.test.ts`): `music AI button follows provider
+availability`, `music AI button opens the shared composer for its mount session`,
+`music AI button captures selected notes for the shared composer`, `music AI button
+requires a mount session and agent host`. The batch undo test is `music surface applies
+ops as one undoable step` (`apps/music/tests/surface.test.ts`). Mocked-provider browser
+acceptance: `music toolbar opens the shared dock and answers with music tools`
+(`e2e/web/music.spec.ts`).
 
 Created with `createAgentSurface` only when `context.agentSessionId` is present, domain
 `music`:

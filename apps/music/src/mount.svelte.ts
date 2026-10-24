@@ -109,6 +109,7 @@ export async function mountEditor(
   let edited = !!importedName
   const controller = new MusicController(doc)
   const player = new Player()
+  let agent: ReturnType<typeof createMusicAgentSurface> | undefined
 
   controller.onChange = (next) => {
     edited = true
@@ -195,6 +196,16 @@ export async function mountEditor(
     player,
     strings,
     lang: context.lang,
+    aiAvailable: false,
+    onAi() {
+      const selectionId = agent!.captureSelection()
+      context.agentHost!.requestAgent({
+        requestId: crypto.randomUUID(),
+        sessionId: context.agentSessionId!,
+        intent: 'compose',
+        ...(selectionId ? { selectionId } : {}),
+      })
+    },
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
@@ -269,7 +280,6 @@ export async function mountEditor(
   }
 
   // The agent surface exists only for a shell-minted mount session (docs/spec/music.md).
-  let agent: ReturnType<typeof createMusicAgentSurface> | undefined
   if (context.agentSessionId) {
     flushSync()
     agent = createMusicAgentSurface(controller)
@@ -309,8 +319,8 @@ export async function mountEditor(
     setTheme() {
       // chrome follows the shared tokens; the score is always black on white paper
     },
-    setAi() {
-      // phase 1 has no AI control of its own; the shell's dock uses the agent surface
+    setAi(available) {
+      props.aiAvailable = available && !!agent && !!context.agentHost
     },
     ...(agent ? { agent } : {}),
     dispose() {

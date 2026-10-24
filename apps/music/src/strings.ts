@@ -41,6 +41,8 @@ export const en = {
   renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
   renderInvalidSettings:
     'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+  ai: 'AI',
+  aiOpenAssistant: 'Open AI assistant',
   // transport
   transport: 'Playback',
   play: 'Play',
