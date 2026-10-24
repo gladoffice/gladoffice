@@ -1239,6 +1239,17 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   above, with their accidental, and a trill's wavy line; pizz. and arco as text above;
   8va/8vb brackets with notes drawn an octave lower/higher; mid-bar tempos above their
   event; `words` in italics above and `rehearsal` boxed above the staff. Pedal marks use Ped. and * at the event's onset (change shows both).
+- **Schema 4 notation**: both views draw voices 5 to 8 as voices 3 and 4 (odd voices
+  stem up, even ones down, when the staff has more than one voice); staccatissimo and
+  marcato with their own signs; an arpeggio as a wavy line before the chord (VexFlow's
+  `Stroke`: a plain line for `up`, a line ending in a downward arrowhead for `down`;
+  nothing for a single pitch); and a `pedalAt` mark under the staff at the x of its time,
+  interpolated between the staff's neighbouring note starts (any voice), or the bar's
+  end, as the playback cursor is. A notes track whose preset is a drum voice
+  (`DRUM_PRESETS`) has a percussion staff in both views: percussion clef, no key
+  signature or accidentals, every note at its preset's place on the kit staff (Full
+  score) with the kit's notehead, a chord as one stroke. A bar longer than its time
+  signature (a long `partial`) is laid out and filled by its own length.
   The melody view draws repeat barlines, volta brackets, segno, coda and jump texts.
 - **Bravura** is `bravura.woff2` from `@vexflow-fonts/bravura` (SIL OFL 1.1), bundled as a
   hashed asset of our own origin and loaded only when the music editor opens. VexFlow's
@@ -1340,8 +1351,9 @@ open Full score, and its empty layout contains no non-finite widths.
     most notes are below middle C);
   - the drum tracks merge onto one percussion staff, labelled Drums, with a percussion
     clef and no key signature: kick on the bottom space (F4), snare on the third space
-    (C5), hi-hat above the top line (G5) with an x notehead; another drum-role preset
-    sits on E5.
+    (C5), hi-hat above the top line (G5) with an x notehead, ride on the top line (F5)
+    and crash above the staff (A5) with x noteheads (the measured `kickDrum`,
+    `snareDrum` and `hiHat` as kick, snare and hat); another drum-role preset sits on E5.
 - Systems break by the page width, as in the melody view, and never run past the page.
 - Read-only: a click selects the bar (see Selecting bars) and explains itself. On an auto track: the notes
   come from the chord symbols and the track's pattern, changed in the Tracks panel. On a
@@ -1534,6 +1546,12 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `musicxml completes cross-staff tuplets with rests`
 - `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`
 - `musicxml applies the pedal to every staff at its exact time and merges stop-start into change`
+- `music notation draws voices 5 to 8 like voices 3 and 4`
+- `music notation ties voices 5 to 8 across a bar line`
+- `music notation rolls a chord with a wavy line before it`
+- `music notation draws a pedal mark inside an event at its time`
+- `music notation draws a drum-voice notes track on a percussion staff`
+- `music notation lays out a bar longer than its time signature`
 - `music parse refuses a schema 3 mark in a schema 2 file`
 - `music parse refuses an ornament without its auxiliary and stray tremolo pairs`
 - `music arrange plays extreme dynamics and accents with a recovery`
