@@ -424,6 +424,8 @@ describe('re-orchestration', () => {
     const mariachiPalettes = new Set<string>()
     for (const piece of catalog.pieces) {
       const doc = parseMusicFile(readFileSync(join(root, `pieces/${piece.id}.gladmusic`)))
+      // Classical imports keep their printed instrumentation (double stops included); they are never re-orchestrated.
+      if (doc.meta.source) continue
       const arranged = arrange(doc)
       for (const track of doc.tracks)
         expect(
