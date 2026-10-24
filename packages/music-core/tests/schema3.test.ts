@@ -136,6 +136,25 @@ describe('music schema 3 file', () => {
     expect(() => parseMusicFile(JSON.stringify(kinds))).toThrow(/deviations\[1\]\.kind/)
   })
 
+  it('music file writes a corrected OMR reading as schema 3', () => {
+    const doc = score([[n(60, 4), n(62, 4), n(64, 2)]])
+    doc.meta.source = { url: 'https://example.org/scan', license: 'public-domain', deviations: [] }
+    expect(serializeText(doc)).toContain('"schema": 2')
+    doc.meta.source.deviations.push({
+      kind: 'corrected',
+      part: 'Piano',
+      measure: 1,
+      what: 'crops/bar-01.png: OMR D4, print C#4',
+      explained: 'both readings C#4; owner decision 2026-10-24',
+    })
+    const text = serializeText(doc)
+    expect(text).toContain('"schema": 3')
+    expect(parseMusicFile(text).meta.source).toEqual(doc.meta.source)
+    const old = JSON.parse(text)
+    old.schema = 2
+    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/deviations\[0\]\.kind/)
+  })
+
   it('music parse refuses a schema 3 mark in a schema 2 file', () => {
     const doc = JSON.parse(serializeText(score([[n(60, 4, { dyn: 'p' }), n(62, 4), n(64, 2)]])))
     doc.sections[0].bars[0].notes.melody[1].slur = { start: [1] }

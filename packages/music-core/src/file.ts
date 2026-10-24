@@ -252,7 +252,7 @@ export const musicDocSchema = z.strictObject({
         deviations: z
           .array(
             z.strictObject({
-              kind: z.enum(['dropped', 'approximated', 'repaired', 'differs']),
+              kind: z.enum(['dropped', 'approximated', 'repaired', 'differs', 'corrected']),
               part: z.string().max(200).optional(),
               measure: z.number().int().min(0).optional(),
               what: z.string().max(400),
@@ -415,7 +415,9 @@ export function schema3Path(doc: MusicDoc): string | undefined {
   const source = doc.meta.source
   if (source?.others) return 'meta.source.others'
   if (source?.record !== undefined) return 'meta.source.record'
-  const kind = source?.deviations.findIndex((d) => d.kind === 'repaired' || d.kind === 'differs')
+  const kind = source?.deviations.findIndex(
+    (d) => d.kind === 'repaired' || d.kind === 'differs' || d.kind === 'corrected',
+  )
   if (kind !== undefined && kind >= 0) return `meta.source.deviations[${kind}].kind`
   for (const [s, section] of doc.sections.entries())
     for (const [b, bar] of section.bars.entries()) {

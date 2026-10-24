@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import type { LibraryCatalog } from '../src/catalog'
 import { classicalMetas, classicalProblems } from '../scripts/classical'
 
@@ -116,6 +116,34 @@ describe('classical pieces', () => {
         part,
       ).toBe(true)
     }
+  })
+
+  it("the Canon's harpsichord bass is the ground except its muted bars and the final cadence", () => {
+    const doc = canon()
+    const bars = doc.sections[0]!.bars
+    const id = new Map(doc.tracks.map((track) => [track.name, track.id]))
+    const muted = new Set(record.mutedContinuoLongBars.flatMap(({ bar }) => [2 * bar - 1, 2 * bar]))
+    // the lowest sounding pitch at a tick of the bar
+    const lowest = (bar: number, part: string, tick: number) => {
+      const at: Record<number, number> = {}
+      let low: number | null = null
+      for (const e of bars[bar - 1]!.notes[id.get(part)!] ?? []) {
+        const voice = e.voice ?? 1
+        const start = at[voice] ?? 0
+        const end = start + durationTicks(e.dur)
+        if (e.pitch !== null && !e.grace && start <= tick && tick < end)
+          low = Math.min(low ?? 999, e.pitch, ...(e.chord ?? []))
+        at[voice] = end
+      }
+      return low
+    }
+    const differ: number[] = []
+    for (let bar = 1; bar <= bars.length; bar++)
+      for (const tick of [0, 96])
+        if (lowest(bar, 'Continuo LH', tick) !== lowest(bar, 'Cello', tick)) differ.push(bar)
+    expect(muted.size).toBeGreaterThan(0)
+    expect([...new Set(differ)]).toEqual([...[...muted].sort((a, b) => a - b), 113])
+    expect(lowest(113, 'Continuo LH', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
   })
 
   it('classical pieces are in the catalogue with their composer as author', () => {

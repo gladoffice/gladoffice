@@ -82,7 +82,9 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   the manuscript (p.3, system 2; the bass on p.1, system 1) and Seiffert (bar 57) end
   all parts together on one short note and rests: a strict canon and an endless ground
   cannot both stop there. The exemption is exactly that: each string part plays one
-  note at the start of bar 113, then rests to the end.
+  note at the start of bar 113, then rests to the end. The harpsichord's lowest note equals the
+  cello's on every half bar, except the bars the record lists as muted and the final
+  cadence (its D2 is printed an octave below the cello).
 
 ### Facets
 
@@ -292,6 +294,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
 - `the Canon is a strict canon over the ground except its final cadence`
+- `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
 
 Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.ts`):
 

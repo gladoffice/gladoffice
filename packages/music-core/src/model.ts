@@ -278,8 +278,8 @@ export interface Global {
 }
 /** One place where an import had to drop or approximate something (docs/spec/music.md, Interchange). */
 export interface Deviation {
-  /** `repaired` and `differs`: schema 3, for a piece restored from several sources */
-  kind: 'dropped' | 'approximated' | 'repaired' | 'differs'
+  /** `repaired`, `differs` and `corrected`: schema 3 (Classical and public-domain imports) */
+  kind: 'dropped' | 'approximated' | 'repaired' | 'differs' | 'corrected'
   /** the source part (import) or track (export), by name or id */
   part?: string
   /** 1-based measure number as the source writes it */
