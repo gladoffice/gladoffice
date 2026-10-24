@@ -33,6 +33,7 @@
     type BarSelection,
   } from './loop'
   import type { Address, MusicController } from './controller.svelte'
+  import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
 
@@ -266,6 +267,20 @@
     '7': 1,
   }
 
+  let panelTab = $state<'tracks' | 'master' | 'song' | 'marks'>('tracks')
+  /** What the Marks tools edit: the selected notes, else the first event of the selected bar. */
+  const markTarget = $derived.by<MarkTarget | null>(() => {
+    void controller.revision
+    if (view !== 'melody') return null
+    const list = selected.length ? selected : currentBar ? [{ ...currentBar, note: 1 }] : []
+    return list.length ? { doc: controller.doc, track: controller.track, selected: list } : null
+  })
+  /** Marks ops as one undoable step; null explains why nothing was changed. */
+  function runMarks(ops: MarkOp[] | null, refused: MusicKey): void {
+    if (!ops) message = { key: refused }
+    else if (ops.length) apply(ops)
+  }
+
   function keydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement
     if (
@@ -296,6 +311,10 @@
     else if (key === '0' || key === 'Delete' || key === 'Backspace') rest()
     else if (key === 'n' || key === 'N') stepInput()
     else if (key === 'c' || key === 'C') openSelectedChord()
+    else if ((key === 's' || key === 'S') && markTarget)
+      runMarks(toggleSlur(markTarget), 'slurNeedsTwo')
+    else if ((key === '<' || key === '>') && markTarget)
+      runMarks(setHairpin(markTarget, key === '<' ? 'cresc' : 'dim'), 'editRefused')
     else if (key === ' ') togglePlay()
     else if (key === 'Escape') {
       controller.select(null)
@@ -676,6 +695,19 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
       </button>
     </div>
+    <div class="music-group" role="group" aria-label={t('marks')}>
+      <button
+        type="button"
+        class="music-tool"
+        aria-pressed={panelTab === 'marks'}
+        aria-label={t('marks')}
+        title={t('marksTooltip')}
+        onclick={() => (panelTab = panelTab === 'marks' ? 'tracks' : 'marks')}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 10.5c3-5 8-5 11 0" /></svg>
+        <span class="music-tool-label">{t('marks')}</span>
+      </button>
+    </div>
     <div class="music-group" role="group" aria-label={t('bars')}>
       <button
         type="button"
@@ -766,7 +798,15 @@
         hint = { key: track ? 'fullAutoHint' : 'fullReadOnly', track }
       }}
     />
-    <Panel {controller} {strings} {apply} />
+    <Panel
+      {controller}
+      {strings}
+      {apply}
+      bind:tab={panelTab}
+      {markTarget}
+      marksReadOnly={view !== 'melody'}
+      {runMarks}
+    />
   </div>
 
   <div class="music-status">

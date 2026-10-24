@@ -1108,7 +1108,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   brief's list was one off). 1 = 64th and 2 = 32nd.
   `.` toggles one dot (including on 16ths and 32nds); a 64th refuses the dot and asks
   for a longer value. Imported double dots remain visible. `0` and Delete make a rest, N inserts a copy of the selected note
-  after it and selects it. Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y) undo and redo.
+  after it and selects it. S, < and > add a slur or hairpin (Editing marks). Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y) undo and redo.
   The score is in the Tab order; Alt+↑/↓ switches notes tracks at the same musical
   position, and ←/→ starts or moves note selection across bars. Shortcuts run only on
   the score surface or editor body; native controls keep Space and Enter activation.
@@ -1126,7 +1126,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   without one; the full score remains read-only for notes and chords.
 - **Panel**: per track the preset, every preset parameter (sliders), gain, pan, reverb send,
   mute and solo; the master (reverb, drive, gain, limiter); song settings (title,
-  composer, tempo, key, time signature).
+  composer, tempo, key, time signature); the Marks tab (Editing marks).
 - **Transport**: play, stop, loop, tempo. Playback renders in a module Worker (same
   origin, `worker-src 'self'`) and plays through one `AudioBufferSourceNode`. After an
   edit the next render replaces the buffer; playing continues from the same place, in the
@@ -1214,6 +1214,62 @@ left to write (`apps/music/src/starter.ts`). While no notes track has a note, a 
 says so and offers **Open the example song** (and, once the music library is on this
 branch, **Music library…**). Test: `starts a new song from a starter that plays: chords
 and accompaniment, no melody` (`apps/music/tests/mount.test.ts`).
+
+### Editing marks
+
+The schema 3 marks (Schema 3: performance marks) can be edited by hand, not only by the
+AI tool (owner, 2026-10-24). The panel has a fourth tab, **Marks**, next to Tracks,
+Master and Song; the toolbar's **Marks** button opens it. It works on the melody
+score's note selection, so it moves to the bottom with the panel on narrow screens and
+takes the chrome tokens in both themes. The full score stays read-only: there the tab
+says so and its controls are disabled; marks made in the melody score show in both views.
+
+Every control builds `set_expression` ops (`apps/music/src/marks.ts`), the same op the
+AI tool uses, and applies them as one undoable step. A refused or empty change explains
+itself in the status bar. The controls show the marks of the first selected event, so
+selecting a marked note and choosing another value (or None) changes or removes it;
+there is no separate hit-testing of marks.
+
+- **On the selected notes** (one voice, the first to the last selected event):
+  - **Slur**: Add slur starts a slur on the first note and ends it on the last, with the
+    lowest number 1–16 the track does not use (else one not open over the selection);
+    it needs two events. Remove slur removes every slur that starts or ends on a
+    selected event, both of its ends, and open starts there.
+  - **Dynamic**: None, pppp–ffff on the first event; an accent (sf, sfz, sffz, fz, rf,
+    rfz, fp, sfp, sfpp, fzp) on every selected note.
+  - **Hairpin**: None, crescendo or diminuendo wedge, or the words cresc. / dim. with a
+    dashed line, from the first event to the last (`hairpin: 'end'` there unless the
+    last carries a dynamic). None clears hairpins in the selection.
+  - **Ornament**: None, trill, trill with wavy line, turn, delayed turn, inverted turn,
+    delayed inverted turn, mordent, inverted mordent on every selected note; the
+    auxiliaries come from the key, as `set_expression` does.
+  - **Tremolo**: None, 1–3 slashes, or unmeasured (three slashes, `unmeasured`) on every
+    selected note.
+  - **pizz. / arco**: None, pizz. or arco from the first event on.
+  - **Octave line**: None, 8va or 8vb from the first event, with `end` on the voice's
+    next event (none at the end of the score); marks inside the new bracket are
+    removed. None removes the marks in the selection and the `end` after it.
+- **At the position** (the first selected event, or the first event of a selected bar):
+  - **Expression text**: free text (at most 120 characters) or a preset (dolce,
+    espressivo, cantabile, marcato, solo, morendo, written in Italian in every
+    language) added to the event's `words` once; × on a word removes it.
+  - **Rehearsal mark**: the typed text, or the next letter after the track's last
+    rehearsal letter (A, B, …, Z, AA); Remove clears it.
+- **Keys** (melody score, MuseScore's defaults, no clash with the keys above): **S**
+  adds a slur over the selection, or removes it when exactly that slur is there; **<**
+  and **>** add a crescendo or diminuendo hairpin over it.
+
+Tests (`apps/music/tests/marks.test.ts`): `music marks: a slur runs from the first
+selected note to the last with a free number`, `music marks: remove slur takes both ends
+of every slur touching the selection`, `music marks: S toggles the slur over exactly the
+selection`, `music marks: tremolo and ornaments go on every selected note, rests
+skipped`, `music marks: a level dynamic marks the first note, an accent every selected
+note`, `music marks: pizz. and arco mark the first selected note`, `music marks: 8va
+spans the selection and ends on the next event`, `music marks: a hairpin or text
+crescendo spans the selection`, `music marks: expression words and rehearsal marks at
+the first selected note`; `music marks tab edits the selection through undoable ops`
+(`apps/music/tests/editing.test.ts`); browser: `music marks: slur, trill and pizz. are
+saved and undone` (`e2e/web/music-marks.spec.ts`).
 
 ### Agent surface
 
@@ -1480,3 +1536,14 @@ offset`, `<preset> starts and ends without a click`, `<preset> decays after the 
 - `music editor opens the sample, plays, edits a note and exports wav and mp3` (E2E, Chromium)
 - `music editor makes no third-party requests` (E2E: no jsDelivr font fetch)
 - `check-web-build keeps music out of the initial shell bundle`
+- `music marks: a slur runs from the first selected note to the last with a free number`
+- `music marks: remove slur takes both ends of every slur touching the selection`
+- `music marks: S toggles the slur over exactly the selection`
+- `music marks: tremolo and ornaments go on every selected note, rests skipped`
+- `music marks: a level dynamic marks the first note, an accent every selected note`
+- `music marks: pizz. and arco mark the first selected note`
+- `music marks: 8va spans the selection and ends on the next event`
+- `music marks: a hairpin or text crescendo spans the selection`
+- `music marks: expression words and rehearsal marks at the first selected note`
+- `music marks tab edits the selection through undoable ops`
+- `music marks: slur, trill and pizz. are saved and undone`

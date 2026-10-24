@@ -25,21 +25,31 @@
     trackName,
   } from './names'
   import { translate, type MusicKey, type MusicStrings } from './strings'
+  import MarksPanel from './MarksPanel.svelte'
+  import type { MarkOp, MarkTarget } from './marks'
   import type { Params } from '@gladoffice/i18n'
 
   let {
     controller,
     strings,
     apply,
+    tab = $bindable('tracks'),
+    markTarget,
+    marksReadOnly,
+    runMarks,
   }: {
     controller: MusicController
     strings: MusicStrings
     /** run ops as one undoable step; false when they were refused */
     apply: (ops: unknown[]) => boolean
+    tab?: 'tracks' | 'master' | 'song' | 'marks'
+    /** what the Marks tab edits: the shown track and the selection */
+    markTarget: MarkTarget | null
+    marksReadOnly: boolean
+    runMarks: (ops: MarkOp[] | null, refused: MusicKey) => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
-  let tab = $state<'tracks' | 'master' | 'song'>('tracks')
   let open = $state<Record<string, boolean>>({})
   const doc = $derived(controller.doc)
 
@@ -58,7 +68,7 @@
 
 <aside class="music-panel" aria-label={t('panel')}>
   <div class="music-tabs" role="tablist">
-    {#each [['tracks', 'tracks'], ['master', 'master'], ['song', 'song']] as [id, key] (id)}
+    {#each [['tracks', 'tracks'], ['master', 'master'], ['song', 'song'], ['marks', 'marks']] as [id, key] (id)}
       <button
         type="button"
         role="tab"
@@ -284,6 +294,8 @@
         <span>{t('limiter')}</span>
       </label>
     </div>
+  {:else if tab === 'marks'}
+    <MarksPanel {strings} target={markTarget} readOnly={marksReadOnly} run={runMarks} />
   {:else}
     <div class="music-panel-body" role="tabpanel">
       <label class="music-field wide">
