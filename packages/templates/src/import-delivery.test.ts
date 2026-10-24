@@ -930,7 +930,7 @@ describe("Dot's translations of new templates (the translations step)", () => {
       fonts: { 'p1/note': 'Lora' },
       sizes: { 'p1/title': 40 },
     }
-    const r = deliveredTranslation(template, tr, 'es', 'zh', families)
+    const r = deliveredTranslation(template, tr, 'es', 'zh', families)!
     expect(r.hold).toBeUndefined()
     const fonts = r.translation.fonts
     expect(Object.keys(fonts).sort()).toEqual(['p1/count', 'p1/note', 'p1/title'])
