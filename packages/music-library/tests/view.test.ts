@@ -117,6 +117,32 @@ describe('library view', () => {
     )
   })
 
+  it('Classical masterpieces on the left lists the Canon with its composer and source line', async () => {
+    await mount()
+    const nav = document.querySelector('nav')!
+    const entries = [...nav.querySelectorAll('button')]
+    const classical = entries.find((b) => b.textContent?.startsWith('Classical masterpieces'))!
+    // right after All music
+    expect(entries.indexOf(classical)).toBe(1)
+    await fireEvent.click(classical)
+    const pieces = catalog.pieces.filter((p) => p.collection === 'classical')
+    await waitFor(() => expect(rows().length).toBe(pieces.length))
+    expect(classical.getAttribute('aria-pressed')).toBe('true')
+    const canon = rows().find((row) => row.textContent?.includes("Pachelbel's Canon"))!
+    expect(canon.querySelector('.ml-col-style')!.textContent).toBe('Baroque and classical')
+    expect(canon.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
+    expect(canon.querySelector('.ml-source')!.textContent).toBe(
+      'Johann Pachelbel · from a public-domain score',
+    )
+    // a baroque-style piece composed for the library is not listed
+    const baroque = catalog.pieces.find((p) => p.style === 'baroque' && !p.collection)!
+    expect(rows().some((row) => row.textContent?.includes(baroque.name))).toBe(false)
+    // other rows have no source line
+    await fireEvent.click(entries[0]!)
+    await waitFor(() => expect(rows().length).toBe(60))
+    expect(rows()[0]!.querySelector('.ml-source')).toBeNull()
+  })
+
   it('▶ previews a row and another row switches the preview', async () => {
     const { player } = await mount()
     const [first, second] = rows()

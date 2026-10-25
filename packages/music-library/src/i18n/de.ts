@@ -21,6 +21,8 @@ export default {
   done: 'Fertig',
   styles: 'Musikstile',
   allMusic: 'Alle Musik',
+  collection_classical: 'Klassische Meisterwerke',
+  fromPublicDomain: '{composer} · aus einer gemeinfreien Partitur',
   columnName: 'Name',
   columnStyle: 'Stil',
   columnMood: 'Stimmung',

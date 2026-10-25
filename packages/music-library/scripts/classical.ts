@@ -25,6 +25,48 @@ export const CLASSICAL_SOURCE = '../music-library/classical'
 export interface ClassicalMeta extends PieceMeta {
   /** the `.gladmusic` path under the classical source folder */
   from: string
+  /** track id → the name the library shows (presentation only; Classical pieces, Track names) */
+  trackNames?: Record<string, string>
+  /** section id → the name the library shows (presentation only, as `trackNames`) */
+  sectionNames?: Record<string, string>
+}
+
+/** A presentation change the repair record lists: a track or section shown under another name. */
+interface Presentation {
+  track?: string
+  section?: string
+  from: string
+  to: string
+}
+
+/**
+ * The score with `trackNames` and `sectionNames` applied; each rename must be in the
+ * record's `presentation` with the source's old name, so the record shows it is not a
+ * note change.
+ */
+export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown): MusicDoc {
+  const listed = (record as { presentation?: Presentation[] }).presentation ?? []
+  const check = (kind: 'track' | 'section', id: string, from: string | undefined, to: string) => {
+    if (from === undefined) throw new Error(`${meta.id}: ${kind}Names names no ${kind} ${id}`)
+    if (!listed.some((e) => e[kind] === id && e.from === from && e.to === to))
+      throw new Error(`${meta.id}: the record's presentation does not list ${kind} ${id} → "${to}"`)
+  }
+  for (const [id, name] of Object.entries(meta.trackNames ?? {}))
+    check('track', id, doc.tracks.find((t) => t.id === id)?.name, name)
+  for (const [id, name] of Object.entries(meta.sectionNames ?? {}))
+    check('section', id, doc.sections.find((s) => s.id === id)?.name, name)
+  if (!meta.trackNames && !meta.sectionNames) return doc
+  return {
+    ...doc,
+    tracks: doc.tracks.map((track) =>
+      meta.trackNames?.[track.id] ? { ...track, name: meta.trackNames[track.id]! } : track,
+    ),
+    sections: doc.sections.map((section) =>
+      meta.sectionNames?.[section.id]
+        ? { ...section, name: meta.sectionNames[section.id]! }
+        : section,
+    ),
+  }
 }
 
 /** Why a classical score cannot ship, or none (Classical pieces, Gate). */
@@ -69,9 +111,13 @@ export function addClassical(
     if (!styleOrder.has(meta.style)) throw new Error(`${meta.id}: unknown style ${meta.style}`)
     if (taken.has(meta.name.trim().toLowerCase()))
       throw new Error(`${meta.id}: the name "${meta.name}" is taken`)
-    if (!existsSync(join(PACKAGE, 'classical', `${meta.id}.repairs.json`)))
-      throw new Error(`${meta.id}: no repair record`)
-    const doc = parseMusicFile(readFileSync(join(source, meta.from)))
+    const recordFile = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
+    if (!existsSync(recordFile)) throw new Error(`${meta.id}: no repair record`)
+    const doc = renameTracks(
+      parseMusicFile(readFileSync(join(source, meta.from))),
+      meta,
+      JSON.parse(readFileSync(recordFile, 'utf8')),
+    )
     const problems = classicalProblems(doc)
     if (problems.length) throw new Error(`${meta.id}: ${problems.join('; ')}`)
     ready.push({ meta, doc, composer: doc.meta.composer!.trim() })

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Search (docs/spec/music-library.md, Library view › Search): names, descriptions, style
- * names, places, regions, moods, uses, instruments, mode, meter and author, in English and
+ * names, places, regions, moods, uses, instruments, collection, mode, meter and author, in English and
  * in the interface language. Every word must match; a Latin word matches the start of a
  * word, a word in a script without spaces anywhere. Ranked name first, then style and
  * place, then tags, then description; ties keep the catalogue order.
@@ -60,6 +60,7 @@ export function buildSearchIndex(catalog: LibraryCatalog, texts: SearchTexts): S
       ...piece.uses.flatMap((use) => [use, ...words(`use_${use}`)]),
       ...piece.instruments.flatMap((instrument) => words(`instrument_${instrument}`)),
       ...(piece.loop ? words('loopsOnly', 'loopBadge') : []),
+      ...(piece.collection ? words(`collection_${piece.collection}`) : []),
       ...words(`mode_${modeOf(piece.key)}`),
       piece.key,
       piece.meter,

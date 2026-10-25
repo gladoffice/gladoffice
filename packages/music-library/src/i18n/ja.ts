@@ -21,6 +21,8 @@ export default {
   done: '完了',
   styles: 'ジャンル',
   allMusic: 'すべての曲',
+  collection_classical: 'クラシックの名曲',
+  fromPublicDomain: '{composer} · パブリックドメインの楽譜より',
   columnName: '曲名',
   columnStyle: 'ジャンル',
   columnMood: 'ムード',

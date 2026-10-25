@@ -4,7 +4,7 @@
   // filters, styles on the left, previews and Open.
   import { onDestroy, onMount, untrack } from 'svelte'
   import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
-  import { STYLE_GROUPS } from './catalog'
+  import { COLLECTIONS, STYLE_GROUPS } from './catalog'
   import {
     LENGTH_BANDS,
     TEMPO_BANDS,
@@ -55,7 +55,7 @@
   let names = $state.raw<Record<string, [string, string]> | null>(null)
   let descriptions = $state.raw<Record<string, string> | null>(null)
   let query = $state('')
-  let selection = $state<Record<Exclude<Facet, 'style'>, string[]>>({
+  let selection = $state<Record<Exclude<Facet, 'style' | 'collection'>, string[]>>({
     mood: [],
     use: [],
     instrument: [],
@@ -64,7 +64,10 @@
     length: [],
     loop: [],
   })
-  /** the left column: a group, a region or a style id; null is All music */
+  /**
+   * the left column: a group, a region or a style id, or `collection:<id>` for a
+   * collection (Classical masterpieces); null is All music
+   */
   let scope = $state<string | null>(null)
   let openFacet = $state<Listed | null>(null)
   let visible = $state(PAGE)
@@ -133,7 +136,8 @@
   const styles = $derived(new Map((catalog?.styles ?? []).map((style) => [style.id, style])))
   const styleName = (style: LibraryStyle | undefined) =>
     style ? label(strings, `style_${style.id}`, style.name) : ''
-  const valueLabel = (facet: Exclude<Facet, 'style'>, value: string): string => {
+  const COLLECTION = 'collection:'
+  const valueLabel = (facet: Exclude<Facet, 'style' | 'collection'>, value: string): string => {
     if (facet === 'loop') return t('loopsOnly')
     return label(strings, `${facet}_${value}`, value)
   }
@@ -155,11 +159,20 @@
   })
   const chosen = $derived<Selection>({
     ...selection,
-    ...(scope && catalog ? { style: resolveStyles(catalog, [scope]) } : {}),
+    ...(scope?.startsWith(COLLECTION)
+      ? { collection: [scope.slice(COLLECTION.length)] }
+      : scope && catalog
+        ? { style: resolveStyles(catalog, [scope]) }
+        : {}),
   })
   const shown = $derived(catalog ? filterPieces(catalog, chosen, searched) : [])
+  // the left column's counts follow the search and filters, not its own choice
+  const unscoped = $derived<Selection>({ ...chosen, style: [], collection: [] })
   const styleCounts = $derived(
-    catalog ? facetCounts(catalog, { ...chosen, style: [] }, 'style', searched) : new Map(),
+    catalog ? facetCounts(catalog, unscoped, 'style', searched) : new Map(),
+  )
+  const collectionCounts = $derived(
+    catalog ? facetCounts(catalog, unscoped, 'collection', searched) : new Map(),
   )
   const sum = (ids: string[]) => ids.reduce((total, id) => total + (styleCounts.get(id) ?? 0), 0)
   const filtered = $derived(Object.values(selection).some((values) => values.length))
@@ -170,6 +183,14 @@
     const entries: { id: string | null; label: string; level: number; count: number }[] = [
       { id: null, label: t('allMusic'), level: 0, count: sum([...styles.keys()]) },
     ]
+    for (const collection of COLLECTIONS)
+      if (catalog.pieces.some((piece) => piece.collection === collection))
+        entries.push({
+          id: `${COLLECTION}${collection}`,
+          label: t(`collection_${collection}`),
+          level: 0,
+          count: collectionCounts.get(collection) ?? 0,
+        })
     for (const group of STYLE_GROUPS) {
       const inGroup = catalog.styles.filter((style) => style.group === group)
       if (!inGroup.length) continue
@@ -203,7 +224,9 @@
   })
 
   /** a listed facet's values, most pieces first; chosen ones stay at 0 */
-  function facetValues(facet: Exclude<Facet, 'style'>): { value: string; count: number }[] {
+  function facetValues(
+    facet: Exclude<Facet, 'style' | 'collection'>,
+  ): { value: string; count: number }[] {
     if (!catalog) return []
     const counts = facetCounts(catalog, chosen, facet, searched)
     for (const value of selection[facet]) if (!counts.has(value)) counts.set(value, 0)
@@ -214,7 +237,7 @@
           b.count - a.count || valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
       )
   }
-  function toggle(facet: Exclude<Facet, 'style'>, value: string): void {
+  function toggle(facet: Exclude<Facet, 'style' | 'collection'>, value: string): void {
     const values = selection[facet]
     selection[facet] = values.includes(value)
       ? values.filter((entry) => entry !== value)
@@ -518,6 +541,10 @@
                   ><span class="ml-name-text">{name}</span>{#if piece.loop}<span
                       class="ml-loop"
                       title={t('loopTitle')}>{t('loopBadge')}</span
+                    >{/if}{#if piece.collection === 'classical'}<span class="ml-source"
+                      >{t('fromPublicDomain', {
+                        composer: catalog.authors[piece.author] ?? '',
+                      })}</span
                     >{/if}</span
                 >
                 <span class="ml-col-style">{styleName(styles.get(piece.style))}</span>
@@ -911,6 +938,20 @@
     gap: 8px;
     min-width: 0;
     font-weight: 600;
+  }
+  .ml-name:has(.ml-source) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .ml-source {
+    flex-basis: 100%;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .ml-name-text {
     min-width: 0;

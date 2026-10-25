@@ -68,6 +68,9 @@ let fonts: Promise<void> | undefined
 /** Bravura from our own origin; VexFlow never reaches its default host (jsDelivr). */
 export function loadNotationFont(): Promise<void> {
   fonts ??= (async () => {
+    // no font loading outside a browser (the CLI's jsdom): the score export outlines the
+    // glyphs from the font's file itself, VexFlow only needs the family's name
+    if (typeof FontFace === 'undefined') return void VexFlow.setFonts('Bravura')
     const own = new URL(bravuraUrl, document.baseURI)
     Font.HOST_URL = new URL('./', own).href
     await Font.load('Bravura', own.href)
@@ -126,6 +129,12 @@ export interface StaffSpec {
 }
 export interface SystemSpec {
   width: number
+  /**
+   * Print layout only (score-export.ts): each staff's top line and the system's height,
+   * in place of the editor's fixed STAVE_Y and STAFF_GAP
+   */
+  staffTops?: number[]
+  height?: number
   bars: BarSpec[]
   key: KeyInfo
   timeSig: [number, number]
@@ -336,7 +345,8 @@ export function staveNotes(
 export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
   target.replaceChildren()
   const renderer = new Renderer(target as HTMLDivElement, Renderer.Backends.SVG)
-  renderer.resize(spec.width, systemHeight(spec.staves.length))
+  renderer.resize(spec.width, spec.height ?? systemHeight(spec.staves.length))
+  const staffY = (s: number) => spec.staffTops?.[s] ?? STAVE_Y + s * STAFF_GAP
   const context = renderer.getContext()
   type Placed = {
     note: StaveNote
@@ -371,7 +381,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const signature = timeSig.join('/')
     const marks = bar.marks ?? {}
     const staves = spec.staves.map((staff, s) => {
-      const stave = new Stave(bar.x, STAVE_Y + s * STAFF_GAP, bar.width)
+      const stave = new Stave(bar.x, staffY(s), bar.width)
       if (bar.clefAndKey) stave.addClef(staff.clef)
       if (staff.clef !== 'percussion' && (bar.clefAndKey || bar.previousKey))
         stave.addKeySignature(key.signature, bar.previousKey)
@@ -415,7 +425,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     if (marks.ending) above[0]!.push({ x0: bar.x, x1: right, y0: top - 134, y1: top - 30 })
     if (marks.segno || marks.coda)
       above[0]!.push({ x0: bar.x, x1: bar.x + 40, y0: top - 120, y1: top - 40 })
-    if (bar.ramp) above[0]!.push({ x0: bar.x, x1: right, y0: STAVE_Y - 22, y1: STAVE_Y - 4 })
+    if (bar.ramp) above[0]!.push({ x0: bar.x, x1: right, y0: staffY(0) - 22, y1: staffY(0) - 4 })
     const notesX = Math.max(...staves.map((stave) => stave.getNoteStartX()))
     for (const stave of staves) stave.setNoteStartX(notesX).draw()
     // Jump texts may coexist (D.S. al Fine, for example), so draw each explicitly.
@@ -434,14 +444,14 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           .fillText(
             text,
             Math.max(bar.x, bar.x + bar.width - context.measureText(text).width - 6),
-            STAVE_Y + 24,
+            staffY(0) + 24,
           )
           .restore()
       })
     if (bar.ramp)
       group('music-ramp', () => {
         context.save().setFont('serif', 12, 'normal', 'italic')
-        const y = STAVE_Y - 9
+        const y = staffY(0) - 9
         let from = bar.x + 6
         if (bar.ramp!.first) {
           context.fillText(bar.ramp!.text, from, y)
@@ -675,7 +685,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
   /** where continued marks start and end at the system's edges */
   const systemStart = drawn[0]?.notesX ?? 0
   const systemEnd = lastBar ? lastBar.x + lastBar.width - 4 : 0
-  const topLine = (s: number) => firstStaves[s]?.getYForLine(0) ?? STAVE_Y + s * STAFF_GAP
+  const topLine = (s: number) => firstStaves[s]?.getYForLine(0) ?? staffY(s)
   const bottomLine = (s: number) => firstStaves[s]?.getYForLine(4) ?? topLine(s) + 40
   const near = (p: Placed, x0: number, x1: number) => {
     const x = p.note.getAbsoluteX()

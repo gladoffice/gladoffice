@@ -322,6 +322,10 @@ const TOOLS: ToolSpec[] = [
       style: words(
         'Style ids (lofi, celtic, k-pop…), groups (background, other, game, world) or regions (east-asia, europe, latin-america, africa…).',
       ),
+      collection: words(
+        'Collections: classical (Classical masterpieces: classical works restored from public-domain scores, with their composer).',
+        ['classical'],
+      ),
       mood: words('Moods: warm, calm, playful, nostalgic, epic, tense…'),
       use: words(
         'Uses: background, video, slides, study, intro, outro, event, vlog, trailer, game, podcast, kids, ad, meditation, social-media, product-demo, animation.',
@@ -824,7 +828,7 @@ export function createWorkspaceControl(
       return host.musicLibrary({
         ...(typeof input.query === 'string' ? { query: input.query.trim() } : {}),
         ...Object.fromEntries(
-          ['style', 'mood', 'use', 'instrument', 'place', 'tempo', 'length']
+          ['style', 'collection', 'mood', 'use', 'instrument', 'place', 'tempo', 'length']
             .filter((name) => list(name)?.length)
             .map((name) => [name, list(name)]),
         ),

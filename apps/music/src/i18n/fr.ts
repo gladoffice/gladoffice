@@ -17,6 +17,12 @@ export default {
   exportWav24Item: 'WAV (24 bits)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportFlac: 'FLAC (sans perte)…',
+  exportPdf: 'Partition PDF…',
+  exportSvg: 'Image de la partition (SVG)…',
+  exportPng: 'Image de la partition (PNG)…',
+  exportAccompaniment: 'Inclure les pistes d’accompagnement',
+  flacUnavailable: 'Ce navigateur ne peut pas exécuter l’encodeur FLAC. Choisissez plutôt WAV.',
   opusUnavailable: 'Ce navigateur ne peut pas encoder en Ogg Opus. Choisissez plutôt MP3 ou WAV.',
   mp3Unavailable: 'Ce navigateur ne peut pas exécuter l’encodeur MP3. Choisissez plutôt WAV.',
   importFailed:

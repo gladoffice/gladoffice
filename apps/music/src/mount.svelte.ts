@@ -43,7 +43,13 @@ const EXPORT_FORMATS: SaveFormat[] = [
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg' },
   { id: 'ogg', extensions: ['ogg'], mimeType: 'audio/ogg' },
+  { id: 'flac', extensions: ['flac'], mimeType: 'audio/flac' },
+  { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
+  { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
+  { id: 'png', extensions: ['png'], mimeType: 'image/png' },
 ]
+const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'flac'])
+const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
 const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
 
@@ -83,7 +89,8 @@ export async function mountEditor(
     audioExportFormats(),
   ])
   const exportFormats = EXPORT_FORMATS.filter(
-    (format) => (format.id !== 'mp3' && format.id !== 'ogg') || audioFormats.includes(format.id),
+    (format) =>
+      !AUDIO_EXPORTS.has(format.id) || audioFormats.includes(format.id as 'mp3' | 'ogg' | 'flac'),
   )
   let initialReport: InterchangeNote[] = []
   let initialMix: MixNote[] = []
@@ -182,12 +189,20 @@ export async function mountEditor(
       const result = exportMidi($state.snapshot(controller.doc))
       bytes = result.bytes
       await showReport(result.report)
+    } else if (SCORE_EXPORTS.has(format)) {
+      const { exportScore } = await import('./score-export')
+      bytes = await exportScore($state.snapshot(controller.doc), format as 'pdf', {
+        lang: props.lang,
+        strings: props.strings,
+        // the export follows the score's Show accompaniment tracks
+        accompaniment: props.accompaniment,
+      })
     } else {
       const buffer = await player.current()
       bytes =
         format === 'wav'
           ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
-          : await encodeAudio(buffer, format as 'mp3' | 'ogg')
+          : await encodeAudio(buffer, format as 'mp3' | 'ogg' | 'flac')
     }
     return {
       id: crypto.randomUUID(),

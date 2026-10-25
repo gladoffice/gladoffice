@@ -17,6 +17,13 @@ export default {
   exportWav24Item: 'WAV (24-Bit)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportFlac: 'FLAC (verlustfrei)…',
+  exportPdf: 'PDF-Partitur…',
+  exportSvg: 'Partiturbild (SVG)…',
+  exportPng: 'Partiturbild (PNG)…',
+  exportAccompaniment: 'Begleitspuren einbeziehen',
+  flacUnavailable:
+    'Dieser Browser kann den FLAC-Encoder nicht ausführen. Wählen Sie stattdessen WAV.',
   opusUnavailable:
     'Dieser Browser kann nicht in Ogg Opus kodieren. Wählen Sie stattdessen MP3 oder WAV.',
   mp3Unavailable:

@@ -13,6 +13,8 @@ export interface LibraryQuery {
   query?: string
   /** style ids, groups (`world`) or regions (`europe`) */
   style?: string[]
+  /** `classical`: the Classical masterpieces */
+  collection?: string[]
   mood?: string[]
   use?: string[]
   instrument?: string[]
@@ -39,6 +41,8 @@ export interface LibraryResult {
   key: string
   meter: string
   author: string
+  /** `classical` for a piece of the Classical masterpieces */
+  collection?: string
 }
 
 export async function queryLibrary(
@@ -68,6 +72,7 @@ export async function queryLibrary(
     : catalog.pieces
   const selection: Selection = {
     ...(request.style?.length ? { style: resolveStyles(catalog, request.style) } : {}),
+    ...(request.collection ? { collection: request.collection } : {}),
     ...(request.mood ? { mood: request.mood.map((v) => v.toLowerCase()) } : {}),
     ...(request.use ? { use: request.use } : {}),
     ...(request.instrument ? { instrument: request.instrument } : {}),
@@ -101,6 +106,7 @@ export async function queryLibrary(
         key: piece.key,
         meter: piece.meter,
         author: catalog.authors[piece.author] ?? '',
+        ...(piece.collection ? { collection: piece.collection } : {}),
       }
     }),
   }

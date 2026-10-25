@@ -21,6 +21,8 @@ export default {
   done: 'Listo',
   styles: 'Estilos',
   allMusic: 'Toda la música',
+  collection_classical: 'Obras maestras clásicas',
+  fromPublicDomain: '{composer} · de una partitura de dominio público',
   columnName: 'Nombre',
   columnStyle: 'Estilo',
   columnMood: 'Ambiente',

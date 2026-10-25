@@ -21,6 +21,8 @@ export default {
   done: 'เสร็จสิ้น',
   styles: 'แนวเพลง',
   allMusic: 'เพลงทั้งหมด',
+  collection_classical: 'ผลงานคลาสสิกชั้นเยี่ยม',
+  fromPublicDomain: '{composer} · จากโน้ตเพลงที่เป็นสาธารณสมบัติ',
   columnName: 'ชื่อ',
   columnStyle: 'แนวเพลง',
   columnMood: 'อารมณ์',

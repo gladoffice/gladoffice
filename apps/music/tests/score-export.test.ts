@@ -1,0 +1,236 @@
+// SPDX-License-Identifier: Apache-2.0
+// The score as a PDF and an image (docs/spec/music.md, Score PDF and image). jsdom has no
+// canvas, so text metrics come from a stub; the music font and the PDF text faces are
+// read from the workspace as the browser would fetch them from our own origin.
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { PDFDocument } from 'pdf-lib'
+import { pdfToText } from '@gladoffice/file-parse'
+import { parseMusicFile } from '@gladoffice/music-core'
+import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
+import { drawScore, exportScore, paperFor, writtenSystems } from '../src/score-export'
+import { systemHeight } from '../src/notation'
+import { en } from '../src/strings'
+
+vi.mock('../src/notation', async (original) => ({
+  ...(await original<typeof import('../src/notation')>()),
+  // jsdom has no FontFace: VexFlow only needs the family's name to write its glyphs
+  loadNotationFont: async () => (await import('vexflow/core')).VexFlow.setFonts('Bravura'),
+}))
+
+const ROOT = join(import.meta.dirname, '..', '..', '..')
+const bravura = createRequire(join(ROOT, 'apps', 'music', 'package.json')).resolve(
+  '@vexflow-fonts/bravura/bravura.woff2',
+)
+
+beforeAll(() => {
+  const metrics = (text: string) => ({
+    width: 10 * Math.max(1, text.length),
+    actualBoundingBoxAscent: 8,
+    actualBoundingBoxDescent: 2,
+    actualBoundingBoxLeft: 0,
+    actualBoundingBoxRight: 10,
+    fontBoundingBoxAscent: 10,
+    fontBoundingBoxDescent: 3,
+  })
+  HTMLCanvasElement.prototype.getContext = (() => ({
+    font: '',
+    measureText: metrics,
+  })) as unknown as HTMLCanvasElement['getContext']
+})
+
+const fetched: string[] = []
+beforeEach(() => {
+  fetched.length = 0
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+    const url = String(input)
+    fetched.push(url)
+    const served = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0]!
+    const path = url.startsWith('file:')
+      ? fileURLToPath(url)
+      : /bravura\.woff2$/.test(served)
+        ? bravura
+        : served.startsWith('/@fs/')
+          ? served.slice('/@fs'.length)
+          : join(ROOT, served)
+    try {
+      const bytes = readFileSync(path)
+      return {
+        ok: true,
+        arrayBuffer: async () =>
+          bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+        json: async () => JSON.parse(bytes.toString('utf8')),
+      }
+    } catch {
+      return { ok: false }
+    }
+  })
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+
+const doc = () => {
+  const score = parseMusicFile(sample)
+  score.meta.title = 'Morning Light Étude'
+  score.meta.composer = 'Ada Composer'
+  return score
+}
+const options = (locale = 'de-DE', accompaniment = true) => ({
+  lang: 'en',
+  strings: en,
+  locale,
+  accompaniment,
+})
+
+/** The sample's sections four times over: a score long enough for several pages. */
+const long = () => {
+  const score = doc()
+  score.sections = [1, 2, 3, 4].flatMap((n) =>
+    score.sections.map((section) => ({ ...section, id: `${section.id}${n}` })),
+  )
+  score.form = score.sections.map((section) => section.id)
+  return score
+}
+
+it('music score PDF lays the systems out on pages with title and page numbers', async () => {
+  const bytes = await exportScore(long(), 'pdf', options())
+  expect(new TextDecoder().decode(bytes.subarray(0, 5))).toBe('%PDF-')
+  const pdf = await PDFDocument.load(bytes)
+  const pages = pdf.getPageCount()
+  expect(pages).toBeGreaterThan(1)
+  expect(pdf.getTitle()).toBe('Morning Light Étude')
+  const text = (await pdfToText(bytes)).split('\n\n')
+  expect(text).toHaveLength(pages)
+  expect(text[0]).toContain('Morning Light Étude')
+  expect(text[0]).toContain('Ada Composer')
+  // the title only on page 1; each page carries its number
+  for (let i = 1; i < pages; i++) expect(text[i]).not.toContain('Morning Light Étude')
+  text.forEach((page, i) => expect(page).toMatch(new RegExp(`(^|\\s)${i + 1}(\\s|$)`)))
+  // without the accompaniment tracks: fewer staves, fewer pages
+  const notesOnly = await PDFDocument.load(
+    await exportScore(long(), 'pdf', options(undefined, false)),
+  )
+  expect(notesOnly.getPageCount()).toBeLessThan(pages)
+  // no third-party request: the music font and the text faces come from our own files
+  expect(fetched.every((url) => !/^https?:/.test(url) || url.startsWith(location.origin))).toBe(
+    true,
+  )
+})
+
+it('music score exports lay the score out as written, with or without accompaniment', () => {
+  const score = doc()
+  const written = score.sections.reduce((n, section) => n + section.bars.length, 0)
+  const count = (systems: ReturnType<typeof writtenSystems>) =>
+    systems.reduce((n, system) => n + system.bars.length, 0)
+  const all = writtenSystems(score, true)
+  const notes = writtenSystems(score, false)
+  // every bar once, in its section's order: repeats keep their signs, not written out
+  expect(count(all)).toBe(written)
+  expect(count(notes)).toBe(written)
+  expect(all.flatMap((s) => s.bars.map((b) => `${b.section}:${b.bar}`))).toEqual(
+    score.sections.flatMap((section) => section.bars.map((_, i) => `${section.id}:${i + 1}`)),
+  )
+  // the accompaniment adds the auto tracks' staves and the kit's percussion staff
+  const staves = (systems: ReturnType<typeof writtenSystems>) =>
+    systems[0]!.spec.staves.map((staff) => staff.staff ?? staff.track)
+  expect(staves(notes)).toEqual(['melody', 'low'])
+  expect(staves(all)).toEqual(expect.arrayContaining(['melody', 'low', 'pad', 'bass', 'drums']))
+})
+
+it('music score PDF packs systems with print spacing', async () => {
+  const score = doc()
+  const laid = writtenSystems(score, true, 2000)
+  const printed = await drawScore(score, true, en, 2000)
+  expect(printed).toHaveLength(laid.length)
+  printed.forEach((system, i) => {
+    const staves = laid[i]!.spec.staves.length
+    // each staff only as far from the next as its marks need: well under the editor's room
+    expect(system.height).toBeLessThan(systemHeight(staves) * 0.75)
+    const tops = [...system.svg.querySelectorAll('.vf-stave')].map((stave) =>
+      Number(stave.querySelector('path')!.getAttribute('d')!.split(/[ML ]/)[2]),
+    )
+    // each stave's top line: one row per staff, closer than the editor's STAFF_GAP (152)
+    const rows = [...new Set(tops)].sort((a, b) => a - b)
+    expect(rows).toHaveLength(staves)
+    for (let k = 1; k < rows.length; k++) {
+      expect(rows[k]! - rows[k - 1]!).toBeLessThan(152)
+      expect(rows[k]! - rows[k - 1]!).toBeGreaterThanOrEqual(40 + 36)
+    }
+  })
+})
+
+it('music score PDF uses Letter where the locale does and A4 elsewhere', async () => {
+  for (const locale of ['en', 'en-US', 'fr-CA', 'es-MX']) expect(paperFor(locale)).toBe('letter')
+  for (const locale of ['en-GB', 'de', 'fr', 'zh-CN', 'ja', 'not a locale'])
+    expect(paperFor(locale)).toBe('a4')
+  const size = async (locale: string) =>
+    (await PDFDocument.load(await exportScore(doc(), 'pdf', options(locale, false))))
+      .getPage(0)
+      .getSize()
+  const letter = await size('en-US')
+  expect([letter.width, letter.height]).toEqual([612, 792])
+  const a4 = await size('fr-FR')
+  expect(a4.width).toBeCloseTo(595.28, 1)
+  expect(a4.height).toBeCloseTo(841.89, 1)
+})
+
+it('music score PDF opens in pdf.js with its title in the text layer', async () => {
+  const score = doc()
+  score.meta.title = 'Canon 卡农'
+  const text = await pdfToText(await exportScore(score, 'pdf', options(undefined, false)))
+  // CJK falls back to the GladOffice CJK face, so the whole title is in the text layer
+  expect(text).toContain('Canon 卡农')
+})
+
+it('music score image draws music glyphs as paths on white paper', async () => {
+  const svg = new TextDecoder().decode(await exportScore(doc(), 'svg', options()))
+  expect(svg).toMatch(/^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
+  expect(svg).toContain('<rect width="100%" height="100%" fill="#ffffff"/>')
+  expect(svg).toContain('Morning Light Étude')
+  expect(svg).toContain('class="music-glyph"')
+  // no text needs the music font any more
+  expect(svg).not.toMatch(/font-family="[^"]*Bravura/i)
+  // fixed document colours, never the theme's tokens or the page's text colour
+  expect(svg).not.toMatch(/var\(|currentColor/)
+  for (const [, colour] of svg.matchAll(/(?:fill|stroke)="([^"]+)"/g))
+    expect(colour).toMatch(/^(#[0-9a-f]{3,8}|black|none)$/i)
+  // every staff name the same size, on every staff of the system
+  const names = [...svg.matchAll(/<text[^>]*font-size="([^"]+)" font-style="italic"[^>]*>/g)]
+  expect(names.length).toBeGreaterThan(1)
+  expect(new Set(names.map((m) => m[1]))).toEqual(new Set(['11px']))
+  const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml')
+  expect(parsed.querySelector('parsererror')).toBeNull()
+})
+
+it('music score PDF turns SVG paths, colours and transforms into PDF geometry', async () => {
+  const { parseColor, parsePath, parseTransform } = await import('../src/score-pdf')
+  expect(parsePath('M1 2 l3 4 H10 v-2 Z')).toEqual([
+    ['M', 1, 2],
+    ['L', 4, 6],
+    ['L', 10, 6],
+    ['L', 10, 4],
+    ['Z'],
+  ])
+  // a quadratic becomes the equivalent cubic
+  expect(parsePath('M0 0Q3 3 6 0')).toEqual([
+    ['M', 0, 0],
+    ['C', 2, 2, 4, 2, 6, 0],
+  ])
+  // VexFlow's full circle: two half arcs, each ending where SVG puts it
+  const circle = parsePath('M10 0 A10 10 0 0 0 -10 0 A10 10 0 0 0 10 0')
+  expect(circle.filter((op) => op[0] === 'C')).toHaveLength(4)
+  const ends = circle.filter((op) => op[0] === 'C').map((op) => op.slice(5) as number[])
+  expect(ends[1]![0]).toBeCloseTo(-10)
+  expect(ends[3]![0]).toBeCloseTo(10)
+  for (const [x, y] of ends) expect(Math.hypot(x!, y!)).toBeCloseTo(10)
+  expect(parseColor('#444')).toEqual([0x44 / 255, 0x44 / 255, 0x44 / 255])
+  expect(parseColor('none')).toBeNull()
+  expect(parseColor('rgb(255, 0, 0)')).toEqual([1, 0, 0])
+  const m = parseTransform('translate(5,5) rotate(90) translate(-5,-5)')
+  expect(m.map((v) => Math.round(v * 1000) / 1000)).toEqual([0, 1, -1, 0, 10, 0])
+})

@@ -523,7 +523,7 @@ describe('music ABC export', () => {
       ),
     )
     const { text, report } = exportAbc(canon)
-    expect(text).toMatch(/^X:1\nT:Canon in D\n/)
+    expect(text).toMatch(/^X:1\nT:Pachelbel's Canon\n/)
     const back = importAbc(text, { defaultMix: false })
     expect(back.report).toEqual([])
     expect(notesOf(back.doc)).toEqual(notesOf(canon))

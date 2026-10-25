@@ -21,6 +21,8 @@ export default {
   done: 'סיום',
   styles: 'סגנונות',
   allMusic: 'כל המוזיקה',
+  collection_classical: 'יצירות מופת קלאסיות',
+  fromPublicDomain: '{composer} · מפרטיטורה בנחלת הכלל',
   columnName: 'שם',
   columnStyle: 'סגנון',
   columnMood: 'אווירה',

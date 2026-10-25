@@ -43,8 +43,13 @@ export function browserCandidates(
   }
   return [
     ...own,
-    ...['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge']
-      .flatMap((name) => [`/usr/bin/${name}`, `/usr/local/bin/${name}`, `/snap/bin/${name}`]),
+    ...[
+      'google-chrome',
+      'google-chrome-stable',
+      'chromium',
+      'chromium-browser',
+      'microsoft-edge',
+    ].flatMap((name) => [`/usr/bin/${name}`, `/usr/local/bin/${name}`, `/snap/bin/${name}`]),
   ]
 }
 
@@ -139,8 +144,7 @@ class DiagramBrowser {
       true,
     )
     const result = reply.result as
-      | { result?: { value?: unknown }; exceptionDetails?: { text?: string } }
-      | undefined
+      { result?: { value?: unknown }; exceptionDetails?: { text?: string } } | undefined
     if (reply.error || result?.exceptionDetails)
       throw new Error(reply.error?.message ?? result?.exceptionDetails?.text ?? 'script failed')
     return result?.result?.value
@@ -172,6 +176,16 @@ class DiagramBrowser {
     return this.withTimeout(
       this.evaluate(`gladofficeDrawDiagram(${JSON.stringify(block)})`) as Promise<NewImage | null>,
       DIAGRAM_TIMEOUT_MS,
+    )
+  }
+
+  /** A finished SVG as a PNG (base64) at twice its width, or null. */
+  raster(svg: string, width: number): Promise<string | null> {
+    return this.withTimeout(
+      this.evaluate(
+        `gladofficeRasterSvg(${JSON.stringify(svg)}, ${JSON.stringify(width)})`,
+      ) as Promise<string | null>,
+      DIAGRAM_TIMEOUT_MS * 4,
     )
   }
 
@@ -213,8 +227,7 @@ export function diagramSession(
       fences++
       if (!browser) {
         const executable = find()
-        if (!executable)
-          reason = 'drawing them needs Chrome, Chromium or Edge, and none was found'
+        if (!executable) reason = 'drawing them needs Chrome, Chromium or Edge, and none was found'
         browser = executable ? launch(executable) : Promise.reject(new Error(reason))
         browser.catch((error: unknown) => {
           reason ??= `the browser did not start (${error instanceof Error ? error.message : String(error)})`
@@ -229,5 +242,33 @@ export function diagramSession(
     async close() {
       await browser?.then((open) => open.close()).catch(() => {})
     },
+  }
+}
+
+/**
+ * A finished SVG (the music score export) as a PNG at twice its viewBox width, drawn in
+ * the same headless browser page as the diagrams; the reason when there is none.
+ */
+export async function rasterizeSvg(
+  svg: string,
+  find: () => string | null = () => findBrowser(),
+): Promise<{ bytes: Uint8Array } | { reason: string }> {
+  const executable = find()
+  if (!executable) return { reason: 'needs Chrome, Chromium or Edge, and none was found' }
+  const width = Number(/<svg\b[^>]*\bwidth="([\d.]+)"/.exec(svg)?.[1])
+  if (!(width > 0)) return { reason: 'needs an SVG with a width' }
+  let browser: DiagramBrowser | undefined
+  try {
+    browser = await DiagramBrowser.launch(executable)
+    const png = await browser.raster(svg, width)
+    return png
+      ? { bytes: Buffer.from(png, 'base64') }
+      : { reason: 'could not be drawn by the browser' }
+  } catch (error) {
+    return {
+      reason: `could not be drawn: the browser did not start (${error instanceof Error ? error.message : String(error)})`,
+    }
+  } finally {
+    await browser?.close()
   }
 }

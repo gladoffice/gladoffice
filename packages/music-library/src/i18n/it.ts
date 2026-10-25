@@ -21,6 +21,8 @@ export default {
   done: 'Fine',
   styles: 'Stili',
   allMusic: 'Tutta la musica',
+  collection_classical: 'Capolavori classici',
+  fromPublicDomain: '{composer} · da uno spartito di pubblico dominio',
   columnName: 'Nome',
   columnStyle: 'Stile',
   columnMood: 'Atmosfera',

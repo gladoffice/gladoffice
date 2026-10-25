@@ -21,6 +21,8 @@ export default {
   done: 'Selesai',
   styles: 'Gaya musik',
   allMusic: 'Semua musik',
+  collection_classical: 'Mahakarya klasik',
+  fromPublicDomain: '{composer} · dari partitur domain publik',
   columnName: 'Nama',
   columnStyle: 'Gaya',
   columnMood: 'Suasana',

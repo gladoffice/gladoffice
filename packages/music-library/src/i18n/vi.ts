@@ -21,6 +21,8 @@ export default {
   done: 'Xong',
   styles: 'Thể loại',
   allMusic: 'Tất cả nhạc',
+  collection_classical: 'Kiệt tác cổ điển',
+  fromPublicDomain: '{composer} · từ bản nhạc thuộc phạm vi công cộng',
   columnName: 'Tên',
   columnStyle: 'Thể loại',
   columnMood: 'Tâm trạng',

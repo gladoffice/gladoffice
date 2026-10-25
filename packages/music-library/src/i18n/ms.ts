@@ -21,6 +21,8 @@ export default {
   done: 'Selesai',
   styles: 'Gaya muzik',
   allMusic: 'Semua muzik',
+  collection_classical: 'Karya agung klasik',
+  fromPublicDomain: '{composer} · daripada skor domain awam',
   columnName: 'Nama',
   columnStyle: 'Gaya',
   columnMood: 'Suasana',

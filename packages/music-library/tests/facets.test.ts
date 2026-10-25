@@ -143,6 +143,19 @@ describe('facets', () => {
     expect(new Set(real.styles.map((s) => s.region)).size).toBeGreaterThan(8)
   })
 
+  it('the Classical masterpieces hold the public-domain imports, not baroque-style originals', () => {
+    const classical = filterPieces(real, { collection: ['classical'] })
+    expect(classical.map((p) => p.id)).toContain('classical-pachelbel-canon')
+    // every piece of the collection is a classical import, and keeps its period style
+    expect(classical.every((p) => p.id.startsWith('classical-'))).toBe(true)
+    expect(classical.find((p) => p.id === 'classical-pachelbel-canon')!.style).toBe('baroque')
+    // a baroque-style piece composed for the library is not in it
+    const composed = real.pieces.filter((p) => p.style === 'baroque' && !p.id.startsWith('classical-'))
+    expect(composed.length).toBeGreaterThan(0)
+    for (const p of composed) expect(p.collection).toBeUndefined()
+    expect(facetCounts(real, {}, 'collection').get('classical')).toBe(classical.length)
+  })
+
   it('every facet value in the catalogue has an English label', () => {
     const styles = styleMap(real)
     const missing: string[] = []
@@ -168,6 +181,7 @@ describe('facets', () => {
       need(`tempo_${valuesOf(p, 'tempo', styles)[0]}`)
       need(`length_${valuesOf(p, 'length', styles)[0]}`)
       need(`mode_${modeOf(p.key)}`)
+      for (const collection of valuesOf(p, 'collection', styles)) need(`collection_${collection}`)
     }
     expect([...new Set(missing)]).toEqual([])
     // and every place the table names has its labels

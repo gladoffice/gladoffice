@@ -13,7 +13,7 @@
 - [ ] Music exports: FLAC, PDF score, SVG/PNG; Classical masterpieces collection (2026-10-25) — branch: feat/music-exports
 - [ ] Music editor UI part 2: add/delete/duplicate/move tracks, chord-suggest button, metronome, on-screen piano keyboard, transpose and key/time/tempo/pickup controls (2026-10-25) — spec: docs/spec/music.md#tracks
 - [ ] Music tempo in the transport; "Show tempo on the score" toggle, off by default (2026-10-25)
-- [ ] CLI `music render` FLAC/PDF/PNG and ABC in `convert`/`create_music` (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
+- [ ] CLI ABC in `convert`/`create_music` (`music render` FLAC/PDF/SVG/PNG done on feat/music-exports) (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
 - [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md

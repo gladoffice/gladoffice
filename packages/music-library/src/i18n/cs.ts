@@ -21,6 +21,8 @@ export default {
   done: 'Hotovo',
   styles: 'Styly',
   allMusic: 'Veškerá hudba',
+  collection_classical: 'Klasická mistrovská díla',
+  fromPublicDomain: '{composer} · z partitury, která je volným dílem',
   columnName: 'Název',
   columnStyle: 'Styl',
   columnMood: 'Nálada',
