@@ -690,6 +690,8 @@ async function shoot(browser, lang, viewportName, name, screen) {
   }
   try {
     await screen.open(page)
+    // language packs and panels load on demand: let them arrive before reading the strings
+    await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(700)
     const frames = [page.mainFrame(), ...page.frames().filter((f) => f !== page.mainFrame())]
