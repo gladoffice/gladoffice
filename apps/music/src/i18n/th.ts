@@ -12,6 +12,7 @@ export default {
   exportGroup: 'ส่งออก',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV (16 บิต)…',
   exportWav24Item: 'WAV (24 บิต)…',
   exportMp3: 'MP3…',
