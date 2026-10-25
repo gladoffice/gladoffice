@@ -52,6 +52,8 @@ export class TestNetwork {
   readonly sent = new Map<string, number>()
   /** files whose bodies trickle in */
   slow: Slow[] = []
+  /** responses that send headers and then stay open without body bytes */
+  stall: ((url: URL) => boolean)[] = []
   /** the origins whose connections are refused at once; every site while `down` */
   private downSites = new Set<string>()
   down = false
@@ -107,6 +109,7 @@ export class TestNetwork {
     this.down = false
     this.downSites.clear()
     this.slow = []
+    this.stall = []
   }
 
   /** Whether a response matching `test` is being sent and has sent at least `bytes`. */
@@ -145,6 +148,12 @@ export class TestNetwork {
     response.setHeader('Content-Length', file.length)
     response.writeHead(200)
     if (head) return void response.end()
+    if (this.stall.some((test) => test(url))) {
+      this.sending.set(response, url)
+      response.flushHeaders()
+      response.on('close', () => this.sending.delete(response))
+      return
+    }
     const slow = this.slow.find((rule) => rule.test(url))
     if (!slow) return void response.end(file)
     // a trickle: a tenth of the rate every 100 ms, until done or cut

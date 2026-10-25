@@ -54,6 +54,7 @@ test.afterAll(async () => net.stop())
 
 test.beforeEach(async ({ page }) => {
   net.up()
+  net.sent.clear()
   // Idle prefetch would fetch the editors at full speed before a test slows them.
   await page.addInitScript(() =>
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
@@ -109,6 +110,7 @@ const templateFile = (url: URL) => /^[^/]+\.json$/.test(below(templateBase, url)
 const pictureFile = (url: URL) =>
   [pictureBase, ...(pictureSites?.slice(1) ?? [])].some((base) => below(base, url) !== undefined)
 const fontFile = (url: URL) => (below(fontBase, url) ?? '').endsWith('.woff2')
+const loraFile = (url: URL) => fontFile(url) && url.pathname.includes('/lora/')
 const convertPiece = (url: URL) => /^convert\/.+\.gz$/.test(below(`${main}/`, url) ?? '')
 const assetFile = (url: URL) => below(`${main}/`, url)?.startsWith('assets/') === true
 
@@ -149,6 +151,98 @@ const loraLoaded = (frame: Awaited<ReturnType<typeof designReady>>) =>
       (face) => face.family.replace(/["']/g, '') === 'Lora' && face.status === 'loaded',
     )
   })
+
+/** Use the editor's actual export dialog and shell download path. */
+async function exportDialog(frame: Awaited<ReturnType<typeof designReady>>, format: 'PNG' | 'PDF') {
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle(`Export as ${format}`).click()
+  await dialog.getByRole('button', { name: '1x', exact: true }).click()
+  return dialog
+}
+
+async function cutLora(page: Page) {
+  await controlledShell(page)
+  net.slow = [{ test: loraFile, rate: 2_000 }]
+  const frame = await loraDesign(page, 'Retry.glad')
+  await expect.poll(() => net.sendingNow(loraFile, 1_000), { timeout: 60_000 }).toBe(true)
+  net.goDown(fontSite ? [fontSite] : undefined)
+  await expect
+    .poll(() =>
+      frame.locator('body').evaluate(async () => {
+        await document.fonts.ready
+        return [...document.fonts].some(
+          (face) => face.family.replace(/["']/g, '') === 'Lora' && face.status === 'error',
+        )
+      }),
+    )
+    .toBe(true)
+  return frame
+}
+
+test.describe('a silent template stall', () => {
+  // Test the active request without the worker serving an earlier complete preview.
+  test.use({ serviceWorkers: 'block' })
+  test('a stalled template ends in Try again and opens when the connection recovers', async ({
+    page,
+  }) => {
+    const id = 'website-a-map-before-a-viewing-g30960'
+    net.stall = [(url) => url.href === `${templateBase}${id}.json`]
+    await page.goto(`/#/templates/${id}`)
+    // The preview also has the quiet limit; its failed preview can still be opened.
+    await page
+      .locator('.template-preview')
+      .getByRole('button', { name: 'Use this template' })
+      .click({ timeout: 60_000 })
+    const failure = failurePanel(page)
+    await expect(failure).toBeVisible({ timeout: 45_000 })
+    await expect(failure).toContainText('Check your connection')
+    await expect(cacheWarning(page)).toHaveCount(0)
+    net.up()
+    net.cut()
+    await failure.getByRole('button', { name: 'Try again' }).click()
+    await designReady(page)
+    await expect(failurePanel(page)).toHaveCount(0)
+  })
+})
+
+test('export retries a failed font in the same document', async ({ page }) => {
+  const frame = await cutLora(page)
+  net.up()
+  const dialog = await exportDialog(frame, 'PNG')
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/\.png$/)
+  expect(await download.failure()).toBeNull()
+  await expect.poll(() => loraLoaded(frame)).toBe(true)
+  await expect(frame.getByRole('alertdialog')).toHaveCount(0)
+})
+
+test('an export warns about fonts that still fail and Cancel keeps the document open', async ({
+  page,
+}) => {
+  const frame = await cutLora(page)
+  const dialog = await exportDialog(frame, 'PDF')
+  const downloads: string[] = []
+  page.on('download', (download) => downloads.push(download.suggestedFilename()))
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const warning = frame.getByRole('alertdialog', { name: 'Export' })
+  await expect(warning).toContainText('Some fonts could not be downloaded: Lora.')
+  await expect(warning).toContainText('Check your connection')
+  await warning.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(dialog).toBeVisible()
+  await expect(frame.getByText('Quarterly results').first()).toBeVisible()
+  expect(downloads).toEqual([])
+  net.up()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/)
+  expect(await download.failure()).toBeNull()
+  await expect.poll(() => loraLoaded(frame)).toBe(true)
+})
 
 test.describe('a download cut half-way', () => {
   test('an editor download cut mid-way keeps no partial file, says it could not open, and Try again opens it', async ({
@@ -218,9 +312,9 @@ test.describe('a download cut half-way', () => {
     page,
   }) => {
     await controlledShell(page)
-    net.slow = [{ test: fontFile, rate: 2_000 }]
+    net.slow = [{ test: loraFile, rate: 2_000 }]
     const frame = await loraDesign(page, 'First.glad')
-    await expect.poll(() => net.sendingNow(fontFile, 1_000), { timeout: 60_000 }).toBe(true)
+    await expect.poll(() => net.sendingNow(loraFile, 1_000), { timeout: 60_000 }).toBe(true)
     net.goDown()
     // the text stays on the page, in a fallback face, and nothing is left loading
     await expect.poll(() => loraLoaded(frame)).toBe(false)

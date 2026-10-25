@@ -9,6 +9,8 @@
  */
 import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
 import { t } from '../i18n'
+import { retryDocumentFonts } from '../fonts/loader'
+import type { Page } from '../types'
 
 export interface ToastAction {
   label: string
@@ -128,4 +130,23 @@ export function closeOverlays() {
   overlays.toast = null
   finishDialog(null)
   overlays.menu = null
+}
+
+/** Retry failed document fonts, then let the user choose whether to use fallbacks. */
+export async function confirmExportFonts(doc: { pages: Page[] }): Promise<boolean> {
+  const failed = await retryDocumentFonts(doc)
+  if (!failed.length) return true
+  return (
+    (await choiceDialog({
+      title: t('Export'),
+      message: t(
+        'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+        { fonts: failed.join(', ') },
+      ),
+      choices: [
+        { id: 'cancel', label: t('Cancel'), primary: true },
+        { id: 'export', label: t('Export') },
+      ],
+    })) === 'export'
+  )
 }

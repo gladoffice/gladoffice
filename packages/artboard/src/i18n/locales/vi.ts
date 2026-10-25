@@ -2418,4 +2418,6 @@ export default {
   'Copy error details': 'Copy error details',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'This file cannot be opened: one of its parts is larger than {limit} MB.',
+  'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
 } satisfies Record<MessageKey, string>

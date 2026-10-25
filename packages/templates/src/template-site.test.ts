@@ -12,6 +12,7 @@ const template = {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
@@ -199,4 +200,69 @@ it('picture URLs resolve in dev servers', async () => {
     expect(url).toMatch(thumb ? /\/assets\/img\/thumb\/woodcut--/ : /\/assets\/img\/woodcut--/)
     expect(existsSync(fileURLToPath(url))).toBe(true)
   }
+})
+
+describe('template download quiet limit', () => {
+  it('a template that sends no headers times out and opens on retry', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    let signal: AbortSignal | undefined
+    const fetch = vi.fn((_url: URL, options: RequestInit) => {
+      signal = options.signal as AbortSignal
+      return new Promise<Response>((_resolve, reject) =>
+        signal!.addEventListener('abort', () => reject(signal!.reason)),
+      )
+    })
+    vi.stubGlobal('fetch', fetch)
+    const first = expect(loadTemplate('poster-x')).rejects.toThrow(/connection/i)
+    await vi.advanceTimersByTimeAsync(30_000)
+    await first
+    expect(signal?.aborted).toBe(true)
+    fetch.mockImplementationOnce(async () => new Response(JSON.stringify(template)))
+    expect((await loadTemplate('poster-x')).id).toBe('poster-x')
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('a template body that stops sending bytes times out and cancels its reader', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    const cancel = vi.fn()
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"id":'))
+      },
+      cancel,
+    })
+    let signal: AbortSignal | undefined
+    vi.stubGlobal('fetch', async (_url: URL, options: RequestInit) => {
+      signal = options.signal as AbortSignal
+      return new Response(body)
+    })
+    const first = expect(loadTemplate('poster-x')).rejects.toThrow(/connection/i)
+    await vi.advanceTimersByTimeAsync(30_000)
+    await first
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(signal?.aborted).toBe(true)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('template bytes restart the quiet limit', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    let controller: ReadableStreamDefaultController<Uint8Array>
+    const body = new ReadableStream<Uint8Array>({
+      start(value) {
+        controller = value
+      },
+    })
+    vi.stubGlobal('fetch', async () => new Response(body))
+    const pending = loadTemplate('poster-x')
+    await vi.advanceTimersByTimeAsync(29_000)
+    controller!.enqueue(new TextEncoder().encode('{"id":"poster-x",'))
+    await vi.advanceTimersByTimeAsync(29_000)
+    controller!.enqueue(new TextEncoder().encode('"pages":[]}'))
+    controller!.close()
+    expect((await pending).id).toBe('poster-x')
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

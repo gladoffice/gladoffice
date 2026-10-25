@@ -28,7 +28,7 @@
   import { toBase64 } from '../../utils/base64'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
-  import { errorToast, toast } from '../overlays.svelte'
+  import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
@@ -244,6 +244,7 @@
     let notice = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
+      if (['pdf', 'png', 'jpeg'].includes(format) && !(await confirmExportFonts(doc))) return
       const name = safeFileName(doc.name)
       const pageIndex = editor.pageIndex
       if (format === 'pptx') {
@@ -362,12 +363,17 @@
     try {
       // ClipboardItem accepts a promise, which keeps the user activation alive
       // in Safari while the page renders
-      const blob = rasterize(editor.page, transparent, 'png')
+      const blob = (async () => {
+        if (!(await confirmExportFonts(editor.documentNow)))
+          throw new DOMException('Copy cancelled', 'AbortError')
+        return rasterize(editor.page, transparent, 'png')
+      })()
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
       toast(t('Copied — paste it anywhere'))
       close()
     } catch (err) {
       console.error(err)
+      if (err instanceof DOMException && err.name === 'AbortError') return
       errorToast(t('Could not copy the image'), err)
     } finally {
       exporting = false

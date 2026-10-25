@@ -163,6 +163,19 @@ covered: an editor's code, a template, its pictures, a font and the converter.
   A download that keeps dropping ends in the editor or in the failure panel. The
   converter gives up after 3 minutes without a progress report and shows Cancel
   meanwhile (architecture.md, Heavy files on use).
+- **Templates stop after 30 s without bytes.** The template JSON and its translation
+  shard have a 30 s quiet limit, including a request that never sends headers. A failed
+  translation keeps the original language, as usual. Each non-empty body chunk restarts
+  the limit. On expiry the reader is cancelled and the fetch is
+  aborted; opening ends in the existing failure panel with Try again. A later open
+  starts a fresh request. This also applies to template-panel loads.
+- **Export retries failed fonts.** Before Design, Website & App or Slides exports a PDF,
+  PNG or JPEG (including Copy image and the workspace export), inspect `document.fonts`
+  for failed faces in the document's families and script fallbacks. Re-declare just
+  those CSS faces and load them once more. If any still fail, name the families and ask
+  the user to check the connection and retry or explicitly export with fallback fonts.
+  Cancel leaves the document and export dialog open. The new warning stays English
+  until the translation pass.
 - **Try again recovers.** Once the connection is back, Try again in the failure panel
   opens the editor, the template or the converted file; a reopened document loads its
   fonts.
@@ -192,7 +205,15 @@ the host cannot be reached neither reloads nor offers a reload`
   (`apps/web/tests/stale-build.test.ts`), `an editor whose code failed to load shows the
 connection text` and `a finished page download restarts the 15 s limit`
   (`apps/web/tests/workspace-opening-progress.test.ts`), `reports the pictures it could not inline`
-  (`packages/artboard/src/utils/inlineImages.test.ts`).
+  (`packages/artboard/src/utils/inlineImages.test.ts`). Additional acceptance:
+  `a template that sends no headers times out and opens on retry`,
+  `a template body that stops sending bytes times out and cancels its reader`,
+  `template bytes restart the quiet limit`,
+  `export retries only failed faces used by the document`, and
+  `failed fonts require a choice before exporting with fallbacks`.
+  Browser: `a stalled template ends in Try again and opens when the connection recovers`,
+  `export retries a failed font in the same document`, and
+  `an export warns about fonts that still fail and Cancel keeps the document open`.
 
 **Markdown and HTML limits** (fixed 2026-10-25). `marked` (under Tiptap's Markdown parser
 too) is quadratic on emphasis runs and on deeply nested lists, and Tiptap's own list and

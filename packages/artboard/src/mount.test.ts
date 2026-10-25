@@ -25,6 +25,10 @@ vi.mock('./export/pdf', () => ({
 }))
 
 beforeAll(() => {
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(new Set<FontFace>(), { ready: Promise.resolve() }),
+  })
   // jsdom has no layout observers and no matchMedia
   globalThis.IntersectionObserver = class {
     observe() {}

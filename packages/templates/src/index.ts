@@ -49,11 +49,57 @@ export const FEATURED = featured as {
   more: string[]
 }
 
+/** Download template JSON while bytes arrive; abort and release a stalled request. */
+async function downloadJson<T>(url: URL, label: string): Promise<T> {
+  const controller = new AbortController()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  let timer: ReturnType<typeof setTimeout>
+  let restart: () => void
+  const stalled = new Promise<never>((_resolve, reject) => {
+    restart = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const error = new Error(
+          'The template download stopped. Check your connection and try again.',
+        )
+        reject(error)
+        controller.abort(error)
+        void reader?.cancel().catch(() => undefined)
+      }, 30_000)
+    }
+    restart()
+  })
+  const download = async () => {
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) throw new Error(`${label}: HTTP ${response.status}`)
+    reader = response.body!.getReader()
+    const decoder = new TextDecoder()
+    let text = ''
+    try {
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        if (value.byteLength) restart()
+        text += decoder.decode(value, { stream: true })
+      }
+      return JSON.parse(text + decoder.decode()) as T
+    } finally {
+      reader.releaseLock()
+    }
+  }
+  try {
+    return await Promise.race([download(), stalled])
+  } finally {
+    clearTimeout(timer!)
+  }
+}
+
 /** One template from the template files at `site`, its pictures pointed at their site */
 async function loadFromSite(id: string, site: string): Promise<Template> {
-  const response = await fetch(new URL(`${encodeURIComponent(id)}.json`, site))
-  if (!response.ok) throw new Error(`Template ${id}: HTTP ${response.status}`)
-  return resolveAssetRefs((await response.json()) as Template, pictureUrl)
+  return resolveAssetRefs(
+    await downloadJson<Template>(new URL(`${encodeURIComponent(id)}.json`, site), `Template ${id}`),
+    pictureUrl,
+  )
 }
 
 type Shard = Record<string, TemplateTranslation>
@@ -64,10 +110,7 @@ function siteShard(lang: string, shard: string, site: string): Promise<Shard> {
   const key = `${lang}/${shard}`
   let pending = siteShards.get(key)
   if (!pending) {
-    pending = fetch(new URL(`translations/${key}.json`, site)).then((response) => {
-      if (!response.ok) throw new Error(`Translations ${key}: HTTP ${response.status}`)
-      return response.json() as Promise<Shard>
-    })
+    pending = downloadJson<Shard>(new URL(`translations/${key}.json`, site), `Translations ${key}`)
     // a failed fetch must not stick: the next open tries again
     pending.catch(() => siteShards.delete(key))
     siteShards.set(key, pending)
@@ -113,9 +156,7 @@ const catalogues = new Map<string, Promise<TemplateMeta[]>>()
 const searches = new Map<string, Promise<SearchResources>>()
 
 async function readCategoryFile<T>(path: string): Promise<T> {
-  const response = await fetch(new URL(path, filesBase()))
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
-  return response.json() as Promise<T>
+  return downloadJson<T>(new URL(path, filesBase()), path)
 }
 
 export function loadCategory(category: string): Promise<TemplateMeta[]> {

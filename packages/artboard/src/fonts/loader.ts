@@ -117,3 +117,55 @@ export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
 export function fontsSettled(): Promise<unknown> {
   return document.fonts.ready.catch(() => undefined)
 }
+
+const familyName = (name: string): string => name.replace(/^["']|["']$/g, '').toLowerCase()
+const faceKey = (
+  face: Pick<FontFace, 'family' | 'weight' | 'style' | 'stretch' | 'unicodeRange'>,
+): string =>
+  [familyName(face.family), face.weight, face.style, face.stretch, face.unicodeRange]
+    .map((value) => value.replace(/\s/g, '').toLowerCase())
+    .join('|')
+
+/** Re-create failed CSS faces: calling load() on an errored FontFace never retries it. */
+export async function retryDocumentFonts(doc: { pages: Page[] }): Promise<string[]> {
+  await fontsSettled()
+  const used = new Set([...documentFamilies(doc), ...documentFallbacks(doc)].map(familyName))
+  const before = new Set(document.fonts)
+  const failed = new Set(
+    [...before]
+      .filter((face) => face.status === 'error' && used.has(familyName(face.family)))
+      .map(faceKey),
+  )
+  if (!failed.size) return []
+  // Font rules are top-level, same-origin CSS, including the Office aliases.
+  for (const sheet of document.styleSheets) {
+    for (let i = 0; i < sheet.cssRules.length; i++) {
+      const rule = sheet.cssRules[i]!
+      if (rule.type !== CSSRule.FONT_FACE_RULE) continue
+      const style = (rule as CSSFontFaceRule).style
+      const key = faceKey({
+        family: style.getPropertyValue('font-family'),
+        weight: style.getPropertyValue('font-weight') || 'normal',
+        style: style.getPropertyValue('font-style') || 'normal',
+        stretch: style.getPropertyValue('font-stretch') || 'normal',
+        unicodeRange: style.getPropertyValue('unicode-range') || 'U+0-10FFFF',
+      })
+      if (!failed.has(key)) continue
+      const text = rule.cssText
+      sheet.deleteRule(i)
+      sheet.insertRule(text, i)
+    }
+  }
+  await Promise.allSettled(
+    [...document.fonts]
+      .filter((face) => !before.has(face) && failed.has(faceKey(face)))
+      .map((face) => face.load()),
+  )
+  return [
+    ...new Set(
+      [...document.fonts]
+        .filter((face) => face.status === 'error' && used.has(familyName(face.family)))
+        .map((face) => face.family.replace(/^["']|["']$/g, '')),
+    ),
+  ].sort()
+}
