@@ -1,0 +1,4 @@
+# Cloudflare Pages. New links (docs/spec/shell.md, New links): /new/<type> opens the app
+# on its hash route, which creates the document. Other hosts: STATIC-HOSTING.md.
+/new/* /#/new/:splat 302
+/new / 302

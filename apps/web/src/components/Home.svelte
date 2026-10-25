@@ -31,6 +31,7 @@
   } from '../lib/workspace.svelte'
   import DesignSizes from './DesignSizes.svelte'
   import { openMusicLibrary } from '../lib/music-library.svelte'
+  import { createNew } from '../lib/new-link.svelte'
   import { dismissInstallHint, install, installHintShown } from '../lib/install.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
@@ -77,14 +78,6 @@
     new Intl.DateTimeFormat(htmlLang(currentLang()), { month: 'short', day: 'numeric' }),
   )
 
-  function create({ id, kind, blank }: (typeof homeCategories)[number]): void {
-    if (blank)
-      createTab(kind, undefined, undefined, true, undefined, {
-        ...blank,
-        name: t(`untitled_${id}`),
-      })
-    else createTab(kind)
-  }
   const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'code'
   /** a website or app shows Website & App's tile (docs/spec/shell.md, Kind colours) */
   const tileOf = (file: OfficeFile) =>
@@ -149,7 +142,7 @@
             class="create-card {id}"
             data-kind={id}
             aria-label={t(`action_${id}`)}
-            onclick={() => create(category)}
+            onclick={() => createNew(category)}
             onpointerenter={() => prefetchEditor(kind, true)}
             onfocus={() => prefetchEditor(kind, true)}
             ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"

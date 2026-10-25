@@ -2,7 +2,8 @@
 // The installed app (PWA) offers to open every document format it edits.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { editors } from '../src/file-kind'
+import { editors, readHashRoute } from '../src/file-kind'
+import { newRoute } from '../src/new-links'
 
 const manifest = JSON.parse(
   readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
@@ -32,5 +33,26 @@ it('desktop music associations register each notation MIME type', () => {
     ['abc', 'text/vnd.abc'],
   ]) {
     expect(associations.find((item) => item.ext.includes(ext!))?.mimeType).toBe(mime)
+  }
+})
+
+it('the manifest has the install shortcuts', () => {
+  const { shortcuts } = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  ) as { shortcuts: { name: string; url: string }[] }
+  expect(shortcuts.map((shortcut) => shortcut.url)).toEqual([
+    './#/new/doc',
+    './#/new/sheet',
+    './#/new/slides',
+    './#/new/design',
+    './#/new/music',
+  ])
+  // each shortcut is a new link the app understands; no brand name of another suite
+  for (const { name, url } of shortcuts) {
+    expect(
+      newRoute(readHashRoute(new URL(url, 'https://gladoffice.test/').hash))?.target,
+      url,
+    ).toBeDefined()
+    expect(name).not.toMatch(/word|excel|powerpoint/i)
   }
 })

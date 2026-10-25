@@ -10,7 +10,6 @@
 
 ## Before launch
 
-- [ ] `/new/<type>` links with aliases and `/new/music` (2026-10-25) — spec: docs/spec/architecture.md#build-and-hosting — branch: feat/new-links
 - [ ] Music note entry as in Flat, one always-editable score (2026-10-25) — spec: docs/spec/music.md#editor — branch: feat/music-note-entry
 - [ ] Music exports: FLAC, PDF score, SVG/PNG; Classical masterpieces collection (2026-10-25) — branch: feat/music-exports
 - [ ] Music editor UI part 2: tracks, clipboard, note drag, lyrics, chord suggestions, metronome (2026-10-25) — spec: docs/spec/music.md#tracks
@@ -125,6 +124,7 @@
 
 ## Done
 
+- [x] `/new/<type>` links with aliases, PWA shortcuts, `_redirects` (2026-10-25) — spec: docs/spec/shell.md
 - [x] ABC notation import and export (2026-10-25) — commit: 3baceab26b
 - [x] Music in the CLI and MCP (2026-10-25) — commit: 7fa5da558f
 - [x] Music progressive playback, seeking, "Preparing sound…" (2026-10-25) — commit: 729bc798b3

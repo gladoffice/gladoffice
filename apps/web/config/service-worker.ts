@@ -181,6 +181,13 @@ self.addEventListener('fetch', event => {
     fromFileSite(event, OCR_CACHE, 'cache-first');
     return;
   }
+  // New links (docs/spec/shell.md, New links): /new/<type> is the shell's hash route
+  // /#/new/<type>, offline too. The redirect lands on the shell page answered below.
+  const link = request.mode === 'navigate' && url.href.startsWith(SCOPE.href) && /^new(?:\\/(.*))?$/i.exec(url.href.slice(SCOPE.href.length));
+  if (link) {
+    event.respondWith(Response.redirect(SCOPE.href + (link[1] ? '#/new/' + link[1] : ''), 302));
+    return;
+  }
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
     // Serve the shell version installed with this worker immediately. Mixing a
     // fresh network HTML file with an older asset allowlist breaks offline use.

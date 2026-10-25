@@ -423,6 +423,60 @@ fetched again`). Engine WASM, once downloaded, is compiled in one
 is fetched once`.
   Test: `closes the WASM compile worker once every compile it was given has finished`.
 
+## New links
+
+`https://gladoffice.com/new/<type>` opens a new, unsaved document of one kind. The
+types are the Home cards; an alias is another way to write a type, matched
+case-insensitively (`/new/DOCX` is `/new/docx`):
+
+| Type     | Opens       | Aliases                                                |
+| -------- | ----------- | ------------------------------------------------------ |
+| `doc`    | Docs        | `docs`, `docx`, `word`, `document`                     |
+| `sheet`  | Sheets      | `sheets`, `xlsx`, `csv`, `xls`, `excel`, `spreadsheet` |
+| `slides` | Slides      | `slide`, `pptx`, `ppt`, `powerpoint`, `presentation`   |
+| `pdf`    | PDF         |                                                        |
+| `design` | Design      |                                                        |
+| `site`   | Web & App   | `app`, `website`, `web`, `mobile`                      |
+| `text`   | Code & Text | `txt`, `md`, `markdown`, `code` (no `html`)            |
+| `music`  | Music       | `sound`, `song`                                        |
+
+- **Which document.** The same as the card's New on Home (`homeCategories`): a new
+  document of that kind, named "Untitled …" in the interface language. `/new` alone,
+  `/new/`, and a type nobody knows go to Home, with no error page.
+- **Format aliases choose the first save.** A plain name saves in the editor's default
+  format (`.glad` for Slides and Design, `.docx`, `.xlsx`, `.txt`). An alias that names a
+  format starts the document in it, so the first Save suggests that extension:
+  `pptx`, `ppt` and `powerpoint` give `.pptx` (the new deck is a blank `.pptx` Slides
+  opened, so it rebuilds as one); `xlsx`, `xls` and `excel` give `.xlsx`, and `docx` and
+  `word` give `.docx` (the defaults of Sheets and Docs); `md` and `markdown` give
+  `Untitled.md`, so Code & Text starts in Markdown. `csv` gives `.xlsx`: Sheets keeps a
+  workbook and has no CSV start (a CSV is an export). `.ppt`, `.xls` and `.doc` are
+  never a first save; they are reached through Save As. In every case the first Save
+  asks where, as for a template.
+- **No brand names in the interface.** Word, Excel and PowerPoint are only aliases in
+  the address; no label, title or message shows them.
+- **PDF.** There is no blank PDF; `/new/pdf` opens the PDF editor as its New button on
+  Home does, at its start state (open or create).
+- **Routing.** The address is `/#/new/<type>` inside the app (`#/new/<type>` is the hash
+  route). The app opens the document on load and on `hashchange`, and replaces the
+  address with `#/home`, so the new tab's own entry follows and Back never opens
+  another document. The static host turns `/new/<type>` into that hash address
+  (`apps/web/public/_redirects` for Cloudflare Pages, 302; `/new` goes to `/`);
+  `vite dev` and `vite preview` do the same, and the service worker redirects an
+  offline `/new/…` navigation to the cached shell's hash address
+  (`apps/web/STATIC-HOSTING.md`).
+- **Install shortcuts.** `manifest.webmanifest` lists `shortcuts` for New document, New
+  spreadsheet, New presentation, New design and New song, as `./#/new/<type>`. A
+  manifest cannot take the interface language, so their labels are English.
+- Tests: `new links name a document and its first format`, `a new link ignores case and
+sends an unknown type to Home` (`apps/web/tests/new-links.test.ts`), `the dev and
+preview servers redirect /new links`, `redirects /new links to the shell,
+offline too` (`apps/web/tests/service-worker-cache.test.ts`), `the manifest has the install shortcuts`
+  (`apps/web/tests/manifest.test.ts`); acceptance (`e2e/web/new-links.spec.ts`): `/new/doc
+opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
+  `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
+  `/new opens Home`.
+
 ## Files
 
 - **Opening.** Open (Ctrl/⌘O), from the file picker, a drop, or the PWA file handler.

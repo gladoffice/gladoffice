@@ -6,6 +6,7 @@ import '../../../packages/ui/src/tokens.css'
 import './styles.css'
 import App from './App.svelte'
 import { readHashRoute, showcaseRoute, templateRoute } from './file-kind'
+import { newRoute } from './new-links'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage } from './language'
 import { messageForError } from './lib/error-message'
@@ -43,6 +44,8 @@ const startupLink = templateRoute(startupRoute)
 const startupShowcase = showcaseRoute(startupRoute)
 // the music library's address opens Home with the library over it (music-library.md, Shell)
 const startupMusicLibrary = startupRoute === 'music-library'
+// a new link makes a document once the session is back (shell.md, New links)
+const startupNew = newRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
 applyDocumentLanguage(await setLanguage(resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
@@ -116,8 +119,9 @@ void import('@gladoffice/ai-web/settings')
 if (startupLink) ui.templateLink = startupLink
 if (startupMusicLibrary) followMusicLibraryRoute(startupRoute)
 void restoreSession(
-  startupLink || startupShowcase || startupMusicLibrary ? 'home' : startupRoute,
+  startupLink || startupShowcase || startupMusicLibrary || startupNew ? 'home' : startupRoute,
 ).then(() => {
+  if (startupNew) void import('./lib/new-link.svelte').then((m) => m.openNewLink(startupNew.target))
   if (startupShowcase)
     void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
 })

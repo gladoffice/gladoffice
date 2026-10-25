@@ -98,6 +98,17 @@ function worker(
     if (settle) await after
     return response
   }
+  /** the answer to a page navigation to `path` (a Request cannot be made in navigate mode) */
+  const navigate = async (path: string) => {
+    let answer: Promise<Response> | undefined
+    const url = new URL(path, SCOPE).href
+    listeners.get('fetch')!({
+      request: { url, method: 'GET', mode: 'navigate', headers: new Headers() },
+      respondWith: (response: Promise<Response>) => (answer = response),
+      waitUntil: () => {},
+    })
+    return answer && (await answer)
+  }
   const get = async (path: string, settle = true) => (await respond(path, settle))?.text()
   const activate = async () => {
     let done: Promise<unknown> = Promise.resolve()
@@ -109,10 +120,29 @@ function worker(
     listeners.get('install')!({ waitUntil: (p: Promise<unknown>) => (done = p) })
     await done
   }
-  return { get, respond, activate, install, network, self }
+  return { get, respond, navigate, activate, install, network, self }
 }
 
 describe('service worker across a release', () => {
+  it('redirects /new links to the shell, offline too', async () => {
+    const next = worker('v2', [], new Map())
+    await next.install()
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    const redirected = async (path: string) => {
+      const response = await next.navigate(path)
+      expect(response?.status, path).toBe(302)
+      return response!.headers.get('Location')
+    }
+    expect(await redirected('new/doc')).toBe(`${SCOPE}#/new/doc`)
+    expect(await redirected('New/XLSX')).toBe(`${SCOPE}#/new/XLSX`)
+    expect(await redirected('new')).toBe(SCOPE)
+    // the shell page itself is still answered from the cache
+    expect(await (await next.navigate(''))?.text()).toBe(`shell ${SCOPE}index.html`)
+    // other pages and other requests are left alone
+    expect(await next.navigate('newsletter')).toBeUndefined()
+    expect(await next.get('new/doc')).toBeUndefined()
+  })
+
   it("serves an older window its release's lazy chunks from the kept cache", async () => {
     const stores = new Map<string, MemoryCache>()
     const old = new MemoryCache()
