@@ -397,8 +397,8 @@ Reserved Font Name is kept as it is.
 ## MP3 encoder
 
 `apps/music/src/rusty_mp3.wasm` is built from the Apache-2.0 wrapper in `tools/mp3-wasm/`
-with the unmodified Apache-2.0 `rusty_mp3` 1.0.2 crate (crates.io, pinned in Cargo.lock;
-<https://github.com/Remade-With-Rust/remade_ffmpeg_rs/tree/2c9e5c5ebd010f815a7769929ca261e643643ae5/crates/rusty_mp3>).
+with the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate (crates.io, pinned in Cargo.lock;
+<https://github.com/Remade-With-Rust/remade_ffmpeg_rs/tree/0fa510be877735378911f60f7bafcde157823288/crates/rusty_mp3>).
 The wrapper sanitizes PCM, appends two silent frames and rewrites the Info frame's
 count and LAME-style delay/padding fields. Build with `node tools/mp3-wasm/build.mjs`
 (Rust release for wasm32-unknown-unknown, four jobs; wasm-opt -Oz when available).
@@ -550,6 +550,7 @@ in that preset's `source` field and its family spec (`docs/spec/music-*.md`):
 | `piano.bin`                                              | piano                                                   |
 | `reeds-accordion.bin`                                    | accordion                                               |
 | `reeds-bagpipe.bin`, `reeds-drones.json`                 | bagpipe                                                 |
+| `reeds-bandoneon.bin`                                    | bandoneon                                               |
 | `winds-clarinet.bin`                                     | clarinet                                                |
 | `winds-harmonica.bin`                                    | harmonica                                               |
 | `winds-saxophone.bin`, `winds-saxophone-novib.bin`       | saxophone                                               |

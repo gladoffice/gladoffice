@@ -26,7 +26,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] One Chromium motion regression from the full E2E run; rerun WebKit when the machine is idle (2026-10-24)
 - [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor` (2026-10-25)
 - [ ] Write the missing E2E: hover-lift, pane splitters, motion policy (2026-10-22) — spec: docs/spec/motion.md
-- [ ] Release checks: Lighthouse ≥ 95, 21-language layout matrix, `THIRD-PARTY-NOTICES.txt` review (2026-10-14) — spec: docs/spec/quality.md
+- [ ] Release checks: Lighthouse ≥ 95, 21-language layout matrix (the `THIRD-PARTY-NOTICES.txt` review is done, 2026-10-25, branch feat/qa-notices; what it left is the next two items) (2026-10-14) — spec: docs/spec/quality.md
+- [ ] Notices: the PDFium wasm (`@embedpdf/pdfium`) statically bundles FreeType (FTL), libpng, zlib, openjpeg and probably libjpeg-turbo and lcms2, whose licences `THIRD-PARTY-NOTICES.txt` lacks; add them as reviewed supplements in `tools/web-notices/` (2026-10-25)
+- [ ] Notices: 236 `apps/pdf` and 35 `packages/stylepick` source files have no `SPDX-License-Identifier` line; `packages/pptx-engine/src/vendor/mtx` (MPL-2.0) needs the owner's nod that the repository counts as its source offer (2026-10-25)
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] Privacy page in the other 18 languages (Sonnet translates after the owner reviews English and Chinese) (2026-10-15) — spec: docs/spec/site-pages.md
 - [ ] TheGallery: translate the page text of the ten websites (2026-10-23) — spec: docs/spec/template-semantics.md

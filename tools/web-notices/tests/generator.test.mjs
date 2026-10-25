@@ -330,3 +330,37 @@ test('music MP3 notices include the pinned encoder and exclude the MIT wrapper',
   assert.doesNotMatch(text, /Rust\/WASM: gladoffice-mp3-wasm/)
   assert.equal(result.rustCrates, 1)
 })
+
+test('a content-hashed gzipped font is matched and listed', (t) => {
+  const root = fixture(t)
+  put(root, 'dist/assets/unknown.ttf-AbCd1234.gz', 'invalid font')
+  const graph = { modules: { home: ['apps/web/main.ts'] } }
+  assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed bundled font/)
+  copyFileSync(
+    join(repo, 'apps/pdf/assets/fonts/RareHan.ttf.gz'),
+    join(root, 'dist/assets/unknown.ttf-AbCd1234.gz'),
+  )
+  mkdirSync(join(root, 'apps/docs/src/renderer/fonts'), { recursive: true })
+  copyFileSync(
+    join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'),
+    join(root, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'),
+  )
+  const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.match(text, /Font: RareHan\.ttf\.gz\nLicense: OFL-1\.1/)
+})
+
+test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices', (t) => {
+  const root = fixture(t)
+  copyFileSync(join(repo, 'LICENSE-UNICODE.txt'), join(root, 'LICENSE-UNICODE.txt'))
+  pkg(root, 'harfbuzzjs', '1.5.0')
+  const graph = { modules: { home: ['apps/web/main.ts'] } }
+  assert.doesNotMatch(
+    readFileSync(generateWebNotices({ root, graph }).output, 'utf8'),
+    /harfbuzzjs/,
+  )
+  put(root, 'dist/assets/harfbuzz-subset-AbCd1234.wasm', 'fixture')
+  const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.match(text, /npm: harfbuzzjs@1\.5\.0/)
+  assert.match(text, /Emscripten authors/)
+  assert.match(text, /Unicode Character Database 17.0.0/)
+})

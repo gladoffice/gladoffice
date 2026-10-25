@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 export const corpusDirs: string[]
 export function corpusFiles(pattern: RegExp, dirs?: string[]): string[]
 export function noteProgress(file: string): void

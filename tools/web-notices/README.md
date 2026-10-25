@@ -63,6 +63,11 @@ wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
   revisions are verified before either fallback is used. Both bitcode packages' `.cargo_vcs_info.json` identify upstream
   commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned Apache-2.0.
 
+Copied assets that no module imports are found by their emitted file name and bring in
+their package: `pdfjs/` files (PDF.js), `harfbuzz-subset*.wasm` (harfbuzzjs 1.5.0 with
+its native engine notices) and fonts (a content-hashed `RareHan.ttf-<hash>.gz` counts
+as a font file). A new copied binary needs the same treatment.
+
 ## Reviewed supplements
 
 `provenance.json` binds each supplemental text to an exact npm version and a

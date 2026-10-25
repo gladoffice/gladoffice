@@ -97,6 +97,14 @@ not used. Animated GIFs are written with gifenc 1.0.3
 (https://github.com/mattdesl/gifenc, MIT). Both are listed with their full
 licenses in licenses/THIRD-PARTY-NOTICES.txt.
 
+MicroType Express decoder
+
+packages/pptx-engine/src/vendor/mtx is a TypeScript port of the decompression half of
+libeot (https://github.com/umanwizard/libeot, by Brennan T. Vincent, Mozilla Public
+License 2.0), used to read embedded EOT fonts in .pptx files. Its licence is in
+that folder's LICENSE and in licenses/THIRD-PARTY-NOTICES.txt. The Source Code Form of
+the port is in the GladOffice repository at that path (https://github.com/gladoffice/gladoffice).
+
 OpenCC
 
 Traditional Chinese (zh-TW) UI text and the zh-Hant template search terms are
