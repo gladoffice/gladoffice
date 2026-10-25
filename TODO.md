@@ -39,7 +39,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on the owner
 
 - [ ] Listen to classical batch 2 (87 previews, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
-- [ ] Listen to classical batch 1 (177 previews, the 35 OMR pieces first) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
+- [ ] Listen to classical batch 1 (147 previews; 3 OMR pieces, cross-checked) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
 - [ ] Create the empty public repository `gladoffice/gladoffice`, check `gh auth status`, then ask for the push (2026-10-18)
 - [ ] Cloudflare Pages: `font0`, `img0`, `img1`, `tmpl0`, the main site; deploy in this order (2026-10-24) — spec: docs/spec/architecture.md#build-and-hosting
@@ -55,7 +55,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-- [ ] Classical OMR cross-check: the 35 kept OMR pieces plus Vivaldi's Spring and the Toreador Song, bar by bar against an independent typeset encoding (CC BY allowed as a local reference only), corrections only from the PD print (3 Codex jobs) (2026-10-25) — prompt: music-library/classical/top200/crosscheck-prompt.md
 - [ ] Language matrix follow-ups: layout fixed (artboard shortcut rows wrap; Docs style cards and Music lowest-note labels have full-name titles; 7-language rerun: 140 screens, no layout findings); translations: the 17 new Code & Text search-panel keys (`apps/code/src/i18n`, `search*`, `goToLine*`) in every language, too-long `ribbonStyleNoSpacing` (fr, es, pt, it, ru, id, vi, nl, pl) and `register` (music, fr, ru); hard-coded English to key: Sheets `Sheet tabs` label and default `Sheet1` name, website preview widths (`Desktop/Laptop/Tablet: … px`) and template category counts, File menu shortcuts shown as `Ctrl+O/S/P` in languages whose Office says otherwise (de `Strg`); the Home template strip briefly shows English before the artboard language pack loads (2026-10-25) — report: ../i18n-matrix-20261025/summary.json — branch: feat/i18n-fix (layout), feat/i18n-matrix (translations)
 - [ ] Translate the bug-report strings (English in every dictionary for now): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
@@ -67,6 +66,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Classical OMR cross-check against independent typeset references: of 37 pieces only Mo Li Hua, Sakura and Furusato pass (corrected from the PD prints); 34 go to Beta, removed from the listening page (2026-10-25) — report: music-library/classical/top200/sources/crosscheck-summary-1.md (-2, -3)
 - [x] 21-language layout matrix (`tools/i18n-matrix.mjs`, 924 screens): layout fixes in Music, the side rail, the phone top bar, the File menu in RTL, Code & Text search panels translated; follow-ups for Codex (2026-10-25) — spec: docs/spec/quality.md
 - [x] Classical: Offenbach's Can-can (anonymous 1862 piano version, Noctave CC0) and Verdi's Brindisi (Mutopia 1215, Toledo's piano transcription) imported with previews; the owner listened and approved both (2026-10-25)
 - [x] The owner reviewed the 446 model cut-outs in their pages and kept all of them (2026-10-25)
@@ -194,7 +194,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Page-thread openers into workers with time limits (pptx import, PDFium, .glad, music, CSV decoding), hard size caps for text, PDF, .glad and music files, and a shell watchdog for a mount that never finishes; run the fuzz cases in real browsers too (deep HTML only hangs in jsdom) (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: performance with large files and long sessions: 300-page document, 100k-row workbook, an hour of editing; memory must not keep growing (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: screenshot baselines of the key editor screens (check what exists first) (2026-10-25) — spec: docs/spec/quality.md
-- [ ] Classical pieces that need OMR (batch 1 and batch 2 rows marked `deferred to Beta (needs OMR)`); the Toreador Song's and Vivaldi Spring's OMR attempts (2026-10-25) were not faithful and are kept in their sources folders for this (2026-10-25)
+- [ ] Classical pieces that need OMR (rows marked `deferred to Beta (needs OMR)` or `deferred to Beta (cross-check failed)`; 34 OMR pieces failed the 2026-10-25 cross-check); the Toreador Song's and Vivaldi Spring's OMR attempts (2026-10-25) were not faithful and are kept in their sources folders for this (2026-10-25)
 - [ ] MuseScore `.mscz` import and export, clean-room (2026-10-25) — spec: docs/spec/music.md#beta-release
 - [ ] SVG editor (2026-10-21) — branch: feat/svg
 - [ ] Music: zoom, slow practice playback, a lyrics entry UI (`set_lyric` already works for the AI and MCP) (owner, 2026-10-25) — spec: docs/research/music-editor-gaps.md
