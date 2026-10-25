@@ -125,4 +125,18 @@ describe('translation fit in real exports', () => {
       expect.objectContaining({ key: 'p1/title', problem: expect.stringContaining('taller than') }),
     ])
   }, 60_000)
+
+  it('exported CTA copies report their source text', async () => {
+    const template = fixture()
+    Object.assign(template.pages[0]!, { responsive: { phone: { ctaBar: 'title' } } })
+    Object.assign(template.pages[0]!.elements[0]!, {
+      width: 342,
+      height: 60,
+      fontSize: 40,
+      wrap: false,
+    })
+    const [result] = await check(store(template, 'WWWWWWWWWWWWW'))
+    expect(result.remaining.length).toBeGreaterThan(0)
+    expect(result.remaining.every((r: { key: string }) => r.key === 'p1/title')).toBe(true)
+  }, 60_000)
 })

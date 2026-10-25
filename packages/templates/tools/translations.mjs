@@ -450,7 +450,8 @@ function measureFlowInPage(viewportWidth) {
   const sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
   if (sw > viewportWidth + 1)
     out.push({ id: null, problem: `horizontal overflow ${sw} > ${viewportWidth}` })
-  for (const el of document.querySelectorAll('[data-el-type="text"]')) {
+  const texts = [...document.querySelectorAll('[data-el-type="text"]')]
+  for (const el of texts) {
     if (!el.checkVisibility({ opacityProperty: false, visibilityProperty: true })) continue
     const range = document.createRange()
     range.selectNodeContents(el)
@@ -465,7 +466,17 @@ function measureFlowInPage(viewportWidth) {
       ],
       [Infinity, Infinity, -Infinity, -Infinity],
     )
-    const id = el.getAttribute('data-el-id')
+    // CTA bars and accordions copy text without ids; retain the source key in reports.
+    const id =
+      el.getAttribute('data-el-id') ??
+      texts
+        .find(
+          (n) =>
+            n.hasAttribute('data-el-id') &&
+            n.getAttribute('data-name') === el.getAttribute('data-name') &&
+            n.textContent === el.textContent,
+        )
+        ?.getAttribute('data-el-id')
     if (ink[2] > viewportWidth + 2 || ink[0] < -2) {
       let scroller = false
       for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
@@ -498,14 +509,14 @@ const FLOW_WIDTHS = [
   { width: 390, height: 844 },
 ]
 
-async function flowProblems(exported, html, pageId, shots) {
+async function flowProblems(exported, url, pageId, shots) {
   const out = new Map()
-  await exported.goto('about:blank')
-  await exported.setContent(html, { waitUntil: 'load' })
-  await exported.evaluate(() => document.fonts.ready)
   for (const viewport of FLOW_WIDTHS) {
     await exported.setViewportSize(viewport)
-    await exported.evaluate(() => new Promise((r) => requestAnimationFrame(r)))
+    await exported.goto(url, { waitUntil: 'load' })
+    await exported.evaluate(() => document.fonts.ready)
+    // Match the auto-layout done-check: let entrance motion settle before measuring ink.
+    await exported.waitForTimeout(400)
     for (const { id, problem } of await exported.evaluate(measureFlowInPage, viewport.width)) {
       const key = id ? `${pageId}/${id}` : pageId
       const detail = `${problem} at ${viewport.width}px`
@@ -529,6 +540,11 @@ export async function checkTemplate(
   const remaining = []
   const fixed = []
   let exportedPages = null
+  const clearExports = async () => {
+    if (exportedPages)
+      await page.evaluate((urls) => urls.forEach((url) => URL.revokeObjectURL(url)), exportedPages)
+    exportedPages = null
+  }
   for (let index = 0; index < template.pages.length; index++) {
     const pageId = template.pages[index].id
     const keys = changedKeys(translation).filter((k) => byKey.get(k)?.page.id === pageId)
@@ -550,7 +566,10 @@ export async function checkTemplate(
       if (!exportedPages) {
         const translated = inline(applyTranslation(template, { ...translation, sizes }, lang))
         translated.kind = template.category === 'mobile-app' ? 'app' : 'site'
-        exportedPages = (await page.evaluate((t) => window.__exportHtml(t), translated)).pages
+        exportedPages = await page.evaluate(async (t) => {
+          const { pages } = await window.__exportHtml(t)
+          return pages.map((html) => URL.createObjectURL(new Blob([html], { type: 'text/html' })))
+        }, translated)
       }
       return flowProblems(
         exported,
@@ -585,7 +604,7 @@ export async function checkTemplate(
         const next = smallerSize(own, sizes[key] ?? own)
         if (next === undefined) continue
         sizes[key] = next
-        exportedPages = null
+        await clearExports()
         stepped = true
       }
       if (!stepped) break
@@ -616,6 +635,7 @@ export async function checkTemplate(
     if (size !== translation.sizes?.[key]) fixed.push({ key, size })
   const out = { ...translation }
   if (Object.keys(sizes).length) out.sizes = sizes
+  await clearExports()
   return { translation: out, remaining, fixed }
 }
 
@@ -647,11 +667,14 @@ export async function check({
         return copy
       }
   await withRenderPage(
-    async (page) => {
-      const context = await page
+    async (firstPage) => {
+      const context = await firstPage
         .context()
         .browser()
         .newContext({ reducedMotion: 'reduce', deviceScaleFactor: scale })
+      const page = await context.newPage()
+      await page.goto(firstPage.url())
+      await page.waitForFunction(() => typeof window.__renderPage === 'function')
       const exported = await context.newPage()
       try {
         for (const id of ids) {
