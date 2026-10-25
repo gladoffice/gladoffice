@@ -172,6 +172,8 @@ test.describe('the show plays by the motion policy', () => {
           .map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)),
       ),
       opacity: Number(getComputedStyle(n).opacity),
+      // a waiting entrance is hidden by visibility (docs/spec/motion.md, 1.7)
+      visibility: getComputedStyle(n).visibility,
     }))
   }
 
@@ -179,6 +181,7 @@ test.describe('the show plays by the motion policy', () => {
     const seen = await showTitle(page, deckDoc('never'))
     expect(seen.running).toBe(0)
     expect(seen.opacity).toBe(1)
+    expect(seen.visibility).toBe('visible')
   })
 
   test('always: the entrance plays for a viewer who asks for reduced motion', async ({ page }) => {

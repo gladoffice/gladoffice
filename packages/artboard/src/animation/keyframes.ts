@@ -103,9 +103,10 @@ export function transitionCss(ids: readonly string[] = Object.keys(TRANSITIONS))
     .join('\n')
 }
 
-// print shows everything (docs/spec/motion.md, 6.1)
+// print shows everything (docs/spec/motion.md, 6.1); visibility, not opacity: an opacity
+// of 0 → 1 lays the element out again in Chromium (1.7)
 const HIDDEN_CSS =
-  '.artboard-anim-hidden{opacity:0!important;pointer-events:none}@media print{.artboard-anim-hidden{opacity:1!important}}'
+  '.artboard-anim-hidden{visibility:hidden!important}@media print{.artboard-anim-hidden{visibility:visible!important}}'
 
 /** The hidden state of elements waiting for their entrance, and the page transitions. */
 export const ANIMATION_CSS = `

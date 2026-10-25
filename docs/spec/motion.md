@@ -229,7 +229,13 @@ and opacity) and the frame renderer the video export uses. Both use the same num
 until the step's start, the sampler reports it not visible), never shown at its first
 frame: a clipped (`grid-slide`, wipes), moved (`popup-slam`, `window-drag`) or partial
 first frame would sit on the page while the step waits for its delay (2026-10-22 review).
-A part (an underline, a route's follower) still holds its first frame.
+A part (an underline, a route's follower) still holds its first frame. The hidden class
+sets `visibility: hidden`, not `opacity: 0` (2026-10-25): in Chromium an element whose
+opacity goes from 0 to 1 stops being a stacking context and is laid out again, so a page
+of text entrances started one after another (each its own timer) cost one layout per
+element; visibility changes paint only, and a hidden element can no longer be focused or
+clicked. Print shows it (`visibility: visible`). Acceptance: `the hidden state changes
+visibility, not opacity` and `thirty elements with the new effects animate without layout`.
 
 Built so far (9.6): `opacity` (a factor on the element's own), `x`/`y` (px) and `xp`/`yp`
 (% of the box, page transitions), `scale`, `rotate`, and clips `inset` and `circle`; the

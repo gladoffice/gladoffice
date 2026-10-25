@@ -54,6 +54,8 @@ async function exportHtml(page: Page, testInfo: TestInfo, doc: ArtboardDocument)
 
 /** an element's motion as the browser computes it */
 type Seen = {
+  /** drawn at all: an entrance that has not started is hidden (visibility, motion.md 1.7) */
+  shown: boolean
   opacity: number
   x: number
   y: number
@@ -70,6 +72,7 @@ const seen = (page: Page, id: string) =>
     const [x = 0, y = 0] = cs.translate === 'none' ? [] : cs.translate.split(' ').map(parseFloat)
     const clip = /inset\(([^)]*)\)/.exec(cs.clipPath)
     return {
+      shown: cs.visibility !== 'hidden',
       opacity: Number(cs.opacity),
       x,
       y,
@@ -149,9 +152,10 @@ test('the browser shows what the sampler says', async ({ page, context }, testIn
       // before it starts, an entrance's element is hidden, not shown at its first frame
       // (docs/spec/motion.md, Before it starts)
       if (!want.visible) {
-        expect(got.opacity, where).toBe(0)
+        expect(got.shown, where).toBe(false)
         continue
       }
+      expect(got.shown, where).toBe(true)
       expect(got.opacity, where).toBeCloseTo(want.base * (want.opacity ?? 1), 2)
       expect(got.x, where).toBeCloseTo(want.x ?? 0, 1)
       expect(got.y, where).toBeCloseTo(want.y ?? 0, 1)
@@ -292,19 +296,33 @@ test('thirty elements animate at 60 fps without layout', async ({
       mode,
     )
   const idle = await run('idle')
-  const plain = await run('plain')
-  // a run that starts while the one before it is still drawing gets 10–15 % fewer frames
-  // whichever animates: the engine starts on a settled page too (docs/spec/motion.md, 9.6)
-  await run('idle')
-  const before = await metric()
-  const fps = await run('engine')
-  const after = await metric()
-  const frames = (fps * 1.5) | 0
-  const layouts = after.LayoutCount! - before.LayoutCount!
-  const script = ((after.ScriptDuration! - before.ScriptDuration!) * 1000) / frames
+  // three rounds, each the browser's animation then the engine, compared by their medians:
+  // on a shared machine one round's frame rates swing by 10–20 % with the load of the
+  // moment, more than the margin below; every engine round is checked for layout and script
+  const plains: number[] = []
+  const engines: number[] = []
+  let layouts = 0
+  let script = 0
+  for (let round = 0; round < 3; round++) {
+    // a run that starts while the one before it is still drawing gets 10–15 % fewer frames
+    // whichever animates: each starts on a settled page (docs/spec/motion.md, 9.6)
+    await run('idle')
+    plains.push(await run('plain'))
+    await run('idle')
+    const before = await metric()
+    const played = await run('engine')
+    const after = await metric()
+    engines.push(played)
+    const frames = (played * 1.5) | 0
+    layouts = Math.max(layouts, after.LayoutCount! - before.LayoutCount!)
+    script = Math.max(script, ((after.ScriptDuration! - before.ScriptDuration!) * 1000) / frames)
+  }
+  const median = (values: number[]) => [...values].sort((a, b) => a - b)[1]!
+  const plain = median(plains)
+  const fps = median(engines)
   testInfo.annotations.push({
     type: 'performance',
-    description: `engine ${fps.toFixed(1)} fps, the browser's own animation ${plain.toFixed(1)} fps, idle ${idle.toFixed(1)} fps; ${layouts} layouts, ${script.toFixed(2)} ms script a frame`,
+    description: `engine ${fps.toFixed(1)} fps, the browser's own animation ${plain.toFixed(1)} fps (medians of ${engines.map((f) => f.toFixed(1)).join(', ')} and ${plains.map((f) => f.toFixed(1)).join(', ')}), idle ${idle.toFixed(1)} fps; at most ${layouts} layouts, ${script.toFixed(2)} ms script a frame`,
   })
   console.log(testInfo.annotations.at(-1)!.description)
   // the engine costs no frames over the browser's own animation of the same elements (60

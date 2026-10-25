@@ -9,7 +9,13 @@ import { easing, stepped } from './easing'
 import { samplePage } from './sample'
 import { frameAt } from './frame'
 import { pathPoints } from './effects/path'
-import { arrivalCss, exportAnimationCss, transitionAnimation, transitionCss } from './keyframes'
+import {
+  ANIMATION_CSS,
+  arrivalCss,
+  exportAnimationCss,
+  transitionAnimation,
+  transitionCss,
+} from './keyframes'
 import { transitionFrame } from './transition-frame'
 import { EFFECTS } from './effects/index'
 import { PRESETS } from './shader-presets'
@@ -402,5 +408,18 @@ describe("a page transition's params", () => {
     expect(transitionFrame('wipe', 600, 0, { from: 'top' }).inset).toEqual([0, 0, 100, 0])
     expect(transitionFrame('push', 600, 0, { from: 'left' }).xp).toBe(-100)
     expect(transitionFrame('fade', 600, 250, { through: 'black' }).opacity).toBe(0)
+  })
+})
+
+describe("an entrance's hidden state", () => {
+  it('the hidden state changes visibility, not opacity', () => {
+    // an opacity of 0 → 1 makes Chromium lay the element out again as it stops being a
+    // stacking context: one layout per entrance start (docs/spec/motion.md, 1.7)
+    const rule = /\.artboard-anim-hidden\{([^}]*)\}/.exec(ANIMATION_CSS)![1]!
+    expect(rule).toContain('visibility:hidden!important')
+    expect(rule).not.toContain('opacity')
+    expect(ANIMATION_CSS).toMatch(
+      /@media print\{\.artboard-anim-hidden\{visibility:visible!important\}\}/,
+    )
   })
 })
