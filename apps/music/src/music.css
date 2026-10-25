@@ -110,6 +110,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+.music-scrubber {
+  width: 140px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.music-scrubber:disabled {
+  cursor: default;
+}
 .music-spinner {
   animation: music-spin 0.9s linear infinite;
 }
@@ -303,6 +311,16 @@
   width: 2px;
   background: var(--music-cursor);
   pointer-events: none;
+}
+.music-cursor-handle {
+  position: absolute;
+  width: 13px;
+  margin-left: -6px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.music-cursor-handle.grabbed {
+  cursor: grabbing;
 }
 .music-loading {
   padding: var(--space-6);
@@ -641,5 +659,8 @@
   }
   .music-tool-label {
     display: none;
+  }
+  .music-scrubber {
+    width: 96px;
   }
 }

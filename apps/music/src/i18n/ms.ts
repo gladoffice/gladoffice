@@ -55,6 +55,8 @@ export default {
   loopTooltip: 'Mainkan bar yang dipilih secara berulang, atau seluruh lagu jika tiada bar dipilih',
   barN: 'Bar {n}',
   position: 'Kedudukan',
+  seekPosition: 'Kedudukan main balik',
+  positionOf: '{at} daripada {total}',
   preparingSound: 'Menyediakan bunyi…',
   tempo: 'Tempo',
   rendering: 'Merender…',

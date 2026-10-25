@@ -62,6 +62,8 @@ export default {
     'Die ausgewählten Takte in einer Schleife wiedergeben oder den gesamten Song, wenn kein Takt ausgewählt ist',
   barN: 'Takt {n}',
   position: 'Position',
+  seekPosition: 'Wiedergabeposition',
+  positionOf: '{at} von {total}',
   preparingSound: 'Ton wird vorbereitet…',
   tempo: 'Tempo',
   rendering: 'Wird gerendert…',

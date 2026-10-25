@@ -53,6 +53,8 @@ export default {
   loopTooltip: 'השמעה חוזרת של התיבות שנבחרו, או של השיר כולו אם לא נבחרה אף תיבה',
   barN: 'תיבה {n}',
   position: 'מיקום',
+  seekPosition: 'מיקום ההשמעה',
+  positionOf: '{at} מתוך {total}',
   preparingSound: 'מכין צליל…',
   tempo: 'טמפו',
   rendering: 'מעבד…',

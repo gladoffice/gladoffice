@@ -1531,7 +1531,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
   composer, tempo, key, time signature); the Marks tab (Editing marks).
-- **Transport**: play, stop, loop, tempo. Playback renders in a
+- **Transport**: play, stop, loop, a position scrubber, tempo. Playback renders in a
   module Worker (same origin, `worker-src 'self'`) and plays through
   `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
@@ -1610,6 +1610,25 @@ whole piece before the first sample played. Now:
   again stops. Play is never silent without this indication.
 - **Targets.** From Play to sound under 300 ms with the data files cached, and under
   about 1 s on first use (Performance).
+
+### Seeking
+
+- **Scrubber.** The transport has a position slider (`role=slider`, name “Playback
+  position”, `aria-valuetext` “m:ss of m:ss”) next to the clock, which shows the elapsed
+  and the total time. Clicking or dragging it seeks; Left and Right (or Down and Up)
+  step 1 s, Page Down and Page Up 10 s, Home and End go to the start and the end.
+- **Dragging the cursor.** In both views the playback cursor line has a grab handle a
+  few pixels wide; dragging it along a system moves the position to the bar and beat
+  under the pointer (the inverse of the cursor's grid, `tickAtX`), and the seek happens
+  on release. The bar-number strip, where a click selects bars, is above the staves and
+  keeps its rules. In the melody score a bar the form plays more than once seeks to the
+  time it plays nearest to the current position.
+- **Seeking while playing** continues from the new place; **seeking while stopped** sets
+  where Play starts, and the cursor shows there. Stop still returns to the start (or
+  the loop's start). Inside an active loop a seek is clamped to the loop.
+- **Rendering.** A seek to a place the render does not cover yet asks the Worker to
+  render from there first (Progressive playback), so sound starts there about as fast as
+  from the start.
 
 ### Full score
 
@@ -1911,7 +1930,8 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music player clamps a seek to the active loop`
 - `music player asks the worker to render from a seek first`
 - `music render worker streams chunks for a long score and patches a small edit`
-- `music Canon plays within a second and shows preparing`
+- `music layout maps a cursor x back to its tick`
+- `music Canon plays within a second, shows preparing, and seeks to 1:00`
 - `music MIME types are available to file dialogs and MusicXML cannot be renamed as text`
 - `desktop music associations register each notation MIME type`
 

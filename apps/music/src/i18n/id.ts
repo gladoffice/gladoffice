@@ -56,6 +56,8 @@ export default {
     'Putar berulang birama yang dipilih, atau seluruh lagu jika tidak ada birama yang dipilih',
   barN: 'Birama {n}',
   position: 'Posisi',
+  seekPosition: 'Posisi pemutaran',
+  positionOf: '{at} dari {total}',
   preparingSound: 'Menyiapkan suara…',
   tempo: 'Tempo',
   rendering: 'Merender…',

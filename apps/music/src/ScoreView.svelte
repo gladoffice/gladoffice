@@ -14,8 +14,8 @@
   } from '@gladoffice/music-core'
   import type { Address, MusicController } from './controller.svelte'
   import { layoutFull } from './full-score'
-  import { cursorX, layoutScore, type LaidSystem } from './layout'
-  import { playbackAt, type BarRange } from './loop'
+  import { cursorX, layoutScore, tickAtX, type LaidSystem } from './layout'
+  import { playbackAt, secondsAtBar, secondsAtTick, type BarRange } from './loop'
   import type { DrawnBar, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
@@ -265,48 +265,102 @@
     onBarMenu(hit.bar.section, hit.bar.bar, { x: event.clientX, y: event.clientY })
   }
 
-  // the playback cursor follows the music
+  // the playback cursor follows the music; stopped after a seek, it stands where Play starts
   let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
   const arrangement = $derived(arrange(controller.doc))
+  /** the cursor being dragged: its system and x, until release seeks there */
+  let grab = $state<{ system: number; x: number } | null>(null)
+
+  /** Where the cursor stands at `seconds`, or null outside the drawn bars. */
+  function cursorAt(seconds: number) {
+    const position = playbackAt(arrangement, seconds)
+    const index = position?.index ?? -1
+    const at = position?.bar
+    let found: typeof cursor = null
+    // the full score writes the timeline out: its n-th bar is the timeline's n-th
+    let offset = 0
+    if (at)
+      drawn.forEach((bars, s) => {
+        const count = systems[s]?.bars.length ?? 0
+        const bar =
+          view === 'full'
+            ? index >= offset && index < offset + count
+              ? bars?.[index - offset]
+              : undefined
+            : bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
+        offset += count
+        if (!bar || found) return
+        const top = first(bar).top
+        const bottom = bar.staves.at(-1)!.bottom
+        found = {
+          system: s,
+          x: cursorX(bar, position!.tick, bar.ticks),
+          top: top - 14,
+          height: bottom - top + 28,
+        }
+      })
+    return found
+  }
+
   $effect(() => {
-    if (!player.playing) {
-      cursor = null
+    const dragged = grab
+    if (dragged) {
+      untrack(() => {
+        if (cursor) cursor = { ...cursor, system: dragged.system, x: dragged.x }
+      })
+      return
+    }
+    if (!player.playing || player.waiting) {
+      // stopped at the start shows no cursor; after a seek, or waiting to play, it shows
+      const at = player.at
+      void drawn
+      cursor = player.playing || at > 0 ? cursorAt(at) : null
       return
     }
     let frame = 0
     const tick = () => {
-      const position = playbackAt(arrangement, player.position())
-      const index = position?.index ?? -1
-      const at = position?.bar
-      cursor = null
-      // the full score writes the timeline out: its n-th bar is the timeline's n-th
-      let offset = 0
-      if (at)
-        drawn.forEach((bars, s) => {
-          const count = systems[s]?.bars.length ?? 0
-          const bar =
-            view === 'full'
-              ? index >= offset && index < offset + count
-                ? bars?.[index - offset]
-                : undefined
-              : bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
-          offset += count
-          if (!bar) return
-          const tickInBar = position!.tick
-          const top = first(bar).top
-          const bottom = bar.staves.at(-1)!.bottom
-          cursor = {
-            system: s,
-            x: cursorX(bar, tickInBar, bar.ticks),
-            top: top - 14,
-            height: bottom - top + 28,
-          }
-        })
+      cursor = cursorAt(player.position())
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   })
+
+  /** The time under x in a system: the bar and beat there (docs/spec/music.md, Seeking). */
+  function secondsAtX(system: number, x: number): number | null {
+    const bars = drawn[system]
+    if (!bars?.length) return null
+    // the last bar starting at or before x
+    const b = bars.reduce((found, bar, i) => (x >= bar.x ? i : found), 0)
+    const bar = bars[b]!
+    const tick = tickAtX(bar, Math.min(x, bar.x + bar.width), bar.ticks)
+    if (view === 'full') return secondsAtTick(arrangement, offsets[system]! + b, tick)
+    return secondsAtBar(arrangement, bar.section, bar.bar, tick, player.position())
+  }
+
+  function grabCursor(event: PointerEvent, system: number): void {
+    if (event.button !== 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    const handle = event.currentTarget as HTMLElement
+    handle.setPointerCapture?.(event.pointerId)
+    const left = handle.closest('.music-system')!.getBoundingClientRect().left
+    grab = { system, x: event.clientX - left }
+    const move = (e: PointerEvent) => {
+      if (grab) grab = { system, x: e.clientX - left }
+    }
+    const release = () => {
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('pointerup', release)
+      handle.removeEventListener('pointercancel', release)
+      const at = grab && secondsAtX(grab.system, grab.x)
+      grab = null
+      if (at !== null) player.seek(at)
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', release)
+    handle.addEventListener('pointercancel', release)
+  }
 
   /** Scroll the cursor's system into view while playing. */
   let shownSystem = -1
@@ -481,6 +535,16 @@
             style:left="{cursor.x}px"
             style:top="{cursor.top}px"
             style:height="{cursor.height}px"
+          ></span>
+          <!-- dragging the cursor seeks; the transport's slider is the keyboard way -->
+          <span
+            class="music-cursor-handle"
+            class:grabbed={!!grab}
+            aria-hidden="true"
+            style:left="{cursor.x}px"
+            style:top="{cursor.top}px"
+            style:height="{cursor.height}px"
+            onpointerdown={(event) => grabCursor(event, index)}
           ></span>
         {/if}
       </div>

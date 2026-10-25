@@ -58,6 +58,8 @@ export default {
     'Riproduci in loop le battute selezionate o l’intero brano se non è selezionata alcuna battuta',
   barN: 'Battuta {n}',
   position: 'Posizione',
+  seekPosition: 'Posizione di riproduzione',
+  positionOf: '{at} di {total}',
   preparingSound: 'Preparazione del suono…',
   tempo: 'Tempo',
   rendering: 'Rendering…',

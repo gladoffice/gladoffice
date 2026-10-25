@@ -360,6 +360,33 @@
           }
       })
   }
+  /** Move playback (docs/spec/music.md, Seeking): playing on there, or where Play starts. */
+  function seek(seconds: number): void {
+    player.seek(seconds)
+    now = player.position()
+  }
+  const SCRUB_KEYS: Record<string, number> = {
+    ArrowLeft: -1,
+    ArrowDown: -1,
+    ArrowRight: 1,
+    ArrowUp: 1,
+    PageDown: -10,
+    PageUp: 10,
+  }
+  function scrubKey(event: KeyboardEvent): void {
+    const step = SCRUB_KEYS[event.key]
+    const to =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? player.duration
+          : step === undefined
+            ? null
+            : player.position() + step
+    if (to === null) return
+    event.preventDefault()
+    seek(to)
+  }
   function toggleLoop(): void {
     if (looping) {
       looping = false
@@ -610,6 +637,19 @@
         >
         <span class="music-tool-label">{t('loop')}</span>
       </button>
+      <input
+        class="music-scrubber"
+        type="range"
+        min="0"
+        max={Math.max(0, player.duration)}
+        step="any"
+        value={Math.min(now, player.duration)}
+        aria-label={t('seekPosition')}
+        aria-valuetext={t('positionOf', { at: clock(now), total: clock(player.duration) })}
+        disabled={!player.duration}
+        oninput={(event) => seek(Number((event.currentTarget as HTMLInputElement).value))}
+        onkeydown={scrubKey}
+      />
       <span class="music-clock" aria-label={t('position')}
         >{clock(now)} / {clock(player.duration)}</span
       >
