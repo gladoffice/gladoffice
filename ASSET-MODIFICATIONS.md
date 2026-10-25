@@ -48,10 +48,9 @@ Shell toolbar glyphs (including the language picker's `languages`) and the arrow
 Only naming/CFF identity fields changed; original glyphs, copyright and license records are preserved.
 
 On the rename to GladOffice (2026-10-15) the ten files below and the PDF editor's
-`RareHan.ttf.gz` were renamed again, from `GladOffice…` to `GladOffice…`: the ten file names, the
-`@font-face` families, and inside each font every `name` record containing "GladOffice"
-(family, full, PostScript and unique names) and the CFF font name, replaced by
-"GladOffice" with fontTools 4.63 (`TTFont(...)`, edit the records, `save` in the same
+`RareHan.ttf.gz` were renamed to GladOffice: the ten file names, the `@font-face` families,
+and inside each font the former brand in every `name` record (family, full, PostScript
+and unique names) and the CFF font name, replaced by "GladOffice" with fontTools 4.63 (`TTFont(...)`, edit the records, `save` in the same
 flavour; `RareHan.ttf` is gunzipped first and gzipped again at level 9). No other table
 changed: a table-by-table comparison found every table except `name`, `CFF ` (font name
 only) and `head` (timestamps) byte-identical and every outline the same. The derived
@@ -212,8 +211,8 @@ Profile: `packages/fonts/tools/resource-han-rounded.json`. SHA-256:
 ## Design templates
 
 `packages/templates/` (templates, artwork under `assets/img` with its provenance in
-`assets/manifest.json`) comes from artboard (same author), unmodified apart from
-the comment text of five code-art sources in `assets/src`.
+`assets/manifest.json`) is GladOffice code and artwork (Apache-2.0). Five code-art sources in `assets/src`
+received comment-only edits during import.
 
 ### Style pictures (picture library)
 
@@ -250,14 +249,14 @@ the sites of TheGallery (https://github.com/GuyWithTwoCats/TheGallery, MIT, Copy
 
 ## PDF editor assets (apps/pdf/assets)
 
-- `fonts/RareHan.ttf.gz`: gladoffice-pdf's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed from "GladOffice PDF Rare Han" to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.
-- `fonts/NotoSans-Regular.ttf`: unchanged from gladoffice-pdf (Noto Sans; OFL-1.1). The Noto Sans CJK SC/TC/JP programs gladoffice-pdf ships were removed: the CJK fallback is the GladOffice Noto families (`docs/spec/fonts.md`).
-- `tessdata/*.traineddata.gz`: tesseract-ocr/tessdata_fast models (Apache-2.0), unmodified apart from gzip compression; English came with gladoffice-pdf, the other 20 languages were added for GladOffice.
+- `fonts/RareHan.ttf.gz`: GladOffice's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.
+- `fonts/NotoSans-Regular.ttf`: Noto Sans (OFL-1.1), unmodified. The formerly bundled Noto Sans CJK SC/TC/JP programs were removed: the CJK fallback is the GladOffice Noto families (`docs/spec/fonts.md`).
+- `tessdata/*.traineddata.gz`: tesseract-ocr/tessdata_fast models (Apache-2.0), unmodified apart from gzip compression; English was already bundled, and the other 20 languages were added.
 
 ## PDF browser fixtures
 
 `e2e/web/fixtures/pdf/sample.pdf` and `form-scripts.pdf` are unchanged MIT test fixtures
-from the imported gladoffice-pdf tree at `cb677b18:apps/pdf/tests/e2e/fixtures/`. Restored
+from the imported PDF editor tree at `cb677b18:apps/pdf/tests/e2e/fixtures/`. Restored
 for the shell browser parity tests; the font fixtures are reused at their existing paths.
 
 ## DrawingML preset geometry
@@ -266,68 +265,68 @@ for the shell browser parity tests; the font fixtures are reused at their existi
 
 ## Docs clipboard glyph
 
-`apps/docs/src/web-svelte/PasteOptions.svelte` ports the GenOffice `IconPaste` glyph
+`apps/docs/src/web-svelte/PasteOptions.svelte` ports the upstream `IconPaste` glyph
 from `apps/docs/src/renderer/components/icons.tsx`. The SVG paths and appearance
 are unchanged; JSX markup becomes Svelte markup. The original Apache-2.0 license
 and the GladOffice modification notice are retained.
 
 ## Docs Svelte Clipboard glyphs
 
-`apps/docs/src/web-svelte/ClipboardIcon.svelte` reuses the Apache-2.0 GenOffice
+`apps/docs/src/web-svelte/ClipboardIcon.svelte` reuses the Apache-2.0 upstream
 Paste, paste-format, Cut, Copy, Format Painter and caret paths from
 `apps/docs/src/renderer/components/icons.tsx`. Geometry and painted stroke widths
 are unchanged. The Clipboard group and post-paste options share this component;
 the unused React clipboard glyphs are removed.
 
 - Docs Svelte `StyleGallery.svelte` and `StylesPane.svelte`: copied the existing
-  GenOffice Styles Pane and Close SVG paths from `components/icons.tsx`, retaining
+  upstream Styles Pane and Close SVG paths from `components/icons.tsx`, retaining
   their sizes and pinned stroke widths. The gallery reuses `ClipboardIcon.svelte`
   for the existing caret. No external artwork or runtime request was added.
 
-- Docs Svelte `DrawIcon.svelte`: copied the existing GenOffice Cursor, Pen,
+- Docs Svelte `DrawIcon.svelte`: copied the existing upstream Cursor, Pen,
   Highlighter and Eraser SVG paths from `components/icons.tsx`, preserving the
   28 px size, pinned stroke width and highlighter line opacity. Ink colors remain
   document content. No external artwork or runtime request was added.
 
-- Docs Svelte `ViewIcon.svelte`: copied the existing GenOffice View-tab and
+- Docs Svelte `ViewIcon.svelte`: copied the existing upstream View-tab and
   status-bar SVG glyphs from `components/icons.tsx`, including their pinned stroke
   widths, zoom text and font family. Reused glyphs remain in React until their
   remaining consumers migrate; unused glyphs are removed. No external assets.
 
 - Docs Svelte `ReviewIcon.svelte` and inline AI glyphs in `Review.svelte` preserve
-  Apache-2.0 GenOffice Docs paths from `renderer/components/icons.tsx` and
+  Apache-2.0 upstream Docs paths from `renderer/components/icons.tsx` and
   `ribbon-tabs.tsx`; the existing Editor and Translate PNG assets are reused.
-- Docs Svelte `NavigationPane.svelte` preserves Apache-2.0 GenOffice Docs Close,
+- Docs Svelte `NavigationPane.svelte` preserves Apache-2.0 upstream Docs Close,
   Search and navigation twisty paths from `icons.tsx` and `NavPane.tsx`.
-- Docs Svelte ruler and page-setup components preserve the Apache-2.0 GenOffice
+- Docs Svelte ruler and page-setup components preserve the Apache-2.0 upstream
   Docs geometry and controls; no external assets were added.
-- Docs Svelte `PasswordIcon.svelte` preserves the Apache-2.0 GenOffice Docs
+- Docs Svelte `PasswordIcon.svelte` preserves the Apache-2.0 upstream Docs
   eye, eye-off and alert paths from `renderer/components/icons.tsx`.
 
 - Docs Svelte `PageRibbonIcon.svelte`, `ReferencesIcon.svelte`, `InsertIcon.svelte`,
   `PictureTabIcon.svelte` and `HeaderFooterIcon.svelte` preserve Apache-2.0
-  GenOffice paths from `renderer/components/icons.tsx`. Unused React picture glyphs
+  upstream paths from `renderer/components/icons.tsx`. Unused React picture glyphs
   are removed; shared glyphs remain until their other consumers migrate.
-- Docs `InsertShapePreview.svelte` draws the Apache-2.0 GenOffice gallery data and
+- Docs `InsertShapePreview.svelte` draws the Apache-2.0 upstream gallery data and
   geometry from `@gladoffice/ui/shape-library` (extracted from
   `packages/ui/src/shape-gallery.tsx`). `ribbon-color-model.ts` preserves the
   existing palette constants.
 
 - Docs Svelte `FontGroupIcon.svelte` and `TableRibbonIcon.svelte` preserve
-  Apache-2.0 GenOffice font and table paths from `renderer/components/icons.tsx`
+  Apache-2.0 upstream font and table paths from `renderer/components/icons.tsx`
   and `table-icons.tsx`, including letter geometry and pinned strokes. React
   exports without remaining consumers are deleted; no external assets are added.
 
 - Docs Svelte `ParagraphIcon.svelte` and `ShapeFormatIcon.svelte` preserve the
-  Apache-2.0 GenOffice paragraph, list, color, alignment and object-order glyphs
+  Apache-2.0 upstream paragraph, list, color, alignment and object-order glyphs
   from `renderer/components/icons.tsx`. `ContextMenuPanel.svelte` preserves its
   sparkle path, and the unused React sparkle export is deleted.
-- Docs Svelte `ImageViewer.svelte` preserves the five Apache-2.0 GenOffice
-  zoom-out, zoom-in, fit, save and close paths from GenOffice's
+- Docs Svelte `ImageViewer.svelte` preserves the five Apache-2.0 upstream
+  zoom-out, zoom-in, fit, save and close paths from upstream's
   `packages/ui/src/image-viewer.tsx` (deleted here once unused). Existing viewer CSS and translated titles
   are reused at their original paths; no external assets or requests are added.
 
-- Docs Svelte `RibbonIcon.svelte` preserves the Apache-2.0 GenOffice Search,
+- Docs Svelte `RibbonIcon.svelte` preserves the Apache-2.0 upstream Search,
   Replace, Select All and caret paths from `renderer/components/icons.tsx`.
   The complete ribbon reuses the migrated glyph components and removes React
   exports without remaining consumers. `renderer/ribbon-density.ts` ports the
@@ -441,15 +440,14 @@ Only these sources are used:
   page reads "Creative Commons 0", http://creativecommons.org/publicdomain/zero/1.0/).
   No CC-BY, share-alike, non-commercial or no-derivatives material is used.
 
-| Data file          | Fitted to                                                            |
-| ------------------ | -------------------------------------------------------------------- |
-| `piano.bin`        | Iowa MIS piano: Steinway & Sons model B, 87 notes (pp, mf, ff)       |
-| `body-guitar.json` | Iowa MIS guitar: Raimundo 118 classical guitar, nylon strings (2011) |
-| `erhu.bin` | Freesound CC0: Hybridkin [#748144](https://freesound.org/people/Hybridkin/sounds/748144/), irzirgpznj [#477169](https://freesound.org/people/irzirgpznj/sounds/477169/), tarane468 [#569838](https://freesound.org/people/tarane468/sounds/569838/)–[#569841](https://freesound.org/people/tarane468/sounds/569841/). Each item page quoted "Creative Commons 0"; complete item/file URLs, author, dates and provenance caveat remain in the external `samples/free/erhu/SOURCE.txt`. Eight single-note harmonic/noise envelopes; no audio. |
-| `asia-koto.bin`, `body-koto.json` | Freesound CC0: zacate, [The Koto #714936](https://freesound.org/people/zacate/sounds/714936/) (ten plucks, acoustic provenance unspecified); Mondschein90, [Koto Hit #175672](https://freesound.org/people/Mondschein90/sounds/175672/) (one pluck, explicitly DSK Asian DreamZ in FL Studio 10). Each individual page quotes "Creative Commons 0". Only harmonic/noise envelopes, phases, body-control estimates and tuning parameters ship; no audio. Item/file URLs, authors, licence snapshots and access date 2026-10-24 remain in external `samples/free/koto/SOURCE.txt`. |
-| `asia-guzheng.bin`, `body-guzheng.json` | Pufermufin, [LOVELY CHINESE GUZHENG PLUCKED #396868](https://freesound.org/people/Pufermufin/sounds/396868/), Blue Spark/Blue Bluebird microphones through Scarlett 6i6. The individual page quotes "Creative Commons 0". Fifteen plain-pluck harmonic/noise envelopes and body/tuning parameters; no audio. Provenance, URLs and licence snapshot: external `samples/free/guzheng/SOURCE.txt`, accessed 2026-10-24. |
-| `asia-pipa.bin`, `body-pipa.json` | selfdestructbutton, [lil pipa riff #569572](https://freesound.org/people/selfdestructbutton/sounds/569572/), described as GarageBand. The individual page quotes "Creative Commons 0". Five pluck harmonic/noise envelopes and body/tuning parameters; no audio or certified acoustic provenance. Item/file URLs, author, licence snapshot and access date 2026-10-24: external `samples/free/pipa/SOURCE.txt`. |
-
+| Data file                               | Fitted to                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `piano.bin`                             | Iowa MIS piano: Steinway & Sons model B, 87 notes (pp, mf, ff)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `body-guitar.json`                      | Iowa MIS guitar: Raimundo 118 classical guitar, nylon strings (2011)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `erhu.bin`                              | Freesound CC0: Hybridkin [#748144](https://freesound.org/people/Hybridkin/sounds/748144/), irzirgpznj [#477169](https://freesound.org/people/irzirgpznj/sounds/477169/), tarane468 [#569838](https://freesound.org/people/tarane468/sounds/569838/)–[#569841](https://freesound.org/people/tarane468/sounds/569841/). Each item page quoted "Creative Commons 0"; complete item/file URLs, author, dates and provenance caveat remain in the external `samples/free/erhu/SOURCE.txt`. Eight single-note harmonic/noise envelopes; no audio.                                      |
+| `asia-koto.bin`, `body-koto.json`       | Freesound CC0: zacate, [The Koto #714936](https://freesound.org/people/zacate/sounds/714936/) (ten plucks, acoustic provenance unspecified); Mondschein90, [Koto Hit #175672](https://freesound.org/people/Mondschein90/sounds/175672/) (one pluck, explicitly DSK Asian DreamZ in FL Studio 10). Each individual page quotes "Creative Commons 0". Only harmonic/noise envelopes, phases, body-control estimates and tuning parameters ship; no audio. Item/file URLs, authors, licence snapshots and access date 2026-10-24 remain in external `samples/free/koto/SOURCE.txt`. |
+| `asia-guzheng.bin`, `body-guzheng.json` | Pufermufin, [LOVELY CHINESE GUZHENG PLUCKED #396868](https://freesound.org/people/Pufermufin/sounds/396868/), Blue Spark/Blue Bluebird microphones through Scarlett 6i6. The individual page quotes "Creative Commons 0". Fifteen plain-pluck harmonic/noise envelopes and body/tuning parameters; no audio. Provenance, URLs and licence snapshot: external `samples/free/guzheng/SOURCE.txt`, accessed 2026-10-24.                                                                                                                                                             |
+| `asia-pipa.bin`, `body-pipa.json`       | selfdestructbutton, [lil pipa riff #569572](https://freesound.org/people/selfdestructbutton/sounds/569572/), described as GarageBand. The individual page quotes "Creative Commons 0". Five pluck harmonic/noise envelopes and body/tuning parameters; no audio or certified acoustic provenance. Item/file URLs, author, licence snapshot and access date 2026-10-24: external `samples/free/pipa/SOURCE.txt`.                                                                                                                                                                  |
 
 Oud and kora body models retain only commuted-loop coefficients, spectral band
 levels and ten-point amplitude corrections (no recorded audio or phases):
@@ -571,6 +569,8 @@ and 2211 (page turn); kyles, Freesound 452572 (cash register); Julien_Matthey, F
 
 ## Music library pieces
 
-The 1,100 pieces in `packages/music-library/library/pieces/` are GladOffice works (Apache-2.0),
-written by AI models; each names its author in `meta.composer`
-(`docs/spec/music-library.md`).
+The 1,100 pieces in `packages/music-library/library/pieces/` are CC0 1.0 Universal score data,
+not recordings. The original pieces were written by AI models; each names its author
+in `meta.composer`. Classical score files are also CC0; their public-domain or CC0
+sources remain in their metadata. The dedication and full legal text are in
+`packages/music-library/library/LICENSE-CONTENT` (`docs/spec/music-library.md`).

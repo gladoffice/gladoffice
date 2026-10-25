@@ -61,8 +61,12 @@ Upstream-derived source stays Apache-2.0 (LICENSE-APACHE), and changed upstream
 files are marked. New original GladOffice code is Apache-2.0 (LICENSE-APACHE). Third-party
 fonts, libraries and vendored code retain their own copyright and licenses.
 Templates (`packages/templates`) are MIT with an additional permission: works made
-from them need no notice or attribution (`packages/templates/LICENSE`). Template
-images are CC0-1.0.
+from them need no notice or attribution (`packages/templates/LICENSE`). Pictures are CC0-1.0 except the 55 MIT pictures from TheGallery. Music library
+score files are CC0-1.0; synthesizer code, instrument parameters and sound-effect
+recipes are Apache-2.0. The additional permission in LICENSE covers works made with
+GladOffice's templates, pictures, icons, music and sounds, including commercial
+use without attribution or licence notices. See the Licences & credits page
+(`/licenses`) for details.
 NOTICE and generated third-party notices accompany the static distribution.
 The enterprise `ee/` directory is removed. Legal attributions and exact upstream
 provenance are retained even where they name the original project.

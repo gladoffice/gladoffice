@@ -105,6 +105,15 @@ License 2.0), used to read embedded EOT fonts in .pptx files. Its licence is in
 that folder's LICENSE and in licenses/THIRD-PARTY-NOTICES.txt. The Source Code Form of
 the port is in the GladOffice repository at that path (https://github.com/gladoffice/gladoffice).
 
+Optional LibreOffice converter
+
+The optional WebAssembly converter uses LibreOffice under the Mozilla Public
+License 2.0. Its source is the pinned LibreOffice core revision
+6dd1d8df23886f8459ffbf08d662b1516b7f86a3:
+https://git.libreoffice.org/core/+/6dd1d8df23886f8459ffbf08d662b1516b7f86a3
+GladOffice's patches and build scripts are in tools/lo-wasm:
+https://github.com/gladoffice/gladoffice/tree/main/tools/lo-wasm
+
 OpenCC
 
 Traditional Chinese (zh-TW) UI text and the zh-Hant template search terms are
@@ -207,6 +216,25 @@ https://github.com/Remade-With-Rust/remade_ffmpeg_rs. GladOffice's Apache-2.0 wr
 only sanitizes PCM; upstream flushes the tail and writes gapless metadata. The
 LAME-style tag describes the metadata format; LAME is not included. Full
 dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.
+
+Music library scores and synthesized sound
+
+The music library ships note data (.gladmusic), not recordings. The original
+library pieces and classical score files are CC0 1.0 Universal; the dedication
+and full legal text are in packages/music-library/library/LICENSE-CONTENT.
+The library code, browser synthesizer, instrument parameter files and the 22
+slide sound-effect recipes are GladOffice software under the Apache-2.0 licence.
+No recordings ship. Five sound-effect recipes were analysed from reference
+recordings kept outside the repository; ASSET-MODIFICATIONS.md, "Sound effects
+analysed from recordings", credits those sources.
+
+Thank you to the contributors of OpenScore (https://github.com/OpenScore),
+PDMX (https://github.com/pnlong/PDMX) and Mutopia (https://www.mutopiaproject.org/)
+for CC0 and public-domain score encodings, and to the libraries and contributors
+who preserve public-domain prints. Each classical score names its own sources
+in meta.source. Pachelbel's Canon credits the CC0 Bonds encoding and the
+public-domain Seiffert edition and Berlin manuscript available through IMSLP
+(https://imslp.org/). Only CC0 or public-domain score material ships.
 
 Music instrument references
 

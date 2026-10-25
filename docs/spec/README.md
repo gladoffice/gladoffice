@@ -29,7 +29,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension      |
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building            |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                            |
-| [site-pages.md](site-pages.md)                 | The static About and Privacy pages                                       |
+| [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                             |
 
 ## Strategy: new shell, same engines
 
@@ -181,10 +181,12 @@ One line each; the details are in the spec named, and the open questions are in
 - 2026-10-25: a translation of an auto-layout website or app may be taller than the original
   text; it fits when the export at 1280, 768 and 390 px shows no overflow or clipping.
 - 2026-10-25: licences for users: templates and code are MIT plus an additional permission that
-  works made with GladOffice's templates, pictures, icons and music may be used for any
-  purpose without attribution; pictures CC0 (55 TheGallery pictures MIT); icons MIT (Phosphor);
+  works made with GladOffice's templates, pictures, icons, music and sounds may be used
+  for any purpose, including commercial use, without attribution or licence notices; pictures CC0 (55 TheGallery pictures MIT); icons MIT (Phosphor);
   fonts OFL or Apache; music pieces (original and classical) CC0. A Licences & credits page
-  (`/licenses`) states this and names the upstream projects as attribution.
+  (`/licenses`) states this and names GenOffice (by Genspark) as attribution. The former
+  brand and the internal names GladOffice PDF and Artboard never appear in public
+  notices or UI: their unreleased code is GladOffice code (Apache-2.0).
 
 ### Decided by the agent (change if you disagree)
 

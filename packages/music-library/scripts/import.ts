@@ -5,7 +5,7 @@
  *   bun scripts/import.ts [--source <dir>]
  *
  * Reads the generator's output, keeps the pieces that pass the gate, drops near-duplicates,
- * renames duplicate names, and rewrites `library/` completely: the normalised pieces, the
+ * renames duplicate names, and rewrites the generated files in `library/`: the normalised pieces, the
  * catalogue, the search data and the names files of the current translations. The same
  * input gives the same bytes. Prints what it took, dropped and renamed, counts per style
  * and instrument, and the sizes.
@@ -108,7 +108,8 @@ function main(): void {
 
   // 5. the files
   const library = join(PACKAGE, 'library')
-  rmSync(library, { recursive: true, force: true })
+  // Preserve the score dedication beside the generated files.
+  rmSync(join(library, 'pieces'), { recursive: true, force: true })
   mkdirSync(join(library, 'pieces'), { recursive: true })
   const authors = [...new Set(kept.map(({ author }) => author))].sort()
   const styles = sortStyles(
