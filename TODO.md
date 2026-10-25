@@ -10,7 +10,6 @@
 
 ## Before launch
 
-- [ ] Music note entry as in Flat, one always-editable score (2026-10-25) — spec: docs/spec/music.md#editor — branch: feat/music-note-entry
 - [ ] Music exports: FLAC, PDF score, SVG/PNG; Classical masterpieces collection (2026-10-25) — branch: feat/music-exports
 - [ ] Music editor UI part 2: tracks, clipboard, note drag, lyrics, chord suggestions, metronome (2026-10-25) — spec: docs/spec/music.md#tracks
 - [ ] Music UI from the gap list: letter keys, ties across bars, transpose, zoom, practice speed (2026-10-25) — spec: docs/research/music-editor-gaps.md
@@ -51,6 +50,7 @@
 
 ### Before launch
 
+- [ ] 在真手机上试音乐编辑器的触摸拖音符和长按 (2026-10-25)
 - [ ] 建空的公开仓库 `gladoffice/gladoffice`，确认 `gh auth status`，然后叫我推送 (2026-10-18)
 - [ ] Cloudflare Pages：`font0`、`img0`、`img1`、`tmpl0`、主站；按此顺序部署 (2026-10-24) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Cloudflare：Email Routing `contact@gladoffice.com`；关掉全部可选统计 (2026-10-15)
@@ -124,6 +124,7 @@
 
 ## Done
 
+- [x] Music note entry as in Flat, one always-editable score, clipboard, phone bottom sheet (2026-10-25) — spec: docs/spec/music.md#note-entry-and-editing
 - [x] `/new/<type>` links with aliases, PWA shortcuts, `_redirects` (2026-10-25) — spec: docs/spec/shell.md
 - [x] ABC notation import and export (2026-10-25) — commit: 3baceab26b
 - [x] Music in the CLI and MCP (2026-10-25) — commit: 7fa5da558f

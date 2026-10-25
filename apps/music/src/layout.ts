@@ -5,7 +5,6 @@ import {
   TICKS_PER_QUARTER,
   parseKey,
   sectionContexts,
-  notesTracks,
   type Bar,
   type ChordSlot,
   type MusicDoc,
@@ -272,28 +271,6 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
       })
     return { spec, bars: row, key: JSON.stringify(spec) }
   })
-}
-
-export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
-  const tracks = notesTracks(doc)
-  if (!tracks.length) return []
-  const bars: FlowBar[] = doc.sections.flatMap((section) => {
-    const contexts = sectionNotation(doc, section)
-    return section.bars.map((bar, i) => ({
-      ...contexts[i]!,
-      section: section.id,
-      sectionName: section.name,
-      sectionStart: i === 0,
-      bar: i + 1,
-      events: tracks.map((t) => trackBarEvents(doc, bar, t.id, contexts[i]!.ticks)),
-      chords: bar.chords ?? [],
-    }))
-  })
-  return flowSystems(
-    bars,
-    tracks.map((t) => ({ track: t.id, clef: clefFor(doc, t.id), tieIn: false })),
-    width,
-  )
 }
 
 /** Cursor grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */

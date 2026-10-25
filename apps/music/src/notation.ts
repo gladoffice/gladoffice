@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Drawing the score with VexFlow (docs/spec/music.md, Editor and Full score): one SVG per
+ * Drawing the score with VexFlow (docs/spec/music.md, Editor and One score): one SVG per
  * system, one staff per track or part, with the positions our hit-testing, selection and
  * playback cursor need. Loaded on demand with VexFlow from `vexflow/core` only (no
  * bundled fonts) and the Bravura font, served from our own origin.
@@ -121,6 +121,8 @@ export interface StaffSpec {
   label?: false
   /** the lower half of a grand staff: braced to the staff above */
   grandLower?: true
+  /** accompaniment: drawn in the lighter document ink */
+  light?: true
 }
 export interface SystemSpec {
   width: number
@@ -140,6 +142,8 @@ export interface DrawnEvent {
   x: number
   box: { x: number; y: number; w: number; h: number }
   rest: boolean
+  /** y of each notehead (a rest's glyph) */
+  heads: number[]
 }
 export interface DrawnStaff {
   track: string
@@ -163,6 +167,9 @@ export interface DrawnBar {
   key: KeyInfo
   staves: DrawnStaff[]
 }
+
+/** Accompaniment notes: a lighter document ink, the same in both themes and in exports. */
+export const LIGHT_INK = '#5c5c5c'
 
 /** The first stave's top in the system: room above for chord symbols and high notes. */
 export const STAVE_Y = 144
@@ -580,7 +587,14 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
             for (const note of beam.getNotes()) (note as StaveNote).setBeam(beam)
         }
     parts.forEach((part, s) => {
+      const light = spec.staves[s]!.light
+      if (light) {
+        context.save()
+        context.setFillStyle(LIGHT_INK)
+        context.setStrokeStyle(LIGHT_INK)
+      }
       const g = context.openGroup('music-staff') as SVGGElement | undefined
+      if (light) g?.setAttribute('data-accompaniment', '')
       g?.setAttribute('data-track', spec.staves[s]!.track)
       g?.setAttribute('data-staff', spec.staves[s]!.staff ?? spec.staves[s]!.track)
       for (const v of part.voices) {
@@ -597,6 +611,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         lines[s]!.push(...v.placed)
       }
       context.closeGroup()
+      if (light) context.restore()
     })
     drawn.push({
       section: bar.section,
@@ -626,6 +641,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
                 x: p.note.getAbsoluteX(),
                 box: { x: box.getX(), y: box.getY(), w: box.getW(), h: box.getH() },
                 rest: isRest(p.event),
+                heads: p.note.getYs(),
               }
             }),
           ),

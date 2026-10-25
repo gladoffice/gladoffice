@@ -3,7 +3,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { createClassComponent } from 'svelte/legacy'
-import { newScore, type MusicDoc } from '@gladoffice/music-core'
+import { CLIP_MIME, MUSICXML_CLIP_MIME, newScore, type MusicDoc } from '@gladoffice/music-core'
 import MusicEditor from '../src/MusicEditor.svelte'
 import { MusicController } from '../src/controller.svelte'
 import { Player } from '../src/player.svelte'
@@ -58,7 +58,7 @@ function score(): MusicDoc {
   return doc
 }
 
-async function open(view: 'melody' | 'full' = 'melody', doc = score(), suppliedPlayer?: Player) {
+async function open(doc = score(), suppliedPlayer?: Player) {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -92,9 +92,9 @@ async function open(view: 'melody' | 'full' = 'melody', doc = score(), suppliedP
       player,
       lang: 'en',
       strings: en as MusicStrings,
-      view,
-      onView: (value: 'melody' | 'full'): void => {
-        component.$set({ view: value })
+      accompaniment: true,
+      onAccompaniment: (value: boolean): void => {
+        component.$set({ accompaniment: value })
       },
       onOpen: () => {},
       onSave: () => {},
@@ -109,10 +109,9 @@ async function open(view: 'melody' | 'full' = 'melody', doc = score(), suppliedP
   flushSync()
   // the first open loads VexFlow and the notation font cold: on a loaded machine that
   // takes longer than waitFor's default second
-  const drawn = { timeout: 15_000 }
-  if (view === 'full' || doc.tracks.some((track) => track.kind === 'notes'))
-    await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), drawn)
-  else await vi.waitFor(() => expect(host.querySelector('.music-loading')).toBeNull(), drawn)
+  await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), {
+    timeout: 15_000,
+  })
   const surface = host.querySelector<HTMLElement>('.music-score')!
   const key = (key: string, options: KeyboardEventInit = {}, target = surface) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options })
@@ -180,7 +179,7 @@ describe('music editor interaction fixes', () => {
     )
     const player = new Player()
     try {
-      const { host, controller, update, button } = await open('melody', score(), player)
+      const { host, controller, update, button } = await open(score(), player)
       const broken = score()
       broken.global.bpm = 0
       player.render(broken, 0)
@@ -200,52 +199,31 @@ describe('music editor interaction fixes', () => {
     }
   })
 
-  it('auto-only melody view offers Full score instead of drawing missing staves', async () => {
+  it('auto-only scores show their accompaniment staves', async () => {
     const doc = newScore()
     doc.tracks = doc.tracks.filter((track) => track.kind === 'auto')
-    const { host, button } = await open('melody', doc)
-    expect(host.querySelector('.music-score')?.textContent).toContain('Open Full score')
-    expect(host.querySelector('.music-system')).toBeNull()
-    button(en.viewFull).click()
-    flushSync()
+    const { host, button } = await open(doc)
     await vi.waitFor(() => expect(host.querySelector('.music-system svg')).not.toBeNull())
-    expect(host.querySelector('.music-score')?.textContent).not.toContain('Open Full score')
+    expect(host.querySelector('[data-accompaniment]')).not.toBeNull()
+    // the toggle hides them
+    button(en.showAccompanimentTooltip).click()
+    flushSync()
+    await vi.waitFor(() => expect(host.querySelector('.music-system')).toBeNull())
   })
 
-  it('transposes selected notes by an octave with Ctrl or Command arrows only in melody view', async () => {
-    const { controller, key, update } = await open()
+  it('transposes selected notes by an octave with Ctrl or Command arrows', async () => {
+    const { controller, key } = await open()
     controller.select({ section: controller.doc.sections[0]!.id, bar: 1, note: 1 })
     flushSync()
     key('ArrowUp', { ctrlKey: true })
     expect(controller.selected().map((a) => controller.event(a)?.pitch)).toEqual([72])
     key('ArrowDown', { metaKey: true })
     expect(controller.selected().map((a) => controller.event(a)?.pitch)).toEqual([60])
-    update({ view: 'full' })
-    flushSync()
-    expect(key('ArrowUp', { ctrlKey: true }).defaultPrevented).toBe(false)
-    expect(controller.selected().map((a) => controller.event(a)?.pitch)).toEqual([60])
   })
 
-  it('inserts at the next bar boundary without overwriting its first note', async () => {
-    const { controller, key } = await open()
-    const section = controller.doc.sections[0]!.id
-    controller.select({ section, bar: 1, note: 4 })
-    flushSync()
-    key('n')
-    expect(controller.doc.sections[0]!.bars[1]!.notes.melody!.map((n) => n.pitch)).toEqual([
-      63, 64, 65, 66,
-    ])
-    expect(controller.selection?.focus).toEqual({ section, bar: 2, note: 1 })
-    controller.select({ section, bar: 3, note: 4 })
-    flushSync()
-    key('n')
-    expect(controller.doc.sections[0]!.bars).toHaveLength(4)
-    expect(controller.doc.sections[0]!.bars[3]!.notes.melody![0]!.pitch).toBe(70)
-  })
-
-  it('bar toolbar actions use the selected full-score bar and disable without a selection', async () => {
+  it('bar toolbar actions use the selected bar and disable without a selection', async () => {
     for (const action of [en.deleteBar, en.duplicateBar, en.addBarAfter]) {
-      const { controller, pick, button, key } = await open('full')
+      const { controller, pick, button, key } = await open()
       expect(button(action).disabled).toBe(true)
       pick(0)
       expect(button(action).disabled).toBe(false)
@@ -307,7 +285,7 @@ describe('music editor interaction fixes', () => {
     key('ArrowUp', { altKey: true })
     expect(controller.track).toBe('melody')
     key('ArrowRight')
-    key('c')
+    key('k')
     expect(host.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toContain('beat 2')
     const input = host.querySelector<HTMLInputElement>('.music-popover input')!
     input.value = 'Dm'
@@ -317,7 +295,7 @@ describe('music editor interaction fixes', () => {
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     flushSync()
     expect(controller.doc.sections[0]!.bars[0]!.chords).toEqual([{ beat: 2, symbol: 'Dm' }])
-    button('Add/Edit chord (C)').click()
+    button('Add/Edit chord (K)').click()
     flushSync()
     expect(host.querySelector<HTMLInputElement>('.music-popover input')!.value).toBe('Dm')
     key('Escape', {}, host.querySelector<HTMLElement>('.music-popover')!)
@@ -326,7 +304,7 @@ describe('music editor interaction fixes', () => {
     flushSync()
     await vi.waitFor(() => expect(host.querySelectorAll('.music-bar-number')).toHaveLength(4))
     pick(1)
-    key('c')
+    key('k')
     expect(host.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toContain(
       'bar 2, beat 1',
     )
@@ -381,7 +359,7 @@ describe('music editor interaction fixes', () => {
     })
     const doc = score()
     doc.sections[0]!.bars[0]!.chords = [{ beat: 1, symbol: 'C' }]
-    const { host, key } = await open('melody', doc)
+    const { host, key } = await open(doc)
     const style = host.appendChild(document.createElement('style'))
     style.textContent = musicCss
     host.querySelector('.music-chord')!.dispatchEvent(
@@ -432,7 +410,7 @@ describe('music editor interaction fixes', () => {
     const doc = score()
     doc.sections[0]!.bars[0]!.notes.melody = [{ pitch: 10, dur: { base: 4 } }]
     doc.tracks[0]!.instrument.params.index = 100
-    const { host, update } = await open('melody', doc)
+    const { host, update } = await open(doc)
     // The marker dictionary proves both surfaces format codes, values and labels.
     const strings = Object.fromEntries(
       Object.entries(en).map(([k, v]) => [k, `[next] ${v}`]),
@@ -460,14 +438,13 @@ describe('music editor interaction fixes', () => {
     expect(all).toContain('8')
   })
 
-  it('existing warnings, chord errors and full-score hints follow live language changes', async () => {
+  it('existing warnings, chord errors and accompaniment hints follow live language changes', async () => {
     const { host, key, update, controller, pick } = await open()
     const strings = {
       ...en,
       noDotted64th: '[next] duration hint',
       unknownChord: '[next] unknown {symbol}',
-      fullReadOnly: '[next] full score',
-      fullAutoHint: '[next] auto {track}',
+      accompanimentHint: '[next] auto {track}',
       track_pad: '[next] pad',
       lastBar: '[next] last bar',
     }
@@ -481,7 +458,7 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelector('.music-message')?.textContent).toBe('[next] duration hint')
     update({ strings: en })
     pick(0)
-    key('c')
+    key('k')
     const input = host.querySelector<HTMLInputElement>('.music-popover input')!
     input.value = 'Zz'
     input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -494,18 +471,6 @@ describe('music editor interaction fixes', () => {
     flushSync()
     expect(host.querySelector('.music-error')?.textContent).toBe('[next] unknown Zz')
     key('Escape', {}, host.querySelector<HTMLElement>('.music-popover')!)
-    update({ strings: en, view: 'full' })
-    flushSync()
-    await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull())
-    const staff = host.querySelector('.music-system-svg')!
-    staff.dispatchEvent(
-      new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 150, clientY: 100 }),
-    )
-    flushSync()
-    expect(host.querySelector('.music-hint')?.textContent).toBe(en.fullReadOnly)
-    update({ strings })
-    flushSync()
-    expect(host.querySelector('.music-hint')?.textContent).toBe('[next] full score')
     // Refused document edits store the same structured message as keyboard hints.
     controller.apply([
       { op: 'delete_bar', section: 'a', bar: 3 },
@@ -519,7 +484,7 @@ describe('music editor interaction fixes', () => {
     flushSync()
     expect(host.querySelector('.music-message')?.textContent).toBe('[next] last bar')
 
-    const auto = await open('full', newScore())
+    const auto = await open(newScore())
     const pad = [...auto.host.querySelectorAll<HTMLElement>('.music-staff-name')].find(
       (label) => label.textContent === en.track_pad,
     )!
@@ -532,9 +497,166 @@ describe('music editor interaction fixes', () => {
       }),
     )
     flushSync()
-    expect(auto.host.querySelector('.music-hint')?.textContent).toContain('Pad is played')
+    expect(auto.host.querySelector('.music-hint')?.textContent).toContain(
+      'Pad: generated from the chords and pattern',
+    )
     auto.update({ strings })
     flushSync()
-    expect(auto.host.querySelector('.music-hint')?.textContent).toBe('[next] auto [next] pad')
+    expect(auto.host.querySelector('.music-hint')?.textContent).toContain('[next] auto [next] pad')
+    // Convert to notes freezes the pad into an editable notes track, one undo step
+    const convert = [...auto.host.querySelectorAll<HTMLButtonElement>('.music-hint button')].find(
+      (b) => b.textContent?.trim() === en.convertToNotes,
+    )!
+    convert.click()
+    flushSync()
+    expect(auto.controller.doc.tracks.find((t) => t.id === 'pad')?.kind).toBe('notes')
+    auto.controller.undo()
+    expect(auto.controller.doc.tracks.find((t) => t.id === 'pad')?.kind).toBe('auto')
+  })
+
+  it('the panel is a bottom sheet that starts collapsed and opens from a tab or its handle', async () => {
+    const { host } = await open()
+    const panel = host.querySelector('.music-panel')!
+    const handle = panel.querySelector<HTMLButtonElement>('.music-sheet-toggle')!
+    expect(panel.classList.contains('sheet-open')).toBe(false)
+    expect(handle.getAttribute('aria-expanded')).toBe('false')
+    handle.click()
+    flushSync()
+    expect(panel.classList.contains('sheet-open')).toBe(true)
+    handle.click()
+    flushSync()
+    expect(handle.getAttribute('aria-expanded')).toBe('false')
+    panel.querySelectorAll<HTMLButtonElement>('.music-tab')[1]!.click()
+    flushSync()
+    expect(panel.classList.contains('sheet-open')).toBe(true)
+  })
+
+  it('copies, cuts and pastes the selection through both clipboard types', async () => {
+    const { controller, host, surface } = await open()
+    const section = controller.doc.sections[0]!.id
+    const pitches = (bar: number) =>
+      controller.doc.sections[0]!.bars[bar - 1]!.notes.melody!.map((e) => e.pitch)
+    const store = new Map<string, string>()
+    const data = {
+      setData: (type: string, value: string) => void store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+    }
+    const fire = (type: 'copy' | 'cut' | 'paste') => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      surface.dispatchEvent(event)
+      flushSync()
+      return event
+    }
+    controller.select({ section, bar: 1, note: 1 })
+    controller.select({ section, bar: 1, note: 2 }, true)
+    flushSync()
+    expect(fire('copy').defaultPrevented).toBe(true)
+    expect(JSON.parse(store.get(CLIP_MIME)!)).toMatchObject({ kind: 'notes' })
+    expect(store.get(MUSICXML_CLIP_MIME)).toContain('<score-partwise')
+    controller.select({ section, bar: 2, note: 3 })
+    flushSync()
+    fire('paste')
+    expect(pitches(2)).toEqual([64, 65, 60, 61])
+    fire('cut')
+    expect(pitches(2)).toEqual([64, 65, null, 61])
+    controller.undo()
+    expect(pitches(2)).toEqual([64, 65, 60, 61])
+    void host
+  })
+
+  it('keyboard-only entry writes a melody end to end and every action is one undo step', async () => {
+    const doc = newScore()
+    doc.tracks = doc.tracks.filter((track) => track.kind === 'notes')
+    doc.sections[0]!.bars = [{ notes: {} }, { notes: {} }]
+    const { controller, key, surface } = await open(doc)
+    surface.focus()
+    const melody = (bar: number) =>
+      (controller.doc.sections[0]!.bars[bar - 1]!.notes.melody ?? []).map(
+        (e) => `${e.pitch ?? 'r'}/${e.dur.base}${e.tie ? '~' : ''}`,
+      )
+    key('ArrowRight')
+    key('5')
+    expect(melody(1)).toEqual(['r/4', 'r/4', 'r/4', 'r/4'])
+    for (const letter of ['c', 'd', 'e', 'f']) key(letter)
+    expect(melody(1)).toEqual(['72/4', '74/4', '76/4', '77/4'])
+    // auto-advance went on into bar 2
+    expect(controller.selection?.focus).toEqual({ section: 'a', bar: 2, note: 1 })
+    key('g')
+    key('ArrowLeft')
+    key('t')
+    expect(melody(2)).toEqual(['79/4~', '79/4', 'r/4', 'r/4'])
+    key('ArrowLeft')
+    key('Delete')
+    expect(melody(2)[0]).toBe('r/4')
+    // one history step per action
+    for (let i = 0; i < 3; i++) key('z', { ctrlKey: true })
+    expect(melody(2)).toEqual([])
+    expect(melody(1)).toEqual(['72/4', '74/4', '76/4', '77/4'])
+  })
+
+  it('arrows move the selected note and the selection, palette buttons act on the selection', async () => {
+    const { controller, key, host } = await open()
+    const section = controller.doc.sections[0]!.id
+    const pitches = () => controller.doc.sections[0]!.bars[0]!.notes.melody!.map((e) => e.pitch)
+    controller.select({ section, bar: 1, note: 2 })
+    flushSync()
+    key('ArrowUp')
+    // C#4 keeps its sharp a step up: D#4
+    expect(pitches()).toEqual([60, 63, 62, 63])
+    key('ArrowDown', { ctrlKey: true })
+    expect(pitches()).toEqual([60, 51, 62, 63])
+    key('ArrowRight')
+    expect(controller.selection?.focus).toEqual({ section, bar: 1, note: 3 })
+    key('ArrowRight', { shiftKey: true })
+    expect(controller.selected()).toHaveLength(2)
+    // a value button changes the selected notes, bars staying full
+    const eighth = host.querySelector<HTMLButtonElement>(`[aria-label="${en.durEighth}"]`)!
+    eighth.click()
+    flushSync()
+    const bar = controller.doc.sections[0]!.bars[0]!.notes.melody!
+    expect(bar.map((e) => [e.pitch, e.dur.base])).toEqual([
+      [60, 4],
+      [51, 4],
+      [62, 8],
+      [63, 8],
+      [null, 4],
+    ])
+    // sharpen acts on the selection too
+    host.querySelector<HTMLButtonElement>(`[aria-label="${en.sharpen}"]`)!.click()
+    flushSync()
+    expect(pitches()).toEqual([60, 51, 63, 64, null])
+    // with nothing selected a value only sets the next entry's value
+    key('Escape')
+    host.querySelector<HTMLButtonElement>(`[aria-label="${en.durHalf}"]`)!.click()
+    flushSync()
+    expect(pitches()).toEqual([60, 51, 63, 64, null])
+    expect(host.querySelector(`[aria-label="${en.durHalf}"]`)!.getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+  })
+
+  it('the palette has labelled buttons and remembers play on entry', async () => {
+    localStorage.removeItem('gladoffice-music-play-on-entry')
+    const { host } = await open()
+    const palette = host.querySelector('.music-palette')!
+    expect(palette.getAttribute('role')).toBe('toolbar')
+    for (const button of palette.querySelectorAll<HTMLButtonElement>('button')) {
+      expect(button.getAttribute('aria-label'), button.outerHTML).toBeTruthy()
+      expect(button.title, button.outerHTML).toBeTruthy()
+    }
+    const sound = palette.querySelector<HTMLButtonElement>(`[aria-label="${en.playOnEntry}"]`)!
+    expect(sound.getAttribute('aria-pressed')).toBe('true')
+    sound.click()
+    flushSync()
+    expect(sound.getAttribute('aria-pressed')).toBe('false')
+    expect(localStorage.getItem('gladoffice-music-play-on-entry')).toBe('off')
+    const again = await open()
+    expect(
+      again.host
+        .querySelector(`.music-palette [aria-label="${en.playOnEntry}"]`)!
+        .getAttribute('aria-pressed'),
+    ).toBe('false')
+    localStorage.removeItem('gladoffice-music-play-on-entry')
   })
 })

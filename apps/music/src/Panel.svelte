@@ -33,8 +33,8 @@
     strings,
     apply,
     tab = $bindable('tracks'),
+    sheet = $bindable(false),
     markTarget,
-    marksReadOnly,
     runMarks,
   }: {
     controller: MusicController
@@ -42,9 +42,10 @@
     /** run ops as one undoable step; false when they were refused */
     apply: (ops: unknown[]) => boolean
     tab?: 'tracks' | 'master' | 'song' | 'marks'
+    /** narrow screens: the panel is a bottom sheet, open or collapsed to its tabs */
+    sheet?: boolean
     /** what the Marks tab edits: the shown track and the selection */
     markTarget: MarkTarget | null
-    marksReadOnly: boolean
     runMarks: (ops: MarkOp[] | null, refused: MusicKey) => void
   } = $props()
 
@@ -65,15 +66,28 @@
   let newSection = $state('')
 </script>
 
-<aside class="music-panel" aria-label={t('panel')}>
+<aside class="music-panel" class:sheet-open={sheet} aria-label={t('panel')}>
   <div class="music-tabs" role="tablist">
+    <button
+      type="button"
+      class="music-sheet-toggle"
+      aria-expanded={sheet}
+      aria-label={t('panel')}
+      title={t('panel')}
+      onclick={() => (sheet = !sheet)}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
+    </button>
     {#each [['tracks', 'tracks'], ['master', 'master'], ['song', 'song'], ['marks', 'marks']] as [id, key] (id)}
       <button
         type="button"
         role="tab"
         class="music-tab"
         aria-selected={tab === id}
-        onclick={() => (tab = id as typeof tab)}>{t(key as MusicKey)}</button
+        onclick={() => {
+          tab = id as typeof tab
+          sheet = true
+        }}>{t(key as MusicKey)}</button
       >
     {/each}
   </div>
@@ -319,7 +333,7 @@
       {/if}
     </div>
   {:else if tab === 'marks'}
-    <MarksPanel {strings} target={markTarget} readOnly={marksReadOnly} run={runMarks} />
+    <MarksPanel {strings} target={markTarget} run={runMarks} />
   {:else}
     <div class="music-panel-body" role="tabpanel">
       <label class="music-field wide">

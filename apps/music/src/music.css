@@ -95,6 +95,50 @@
 .music-play {
   color: var(--accent);
 }
+/* Note entry (docs/spec/music.md, Note entry and editing): the palette under the toolbar. */
+.music-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.music-palette .music-group:first-child {
+  padding-inline-start: 0;
+  border-inline-start: none;
+}
+.music-voice {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.music-tool svg text {
+  fill: currentColor;
+  stroke: none;
+  font: 600 7px var(--font-ui);
+}
+.music-tool svg .faint {
+  opacity: 0.45;
+}
+.music-more {
+  position: relative;
+  display: inline-flex;
+}
+.music-more-menu {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
 .music-primary {
   background: var(--accent);
   color: var(--music-on-accent);
@@ -219,6 +263,53 @@
 }
 .music-system-svg {
   cursor: crosshair;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.music-system-svg.over-head {
+  cursor: grab;
+}
+.music-system-svg.over-head:active {
+  cursor: grabbing;
+}
+/* The ghost note: chrome feedback over the paper, translucent. */
+.music-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--music-select-edge);
+}
+.music-ghost ellipse,
+.music-ghost circle {
+  fill: currentColor;
+  opacity: 0.7;
+}
+.music-ghost ellipse.hollow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.music-ghost line,
+.music-ghost .flag {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+.music-ghost text {
+  fill: currentColor;
+  font: 600 11px var(--font-ui);
+}
+.music-band {
+  position: absolute;
+  border: 1px dashed var(--music-select-edge);
+  background: var(--music-select);
+  pointer-events: none;
 }
 .music-system-svg svg {
   display: block;
@@ -338,6 +429,29 @@
 .music-tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
+}
+/* the bottom sheet's handle, on narrow screens only */
+.music-sheet-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+}
+.music-sheet-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sheet-open .music-sheet-toggle svg {
+  transform: rotate(180deg);
 }
 .music-tab {
   flex: 1;
@@ -648,17 +762,35 @@
   .music-body {
     flex-direction: column;
   }
+  /* the panel is a bottom sheet: collapsed to its tabs, the score gets the screen */
   .music-panel {
     width: auto;
-    max-height: 40%;
+    max-height: 60%;
     border-inline-start: none;
     border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-menu);
+  }
+  .music-panel:not(.sheet-open) .music-panel-body {
+    display: none;
+  }
+  .music-panel:not(.sheet-open) .music-tab[aria-selected='true'] {
+    border-bottom-color: transparent;
+  }
+  .music-sheet-toggle {
+    display: inline-flex;
   }
   .music-score {
     padding: var(--space-2);
   }
   .music-tool-label {
     display: none;
+  }
+  .music-palette {
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-2);
+  }
+  .music-palette .music-group {
+    padding-inline-start: var(--space-2);
   }
   .music-scrubber {
     width: 96px;

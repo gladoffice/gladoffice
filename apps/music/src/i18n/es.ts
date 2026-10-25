@@ -7,7 +7,7 @@ export default {
   notMusic: 'No se pudo abrir «{name}» como partitura: {reason}',
   openExample: 'Abrir la canción de ejemplo',
   emptyMelody:
-    'Esta canción aún no tiene melodía. Cambia a «Partitura de la melodía» y haz clic en un silencio del pentagrama para escribir una melodía.',
+    'Esta canción aún no tiene melodía. Haz clic en el pentagrama para escribir una, o escribe A–G.',
   importScore: 'Importar…',
   exportGroup: 'Exportar',
   exportMusicXml: 'MusicXML…',
@@ -34,16 +34,8 @@ export default {
   scoreLabel: 'Partitura de {title}',
   loadingScore: 'Cargando la partitura…',
   scoreView: 'Vista de la partitura',
-  viewMelody: 'Partitura de la melodía',
-  viewFull: 'Partitura general',
-  fullReadOnly:
-    'La partitura general es de solo lectura. Cambia a «Partitura de la melodía» para editar las notas.',
-  fullAutoHint:
-    'La pista {track} se reproduce a partir de los símbolos de acordes y su patrón de acompañamiento. Modifícalos en el panel «Pistas».',
   scoreUnavailable:
     'No se pudo mostrar la partitura. La reproducción y la edición siguen funcionando.',
-  noNotesTracks:
-    'Esta canción solo tiene pistas de acompañamiento. Abre «Partitura general» para verlas.',
   renderFailed:
     'No se pudo generar el audio: {reason}. Vuelve a abrir la partitura e inténtalo de nuevo.',
   renderInvalidSettings:
@@ -95,7 +87,6 @@ export default {
   repeatPass: '(pasada {n})',
   dot: 'Puntillo',
   makeRest: 'Convertir en silencio',
-  insertNote: 'Insertar una nota después de la selección',
   rest: 'Silencio',
   bars: 'Compases',
   addBar: 'Añadir compás',
@@ -107,10 +98,10 @@ export default {
   deleteBar: 'Eliminar el compás',
   addEditChord: 'Añadir/editar acorde',
   keyboardShortcuts:
-    '←/→: seleccionar notas; Alt+↑/↓: cambiar de pista; C: añadir o editar un acorde; Barra espaciadora: reproducir o detener.',
+    'A–G: escribir una nota; 1–7: duración de la nota; Arriba/Abajo: mover la nota; Izquierda/Derecha: seleccionar notas; T: ligadura; R: tresillo; K: cifrado de acorde; Alt+Arriba/Abajo: cambiar de pista; Espacio: reproducir o detener.',
   editChord: 'Editar el acorde',
   hintSelect:
-    'Haz clic en una nota para seleccionarla; haz clic en un silencio del pentagrama para escribir una nota en su lugar.',
+    'Elige una duración de nota y haz clic en el pentagrama para escribir notas, o escribe A–G. Arrastra una nota para cambiar su altura.',
   selectionInfo: '{section}, compás {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemas: {count}',
   issueBarLength: 'La duración del compás equivale a {value} semicorcheas en lugar de {max}.',
@@ -409,4 +400,26 @@ export default {
   rehearsalMark: 'Marca de ensayo',
   set: 'Establecer',
   removeMark: 'Quitar',
+  showAccompaniment: 'Acompañamiento',
+  showAccompanimentTooltip:
+    'Mostrar u ocultar las pistas de acompañamiento que se tocan a partir de los acordes',
+  accompanimentHint:
+    '{track}: generada a partir de los acordes y el patrón. Cambia los acordes o el patrón, o convierte esta pista en notas para editarla.',
+  convertToNotes: 'Convertir en notas',
+  notePalette: 'Entrada de notas',
+  voice: 'Voz',
+  voiceN: 'Voz {n}',
+  moreValues: 'Notas más cortas',
+  accidentals: 'Alteraciones',
+  sharpen: 'Subir (un semitono)',
+  flatten: 'Bajar (un semitono)',
+  rhythm: 'Ritmo',
+  tie: 'Ligar con la nota siguiente',
+  triplet: 'Tresillo',
+  playOnEntry: 'Escuchar al escribir',
+  playOnEntryTooltip: 'Reproducir cada nota al escribirla o moverla',
+  tieNeedsSamePitch:
+    'Una ligadura une dos notas de la misma altura. Cambia primero la nota siguiente.',
+  tupletInTheWay: 'Hay un tresillo en medio. Quita primero el tresillo (R).',
+  tripletTooShort: 'Esta nota es demasiado corta para un tresillo. Elige una nota más larga.',
 } satisfies MusicStrings

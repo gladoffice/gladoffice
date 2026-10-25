@@ -46,7 +46,6 @@ test('music marks: slur, trill and pizz. are saved and undone', async ({ page },
   await openFile(page, sample)
   const music = await editor(page, 'music')
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
-  await music.getByRole('button', { name: 'Melody score' }).click()
 
   // A, bar 1: notes 1 to 3 (the intro's two whole rests come first on the staff)
   await clickNote(page, music, 2)

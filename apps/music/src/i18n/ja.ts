@@ -7,7 +7,7 @@ export default {
   notMusic: '「{name}」を楽譜として開けませんでした：{reason}',
   openExample: 'サンプル曲を開く',
   emptyMelody:
-    'この曲にはまだメロディーがありません。「メロディー譜」に切り替え、五線譜上の休符をクリックしてメロディーを入力してください。',
+    'この曲にはまだメロディーがありません。五線をクリックして書き込むか、A–G を入力してください。',
   importScore: '読み込み…',
   exportGroup: '書き出し',
   exportMusicXml: 'MusicXML…',
@@ -35,13 +35,7 @@ export default {
   scoreLabel: '{title}の楽譜',
   loadingScore: '楽譜を読み込み中…',
   scoreView: '楽譜表示',
-  viewMelody: 'メロディー譜',
-  viewFull: '総譜',
-  fullReadOnly: '総譜は読み取り専用です。音符を編集するには「メロディー譜」に切り替えてください。',
-  fullAutoHint:
-    '{track}はコード記号と伴奏パターンに基づいて演奏されます。「トラック」パネルで変更してください。',
   scoreUnavailable: '楽譜を表示できませんでした。再生と編集は引き続き利用できます。',
-  noNotesTracks: 'この曲には伴奏トラックしかありません。総譜を開くと表示できます。',
   renderFailed:
     '音声をレンダリングできませんでした：{reason}。楽譜を開き直して再試行してください。',
   renderInvalidSettings:
@@ -92,7 +86,6 @@ export default {
   repeatPass: '（{n}回目）',
   dot: '付点',
   makeRest: '休符に変更',
-  insertNote: '選択範囲の後に音符を挿入',
   rest: '休符',
   bars: '小節',
   addBar: '小節を追加',
@@ -104,10 +97,10 @@ export default {
   deleteBar: '小節を削除',
   addEditChord: 'コードを追加・編集',
   keyboardShortcuts:
-    '←/→：音符を選択、Alt+↑/↓：トラックを切り替え、C：コードを追加・編集、Space：再生・停止。',
+    'A–G：音符を入力、1–7：音価、上/下：音符を移動、左/右：音符を選択、T：タイ、R：3連符、K：コードネーム、Alt+上/下：トラックを切り替え、スペース：再生または停止。',
   editChord: 'コードを編集',
   hintSelect:
-    '音符をクリックして選択します。五線上の休符をクリックすると、そこに音符を入力できます。',
+    '音価を選んで五線をクリックして音符を書き込むか、A–G を入力します。音符をドラッグすると音高を変更できます。',
   selectionInfo: '{section}、第{bar}小節、{note}番目の音符：{pitch}、{duration}',
   issueCount: '問題：{count}件',
   issueBarLength: '小節の長さは16分音符{value}個分です（規定：{max}個分）。',
@@ -404,4 +397,24 @@ export default {
   rehearsalMark: 'リハーサルマーク',
   set: '設定',
   removeMark: '削除',
+  showAccompaniment: '伴奏',
+  showAccompanimentTooltip: 'コードから演奏される伴奏トラックを表示または非表示にします',
+  accompanimentHint:
+    '{track}：コードとパターンから生成されています。コードまたはパターンを変更するか、このトラックを音符に変換して編集してください。',
+  convertToNotes: '音符に変換',
+  notePalette: '音符入力',
+  voice: '声部',
+  voiceN: '声部 {n}',
+  moreValues: '短い音符',
+  accidentals: '臨時記号',
+  sharpen: '半音上げる',
+  flatten: '半音下げる',
+  rhythm: 'リズム',
+  tie: '次の音符にタイでつなぐ',
+  triplet: '3連符',
+  playOnEntry: '入力中に音を聴く',
+  playOnEntryTooltip: '音符を書き込んだり移動したりするたびに鳴らします',
+  tieNeedsSamePitch: 'タイは同じ音高の2つの音符をつなぎます。先に次の音符を変更してください。',
+  tupletInTheWay: '3連符が邪魔になっています。先に3連符を削除してください（R）。',
+  tripletTooShort: 'この音符は3連符にするには短すぎます。より長い音符を選んでください。',
 } satisfies MusicStrings

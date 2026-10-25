@@ -91,8 +91,8 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
     expect(box.x + box.width).toBeLessThanOrEqual(page_.x + page_.width + 1)
   }
 
-  // the full score (the default): every track on a staff, the drums on one percussion staff
-  await expect(music.getByRole('button', { name: 'Full score' })).toHaveAttribute(
+  // one score: every track on a staff, the drums on one percussion staff
+  await expect(music.getByRole('button', { name: 'Accompaniment' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -116,7 +116,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
     }
   })
   await page.mouse.click(bass.x, bass.y)
-  await expect(music.locator('.music-hint')).toContainText('chord symbols')
+  await expect(music.locator('.music-hint')).toContainText('generated from the chords and pattern')
 
   // bars: a click on a bar number selects it, Shift-click a range; Loop loops them
   const numbers = music.locator('.music-bar-number')
@@ -127,7 +127,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await expect(music.locator('.music-loop-band')).toHaveCount(3)
   await expect(music.locator('.music-bar-number.looped')).toHaveCount(3)
   // bars 3-5 play from 0:05 to 0:12.5 at 96 BPM; past the end the clock wraps back
-  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
   const clockSeconds = async () => {
     const [m, s] = (await music.locator('.music-clock').textContent())!.split(' / ')[0]!.split(':')
     return Number(m) * 60 + Number(s)
@@ -138,10 +138,9 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await music.getByRole('button', { name: /^Loop/ }).click()
   await expect(music.locator('.music-loop-band')).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await music.getByRole('button', { name: 'Melody score' }).click()
 
   // play: the cursor appears and the clock moves
-  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(music.locator('.music-cursor')).toHaveCount(1, { timeout: 30_000 })
   await expect(music.locator('.music-clock')).not.toHaveText(/^0:00 \//, { timeout: 30_000 })
   await music.getByRole('button', { name: 'Stop' }).click()
@@ -239,7 +238,7 @@ test('music editor makes no third-party requests', async ({ page, baseURL }) => 
   const music = await editor(page, 'music')
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
   await ready(music)
-  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
   await music.getByRole('button', { name: 'Stop' }).click()
   expect(fonts.length).toBeGreaterThan(0)
   expect(fonts.every((url) => url.startsWith(new URL(baseURL!).origin))).toBe(true)

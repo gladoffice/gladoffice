@@ -7,7 +7,7 @@ export default {
   notMusic: 'Soubor „{name}“ se nepodařilo otevřít jako notový zápis: {reason}',
   openExample: 'Otevřít ukázkovou skladbu',
   emptyMelody:
-    'Tato skladba zatím nemá melodii. Chcete-li ji napsat, přepněte na „Notový zápis melodie“ a klikněte na pomlku v notové osnově.',
+    'Tato skladba zatím nemá melodii. Klikněte do notové osnovy a napište ji, nebo zadejte A–G.',
   importScore: 'Importovat…',
   exportGroup: 'Export',
   exportMusicXml: 'MusicXML…',
@@ -34,15 +34,7 @@ export default {
   scoreLabel: 'Notový zápis: {title}',
   loadingScore: 'Načítání notového zápisu…',
   scoreView: 'Zobrazení partitury',
-  viewMelody: 'Notový zápis melodie',
-  viewFull: 'Úplná partitura',
-  fullReadOnly:
-    'Úplná partitura je jen pro čtení. Pro úpravu not přepněte na „Notový zápis melodie“.',
-  fullAutoHint:
-    'Stopa {track} se přehrává podle akordových značek a svého doprovodného vzoru. Změňte je v panelu „Stopy“.',
   scoreUnavailable: 'Notový zápis se nepodařilo vykreslit. Přehrávání a úpravy nadále fungují.',
-  noNotesTracks:
-    'Tato skladba obsahuje pouze doprovodné stopy. Otevřete zobrazení „Úplná partitura“, kde je uvidíte.',
   renderFailed:
     'Zvuk se nepodařilo vygenerovat: {reason}. Otevřete partituru znovu a zkuste to ještě jednou.',
   renderInvalidSettings:
@@ -93,7 +85,6 @@ export default {
   repeatPass: '(průchod {n})',
   dot: 'Tečka',
   makeRest: 'Změnit na pomlku',
-  insertNote: 'Vložit notu za výběr',
   rest: 'Pomlka',
   bars: 'Takty',
   addBar: 'Přidat takt',
@@ -105,10 +96,10 @@ export default {
   deleteBar: 'Odstranit takt',
   addEditChord: 'Přidat/upravit akord',
   keyboardShortcuts:
-    '←/→: výběr not; Alt+↑/↓: přepnutí stopy; C: přidání nebo úprava akordu; Mezerník: přehrávání nebo zastavení.',
+    'A–G: napsat notu; 1–7: délka noty; Nahoru/Dolů: posunout notu; Vlevo/Vpravo: vybrat noty; T: ligatura; R: triola; K: značka akordu; Alt+Nahoru/Dolů: přepnout stopu; Mezerník: přehrát nebo zastavit.',
   editChord: 'Upravit akord',
   hintSelect:
-    'Kliknutím na notu ji vyberete; kliknutím na pomlku v notové osnově místo ní zapíšete notu.',
+    'Zvolte délku noty a klikněte do notové osnovy, kam chcete noty psát, nebo zadejte A–G. Přetažením noty změníte její výšku.',
   selectionInfo: '{section}, takt {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problémy: {count}',
   issueBarLength: 'Délka taktu v šestnáctinách je {value} místo {max}.',
@@ -406,4 +397,24 @@ export default {
   rehearsalMark: 'Orientační značka',
   set: 'Nastavit',
   removeMark: 'Odstranit',
+  showAccompaniment: 'Doprovod',
+  showAccompanimentTooltip: 'Zobrazit nebo skrýt doprovodné stopy hrané z akordů',
+  accompanimentHint:
+    '{track}: vytvořeno z akordů a vzoru. Změňte akordy nebo vzor, případně tuto stopu převeďte na noty a upravte ji.',
+  convertToNotes: 'Převést na noty',
+  notePalette: 'Zadávání not',
+  voice: 'Hlas',
+  voiceN: 'Hlas {n}',
+  moreValues: 'Kratší noty',
+  accidentals: 'Posuvky',
+  sharpen: 'Zvýšit (o půltón)',
+  flatten: 'Snížit (o půltón)',
+  rhythm: 'Rytmus',
+  tie: 'Spojit s další notou',
+  triplet: 'Triola',
+  playOnEntry: 'Slyšet při psaní',
+  playOnEntryTooltip: 'Přehrát každou notu při psaní nebo přesunu',
+  tieNeedsSamePitch: 'Ligatura spojuje dvě noty stejné výšky. Nejprve změňte další notu.',
+  tupletInTheWay: 'Triola překáží. Nejprve triolu odstraňte (R).',
+  tripletTooShort: 'Tato nota je na triolu příliš krátká. Zvolte delší notu.',
 } satisfies MusicStrings
