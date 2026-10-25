@@ -545,11 +545,64 @@ it('edits after the first are still copied every 15 seconds', async () => {
     context.onDirty(true)
     await vi.advanceTimersByTimeAsync(2000)
     expect(text(await platform.autosave.get('report'))).toBe('first')
-    // an editor that reports only the change of its dirty state (Docs page settings)
-    content = 'second, unreported'
-    await vi.advanceTimersByTimeAsync(13_500)
-    expect(text(await platform.autosave.get('report'))).toBe('second, unreported')
+    // typing on without a pause: each report moves the 1.2 s copy on, the 15 s one runs
+    content = 'second'
+    for (let i = 0; i < 14; i++) {
+      context.onDirty(true)
+      await vi.advanceTimersByTimeAsync(1000)
+    }
+    expect(text(await platform.autosave.get('report'))).toBe('second')
   } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('a tab with no edit since its last copy is not captured again', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  try {
+    workspace.startWorkspace()
+    let captures = 0
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => {
+      captures += 1
+      return officeFile('report', 'Report.docx', 'edited')
+    })
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(captures).toBe(1)
+    // a large PDF or workbook left open unsaved is not serialized every 15 s
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(captures).toBe(1)
+    expect(tab.dirty).toBe(true)
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(captures).toBe(2)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('a hidden page captures an unsaved tab even without a new edit', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
+  try {
+    workspace.startWorkspace()
+    let captures = 0
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => {
+      captures += 1
+      return officeFile('report', 'Report.docx', 'edited')
+    })
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(captures).toBe(1)
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(captures).toBe(2)
+  } finally {
+    delete (document as { hidden?: boolean }).hidden
+    if (hidden) Object.defineProperty(Document.prototype, 'hidden', hidden)
     vi.useRealTimers()
   }
 })

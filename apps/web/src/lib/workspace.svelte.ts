@@ -113,6 +113,8 @@ export class Tab {
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   generation = 0
+  /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
+  copiedGeneration = -1
   closed = false
   closing = false
   recovery = new RecoveryQueue()
@@ -329,10 +331,12 @@ export function autosave(tab: Tab): Promise<void> {
 
 async function persistRecovery(tab: Tab): Promise<void> {
   try {
+    const generation = tab.generation
     const file = await serialize(tab, true)
     if (tab.closed) return
     await platform.autosave.put(file)
     tab.recoveryFile = file
+    tab.copiedGeneration = generation
     void keepStorage()
     tab.file = file
     tab.lastAutosaveError = undefined
@@ -1324,8 +1328,11 @@ export function startWorkspace(): void {
       event.returnValue = ''
     }
   })
+  // Editors report each edit, so a tab with none since its last copy is not serialized
+  // again (docs/spec/quality.md, Data safety); a hidden page still captures every one.
   window.setInterval(() => {
-    for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)
+    for (const tab of workspace.tabs)
+      if (tab.dirty && tab.generation !== tab.copiedGeneration) void autosave(tab)
   }, 15_000)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)
