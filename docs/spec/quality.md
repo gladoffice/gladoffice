@@ -168,7 +168,10 @@ parses to the same document off the page`
 `a timed worker answers, times out, restarts and falls back inline`
 (`packages/platform/tests/timed-worker.test.ts`); `a paste over the limits stays literal
 text`, `the preview of normal Markdown is the same from worker tokens`
-(`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`).
+(`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`); `a Markdown
+preview past the time limit says so and the window keeps responding`, `a Markdown file
+past the time limit fails its Docs open with Copy error details`
+(`e2e/web/markup-limits.spec.ts`, Chromium).
 
 **XML part limit** (fixed 2026-10-25). zip-gate (upstream code) allows 512 MiB a part,
 enough for a 400 MB XML part to exhaust a parser. GladOffice's own entry points refuse a
