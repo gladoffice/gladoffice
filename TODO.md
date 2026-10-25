@@ -58,8 +58,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Classical OMR cross-check: the 35 kept OMR pieces plus Vivaldi's Spring and the Toreador Song, bar by bar against an independent typeset encoding (CC BY allowed as a local reference only), corrections only from the PD print (3 Codex jobs) (2026-10-25) — prompt: music-library/classical/top200/crosscheck-prompt.md
 - [ ] Translate the bug-report strings (English in every dictionary for now): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
-- [ ] Verdi, Brindisi: import Mutopia 1215 (Public Domain), N. Toledo's 1857–1869 piano transcription (owner accepts the unverified transcriber's death date) (2026-10-25) — prompt: music-library/classical/top200/brindisi-prompt.md
-- [ ] Offenbach, Can-can: import the Noctave CC0 anonymous 1862 piano version (owner decision: anonymous 1862 print is public domain) (2026-10-25) — prompt: music-library/classical/top200/cancan-prompt.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
 - [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
@@ -69,6 +67,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Classical: Offenbach's Can-can (anonymous 1862 piano version, Noctave CC0) and Verdi's Brindisi (Mutopia 1215, Toledo's piano transcription) imported with previews; the owner listened and approved both (2026-10-25)
 - [x] The owner reviewed the 446 model cut-outs in their pages and kept all of them (2026-10-25)
 - [x] MPL-2.0 MTX decoder (`packages/pptx-engine/src/vendor/mtx`): the NOTICE pointer to its path in the public repository is its source offer (owner, 2026-10-25)
 - [x] Notices: the PDFium wasm (`@embedpdf/pdfium` 2.15.1) links FreeType 2.14.1 (FTL, with its credit line), libpng 1.6.43, zlib 1.3.1, OpenJPEG 2.5.4, libjpeg-turbo 3.1.0 and Little CMS 2.15 (Emscripten 3.1.70 runtime); the exact texts are reviewed supplements in `tools/web-notices/` and in `THIRD-PARTY-NOTICES.txt` (2026-10-25) — commit: 49ab8c3d98
