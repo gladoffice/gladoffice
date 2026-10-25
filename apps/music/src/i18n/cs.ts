@@ -484,4 +484,5 @@ export default {
   tieNeedsSamePitch: 'Ligatura spojuje dvě noty stejné výšky. Nejprve změňte další notu.',
   tupletInTheWay: 'Triola překáží. Nejprve triolu odstraňte (R).',
   tripletTooShort: 'Tato nota je na triolu příliš krátká. Zvolte delší notu.',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

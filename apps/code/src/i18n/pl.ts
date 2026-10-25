@@ -19,4 +19,7 @@ export default {
   editorLabel: 'Tekst: {name}',
   notText:
     '„{name}” nie jest plikiem tekstowym w UTF-8 ani UTF-16, więc nie można go tutaj edytować.',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { Worker as ThreadWorker } from 'node:worker_threads'
 
 const REPO = process.env.FUZZ_REPO ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -34,9 +35,39 @@ function describe(error) {
   return `non-Error thrown: ${String(error).slice(0, 300)}`
 }
 
+/**
+ * The Web Worker the app's Markdown parse runs in, as a worker thread: the bundled
+ * `markup-worker-node.js` next to this file stands in for `markup-worker.ts`, so the
+ * parse here has the app's time limit and is terminated like it.
+ */
+class ThreadWebWorker {
+  constructor(url) {
+    const name = basename(String(url instanceof URL ? url.pathname : url))
+    if (name !== 'markup-worker.ts') throw new Error(`no worker thread for ${name}`)
+    const here = dirname(fileURLToPath(import.meta.url))
+    this.thread = new ThreadWorker(join(here, 'markup-worker-node.js'))
+    this.onmessage = null
+    this.onerror = null
+    this.thread.on('message', (data) => this.onmessage?.({ data }))
+    this.thread.on('error', (error) =>
+      this.onerror?.({ message: error.message, preventDefault() {} }),
+    )
+  }
+  postMessage(message) {
+    this.thread.postMessage(message)
+  }
+  terminate() {
+    void this.thread.terminate()
+  }
+}
+globalThis.Worker ??= ThreadWebWorker
+
 /** Opens `bytes` the way the web app opens a file of `kind`; resolves to a short summary. */
 const OPENERS = {
   async docx(bytes) {
+    // the Docs mount's XML part limit (validateDocsFamily) before the parse worker
+    const { assertXmlPartsWithinLimit } = await import('@gladoffice/platform/zip-parts')
+    assertXmlPartsWithinLimit(bytes)
     const { parseDocx } = await import('@gladoffice/docx-engine')
     const parsed = await parseDocx(bytes)
     return `${parsed.blocks?.length ?? 0} blocks`

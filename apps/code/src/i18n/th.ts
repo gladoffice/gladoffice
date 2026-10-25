@@ -18,4 +18,7 @@ export default {
   remoteNotLoaded: 'ในการแสดงตัวอย่างนี้จะไม่โหลดเนื้อหาจากเว็บไซต์อื่น',
   editorLabel: 'ข้อความของ {name}',
   notText: '“{name}” ไม่ใช่ไฟล์ข้อความแบบ UTF-8 หรือ UTF-16 จึงแก้ไขที่นี่ไม่ได้',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

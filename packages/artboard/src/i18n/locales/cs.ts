@@ -2424,4 +2424,6 @@ export default {
   'Replaced a picture': 'Obrázek nahrazen',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klikněte v obrázku na hlavní motiv nebo přesuňte bod šipkami a stiskněte Enter',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

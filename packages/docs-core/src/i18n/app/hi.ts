@@ -535,4 +535,8 @@ export const hi = {
   appDocsConversionFailed: 'दस्तावेज़ परिवर्तित नहीं किया जा सका। विवरण: {details}',
   appDocsConverterBadOutput: 'दस्तावेज़ कन्वर्टर ने उपयोग के योग्य {format} फ़ाइल नहीं लौटाई।',
   appExportNoPages: 'पेज पूर्वावलोकन में निर्यात करने के लिए कोई पेज नहीं है।',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

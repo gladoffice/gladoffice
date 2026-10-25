@@ -535,4 +535,8 @@ export const cs = {
   appDocsConversionFailed: 'Dokument se nepodařilo převést. Podrobnosti: {details}',
   appDocsConverterBadOutput: 'Převodník dokumentů nevrátil použitelný soubor {format}.',
   appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

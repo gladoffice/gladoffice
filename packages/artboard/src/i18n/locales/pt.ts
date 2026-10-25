@@ -2452,4 +2452,6 @@ export default {
   'Replaced a picture': 'Uma imagem substituída',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Clique na imagem onde está o elemento principal ou mova o ponto com as teclas de seta e pressione Enter',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

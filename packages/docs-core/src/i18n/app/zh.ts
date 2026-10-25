@@ -541,4 +541,8 @@ export const zh = {
   appDocsConversionFailed: '无法转换文档。详细信息：{details}',
   appDocsConverterBadOutput: '文档转换器没有返回可用的{format}文件。',
   appExportNoPages: '页面预览中没有可导出的页面。',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 }

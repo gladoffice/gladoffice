@@ -492,4 +492,5 @@ export default {
     'Uma ligadura une duas notas da mesma altura. Altere primeiro a nota seguinte.',
   tupletInTheWay: 'Há uma tercina no caminho. Remova primeiro a tercina (R).',
   tripletTooShort: 'Esta nota é curta demais para uma tercina. Escolha uma nota mais longa.',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

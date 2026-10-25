@@ -2411,4 +2411,6 @@ export default {
   'Replaced a picture': '画像を置き換えました',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     '画像の被写体をクリックするか、矢印キーで点を移動してEnterキーを押してください',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

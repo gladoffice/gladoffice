@@ -18,4 +18,7 @@ export default {
   remoteNotLoaded: 'בתצוגה מקדימה זו לא נטען תוכן מאתרים אחרים.',
   editorLabel: 'הטקסט של {name}',
   notText: '“{name}” אינו קובץ טקסט בקידוד UTF-8 או UTF-16, ולכן אי אפשר לערוך אותו כאן.',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

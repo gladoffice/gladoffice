@@ -2431,6 +2431,8 @@ export const en = {
   'Replaced a picture': 'Replaced a picture',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 }
 
 export type MessageKey = keyof typeof en

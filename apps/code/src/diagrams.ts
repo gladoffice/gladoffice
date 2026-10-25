@@ -23,6 +23,11 @@ export const diagramKey = ({ lang, source }: DiagramBlock) => `${lang}\n${source
 /** Every ```mermaid and ```wavedrom block, in order. */
 export function diagramBlocks(markdown: string): DiagramBlock[] {
   if (!/mermaid|wavedrom/.test(markdown)) return []
+  return diagramBlocksIn(Lexer.lex(markdown))
+}
+
+/** Every ```mermaid and ```wavedrom block in tokens lexed elsewhere (the preview's worker). */
+export function diagramBlocksIn(tokens: Token[]): DiagramBlock[] {
   const blocks: DiagramBlock[] = []
   const walk = (tokens: Token[]) => {
     for (const token of tokens) {
@@ -35,7 +40,7 @@ export function diagramBlocks(markdown: string): DiagramBlock[] {
       if (nested) walk(nested)
     }
   }
-  walk(Lexer.lex(markdown))
+  walk(tokens)
   return blocks
 }
 

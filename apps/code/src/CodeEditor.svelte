@@ -24,9 +24,23 @@
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import type { TextEncodingName } from '@gladoffice/platform'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
-  import { diagramBlocks, diagramDrawer, type Diagrams } from './diagrams'
+  import type { Token } from 'marked'
+  import {
+    MARKUP_LIMITS,
+    isMarkupLimitError,
+    lexMarkdownOffThread,
+    type MarkupLimit,
+  } from '@gladoffice/markdown-docx/off-thread'
+  import { diagramBlocksIn, diagramDrawer, type Diagrams } from './diagrams'
   import { containsMath, loadMath, type MathSupport } from './math'
-  import { previewKindFor, previewPage, printDocument, svgImageUrl } from './preview'
+  import {
+    markdownSource,
+    previewKindFor,
+    previewPage,
+    printDocument,
+    svgImageUrl,
+    textPrintDocument,
+  } from './preview'
   import { codeHighlight, codeTheme } from './theme'
   import { translate, type CodeKey, type CodeStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
@@ -130,25 +144,55 @@
   $effect(() => {
     if (!math) void mathFor(previewText).then((loaded) => (math = loaded))
   })
+  // Markdown is lexed in a worker with the Markdown limits (docs/spec/quality.md, Malformed
+  // files): `marked` is quadratic on some input. The page renders the tokens.
+  type Lexed = { text: string; tokens: Token[] } | { text: string; refused: MarkupLimit }
+  const lexPreview = async (text: string, withMath: boolean): Promise<Lexed> => {
+    try {
+      return { text, tokens: await lexMarkdownOffThread(markdownSource(text), { math: withMath }) }
+    } catch (error) {
+      return { text, refused: isMarkupLimitError(error) ? error.reason : 'too-complex' }
+    }
+  }
+  let lexed = $state.raw<Lexed | undefined>()
+  $effect(() => {
+    if (previewKind !== 'markdown' || !showPreview) return
+    let current = true
+    void lexPreview(previewText, !!math).then((result) => current && (lexed = result))
+    return () => {
+      current = false
+    }
+  })
   // Mermaid and WaveDrom load the first time a Markdown file shows their diagram; renders are
   // kept by kind and source, and dropped once no block uses them.
   const diagrams: Diagrams = new Map()
   const drawer = diagramDrawer(diagrams)
   let diagramsDrawn = $state(0)
-  const drawDiagrams = async (text: string) => {
+  const drawDiagrams = async (tokens: Token[]) => {
     if (previewKind !== 'markdown') return
-    if (await drawer(diagramBlocks(text))) diagramsDrawn++
+    if (await drawer(diagramBlocksIn(tokens))) diagramsDrawn++
   }
-  $effect(() => void drawDiagrams(previewText))
+  $effect(() => {
+    if (lexed && 'tokens' in lexed) void drawDiagrams(lexed.tokens)
+  })
   const extras = $derived.by(() => {
     void diagramsDrawn
     return { math, diagrams, diagramLabel: t('diagram') }
   })
   // the frame's page, made inert; a note says when remote content was left out
   const framed = $derived(
-    previewKind && previewKind !== 'svg' && showPreview
-      ? previewPage(previewKind, previewText, { ...extras, tsv: /\.tsv$/i.test(name) })
-      : null,
+    !previewKind || previewKind === 'svg' || !showPreview
+      ? null
+      : previewKind !== 'markdown'
+        ? previewPage(previewKind, previewText, { ...extras, tsv: /\.tsv$/i.test(name) })
+        : // until the first tokens arrive, the frame is there with an empty page
+          previewPage('markdown', lexed && 'tokens' in lexed ? lexed.text : '', {
+            ...extras,
+            tokens: lexed && 'tokens' in lexed ? lexed.tokens : [],
+          }),
+  )
+  const previewRefused = $derived(
+    previewKind === 'markdown' && lexed && 'refused' in lexed ? lexed.refused : null,
   )
   let previewTimer: number | undefined
   $effect(() => {
@@ -243,7 +287,10 @@
   // this editor's own print frame; another editor in the page keeps its own
   let printFrame: HTMLIFrameElement | undefined
   async function print(): Promise<void> {
-    const [loaded] = await Promise.all([mathFor(current), drawDiagrams(current)])
+    const loaded = await mathFor(current)
+    const markdown =
+      previewKindFor(name) === 'markdown' ? await lexPreview(current, !!loaded) : null
+    if (markdown && 'tokens' in markdown) await drawDiagrams(markdown.tokens)
     printFrame?.remove()
     const frame = (printFrame = document.createElement('iframe'))
     frame.className = 'code-print'
@@ -251,7 +298,15 @@
     frame.setAttribute('aria-hidden', 'true')
     frame.tabIndex = -1
     frame.addEventListener('load', () => frame.contentWindow?.print(), { once: true })
-    frame.srcdoc = printDocument(name, current, { ...extras, math: loaded })
+    // Markdown over the limits prints as its text
+    frame.srcdoc =
+      markdown && 'refused' in markdown
+        ? textPrintDocument(name, current)
+        : printDocument(name, current, {
+            ...extras,
+            math: loaded,
+            ...(markdown && 'tokens' in markdown ? { tokens: markdown.tokens } : {}),
+          })
     document.body.append(frame)
   }
 
@@ -409,6 +464,12 @@
       <div class="code-preview" role="region" aria-label={t('previewOf', { name })}>
         {#if previewKind === 'svg'}
           <img src={svgImageUrl(previewText)} alt={t('previewOf', { name })} />
+        {:else if previewRefused}
+          <p class="code-preview-notice" role="status">
+            {previewRefused === 'too-large'
+              ? t('previewTooLarge', { limit: MARKUP_LIMITS.maxChars / 1024 / 1024 })
+              : t('previewTooComplex')}
+          </p>
         {:else if framed}
           {#if framed.removed}
             <p class="code-preview-notice">{t('remoteNotLoaded')}</p>

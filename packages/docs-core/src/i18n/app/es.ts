@@ -544,4 +544,8 @@ export const es = {
   appDocsConverterBadOutput:
     'El convertidor de documentos no devolvió un archivo {format} utilizable.',
   appExportNoPages: 'La vista previa de páginas no tiene páginas que exportar.',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

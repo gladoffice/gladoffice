@@ -2444,4 +2444,6 @@ export default {
   'Replaced a picture': 'Satu gambar telah diganti',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klik bagian gambar yang berisi subjek utamanya, atau geser titik dengan tombol panah lalu tekan Enter',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

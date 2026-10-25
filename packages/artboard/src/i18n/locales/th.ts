@@ -2378,4 +2378,6 @@ export default {
   'Replaced a picture': 'แทนที่ภาพแล้ว',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'คลิกตรงจุดที่เป็นตัวแบบหลักในภาพ หรือเลื่อนจุดด้วยปุ่มลูกศรแล้วกด Enter',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

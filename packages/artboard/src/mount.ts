@@ -66,6 +66,8 @@ export class ConverterUnavailable extends Error {
 const CONVERTER_UNAVAILABLE =
   'Opening .ppt and .odp files needs the office converter, which is not available here.'
 const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
+/** A part over the XML part limit (docs/spec/quality.md, Malformed files) */
+const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
 /** Save as type through the converter (docs/spec/editors.md, Save as type) */
 const CONVERTED_TYPES = {
   ppt: 'application/vnd.ms-powerpoint',
@@ -186,7 +188,11 @@ async function openDocument(
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
     const name = file.name.replace(/\.\w+$/, '')
     const [pptx, convertible] = await Promise.all([
-      context.fromPptx(file.bytes, name),
+      context.fromPptx(file.bytes, name).catch((error: unknown) => {
+        if (!(error instanceof Error && error.name === 'PartTooLargeError')) throw error
+        const { limit } = error as Error & { limit: number }
+        throw new Error(t(PART_TOO_LARGE, { limit: limit / 1024 / 1024 }), { cause: error })
+      }),
       probing ?? Promise.resolve([]),
     ])
     context.onImportReport?.(pptx.report)

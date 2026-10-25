@@ -2413,4 +2413,6 @@ export default {
   'Replaced a picture': 'Đã thay một ảnh',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Nhấp vào chủ thể trong ảnh, hoặc di chuyển điểm bằng các phím mũi tên rồi nhấn Enter',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

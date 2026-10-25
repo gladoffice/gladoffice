@@ -477,4 +477,5 @@ export default {
   tieNeedsSamePitch: 'เส้นโยงเชื่อมโน้ตสองตัวที่มีระดับเสียงเดียวกัน ให้เปลี่ยนโน้ตตัวถัดไปก่อน',
   tupletInTheWay: 'มีทริปเล็ตขวางอยู่ ให้ลบทริปเล็ตก่อน (R)',
   tripletTooShort: 'โน้ตนี้สั้นเกินไปสำหรับทริปเล็ต เลือกโน้ตที่ยาวกว่า',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

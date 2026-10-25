@@ -18,4 +18,7 @@ export default {
   remoteNotLoaded: 'Nội dung từ các trang web khác không được tải trong bản xem trước này.',
   editorLabel: 'Văn bản của {name}',
   notText: '“{name}” không phải là tệp văn bản UTF-8 hoặc UTF-16 nên không thể chỉnh sửa tại đây.',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

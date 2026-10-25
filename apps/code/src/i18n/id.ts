@@ -18,4 +18,7 @@ export default {
   remoteNotLoaded: 'Konten dari situs lain tidak dimuat dalam pratinjau ini.',
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan file teks dalam UTF-8 atau UTF-16, sehingga tidak dapat diedit di sini.',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

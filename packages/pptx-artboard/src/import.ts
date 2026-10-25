@@ -90,6 +90,7 @@ import {
   type ShapeRenderNode,
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
+import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { chartSvg } from './chart-svg'
 import { NATIVE_TRANSITIONS } from './transitions'
 import { chartData, chartRepresentable } from './chart'
@@ -1675,6 +1676,8 @@ export async function importPptx(
   source: PptxSource
   fonts: EmbeddedFont[]
 }> {
+  // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
+  assertXmlPartsWithinLimit(bytes)
   const opened = await openPptx(bytes)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened

@@ -488,4 +488,5 @@ export default {
     'Una legatura unisce due note della stessa altezza. Cambia prima la nota successiva.',
   tupletInTheWay: 'Una terzina è d’intralcio. Rimuovi prima la terzina (R).',
   tripletTooShort: 'Questa nota è troppo breve per una terzina. Scegli una nota più lunga.',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

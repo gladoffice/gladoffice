@@ -49,7 +49,12 @@ import {
   type DocsConversionResult,
   type DocsLegacyConverter,
 } from './docs-formats'
-import type { MarkdownDiagnostic } from '../renderer/markdown-files'
+import {
+  FILE_TOO_COMPLEX,
+  FILE_TOO_LARGE,
+  type MarkdownDiagnostic,
+} from '../renderer/markdown-files'
+import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
 import { readDocxPartBase64, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
 import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
@@ -784,10 +789,18 @@ export async function mountEditor(
       const opened = await markdown.open(sourceFile!)
       if (!opened.ok) {
         reportFormat(opened.diagnostics)
+        // a file over the Markdown limits says so (docs/spec/quality.md, Malformed files)
+        const codes = opened.diagnostics.map((item) => item.code)
         throw new Error(
-          translate(props.lang, 'appDocsFormatOpenUnsupported', {
-            details: diagnosticDetails(opened.diagnostics) || opened.reason,
-          }),
+          codes.includes(FILE_TOO_LARGE)
+            ? translate(props.lang, 'appDocsFileTooLarge', {
+                limit: String(MARKUP_LIMITS.maxChars / 1024 / 1024),
+              })
+            : codes.includes(FILE_TOO_COMPLEX)
+              ? translate(props.lang, 'appDocsFileTooComplex')
+              : translate(props.lang, 'appDocsFormatOpenUnsupported', {
+                  details: diagnosticDetails(opened.diagnostics) || opened.reason,
+                }),
         )
       }
       loading = false

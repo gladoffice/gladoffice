@@ -480,4 +480,5 @@ export default {
   tieNeedsSamePitch: 'टाई एक ही पिच के दो नोट जोड़ती है। पहले अगला नोट बदलें।',
   tupletInTheWay: 'एक ट्रिपलेट रास्ते में है। पहले ट्रिपलेट हटाएँ (R)।',
   tripletTooShort: 'यह नोट ट्रिपलेट के लिए बहुत छोटा है। कोई लंबा नोट चुनें।',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

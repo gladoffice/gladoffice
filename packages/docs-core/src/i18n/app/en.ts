@@ -528,4 +528,8 @@ export const en = {
   appDocsConversionFailed: 'The document could not be converted. Details: {details}',
   appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
   appExportNoPages: 'The page preview has no pages to export.',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

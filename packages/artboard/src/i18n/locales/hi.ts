@@ -2417,4 +2417,6 @@ export default {
   'Replaced a picture': 'एक चित्र बदला गया',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'चित्र में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

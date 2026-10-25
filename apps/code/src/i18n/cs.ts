@@ -19,4 +19,7 @@ export default {
   editorLabel: 'Text souboru {name}',
   notText:
     '„{name}“ není textový soubor v kódování UTF-8 ani UTF-16, a proto jej zde nelze upravovat.',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

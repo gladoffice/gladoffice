@@ -483,4 +483,5 @@ export default {
   tieNeedsSamePitch: 'タイは同じ音高の2つの音符をつなぎます。先に次の音符を変更してください。',
   tupletInTheWay: '3連符が邪魔になっています。先に3連符を削除してください（R）。',
   tripletTooShort: 'この音符は3連符にするには短すぎます。より長い音符を選んでください。',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

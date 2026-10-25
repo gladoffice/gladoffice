@@ -4,7 +4,10 @@
 // (docs/spec/docs-shared-agent.md) share it.
 import { encodeText } from '@gladoffice/platform'
 import { htmlToMarkdown } from '@gladoffice/markdown-docx'
+import { MARKUP_LIMITS, assertHtmlNesting } from '@gladoffice/markdown-docx/off-thread'
 import {
+  FILE_TOO_COMPLEX,
+  FILE_TOO_LARGE,
   importMarkdownFile,
   type MarkdownDiagnostic,
   type MarkdownImportResult,
@@ -32,9 +35,20 @@ export async function importHtml(
   text: string,
   options: HtmlImportOptions = {},
 ): Promise<MarkdownImportResult> {
+  // the Markdown limits (docs/spec/quality.md, Malformed files): Tiptap's HTML parse needs
+  // a DOM, so it stays on the page, after a size check and an element count
+  if (text.length > MARKUP_LIMITS.maxChars)
+    return { ok: false, diagnostics: [diagnostic(FILE_TOO_LARGE, 'error')] }
+  try {
+    assertHtmlNesting(text)
+  } catch {
+    return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }
+  }
   const template = document.createElement('template')
   template.innerHTML = text
   const html = template.content
+  if (html.querySelectorAll('*').length > MARKUP_LIMITS.maxHtmlElements)
+    return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }
   const diagnostics: MarkdownDiagnostic[] = []
   const merged = [...html.querySelectorAll('[colspan],[rowspan]')].filter(
     (node) =>

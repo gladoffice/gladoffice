@@ -2409,4 +2409,6 @@ export default {
   'Replaced a picture': '사진을 교체했습니다',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     '사진에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

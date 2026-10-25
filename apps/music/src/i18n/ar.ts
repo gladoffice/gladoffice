@@ -477,4 +477,5 @@ export default {
   tieNeedsSamePitch: 'تربط علامة الربط نوتتين من الدرجة نفسها. غيّر النوتة التالية أولاً.',
   tupletInTheWay: 'توجد ثلاثية في الطريق. أزل الثلاثية أولاً (R).',
   tripletTooShort: 'هذه النوتة قصيرة جداً لتكون ثلاثية. اختر نوتة أطول.',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

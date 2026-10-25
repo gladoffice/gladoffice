@@ -481,4 +481,5 @@ export default {
   tieNeedsSamePitch: 'Garis ikat menyambung dua nota yang sama nada. Tukar nota seterusnya dahulu.',
   tupletInTheWay: 'Ada triplet yang menghalang. Buang triplet dahulu (R).',
   tripletTooShort: 'Nota ini terlalu pendek untuk triplet. Pilih nota yang lebih panjang.',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

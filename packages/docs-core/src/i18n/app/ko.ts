@@ -559,4 +559,8 @@ export const ko = {
   appDocsConversionFailed: '문서를 변환할 수 없습니다. 세부 정보: {details}',
   appDocsConverterBadOutput: '문서 변환기가 사용할 수 있는 {format} 파일을 반환하지 않았습니다.',
   appExportNoPages: '페이지 미리 보기에 내보낼 페이지가 없습니다.',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

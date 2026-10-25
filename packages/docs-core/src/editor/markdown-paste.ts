@@ -13,7 +13,8 @@
  * Markdown construct (heading, fence, link, emphasis, table) or a repeated
  * one (several list/quote lines).
  */
-import { marked } from 'marked'
+import { Marked, marked } from 'marked'
+import { MARKUP_LIMITS, lexMarkdownOffThread } from '@gladoffice/markdown-docx/off-thread'
 import { sanitizeMarkdownHtml } from './sanitize-markdown-html'
 
 /// Constructs that essentially never appear in prose accidentally.
@@ -51,6 +52,31 @@ export function markdownPasteHtml(text: string): string | null {
     return sanitizeMarkdownHtml(
       marked.parse(normalized, { gfm: true, breaks: false, async: false }),
     )
+  } catch {
+    return null
+  }
+}
+
+/**
+ * `markdownPasteHtml` with the parse off the page (docs/spec/quality.md, Malformed files):
+ * `marked` is quadratic on some input, so a paste is lexed in a worker and rendered here.
+ * Null, so the text pastes as it is, when it is not Markdown, is over the size limit, or
+ * its parse fails or outruns the paste time limit.
+ */
+export async function markdownPasteHtmlOffThread(text: string): Promise<string | null> {
+  if (text.length > MARKUP_LIMITS.maxChars) return null
+  const normalized = text.replace(/\r\n?/g, '\n')
+  if (!looksLikeMarkdown(normalized)) return null
+  try {
+    const options = { gfm: true, breaks: false }
+    const tokens = await lexMarkdownOffThread(normalized, {
+      ...options,
+      timeoutMs: MARKUP_LIMITS.pasteTimeoutMs,
+    })
+    // a fresh instance, as the worker lexed with one: Tiptap's Markdown parser
+    // registers its own tokenizers on the shared `marked`
+    const parser = new Marked()
+    return sanitizeMarkdownHtml(parser.parser(tokens, { ...parser.defaults, ...options }))
   } catch {
     return null
   }

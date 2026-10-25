@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Moved from apps/markdown (renderer/editor/mathSyntax.ts) for the
-// Code & Text Markdown preview.
+// Code & Text Markdown preview, then here so its worker lexes formulas the same way.
 /**
  * Stricter inline math than the upstream default (`$...$` with any content):
  * the content must not start or end with whitespace, the closing `$` must not

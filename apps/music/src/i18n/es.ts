@@ -490,4 +490,5 @@ export default {
     'Una ligadura une dos notas de la misma altura. Cambia primero la nota siguiente.',
   tupletInTheWay: 'Hay un tresillo en medio. Quita primero el tresillo (R).',
   tripletTooShort: 'Esta nota es demasiado corta para un tresillo. Elige una nota más larga.',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

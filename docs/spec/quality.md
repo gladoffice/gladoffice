@@ -130,6 +130,61 @@ unclosed HTML paragraphs take seconds to tens of seconds and gigabytes, and an h
 (the parse worker), a pptx and a .mxl (both on a page thread). Deep HTML only hangs in
 jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser builds.
 
+**Markdown and HTML limits** (fixed 2026-10-25). `marked` (under Tiptap's Markdown parser
+too) is quadratic on emphasis runs and on deeply nested lists, and Tiptap's own list and
+table tokenizers are superlinear: a real 1 MB Markdown file takes about 10 s. So every
+Markdown parse the app runs on a page now runs in a Web Worker
+(`@gladoffice/markdown-docx/off-thread`, its worker `markup-worker.ts`, over
+`@gladoffice/platform/timed-worker`): the Docs import of `.md` and of the Markdown an
+`.html` file becomes (Tiptap's parse, returned as JSON), the Code & Text preview, its
+diagram scan and Print (`marked`'s tokens, rendered on the page by the same renderers),
+and the Docs Markdown paste (tokens, rendered and sanitised on the page). The output is
+the one the page parse gave. The limits (`MARKUP_LIMITS`):
+
+- **Size:** a file, paste or preview text larger than 16 MiB is refused before parsing.
+- **Time:** a parse still running after 15 s (a paste: 5 s) is stopped by terminating the
+  worker; the next parse starts a fresh one.
+- **Nesting:** a list item indented 256 columns or more (a list nested about 128 deep;
+  `marked`'s memory grows by about 300 MB a second on those) is refused before parsing.
+- **HTML:** the Docs import still parses HTML detached on the page (Tiptap's HTML parse
+  needs a DOM, and browsers' HTML parsers are linear and cap nesting). It refuses a page
+  whose tags, counted in its text, nest more than 4,096 deep (jsdom, which the CLI and
+  the tests use, has no nesting cap and stalls), and one with more than 50,000 elements
+  before converting it.
+- **Raw HTML in Markdown** that the Docs import's own check misses is parsed with a DOM,
+  which the worker has not: the worker says so and the import refuses the file as it
+  refuses other raw HTML (`unsupported-html`).
+
+Docs shows a refused file on the tab's failure panel ("This file is too large to open
+here…", "This file is too complex to open…"), with Copy error details; Code & Text shows
+the same in place of the preview; a paste that hits a limit pastes the text as it is.
+Without Worker support (tests, old engines) the same parse runs inline, after the same
+size and nesting checks. Acceptance: `a Markdown file over the size limit is refused
+before parsing`, `a deeply nested list is refused before parsing`, `a parse that runs
+past the time limit is stopped and refused`, `an HTML page with too many elements is
+refused`, `an HTML page nested too deeply is refused before parsing`, `normal Markdown
+parses to the same document off the page`
+(`packages/markdown-docx/tests/off-thread.test.ts`, `apps/docs/tests/markup-limits.test.ts`);
+`a timed worker answers, times out, restarts and falls back inline`
+(`packages/platform/tests/timed-worker.test.ts`); `a paste over the limits stays literal
+text`, `the preview of normal Markdown is the same from worker tokens`
+(`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`).
+
+**XML part limit** (fixed 2026-10-25). zip-gate (upstream code) allows 512 MiB a part,
+enough for a 400 MB XML part to exhaust a parser. GladOffice's own entry points refuse a
+zip whose XML part (`.xml`, `.rels`, `.vml`, `.musicxml`) declares more than 64 MiB
+inflated, before any engine reads it: the Docs mount (`validateDocsFamily`), the Slides
+import (`importPptx` in `@gladoffice/pptx-artboard`) and the MusicXML `.mxl` reader
+(`@gladoffice/music-core`). Media parts keep zip-gate's limits. The check reads the
+central directory only (`assertXmlPartsWithinLimit`, `@gladoffice/platform/zip-parts`);
+a part that declares less than it inflates to is still caught by zip-gate's metered
+inflate, which every engine runs before parsing. Each editor names the limit in the UI
+language. Acceptance: `an XML part over 64 MiB is refused before the engines`, `media
+parts keep the engines' limits` (`packages/platform/tests/zip-parts.test.ts`); `a pptx
+with an oversized XML part is refused before import`
+(`packages/pptx-artboard/tests/xml-part-limit.test.ts`); `an mxl with an oversized XML part
+is refused` (`packages/music-core/tests/mxl-part-limit.test.ts`).
+
 ## CI (`.github/workflows`)
 
 - Linux: unit tests, typecheck, lint, licence and theme checks, the build, and E2E on

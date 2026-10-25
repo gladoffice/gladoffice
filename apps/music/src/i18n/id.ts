@@ -481,4 +481,5 @@ export default {
     'Garis ikat menyambung dua not dengan tinggi nada sama. Ubah not berikutnya terlebih dahulu.',
   tupletInTheWay: 'Ada triol yang menghalangi. Hapus triol terlebih dahulu (R).',
   tripletTooShort: 'Not ini terlalu pendek untuk triol. Pilih not yang lebih panjang.',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
 } satisfies MusicStrings

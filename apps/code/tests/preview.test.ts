@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
+  markdownSource,
   parseDelimited,
   previewDocument,
   previewKindFor,
@@ -8,6 +9,9 @@ import {
   svgImageUrl,
 } from '../src/preview'
 import { syntaxFor } from '../src/languages'
+import { loadMath } from '../src/math'
+import { diagramBlocks, diagramBlocksIn } from '../src/diagrams'
+import { MARKUP_LIMITS, lexMarkdownOffThread } from '@gladoffice/markdown-docx/off-thread'
 
 describe('syntax and preview choice', () => {
   it('picks a syntax from the file name', () => {
@@ -134,5 +138,44 @@ describe('CSV and TSV previews', () => {
     expect(html).toContain('<th>Name</th>')
     expect(html).toContain('<td>&lt;b&gt;hi&lt;/b&gt;</td>')
     expect(html).toContain("script-src 'none'")
+  })
+})
+
+describe('the Markdown preview off the page', () => {
+  const text = [
+    '---',
+    'title: front matter',
+    '---',
+    '# Notes',
+    '',
+    'Some *text*, $x^2$ and a [link](https://example.com).',
+    '',
+    '$$',
+    '\\int_0^1 x\\,dx',
+    '$$',
+    '',
+    '- one',
+    '- two',
+    '',
+    '```mermaid',
+    'graph TD; A-->B',
+    '```',
+  ].join('\n')
+
+  it('the preview of normal Markdown is the same from worker tokens', async () => {
+    const tokens = await lexMarkdownOffThread(markdownSource(text))
+    expect(previewDocument('markdown', text, { tokens })).toBe(previewDocument('markdown', text))
+    const math = await loadMath()
+    const withMath = await lexMarkdownOffThread(markdownSource(text), { math: true })
+    expect(previewDocument('markdown', text, { math, tokens: withMath })).toBe(
+      previewDocument('markdown', text, { math }),
+    )
+    expect(diagramBlocksIn(tokens)).toEqual(diagramBlocks(markdownSource(text)))
+  })
+
+  it('refuses a preview over the limits', async () => {
+    await expect(
+      lexMarkdownOffThread('x'.repeat(MARKUP_LIMITS.maxChars + 1)),
+    ).rejects.toMatchObject({ reason: 'too-large' })
   })
 })

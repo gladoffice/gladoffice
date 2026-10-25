@@ -18,4 +18,7 @@ export default {
   remoteNotLoaded: 'لا يتم تحميل محتوى من مواقع أخرى في هذه المعاينة.',
   editorLabel: 'نص {name}',
   notText: '«{name}» ليس ملفًا نصيًا بترميز UTF-8 أو UTF-16، لذا لا يمكن تحريره هنا.',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings
