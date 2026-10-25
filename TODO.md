@@ -31,7 +31,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Template translation leftovers: es/ja/ko descriptions and tags, size check of 125 Simplified Chinese templates, the Chinese name of g3245 (2026-10-22) — spec: docs/spec/template-semantics.md
 - [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
-- [ ] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25) — spec: packages/templates/IMAGES.md#13-cut-outs
 - [ ] Bad networks, fonts: a font file cut mid-download stays failed in that document (CSS never retries a face in error) and nothing says so; a PDF/PNG export made then silently embeds the fallback. Recommendation: before an export, check `document.fonts` for faces in error among the used families, declare them again and warn ("Some fonts could not be downloaded…") when they still fail (2026-10-25) — spec: docs/spec/quality.md#bad-networks
 - [ ] Bad networks, stalls: after an editor starts, nothing limits a request that stays open with no bytes (a template JSON, a lazy chunk); cuts fail fast and are covered, a silent stall spins until the browser gives up. Recommendation: a no-progress watchdog (e.g. 30 s) on template loading in `openDesign` that rejects into the failure panel (2026-10-25) — spec: docs/spec/quality.md#bad-networks
 - [ ] Notices: the PDFium wasm also links Anti-Grain Geometry 2.3, fast_float, dragonbox and bigint (PDFium `third_party/`) and Abseil; check which are in `pdfium.wasm` and add their licence texts to the `@embedpdf/pdfium@2.15.1` supplements (2026-10-25)
@@ -65,6 +64,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Claude quota
 
 ### Done
+
+- [x] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25) — spec: packages/templates/IMAGES.md#13-cut-outs — commit: 8c873537f4
 
 - [x] Classical OMR cross-check against independent typeset references: of 37 pieces only Mo Li Hua, Sakura and Furusato pass (corrected from the PD prints); 34 go to Beta, removed from the listening page (2026-10-25) — report: music-library/classical/top200/sources/crosscheck-summary-1.md (-2, -3)
 - [x] 21-language layout matrix (`tools/i18n-matrix.mjs`, 924 screens): layout fixes in Music, the side rail, the phone top bar, the File menu in RTL, Code & Text search panels translated; follow-ups for Codex (2026-10-25) — spec: docs/spec/quality.md
