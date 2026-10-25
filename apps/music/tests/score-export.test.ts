@@ -199,6 +199,10 @@ it('music score image draws music glyphs as paths on white paper', async () => {
   expect(svg).not.toMatch(/var\(|currentColor/)
   for (const [, colour] of svg.matchAll(/(?:fill|stroke)="([^"]+)"/g))
     expect(colour).toMatch(/^(#[0-9a-f]{3,8}|black|none)$/i)
+  // every staff name the same size, on every staff of the system
+  const names = [...svg.matchAll(/<text[^>]*font-size="([^"]+)" font-style="italic"[^>]*>/g)]
+  expect(names.length).toBeGreaterThan(1)
+  expect(new Set(names.map((m) => m[1]))).toEqual(new Set(['11px']))
   const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml')
   expect(parsed.querySelector('parsererror')).toBeNull()
 })

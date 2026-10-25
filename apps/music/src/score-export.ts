@@ -308,7 +308,7 @@ function addLabels(
   bars: DrawnBar[],
   doc: MusicDoc,
   strings: MusicStrings,
-  k = 1,
+  scale = 1,
 ): void {
   const group = document.createElementNS(SVG_NS, 'g')
   group.setAttribute('class', 'music-print-labels')
@@ -320,7 +320,7 @@ function addLabels(
         if (system.spec.staves[k]?.label === false) return
         const track = doc.tracks.find((t) => t.id === staff.track)
         const name = track ? trackName(track, strings) : translate(strings, 'role_drums')
-        svgText(group, name, bar.x + 10, staff.top - 17 * k, { size: 11 * k, italic: true })
+        svgText(group, name, bar.x + 10, staff.top - 17 * scale, { size: 11 * scale, italic: true })
       })
     if (laid?.sectionStart) {
       const name =
@@ -328,12 +328,15 @@ function addLabels(
         (laid.repeatPass && laid.repeatPass > 1
           ? ` ${translate(strings, 'repeatPass', { n: laid.repeatPass })}`
           : '')
-      const label = svgText(group, name, bar.x + 4 * k, 2 + 13 * k, { size: 12 * k, weight: 700 })
+      const label = svgText(group, name, bar.x + 4 * scale, 2 + 13 * scale, {
+        size: 12 * scale,
+        weight: 700,
+      })
       const box = document.createElementNS(SVG_NS, 'rect')
       box.setAttribute('x', String(bar.x))
       box.setAttribute('y', '2')
-      box.setAttribute('width', String(textWidth(name, 12 * k, label) + 8 * k))
-      box.setAttribute('height', String(18 * k))
+      box.setAttribute('width', String(textWidth(name, 12 * scale, label) + 8 * scale))
+      box.setAttribute('height', String(18 * scale))
       box.setAttribute('fill', 'none')
       box.setAttribute('stroke', INK)
       box.setAttribute('stroke-width', '1')
@@ -342,11 +345,11 @@ function addLabels(
     if (!first) return
     const top = Math.max(
       2,
-      Math.min(first.top - 34 * k, ...first.events.map((e) => e.box.y - 24 * k)),
+      Math.min(first.top - 34 * scale, ...first.events.map((e) => e.box.y - 24 * scale)),
     )
     for (const chord of laid?.chords ?? []) {
       const x = cursorX(bar, (chord.beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
-      svgText(group, chord.symbol, x, top + 15 * k, { size: 14 * k, weight: 600 })
+      svgText(group, chord.symbol, x, top + 15 * scale, { size: 14 * scale, weight: 600 })
     }
   })
   svg.append(group)
