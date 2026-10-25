@@ -53,7 +53,7 @@ export const en = {
   appDocLargeSpellOff:
     'Large document ({blocks} paragraphs): check-as-you-type spelling is off — turn it on under Review › Spelling',
   appFontsMissing: 'Missing document fonts: {names} (substitutes shown)',
-  appNewDocCreated: 'Blank document created. Describe what to generate in the AI pane on the left.',
+  appNewDocCreated: 'Blank document created. Describe what to write in the AI pane.',
   appNewFailed: 'Failed to create document: {error}',
   appSaveFailed: 'Save failed: {error}',
   appSectionBreakInserted: 'Section break inserted ({type})',
