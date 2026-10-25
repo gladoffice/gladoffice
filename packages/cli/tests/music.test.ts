@@ -253,15 +253,70 @@ describe('music command', () => {
     expect(m.length).toBeGreaterThan(20_000)
   })
 
-  it('music render refuses ogg, flac, pdf and png with the reason', async () => {
+  it('music render refuses ogg with the reason', async () => {
     const dir = tempDir()
     const path = await song(dir)
-    for (const format of ['ogg', 'flac', 'pdf', 'png']) {
-      const r = await cli(['music', 'render', path, '--out', `x.${format}`], dir)
-      expect(r.code, format).toBe(1)
-      expect(r.json().error).toBe('unsupported')
-      expect(r.json().message).toMatch(format === 'ogg' ? /WebCodecs/ : /not available yet/)
-      expect(existsSync(join(dir, `x.${format}`))).toBe(false)
+    const r = await cli(['music', 'render', path, '--out', 'x.ogg'], dir)
+    expect(r.code).toBe(1)
+    expect(r.json().error).toBe('unsupported')
+    expect(r.json().message).toMatch(/WebCodecs/)
+    expect(existsSync(join(dir, 'x.ogg'))).toBe(false)
+  })
+
+  it('music render writes FLAC, a PDF score and an SVG score', async () => {
+    const dir = tempDir()
+    const path = await song(dir, 'song.gladmusic', ['--title', 'Lantern Waltz'])
+    const flac = await cli(['music', 'render', path, '--out', 'a.flac', '--end', '2'], dir)
+    expect(flac.code, flac.stdout).toBe(0)
+    expect(flac.json().detail).toMatchObject({ format: 'flac', bits: 24, sampleRate: 44100 })
+    const f = readFileSync(join(dir, 'a.flac'))
+    expect(f.subarray(0, 4).toString('latin1')).toBe('fLaC')
+    // STREAMINFO: 44.1 kHz, stereo, 24-bit
+    expect([(f[18]! << 12) | (f[19]! << 4) | (f[20]! >> 4), ((f[20]! >> 1) & 7) + 1]).toEqual([
+      44_100, 2,
+    ])
+    expect((((f[20]! & 1) << 4) | (f[21]! >> 4)) + 1).toBe(24)
+
+    const pdf = await cli(['music', 'render', path, '--out', 'score.pdf'], dir)
+    expect(pdf.code, pdf.stdout).toBe(0)
+    expect(pdf.json().detail).toMatchObject({ format: 'pdf', accompaniment: true })
+    expect(pdf.json().detail.pages).toBeGreaterThan(0)
+    const bytes = readFileSync(join(dir, 'score.pdf'))
+    expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-')
+    const { pdfToText } = await import('../../file-parse/src/index')
+    expect(await pdfToText(new Uint8Array(bytes))).toContain('Lantern Waltz')
+
+    const svg = await cli(
+      ['music', 'render', path, '--out', 'score.svg', '--no-accompaniment'],
+      dir,
+    )
+    expect(svg.code, svg.stdout).toBe(0)
+    expect(svg.json().detail).toMatchObject({ format: 'svg', accompaniment: false })
+    const text = readFileSync(join(dir, 'score.svg'), 'utf8')
+    expect(text).toMatch(/^<\?xml[^>]*>\n<svg /)
+    expect(text).toContain('class="music-glyph"')
+    expect(text).toContain('Lantern Waltz')
+  })
+
+  it('music render draws a PNG score in a local browser or says it needs one', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const { findBrowser, rasterizeSvg } = await import('../src/formats/diagrams')
+    // without a browser: the reason, nothing drawn
+    expect(await rasterizeSvg('<svg width="10" height="10"></svg>', () => null)).toEqual({
+      reason: 'needs Chrome, Chromium or Edge, and none was found',
+    })
+    const png = await cli(['music', 'render', path, '--out', 'score.png'], dir)
+    if (findBrowser()) {
+      expect(png.code, png.stdout).toBe(0)
+      const bytes = readFileSync(join(dir, 'score.png'))
+      expect(bytes.subarray(1, 4).toString('latin1')).toBe('PNG')
+      // 2x the 900 px layout
+      expect(bytes.readUInt32BE(16)).toBe(1800)
+    } else {
+      expect(png.code).toBe(1)
+      expect(png.json().error).toBe('unsupported')
+      expect(png.json().message).toMatch(/Chrome, Chromium or Edge/)
     }
   })
 

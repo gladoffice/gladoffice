@@ -6,7 +6,7 @@
  * with partitioned Rice residuals; stereo frames keep the smallest of left/right, left/side,
  * right/side and mid/side. STREAMINFO is the only metadata block and carries the PCM's MD5.
  */
-import type { StereoBuffer } from '@gladoffice/music-core'
+import type { StereoBuffer } from './synth/render'
 
 const BLOCK = 4096
 const MAX_LPC_ORDER = 12

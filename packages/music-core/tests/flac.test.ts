@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment node
 /// <reference types="node" />
-import { encodeWav } from '@gladoffice/music-core'
+import { encodeWav } from '../src/wav'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { encodeFlac, encodeFlacAudio, quantize } from '../src/flac-encode'
+import { encodeFlac, encodeFlacAudio, quantize } from '../src/flac'
 
 /** deterministic PRNG (mulberry32) */
 function random(seed: number) {

@@ -13,6 +13,7 @@ import {
   parseMusic,
   RENDER_FORMATS,
   renderMusic,
+  renderScoreFile,
   searchLibrary,
   unavailableReason,
   type RenderFormat,
@@ -35,9 +36,9 @@ const VERBS = ['read', 'apply', 'check', 'create', 'render', 'harmonize', 'searc
 export const musicCommand: CommandDef = {
   name: 'music',
   summary:
-    'Read, edit, check, create and render GladOffice music (.gladmusic): the score as text, every op of the music editor, the checker, a new song from the starter, WAV and MP3 audio, chord suggestions, and the music library (search, open a copy).',
+    'Read, edit, check, create and render GladOffice music (.gladmusic): the score as text, every op of the music editor, the checker, a new song from the starter, WAV, MP3 and FLAC audio, the score as PDF, SVG or PNG, chord suggestions, and the music library (search, open a copy).',
   usage:
-    'music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3] [--bits 16|24] [--start s] [--end s] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
+    'music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
   options: [
     {
       name: 'section',
@@ -50,7 +51,7 @@ export const musicCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply: write here instead of in place; create/open: the new .gladmusic (required); render: the audio file (required)',
+        'apply: write here instead of in place; create/open: the new .gladmusic (required); render: the audio or score file (required)',
     },
     { name: 'force', description: 'overwrite an existing output file' },
     { name: 'title', value: 'text', description: 'create: the song title (default Untitled)' },
@@ -85,9 +86,17 @@ export const musicCommand: CommandDef = {
       name: 'format',
       value: 'format',
       description:
-        'render: wav or mp3 (default: the --out extension); ogg, flac, pdf and png are not available here',
+        'render: wav, mp3, flac (audio), pdf, svg or png (the score; png needs a local Chrome, Chromium or Edge); default: the --out extension; ogg is not available here',
     },
-    { name: 'bits', value: '16|24', description: 'render: WAV bit depth (default 16)' },
+    {
+      name: 'no-accompaniment',
+      description: 'render pdf, svg or png: the notes tracks only, without the auto tracks',
+    },
+    {
+      name: 'bits',
+      value: '16|24',
+      description: 'render: WAV (default 16) or FLAC (default 24) bit depth',
+    },
     { name: 'start', value: 'seconds', description: 'render: from this time (default 0)' },
     {
       name: 'end',
@@ -325,6 +334,8 @@ function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
   }
 }
 
+const SUPPORTED = RENDER_FORMATS.filter((format) => format !== 'ogg')
+
 async function render(
   file: string | undefined,
   args: ParsedArgs,
@@ -341,10 +352,10 @@ async function render(
     throw new CliError(
       EXIT.usage,
       `cannot render .gladmusic to "${format}"`,
-      { supported: ['wav', 'mp3'] },
+      { supported: SUPPORTED },
       {
         reason: 'unsupported',
-        suggestion: 'use --format wav or --format mp3 (or an --out ending in .wav or .mp3)',
+        suggestion: `use --format ${SUPPORTED.join('|')} (or an --out with one of those extensions)`,
       },
     )
   const why = unavailableReason(format as RenderFormat)
@@ -352,12 +363,24 @@ async function render(
     throw new CliError(
       EXIT.usage,
       why,
-      { supported: ['wav', 'mp3'] },
+      { supported: SUPPORTED },
       {
         reason: 'unsupported',
-        suggestion: 'use --format wav or --format mp3',
+        suggestion: 'use --format mp3, flac or wav',
       },
     )
+  if (format === 'pdf' || format === 'svg' || format === 'png') {
+    const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+    const result = await renderScoreFile(doc, format, {
+      accompaniment: !flagBool(args, 'no-accompaniment'),
+    })
+    writeOutput(output, result.bytes)
+    return {
+      summary: `rendered the score of ${basename(path)} → ${basename(output)}${result.detail.pages ? ` (${String(result.detail.pages)} pages)` : ''}`,
+      outputPath: output,
+      detail: result.detail,
+    }
+  }
   const bitsRaw = intFlag(args, 'bits', 16, 24)
   if (bitsRaw !== undefined && bitsRaw !== 16 && bitsRaw !== 24)
     throw new CliError(EXIT.usage, '--bits must be 16 or 24', undefined, {
@@ -370,7 +393,7 @@ async function render(
       reason: 'invalid_argument',
     })
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
-  const result = await renderMusic(doc, format as 'wav' | 'mp3', {
+  const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'flac', {
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),
     ...(end !== undefined ? { end } : {}),

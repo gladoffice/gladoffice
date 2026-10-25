@@ -12,7 +12,7 @@ addEventListener(
         format === 'mp3'
           ? await (await import('./mp3-encode')).encodeMp3(buffer)
           : format === 'flac'
-            ? (await import('./flac-encode')).encodeFlacAudio(buffer, 24)
+            ? (await import('@gladoffice/music-core/flac')).encodeFlacAudio(buffer, 24)
             : await encodeOpus(buffer)
       postMessage({ bytes }, { transfer: [bytes.buffer] })
     } catch (error) {

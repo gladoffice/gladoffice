@@ -45,6 +45,21 @@ const rawText = {
   },
 }
 
+// Vite's `?url` asset imports: the CLI reads those files from disk (src/resources.ts)
+const assetUrl = {
+  name: 'asset-url',
+  setup(b) {
+    b.onResolve({ filter: /\?url$/ }, (args) => ({ path: args.path, namespace: 'asset-url' }))
+    b.onLoad({ filter: /.*/, namespace: 'asset-url' }, () => ({
+      contents: 'export default ""',
+      loader: 'js',
+    }))
+  },
+}
+
+const bravura = (file) =>
+  createRequire(join(repo, 'apps/music/package.json')).resolve(`@vexflow-fonts/bravura/${file}`)
+
 /** Files copied next to the bundle: [source, path under dist/]. */
 function assets() {
   const require = createRequire(join(here, 'package.json'))
@@ -57,6 +72,9 @@ function assets() {
     [join(repo, 'skills/gladoffice/SKILL.md'), 'skills/gladoffice/SKILL.md'],
     // music: the editor's MP3 encoder and the synthesizer's data files (docs/spec/music.md)
     [join(repo, 'apps/music/src/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
+    // the music font the score export draws as paths (SIL OFL 1.1), with its licence
+    [bravura('bravura.woff2'), 'bravura.woff2'],
+    [bravura('LICENSE.txt'), 'bravura-LICENSE.txt'],
     ...readdirSync(join(repo, 'packages/music-core/models')).map((name) => [
       join(repo, 'packages/music-core/models', name),
       `music-models/${name}`,
@@ -112,7 +130,7 @@ async function bundle() {
       '.svg': 'empty',
       '.png': 'empty',
     },
-    plugins: [rawText],
+    plugins: [rawText, assetUrl],
   })
   for (const [from, to] of assets()) {
     mkdirSync(dirname(join(dist, to)), { recursive: true })

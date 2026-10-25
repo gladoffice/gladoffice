@@ -20,11 +20,12 @@ import {
   type TimeSig,
 } from '../../../music-core/src/index'
 import { loadDataFor, setDataSource } from '../../../music-core/src/synth/load-data'
+import { encodeFlacAudio } from '../../../music-core/src/flac'
 import { starterScore } from '../../../../apps/music/src/starter'
 import type { LibraryFiles, LibraryQuery, LibraryResult } from '../../../music-library/src/index'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
-import { musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
+import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 
@@ -307,17 +308,15 @@ export function newSong(options: NewSongOptions): MusicDoc {
 
 // ── render ─────────────────────────────────────────────────────────────
 
-export const AUDIO_FORMATS = ['wav', 'mp3'] as const
-export const RENDER_FORMATS = ['wav', 'mp3', 'ogg', 'flac', 'pdf', 'png'] as const
+export const AUDIO_FORMATS = ['wav', 'mp3', 'flac'] as const
+export const SCORE_FORMATS = ['pdf', 'svg', 'png'] as const
+export const RENDER_FORMATS = ['wav', 'mp3', 'ogg', 'flac', 'pdf', 'svg', 'png'] as const
 export type RenderFormat = (typeof RENDER_FORMATS)[number]
 
 /** Why a render format is not available here (null: it is). */
 export function unavailableReason(format: RenderFormat): string | null {
   if (format === 'ogg')
-    return 'Ogg Opus needs the WebCodecs AudioEncoder, which Node does not have; render MP3 or WAV, or export Ogg from the GladOffice app'
-  // TODO(music): FLAC, PDF and PNG once the editor's exports land on next (TODO.md)
-  if (format === 'flac' || format === 'pdf' || format === 'png')
-    return `${format.toUpperCase()} export is not available yet; render WAV or MP3`
+    return 'Ogg Opus needs the WebCodecs AudioEncoder, which Node does not have; render MP3, FLAC or WAV, or export Ogg from the GladOffice app'
   return null
 }
 
@@ -357,7 +356,7 @@ const dbfs = (x: number) => (x > 0 ? Math.round(20 * Math.log10(x) * 10) / 10 : 
 
 export async function renderMusic(
   doc: MusicDoc,
-  format: 'wav' | 'mp3',
+  format: 'wav' | 'mp3' | 'flac',
   options: RenderOptions,
 ): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
   await loadMusicData(doc)
@@ -375,22 +374,101 @@ export async function renderMusic(
     }
   const frames = buffer.left.length
   const rms = frames ? Math.sqrt(sum / (2 * frames)) : 0
-  const bits = options.bits ?? 16
+  const bits = options.bits ?? (format === 'flac' ? 24 : 16)
   const bytes =
     format === 'wav'
       ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
-      : await encodeMp3(buffer)
+      : format === 'flac'
+        ? encodeFlacAudio(buffer, bits)
+        : await encodeMp3(buffer)
   return {
     bytes,
     detail: {
       format,
-      ...(format === 'wav' ? { bits } : { bitrate: 192 }),
+      ...(format === 'mp3' ? { bitrate: 192 } : { bits }),
       seconds: Math.round((frames / buffer.sampleRate) * 1000) / 1000,
       sampleRate: buffer.sampleRate,
       peakDb: dbfs(peak),
       rmsDb: dbfs(rms),
       silent: peak < 1e-4,
     },
+  }
+}
+
+/**
+ * The editor's score export (apps/music/src/score-export.ts, docs/spec/music.md, Score PDF
+ * and image) in jsdom: Bravura from disk, the PDF's words in the standard Times faces,
+ * a PNG drawn from the SVG in a local browser (the diagram renderer's page).
+ */
+export async function renderScoreFile(
+  doc: MusicDoc,
+  format: 'pdf' | 'svg' | 'png',
+  options: { accompaniment: boolean },
+): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
+  const font = bravuraPath()
+  if (!font)
+    throw new CliError(EXIT.file, 'the music font (bravura.woff2) was not found', undefined, {
+      reason: 'file_not_found',
+      suggestion: 'reinstall gladoffice, or render audio',
+    })
+  const { ensureDom } = await import('../dom')
+  await ensureDom()
+  measureTextWithoutCanvas()
+  const { exportScore } = await import('../../../../apps/music/src/score-export')
+  const { en } = await import('../../../../apps/music/src/strings')
+  const svgOrPdf = await exportScore(doc, format === 'png' ? 'svg' : format, {
+    lang: 'en',
+    strings: en,
+    locale: Intl.DateTimeFormat().resolvedOptions().locale,
+    accompaniment: options.accompaniment,
+    musicFont: async () => new Uint8Array(readFileSync(font)),
+    standardText: true,
+  })
+  const detail: Record<string, unknown> = { format, accompaniment: options.accompaniment }
+  if (format === 'pdf') {
+    const { PDFDocument } = await import('pdf-lib')
+    detail.pages = (await PDFDocument.load(svgOrPdf)).getPageCount()
+    return { bytes: svgOrPdf, detail }
+  }
+  if (format === 'svg') return { bytes: svgOrPdf, detail }
+  const { rasterizeSvg } = await import('./diagrams')
+  const png = await rasterizeSvg(new TextDecoder().decode(svgOrPdf))
+  if ('reason' in png)
+    throw new CliError(EXIT.usage, `PNG ${png.reason}`, undefined, {
+      reason: 'unsupported',
+      suggestion: 'render --format svg or pdf, or install Chrome, Chromium or Edge',
+    })
+  return { bytes: png.bytes, detail }
+}
+
+/**
+ * jsdom has no canvas: VexFlow measures its words with an estimate (half an em a
+ * character), enough to place lyrics and words; the music itself is glyphs of known size.
+ */
+function measureTextWithoutCanvas(): void {
+  const canvas = (
+    globalThis as unknown as { HTMLCanvasElement?: { prototype: Record<string, unknown> } }
+  ).HTMLCanvasElement
+  if (!canvas || canvas.prototype.gladofficeMeasure) return
+  canvas.prototype.gladofficeMeasure = true
+  canvas.prototype.getContext = function () {
+    const context = {
+      font: '10px serif',
+      measureText(text: string) {
+        const size = Number(/(\d+(?:\.\d+)?)px/.exec(context.font)?.[1] ?? 10)
+        const width = text.length * size * 0.5
+        return {
+          width,
+          actualBoundingBoxAscent: size * 0.8,
+          actualBoundingBoxDescent: size * 0.2,
+          actualBoundingBoxLeft: 0,
+          actualBoundingBoxRight: width,
+          fontBoundingBoxAscent: size * 0.9,
+          fontBoundingBoxDescent: size * 0.25,
+        }
+      },
+    }
+    return context
   }
 }
 

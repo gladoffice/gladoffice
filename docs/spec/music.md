@@ -1687,8 +1687,10 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 
 ### FLAC
 
-- `apps/music/src/flac-encode.ts` is our own Apache-2.0 encoder in TypeScript (no library, no
-  WASM), loaded only on FLAC export, inside the same short-lived Worker as MP3 and Ogg.
+- `packages/music-core/src/flac.ts` (`@gladoffice/music-core/flac`, DOM-free, so the CLI
+  uses it too) is our own Apache-2.0 encoder in TypeScript (no library, no WASM), loaded only on
+  FLAC export, inside the same short-lived Worker as MP3 and Ogg. Its tests are
+  `packages/music-core/tests/flac.test.ts`.
   The menu's FLAC is 24-bit stereo at the rendered rate; the encoder also writes 16-bit.
 - The float render is quantised exactly as the WAV export (`encodeWav`: clamp to ±1,
   round to the nearest step, NaN as 0), so a FLAC decodes to the WAV's samples.
@@ -2129,18 +2131,18 @@ and designs: a `music` command in `packages/cli` and one MCP tool per verb, ever
 running in the CLI process on the same `music-core` the editor uses. Nothing is sent
 anywhere. The loop is the other domains' loop: read → guide → apply → check → render.
 
-| MCP tool               | Command                                                                                                                                       | What                                                                                                                                                                                                                                                                                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                         |
-| `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                             |
-| `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                    |
-| `create_music`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s]`                                   | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter |
-| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM, stereo CBR 192 kbit/s). `detail` has seconds, sample rate, peak and RMS in dBFS                                                                                                                                                              |
-| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                 |
-| `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                    |
-| `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                           |
-| `convert`              | `convert <file> --to musicxml\|mid\|gladmusic`                                                                                                | `.gladmusic` → MusicXML (`.musicxml`) or MIDI (`.mid`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                     |
-| `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                  |
+| MCP tool               | Command                                                                                                                                       | What                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                                   |
+| `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                                       |
+| `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                              |
+| `create_music`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s]`                                   | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter           |
+| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM, stereo CBR 192 kbit/s), FLAC 24-bit (16 with `--bits 16`), and the score as PDF, SVG or PNG (Score PDF and image; `--no-accompaniment` leaves the auto tracks out). `detail` has seconds, sample rate, peak and RMS in dBFS for audio, pages for a PDF |
+| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                           |
+| `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                              |
+| `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                                     |
+| `convert`              | `convert <file> --to musicxml\|mid\|gladmusic`                                                                                                | `.gladmusic` → MusicXML (`.musicxml`) or MIDI (`.mid`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                               |
+| `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                            |
 
 - `music_apply` advertises its ops by name only (`opNamesArray`), as `design_apply` does; the
   fields are in `guide music <group>` and the resource `gladoffice://guide/music`.
@@ -2150,9 +2152,15 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   or `music_library_search` + `music_library_open`.
 - **Render formats.** Ogg Opus needs WebCodecs `AudioEncoder`, which Node does not
   have: `--format ogg` answers `unsupported` with the reason and points to MP3 or WAV.
-  FLAC, PDF and PNG (score pictures) are not exports of the editor yet; they answer
-  `unsupported` ("not available yet") until their exports land on `next`, and are listed
-  in `TODO.md`. The format comes from `--format`, else from the output's extension.
+  FLAC is `music-core`'s encoder (`@gladoffice/music-core/flac`), as in the editor. PDF
+  and SVG are the editor's score export (`@gladoffice/music/score-export`) run in the
+  CLI's jsdom: text widths are estimated (no canvas), the Bravura bytes are read from
+  `dist/bravura.woff2` or the checkout, and the PDF's words are in the standard Times
+  faces (not embedded; characters outside WinAnsi are left out), since the CLI does not
+  ship the GladOffice fonts. PNG is that SVG drawn at 2× in a local Chrome, Chromium or
+  Edge (the diagram renderer's headless page); without one it answers `unsupported`
+  with the reason and points to SVG or PDF. The format comes from `--format`, else from
+  the output's extension.
 - **Data files.** The synthesizer's data files (`packages/music-core/models/`) are read
   from the checkout, or from `dist/music-models/` beside the npm bundle, which
   `build.mjs` copies with `rusty_mp3.wasm`. The library (57 MB) is not in the npm
@@ -2183,7 +2191,9 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
 - `music apply rejects an op with its index, reason and usage and writes nothing`
 - `music check lists the checker findings`
 - `music render writes a non-silent WAV and an MP3`
-- `music render refuses ogg, flac, pdf and png with the reason`
+- `music render refuses ogg with the reason`
+- `music render writes FLAC, a PDF score and an SVG score`
+- `music render draws a PNG score in a local browser or says it needs one`
 - `convert turns gladmusic into MusicXML and MIDI and back` (and refuses ABC until it lands)
 - `music harmonize suggests chords with alternatives and writes nothing`
 - `music search finds library pieces by words and facets`
@@ -2385,6 +2395,7 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music flac compresses tonal audio and stays near the PCM size for noise`
 - `music score PDF lays the systems out on pages with title and page numbers`
 - `music score PDF uses Letter where the locale does and A4 elsewhere`
+- `music score PDF packs systems with print spacing`
 - `music score exports lay the score out as written, with or without accompaniment`
 - `music score PDF opens in pdf.js with its title in the text layer`
 - `music score image draws music glyphs as paths on white paper`
@@ -2393,7 +2404,6 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music kinds route notation files and keep generic XML as text`
 
 - `music progressive render chunks equal the full render to the bit`
-- `music score PDF packs systems with print spacing`
 - `music progressive render from the start leaves the renderer ready to patch an edit`
 - `music progressive render from a later place matches the full render below -90 dB`
 - `music progressive render with the compressor off equals the full render`

@@ -10,7 +10,8 @@
     "./engine": "./src/synth/engine.ts",
     "./sfx": "./src/sfx/index.ts",
     "./sfx-ids": "./src/sfx/ids.ts",
-    "./data": "./src/synth/load-data.ts"
+    "./data": "./src/synth/load-data.ts",
+    "./flac": "./src/flac.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
