@@ -65,7 +65,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Translate the bug-report strings (English in every dictionary for now): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Verdi, Brindisi: import Mutopia 1215 (Public Domain), N. Toledo's 1857–1869 piano transcription (owner accepts the unverified transcriber's death date) (2026-10-25) — prompt: music-library/classical/top200/brindisi-prompt.md
 - [ ] Offenbach, Can-can: import the Noctave CC0 anonymous 1862 piano version (owner decision: anonymous 1862 print is public domain) (2026-10-25) — prompt: music-library/classical/top200/cancan-prompt.md
-- [ ] Bizet, Carmen, Toreador Song: OMR of the 1875 Choudens vocal score with a second PD print, the same method as Spring (owner's pick) (2026-10-25) — prompt: music-library/classical/top200/toreador-omr-prompt.md
 - [ ] Vivaldi, Spring (RV 269/I): OMR of the 1725 parts with a second PD print, corrections per bar, the owner's crops for unresolved bars (owner's pick for the Alpha release; the other OMR pieces wait for Beta) (2026-10-25) — prompt: music-library/classical/top200/spring-omr-prompt.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
@@ -185,7 +184,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Page-thread openers into workers with time limits (pptx import, PDFium, .glad, music, CSV decoding), hard size caps for text, PDF, .glad and music files, and a shell watchdog for a mount that never finishes; run the fuzz cases in real browsers too (deep HTML only hangs in jsdom) (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: performance with large files and long sessions: 300-page document, 100k-row workbook, an hour of editing; memory must not keep growing (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: screenshot baselines of the key editor screens (check what exists first) (2026-10-25) — spec: docs/spec/quality.md
-- [ ] Classical pieces that need OMR (batch 1 and batch 2 rows marked `deferred to Beta (needs OMR)`) (2026-10-25)
+- [ ] Classical pieces that need OMR (batch 1 and batch 2 rows marked `deferred to Beta (needs OMR)`); the Toreador Song's OMR attempt (2026-10-25) was not faithful and is kept in its sources folder for this (2026-10-25)
 - [ ] MuseScore `.mscz` import and export, clean-room (2026-10-25) — spec: docs/spec/music.md#beta-release
 - [ ] SVG editor (2026-10-21) — branch: feat/svg
 - [ ] Music: zoom, slow practice playback, a lyrics entry UI (`set_lyric` already works for the AI and MCP) (owner, 2026-10-25) — spec: docs/research/music-editor-gaps.md
