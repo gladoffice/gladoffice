@@ -90,6 +90,16 @@ test('writes a melody by clicking, drags a note, adds a chord note, deletes and 
     void pitch
   }
 
+  // copy the first two notes and paste them at bar 2, then undo the paste
+  await page.keyboard.press('Shift+ArrowRight')
+  await page.keyboard.press('ControlOrMeta+c')
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
+  await expect(status).toContainText('bar 2, note 1: Rest')
+  await page.keyboard.press('ControlOrMeta+v')
+  await expect(status).toContainText('bar 2, note 1: E5, Quarter note')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(status).toContainText('bar 2, note 1: Rest')
+
   // drag the first note (E5) up two steps without selecting it first: G5
   await page.keyboard.press('Escape')
   // the empty-melody banner went away: measure the staff again
