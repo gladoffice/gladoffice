@@ -1036,8 +1036,9 @@ function checkElement(errors, el, W, H, path, cat) {
         0,
       )
       const estHeight = wrapped * el.fontSize * (el.lineHeight || 1.2)
-      // an auto-height box grows to its text; tools/render.mjs measures where it ends
-      if (el.autoHeight === false && estHeight > el.height * 1.45)
+      // an auto-height box grows to its text, as does a text that hugs its lines in auto
+      // layout (the layout engine measures it); tools/render.mjs measures where it ends
+      if (el.autoHeight === false && el.layout?.height !== 'hug' && estHeight > el.height * 1.45)
         cat.warnings.push({
           code: 'layout',
           message: `${where}: text likely overflows its box (est ${wrapped} lines, ${Math.round(estHeight)}px vs ${el.height}px tall)`,

@@ -350,6 +350,10 @@ describe('validator: text that wraps', () => {
     expect(layout({ text: paragraph, autoHeight: false, height: 40 })).toEqual([
       expect.stringMatching(/text likely overflows its box \(est \d+ lines/),
     ])
+    // a text that hugs its lines in auto layout grows to them, whatever its stored height
+    expect(
+      layout({ text: paragraph, autoHeight: false, height: 40, layout: { width: 'fixed', height: 'hug' } }),
+    ).toEqual([])
     // Chinese breaks between any two characters
     expect(layout({ text: '同意实际的问题、负责的组织者和范围。'.repeat(4) })).toEqual([])
   })
