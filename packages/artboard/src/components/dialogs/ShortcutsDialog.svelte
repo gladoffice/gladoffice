@@ -107,17 +107,17 @@
 >
   <div class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
     {#each groups as g (g.title)}
-      <div>
+      <div class="min-w-0">
         <h3 class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
           {t(g.title)}
         </h3>
         <dl class="flex flex-col gap-1">
           {#each g.rows as [keys, label] (keys)}
-            <div class="flex items-center justify-between gap-3 text-xs">
-              <dt class="text-ink-700">{t(label)}</dt>
-              <dd>
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+              <dt class="min-w-0 max-w-full text-ink-700">{t(label)}</dt>
+              <dd class="ms-auto min-w-0 max-w-full">
                 <kbd
-                  class="whitespace-nowrap rounded border border-ink-200 bg-ink-50 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600"
+                  class="inline-block max-w-full whitespace-normal rounded border border-ink-200 bg-ink-50 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600"
                 >
                   {t(keys)}
                 </kbd>

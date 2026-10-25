@@ -319,7 +319,7 @@
           {#if track.pattern && track.pattern.role !== 'drums'}
             {@const pattern = track.pattern}
             <label class="music-field">
-              <span>{t('register')}</span>
+              <span title={t('register')}>{t('register')}</span>
               <input
                 type="number"
                 min="12"

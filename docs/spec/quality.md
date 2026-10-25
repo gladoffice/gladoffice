@@ -289,6 +289,20 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   version in a language (the About page) is the English page by design and is not
   checked for English.
 
+### Layout regression acceptance
+
+`e2e/web/i18n-layout.spec.ts` covers the matrix's component fixes:
+
+- `artboard shortcuts wrap translated labels and key caps without horizontal scrolling`:
+  open `?` in Slides, Design and Website in Russian on desktop and phone; labels and
+  key caps wrap within each row, and the dialog has no horizontal overflow.
+- `Docs style cards expose their full translated names on hover`: the ribbon keeps
+  its compact ellipsised labels and gives every card a native `title` with its full
+  name, including after a live language switch.
+- `Music lowest-note labels expose their full translated names on hover`: the track
+  panel's lowest-note label has a native `title` with its full name, including after
+  a live language switch.
+
 ## CI (`.github/workflows`)
 
 - Linux: unit tests, typecheck, lint, licence and theme checks, the build, and E2E on
@@ -562,13 +576,13 @@ dialog copies an error report` (`apps/pdf/tests/app/error-dialog-report.test.ts`
 - Acceptance, second pass (unit): `an uncaught error or rejection is kept for the next
 report`, `a report names the last uncaught error unless it is the one reported`, `an
 editor's Copy error details goes to the host's handler` (`packages/platform/tests/error-report.test.ts`);
-`an editor frame copies a report with its kind and the last uncaught error and tells the
+  `an editor frame copies a report with its kind and the last uncaught error and tells the
 shell` (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
 Copy error details` (`apps/docs/tests/web/toast-error-report.test.ts`); `a Sheets error
 toast offers Copy error details` (`apps/sheets/tests/toast-error-report.test.ts`); `a
 failed action's toast offers Copy error details` (`packages/artboard/src/components/overlays.test.ts`);
-`a failed import shows its error in the status line with Copy error details`
-(`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with Copy
+  `a failed import shows its error in the status line with Copy error details`
+  (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with Copy
 error details` (`apps/code/tests/chrome.test.ts`).
 
 ## Data safety
@@ -623,11 +637,11 @@ its last copy is not captured again`, `a hidden page captures an unsaved tab eve
 without a new edit`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
 restore notices say copies last 7 days unless installed`; with the existing Recovery
-tests in shell.md. Elsewhere: `a slide or design text edit is captured as typed and
+  tests in shell.md. Elsewhere: `a slide or design text edit is captured as typed and
 stays open` (`packages/artboard/src/mount.test.ts`), `Slides waits only for a pointer
 gesture, not for a focused text box` (`apps/web/tests/capture-state.test.ts`), `every
 Docs setting change is reported as an edit` (`apps/docs/tests/settings-edits.test.ts`),
-`only Safari outside the installed app keeps copies for 7 days` (`apps/web/tests/install.test.ts`).
+  `only Safari outside the installed app keeps copies for 7 days` (`apps/web/tests/install.test.ts`).
 - Acceptance (E2E, Chromium, `e2e/web/data-safety.spec.ts`): `<kind>: an unsaved edit
 survives a browser crash` for Sheets, Slides, Design, PDF, Code & Text and Music (the
   page closes without `beforeunload`; a new page in the same profile restores the tab

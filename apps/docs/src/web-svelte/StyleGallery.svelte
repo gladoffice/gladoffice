@@ -145,6 +145,7 @@
       tabindex={clipped ? -1 : undefined}
       data-style-key={key}
       data-tip={label}
+      title={label}
       data-style-id={info.styleId}
       onclick={() => apply(info, inMenu)}
     >

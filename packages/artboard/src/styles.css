@@ -1090,6 +1090,9 @@
 .gladoffice-artboard .gap-x-8 {
     column-gap: calc(var(--spacing) * 8);
   }
+.gladoffice-artboard .gap-y-1 {
+    row-gap: var(--spacing);
+  }
 .gladoffice-artboard .gap-y-2 {
     row-gap: calc(var(--spacing) * 2);
   }
@@ -1697,6 +1700,9 @@
 .gladoffice-artboard .hyphens-auto {
     -webkit-hyphens: auto;
     hyphens: auto;
+  }
+.gladoffice-artboard .whitespace-normal {
+    white-space: normal;
   }
 .gladoffice-artboard .whitespace-nowrap {
     white-space: nowrap;
