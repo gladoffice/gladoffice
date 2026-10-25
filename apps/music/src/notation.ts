@@ -151,8 +151,10 @@ export interface DrawnEvent {
   x: number
   box: { x: number; y: number; w: number; h: number }
   rest: boolean
-  /** y of each notehead (a rest's glyph) */
+  /** y of each notehead (a rest's glyph), in the order of the event's ascending pitches */
   heads: number[]
+  /** the stem's x and its ends, when the note has one: a click there takes the whole chord */
+  stem?: { x: number; top: number; bottom: number }
 }
 export interface DrawnStaff {
   track: string
@@ -251,6 +253,12 @@ export function tremoloPairs(events: StaffEvent[]): Set<number> {
     doubled.add(next)
   })
   return doubled
+}
+
+/** A drawn stem: its x and its two ends, top first. */
+function stemOf(note: StaveNote): { x: number; top: number; bottom: number } {
+  const { topY, baseY } = note.getStemExtents()
+  return { x: note.getStemX(), top: Math.min(topY, baseY), bottom: Math.max(topY, baseY) }
 }
 
 /**
@@ -652,6 +660,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
                 box: { x: box.getX(), y: box.getY(), w: box.getW(), h: box.getH() },
                 rest: isRest(p.event),
                 heads: p.note.getYs(),
+                ...(!isRest(p.event) && p.note.hasStem() ? { stem: stemOf(p.note) } : {}),
               }
             }),
           ),

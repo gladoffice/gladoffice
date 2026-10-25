@@ -478,6 +478,8 @@ describe('music editor interaction fixes', () => {
       { op: 'delete_bar', section: 'a', bar: 2 },
     ])
     update({ strings: en })
+    // bar 1 is still selected: a second click on it would clear the selection
+    key('Escape')
     pick(0)
     host.querySelector<HTMLButtonElement>(`button[title="${en.deleteBar}"]`)!.click()
     flushSync()
@@ -659,5 +661,138 @@ describe('music editor interaction fixes', () => {
         .getAttribute('aria-pressed'),
     ).toBe('false')
     localStorage.removeItem('gladoffice-music-play-on-entry')
+  })
+})
+
+describe('music single chord notes and the loop range', () => {
+  /** bar 1 note 1 of the melody: C4 E4 G4 */
+  function chordScore(): MusicDoc {
+    const doc = score()
+    const event = doc.sections[0]!.bars[0]!.notes.melody![0]!
+    event.chord = [64, 67]
+    return doc
+  }
+  const pitchesOf = (controller: MusicController) => {
+    const e = controller.doc.sections[0]!.bars[0]!.notes.melody![0]!
+    return e.pitch === null ? null : [e.pitch, ...(e.chord ?? [])].sort((a, b) => a - b)
+  }
+
+  it('a single chord note is deleted, moved and copied alone, the whole chord as before', async () => {
+    const { controller, host, key, surface } = await open(chordScore())
+    const at = { section: controller.doc.sections[0]!.id, bar: 1, note: 1 }
+    controller.select(at, false, 64)
+    flushSync()
+    expect(host.querySelector('.music-status')!.textContent).toContain('E4')
+    // up a step: E4 to F4, the selection follows the pitch
+    key('ArrowUp')
+    expect(pitchesOf(controller)).toEqual([60, 65, 67])
+    expect(controller.selection?.pitch).toBe(65)
+    // up again lands on G4: it steps over to A4
+    key('ArrowUp')
+    expect(pitchesOf(controller)).toEqual([60, 67, 69])
+    expect(controller.selection?.pitch).toBe(69)
+    // Alt+Shift walks the chord
+    key('ArrowDown', { altKey: true, shiftKey: true })
+    expect(controller.selection?.pitch).toBe(67)
+    expect(controller.track).toBe('melody')
+    // copy: that pitch as a one-note clip; cut: only that pitch goes
+    const store = new Map<string, string>()
+    const data = {
+      setData: (type: string, value: string) => void store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+    }
+    const fire = (type: 'copy' | 'cut') => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      surface.dispatchEvent(event)
+      flushSync()
+    }
+    fire('copy')
+    expect(JSON.parse(store.get(CLIP_MIME)!).events).toEqual([{ pitch: 67, dur: { base: 4 } }])
+    fire('cut')
+    expect(pitchesOf(controller)).toEqual([60, 69])
+    controller.undo()
+    flushSync()
+    // Delete: only the selected pitch, one undo step
+    controller.select(at, false, 69)
+    flushSync()
+    key('Delete')
+    expect(pitchesOf(controller)).toEqual([60, 67])
+    expect(controller.selection?.pitch).toBeUndefined()
+    key('z', { ctrlKey: true })
+    expect(pitchesOf(controller)).toEqual([60, 67, 69])
+    // the whole chord: arrows transpose it, Delete makes a rest
+    controller.select(at)
+    flushSync()
+    key('ArrowUp', { shiftKey: true })
+    expect(pitchesOf(controller)).toEqual([61, 68, 70])
+    key('ArrowUp', { altKey: true, shiftKey: true })
+    expect(controller.selection?.pitch).toBe(70)
+    controller.select(at)
+    flushSync()
+    key('Delete')
+    expect(pitchesOf(controller)).toBeNull()
+  })
+
+  it('a note click clears the bar selection and a second click on a selected bar clears it', async () => {
+    const { controller, host, pick } = await open()
+    const section = controller.doc.sections[0]!.id
+    const selectedBars = () => host.querySelectorAll('.music-bar-number.selected').length
+    pick(0)
+    expect(selectedBars()).toBe(1)
+    controller.select({ section, bar: 2, note: 1 })
+    flushSync()
+    expect(selectedBars()).toBe(0)
+    expect(host.querySelectorAll('.music-bar-selected')).toHaveLength(0)
+    // bars clear the note selection; a second click on the selected bar clears it
+    pick(1)
+    expect(controller.selection).toBeNull()
+    expect(selectedBars()).toBe(1)
+    pick(1)
+    expect(selectedBars()).toBe(0)
+    // a press on an empty part of the page clears notes and bars
+    pick(2)
+    controller.select({ section, bar: 1, note: 1 })
+    pick(2)
+    host
+      .querySelector('.music-paper')!
+      .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    flushSync()
+    expect(selectedBars()).toBe(0)
+    expect(controller.selection).toBeNull()
+  })
+
+  it('the loop keeps its bars when the selection is cleared and follows a new bar selection', async () => {
+    const { controller, host, pick, key, button } = await open()
+    const looped = () =>
+      [...host.querySelectorAll('.music-bar-number.looped')].map((b) => b.textContent)
+    pick(1)
+    button(en.loopTooltip).click()
+    flushSync()
+    expect(looped()).toEqual(['2'])
+    expect(host.querySelectorAll('.music-loop-band')).toHaveLength(1)
+    // the band has its own look, with a tooltip; the selection keeps its highlight
+    expect(host.querySelector('.music-loop-band')!.getAttribute('title')).toBe(
+      en.loopBand.replace('{from}', '2').replace('{to}', '2'),
+    )
+    key('Escape')
+    expect(host.querySelectorAll('.music-bar-number.selected')).toHaveLength(0)
+    expect(looped()).toEqual(['2'])
+    // selecting a note or editing leaves the loop where it is
+    controller.select({ section: controller.doc.sections[0]!.id, bar: 3, note: 1 })
+    flushSync()
+    key('ArrowUp')
+    expect(looped()).toEqual(['2'])
+    // a new bar selection moves it
+    pick(2)
+    expect(looped()).toEqual(['3'])
+    button(en.loopTooltip).click()
+    flushSync()
+    expect(host.querySelectorAll('.music-loop-band')).toHaveLength(0)
+    // with nothing selected, Loop takes the whole song
+    key('Escape')
+    button(en.loopTooltip).click()
+    flushSync()
+    expect(looped()).toEqual(['1', '2', '3'])
   })
 })

@@ -19,7 +19,6 @@ it('music feedback overlays use shared light and dark tokens while paper stays f
     'select-edge',
     'cursor',
     'loop',
-    'loop-band',
     'bar-number',
     'issue',
     'chord-hover',

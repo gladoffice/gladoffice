@@ -477,4 +477,7 @@ export default {
   tieNeedsSamePitch: 'เส้นโยงเชื่อมโน้ตสองตัวที่มีระดับเสียงเดียวกัน ให้เปลี่ยนโน้ตตัวถัดไปก่อน',
   tupletInTheWay: 'มีทริปเล็ตขวางอยู่ ให้ลบทริปเล็ตก่อน (R)',
   tripletTooShort: 'โน้ตนี้สั้นเกินไปสำหรับทริปเล็ต เลือกโน้ตที่ยาวกว่า',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

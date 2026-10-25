@@ -484,4 +484,7 @@ export default {
   tieNeedsSamePitch: 'Ligatura spojuje dvě noty stejné výšky. Nejprve změňte další notu.',
   tupletInTheWay: 'Triola překáží. Nejprve triolu odstraňte (R).',
   tripletTooShort: 'Tato nota je na triolu příliš krátká. Zvolte delší notu.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

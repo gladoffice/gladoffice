@@ -492,4 +492,7 @@ export default {
     'Uma ligadura une duas notas da mesma altura. Altere primeiro a nota seguinte.',
   tupletInTheWay: 'Há uma tercina no caminho. Remova primeiro a tercina (R).',
   tripletTooShort: 'Esta nota é curta demais para uma tercina. Escolha uma nota mais longa.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

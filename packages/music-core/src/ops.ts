@@ -175,8 +175,13 @@ const OP_SCHEMAS = {
       note: noteNo,
       track: trackRef.optional(),
       voice: voiceNo.optional(),
+      pitch: pitch
+        .optional()
+        .describe('in a chord, remove only this pitch (the last one left becomes a rest)'),
     })
-    .describe('Turn a note into a rest of the same length; a grace note is removed'),
+    .describe(
+      'Turn a note into a rest of the same length (or remove one pitch of a chord); a grace note is removed',
+    ),
   transpose: z
     .strictObject({
       op: z.literal('transpose'),
@@ -559,7 +564,14 @@ const OP_SCHEMAS = {
       op: z.literal('move_notes'),
       section: sectionRef,
       notes: z
-        .array(z.strictObject({ bar: barNo, note: noteNo, voice: voiceNo.optional() }))
+        .array(
+          z.strictObject({
+            bar: barNo,
+            note: noteNo,
+            voice: voiceNo.optional(),
+            pitch: pitch.optional().describe('in a chord, move only this pitch'),
+          }),
+        )
         .min(1)
         .max(256)
         .describe('the selected notes'),
@@ -1102,6 +1114,61 @@ export function nudgePitch(
   return pitch + (by.semitones ?? 0)
 }
 
+/** One pitch of a written event with its own velocity and tie. */
+interface ChordPart {
+  pitch: number
+  vel?: number
+  tie: boolean
+}
+/** A note's pitches: `pitch` first, then its chord in order. */
+function chordParts(event: NoteEvent): ChordPart[] {
+  if (event.pitch === null) return []
+  const tied = (p: number) =>
+    event.tie === true || (Array.isArray(event.tie) && event.tie.includes(p))
+  return [
+    { pitch: event.pitch, vel: event.vel, tie: tied(event.pitch) },
+    ...(event.chord ?? []).map((p, i) => ({ pitch: p, vel: event.chordVel?.[i], tie: tied(p) })),
+  ]
+}
+/** Write `main` and the other pitches back, the chord sorted, ties and velocities kept. */
+function setChordParts(event: NoteEvent, main: ChordPart, others: ChordPart[]): void {
+  const sorted = [...others].sort((a, b) => a.pitch - b.pitch)
+  const allTied = event.tie === true
+  const hadChordVel = !!event.chordVel
+  event.pitch = main.pitch
+  if (main.vel === undefined) delete event.vel
+  else event.vel = main.vel
+  if (sorted.length) {
+    event.chord = sorted.map((p) => p.pitch)
+    if (hadChordVel) event.chordVel = sorted.map((p) => p.vel ?? 1)
+  } else {
+    for (const key of ['chord', 'chordVel', 'blend', 'arp'] as const) delete event[key]
+  }
+  const parts = [main, ...sorted]
+  if (event.tie !== undefined) {
+    if (allTied && parts.every((p) => p.tie)) event.tie = true
+    else {
+      const tied = parts.filter((p) => p.tie).map((p) => p.pitch)
+      if (tied.length) event.tie = tied
+      else delete event.tie
+    }
+  }
+}
+
+/**
+ * One pitch of a note alone, with its own velocity and tie: what the editor copies for
+ * a single selected chord note (docs/spec/music.md, Op catalog › delete_note).
+ */
+export function chordNote(event: NoteEvent, pitch: number): NoteEvent {
+  const part = chordParts(event).find((p) => p.pitch === pitch)
+  const out: NoteEvent = structuredClone(event)
+  if (!part) return out
+  setChordParts(out, part, [])
+  if (part.tie) out.tie = true
+  else delete out.tie
+  return out
+}
+
 /** `paste` (docs/spec/music.md, Clipboard). */
 function paste(doc: MusicDoc, op: Extract<MusicOp, { op: 'paste' }>): string {
   const section = findSection(doc, op.section)
@@ -1306,6 +1373,23 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       const list = voiceList(doc, section, op.bar, track, op.voice)
       checkNote(list.events, op.note)
       const event = list.events[op.note - 1]!
+      if (op.pitch !== undefined) {
+        const parts = chordParts(event)
+        const gone = resolvePitch(op.pitch, op.op)
+        const at = parts.findIndex((p) => p.pitch === gone)
+        if (at < 0) throw rejected(`note ${op.note} has no pitch ${gone}`, op.op)
+        if (parts.length > 1) {
+          const left = parts.filter((_, i) => i !== at)
+          const main = at === 0 ? left.reduce((a, b) => (b.pitch < a.pitch ? b : a)) : left[0]!
+          setChordParts(
+            event,
+            main,
+            left.filter((p) => p !== main),
+          )
+          list.save()
+          return `${section.name} bar ${op.bar} note ${op.note}: ${pitchName(gone, barKey(list.context))} removed from the chord`
+        }
+      }
       if (event.grace) {
         list.events.splice(op.note - 1, 1)
         list.save()
@@ -1879,6 +1963,25 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
                 'out_of_range',
               )
             return q
+          }
+          if (ref.pitch !== undefined) {
+            // one pitch of the chord: its tie and velocity go with it
+            const from = resolvePitch(ref.pitch, op.op)
+            const parts = chordParts(event)
+            const part = parts.find((p) => p.pitch === from)
+            if (!part) throw rejected(`bar ${ref.bar} note ${ref.note} has no pitch ${from}`, op.op)
+            const to = move(from)
+            if (to !== from && parts.some((p) => p.pitch === to))
+              throw rejected(`bar ${ref.bar} note ${ref.note} already has pitch ${to}`, op.op)
+            if (part === parts[0] && event.orn) {
+              if (event.orn.upper !== undefined) event.orn.upper = move(event.orn.upper)
+              if (event.orn.lower !== undefined) event.orn.lower = move(event.orn.lower)
+            }
+            part.pitch = to
+            setChordParts(event, parts[0]!, parts.slice(1))
+            list.save()
+            moved++
+            continue
           }
           event.pitch = move(event.pitch)
           if (event.chord) event.chord = event.chord.map(move)

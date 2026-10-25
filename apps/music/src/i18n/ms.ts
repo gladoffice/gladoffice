@@ -481,4 +481,7 @@ export default {
   tieNeedsSamePitch: 'Garis ikat menyambung dua nota yang sama nada. Tukar nota seterusnya dahulu.',
   tupletInTheWay: 'Ada triplet yang menghalang. Buang triplet dahulu (R).',
   tripletTooShort: 'Nota ini terlalu pendek untuk triplet. Pilih nota yang lebih panjang.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

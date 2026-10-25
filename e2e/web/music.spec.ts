@@ -121,6 +121,8 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
 
   // bars: a click on a bar number selects it, Shift-click a range; Loop loops them
   const numbers = music.locator('.music-bar-number')
+  // the bass click selected its bar: a second click on a selected bar would clear it
+  await page.keyboard.press('Escape')
   await numbers.nth(2).click()
   await numbers.nth(4).click({ modifiers: ['Shift'] })
   await expect(music.locator('.music-bar-selected')).toHaveCount(3)

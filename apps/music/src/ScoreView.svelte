@@ -47,6 +47,7 @@
     bars,
     loopBars,
     onBar,
+    onClear,
   }: {
     controller: MusicController
     player: Player
@@ -58,8 +59,8 @@
     onWrite: (address: Address, pitch: number) => void
     /** a click above or below the selected note (a long press on touch) adds a chord note */
     onChordNote: (address: Address, pitch: number) => void
-    /** a note dragged up or down by diatonic steps */
-    onMove: (address: Address, steps: number) => void
+    /** a note dragged up or down by diatonic steps; `pitch`: that note of the chord only */
+    onMove: (address: Address, steps: number, pitch?: number) => void
     /** the voice being edited, and a note of another voice picked */
     voice: VoiceNo
     onVoice: (voice: VoiceNo) => void
@@ -77,8 +78,10 @@
     /** the selected bars and the looped ones, by place in the shown score */
     bars: BarRange | null
     loopBars: BarRange | null
-    /** a click on a bar (Shift: extend the selection) */
-    onBar: (index: number, extend: boolean) => void
+    /** a click on a bar (Shift: extend the selection; `toggle`: a selected bar clears) */
+    onBar: (index: number, extend: boolean, toggle?: boolean) => void
+    /** a press on an empty part of the page clears the selection */
+    onClear: () => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -260,13 +263,13 @@
     return found
   }
 
-  /** A written note whose head is under the point, in any voice of the staff. */
+  /**
+   * A written note under the point, in any voice of the staff: a notehead (`one` is that
+   * head's pitch, for a chord's single note) or, with `stem`, its stem (the whole chord).
+   */
   function headAt(bar: DrawnBar, staff: DrawnStaff, x: number, y: number) {
     const reach = halfSpace(staff) * 1.4
-    for (const e of staff.events) {
-      if (e.rest || !e.ticks || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
-      const head = e.heads.find((h) => Math.abs(h - y) <= reach)
-      if (head === undefined) continue
+    const found = (e: DrawnEvent, head: number, stem: boolean) => {
       const address: Address = {
         section: bar.section,
         bar: bar.bar,
@@ -276,8 +279,34 @@
       const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, e.voice)?.events[
         e.note - 1
       ]
-      if (!event || event.pitch === null) continue
-      return { address, drawn: e, pitch: event.pitch, head, dur: event.dur }
+      if (!event || event.pitch === null) return undefined
+      // the heads come in the order of the ascending pitches (DrawnEvent.heads)
+      const pitches = [event.pitch, ...(event.chord ?? [])].sort((a, b) => a - b)
+      const chord = pitches.length > 1 && staff.clef !== 'percussion'
+      const one = chord ? (pitches[e.heads.indexOf(head)] ?? event.pitch) : event.pitch
+      return { address, drawn: e, pitch: event.pitch, one, chord, stem, head, dur: event.dur }
+    }
+    for (const e of staff.events) {
+      if (e.rest || !e.ticks || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
+      // the nearest head: a second's heads are a half space apart
+      const head = e.heads.reduce<number | undefined>(
+        (best, h) =>
+          Math.abs(h - y) <= reach && (best === undefined || Math.abs(h - y) < Math.abs(best - y))
+            ? h
+            : best,
+        undefined,
+      )
+      const hit = head !== undefined && found(e, head, false)
+      if (hit) return hit
+    }
+    // a stem: a few pixels either side of it, between its ends
+    for (const e of staff.events) {
+      const stem = e.stem
+      if (e.rest || !e.ticks || !stem || !e.heads.length) continue
+      if (Math.abs(x - stem.x) > 4 || y < stem.top - 2 || y > stem.bottom + 2) continue
+      const head = e.heads.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))
+      const hit = found(e, head, true)
+      if (hit) return hit
     }
     return undefined
   }
@@ -316,6 +345,8 @@
     touch: boolean
     shift: boolean
     head?: NonNullable<ReturnType<typeof headAt>>
+    /** a drag moves the whole chord: its stem was pressed, or the chord was selected */
+    whole?: boolean
     slot?: Slot
     /** a press above the staff: the chord editor at this beat on a click */
     chord?: { beat: number; at: { x: number; y: number } }
@@ -391,10 +422,26 @@
     showGhost(index, bar, staff, slotX(bar, slot), stepAt(staff, y), pitchAt(staff, y, bar), dur)
   }
 
+  /** The selection is this whole event (no single chord note). */
+  function wholeSelected(address: Address): boolean {
+    const selection = controller.selection
+    return (
+      !!selection &&
+      selection.pitch === undefined &&
+      sameAddress(selection.anchor, address) &&
+      sameAddress(selection.focus, address)
+    )
+  }
+
   function pointerDown(event: PointerEvent, index: number) {
     if (event.button !== 0) return
     const hit = locate(event, index)
-    if (!hit) return
+    if (!hit) {
+      // beside the bars: an empty part of the page
+      onClear()
+      host.focus()
+      return
+    }
     const { bar, x, y } = hit
     const place = offsets[index]! + drawn[index]!.indexOf(bar)
     const staff = staffAt(bar, y)
@@ -426,7 +473,7 @@
     host.focus()
     if (!isNotes(staff.track)) {
       // accompaniment comes from the chords and patterns: its bar, and a hint
-      onBar(place, event.shiftKey)
+      onBar(place, event.shiftKey, false)
       onAccompaniment(staff.track)
       return
     }
@@ -440,6 +487,11 @@
       touch: event.pointerType === 'touch',
       shift: event.shiftKey,
       head,
+      whole:
+        !!head &&
+        (head.stem ||
+          !head.chord ||
+          (staff.track === controller.track && wholeSelected(head.address))),
       slot: head ? undefined : slotAt(bar, staff, x),
       mode: 'click',
     }
@@ -488,7 +540,7 @@
         p.staff,
         p.head.drawn.x,
         step0 + delta,
-        diatonicStep(p.head.pitch, -delta, p.bar.key),
+        diatonicStep(p.head.one, -delta, p.bar.key),
         p.head.dur,
       )
       return
@@ -559,8 +611,10 @@
       ghost = null
       const steps = -Math.round((y - p.y0) / halfSpace(p.staff))
       if (p.staff.track !== controller.track) controller.track = p.staff.track
-      if (steps) onMove(p.head.address, steps)
-      else controller.select(p.head.address)
+      // a chord's head moves that note alone; its stem (or the selected chord) all of it
+      const one = p.whole ? undefined : p.head.one
+      if (steps) onMove(p.head.address, steps, one)
+      else controller.select(p.head.address, false, one)
       return
     }
     // a click on another staff edits that track; a range stays on one track
@@ -568,9 +622,21 @@
     const trackChanged = p.staff.track !== controller.track
     if (trackChanged) controller.track = p.staff.track
     if (p.head) {
-      const v = p.head.address.voice ?? 1
+      const h = p.head
+      const v = h.address.voice ?? 1
       if (v !== voice) onVoice(v)
-      controller.select(p.head.address, extend)
+      // a notehead of a chord selects that note, its stem the chord (Single notes in chords)
+      if (extend || h.stem || !h.chord) controller.select(h.address, extend)
+      else if (
+        p.touch &&
+        !trackChanged &&
+        controller.selection?.pitch === h.one &&
+        sameAddress(controller.selection.focus, h.address) &&
+        sameAddress(controller.selection.anchor, h.address)
+      )
+        // touch: a second tap on the same head widens to the whole chord
+        controller.select(h.address)
+      else controller.select(h.address, false, h.one)
       return
     }
     const slot = p.slot
@@ -752,6 +818,16 @@
   role="application"
   aria-label={t('scoreLabel', { title: controller.doc.meta.title })}
   title={t('keyboardShortcuts')}
+  onpointerdown={(event) => {
+    // the page around the systems (margins, title, the gaps between systems) is empty
+    if (
+      event.button === 0 &&
+      (event.target as Element).matches(
+        '.music-score, .music-paper, .music-system, .music-title, .music-composer',
+      )
+    )
+      onClear()
+  }}
 >
   <div class="music-paper" bind:this={paper}>
     <h1 class="music-title">{controller.doc.meta.title}</h1>
@@ -831,13 +907,15 @@
               >
             {/each}
             {@const place = offsets[index]! + b}
-            {#if inRange(loopBars, place)}
+            {#if loopBars && inRange(loopBars, place)}
+              <!-- the loop range: its own band along the top of the bar-number strip -->
               <span
                 class="music-loop-band"
+                class:start={place === loopBars.from}
+                class:end={place === loopBars.to}
                 style:left="{bar.x}px"
-                style:top="{first(bar).top - 6}px"
                 style:width="{bar.width}px"
-                style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+                title={t('loopBand', { from: loopBars.from + 1, to: loopBars.to + 1 })}
               ></span>
             {/if}
             {#if inRange(bars, place)}

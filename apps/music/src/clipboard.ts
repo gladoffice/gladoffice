@@ -8,8 +8,10 @@ import {
   CLIP_MIME,
   MUSICXML_CLIP_MIME,
   clipFromMusicXml,
+  chordNote,
   clipToMusicXml,
   copySelection,
+  eventPitches,
   deleteSelectionOp,
   parseClip,
   sectionContexts,
@@ -43,16 +45,41 @@ export function clipSelection(
   return bars ? { kind: 'bars', ...bars } : null
 }
 
-/** The selection as a clip and its clipboard texts; a cut adds the delete op. */
-export function copyClip(doc: MusicDoc, selection: ClipSelection) {
-  const clip = copySelection(doc, selection)
+/**
+ * The selection as a clip and its clipboard texts; a cut adds the delete op. With
+ * `pitch` (one note of a chord selected) the clip is that note alone and the cut removes
+ * only that pitch.
+ */
+export function copyClip(doc: MusicDoc, selection: ClipSelection, pitch?: number) {
+  const copied = copySelection(doc, selection)
+  const one = pitch !== undefined && copied.kind === 'notes' && selection.kind === 'notes'
+  const clip: MusicClip =
+    pitch !== undefined && copied.kind === 'notes'
+      ? {
+          ...copied,
+          events: copied.events.map((e) =>
+            eventPitches(e).includes(pitch) ? chordNote(e, pitch) : e,
+          ),
+        }
+      : copied
   const section = doc.sections.find((s) => s.id === selection.section)!
   const context = sectionContexts(doc, section)[selection.bar - 1]!
   return {
     clip,
     json: JSON.stringify(clip),
     xml: clipToMusicXml(clip, { key: context.key, timeSig: context.timeSig, bpm: doc.global.bpm }),
-    cut: deleteSelectionOp(selection),
+    cut:
+      one && selection.kind === 'notes'
+        ? {
+            op: 'delete_note',
+            section: selection.section,
+            bar: selection.bar,
+            note: selection.note,
+            track: selection.track,
+            ...(selection.voice ? { voice: selection.voice } : {}),
+            pitch,
+          }
+        : deleteSelectionOp(selection),
   }
 }
 

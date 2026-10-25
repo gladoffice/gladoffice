@@ -12,6 +12,7 @@ import {
   barTicks,
   diatonicStep,
   durationFor,
+  nudgePitch,
   durationTicks,
   fillTicks,
   parseKey,
@@ -40,6 +41,8 @@ export interface Edit {
   select?: Address
   /** the selection's focus when a range stays selected */
   range?: Address
+  /** the one chord note selected after the edit */
+  chordNote?: number
   pitches?: number[]
 }
 export type EditResult = Edit | { failure: OpFailure } | null
@@ -566,37 +569,101 @@ export function addChordNote(
   }
 }
 
-/** Move the note at `address` by diatonic steps in the key (a dragged note): `move_notes`. */
+/** A `move_notes` op for one event, or one `pitch` of its chord. */
+function moveOp(
+  address: Address,
+  track: string,
+  by: { steps?: number; semitones?: number },
+  pitch?: number,
+): Op {
+  return {
+    op: 'move_notes',
+    section: address.section,
+    notes: [
+      {
+        bar: address.bar,
+        note: address.note,
+        ...(address.voice && address.voice !== 1 ? { voice: address.voice } : {}),
+        ...(pitch !== undefined ? { pitch } : {}),
+      },
+    ],
+    track,
+    ...by,
+  }
+}
+
+/**
+ * Move the note at `address` by diatonic steps in the key (a dragged note): `move_notes`.
+ * With `pitch`, only that note of the chord moves (a dragged chord notehead).
+ */
 export function movePitch(
   doc: MusicDoc,
   track: string,
   address: Address,
   steps: number,
+  pitch?: number,
 ): EditResult {
   const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
   const event = view?.events[address.note - 1]
   if (!view || !event || event.pitch === null || !steps) return null
-  const moved = [event.pitch, ...(event.chord ?? [])].map((p) => diatonicStep(p, steps, view.key))
+  const all = [event.pitch, ...(event.chord ?? [])]
+  const one = pitch !== undefined && all.length > 1 && all.includes(pitch) ? pitch : undefined
+  const moved = (one === undefined ? all : [one]).map((p) => diatonicStep(p, steps, view.key))
   if (moved.some((p) => p < 0 || p > 127)) return null
   return {
-    ops: [
-      {
-        op: 'move_notes',
-        section: address.section,
-        notes: [
-          {
-            bar: address.bar,
-            note: address.note,
-            ...(address.voice && address.voice !== 1 ? { voice: address.voice } : {}),
-          },
-        ],
-        track,
-        steps,
-      },
-    ],
+    ops: [moveOp(address, track, { steps }, one)],
     select: address,
+    ...(one !== undefined ? { chordNote: moved[0]! } : {}),
     pitches: moved,
   }
+}
+
+/**
+ * Move one note of a chord by keys (docs/spec/music.md, Single notes in chords): by
+ * steps or semitones, going on past the chord's other pitches instead of landing on them.
+ */
+export function moveChordNote(
+  doc: MusicDoc,
+  track: string,
+  address: Address,
+  pitch: number,
+  by: { steps?: number; semitones?: number },
+): EditResult {
+  const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
+  const event = view?.events[address.note - 1]
+  if (!view || !event || event.pitch === null) return null
+  const all = [event.pitch, ...(event.chord ?? [])]
+  if (!all.includes(pitch)) return null
+  const others = all.filter((p) => p !== pitch)
+  let to = pitch
+  let times = 0
+  do to = nudgePitch(to, by, view.key)
+  while (others.includes(to) && ++times < 128)
+  if (to < 0 || to > 127 || to === pitch) return null
+  // pitches are MIDI numbers spelled by the key: the move is the semitones it came to
+  return {
+    ops: [moveOp(address, track, { semitones: to - pitch }, pitch)],
+    select: address,
+    chordNote: to,
+    pitches: [to],
+  }
+}
+
+/**
+ * The next higher (`by` 1) or lower (-1) note of an event's chord from `pitch`; from the
+ * whole chord (no pitch) its top or bottom note. Undefined for a single note or a rest.
+ */
+export function walkChord(
+  event: NoteEvent,
+  pitch: number | undefined,
+  by: 1 | -1,
+): number | undefined {
+  if (event.pitch === null || !event.chord?.length) return undefined
+  const sorted = [event.pitch, ...event.chord].sort((a, b) => a - b)
+  if (pitch === undefined) return by > 0 ? sorted.at(-1) : sorted[0]
+  const at = sorted.indexOf(pitch)
+  if (at < 0) return undefined
+  return sorted[Math.max(0, Math.min(sorted.length - 1, at + by))]
 }
 
 /** The event after `address` in its voice, across bar lines; undefined after the last. */
@@ -741,6 +808,7 @@ export type EntryAction =
   | { kind: 'accidental'; semitones: 1 | -1 }
   | { kind: 'pitch'; steps?: number; semitones?: number }
   | { kind: 'move'; by: -1 | 1; extend: boolean }
+  | { kind: 'chordWalk'; by: -1 | 1 }
 
 interface KeyLike {
   key: string
@@ -755,8 +823,9 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
   const mod = event.ctrlKey || event.metaKey
   const { key } = event
   if (key === 'ArrowUp' || key === 'ArrowDown') {
-    if (event.altKey && !mod) return undefined
     const sign = key === 'ArrowUp' ? 1 : -1
+    // Alt switches tracks (the editor's own key); Alt+Shift walks the selected chord
+    if (event.altKey && !mod) return event.shiftKey ? { kind: 'chordWalk', by: sign } : undefined
     return mod
       ? { kind: 'pitch', semitones: 12 * sign }
       : event.shiftKey

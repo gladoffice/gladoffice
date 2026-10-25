@@ -493,4 +493,7 @@ export default {
     'Ein Haltebogen verbindet zwei Noten gleicher Tonhöhe. Ändere zuerst die nächste Note.',
   tupletInTheWay: 'Eine Triole ist im Weg. Entferne zuerst die Triole (R).',
   tripletTooShort: 'Diese Note ist für eine Triole zu kurz. Wähle eine längere Note.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

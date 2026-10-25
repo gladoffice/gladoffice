@@ -477,4 +477,7 @@ export default {
   tieNeedsSamePitch: 'تربط علامة الربط نوتتين من الدرجة نفسها. غيّر النوتة التالية أولاً.',
   tupletInTheWay: 'توجد ثلاثية في الطريق. أزل الثلاثية أولاً (R).',
   tripletTooShort: 'هذه النوتة قصيرة جداً لتكون ثلاثية. اختر نوتة أطول.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

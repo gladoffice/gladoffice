@@ -378,12 +378,23 @@
   color: var(--music-ink);
 }
 .music-bar-number.looped {
-  border-top-color: var(--music-loop);
+  color: var(--music-loop);
 }
+/* The loop range: a band of its own along the top of the bar-number strip, above the
+   staff, apart from the selection's highlight. */
 .music-loop-band {
   position: absolute;
-  background: var(--music-loop-band);
-  pointer-events: none;
+  top: 20px;
+  height: 5px;
+  background: var(--music-loop);
+}
+.music-loop-band.start {
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
+}
+.music-loop-band.end {
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
 }
 .music-bar-selected {
   position: absolute;

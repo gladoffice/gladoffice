@@ -139,3 +139,104 @@ test('writes a melody by clicking, drags a note, adds a chord note, deletes and 
   await page.keyboard.press('ControlOrMeta+z')
   await expect(status).toContainText('bar 1, note 1: E5, Quarter note')
 })
+
+test("a click on a chord's head selects that note, the stem the chord; an empty click clears; the loop band stays", async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('chord.gladmusic')
+  await emptySong(path)
+  await openFile(page, path)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  const status = music.locator('.music-status')
+  const first = () =>
+    music
+      .locator('.music-system-svg')
+      .first()
+      .locator('[data-track="melody"] .vf-stavenote')
+      .first()
+
+  // a chord C5 E5 G5 by keys: a quarter C, then Shift+E and Shift+G above it
+  await music.locator('.music-score').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('5')
+  await page.keyboard.press('c')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('Shift+E')
+  await page.keyboard.press('Shift+G')
+  await expect(first().locator('.vf-notehead')).toHaveCount(3)
+  await page.keyboard.press('Escape')
+
+  /** The noteheads of the chord, lowest first. */
+  const heads = async () => {
+    const boxes = await Promise.all(
+      (await first().locator('.vf-notehead').all()).map(async (h) => (await h.boundingBox())!),
+    )
+    return boxes.sort((a, b) => b.y - a.y)
+  }
+  const click = async (box: { x: number; y: number; width: number; height: number }) =>
+    page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+
+  // a click on the middle head selects E5 alone; ↑ moves only it
+  await click((await heads())[1]!)
+  await expect(status).toContainText('bar 1, note 1: E5, Quarter note')
+  await page.keyboard.press('ArrowUp')
+  await expect(status).toContainText('bar 1, note 1: F5, Quarter note')
+  await expect(first().locator('.vf-notehead')).toHaveCount(3)
+  // Alt+Shift+↓ walks down the chord to C5
+  await page.keyboard.press('Alt+Shift+ArrowDown')
+  await expect(status).toContainText('bar 1, note 1: C5')
+
+  // Delete on the top head removes that pitch only; undo brings it back
+  await click((await heads())[2]!)
+  await expect(status).toContainText('bar 1, note 1: G5')
+  await page.keyboard.press('Delete')
+  await expect(first().locator('.vf-notehead')).toHaveCount(2)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(first().locator('.vf-notehead')).toHaveCount(3)
+
+  // the stem selects the whole chord: Delete makes it a rest
+  const stem = (await first().locator('.vf-stem').boundingBox())!
+  const tip =
+    (await heads())[0]!.y > stem.y + stem.height / 2 ? stem.y + 3 : stem.y + stem.height - 3
+  await page.mouse.click(stem.x + stem.width / 2, tip)
+  await expect(status).toContainText('bar 1, note 1: C5, Quarter note')
+  await page.keyboard.press('Delete')
+  await expect(status).toContainText('bar 1, note 1: Rest, Quarter note')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(first().locator('.vf-notehead')).toHaveCount(3)
+
+  // bars: a note click clears them, a second click on a selected bar clears it
+  const numbers = music.locator('.music-bar-number')
+  const selectedBars = music.locator('.music-bar-number.selected')
+  await numbers.nth(1).click()
+  await expect(selectedBars).toHaveCount(1)
+  await click((await heads())[0]!)
+  await expect(selectedBars).toHaveCount(0)
+  await expect(music.locator('.music-bar-selected')).toHaveCount(0)
+  await numbers.nth(1).click()
+  await expect(selectedBars).toHaveCount(1)
+  await numbers.nth(1).click()
+  await expect(selectedBars).toHaveCount(0)
+
+  // the loop: its own band, kept when an empty click clears the selection
+  await numbers.nth(1).click()
+  await music.getByRole('button', { name: /^Loop/ }).click()
+  const band = music.locator('.music-loop-band')
+  await expect(band).toHaveCount(1)
+  await expect(band).toHaveAttribute('title', 'Loop: bars 2 to 2')
+  await music.locator('.music-title').click()
+  await expect(selectedBars).toHaveCount(0)
+  await expect(status).not.toContainText('bar ')
+  await expect(band).toHaveCount(1)
+  await music
+    .locator('.music-system')
+    .first()
+    .screenshot({ path: testInfo.outputPath('loop-band.png') })
+  await music
+    .locator('.music-toolbar')
+    .getByRole('button', { name: 'Marks' })
+    .screenshot({ path: testInfo.outputPath('marks-icon.png') })
+  await music.getByRole('button', { name: /^Loop/ }).click()
+  await expect(band).toHaveCount(0)
+})
