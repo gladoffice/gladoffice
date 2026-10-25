@@ -931,13 +931,13 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
     `artboard:notes-height:<kind>`); a stored value is clamped, and storage that throws
     falls back to the default. A document that changes kind in place (a template of
     another kind) takes that kind's sizes (`a document that changes kind takes that
-    kind's size, and keeps the old kind's`, `panels/Splitter.test.ts`).
+kind's size, and keeps the old kind's`, `panels/Splitter.test.ts`).
   - The canvas keeps at least 240 px beside the panes and 120 px above the notes: each
     pane shows its chosen size only as far as the window leaves room (the side panel
     before the rail), also when the window shrinks; `aria-valuemax` and End are that
     room, and a kept size larger than the room is shown smaller but not overwritten
     (`the side panel and the rail never take the canvas: each is bounded by the room
-    left`, `End stops at the room the window leaves, and the handle says so`).
+left`, `End stops at the room the window leaves, and the handle says so`).
   - The side panel's tile grids (templates, uploads, my templates, shapes, icons, design
     options) fill the width with as many columns as fit, so a wider panel shows more
     tiles per row.
@@ -948,7 +948,9 @@ width and the notes height are clamped and remembered per kind`, `blocked storag
 back to the default and never throws` (`panels/paneSize.test.ts`); `the rail handle
 resizes with the arrow keys and a double-click resets it`, `the notes handle resizes by
 drag, arrow keys, Home and End, and a double-click resets it`, `the side panel resizes on
-its inner edge and keeps its width per kind` (`panels/deck.test.ts`).
+its inner edge and keeps its width per kind` (`panels/deck.test.ts`); the same three
+    in the browser, with `the side panel widens towards the canvas, to the left` in Arabic
+    (`e2e/web/pane-splitters.spec.ts`).
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
     deck saves as `.glad`; Export writes PowerPoint. However it was started (Home,
@@ -4033,7 +4035,7 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   breakpoint the width falls in (≥ 1024 desktop, ≥ 640 tablet, else phone). In a window
   narrower than 640 px the switch is hidden, because the top bar has no room beside File,
   Undo, Present and Export; the width handle stays (`web fits a phone and its File menu
-  opens inside the window`).
+opens inside the window`).
 - **Selection at another width.** Outlines follow the resolved boxes; there are no resize
   or rotate handles and a drag does not move anything (an element's place there is the
   layout's). Geometry is changed with the Layout and Position fields, which write the
@@ -4185,7 +4187,7 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   removed, a line above the preview says "Content from other sites is not loaded in this
   preview." An `@import` counts however it is escaped (`@\69mport`), read with the same
   tokenizer, not one in a comment or a string. Acceptance: `an escaped @import is reported
-  as removed too; one in a comment or string is not`. Finding (2026-10-14): the requests the browser's network panel showed were
+as removed too; one in a comment or string is not`. Finding (2026-10-14): the requests the browser's network panel showed were
   ones the CSP refused (Chromium lists them as `blocked:csp`; they never left), but
   without the app's response headers (the dev server, a host that drops `_headers`) the
   meta CSP alone let Firefox fetch `srcset` pictures, WebKit open a preconnect, and a

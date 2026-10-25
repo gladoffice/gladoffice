@@ -701,6 +701,20 @@ site in the main site's CSP`), `apps/web/tests/template-site.test.ts` (`writes t
 template files without pictures when a picture site serves them`) and
     `packages/templates/src/template-site.test.ts` (`loads a template's pictures from
 the picture site`, `a picture's name gives its picture site`).
+- **After every deploy: the smoke test** (2026-10-25). Deploy in the order above (the
+  picture sites, the template site and the font site, then the main site), then run
+  `node tools/smoke-deploy.mjs` from a checkout of the deployed commit (it needs
+  `bun install` for Playwright's Chromium). Its defaults are the production sites,
+  `https://gladoffice.com/`, `font0`, `tmpl0`, `img0` and `img1`; `--main`, `--font`,
+  `--tmpl` and `--img` (or `GLADOFFICE_SMOKE_MAIN`, `_FONT`, `_TMPL`, `_IMG`) point it
+  elsewhere, such as a Cloudflare preview. It checks what only the real host can get
+  wrong: the headers `_headers` asks for (Cloudflare joins the values of every matching
+  rule), `_redirects`, the converter pieces, cross-origin loads under the CSP, and the
+  stale-chunk reload; quality.md, Release process, lists the checks. A failure means the
+  deploy is not done: fix and deploy again, or roll the main site back to the previous
+  deployment. Locally it runs against the multi-server setup (a build with the template,
+  picture and font site variables, `vite preview` and `tools/serve-static.mjs` per site,
+  AGENTS.md, Commands), with the ports the build was made for.
 - **Large data.** The template catalogue and search resources are split by category.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 - **Site metadata** (for launch, 2026-10-23). Machine-readable files beside the app, for
