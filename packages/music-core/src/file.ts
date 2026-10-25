@@ -9,12 +9,14 @@ import {
   BASIC_DYNAMICS,
   DURATION_BASES,
   DYNAMICS,
+  LYRIC_VERSES,
   ORNAMENTS,
   OTTAVAS,
   ornamentNeeds,
   PRESET_NAMES,
   SCHEMA_VERSION,
   SCHEMA_VERSIONS,
+  SCHEMA4_ARTICULATIONS,
   VOICE_NUMBERS,
   barTicks,
   durationTicks,
@@ -59,12 +61,12 @@ const timeSigSchema = z.tuple([
 const bpmSchema = z.number().min(1).max(1000)
 export const tupletSchema = z
   .strictObject({
-    n: z.number().int().min(2).max(16),
-    m: z.number().int().min(1).max(16),
+    n: z.number().int().min(2).max(32),
+    m: z.number().int().min(1).max(32),
     unit: durationBase,
   })
   .refine((t) => t.n !== t.m, 'n and m must differ')
-export const articulationsSchema = z.array(z.enum(ARTICULATIONS)).min(1).max(4)
+export const articulationsSchema = z.array(z.enum(ARTICULATIONS)).min(1).max(6)
 export const dynamicSchema = z.enum(DYNAMICS)
 export const hairpinSchema = z.enum(['cresc', 'dim', 'end'])
 export const pedalSchema = z.enum(['down', 'up', 'change'])
@@ -106,6 +108,13 @@ export const techniqueSchema = z.enum(['pizz', 'arco'])
 export const ottavaSchema = z.enum(OTTAVAS)
 export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
+export const arpSchema = z.enum(['up', 'down'])
+export const lyricSchema = z.strictObject({
+  text: z.string().min(1).max(40),
+  verse: z.number().int().min(1).max(LYRIC_VERSES).optional(),
+  syllabic: z.enum(['begin', 'middle', 'end']).optional(),
+  extend: z.literal(true).optional(),
+})
 export const rampSchema = z.strictObject({
   bpm: bpmSchema,
   bars: z.number().int().min(1).max(512),
@@ -117,7 +126,7 @@ export const noteEventSchema = z.strictObject({
   dur: durationSchema,
   tie: z.union([z.literal(true), z.array(midi).min(1).max(16)]).optional(),
   vel: vel.optional(),
-  voice: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
+  voice: z.number().int().min(2).max(8).optional(),
   tuplet: tupletSchema.optional(),
   grace: graceSchema.optional(),
   art: articulationsSchema.optional(),
@@ -132,6 +141,23 @@ export const noteEventSchema = z.strictObject({
   ottava: ottavaSchema.optional(),
   words: wordsSchema.optional(),
   rehearsal: rehearsalSchema.optional(),
+  arp: arpSchema.optional(),
+  chordVel: z.array(vel).min(1).max(15).optional(),
+  pedalAt: z
+    .array(
+      z.strictObject({
+        at: z
+          .number()
+          .positive()
+          .max(16 * 192),
+        pedal: pedalSchema,
+      }),
+    )
+    .min(1)
+    .max(16)
+    .optional(),
+  lyric: z.array(lyricSchema).min(1).max(LYRIC_VERSES).optional(),
+  blend: z.literal(true).optional(),
 })
 
 export const patternSchema = z.discriminatedUnion('role', [
@@ -198,7 +224,7 @@ export const barSchema = z.strictObject({
       }),
     )
     .min(1)
-    .max(16)
+    .max(64)
     .optional(),
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
@@ -441,9 +467,31 @@ export function schema3Path(doc: MusicDoc): string | undefined {
   return undefined
 }
 
-/** The JSON path of the schema 4 field the score uses, or undefined. */
-export const schema4Path = (doc: MusicDoc): string | undefined =>
-  doc.master.compression !== undefined ? 'master.compression' : undefined
+const EVENT_V4: (keyof NoteEvent)[] = ['arp', 'chordVel', 'pedalAt', 'lyric', 'blend']
+
+/** The JSON path of the first schema 4 field or value the score uses, or undefined. */
+export function schema4Path(doc: MusicDoc): string | undefined {
+  if (doc.master.compression !== undefined) return 'master.compression'
+  for (const [s, section] of doc.sections.entries()) {
+    const contexts = sectionContexts(doc, section)
+    for (const [b, bar] of section.bars.entries()) {
+      const at = `sections[${s}].bars[${b}]`
+      if (bar.partial !== undefined && bar.partial > barTicks(contexts[b]!.timeSig))
+        return `${at}.partial`
+      if ((bar.tempoAt?.length ?? 0) > 16) return `${at}.tempoAt`
+      for (const [trackId, events] of Object.entries(bar.notes))
+        for (const [e, event] of events.entries()) {
+          const here = `${at}.notes.${trackId}[${e}]`
+          const key = EVENT_V4.find((k) => event[k] !== undefined)
+          if (key) return `${here}.${key}`
+          if ((event.voice ?? 1) > 4) return `${here}.voice`
+          if (event.tuplet && (event.tuplet.n > 16 || event.tuplet.m > 16)) return `${here}.tuplet`
+          if (event.art?.some((a) => SCHEMA4_ARTICULATIONS.includes(a))) return `${here}.art`
+        }
+    }
+  }
+  return undefined
+}
 
 /** The lowest schema that holds the score (docs/spec/music.md, File format). */
 export const requiredSchema = (doc: MusicDoc): SchemaVersion =>
@@ -534,11 +582,6 @@ export function validateReferences(doc: MusicDoc): void {
     section.bars.forEach((bar, b) => {
       const barAt = `${at}.bars[${b}]`
       const beats = contexts[b]!.timeSig[0]
-      if (bar.partial !== undefined && bar.partial > barTicks(contexts[b]!.timeSig))
-        throw new MusicFileError(
-          "a partial bar is not longer than its time signature's bar",
-          `${barAt}.partial`,
-        )
       checkOverrides(bar.patterns, barAt)
       const length = bar.partial ?? barTicks(contexts[b]!.timeSig)
       bar.tempoAt?.forEach((change, i) => {
@@ -572,6 +615,18 @@ export function validateReferences(doc: MusicDoc): void {
           if (event.chord && event.pitch === null)
             throw new MusicFileError('a rest has no chord', `${barAt}.notes.${trackId}[${e}].chord`)
           const here = `${barAt}.notes.${trackId}[${e}]`
+          if (event.chordVel && event.chordVel.length !== (event.chord?.length ?? 0))
+            throw new MusicFileError(
+              'chordVel has one velocity per chord pitch',
+              `${here}.chordVel`,
+            )
+          event.pedalAt?.forEach((mark, i) => {
+            if (i > 0 && mark.at <= event.pedalAt![i - 1]!.at)
+              throw new MusicFileError(
+                'pedalAt positions increase inside their event',
+                `${here}.pedalAt[${i}]`,
+              )
+          })
           if (event.orn) {
             const needs = ornamentNeeds(event.orn.type)
             if (event.pitch === null)
@@ -600,6 +655,24 @@ export function validateReferences(doc: MusicDoc): void {
             )
           if (event.trem && (event.pitch === null || event.grace))
             throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
+          if (event.lyric) {
+            if (event.pitch === null)
+              throw new MusicFileError('a rest has no lyric', `${here}.lyric`)
+            const verses = event.lyric.map((l) => l.verse ?? 1)
+            if (verses.some((v, i) => i > 0 && v <= verses[i - 1]!))
+              throw new MusicFileError(
+                'a note has one syllable per verse, verses in increasing order',
+                `${here}.lyric`,
+              )
+          }
+          if (
+            event.blend &&
+            (event.pitch === null || event.grace || !event.chord || event.chordVel)
+          )
+            throw new MusicFileError(
+              'only a chord that takes time, without chordVel, can blend',
+              `${here}.blend`,
+            )
         })
         for (const voice of VOICE_NUMBERS) {
           const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
@@ -694,6 +767,20 @@ function canonical(doc: MusicDoc): MusicDoc {
     ...(e.ottava ? { ottava: e.ottava } : {}),
     ...(e.words ? { words: [...e.words] } : {}),
     ...(e.rehearsal !== undefined ? { rehearsal: e.rehearsal } : {}),
+    ...(e.arp ? { arp: e.arp } : {}),
+    ...(e.chordVel ? { chordVel: [...e.chordVel] } : {}),
+    ...(e.pedalAt ? { pedalAt: e.pedalAt.map((p) => ({ at: p.at, pedal: p.pedal })) } : {}),
+    ...(e.lyric
+      ? {
+          lyric: e.lyric.map((l) => ({
+            text: l.text,
+            ...(l.verse !== undefined && l.verse !== 1 ? { verse: l.verse } : {}),
+            ...(l.syllabic ? { syllabic: l.syllabic } : {}),
+            ...(l.extend ? { extend: true as const } : {}),
+          })),
+        }
+      : {}),
+    ...(e.blend ? { blend: true as const } : {}),
   })
   // voice by voice, each in its order
   const voiced = (events: NoteEvent[]) =>

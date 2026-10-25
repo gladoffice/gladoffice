@@ -517,6 +517,11 @@ their page roles` (CLI).
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+  - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
+    the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
+    `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
+    `music_harmonize`, `music_library_search`, `music_library_open` and
+    `guide("music", <group>)` (music.md › Command line and MCP).
   - **Decisions** (In-app agent, Decisions) with Jev, opt-in through the environment
     only, so the MCP server's entry carries it too: `GLADOFFICE_DECISIONS=jev` plus
     `TYPESAFE_API_KEY` (TypeSafe's own API, `api.typesafe.ai/v1/systemone`, preferred)

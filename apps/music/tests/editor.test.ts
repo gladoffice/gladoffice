@@ -107,9 +107,12 @@ async function open(view: 'melody' | 'full' = 'melody', doc = score(), suppliedP
   })
   mounted.push(component)
   flushSync()
+  // the first open loads VexFlow and the notation font cold: on a loaded machine that
+  // takes longer than waitFor's default second
+  const drawn = { timeout: 15_000 }
   if (view === 'full' || doc.tracks.some((track) => track.kind === 'notes'))
-    await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull())
-  else await vi.waitFor(() => expect(host.querySelector('.music-loading')).toBeNull())
+    await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), drawn)
+  else await vi.waitFor(() => expect(host.querySelector('.music-loading')).toBeNull(), drawn)
   const surface = host.querySelector<HTMLElement>('.music-score')!
   const key = (key: string, options: KeyboardEventInit = {}, target = surface) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options })

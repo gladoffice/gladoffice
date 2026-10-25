@@ -6,6 +6,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
+import { musicGuideText, musicOpCatalog } from '../formats/music'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
@@ -22,7 +23,7 @@ import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../../../artboard/src/stylepicker/types'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 
-const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text']
+const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text', 'music']
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -34,7 +35,7 @@ export const guideCommand: CommandDef = {
   summary:
     "Print the op reference and design guides an agent needs before writing ops or specs; `guide style <style-id>` prints a visual style's brief or AI prompt.",
   usage:
-    'guide <slides|docs|sheets|design|text> [group|op|design|spec|check] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
+    'guide <slides|docs|sheets|design|text|music> [group|op|design|spec|check] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
   options: [
     { name: 'prompt', description: 'guide style: print the AI style prompt instead of the brief' },
     {
@@ -65,11 +66,11 @@ export const guideCommand: CommandDef = {
     if (!isDomain(domain)) {
       throw new CliError(
         EXIT.usage,
-        'guides available for: slides, docs, sheets, design, text',
-        { usage: 'gladoffice guide slides|docs|sheets|design|text' },
+        'guides available for: slides, docs, sheets, design, text, music',
+        { usage: 'gladoffice guide slides|docs|sheets|design|text|music' },
         {
           reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-          suggestion: 'run `gladoffice guide slides|docs|sheets|design|text`',
+          suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music`',
         },
       )
     }
@@ -135,6 +136,7 @@ async function load(
   if (domain === 'sheets') return { catalog: sheetCatalog(), text: sheetGuideText }
   if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
+  if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }

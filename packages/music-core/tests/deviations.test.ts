@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The harmless-deviation rule (docs/spec/music.md, Classical and public-domain imports;
+ * owner-delegated rule, 2026-10-24): every allowlisted kind is proved harmless by a
+ * source that produces it and the same source without the feature behind it, which must
+ * play the same pitches at the same onsets for the same durations.
+ */
+import { describe, expect, it } from 'vitest'
+import { arrange } from '../src/arrange'
+import { importMidi } from '../src/interchange/midi'
+import { importMusicXml } from '../src/interchange/musicxml'
+import {
+  HARMLESS,
+  HARMLESS_RULE,
+  explainHarmless,
+  harmlessEntry,
+  type ImportResult,
+  type InterchangeNote,
+} from '../src/interchange/report'
+import type { MusicDoc } from '../src/model'
+
+const xml = (body: string, attributes = '') =>
+  `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Part</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time>${attributes}</attributes>${body}</measure></part></score-partwise>`
+const q = (step: string, extra = '', attrs = '', octave = 4) =>
+  `<note${attrs}><pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>12</duration><type>quarter</type>${extra}</note>`
+const rest = (duration = 12) => `<note><rest/><duration>${duration}</duration></note>`
+const dynamic = (mark: string, extra = '') =>
+  `<direction><direction-type><dynamics><${mark}/></dynamics></direction-type>${extra}</direction>`
+
+/** A Standard MIDI File, format 0, PPQ 480: one middle C quarter and the given metas. */
+function midi(metas: [number, string][]): Uint8Array {
+  const bytes: number[] = []
+  for (const [type, text] of metas) bytes.push(0, 0xff, type, text.length, ...Buffer.from(text))
+  bytes.push(0, 0x90, 60, 100, 0x83, 0x60, 0x80, 60, 0, 0, 0xff, 0x2f, 0)
+  const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0x01, 0xe0]
+  const length = [24, 16, 8, 0].map((s) => (bytes.length >> s) & 255)
+  return new Uint8Array([...header, 0x4d, 0x54, 0x72, 0x6b, ...length, ...bytes])
+}
+
+/** What sounds: every note's pitch, onset and duration (beats), in order. */
+const sounding = (doc: MusicDoc) =>
+  arrange(doc)
+    .tracks.flatMap((t) =>
+      t.events.flatMap((e) => e.pitches.map((p) => [p, +e.start.toFixed(9), +e.dur.toFixed(9)])),
+    )
+    .sort((a, b) => a[1]! - b[1]! || a[0]! - b[0]!)
+
+/** For each allowlisted kind: a source that produces it, and the same without its feature. */
+const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
+  'velocity-clamped': async () => [
+    await importMusicXml(xml(q('C', '', ' dynamics="150"') + q('D') + q('E') + q('F'))),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+  'underfull-voice': async () => [
+    await importMusicXml(xml(q('C') + q('D') + q('E'))),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + rest())),
+  ],
+  'voice-gap': async () => [
+    await importMusicXml(
+      xml(q('C') + '<forward><duration>12</duration></forward>' + q('E') + q('F')),
+    ),
+    await importMusicXml(xml(q('C') + rest() + q('E') + q('F'))),
+  ],
+  transposing: async () => [
+    // a B-flat clarinet writes D for the C it sounds
+    await importMusicXml(
+      xml(
+        q('D') +
+          q('E') +
+          q('F', '<accidental>sharp</accidental>').replace(
+            '<step>F</step>',
+            '<step>F</step><alter>1</alter>',
+          ) +
+          q('G'),
+        '<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose>',
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+  fingering: async () => [
+    await importMusicXml(
+      xml(
+        q('C', '<notations><technical><fingering>1</fingering></technical></notations>') +
+          q('D') +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+  'midi-meta': async () => [
+    importMidi(
+      midi([
+        [0x01, 'text'],
+        [0x02, '(c)'],
+        [0x04, 'Piano'],
+        [0x05, 'la'],
+        [0x06, 'A'],
+        [0x07, 'cue'],
+      ]),
+    ),
+    importMidi(midi([])),
+  ],
+  'sound-dynamics': async () => [
+    await importMusicXml(
+      xml(dynamic('f', '<sound dynamics="40"/>') + q('C') + q('D') + q('E') + q('F')),
+    ),
+    await importMusicXml(xml(dynamic('f') + q('C') + q('D') + q('E') + q('F'))),
+  ],
+  'direction-moved': async () => [
+    // a dynamic and words half-way through a note, moved to the next note
+    await importMusicXml(
+      xml(
+        q('C') +
+          dynamic('p', '<offset>-6</offset>') +
+          '<direction><direction-type><words>dolce</words></direction-type><offset>-6</offset></direction>' +
+          q('D') +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+}
+
+describe('harmless deviations', () => {
+  it('music import explains only harmless deviations by rule', async () => {
+    // every allowlisted kind has its proof; a kind added without one fails here
+    expect(Object.keys(PAIRS).sort()).toEqual(HARMLESS.map((h) => h.id).sort())
+    for (const entry of HARMLESS) {
+      const [withIt, without] = await PAIRS[entry.id]!()
+      const produced = withIt.report.filter((n) => harmlessEntry(n)?.id === entry.id)
+      expect(produced.length, `${entry.id} is produced`).toBeGreaterThan(0)
+      expect(
+        without.report.filter((n) => harmlessEntry(n)?.id === entry.id),
+        `${entry.id} is absent without its feature`,
+      ).toEqual([])
+      expect(sounding(withIt.doc), `${entry.id} sounds the same`).toEqual(sounding(without.doc))
+    }
+    // the rule fills `explained` for those kinds only, and keeps a person's explanation
+    const report: InterchangeNote[] = [
+      { kind: 'dropped', part: 'P', measure: 3, what: 'fingering' },
+      {
+        kind: 'approximated',
+        part: 'P',
+        measure: 4,
+        what: '[measure X1] voice gap filled with rests',
+      },
+      { kind: 'dropped', part: 'P', what: 'MIDI meta event 0x54 is not represented' },
+      {
+        kind: 'approximated',
+        part: 'P',
+        what: 'pedal mark moved to nearest following voice event',
+      },
+      {
+        kind: 'approximated',
+        part: 'P',
+        what: 'ornament accidental moved to nearest following voice event',
+      },
+      { kind: 'dropped', part: 'P', what: 'sound dynamics without a written dynamic' },
+      { kind: 'dropped', part: 'P', what: 'fingering', explained: 'checked by a person' },
+    ]
+    const explained = explainHarmless(report)
+    expect(explained.map((n) => n.explained)).toEqual([
+      `harmless by rule: fingering is not sound (${HARMLESS_RULE})`,
+      `harmless by rule: rests fill a gap between notes (${HARMLESS_RULE})`,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      'checked by a person',
+    ])
+  })
+})

@@ -124,6 +124,29 @@ export function presetForProgram(program: number, channel: number): InstrumentPr
   )
 }
 
+/**
+ * The preset that plays an unpitched instrument from its General MIDI percussion key
+ * (MusicXML › Percussion): the measured acoustic kit first, then the channel 9 table.
+ */
+const ACOUSTIC: Record<number, InstrumentPreset> = {
+  35: 'kickDrum',
+  36: 'kickDrum',
+  37: 'snareDrum',
+  38: 'snareDrum',
+  40: 'snareDrum',
+  42: 'hiHat',
+  44: 'hiHat',
+  46: 'hiHat',
+  65: 'toms',
+  66: 'toms',
+  75: 'woodblock',
+}
+export function percussionPreset(key: number | undefined): InstrumentPreset | undefined {
+  if (key === undefined) return undefined
+  const preset = ACOUSTIC[key] ?? presetForProgram(key, 9)
+  return preset === 'epiano' ? undefined : preset
+}
+
 export function drumKeyForPreset(preset: InstrumentPreset): number | undefined {
   const row = MAPPING.find((row) => row.preset === preset)
   return row?.drums?.[0] ?? row?.drumKey

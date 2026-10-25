@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: Apache-2.0
+// Schema 4 marks in the editor's two views (docs/spec/music.md, Schema 4 and Editor).
+import { beforeAll, describe, expect, it } from 'vitest'
+import {
+  TICKS_PER_QUARTER,
+  newScore,
+  type Bar,
+  type InstrumentPreset,
+  type NoteEvent,
+} from '@gladoffice/music-core'
+import { fullScore, layoutFull } from '../src/full-score'
+import { layoutScore } from '../src/layout'
+import { drawSystem } from '../src/notation'
+import { staffVoices, fromNote } from '../src/staff-events'
+
+beforeAll(() => {
+  HTMLCanvasElement.prototype.getContext = (() => ({
+    font: '',
+    measureText: (text: string) => ({
+      width: 8 * text.length,
+      actualBoundingBoxAscent: 8,
+      actualBoundingBoxDescent: 2,
+      actualBoundingBoxLeft: 0,
+      actualBoundingBoxRight: 8 * text.length,
+      fontBoundingBoxAscent: 10,
+      fontBoundingBoxDescent: 3,
+    }),
+  })) as unknown as HTMLCanvasElement['getContext']
+})
+
+const n = (
+  pitch: number | null,
+  base: NoteEvent['dur']['base'] = 4,
+  extra: Partial<NoteEvent> = {},
+): NoteEvent => ({ pitch, dur: { base }, ...extra })
+const bar = (events: NoteEvent[], extra: Partial<Bar> = {}): Bar => ({
+  notes: { melody: events },
+  ...extra,
+})
+function score(bars: Bar[], preset?: InstrumentPreset) {
+  const doc = newScore()
+  doc.global.bpm = 120
+  doc.sections = [{ id: 'a', name: 'A', bars }]
+  if (preset) doc.tracks.find((t) => t.id === 'melody')!.instrument.preset = preset
+  return doc
+}
+function render(doc: ReturnType<typeof score>, full = false, width = 2000) {
+  const systems = (full ? layoutFull : layoutScore)(doc, width)
+  const results = systems.map((s) => {
+    const target = document.createElement('div')
+    document.body.append(target)
+    return { target, bars: drawSystem(target, s.spec) }
+  })
+  return { systems, results, target: results[0]!.target, bars: results.flatMap((s) => s.bars) }
+}
+const views = (doc: ReturnType<typeof score>, check: (r: ReturnType<typeof render>) => void) => {
+  check(render(doc))
+  check(render(doc, true))
+}
+const all = (target: Element, selector: string) => [...target.querySelectorAll(selector)]
+/** The melody's staff in either view (the full score puts the auto tracks after it). */
+const melody = (r: ReturnType<typeof render>, b = 0) =>
+  r.bars[b]!.staves.find((s) => s.track === 'melody')!
+const glyphs = (target: Element, glyph: string) =>
+  all(target, 'text').filter((t) => (t.textContent ?? '').includes(glyph))
+
+describe('music schema 4 notation', () => {
+  it('music notation draws voices 5 to 8 like voices 3 and 4', () => {
+    const two = (pitch: number, voice?: NoteEvent['voice']) =>
+      [0, 1].map(() => n(pitch, 2, voice ? { voice } : {}))
+    const doc = score([
+      bar([...two(72), ...two(48, 2), ...two(67, 5), ...two(55, 6), ...two(64, 7), ...two(52, 8)]),
+    ])
+    const events = doc.sections[0]!.bars[0]!.notes.melody!.map(fromNote)
+    expect(staffVoices(events)).toEqual([1, 2, 5, 6, 7, 8])
+    views(doc, (r) => {
+      const staff = melody(r)
+      expect([...new Set(staff.events.map((e) => e.voice))].sort()).toEqual([1, 2, 5, 6, 7, 8])
+      const group = r.target.querySelector('[data-track="melody"]')!
+      expect(all(group, '.vf-music-voice').map((g) => g.getAttribute('data-voice'))).toEqual([
+        '1',
+        '2',
+        '5',
+        '6',
+        '7',
+        '8',
+      ])
+      // odd voices stem up, even ones down
+      for (const voice of [5, 6, 7, 8]) {
+        const path = group
+          .querySelector(`[data-voice="${voice}"] .vf-stem path`)!
+          .getAttribute('d')!
+        const coords = path.match(/-?\d+(?:\.\d+)?/g)!.map(Number)
+        expect(Math.sign(coords[3]! - coords[1]!)).toBe(voice % 2 ? -1 : 1)
+      }
+    })
+  })
+
+  it('music notation ties voices 5 to 8 across a bar line', () => {
+    const doc = score([
+      bar([n(72, 1), n(67, 1, { voice: 6, tie: true })]),
+      bar([n(72, 1), n(67, 1, { voice: 6 })]),
+    ])
+    views(doc, (r) => {
+      expect(all(r.target, '.vf-stavetie').length).toBeGreaterThanOrEqual(1)
+    })
+  })
+
+  it('music notation rolls a chord with a wavy line before it', () => {
+    const doc = score([
+      bar([
+        n(60, 4, { chord: [64, 67], arp: 'up' }),
+        n(60, 4, { chord: [64, 67], arp: 'down' }),
+        n(60, 4, { arp: 'up' }),
+        n(60, 4, { chord: [64, 67] }),
+      ]),
+    ])
+    views(doc, (r) => {
+      const wavy = [...glyphs(r.target, ''), ...glyphs(r.target, '')]
+      // one line per rolled chord; a single pitch is not rolled
+      expect(wavy).toHaveLength(2)
+      // a downward roll ends in an arrowhead pointing down, an upward one has none
+      expect(glyphs(r.target, '')).toHaveLength(1)
+      expect(glyphs(r.target, '')).toHaveLength(0)
+      // the line stands before its chord's heads
+      const heads = melody(r).events
+      for (const [k, line] of wavy.entries())
+        expect(Number(line.getAttribute('x'))).toBeLessThan(heads[k]!.x)
+    })
+  })
+
+  it('music notation draws a pedal mark inside an event at its time', () => {
+    const half = 2 * TICKS_PER_QUARTER
+    const doc = score([
+      bar([
+        n(60, 2, { pedal: 'down', pedalAt: [{ at: half / 2, pedal: 'change' }] }),
+        n(62, 4),
+        n(64, 4, { pedalAt: [{ at: TICKS_PER_QUARTER / 2, pedal: 'up' }] }),
+      ]),
+    ])
+    views(doc, (r) => {
+      const marks = all(r.target, '.vf-music-pedal')
+      expect(marks.map((g) => g.getAttribute('data-at') ?? 'onset')).toEqual([
+        'onset',
+        String(half / 2),
+        String(TICKS_PER_QUARTER / 2),
+      ])
+      const [first, second, third] = melody(r).events
+      const x = (g: Element) => Number(g.querySelector('text')!.getAttribute('x'))
+      // halfway through the half note: halfway between its head and the next one
+      expect(x(marks[1]!)).toBeCloseTo((first!.x + second!.x) / 2, 0)
+      // halfway through the last quarter: halfway to the bar's end
+      const end = r.bars[0]!.x + r.bars[0]!.width
+      expect(x(marks[2]!)).toBeGreaterThan(third!.x)
+      expect(x(marks[2]!)).toBeLessThan(end)
+    })
+  })
+
+  it('music notation draws a drum-voice notes track on a percussion staff', () => {
+    const doc = score([bar([n(49, 4), n(49, 4, { chord: [57] }), n(null, 4), n(49, 4)])], 'crash')
+    doc.global.key = 'D major'
+    for (const systems of [layoutScore(doc, 2000), layoutFull(doc, 2000)]) {
+      const s = systems[0]!.spec
+      const k = s.staves.findIndex((st) => st.track === 'melody')
+      expect(s.staves[k]!.clef).toBe('percussion')
+      const events = s.bars[0]!.events[k]!
+      expect(events.map((e) => e.perc ?? null)).toEqual([['a/5/x2'], ['a/5/x2'], null, ['a/5/x2']])
+    }
+    expect(fullScore(doc).staves.find((st) => st.id === 'melody')!.clef).toBe('percussion')
+    views(doc, (r) => {
+      const staff = melody(r)
+      expect(staff.clef).toBe('percussion')
+      const ys = staff.events.filter((e) => !e.rest).map((e) => e.box.y)
+      expect(new Set(ys.map(Math.round)).size).toBe(1)
+      // no accidentals and no key signature on a percussion staff (only pitched staves have one)
+      expect(all(r.target, '[data-track="melody"] .vf-accidental')).toHaveLength(0)
+      const pitched = r.systems[0]!.spec.staves.filter((st) => st.clef !== 'percussion')
+      expect(all(r.target, '.vf-keysignature')).toHaveLength(pitched.length)
+    })
+  })
+
+  it('music notation lays out a bar longer than its time signature', () => {
+    const long = 6 * TICKS_PER_QUARTER
+    const doc = score([
+      bar(
+        [60, 62, 64, 65, 67, 69].map((p) => n(p, 4)),
+        { partial: long },
+      ),
+      bar([60, 62, 64, 65].map((p) => n(p, 4))),
+    ])
+    views(doc, (r) => {
+      const [first, second] = r.bars
+      expect(first!.ticks).toBe(long)
+      const xs = melody(r).events.map((e) => e.x)
+      expect(xs).toHaveLength(6)
+      expect(xs.every((x, i) => i === 0 || x > xs[i - 1]!)).toBe(true)
+      expect(xs.at(-1)!).toBeLessThan(first!.x + first!.width)
+      expect(first!.width).toBeGreaterThan(second!.width)
+    })
+  })
+})

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# Events that tools/lilypond/events.ly records for voices.ly (LilyPond 2.24.4).
+score	1
+context	Global3	Global		
+context	Score2	Score	\new	Global3
+context	Staff1	Staff		Score2
+staff	Staff1	name=	short=	midi=	group=	groupname=	trans=
+context	Voice4	Voice	a	Staff1
+note	0/1	0/1	Staff1	Voice4	pitch=1/0/0/1	key=72	drum=	dur=2/0/1/1	marks=	grace=
+context	Voice5	Voice	b	Staff1
+note	0/1	0/1	Staff1	Voice5	pitch=-1/5/0/1	key=57	drum=	dur=1/0/1/1	marks=	grace=
+timing	0/1	0/1			bar=1	pos=0/1	len=1/1	sig=4/4	timing=1
+tempo	0/1	0/1			wpm=15/1
+note	1/4	0/1	Staff1	Voice4	pitch=1/1/0/1	key=74	drum=	dur=2/0/1/1	marks=	grace=
+note	1/2	0/1	Staff1	Voice4	pitch=1/2/0/1	key=76	drum=	dur=2/0/1/1	marks=	grace=
+note	1/2	0/1	Staff1	Voice5	pitch=-1/4/0/1	key=55	drum=	dur=1/0/1/1	marks=	grace=
+note	3/4	0/1	Staff1	Voice4	pitch=1/3/0/1	key=77	drum=	dur=2/0/1/1	marks=	grace=
+timing	1/1	0/1			bar=2	pos=0/1	len=1/1	sig=4/4	timing=1
+end	1/1	0/1		

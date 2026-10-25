@@ -1,9 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // Selecting bars and looping them (docs/spec/music.md, Transport).
 import { describe, expect, it } from 'vitest'
-import { applyMusicOps, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import {
+  TICKS_PER_QUARTER,
+  applyMusicOps,
+  arrange,
+  parseMusicFile,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
-import { barsAt, barsOf, displayBars, loopRange, selectBar, wrapPosition } from '../src/loop'
+import { cursorX, tickAtX } from '../src/layout'
+import {
+  barsAt,
+  barsOf,
+  displayBars,
+  loopRange,
+  playbackAt,
+  secondsAtBar,
+  secondsAtTick,
+  selectBar,
+  wrapPosition,
+} from '../src/loop'
+import type { DrawnBar } from '../src/notation'
 
 const doc = () => parseMusicFile(sample)
 const spb = 60 / 96
@@ -72,5 +90,54 @@ describe('music loop', () => {
     expect(wrapPosition(15.5, loop)).toBe(11.5)
     expect(wrapPosition(23, loop)).toBe(11)
     expect(wrapPosition(5, null)).toBe(5)
+  })
+
+  it('music layout maps a cursor x back to its tick', () => {
+    // a 4/4 bar (1920 ticks) whose quarters sit unevenly, as notation spaces them
+    const bar = {
+      x: 100,
+      width: 400,
+      notesX: 130,
+      staves: [
+        {
+          events: [0, 480, 960, 1440].map((start, i) => ({
+            start,
+            ticks: 480,
+            rest: false,
+            x: [130, 200, 330, 400][i]!,
+          })),
+        },
+      ],
+    } as unknown as DrawnBar
+    for (const tick of [0, 100, 480, 700, 960, 1500, 1919])
+      expect(tickAtX(bar, cursorX(bar, tick, 1920), 1920)).toBeCloseTo(tick, 6)
+    // before the first note is the bar's start, past the barline its end
+    expect(tickAtX(bar, 90, 1920)).toBe(0)
+    expect(tickAtX(bar, 600, 1920)).toBe(1920)
+  })
+
+  it('maps a bar and tick back to seconds, nearest to playback where the form repeats a bar', () => {
+    const arrangement = arrange(doc())
+    // the full score: bar 10 of the timeline starts at beat 40
+    expect(secondsAtTick(arrangement, 10, TICKS_PER_QUARTER)).toBeCloseTo(41 * spb, 9)
+    const back = playbackAt(arrangement, secondsAtTick(arrangement, 10, 2 * TICKS_PER_QUARTER))!
+    expect(back.index).toBe(10)
+    expect(back.tick).toBeCloseTo(2 * TICKS_PER_QUARTER, 6)
+    // the melody score: A's bar 1 plays twice in ['a', 'intro', 'a']
+    const twice = (
+      applyMusicOps(doc(), [{ op: 'set_form', form: ['a', 'intro', 'a'] }]) as { doc: MusicDoc }
+    ).doc
+    const played = arrange(twice)
+    const first = secondsAtBar(played, 'a', 1, 0, 0)!
+    const second = secondsAtBar(played, 'a', 1, 0, 1_000)!
+    const last = played.bars.reduce(
+      (found, b, i) => (b.section.id === 'a' && b.bar === 1 ? i : found),
+      -1,
+    )
+    expect(first).toBe(0)
+    expect(last).toBeGreaterThan(0)
+    expect(second).toBeCloseTo(secondsAtTick(played, last, 0), 9)
+    expect(second).toBeGreaterThan(first)
+    expect(secondsAtBar(played, 'nowhere', 1, 0, 0)).toBeNull()
   })
 })

@@ -6,14 +6,17 @@ import {
   type Ornament,
   type OrnamentType,
   DURATION_BASES,
+  LYRIC_VERSES,
   durationTicks,
   durationFor,
   fillTicks,
   validDuration,
   timeVoice,
   type Duration,
+  type Lyric,
   type NoteEvent,
   type Tuplet,
+  type VoiceNo,
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import { readDynamics } from './musicxml-directions'
@@ -27,6 +30,8 @@ export interface RawNote {
   ticks: number
   ratio?: Tuplet
   stop?: boolean
+  /** a tuplet starts at this note */
+  begin?: boolean
   nested?: boolean
   /** the pitches whose tie starts here */
   tied: number[]
@@ -34,6 +39,8 @@ export interface RawNote {
   wavyStop?: boolean
   /** the second note of a two-note tremolo */
   tremStop?: boolean
+  /** the velocities of the chord members merged into this note, by pitch */
+  memberVels?: Map<number, number>
 }
 /** An ornament as read: its auxiliaries before an accidental written as words (import only). */
 export type ReadOrnament = Ornament & { upperNatural?: number; lowerNatural?: number }
@@ -68,6 +75,8 @@ export function readNote(
   report: Report,
   measureTicks: number,
   auxAlter: AuxAlter = () => 0,
+  /** an unpitched note's General MIDI percussion key, its lane's (MusicXML › Percussion) */
+  unpitchedKey?: number,
 ): RawNote {
   const grace = child(node, 'grace')
   const rest = child(node, 'rest')
@@ -80,6 +89,8 @@ export function readNote(
     midi = Math.max(0, Math.min(127, Math.round(raw)))
     if (midi !== raw)
       report('approximated', 'microtonal or out-of-range pitch rounded to MIDI 0–127')
+  } else if (!rest && child(node, 'unpitched') && unpitchedKey !== undefined) {
+    midi = unpitchedKey
   } else if (!rest) {
     report(
       'dropped',
@@ -224,11 +235,8 @@ export function readNote(
   }
   const arts: NonNullable<NoteEvent['art']> = []
   for (const a of child(notations, 'articulations')?.children ?? []) {
-    let art = a.name
-    if (art === 'staccatissimo' || art === 'strong-accent' || art === 'marcato') {
-      art = art === 'staccatissimo' ? 'staccato' : 'accent'
-      report('approximated', `${a.name} as ${art}`)
-    }
+    // the strong accent (^) is marcato (docs/spec/music.md, Schema 4)
+    const art = a.name === 'strong-accent' ? 'marcato' : a.name
     if ((ARTICULATIONS as readonly string[]).includes(art)) arts.push(art as (typeof arts)[number])
     else report('dropped', a.name)
   }
@@ -241,6 +249,10 @@ export function readNote(
       )
     )
       continue
+    if (n.name === 'arpeggiate' && midi !== null && !grace) {
+      event.arp = n.attrs.direction === 'down' ? 'down' : 'up'
+      continue
+    }
     if (n.name === 'technical') {
       for (const mark of n.children) report('dropped', mark.name)
     } else report('dropped', n.name)
@@ -255,7 +267,8 @@ export function readNote(
       'approximated',
       'two-note tremolo without a 2:1 time modification drawn at its sounding value',
     )
-  if (child(node, 'lyric')) report('dropped', 'lyrics')
+  const lyric = readLyrics(node, midi !== null && !grace, report)
+  if (lyric) event.lyric = lyric
   for (const n of node.children)
     if (
       ![
@@ -299,11 +312,54 @@ export function readNote(
     ticks,
     ...(ratio ? { ratio } : {}),
     stop: tuplets.some((t) => t.attrs.type === 'stop'),
+    begin: tuplets.some((t) => t.attrs.type === 'start'),
     nested: tuplets.filter((t) => t.attrs.type === 'start').length > 1,
     tied: tie && midi !== null && !grace ? [midi] : [],
     ...(wavyStop ? { wavyStop } : {}),
     ...(tremStop ? { tremStop } : {}),
   }
+}
+
+/**
+ * A note's `<lyric>` elements as syllables (docs/spec/music.md, MusicXML › Lyrics): verse,
+ * syllabic, text joined over elisions, and a starting extend.
+ */
+function readLyrics(node: Xml, pitched: boolean, report: Report): Lyric[] | undefined {
+  const lyrics = children(node, 'lyric')
+  if (!lyrics.length) return undefined
+  if (!pitched) {
+    report('dropped', 'lyric on a rest or grace note')
+    return undefined
+  }
+  const out: Lyric[] = []
+  lyrics.forEach((l, i) => {
+    const n = Number(l.attrs.number)
+    const verse = Number.isInteger(n) && n >= 1 ? n : i + 1
+    if (verse > LYRIC_VERSES) return report('dropped', `lyric verse above ${LYRIC_VERSES}`)
+    if (out.some((x) => (x.verse ?? 1) === verse))
+      return report('dropped', 'second lyric of a verse')
+    let text = ''
+    for (const c of l.children) {
+      if (c.name === 'text') text += c.text
+      else if (c.name === 'elision') text += c.text || ' '
+    }
+    text = text.trim()
+    const extend = child(l, 'extend')
+    if (!text) return report('dropped', extend ? 'lyric extend stop' : 'lyric without text')
+    if (text.length > 40) {
+      text = text.slice(0, 40)
+      report('approximated', 'lyric text cut to 40 characters')
+    }
+    const syllabic = value(l, 'syllabic')
+    out.push({
+      text,
+      ...(verse !== 1 ? { verse } : {}),
+      ...(syllabic === 'begin' || syllabic === 'middle' || syllabic === 'end' ? { syllabic } : {}),
+      ...(extend && (extend.attrs.type ?? 'start') === 'start' ? { extend: true as const } : {}),
+    })
+  })
+  out.sort((a, b) => (a.verse ?? 1) - (b.verse ?? 1))
+  return out.length ? out : undefined
 }
 
 /** Merge only simultaneous notes explicitly marked chord by the source. */
@@ -323,6 +379,20 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
     return false
   }
   previous.event.chord = pitches
+  // schema 4: a member's own velocity (its `dynamics`) is kept in chordVel
+  const vels = (previous.memberVels ??= new Map<number, number>())
+  vels.set(note.event.pitch, note.event.vel ?? 1)
+  const first = previous.event.vel ?? 1
+  const chordVel = pitches.map((p) => vels.get(p) ?? first)
+  if (chordVel.some((v) => v !== first)) previous.event.chordVel = chordVel
+  else delete previous.event.chordVel
+  if (note.event.arp) previous.event.arp ??= note.event.arp
+  // a chord member's lyrics go to the chord when it has none for that verse
+  for (const l of note.event.lyric ?? [])
+    if (!previous.event.lyric?.some((p) => (p.verse ?? 1) === (l.verse ?? 1)))
+      previous.event.lyric = [...(previous.event.lyric ?? []), l].sort(
+        (a, b) => (a.verse ?? 1) - (b.verse ?? 1),
+      )
   previous.tied.push(...note.tied)
   // a tie on every pitch is `true`, on some of them the list of those pitches
   if (previous.tied.length === pitches.length + 1) previous.event.tie = true
@@ -350,6 +420,7 @@ export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {
       delete e.ottava
       delete e.words
       delete e.rehearsal
+      delete e.lyric
       if (e.slur?.start) {
         // the slur starts on the first fragment and ends on the last
         e.slur = e.slur.end ? { end: e.slur.end } : undefined
@@ -365,6 +436,96 @@ export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {
   })
 }
 
+/** A tuplet group of a voice, closed with rests where its notes sit on another staff. */
+interface TupletGroup {
+  start: number
+  length: number
+  events: NoteEvent[]
+  /** the raw index after the group */
+  end: number
+  padded: boolean
+}
+const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
+/**
+ * The tuplet group that starts at `raw[i]` (docs/spec/music.md, MusicXML): its notes of one
+ * ratio, in order, inside one span of `m × unit` ticks. The span starts at a note marked
+ * as the group's start, else ends at a note marked as its stop, else starts at the first
+ * note. Places in the span without a note of this voice (they were written on another
+ * staff) become rests of the group, so the group closes and every note keeps its time.
+ */
+function tupletGroup(
+  raw: RawNote[],
+  i: number,
+  cursor: number,
+  length: number,
+): TupletGroup | undefined {
+  const t = raw[i]!.ratio!
+  const writtenLength = (t.n * 192) / t.unit
+  const span = (writtenLength * t.m) / t.n
+  if (!(t.n >= 2 && t.n <= 32 && t.m >= 1 && t.m <= 32 && t.n !== t.m)) return undefined
+  const members: RawNote[] = []
+  let end = i
+  let last: RawNote | undefined
+  let groupStart = raw[i]!.begin ? raw[i]!.start : undefined
+  while (end < raw.length) {
+    const c = raw[end]!
+    if (c.event.grace) {
+      members.push(c)
+      end++
+      continue
+    }
+    if (!c.ratio || c.ratio.n !== t.n || c.ratio.m !== t.m || c.nested) break
+    if (last && (c.begin || c.start < last.start + last.ticks - 1e-6)) break
+    if (groupStart !== undefined && c.start + c.ticks > groupStart + span + 1e-6) break
+    members.push(c)
+    last = c
+    end++
+    if (c.stop) break
+  }
+  if (!last) return undefined
+  // graces after the group's last note belong to the next group
+  while (members.length && members.at(-1)!.event.grace) {
+    members.pop()
+    end--
+  }
+  const lastEnd = last.start + last.ticks
+  groupStart ??= last.stop && !raw[i]!.begin ? lastEnd - span : raw[i]!.start
+  if (
+    groupStart < cursor - 1e-6 ||
+    !onGrid(groupStart) ||
+    lastEnd > groupStart + span + 1e-6 ||
+    groupStart + span > length + 1e-6
+  )
+    return undefined
+  groupStart = Math.round(groupStart / 3) * 3
+  const scale = t.n / t.m
+  const events: NoteEvent[] = []
+  let at = groupStart
+  let padded = false
+  let graces: NoteEvent[] = []
+  const rest = (to: number) => {
+    const written = (to - at) * scale
+    if (written < 1e-6) return true
+    if (!onGrid(written)) return false
+    for (const dur of fillTicks(Math.round(written))) events.push({ pitch: null, dur })
+    padded = true
+    at = to
+    return true
+  }
+  for (const m of members) {
+    if (m.event.grace) {
+      graces.push(m.event)
+      continue
+    }
+    if (m.start < at - 1e-6 || !rest(m.start)) return undefined
+    events.push(...graces, m.event)
+    graces = []
+    at = m.start + m.ticks
+  }
+  if (!rest(groupStart + span)) return undefined
+  return { start: groupStart, length: span, events, end, padded }
+}
+
 export function normalizeVoice(
   raw: RawNote[],
   length: number,
@@ -374,9 +535,29 @@ export function normalizeVoice(
   const out: NoteEvent[] = []
   let cursor = 0
   const push = (event: NoteEvent) =>
-    out.push({ ...event, ...(voice > 1 ? { voice: voice as 2 | 3 | 4 } : {}) })
+    out.push({ ...event, ...(voice > 1 ? { voice: voice as Exclude<VoiceNo, 1> } : {}) })
   for (let i = 0; i < raw.length;) {
     const r = raw[i]!
+    // A supported tuplet may have fractional internal offsets, but closes on the grid.
+    if (r.ratio && !r.nested && !r.event.grace) {
+      const group = tupletGroup(raw, i, cursor, length)
+      if (group) {
+        if (group.start > cursor + 1e-6) {
+          for (const e of fragments({ pitch: null, dur: { base: 4 } }, group.start - cursor))
+            push(e)
+          report('approximated', 'voice gap filled with rests')
+        }
+        let first = true
+        for (const e of group.events) {
+          push(first && !e.grace ? { ...e, tuplet: r.ratio } : e)
+          if (!e.grace) first = false
+        }
+        if (group.padded) report('approximated', 'voice gap filled with rests')
+        cursor = group.start + group.length
+        i = group.end
+        continue
+      }
+    }
     const start = Math.max(0, Math.min(length, Math.round(r.start / 3) * 3))
     if (start > cursor + 1e-6) {
       for (const e of fragments({ pitch: null, dur: { base: 4 } }, start - cursor)) push(e)
@@ -387,47 +568,6 @@ export function normalizeVoice(
       push(r.event)
       i++
       continue
-    }
-    // A supported tuplet may have fractional internal offsets, but closes on the grid.
-    if (r.ratio && !r.nested) {
-      const t = r.ratio,
-        writtenLength = (t.n * 192) / t.unit
-      let sum = 0,
-        end = i
-      while (end < raw.length) {
-        const candidate = raw[end]!
-        if (candidate.event.grace) {
-          end++
-          continue
-        }
-        if (
-          !candidate.ratio ||
-          candidate.ratio.n !== t.n ||
-          candidate.ratio.m !== t.m ||
-          candidate.nested
-        )
-          break
-        if (end > i && !close(candidate.start, raw[end - 1]!.start + raw[end - 1]!.ticks)) break
-        sum += durationTicks(candidate.event.dur)
-        end++
-        if (sum >= writtenLength - 1e-6 || candidate.stop) break
-      }
-      const actualLength = (writtenLength * t.m) / t.n
-      if (
-        t.n >= 2 &&
-        t.n <= 16 &&
-        t.m >= 1 &&
-        t.m <= 16 &&
-        t.n !== t.m &&
-        close(sum, writtenLength) &&
-        close(r.start, cursor) &&
-        cursor + actualLength <= length + 1e-6
-      ) {
-        for (let j = i; j < end; j++) push({ ...raw[j]!.event, ...(j === i ? { tuplet: t } : {}) })
-        cursor += actualLength
-        i = end
-        continue
-      }
     }
     if (r.ratio)
       report(

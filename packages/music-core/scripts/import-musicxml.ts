@@ -3,22 +3,26 @@
  * Batch MusicXML → .gladmusic; no third-party requests or score alterations.
  * `--manifest sources.json` ({"<file name>": {url, edition?, license}}) records each
  * piece's source and the importer's deviations in `meta.source`
- * (docs/spec/music.md, Classical and public-domain imports).
+ * (docs/spec/music.md, Classical and public-domain imports). `--explain-harmless` marks
+ * the deviations on the harmless allowlist explained by rule.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
 import { importMusicXml } from '../src/interchange/musicxml'
 import { serialize } from '../src/file'
+import { explainHarmless } from '../src/interchange/report'
 import type { ScoreSource } from '../src/model'
 
 const inputs: string[] = []
 let out: string | undefined
 let report = false
+let explain = false
 let manifest: Record<string, Omit<ScoreSource, 'deviations'>> | undefined
 const args = process.argv.slice(2)
 for (let i = 0; i < args.length; i++) {
   const arg = args[i]!
   if (arg === '--report') report = true
+  else if (arg === '--explain-harmless') explain = true
   else if (arg === '--manifest') {
     const path = args[++i]
     if (!path) throw new Error('--manifest requires a JSON file')
@@ -31,7 +35,7 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!inputs.length) {
   console.error(
-    'Usage: bun packages/music-core/scripts/import-musicxml.ts [--report] [--manifest sources.json] <in.musicxml|mxl> … [--out dir]',
+    'Usage: bun packages/music-core/scripts/import-musicxml.ts [--report] [--explain-harmless] [--manifest sources.json] <in.musicxml|mxl> … [--out dir]',
   )
   process.exitCode = 1
 }
@@ -43,6 +47,7 @@ for (const file of inputs) {
     if (source && !['CC0', 'public-domain'].includes(source.license))
       throw new Error(`licence ${source.license} is not CC0 or public domain`)
     const result = await importMusicXml(new Uint8Array(await readFile(file)), { title: name })
+    if (explain) result.report = explainHarmless(result.report)
     if (source) result.doc.meta.source = { ...source, deviations: result.report }
     const dir = out ?? dirname(file)
     await mkdir(dir, { recursive: true })

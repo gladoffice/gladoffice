@@ -168,7 +168,7 @@ schema 1 and is written as such.
   same length (piano chords). They sound as separate notes at full velocity; a tie joins
   each pitch to the same pitch of the voice's next event.
 - **Voices.** `voice: 2` to `4` puts an event in another voice of the track (MusicXML
-  piano parts use up to four per staff). Ops address a note by its voice (`voice`,
+  piano parts use up to four per staff; schema 4 allows up to 8). Ops address a note by its voice (`voice`,
   default 1) and its 1-based index in that voice. Ties join within a voice. The
   serializer writes a bar's events voice by voice.
 - **Pickup bars.** `partial` (ticks) makes a bar shorter than its time signature,
@@ -325,7 +325,67 @@ interface ScoreSource {
     Every other word is display only. "pizz." and "arco" are `tech`, and "cresc.",
     "dim." and their variants are `hairpinText`, never `words`.
 
-### Schema 4: master compression
+### Schema 4: import fidelity and master compression
+
+Schema 4 holds the additions of 2026-10-24 and 2026-10-25, none released before it: the
+fields the classical imports need (Import fidelity), the master's bus compressor (Master
+compression), and lyrics and blended chords (Lyrics and blended chords). A score that
+uses any of them is written as schema 4.
+
+#### Import fidelity
+
+What the classical imports lost in their second review (2026-10-24): marks and timings
+that sound, which schema 3 could not hold. As before, everything is optional and
+additive, and only a score that uses something below is written as schema 4.
+
+```ts
+interface NoteEvent {
+  // … schemas 1 to 3 …
+  // schema 4
+  voice?: 2 | 3 | 4 | 5 | 6 | 7 | 8 // voices 5 to 8
+  art?: (Articulation | 'staccatissimo' | 'marcato')[]
+  arp?: 'up' | 'down' // a rolled chord
+  chordVel?: number[] // 0-1: the velocity of each `chord` pitch, in its order
+  pedalAt?: { at: number; pedal: 'down' | 'up' | 'change' }[] // pedal marks inside the event
+}
+interface Bar {
+  // … schemas 2 and 3 …
+  partial?: number // schema 4: may be longer than the time signature's bar
+}
+```
+
+- **Voices 5 to 8.** A staff of a MusicXML source can hold more than four voices in a
+  measure (OMR output does, and so do some engravings); schema 4 keeps up to eight, so
+  no note is lost. They behave as voices 2 to 4 do.
+- **Staccatissimo** sounds a quarter of the written length (staccato: half);
+  **marcato** (the strong accent `^`) plays 1.5 × the velocity (accent: 1.3). Both are
+  drawn with their own signs, above or below the note as staccato and accent are.
+- **Arpeggio** (`arp`): the event's pitches start one after another, from the lowest
+  (`up`) or the highest (`down`), each 30 ms (at the note's tempo) after the one before,
+  the whole spread at most half of the event's sounding length; each pitch still ends
+  at the event's end. A chord of one pitch is not rolled. Both views draw a wavy line
+  before the chord (ending in a downward arrowhead at the bottom for `down`).
+- **Chord velocities** (`chordVel`): the velocity of each pitch in `chord`, in the same
+  order and of the same length; `vel` stays the velocity of `pitch`. A MIDI chord whose
+  notes have different velocities keeps them here instead of the highest one.
+- **Pedal inside an event** (`pedalAt`): a sustain pedal mark that falls inside an event
+  (`0 < at <` the event's sounding length, in ticks from its start, increasing) instead
+  of at an event's start, so a mark that no event starts with keeps its exact time. It
+  plays as `pedal` does at that time and is drawn at that place under the staff.
+- **Larger tuplets.** `n` and `m` go up to 32 (schema 2: 16), as Liszt's 17:12 runs.
+- **Stepped tempo changes.** A bar may hold up to 64 `tempoAt` changes (schema 3: 16),
+  so a MIDI rit. written as a tempo step every 16th keeps every step.
+- **Long bars.** `partial` may exceed the time signature's bar (at most 16 whole notes):
+  a measure that a source writes longer than its time signature, as MuseScore's
+  irregular measures, keeps every note and lasts as long as its notes do.
+
+A notes track whose preset is a drum voice (`drum` in the instrument table: the kit,
+hand drums, taiko, gong) holds General MIDI percussion keys as pitches (35 bass drum,
+38 snare, 42 hi-hat, 49 crash, 81 triangle, …), plays each with that one preset and is
+drawn with the percussion clef, each note at its preset's place on the full score's
+kit staff (all of a track's notes on one line). No schema change is needed for it.
+
+#### Master compression
 
 Owner, 2026-10-24: the Canon's opening, a lone cello, sat about 11 dB below the body of
 the piece and was inaudible on laptop speakers. The master gets a gentle bus
@@ -341,8 +401,8 @@ interface Master {
 - **Default on, file unchanged.** A score without `compression` plays at amount 1, so
   every existing file gets it without being rewritten. `compression` is stored only when
   it differs from 1 (`set_master` with 1 removes it), so a score that keeps the default
-  is written exactly as before, as schema 1, 2 or 3. A score that stores it (turned off,
-  or another amount) is written as schema 4, which an app that reads up to schema 3
+  is written exactly as before (schema 1, 2 or 3 unless it uses an import-fidelity
+  field). A score that stores it (turned off, or another amount) is written as schema 4, which an app that reads up to schema 3
   refuses with its "unsupported schema version" message instead of a confusing unknown
   key; a file that says 1, 2 or 3 but has `master.compression` is refused with that
   path. Amounts outside 0-2 open, and `check` reports them.
@@ -381,6 +441,43 @@ interface Master {
   before the changed span and stops recomputing once that state equals the old one after
   the span (Incremental rendering).
 
+#### Lyrics and blended chords
+
+Owner, 2026-10-25 (pre-launch editing, part 1): sung text under the notes, and a notes
+track that can play a chord the way an auto pad does, so an auto track can be frozen
+into notes without changing its sound (Tracks › Freeze). Like the rest of schema 4,
+both are optional and additive; a score that uses either is written as schema 4.
+
+```ts
+interface NoteEvent {
+  // … schemas 1 to 4 …
+  lyric?: Lyric[] // one syllable per verse, verses in increasing order, each once
+  blend?: true // the event's pitches sound as one voice of the instrument
+}
+interface Lyric {
+  text: string // 1-40 characters
+  verse?: number // 1-8; 1 when omitted
+  syllabic?: 'begin' | 'middle' | 'end' // where the syllable sits in its word; omitted: a whole word
+  extend?: true // the syllable holds over the following notes (a melisma line)
+}
+```
+
+- **Lyrics** belong to notes, not rests (a rest with a lyric is a parse error), and to
+  one voice. A syllable with `begin` or `middle` is followed by a hyphen in the next
+  syllable of its verse; `extend` draws the melisma line to the last note before the
+  verse's next syllable. Lyrics never sound. `set_lyric` and `set_lyrics` write them
+  (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
+  layer is in `apps/music` (part 2 draws them); core keeps no layout data.
+- **Blended chords** (`blend`): a note with a `chord` whose pitches the arranger plays as
+  one event of all its pitches (`pitch` first, then `chord`) at the event's velocity, as
+  an auto pad's chord is: the synthesizer renders it as one voice, dividing the chord by
+  its size, instead of one sound per pitch. A blended note ties to the voice's next
+  event when every pitch is tied and the next event has the same pitches. Ornaments are
+  not realised on a blended note, a tremolo repeats the whole chord, and `arp` does not
+  roll it. `blend` on a rest, a grace note, a single pitch or with `chordVel` is a parse
+  error. MusicXML and MIDI have no such sound setting: MusicXML export reports it as
+  dropped; MIDI writes the pitches as notes.
+
 ## File format
 
 `.gladmusic`, MIME `application/vnd.gladoffice.music+json`. UTF-8 JSON with
@@ -395,17 +492,23 @@ offered as plain text to rename.
   uses nothing of schema 2, so a phase 1 app still opens it; 2 otherwise, which a phase
   1 app refuses with its "unsupported schema version" message instead of a confusing
   unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
-  refuses the same way; 4 when it stores `master.compression`, which an app that reads
-  up to 3 refuses the same way. The parser reads all four; a file that says 1 but uses a
-  schema 2 field, says 1 or 2 but uses a schema 3 field or value, or says 1 to 3 but
-  stores `master.compression`, is refused with that field's path.
+  refuses the same way; 4 when it uses a schema 4 field or value: `master.compression`,
+  a voice above 4, staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, `lyric`, `blend`, a `partial`
+  longer than the bar, more than 16 `tempoAt` changes in a bar or a tuplet above 16,
+  which an app that reads up to 3 refuses the same way. The parser reads all four; a
+  file that says a lower schema than a field or value it uses needs is refused with
+  that field's path.
 - `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
   unknown `format`, a `schema` other than 1 to 4, unknown track ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
   outside the allowed set, a tuplet group that does not close, a grace note that is a
   rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
   `hairpinText` without a starting hairpin, a two-note tremolo with no following
-  event in its voice, `tempoAt` positions that are not increasing inside the bar, a chord beat past its bar's time signature, a pattern
+  event in its voice, `tempoAt` positions that are not increasing inside the bar, a
+  `chordVel` whose length differs from `chord`'s, `pedalAt` positions that are not
+  increasing inside their event, a lyric on a rest or two lyrics of one verse on a note,
+  a `blend` on a rest, a grace note, a single pitch or with `chordVel`, a chord beat
+  past its bar's time signature, a pattern
   that does not fit its role, or a parameter name the preset does not have, all throw `MusicFileError` with the JSON path. Values that are
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
@@ -433,10 +536,13 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 
 | Group      | Ops                                                                                                                                                                               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| notes      | `set_note`, `insert_note`, `delete_note`, `transpose`, `add_tuplet`, `remove_tuplet`, `insert_grace`, `delete_voice`                                                              |
+| notes      | `set_note`, `insert_note`, `delete_note`, `transpose`, `move_notes`, `add_tuplet`, `remove_tuplet`, `insert_grace`, `delete_voice`                                                |
 | expression | `set_expression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                             |
-| harmony    | `set_chord` (validated with tonal; `null` removes)                                                                                                                                |
+| lyrics     | `set_lyric`, `set_lyrics`                                                                                                                                                         |
+| clipboard  | `paste`, `delete_notes`, `clear_bars`                                                                                                                                             |
+| harmony    | `set_chord` (validated with tonal; `null` removes), `harmonize`                                                                                                                   |
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
+| tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `freeze_track`                                                                                                      |
 | sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
 | song       | `set_global` (bpm, key, time signature), `set_meta`                                                                                                                               |
 
@@ -474,6 +580,175 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
 - `set_track_pattern {track, pattern, section?, bar?}`: without `section` it sets the
   track's default; with it an override; `pattern: null` silences, `"inherit"` removes the
   override.
+- `set_note`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
+  blended chords); a note without a chord cannot blend.
+- `move_notes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
+ticks?}` is the drag of selected notes: `steps` moves each note diatonically in its
+  bar's key and `semitones` chromatically (with its chord, tie list and ornament
+  auxiliaries, as `transpose` does); rests are left alone. Pitches are stored as MIDI
+  numbers and spelled from the bar's key wherever they are shown, so a moved note is
+  spelled as the key spells it (E up a semitone in C major is F, F up one is F♯, B♭
+  major spells it G♭ instead). `ticks` moves the onset of one note (plain, outside a
+  tuplet, not a grace note) inside its bar by that many ticks (192 a whole): its old
+  place becomes rests and it is written over the new place as `paste` overwrites (what
+  it covers goes, a note it cuts into keeps the part before it); the note must stay in
+  the bar and on the 64th grid. The pure `nudgePitch(pitch, {steps | semitones}, key)`
+  is what the editor previews while dragging.
+- `set_lyric {section, bar, note, track?, voice?, verse?, text, syllabic?, extend?}` sets
+  one note's syllable of a verse (default 1; `text: null` removes it; `syllabic`
+  `single` is stored as no `syllabic`). `set_lyrics {section, bar, note?, track?, voice?,
+verse?, text}` writes a phrase from text over successive notes of the voice from
+  `note` (default 1), across bars: spaces end words, hyphens split syllables
+  (`Twin-kle`), and each `_` (alone or ending a syllable, `star__`) holds the syllable
+  before it over one more note, setting its `extend`. Rests, grace notes and notes that
+  continue a tie get no syllable; the syllables of the verse already on the written
+  notes are replaced, others are kept. More syllables than notes left in the section is
+  rejected. `splitLyrics(text)` is the pure split.
+- `harmonize {section, bar?, toBar?, track?, voice?}` replaces the chord symbols of the
+  bars (default the whole section) with the harmonizer's suggestions (Harmonizer).
+- The track ops are in Tracks; `paste`, `delete_notes` and `clear_bars` in Clipboard.
+
+## Tracks
+
+| Op                | Fields                                                      | What                                                             |
+| ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| `add_track`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                     |
+| `delete_track`    | `track`                                                     | remove it with its notes and pattern overrides                   |
+| `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument and mix |
+| `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
+| `freeze_track`    | `track`                                                     | turn an auto track into a notes track that sounds the same       |
+
+- **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
+  or `drums`; `drum` picks a kit part, `kick` (default), `snare` or `hat`. A new track
+  takes the instrument, mix and (auto) pattern of the new score's track of that role
+  (Melody, Pad, Arpeggio, Bass, Kick, Snare, Hat in `defaultTracks()`), and its name
+  unless `name` is given; a drum row is fitted to the global time signature. `preset`
+  replaces the role's instrument (with its default parameters). A notes track with a
+  bowed-string preset (violin, fiddle, string section, viola, cello, double bass) takes
+  its stage seat from the default import mix instead: pan −0.5, +0.55, −0.2 or +0.2,
+  0 dB, reverb send 0.3. Ids are made from the name, unique (`id` must be free). An auto
+  track needs a role other than `melody`. A score keeps at most 64 tracks and at least
+  one; `add_track` and `duplicate_track` past 64 and `delete_track` of the last track
+  are rejected. `duplicate_track`'s copy keeps the name unless `name` is given.
+- **Freeze** (`freeze_track`). The track becomes a notes track with the same id, name,
+  instrument and mix, written from `arrange()`'s events for it: each event takes the
+  lowest voice (1 to 8) that is free at its start, is cut at bar lines into notes tied
+  across them, and gaps are rests; a pad's chord is one blended note (`blend`), every
+  other event a single note; a velocity other than 1 is the note's `vel`. The track's
+  pattern and its section and bar overrides are removed. The arranger then gives the
+  frozen track exactly the events it gave the auto track, so a render is bit-identical
+  (Acceptance). Rejected, with nothing changed: an event off the 64th grid (a bass hit
+  at a beat such as 0.3), an event past the score's end, more than eight events
+  sounding at once, and a written bar that plays differently in two passes (a chord
+  continued from different sections, a different pattern per pass), since a notes bar
+  plays the same in every pass. Bars the form never plays stay rests.
+
+## Clipboard
+
+Copying is pure (`copySelection(doc, selection) → MusicClip` in
+`packages/music-core/src/clipboard.ts`); pasting and deleting are ops, so a paste is one
+undo step and a cut is the copy plus the delete op in one batch (`deleteSelectionOp`).
+
+A selection is a range of one voice, `{kind: 'notes', section, bar, note?, toBar?,
+toNote?, track?, voice?}` (whole tuplet groups, with the grace notes before the first
+note), or whole bars of chosen notes tracks, `{kind: 'bars', section, bar, toBar?,
+tracks?, chords?}` (every notes track by default, chord symbols unless `chords: false`).
+
+The payload is JSON (`application/vnd.gladoffice.music-clip+json` on the system
+clipboard), checked by `clipSchema` on paste:
+
+```ts
+type MusicClip =
+  | { format: 'gladmusic-clip'; version: 1; kind: 'notes'; events: NoteEvent[] }
+  | {
+      format: 'gladmusic-clip'
+      version: 1
+      kind: 'bars'
+      tracks: { name: string; preset: InstrumentPreset }[]
+      bars: {
+        ticks: number // the bar's length where it was copied
+        timeSig: [number, number]
+        key: string
+        chords?: ChordSlot[] // present when chords were copied ([] clears on paste)
+        notes: NoteEvent[][] // per clip track, every voice (with `voice` fields)
+      }[]
+    }
+```
+
+A notes clip's events run across bar lines in written order without `voice` fields; its
+last event is never tied. A version other than 1 is not a clip (`parseClip` returns
+nothing), so a later app can change the payload without misreading.
+
+- `paste {section, bar, note?, track?, voice?, tracks?, mode?, clip}`, `mode`
+  `overwrite` (default) or `insert`:
+  - a **notes clip** goes into one voice of one track at `note` (default 1). Overwrite
+    writes it from that note's onset over what is there, across bar lines to the end
+    of the section: a note that crosses a bar line is split into notes tied across it,
+    a note the paste cuts into keeps the part before the paste, what is left of an
+    event after it becomes rests, a tuplet group that would cross a bar line becomes
+    rests, and what runs past the section's last bar is cut (the summary says so).
+    Insert puts it before `note` in that bar: later events move right and what passes
+    the bar line is cut (Bar integrity). The target note may not be inside a tuplet
+    group (its first note is allowed).
+  - a **bars clip** goes into whole bars from `bar`: its tracks map in order to
+    `tracks` (default: the notes tracks from `track` on, in track order); clip tracks
+    with no destination are left out (the summary says so). Overwrite replaces those
+    tracks' bars, insert first adds as many empty bars before `bar` (the 4096-bar limit
+    applies). Each voice is cut or padded to the destination bar's length as a time
+    signature change does, and the clip's chords replace the bars' chords (those past
+    the bar's beats are dropped). Bar changes (key, time, tempo, repeats) are not
+    pasted. Overwrite stops at the section's end.
+- `delete_notes {section, bar, note?, toBar?, toNote?, track?, voice?}` turns the notes
+  of a range of one voice (as `transpose` addresses it) into rests and removes its grace
+  notes; `clear_bars {section, bar, toBar?, tracks?, chords?}` empties whole bars of the
+  notes tracks (default every one) and, with `chords: true`, their chord symbols.
+- **Other applications.** `clipToMusicXml(clip, {key?, timeSig?, bpm?})` writes the clip
+  as a MusicXML 4.0 document (a notes clip flows over bars of `timeSig` from the bar's
+  start), which the editor puts on the system clipboard as
+  `application/vnd.recordare.musicxml+xml` beside the JSON; `clipFromMusicXml(text)`
+  reads MusicXML text another application put there into a bars clip (every part and
+  staff a track, every measure a bar, harmony as chords). This uses the full MusicXML
+  converter, so what it keeps and drops is as Interchange › MusicXML says. Whether an
+  application offers or accepts MusicXML on its clipboard is up to it: MuseScore 4
+  copies only its own format and pastes MusicXML only through import, so with it the
+  route is a file; applications that put MusicXML on the clipboard paste here.
+
+## Harmonizer
+
+`suggestChords(doc, {section, bar?, toBar?, track?, voice?}) → SuggestedChord[]` in
+`packages/music-core/src/harmonize.ts` proposes chords for a melody: rule-based and
+deterministic, no AI, no randomness. `harmonize` applies its first choices as one op.
+
+- **Melody.** The notes of one voice of a notes track (default the first notes track,
+  voice 1), chord pitches included, per bar. Each note weighs its sounding length in
+  beats times its place: 1.5 at the bar's start, 1.2 at its middle, 1 on another beat,
+  0.6 between beats (the beat is the dotted quarter in 6/8, 9/8 and 12/8); the part of a
+  note carried over into the second half weighs 1.
+- **Candidates**, from each bar's own key: in major I, IV, V, vi, ii, iii, V7 and the
+  secondary dominants V/V, V/vi and V/ii (II, III and VI major); in minor i, iv, V (major),
+  VI, III, VII, V7 and V/iv (I7). A chord's fit in a slot is the share of the slot's
+  weight on its tones, a seventh counting half (a melody note on it is a dissonance the
+  chord tolerates, not one it explains).
+- **Slots.** One chord per bar, or one per half bar when the bar's beats split in two
+  (2/4, 4/4, 6/8, 12/8, not a pickup), both halves hold melody and the best chords of
+  the halves cover the bar's weight more than 0.3 better than the best single chord.
+  Two equal chords in a bar are one.
+- **Choice.** The highest total over the range (Viterbi): per slot 2 × fit + 0.1 × the
+  root's share of the melody + a prior (I, IV, V, i, iv: 0.1; vi, ii, VI, III: 0.05;
+  secondary dominants −0.1 to −0.15), plus progression preferences between neighbours
+  (V→I +0.3, V7→I +0.35, ii→V +0.25, IV→V +0.2, I→IV +0.15, vi→ii and vi→IV +0.15, a
+  secondary dominant to its target +0.3, V→IV −0.15, the same chord again −0.05, and
+  their minor counterparts), the tonic on the first slot +0.4, a cadence at the end (the
+  tonic on the last slot +0.6, or V there +0.2 for a half cadence when the melody ends
+  off the tonic; a dominant on the slot before +0.4, IV there +0.1) and, in ranges of 8
+  bars or more, phrase ends: a dominant at the
+  end of every 4th bar +0.2 and the tonic at the end of every 8th +0.3. Ties go to the
+  earlier candidate in the list above.
+- **Examples** (the tests): Twinkle, Twinkle in C gets C | F C | F C | G C; the Ode to
+  Joy theme C | G7 | C | C G | C | G7 | C | G C; a tune in A minor Am | Dm | E | Am.
+- **Result.** Per slot `{bar, beat, symbol, degree, score, alternatives}`: `score` is the
+  chosen chord's fit (0 to 1), `alternatives` the next three by fit, so the editor can
+  preview, swap and accept. Bars without melody get the progression's choice.
 
 ## Check
 
@@ -837,6 +1112,36 @@ state equals the stored one (it then stays equal, so the rest of the output is
 unchanged), or to the end. A change of tempo, length or reverb rebuilds the mix from the
 cached segments; a change of a master setting runs the master over the whole piece.
 
+### Metronome and count-in
+
+Owner, 2026-10-25: a click to play along with, and bars of clicks before playback
+starts. Clicks are made at render time from the arrangement (`packages/music-core/src/metronome.ts`),
+never stored as notes. The settings (on or off, count-in bars, level) are **editor
+preferences**, not part of the document: they are about practising, not about the
+piece, they never change the file or its schema, and a shared score does not click for
+someone who did not ask. Exports never include clicks unless the user asks for them.
+
+- **Where the clicks fall.** One click per beat of each bar's own time signature: the
+  lower number's note, or the dotted quarter in 6/8, 9/8 and 12/8 (`clickBeats`). Beat 1
+  is accented. A section's first bar that is shorter than its time signature is a pickup:
+  its clicks count back from its end, so they fall on the beats they belong to, and none
+  is accented. Every click's time comes from the arrangement's tempo map, so clicks
+  follow tempo changes, ramps, mid-bar tempos and fermatas.
+- **Count-in.** `countIn` 1 or 2 bars (0 default) of clicks before beat 0, in the first
+  bar's time signature (its full length, also before a pickup) at the tempo at beat 0,
+  each bar's first click accented. `metronomeClicks(arrangement, {countIn})` returns
+  `{clicks, countInSeconds}`: each click's `seconds` and `beat` (negative in the count-in),
+  `accent` and `countIn`.
+- **Sound.** A click is 60 ms of a decaying sine (1760 Hz, peak 0.5 accented; 1320 Hz,
+  0.32 otherwise; 2 ms attack), centred, times `gainDb` (default 0). Deterministic.
+- **Rendering.** `renderMetronome(doc, {countIn?, gainDb?, sampleRate?})` returns the
+  clicks alone as a stereo buffer whose first sample is the count-in's start, for the
+  player to mix under the score and to start `countInSeconds` early. `renderScore(doc,
+{metronome: {countIn?, gainDb?}})` mixes them into the score after the master (the
+  compressor and limiter never act on them) and, from the piece's start, puts the
+  count-in before it; this is for an export the user asked to include the click in.
+  Without `metronome` a render is exactly as before.
+
 ## Interchange
 
 Other formats come in through File › Import and go out through File › Export, besides
@@ -871,8 +1176,8 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   even with credit.
 - **Every imported piece** carries its source in `meta.source`: `url`, `edition`,
   `license` (`'CC0'` or `'public-domain'`) and `deviations`, the importer's report
-  (`{kind, part?, measure?, what, explained?}`); `explained` is filled in only by a
-  person who has checked that deviation.
+  (`{kind, part?, measure?, what, explained?}`); `explained` is filled in by a
+  person who has checked that deviation, or by the harmless-deviation rule below.
 - **A piece restored from several sources** (2026-10-24, Pachelbel's Canon) names the
   edition most of its notes come from in `url`, `edition` and `license`, and every
   other source in `others` (`[{url, edition?, license}]`, CC0 or public domain each,
@@ -896,10 +1201,120 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   disagree, or the print is unclear, stays as imported and goes to the owner. The
   correction only restores the print: arranging, writing from memory and choosing
   between editions stay forbidden.
+- **Harmless deviations are explained by rule** (owner-delegated rule, 2026-10-24: the
+  owner delegated the decision to the coordinator, who decided yes). A deviation whose
+  kind cannot change any sounding pitch, onset or duration may be marked explained
+  automatically. Only the kinds on this allowlist qualify, matched on the report's
+  `what` (a leading `[measure …]` label aside); `explainHarmless(report)` in
+  `packages/music-core/src/interchange/report.ts` holds the same list and sets
+  `explained` to `harmless by rule: <reason> (owner-delegated rule, 2026-10-24)`:
+  - `note velocity clamped to 0–1`: a velocity limited to the range;
+  - `underfull voice padded with rests`, `voice gap filled with rests`: rests that pad
+    an underfull voice or fill a gap between its notes;
+  - `transposing instrument converted to sounding MIDI pitches`: written pitches of a
+    transposing instrument stored at the pitch they sound;
+  - `fingering`: fingering numbers, which are not kept (lyrics were on this list until
+    2026-10-25, when the importer began to keep them);
+  - `MIDI meta event 0x… is not represented` for the meta events with no sound: text,
+    copyright, track and instrument names, lyrics, markers, cue points and the other
+    text types (0x01–0x0F), channel prefix (0x20), port (0x21) and sequencer-specific
+    data (0x7F);
+  - `sound dynamics N disagrees with <dynamic>`: a playback hint that only differs from
+    the written dynamic it stands with (one that agrees is not reported);
+  - `direction moved to nearest following voice event`: the placement of dynamics,
+    hairpins, words, rehearsal marks and octave lines (a moved pedal mark, technique
+    mark or ornament accidental is reported as `pedal mark moved …`, `technique mark
+moved …` or `ornament accidental moved …` and is not on the list).
+
+  Every other kind still needs a person, or the same-print double-reading rule for an
+  OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless
+deviations by rule`) imports, for every kind on the list, a source that produces it
+  and the same source without the feature behind it, and checks that both play the same
+  pitches at the same onsets for the same durations; a kind added to the list without
+  such a pair fails it.
+
 - **A piece ships only with zero unexplained deviations.** OMR imports also need a
   page-by-page comparison of our rendering against the scan.
 - Hand-written fixtures are for unit tests of single format features only, never
   library content.
+
+#### LilyPond sources
+
+Mutopia pieces are LilyPond sources. They are converted through LilyPond's own
+interpretation of the source, not through its quantised MIDI: this path replaces the
+MIDI path for Mutopia pieces. LilyPond is an external GPL program that we only run
+(2.24); nothing of it is bundled.
+
+- **Recorder** (`packages/music-core/tools/lilypond/events.ly`, Apache-2.0, our own code): passed
+  with `-dinclude-settings`, the source is never edited. It adds Scheme performers to the
+  MIDI contexts (Voice, DrumVoice, CueVoice, Dynamics, and Score for timing), so it
+  records exactly the music of each score LilyPond turns into MIDI, and a score with
+  only `\layout` records nothing. One tab-separated line per event, with exact rational
+  moments (main and grace part, in whole notes) and the Staff and Voice context at the
+  event time (after `\change Staff`): notes (pitch, sounding MIDI key, written duration,
+  scale factor), rests, multi-measure rests, drum notes (General MIDI key through the
+  drum pitch table), timing changes (bar number, measure length, time signature,
+  measure position, so pickups and cadenzas are exact), keys, tempo (LilyPond's own
+  tempo and `\tempo` marks), dynamics, hairpins, slurs, ties, sustain/sostenuto/una
+  corda pedals, arpeggios, articulations, text scripts, trill spans, tuplet spans,
+  staff and group names, MIDI instrument and `instrumentTransposition`. Overrides do
+  not reach MIDI contexts, so the recorder redefines `\acciaccatura`, `\appoggiatura`
+  and `\slashedGrace` to also set a context property naming the grace kind. It also
+  records each staff's first clef, and keeps `\articulate` (articulate.ly) from
+  rewriting the music: that function shortens staccato notes into scaled notes and
+  rests and writes out trills for playback, so the recorder replaces it, whenever a
+  source defines it, with one that returns its music unchanged.
+- **Converter** (`tools/lilypond/events-to-musicxml.ts`, `eventsToMusicXml`): MusicXML 4.0
+  partwise. A piano is one part with `<staves>`, clefs and `<staff>` on every note,
+  forward and direction: a PianoStaff, or a GrandStaff whose staves have no names of
+  their own and play one instrument. Every other Staff is its own part (named by its
+  instrumentName, else its group's name and index, else `Staff n`; a drum staff
+  `Drums`). Staves without notes (Dynamics, global voices) give their marks to the
+  staff above. `divisions` is the least common
+  multiple that makes every onset and duration an integer. Measures come from the
+  timing records (a short bar is `implicit="yes"`, a pickup number 0; a cadenza
+  becomes bars of its meter, reported); notes crossing a bar line split with ties
+  (reported). Voices are numbered per part by Voice context and keep their number
+  while they play; notes that overlap inside one Voice context take another voice.
+  A scaled duration outside a LilyPond tuplet (`c8*7/8`) is not a tuplet: it is
+  written as the plain value of its length (a double-dotted 16th), tied values when
+  it needs several, and keeps a `time-modification` only when no plain spelling
+  exists. Tuplets get one bracket per `normal-notes` of their unit (a long
+  `\tuplet 3/2 8 { … }` becomes several), scaled runs such as `c8*2/3 d e` get
+  brackets the same way (with `normal-type` when the unit is shorter than the first
+  note), and a voice that skips part of a tuplet (spacers, or notes on the other
+  staff) gets hidden rests in the tuplet's rhythm up to the end of its unit, so the
+  importer sees whole groups. Chords,
+  grace notes (`slash="yes"` for acciaccaturas and slashed graces), ties, slurs with
+  numbers, articulations, ornaments, fermatas, `<arpeggiate/>` on every chord note,
+  unpitched drums with `<instrument>`/`midi-unpitched`, `<transpose>` for transposing
+  instruments, keys with mode, and directions (dynamics, wedges, pedals, words, tempo)
+  at their exact moment through `<forward>`/`<backup>`, also in the middle of a note.
+  `<sound tempo>` takes the tempo map of the LilyPond-rendered MIDI when given (a
+  `\midi` block's tempo is not visible elsewhere), else LilyPond's recorded tempo. What
+  cannot be carried (glissando, tremolo, una corda, unknown articulations) is reported.
+- **CLI** `scripts/lilypond-musicxml.ts` (`--lilypond <bin>`, `--lilypond-root <usr>`,
+  `--midi <rendered.mid>`, `--score <n>`, `<input.ly> --out <file.musicxml>`) runs
+  LilyPond with the recorder in a temporary directory and writes the MusicXML; the
+  MusicXML importer then applies its usual rules.
+- **Measured faithfulness** (2026-10-24, the 50 Mutopia pieces of the classical import,
+  against the LilyPond MIDI each one was imported from; exact at the MIDI tick): the
+  listener path converts 47 (three sources no longer compile with LilyPond 2.24). On
+  those 47 (90,794 notes) onset and pitch match for 98.2 % and durations for 93.2 %;
+  the MIDI importer 97.0 % / 94.4 %; python-ly 12.7 % / 11.6 % (15 failures). Against
+  LilyPond 2.24's own rendering of the same file every onset difference is explained:
+  LilyPond plays grace notes before the beat and shortens the preceding note, shortens
+  staccato and similar articulations, and plays a key struck in two voices at once a
+  single time. The remaining differences against the imported MIDI come from MIDI files
+  an older LilyPond rendered and from one piece imported from `\articulate` playback
+  (Mozart K. 488 II), whose written durations are now kept. Through the MusicXML
+  importer 98.0 % / 93.3 % remain, with 224 reports off the harmless allowlist over
+  the 47 pieces: up-bow and down-bow (72, not kept by the model), dynamics and hairpins
+  that meet on one event (62), key changes inside a bar (18, from sources whose
+  unfolded global voice puts them there), conflicting written keys of transposing
+  parts (11), tuplets the model cannot group (13, e.g. five notes under one 2:3) with
+  their timing reports (23), 128th values below the grid, and tempo words without a
+  following tempo.
 
 ### Default import mix
 
@@ -961,7 +1376,12 @@ without DOM APIs or network requests; zip-gate checks compressed inputs before
 inflation. Internal DTD declarations and nonstandard XML entities are refused.
 
 - Parts retain order; multiple staves become tracks named `<part> <staff>`. Voices
-  are numbered per staff in appearance order; a fifth voice is dropped and reported.
+  are numbered per staff and per measure: a source voice keeps the number it had in
+  the measures before when that is free (so ties and slurs stay in one voice), else
+  takes the lowest free one, and numbers above 4 are used only when a measure has
+  more than four voices on the staff (schema 4, up to 8; a ninth is dropped and
+  reported). A voice that moves between staves (cross-staff notes) is a voice of each
+  staff it writes on.
   A part's preset is its `instrument-name` when that is one of ours (our export writes
   it), else its `midi-program` through `gm.ts`, else epiano. One section `score`, form
   `["score"]`; title comes from work-title, movement-title, supplied title or `Score`.
@@ -969,13 +1389,32 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   Missing types use duration. Chords share a stem when timing agrees. Ties are kept
   per pitch: `tie: true` when every pitch is tied, else the list of tied pitches.
 - Tuplets close by written duration, with normal-type (otherwise note type) as unit.
-  Nested/incomplete groups flatten with a report. Unwritable timing rounds to the
+  A group whose notes are written partly on another staff (a cross-staff beam) is
+  completed with rests of the group in each staff, so its notes keep their exact times:
+  the group's span starts at the note marked `<tuplet type="start">`, else ends at the
+  note marked `stop`, else starts at its first note (the rests are reported as
+  `voice gap filled with rests`). Nested groups and groups that still cannot close
+  flatten with a report. Unwritable timing rounds to the
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
   gaps become rests and overlaps are reported. Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
-  Every voice fills its bar. Cue notes become ordinary notes (reported); unpitched
-  notes become rests (reported). Multiple-rest layout is ignored when underlying
-  measures exist; absent measures are reported.
+  Every voice fills its bar. A measure whose notes (in any part, by their source
+  `<duration>`s) run past its time signature by a 64th or more lasts as long as they do
+  (to the nearest 64th, at most 16 whole notes; less is the rounding of the source's
+  divisions) (a long `partial`, schema 4; reported as
+  `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
+  note is cut or dropped. Cue notes become ordinary notes (reported). Multiple-rest
+  layout is ignored when underlying measures exist; absent measures are reported.
+- **Percussion.** Each unpitched instrument written on a staff becomes its own notes
+  track (named `<staff track> <instrument-name>` when the staff has several), as the
+  kit's drums are separate tracks: its notes take the instrument's General MIDI key
+  (`midi-unpitched` − 1, from the note's `<instrument>`, else the part's unpitched
+  instrument) as pitch, keeping their rhythm, grace notes, ties and marks, and the
+  track's preset is the drum voice for that key (`percussionPreset` in `gm.ts`: the
+  measured kick, snare and hi-hat first, then the channel 9 table: toms, crash, ride,
+  tambourine, cowbell, woodblock, triangle, …). An instrument with no key or no preset
+  for its key plays a woodblock (reported once per instrument). Dynamics and hairpins
+  of the staff apply to each of its instruments; rests follow the voice's instrument.
 - First key/time/tempo establishes global values. Later changes are bar fields;
   a mid-bar tempo becomes `tempoAt` at its tick (rounded to a whole tick, reported
   only when it moves); mid-bar key and time changes move to the next bar (reported). Conflicting part-local changes
@@ -989,9 +1428,20 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   kept in `words`, rehearsal marks in `rehearsal`; both are exported back. A hairpin end and a new hairpin on one event
   keep the new one without a report (it ends the previous hairpin). Part names
   collapse whitespace.
-- Directions attach at their time or to the nearest following staff voice-1 event;
-  an explicit voice is retained. Directions between grace notes follow source order.
-  Displacement/collisions/missing following events are reported. Dynamics pppp–ffff
+- Directions attach to the event of their voice (voice 1 unless they name one) at
+  their time, else to an event of any voice of the staff that starts at that time,
+  else to the voice's next event (reported: `direction moved …`, or `pedal mark moved …`
+  / `technique mark moved …` / `ornament accidental moved …` for those marks). Directions between grace notes follow
+  source order. Collisions and missing following events are reported. The sustain
+  pedal belongs to the instrument: a pedal mark applies to every staff of its part,
+  at its exact time: where no event of a staff starts then, it goes into that staff's
+  voice-1 event that sounds then as `pedalAt` (schema 4), so it never moves. A pedal
+  stop and start at one time are a `change`; otherwise the later mark holds. A lift at
+  the very end of the score is not stored (the pedal lifts there anyway).
+  `<sound damper-pedal>` without a written pedal mark is one (`no` or 0 lifts, other
+  values press); written with one, it is the same mark's playback hint.
+  A level dynamic and an accent dynamic on one event (ff written with fz) keep the
+  level, which holds for the notes after it (reported). Dynamics pppp–ffff
   and the accents (sf, sfz, sffz, fz, rf, rfz, fp, sfp, sfpp, and fzp written as
   other-dynamics) are kept; quieter or louder ones clamp to pppp/ffff and sfzp becomes
   sfp (reported). Other-dynamics text that is not a dynamic is `words`; parentheses
@@ -999,8 +1449,11 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   playback hint: it is compared with the written dynamic of its direction and reported
   only when they disagree (its velocity, `dynamics × 0.9`, is not strictly between the
   nominal velocities of the neighbouring levels, ppp 16 pp 33 p 49 mp 64 mf 80 f 96
-  ff 112 fff 126, or for an accent not above mf's), or when it stands without one. Staccatissimo maps to
-  staccato, marcato to accent (reported). Plain rit./accel. with one following
+  ff 112 fff 126, or for an accent not above mf's), or when it stands without one.
+  Staccatissimo is kept; strong-accent and marcato become `marcato` (schema 4).
+  Arpeggiate becomes `arp` (`up`, or `down` from its direction) on the chord's event;
+  non-arpeggiate is reported. The `dynamics` attribute of a chord member that differs
+  from its chord's first note goes into `chordVel`. Plain rit./accel. with one following
   bar-start tempo becomes a ramp; ambiguous text/positions are reported.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
   schema 2 meaning. Harmony rounds to whole beats of the local meter (reported).
@@ -1014,7 +1467,17 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   chain is reported. Tremolo marks become `trem` (single, unmeasured, and start/stop
   pairs, whose 2:1 time modification is the pair's own and not a tuplet); an
   octave-shift becomes `ottava` (MusicXML pitches already sound, so notes do not move).
-- Dropped arpeggiation, fingering, glissando, other ornaments and lyrics
+- **Lyrics** (owner, 2026-10-25): each `<lyric>` of a note becomes a syllable of its
+  `lyric`: the verse from its `number` (a number 1-8; otherwise the lyric's place among
+  the note's lyrics), `syllabic` (`single` is no `syllabic`), the `<text>` (several
+  `<text>` elements joined by their `<elision>` text, a space when empty; at most 40
+  characters, longer text is cut and reported) and `<extend/>` (a start, or one without
+  a type) as `extend`. A lyric on a rest or a grace note, an extend stop and a verse
+  above 8 are reported and dropped. Lyrics of chord members go to the chord's event
+  when it has none for that verse. Export writes each syllable back as
+  `<lyric number="…">` with `<syllabic>`, `<text>` and `<extend/>` on the chord's first
+  note, after its notations.
+- Dropped fingering, glissando and other ornaments
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.
 - Pure presentation is ignored without reports: page/system layout and breaks,
@@ -1041,6 +1504,8 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
 - `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
   `meta.source` with the report as `deviations`; a file missing from it, or a licence
   other than CC0 or public domain, is an error.
+  `--explain-harmless` applies the harmless-deviation rule to the report (and so to
+  `deviations`) before it is written.
 - Batch conversion writes native files beside inputs or to `--out`; `--report`
   prints JSON lines. File/conversion errors identify the file, continue with the
   others, and exit 1; approximations alone exit 0.
@@ -1060,9 +1525,12 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   source tracks. GM programs and channels are zero-based in `gm.ts` (channel 9 is
   percussion); on that channel `presetForProgram` takes a drum key. One small preset
   table maps GM families and representative export programs, with epiano as fallback.
-- The first tempo is global; later tempos go on the containing bar. A tempo inside a
-  bar reports `tempo change mid-bar moved to the bar start`; the last change moved to
-  the same bar wins, with a report. Key changes use the same bar-start rule. Defaults
+- The first tempo is global; later tempos go on the containing bar: at its start as
+  `tempo`, inside it as `tempoAt` at the nearest whole tick (schema 3; reported only
+  when the tick moves it); of several tempos at one tick the last is kept, as it is the
+  one that plays. Key changes go to the bar's start: a key change inside a
+  bar reports `key change mid-bar moved to the bar start`, and the last change moved to
+  the same bar wins, with a report. Defaults
   are 120 BPM, C major and 4/4. Time-signature changes retain their event time by
   shortening the preceding bar (`partial`), reporting a mid-bar change. A shortened
   first bar with initial silence and notes before that change is a mechanically
@@ -1081,12 +1549,15 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   eighth-triplets, otherwise consecutive groups with unit 16 (unit 32 for a remaining 12-tick partial beat). Sustains and rests fill
   those groups too. Notes use the largest writable durations, tied when split across
   groups or bar lines; rests fill every existing voice exactly.
-- Equal starts and ends become one chord (highest velocity wins if velocities differ,
-  with a report). Other overlaps use voices 1–4. A fifth overlap drops the shortest
-  complete interval; equal lengths drop the later interval. Sustain CC64 attaches to
-  the event (including a rest) whose start is nearest, earlier on ties, and reports a
-  move. Coincident pedal changes become `change` for up then down, otherwise the last
-  state wins and is reported. Other controllers, bend and aftertouch are reported once
+- Equal starts and ends become one chord; when its notes' velocities differ, `vel` is
+  the lowest pitch's and `chordVel` keeps the others' (schema 4), so nothing is
+  reported. Other overlaps use voices 1–8 (5 to 8: schema 4). A ninth overlap drops
+  the shortest complete interval; equal lengths drop the later interval. Sustain CC64
+  keeps its exact time: it goes on the event (of any voice, including a rest) that
+  starts at that time, else into the voice-1 event sounding then as `pedalAt`
+  (schema 4); a lift at or after the end of the score is not stored. Coincident pedal
+  changes become `change` for up then down, otherwise the last state wins and is
+  reported. Other controllers, bend and aftertouch are reported once
   per source track/category. Sysex and unrepresented meta events are skipped and
   reported. Unclosed notes end at their source track's end and are reported; unmatched
   offs are reported. Repeated same-key ons pair with offs in arrival order.
@@ -1128,16 +1599,17 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI imports tempo, meter, key changes and explicit pickups`
 - `music MIDI quantizes early and late notes and reports moved endpoints`
 - `music MIDI detects triplets and closes every tuplet group`
-- `music MIDI combines chords, fills voices and drops the shortest fifth overlap`
+- `music MIDI combines chords, fills eight voices and drops the shortest ninth overlap`
 - `music MIDI imports drum hits as per-bar auto patterns`
 - `music MIDI attaches pedal and reports dropped controllers once per track`
+- `music MIDI keeps pedal and mid-bar tempo times exactly`
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
 - `music MIDI reports format losses and refuses exhausted melodic channels`
 - `music MIDI preserves partial triplet beats and completing bars`
 - `music MIDI handles silent files, collapsed notes and missing offs`
-- `music MIDI retains the longer overlap and reports chord velocity merging`
+- `music MIDI retains the longer overlap and keeps chord velocities`
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
 
@@ -1330,6 +1802,17 @@ widths as on screen, and trims each system to its drawn height.
   above, with their accidental, and a trill's wavy line; pizz. and arco as text above;
   8va/8vb brackets with notes drawn an octave lower/higher; mid-bar tempos above their
   event; `words` in italics above and `rehearsal` boxed above the staff. Pedal marks use Ped. and * at the event's onset (change shows both).
+- **Schema 4 notation**: both views draw voices 5 to 8 as voices 3 and 4 (odd voices
+  stem up, even ones down, when the staff has more than one voice); staccatissimo and
+  marcato with their own signs; an arpeggio as a wavy line before the chord (VexFlow's
+  `Stroke`: a plain line for `up`, a line ending in a downward arrowhead for `down`;
+  nothing for a single pitch); and a `pedalAt` mark under the staff at the x of its time,
+  interpolated between the staff's neighbouring note starts (any voice), or the bar's
+  end, as the playback cursor is. A notes track whose preset is a drum voice
+  (`DRUM_PRESETS`) has a percussion staff in both views: percussion clef, no key
+  signature or accidentals, every note at its preset's place on the kit staff (Full
+  score) with the kit's notehead, a chord as one stroke. A bar longer than its time
+  signature (a long `partial`) is laid out and filled by its own length.
   The melody view draws repeat barlines, volta brackets, segno, coda and jump texts.
 - **Bravura** is `bravura.woff2` from `@vexflow-fonts/bravura` (SIL OFL 1.1), bundled as a
   hashed asset of our own origin and loaded only when the music editor opens. VexFlow's
@@ -1367,10 +1850,10 @@ widths as on screen, and trims each system to its drawn height.
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
   composer, tempo, key, time signature); the Marks tab (Editing marks).
-- **Transport**: play, stop, loop, tempo. Playback renders in a module Worker (same
-  origin, `worker-src 'self'`) and plays through one `AudioBufferSourceNode`. After an
-  edit the next render replaces the buffer; playing continues from the same place, in the
-  loop too. Render and Worker failures stop playback, clear the busy state, reject pending
+- **Transport**: play, stop, loop, a position scrubber, tempo. Playback renders in a
+  module Worker (same origin, `worker-src 'self'`) and plays through
+  `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
+  replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
   sample requests and WAV exports, and show a message explaining how to retry; out-of-range
   numeric settings block synthesis while the score stays open for correction.
   Stop and disposal cancel Play even while it awaits audio activation or the first render.
@@ -1406,6 +1889,66 @@ playback inside the loop`.
 - **AI**: the toolbar entry opens the shell's shared agent dock through the music
   agent surface (see Agent surface).
 
+### Progressive playback
+
+Opening a long piece (the library's Canon: 4.5 minutes, six tracks) or changing a
+track's instrument used to mean seconds of silence after Play: the Worker rendered the
+whole piece before the first sample played. Now:
+
+- **Preloading.** The player asks the Worker for the data files of the score's presets
+  (`loadDataFor`) as soon as the score opens and as soon as a preset changes, before the
+  render's debounce and before Play.
+- **Quick or progressive.** The Worker renders at once (`MusicRenderer.update`) when
+  that is little work: at most 20 s of new segments, and a patch of the last render or a
+  piece of at most 20 s. Anything bigger renders progressively
+  (`MusicRenderer.progressive`): chunks in time order, the first one 1 s long, doubling
+  up to 8 s, each posted as soon as it is ready. The Worker takes up newer requests
+  between chunks, so an edit or a seek does not wait for a whole render.
+- **Exact chunks.** A progressive render from the start adds the segments in the same
+  order as the full rebuild (by start, then track order), runs the reverb on from its
+  state and the compressor on from its detector state, so every chunk equals the same
+  slice of `update`'s output to the bit. After its last chunk the renderer holds the
+  same state as after `update`, so later edits patch it (Incremental rendering).
+- **From the play position.** When playback wants sound later in the piece (Play after
+  a seek, an edit while playing), the Worker first renders from there: the reverb and
+  the compressor start at rest 1.5 × the reverb's tail plus 1 s earlier, which matches
+  the full render to below −90 dB, like an incremental edit. It then renders the whole
+  piece exactly from the start, which replaces those samples; WAV and the other exports
+  always wait for the exact render. Within that warm-up of the start, it renders from the
+  start.
+- **Playing chunks.** The player plays as soon as the render covers 0.5 s from the play
+  position (with a loop: the whole loop), one node per chunk, scheduled back to back on
+  the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
+  join sample for sample). A finished render plays from one buffer. A new render takes
+  over from the old audio at the same place once it covers the playhead; until then the
+  old audio plays on.
+- **Feedback.** While Play is on and there is no audio at the play position yet (the
+  first render, an instrument change, a seek far ahead, a render that falls behind),
+  the Play button shows a busy state: a spinner, `aria-busy`, and the label and name
+  “Preparing sound…”. Sound starts by itself when it is ready; pressing the button
+  again stops. Play is never silent without this indication.
+- **Targets.** From Play to sound under 300 ms with the data files cached, and under
+  about 1 s on first use (Performance).
+
+### Seeking
+
+- **Scrubber.** The transport has a position slider (`role=slider`, name “Playback
+  position”, `aria-valuetext` “m:ss of m:ss”) next to the clock, which shows the elapsed
+  and the total time. Clicking or dragging it seeks; Left and Right (or Down and Up)
+  step 1 s, Page Down and Page Up 10 s, Home and End go to the start and the end.
+- **Dragging the cursor.** In both views the playback cursor line has a grab handle a
+  few pixels wide; dragging it along a system moves the position to the bar and beat
+  under the pointer (the inverse of the cursor's grid, `tickAtX`), and the seek happens
+  on release. The bar-number strip, where a click selects bars, is above the staves and
+  keeps its rules. In the melody score a bar the form plays more than once seeks to the
+  time it plays nearest to the current position.
+- **Seeking while playing** continues from the new place; **seeking while stopped** sets
+  where Play starts, and the cursor shows there. Stop still returns to the start (or
+  the loop's start). Inside an active loop a seek is clamped to the loop.
+- **Rendering.** A seek to a place the render does not cover yet asks the Worker to
+  render from there first (Progressive playback), so sound starts there about as fast as
+  from the start.
+
 ### Full score
 
 A toggle on the toolbar switches the score between **Full score** (every track,
@@ -1433,8 +1976,9 @@ open Full score, and its empty layout contains no non-finite widths.
     most notes are below middle C);
   - the drum tracks merge onto one percussion staff, labelled Drums, with a percussion
     clef and no key signature: kick on the bottom space (F4), snare on the third space
-    (C5), hi-hat above the top line (G5) with an x notehead; another drum-role preset
-    sits on E5.
+    (C5), hi-hat above the top line (G5) with an x notehead, ride on the top line (F5)
+    and crash above the staff (A5) with x noteheads (the measured `kickDrum`,
+    `snareDrum` and `hiHat` as kick, snare and hat); another drum-role preset sits on E5.
 - Systems break by the page width, as in the melody view, and never run past the page.
 - Read-only: a click selects the bar (see Selecting bars) and explains itself. On an auto track: the notes
   come from the chord symbols and the track's pattern, changed in the Tracks panel. On a
@@ -1538,11 +2082,26 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
   Notes use `C4/8 t3:2`, `C4+E4+G4/4`, `v2`, `(D5)/8 acciaccatura`, duration dots
   (`4..`), ties and named expression marks (schema 3: `slur=(1`, `slur=1)`,
   `trem=3`, `orn=trill:D5`, `tech=pizz`, `ottava=8va`, `words="dolce"`, `rehearsal=A`,
-  and `hairpinText="cresc."`). Pitch spelling follows the bar's key.
+  and `hairpinText="cresc."`; schema 4: `lyric="Twin"-` per verse, `lyric2=…` for verse 2,
+  `-` after a syllable that a hyphen follows and `_` after a melisma, and `blend`).
+  Pitch spelling follows the bar's key.
   The prompt describes 32/64, double dots, voices and the new op groups; the catalog
   remains the single source for op fields.
-- `music_apply {ops}`: one batch of `applyMusicOps`, one undo step.
+- `music_apply {ops}`: one batch of `applyMusicOps`, one undo step. Every op of the
+  catalog: notes, expression marks, lyrics, clipboard (`paste`, `delete_notes`,
+  `clear_bars`), harmony, structure, tracks (add, delete, copy, move, freeze), sound
+  (instruments, mix, patterns, master) and song.
+- `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
+  note, track, message), the same list `music_check` gives outside agents.
+- `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the
+  melody with their degree, score and alternatives, without changing the score; the
+  `harmonize` or `set_chord` ops apply them.
 - `guide {topic}`: the op groups' fields and rules.
+- The workspace control's `music_library_search` and `music_library_open` are in the same
+  dock (music-library.md › Agent tools); the prompt names them for "find a piece" requests.
+- `scoreText` lives in `music-core` (`score-text.ts`), so the CLI's `music_read` gives the
+  same text. Acceptance: `music surface checks the score and suggests chords without
+editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
   `not-latest` after a later edit, as Code & Text does.
 
@@ -1553,6 +2112,78 @@ the in-page loader, `editorSources`, prefetch, the tile glyph, the AI instructio
 the PWA `file_handlers`, the desktop `fileAssociations`, the MIME table and the kind
 colours (decided by the agent, change if you disagree: a magenta, base `#C2185B`, accent
 `#AD1457` / hover `#880E4F` light, `#F06292` / `#F48FB1` dark).
+
+## Command line and MCP (phase 2)
+
+Outside agents (Claude Code, Codex, any MCP client) get music the way they get documents
+and designs: a `music` command in `packages/cli` and one MCP tool per verb, every one
+running in the CLI process on the same `music-core` the editor uses. Nothing is sent
+anywhere. The loop is the other domains' loop: read → guide → apply → check → render.
+
+| MCP tool               | Command                                                                                                                                       | What                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                         |
+| `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                             |
+| `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                    |
+| `create_music`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s]`                                   | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter |
+| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM, stereo CBR 192 kbit/s). `detail` has seconds, sample rate, peak and RMS in dBFS                                                                                                                                                              |
+| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                 |
+| `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                    |
+| `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                           |
+| `convert`              | `convert <file> --to musicxml\|mid\|gladmusic`                                                                                                | `.gladmusic` → MusicXML (`.musicxml`) or MIDI (`.mid`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                     |
+| `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                  |
+
+- `music_apply` advertises its ops by name only (`opNamesArray`), as `design_apply` does; the
+  fields are in `guide music <group>` and the resource `gladoffice://guide/music`.
+  `GuideDomain` lists `music`.
+- The MCP server's instructions name music and its loop: `music_read`, `guide("music",
+<group>)`, `music_apply`, `music_check`, `music_render`; a new song is `create_music`
+  or `music_library_search` + `music_library_open`.
+- **Render formats.** Ogg Opus needs WebCodecs `AudioEncoder`, which Node does not
+  have: `--format ogg` answers `unsupported` with the reason and points to MP3 or WAV.
+  FLAC, PDF and PNG (score pictures) are not exports of the editor yet; they answer
+  `unsupported` ("not available yet") until their exports land on `next`, and are listed
+  in `TODO.md`. The format comes from `--format`, else from the output's extension.
+- **Data files.** The synthesizer's data files (`packages/music-core/models/`) are read
+  from the checkout, or from `dist/music-models/` beside the npm bundle, which
+  `build.mjs` copies with `rusty_mp3.wasm`. The library (57 MB) is not in the npm
+  package: it is read from the checkout (`packages/music-library/library`) or from
+  `GLADOFFICE_MUSIC_LIBRARY`; without either, the library tools answer `file_not_found`
+  with that suggestion. The bundle replaces Vite's `import.meta.glob` and
+  `import.meta.env` so the library's labels fall back to English there.
+- **ABC notation** (`feat/music-abc`, `interchange/abc.ts`) is not on `next` yet:
+  `convert --to abc` and `.abc` input answer `unsupported` ("not available yet") until it
+  lands; then `convert` takes `.abc` both ways (a handy way for agents to write melodies).
+  Listed in `TODO.md`.
+- LilyPond is an external GPL program that only the import tool runs; the CLI does not
+  convert `.ly`.
+- **Live mode** needs no music code: `live_connect` mirrors the workspace control, so an
+  outside agent already has `live_music_library_search`, `live_music_library_open`,
+  `live_document_new {kind: "music"}`, and `live_tab_inspect` / `live_tab_execute` with the
+  music editor's own tools (`music_read`, `music_apply`, `music_check`,
+  `music_harmonize`, `guide`). Each `music_apply` there is one undoable step of the open
+  editor, as the in-app AI's.
+
+Acceptance (`packages/cli/tests/music.test.ts` unless named):
+
+- `music create writes the starter song, which renders to sound`
+- `music create takes key, tempo, meter, chords and style`
+- `music create refuses an unknown key, chord, meter or style`
+- `music read gives the summary and the score text the in-app AI reads`
+- `music apply runs every op group in one atomic batch`
+- `music apply rejects an op with its index, reason and usage and writes nothing`
+- `music check lists the checker findings`
+- `music render writes a non-silent WAV and an MP3`
+- `music render refuses ogg, flac, pdf and png with the reason`
+- `convert turns gladmusic into MusicXML and MIDI and back` (and refuses ABC until it lands)
+- `music harmonize suggests chords with alternatives and writes nothing`
+- `music search finds library pieces by words and facets`
+- `music open copies a library piece into a new file`
+- `guide music lists the op groups and one group's fields`
+- `mcp music tools: create, apply, check, render and convert over the protocol`
+  (`packages/cli/tests/mcp.test.ts`)
+- `the MCP server lists the same tools as the in-app catalog`
+  (`packages/cli/tests/agent-catalog-parity.test.ts`, now with music)
 
 ## Performance (measured)
 
@@ -1587,13 +2218,63 @@ per sample; an unrolled feedback-delay-network reverb instead of the first FFT
 convolution (5 s for the sample); after an edit, only the changed span's reverb
 difference is computed (the reverb is linear), cut 1.5 × the decay after it ends.
 
+Playback latency (Progressive playback), measured 2026-10-25 on the library's Canon (4:32,
+six tracks) in headless Chromium, on this shared machine under a load average of 12-32
+(other agents' builds and OMR runs), from the click on Play to the first
+`AudioBufferSourceNode.start`, clicking as soon as the score is drawn:
+
+| What                                           | Before (one full render) | After (progressive) |
+| ---------------------------------------------- | ------------------------ | ------------------- |
+| Open the Canon, press Play, production preview | 29.3-30.5 s              | 159-161 ms          |
+| Piano → violin on a track, press Play, preview | 21.8-25.0 s              | 342-385 ms          |
+| Open the Canon, press Play, dev server         | 36.6 s                   | 139-366 ms          |
+| Piano → violin, press Play, dev server         | 22.4 s                   | 200-492 ms          |
+| Seek to 1:00 right after an instrument change  | (no seeking)             | 147-1,360 ms        |
+
+The four data files the Canon needs take 70-670 ms to fetch the first time (in parallel,
+before Play since they are preloaded); the whole render still takes 18-49 s here (the
+spectral strings), but it now runs behind playback. The e2e test logs the latency
+(`music Canon plays within a second, shows preparing, and seeks to 1:00`).
+
 ## Out of scope for phase 1
 
-Ties across bars in the UI, the MCP/CLI `music` domain, AI composing beyond the generic ops,
+Ties across bars in the UI, AI composing beyond the generic ops,
 SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
 
+- `music ops add_track adds notes and auto tracks with their role's defaults`
+- `music ops add_track and duplicate_track respect the track limit`
+- `music ops delete_track removes its notes and overrides and keeps one track`
+- `music ops duplicate_track copies notes, overrides, instrument and mix`
+- `music ops move_track reorders the tracks`
+- `music ops freeze_track writes the arranger's events and renders bit-identically`
+- `music ops freeze_track rejects off-grid events and bars that differ between passes`
+- `music arrange plays a blended chord as one event`
+- `music file writes schema 4 for lyrics and blended chords and refuses them in schema 3`
+- `music parse refuses a lyric on a rest, a repeated verse and a blend without a chord`
+- `music clipboard copies a notes range across bars and pastes it over another bar`
+- `music clipboard insert pushes later notes and cuts at the bar line`
+- `music clipboard copies whole bars across tracks and pastes or inserts them`
+- `music clipboard cut is a copy and a delete in one undoable batch`
+- `music clipboard payload is versioned JSON and rejects other payloads`
+- `music clipboard writes and reads a MusicXML fragment`
+- `music ops move_notes moves pitches diatonically and chromatically, spelled in the key`
+- `music ops move_notes moves an onset within the bar`
+- `music lyrics split a phrase on spaces, hyphens and melismas`
+- `music ops set_lyric and set_lyrics write verses and skip rests and tied notes`
+- `musicxml imports and exports lyrics with verses, syllabic and extend`
+- `music harmonizer gives Twinkle Twinkle I, IV-I, IV-I, V-I`
+- `music harmonizer ends Ode to Joy with a half cadence and an authentic cadence`
+- `music harmonizer harmonizes a minor tune with i, iv, V and i`
+- `music harmonizer is deterministic and scores its alternatives`
+- `music ops harmonize replaces the chords of the range in one step`
+- `music metronome clicks each beat, accents beat 1 and follows tempo changes`
+- `music metronome counts in one or two bars at the opening tempo and meter`
+- `music metronome clicks dotted quarters in 6/8 and counts a pickup back from its end`
+- `music render adds the metronome only when asked`
+- `music ops for editing are undoable and round-trip through the file`
+- `music surface reads lyrics and blended chords`
 - `music MIDI maps every preset and GM family deterministically`
 - `music MIDI reads running status, sysex and type 0 channels`
 - `music MIDI splits type 1 tracks by source track and channel`
@@ -1601,20 +2282,39 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music MIDI imports tempo, meter, key changes and explicit pickups`
 - `music MIDI quantizes early and late notes and reports moved endpoints`
 - `music MIDI detects triplets and closes every tuplet group`
-- `music MIDI combines chords, fills voices and drops the shortest fifth overlap`
+- `music MIDI combines chords, fills eight voices and drops the shortest ninth overlap`
 - `music MIDI imports drum hits as per-bar auto patterns`
 - `music MIDI attaches pedal and reports dropped controllers once per track`
+- `music MIDI keeps pedal and mid-bar tempo times exactly`
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
 - `music MIDI reports format losses and refuses exhausted melodic channels`
 - `music MIDI preserves partial triplet beats and completing bars`
 - `music MIDI handles silent files, collapsed notes and missing offs`
-- `music MIDI retains the longer overlap and reports chord velocity merging`
+- `music MIDI retains the longer overlap and keeps chord velocities`
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
 - `music MIDI plays tremolos, ornaments, accents and pizzicato`
 - `music file writes schema 3 only for a schema 3 mark and round-trips every one`
+- `music file writes schema 4 only for a schema 4 field and round-trips every one`
+- `music parse refuses a schema 4 field in a schema 3 file and a chordVel of the wrong length`
+- `music arrange rolls arpeggios, shortens staccatissimo and accents marcato`
+- `music arrange plays chord velocities and pedal marks inside an event`
+- `music import explains only harmless deviations by rule`
+- `musicxml keeps more than four voices per staff and numbers voices per measure`
+- `musicxml imports unpitched percussion as drum tracks with General MIDI keys`
+- `musicxml lengthens an overfull measure instead of dropping notes`
+- `musicxml completes cross-staff tuplets with rests`
+- `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`
+- `musicxml applies the pedal to every staff at its exact time and merges stop-start into change`
+- `musicxml keeps the level when a level and an accent dynamic meet`
+- `music notation draws voices 5 to 8 like voices 3 and 4`
+- `music notation ties voices 5 to 8 across a bar line`
+- `music notation rolls a chord with a wavy line before it`
+- `music notation draws a pedal mark inside an event at its time`
+- `music notation draws a drum-voice notes track on a percussion staff`
+- `music notation lays out a bar longer than its time signature`
 - `music parse refuses a schema 3 mark in a schema 2 file`
 - `music file writes several sources and a repair record as schema 3`
 - `music file writes a corrected OMR reading as schema 3`
@@ -1682,6 +2382,20 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music score PDF turns SVG paths, colours and transforms into PDF geometry`
 - `music import cancellation and failure preserve the current score`
 - `music kinds route notation files and keep generic XML as text`
+
+- `music progressive render chunks equal the full render to the bit`
+- `music progressive render from the start leaves the renderer ready to patch an edit`
+- `music progressive render from a later place matches the full render below -90 dB`
+- `music progressive render with the compressor off equals the full render`
+- `music player preloads data files on open and on a preset change`
+- `music player plays the first chunk and schedules later chunks back to back`
+- `music player shows preparing until audio arrives and then plays by itself`
+- `music player seeks while playing and sets the start while stopped`
+- `music player clamps a seek to the active loop`
+- `music player asks the worker to render from a seek first`
+- `music render worker streams chunks for a long score and patches a small edit`
+- `music layout maps a cursor x back to its tick`
+- `music Canon plays within a second, shows preparing, and seeks to 1:00`
 - `music MIME types are available to file dialogs and MusicXML cannot be renamed as text`
 - `desktop music associations register each notation MIME type`
 
@@ -1697,7 +2411,7 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6486443.mxl`
 - `musicxml preserves short rests, dotted values, forward gaps and bar-end directions`
 - `musicxml reads text crescendos as hairpins and lets a new hairpin end the last`
-- `musicxml reports fifth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties`
+- `musicxml reports ninth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties`
 
 - `worker render errors reject pending samples and playback without leaving rendering busy`
 - `the real render worker reports a zero-tempo failure and renders the corrected score`

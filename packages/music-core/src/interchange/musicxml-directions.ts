@@ -172,6 +172,8 @@ export interface DirectionResult {
   staff?: string
   /** the rit. or accel. as written */
   rampWords?: string
+  /** `<sound damper-pedal>`: the pedal when no pedal mark is written with it */
+  pedal?: 'down' | 'up'
 }
 /**
  * Two marks of one kind on one event: a hairpin that starts there also ends the one
@@ -183,6 +185,9 @@ export function mergeMark<T>(key: string, before: T | undefined, next: T): T | u
   if (key === 'rehearsal') return `${before} ${next}` as T
   if (key === 'hairpin' && (before === 'end' || next === 'end'))
     return (before === 'end' ? next : before) as T
+  // a lift then a press at one event is a pedal change; otherwise the later state holds
+  if (key === 'pedal')
+    return (next === 'down' && (before === 'up' || before === 'change') ? 'change' : next) as T
   return undefined
 }
 
@@ -280,6 +285,7 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
   }
   for (const sound of [...children(node, 'sound')])
     readSound(sound, result, report, marks.dyn ?? null)
+  if (result.pedal && !marks.pedal) marks.pedal = result.pedal
   if (rampWords) result.rampWords = rampWords
   if (Object.keys(marks).length)
     result.marks.push({
@@ -312,6 +318,11 @@ export function readSound(
       continue
     }
     if (key === 'pizzicato') continue
+    if (key === 'damper-pedal') {
+      // the sustain pedal as a playback setting: yes, no or a depth 0-100
+      result.pedal = v === 'no' || Number(v) === 0 ? 'up' : 'down'
+      continue
+    }
     if (key === 'tempo') {
       const bpm = Number(v)
       if (!(bpm >= 1 && bpm <= 1000))

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 // Bundles the CLI and every workspace engine it uses into one CommonJS file,
 // dist/gladoffice.cjs, and copies the runtime assets beside it: the PDFium and
-// spreadsheet WASM binaries, the agent skill, the design catalog, the page script
+// spreadsheet WASM binaries, the music MP3 encoder and synthesizer data, the agent skill, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs) and the licenses
 // (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
 // jsdom stays external (it reads its own files at run time) and is
@@ -55,6 +55,12 @@ function assets() {
       'gladoffice_xlsx_wasm_bg.wasm',
     ],
     [join(repo, 'skills/gladoffice/SKILL.md'), 'skills/gladoffice/SKILL.md'],
+    // music: the editor's MP3 encoder and the synthesizer's data files (docs/spec/music.md)
+    [join(repo, 'apps/music/src/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
+    ...readdirSync(join(repo, 'packages/music-core/models')).map((name) => [
+      join(repo, 'packages/music-core/models', name),
+      `music-models/${name}`,
+    ]),
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'NOTICE'), 'NOTICE'],
@@ -85,10 +91,13 @@ async function bundle() {
     // for asset lookups, so give them the bundle's own location.
     define: {
       'import.meta.url': '__cliImportMetaUrl',
+      // Vite-only: the music library's strings fall back to English, its files to the CLI's reader
+      'import.meta.glob': '__cliImportMetaGlob',
+      'import.meta.env': '__cliImportMetaEnv',
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },
     banner: {
-      js: "const __cliImportMetaUrl = require('node:url').pathToFileURL(__filename).href;",
+      js: "const __cliImportMetaUrl = require('node:url').pathToFileURL(__filename).href; const __cliImportMetaGlob = () => ({}); const __cliImportMetaEnv = {};",
     },
     jsx: 'automatic',
     // third-party licenses go to THIRD-PARTY-LICENSES.txt (below), not into the bundle

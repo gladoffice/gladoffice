@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Events that tools/lilypond/events.ly records for cross.ly (LilyPond 2.24.4).
+score	1
+context	Global4	Global		
+context	Score3	Score	\new	Global4
+context	PianoStaff2	PianoStaff		Score3
+context	Staff1	Staff	up	PianoStaff2
+staff	Staff1	name=	short=	midi=	group=PianoStaff2	groupname=Piano	trans=	clef=
+context	Voice5	Voice		Staff1
+note	0/1	0/1	Staff1	Voice5	pitch=1/0/0/1	key=72	drum=	dur=3/0/1/1	marks=	grace=
+timing	0/1	0/1			bar=1	pos=0/1	len=1/1	sig=4/4	timing=1
+tempo	0/1	0/1			wpm=15/1
+note	1/8	0/1	Staff1	Voice5	pitch=1/1/0/1	key=74	drum=	dur=3/0/1/1	marks=	grace=
+context	Staff6	Staff	down	PianoStaff2
+staff	Staff6	name=	short=	midi=	group=PianoStaff2	groupname=Piano	trans=	clef=clefs.F/2/0
+note	1/4	0/1	Staff6	Voice5	pitch=0/0/0/1	key=60	drum=	dur=3/0/1/1	marks=	grace=
+context	Voice7	Voice		Staff6
+note	1/4	0/1	Staff6	Voice7	pitch=-1/0/0/1	key=48	drum=	dur=1/1/1/1	marks=	grace=
+note	3/8	0/1	Staff6	Voice5	pitch=-1/6/0/1	key=59	drum=	dur=3/0/1/1	marks=	grace=
+note	1/2	0/1	Staff1	Voice5	pitch=1/0/0/1	key=72	drum=	dur=1/0/1/1	marks=	grace=
+timing	1/1	0/1			bar=2	pos=0/1	len=1/1	sig=4/4	timing=1
+end	1/1	0/1		

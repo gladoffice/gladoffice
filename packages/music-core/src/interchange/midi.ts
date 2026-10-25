@@ -269,14 +269,26 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
   ) => {
     const index = midiBarAt(bars, at),
       bar = bars[index]!
+    // a tempo inside a bar stays at its tick (schema 3 `tempoAt`)
+    const tick = Math.round(at - bar.start)
+    if (field === 'tempo' && tick > 0 && tick < bar.ticks) {
+      if (Math.abs(tick - (at - bar.start)) > 1e-8)
+        add(event, 'approximated', 'mid-bar tempo rounded to a whole tick')
+      const list = (bar.bar.tempoAt ??= [])
+      // two tempos at one tick: the first lasts no time, so only the last is kept
+      const same = list.find((t) => t.at === tick)
+      if (same) same.bpm = value as number
+      else list.push({ at: tick, bpm: value as number })
+      return
+    }
     if (Math.abs(at - bar.start) > 1e-8)
       add(
         event,
         'approximated',
         `${field === 'tempo' ? 'tempo' : 'key'} change mid-bar moved to the bar start`,
       )
-    if (bar.bar[field] !== undefined)
-      add(event, 'approximated', `multiple ${field} changes in one bar; last change used`)
+    if (field === 'key' && bar.bar.key !== undefined)
+      add(event, 'approximated', 'multiple key changes in one bar; last change used')
     if (field === 'tempo') bar.bar.tempo = value as number
     else bar.bar.key = value as string
   }

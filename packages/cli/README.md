@@ -68,6 +68,16 @@ gladoffice design apply-template deck.glad --template <id> [--sample-content]   
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 GLADOFFICE_DECISIONS=jev TYPESAFE_API_KEY=… gladoffice design write deck.glad --content slides.json --template <id>   # page roles decided by Jev
 
+gladoffice music create --out song.gladmusic [--title Dawn] [--key "D major"] [--bpm 84] [--meter 3/4] [--chords "D | A7 | Bm G | D"] [--style ballad]
+gladoffice music read song.gladmusic [--section a] --json    # summary + the score text the in-app AI reads
+gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--out copy.gladmusic]   # every op of the editor (`gladoffice guide music`)
+gladoffice music check song.gladmusic --json
+gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3] [--bits 24] [--start 0 --end 30]
+gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
+gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--limit 5] [--lang fr]
+gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
+gladoffice convert song.gladmusic --to musicxml|mid          # and score.musicxml|.mxl|.mid --to gladmusic
+
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 
@@ -94,6 +104,46 @@ stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
 `0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Batches are
 atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
 write what applied and answer `status: "partial"`.
+
+### Music (`.gladmusic`)
+
+`.gladmusic` is the GladOffice music editor's score: sections of bars, notes
+tracks and auto tracks that play patterns from the chord symbols, synthesized
+instruments, a mix and a master. `music read` prints the score as the in-app AI
+reads it; `music apply` runs every op of the editor (notes, expression marks,
+lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
+one atomic batch; `music render` writes WAV or MP3 with the editor's
+synthesizer. Ogg (WebCodecs), FLAC, PDF and PNG, and ABC notation are not
+available in the CLI yet. The library (`music search`, `music open`) is read
+from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`.
+
+#### Music with Claude Code or Codex
+
+```bash
+claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp   # or: gladoffice mcp install codex
+```
+
+Then ask, for example: _"Write a calm waltz in D for my video, 16 bars, and
+give me an MP3."_ The agent calls `create_music` (`key: "D major"`,
+`meter: "3/4"`, `style: "ballad"`, `chords`), `music_read` for the section ids,
+`guide("music", "notes")` for the fields, `music_apply` with the melody
+(`paste` a notes clip, `set_lyrics`, `harmonize`), `music_check`, and
+`music_render` to `waltz.mp3`. For ready-made music it calls
+`music_library_search` (`mood: "calm"`, `use: "video"`) and
+`music_library_open`. The same works without MCP:
+
+```bash
+gladoffice music create --out waltz.gladmusic --key "D major" --meter 3/4 --style ballad
+gladoffice guide music notes
+echo '[{"op":"paste","section":"a","bar":1,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":78,"dur":{"base":2}},{"pitch":76,"dur":{"base":4}}]}}]' \
+  | gladoffice music apply waltz.gladmusic --ops - --json
+gladoffice music check waltz.gladmusic --json
+gladoffice music render waltz.gladmusic --out waltz.mp3
+```
+
+With the GladOffice app open, `live_connect` gives the agent the open music
+editor instead: `live_tab_execute` with `music_apply` edits the open score, one
+undoable step per batch.
 
 ### Designs (`.glad`)
 
@@ -187,14 +237,14 @@ Only the `gladoffice` key is touched; an entry of that name starting another
 program is reported as `occupied` and left alone unless `--force`.
 
 The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
-`docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `text_apply`,
+`docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `music_apply`, `text_apply`,
 `convert`, …), each parameter taken from the command's own option list. Ops,
 cell lists, specs and Markdown are passed inline. The apply tools list their
 ops by name only and the model reads a group's fields with the `guide` tool
 before its first op (`guide <domain> --json` has each op's JSON schema), so the
-tool list stays near 46 KB; `cells` and `data` keep their schemas. The op
+tool list stays near 55 KB; `cells` and `data` keep their schemas. The op
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
-`…/slides`, `…/design`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
+`…/slides`, `…/design`, `…/music`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
 (`src/mcp/deck.ts`). `template_search`, `apply_template` and `write_content`
 are the template tools: write a presentation as content by role and lay it out

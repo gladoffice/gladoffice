@@ -14,13 +14,16 @@ import {
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
 import {
+  drumStroke,
   fromNote,
+  isDrumPreset,
   ottavaBar,
   slurStep,
   staffVoices,
   timeOrder,
   timeStaff,
   trillOut,
+  type Clef,
   type StaffEvent,
 } from './staff-events'
 
@@ -134,7 +137,17 @@ function natural(bar: FlowBar): number {
   return 28 + Math.max(rhythm, (34 * bar.ticks) / TICKS_PER_QUARTER)
 }
 
-export function clefFor(doc: MusicDoc, track: string): 'treble' | 'bass' {
+/** A notes track's staff events in one bar; a drum voice's notes become kit strokes. */
+export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: number) {
+  const events = barEvents(doc, bar, track, ticks).map(fromNote)
+  const preset = doc.tracks.find((t) => t.id === track)?.instrument.preset
+  return preset && isDrumPreset(preset) ? events.map(drumStroke(preset)) : events
+}
+
+/** A notes track's clef: percussion for a drum voice, else bass when most notes are low. */
+export function clefFor(doc: MusicDoc, track: string): Clef {
+  const preset = doc.tracks.find((t) => t.id === track)?.instrument.preset
+  if (preset && isDrumPreset(preset)) return 'percussion'
   let low = 0,
     all = 0
   for (const section of doc.sections)
@@ -272,7 +285,7 @@ export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
       sectionName: section.name,
       sectionStart: i === 0,
       bar: i + 1,
-      events: tracks.map((t) => barEvents(doc, bar, t.id, contexts[i]!.ticks).map(fromNote)),
+      events: tracks.map((t) => trackBarEvents(doc, bar, t.id, contexts[i]!.ticks)),
       chords: bar.chords ?? [],
     }))
   })
@@ -284,7 +297,7 @@ export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
 }
 
 /** Cursor grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
-export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
+function cursorGrid(bar: DrawnBar, barTicks: number): [number, number][] {
   const at = new Map<number, number>()
   for (const staff of bar.staves)
     for (const e of staff.events) {
@@ -293,11 +306,28 @@ export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
     }
   if (!at.has(0)) at.set(0, bar.notesX)
   at.set(barTicks, bar.x + bar.width)
-  const grid = [...at.entries()].sort((a, b) => a[0] - b[0])
+  return [...at.entries()].sort((a, b) => a[0] - b[0])
+}
+
+/** The cursor's x at `tick` into the bar. */
+export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
+  const grid = cursorGrid(bar, barTicks)
   for (let i = 0; i < grid.length - 1; i++) {
     const [t0, x0] = grid[i]!,
       [t1, x1] = grid[i + 1]!
     if (tick < t1) return x0 + ((Math.max(tick, t0) - t0) / (t1 - t0)) * (x1 - x0)
   }
   return bar.x + bar.width
+}
+
+/** The tick the cursor stands at for `x` in the bar: the inverse of `cursorX`. */
+export function tickAtX(bar: DrawnBar, x: number, barTicks: number): number {
+  const grid = cursorGrid(bar, barTicks)
+  if (x <= grid[0]![1]) return 0
+  for (let i = 0; i < grid.length - 1; i++) {
+    const [t0, x0] = grid[i]!,
+      [t1, x1] = grid[i + 1]!
+    if (x < x1) return x1 > x0 ? t0 + ((x - x0) / (x1 - x0)) * (t1 - t0) : t0
+  }
+  return barTicks
 }

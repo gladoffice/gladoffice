@@ -92,22 +92,23 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
 - **Prompts.** Each editor's system prompt tells the model to read the topic before the
   first op or tool of it.
 - **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
-  `design_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
+  `design_apply`, `music_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
   `gladoffice guide <domain> [group|op]` return each group's fields (design prints its
   typed signatures), and `guide <domain> --json` keeps each op's JSON schema. The
   `--compact-schemas` option is gone: the default is smaller than it was.
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
   about 4 bytes a token), measured 2026-10-17 with every optional tool offered:
 
-  | Catalog                        | Before   | After   | Test limit |
-  | ------------------------------ | -------- | ------- | ---------- |
-  | MCP tool list (35 tools)       | 113.6 KB | 45.9 KB | 48 KiB     |
-  | Docs                           | 57.1 KB  | 32.7 KB | 36,000     |
-  | PDF                            | 35.2 KB  | 23.7 KB | 26,000     |
-  | Design, Website & App, Slides  | 27.4 KB  | 12.3 KB | 14,500     |
-  | the same, styled, with a brief | —        | 14.9 KB | 15,500     |
-  | Sheets                         | 14.2 KB  | 14.1 KB | 15,500     |
-  | Code & Text                    | 2.8 KB   | 2.8 KB  | none       |
+  | Catalog                                         | Before   | After   | Test limit |
+  | ----------------------------------------------- | -------- | ------- | ---------- |
+  | MCP tool list (35 tools)                        | 113.6 KB | 45.9 KB | 48 KiB     |
+  | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
+  | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
+  | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
+  | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 14,500     |
+  | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
+  | Sheets                                          | 14.2 KB  | 14.1 KB | 15,500     |
+  | Code & Text                                     | 2.8 KB   | 2.8 KB  | none       |
 
 Acceptance:
 
@@ -279,9 +280,9 @@ letterSpacing?}` (read): the size a text takes before it is placed, measured as 
   unbreakable word gets its real width); `lines` counts each paragraph's lines, and
   paragraph spacing or a larger run adds height, not lines. With `id` the element's text
   and style are measured, the other fields overriding them (`measure_text measures a
-  text's lines and height at a width`, `measure_text's natural width is the text's own
-  advance, not the narrowest box`, `measure_text counts lines, not paragraph spacing or a
-  larger run`).
+text's lines and height at a width`, `measure_text's natural width is the text's own
+advance, not the narrowest box`, `measure_text counts lines, not paragraph spacing or a
+larger run`).
 - **Library pictures** (with a template library that carries the picture library):
   `picture_search {query?, id?, limit?}` (read) lists library pictures: `query` words
   match the pictures' subjects (`business/finance`, `food/desserts-baking`, …) and styles
@@ -487,7 +488,7 @@ layouter: in the app Pretext with the faces loaded (as `measure_text` and
   (one page) and `overlay` (a directory for the PNGs, returned as images by MCP;
   `--overlay <dir>`).
 - **Result.** `issues`: `{n, check, severity, page, ids, box: [x, y, w, h], message,
-  fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
+fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
   60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
   as its usual check issues (`warn` is `warning`).
 - **Checks** (`check` code: what, severity):
@@ -565,7 +566,7 @@ layouter: in the app Pretext with the faces loaded (as `measure_text` and
   the same rulers, boxes and numbers.
 - **Guidance.** The system prompt says to run `design_check` before calling a page
   done and to fix its errors and warnings; `guide check` (CLI `gladoffice guide
-  design check`) explains each check and its fix.
+design check`) explains each check and its fix.
 
 Acceptance (`packages/artboard/src/agent/critic.test.ts`, a positive and a negative
 fixture per check):

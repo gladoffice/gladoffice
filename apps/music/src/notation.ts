@@ -30,6 +30,7 @@ import {
   StaveConnector,
   StaveNote,
   StaveTie,
+  Stroke,
   Tremolo,
   VexFlow,
   Voice,
@@ -37,6 +38,7 @@ import {
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
 import {
   TICKS_PER_WHOLE,
+  VOICE_NUMBERS,
   durationTicks,
   spell,
   type KeyInfo,
@@ -288,9 +290,20 @@ export function staveNotes(
       accent: '\ue4a0',
       tenuto: '\ue4a4',
       fermata: '\ue4c0',
+      staccatissimo: '\ue4a6',
+      marcato: '\ue4ac',
     }
     for (const art of event.art ?? [])
       note.addModifier(new Articulation(arts[art]).setPosition(Modifier.Position.ABOVE), 0)
+    // A rolled chord: a wavy line before it, ending in a downward arrowhead for `down`.
+    if (event.arp && !rest && !event.perc?.length && keys.length > 1)
+      note.addModifier(
+        new Stroke(
+          event.arp === 'down' ? Stroke.Type.ROLL_UP : Stroke.Type.ARPEGGIO_DIRECTIONLESS,
+          { allVoices: false },
+        ),
+        0,
+      )
     if (event.orn && !rest) {
       const ornament = new Ornament(ORNAMENT_CODES[event.orn.type])
       if (event.orn.type === 'delayedTurn' || event.orn.type === 'delayedInvertedTurn')
@@ -326,6 +339,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     index: number
     voice: VoiceNo
     stave: Stave
+    /** the bar's length in ticks */
+    barTicks: number
     /** the bar has several voices on this staff: stems follow the voice */
     multi: boolean
   }
@@ -487,6 +502,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           note: notes[i]!,
           voice: v,
           stave: staves[s]!,
+          barTicks,
           multi,
         }))
         const main = placed.filter((p) => !p.event.grace)
@@ -881,7 +897,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       })
     }
     const incoming = spec.staves[s]!.trillIn ?? []
-    for (const v of [1, 2, 3, 4] as const) {
+    for (const v of VOICE_NUMBERS) {
       const own = line.filter((p) => p.voice === v && !p.event.grace)
       if (!own.length) continue
       let run: { x: number; y: number } | undefined
@@ -972,8 +988,43 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           .fill()
       }
     })
+  /** A pedal mark under the staff: Ped., * or both (a change), at its anchor's x. */
+  const pedalMark = (
+    anchor: StaveNote | { getAbsoluteX(): number; checkStave(): Stave },
+    pedal: 'down' | 'up' | 'change',
+    data: Record<string, string> = {},
+  ) =>
+    group(
+      'music-pedal',
+      () =>
+        new PedalMarking([anchor as StaveNote])
+          .setCustomText(pedal === 'down' ? 'Ped.' : pedal === 'up' ? '*' : '* Ped.')
+          .setLine(2)
+          .setContext(context)
+          .draw(),
+      data,
+    )
+  /**
+   * The x of a tick inside p's bar: between the staff's neighbouring onsets (any voice),
+   * in proportion to time, as the playback cursor; the bar's end closes the grid.
+   */
+  const timeX = (line: Placed[], p: Placed, tick: number) => {
+    const at = new Map<number, number>()
+    for (const q of line)
+      if (q.stave === p.stave && !q.event.grace && q.ticks > 0 && q.ticks < q.barTicks)
+        at.set(q.start, Math.min(at.get(q.start) ?? Infinity, q.note.getAbsoluteX()))
+    at.set(p.start, p.note.getAbsoluteX())
+    at.set(p.barTicks, p.stave.getX() + p.stave.getWidth())
+    const grid = [...at.entries()].filter(([t]) => t >= p.start).sort((a, b) => a[0] - b[0])
+    for (let i = 0; i < grid.length - 1; i++) {
+      const [t0, x0] = grid[i]!,
+        [t1, x1] = grid[i + 1]!
+      if (tick < t1) return x0 + ((tick - t0) / (t1 - t0)) * (x1 - x0)
+    }
+    return grid.at(-1)![1]
+  }
   lines.forEach((line, s) => {
-    for (const v of [1, 2, 3, 4] as const) {
+    for (const v of VOICE_NUMBERS) {
       const own = line.filter((p) => p.voice === v && !p.event.grace)
       const incoming = spec.staves[s]!.tieInVoices ?? (spec.staves[s]!.tieIn ? [1] : [])
       if (incoming.includes(v) && own[0] && !isRest(own[0].event)) drawTie(undefined, own[0])
@@ -1050,17 +1101,14 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         words = p.event.hairpinText ? (p.event.hairpinText.dashes ? 'dashes' : 'plain') : undefined
         opening = p
       } else if (p.event.hairpinText) textHairpin(p, p.event.hairpinText.text, p, 0, false)
-      if (p.event.pedal)
-        group('music-pedal', () => {
-          // A one-mark TEXT group anchors at the onset, including up and change.
-          const down = p.event.pedal === 'down',
-            up = p.event.pedal === 'up'
-          const marker = new PedalMarking([p.note])
-            .setCustomText(down ? 'Ped.' : up ? '*' : '* Ped.')
-            .setLine(2)
-            .setContext(context)
-          marker.draw()
-        })
+      if (p.event.pedal) pedalMark(p.note, p.event.pedal)
+      for (const { at, pedal } of p.event.pedalAt ?? [])
+        pedalMark(
+          // A one-mark TEXT group reads only the anchor's x and stave.
+          { getAbsoluteX: () => timeX(line, p, p.start + at), checkStave: () => p.stave },
+          pedal,
+          { at: String(at) },
+        )
     }
     if (hairpin) hair()
     drawTrillLines(s, line)

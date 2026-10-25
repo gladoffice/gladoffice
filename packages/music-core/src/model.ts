@@ -20,7 +20,16 @@ export interface Duration {
   base: DurationBase
   dots?: 1 | 2
 }
-export const ARTICULATIONS = ['staccato', 'accent', 'tenuto', 'fermata'] as const
+/** Schema 2's articulations; staccatissimo and marcato are schema 4. */
+export const ARTICULATIONS = [
+  'staccato',
+  'accent',
+  'tenuto',
+  'fermata',
+  'staccatissimo',
+  'marcato',
+] as const
+export const SCHEMA4_ARTICULATIONS: readonly Articulation[] = ['staccatissimo', 'marcato']
 export type Articulation = (typeof ARTICULATIONS)[number]
 /** Schema 2's dynamics; the schema 3 ones follow. */
 export const BASIC_DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
@@ -76,6 +85,12 @@ export function accentLevels(dyn: AccentDynamic, before: number): { peak: number
 }
 export type Hairpin = 'cresc' | 'dim' | 'end'
 export type Pedal = 'down' | 'up' | 'change'
+/** A sustain pedal mark inside an event: ticks after its start (schema 4). */
+export interface PedalAt {
+  at: number
+  pedal: Pedal
+}
+export type Arpeggio = 'up' | 'down'
 export type GraceKind = 'acciaccatura' | 'appoggiatura'
 /** Slurs that end and start at an event, by number (docs/spec/music.md, Schema 3). */
 export interface SlurMarks {
@@ -144,8 +159,8 @@ export interface NoteEvent {
   tie?: true | number[]
   /** linear amplitude 0-1; 1 when omitted */
   vel?: number
-  /** the track's voice 2 to 4; voice 1 when omitted */
-  voice?: 2 | 3 | 4
+  /** the track's voice 2 to 8 (5 to 8: schema 4); voice 1 when omitted */
+  voice?: Exclude<VoiceNo, 1>
   /** starts a tuplet group */
   tuplet?: Tuplet
   /** takes no bar time */
@@ -165,6 +180,28 @@ export interface NoteEvent {
   /** expression text written at this event */
   words?: string[]
   rehearsal?: string
+  // schema 4
+  /** a rolled chord, from the lowest pitch (up) or the highest (down) */
+  arp?: Arpeggio
+  /** the velocity of each `chord` pitch, in its order */
+  chordVel?: number[]
+  /** sustain pedal marks inside the event */
+  pedalAt?: PedalAt[]
+  /** sung syllables, one per verse, in verse order */
+  lyric?: Lyric[]
+  /** the chord's pitches sound as one voice of the instrument, as an auto pad's chord does */
+  blend?: true
+}
+/** Where a syllable sits in its word; a whole word has none (docs/spec/music.md, Lyrics). */
+export type Syllabic = 'begin' | 'middle' | 'end'
+export const LYRIC_VERSES = 8
+export interface Lyric {
+  text: string
+  /** 1 to 8; 1 when omitted */
+  verse?: number
+  syllabic?: Syllabic
+  /** the syllable holds over the following notes (a melisma line) */
+  extend?: true
 }
 export interface ChordSlot {
   /** 1-based whole beat of the bar */
@@ -217,7 +254,10 @@ export interface Bar {
   /** changes at the bar's start, held to the next change in the section */
   key?: string
   timeSig?: TimeSig
-  /** ticks this bar lasts instead of its time signature's: a pickup, or the bar completing one */
+  /**
+   * ticks this bar lasts instead of its time signature's: a pickup, or the bar completing
+   * one; longer (schema 4): an irregular measure as a source writes it
+   */
   partial?: number
   tempo?: number
   ramp?: TempoRamp
@@ -391,8 +431,8 @@ export const rests = (ticks: number): NoteEvent[] =>
 
 // ── voices, tuplets and grace notes ───────────────────────────────────
 
-export type VoiceNo = 1 | 2 | 3 | 4
-export const VOICE_NUMBERS: VoiceNo[] = [1, 2, 3, 4]
+export type VoiceNo = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+export const VOICE_NUMBERS: VoiceNo[] = [1, 2, 3, 4, 5, 6, 7, 8]
 export const voiceOf = (event: NoteEvent): VoiceNo => event.voice ?? 1
 /** The events of one voice, in order. */
 export const voiceEvents = (events: NoteEvent[], voice: VoiceNo): NoteEvent[] =>

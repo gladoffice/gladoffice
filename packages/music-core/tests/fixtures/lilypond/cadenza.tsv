@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Hand-written in the recorder's format: a cadenza bar of six quarters (timing off), a bar
+# that LilyPond's timing cuts short, and a length-less rest as \partCombine writes it.
+score	1
+context	Global3	Global		
+context	Score2	Score		Global3
+context	Staff1	Staff		Score2
+staff	Staff1	name=	short=	midi=	group=	groupname=	trans=
+context	Voice4	Voice		Staff1
+note	0/1	0/1	Staff1	Voice4	pitch=0/0/0/1	key=60	drum=	dur=0/0/1/1	marks=	grace=
+timing	0/1	0/1			bar=1	pos=0/1	len=1/1	sig=4/4	timing=1
+note	4/4	0/1	Staff1	Voice4	pitch=0/1/0/1	key=62	drum=	dur=2/0/1/1	marks=	grace=
+timing	1/1	0/1			bar=2	pos=0/1	len=1/1	sig=4/4	timing=0
+note	5/4	0/1	Staff1	Voice4	pitch=0/2/0/1	key=64	drum=	dur=2/0/1/1	marks=	grace=
+note	6/4	0/1	Staff1	Voice4	pitch=0/3/0/1	key=65	drum=	dur=2/0/1/1	marks=	grace=
+note	7/4	0/1	Staff1	Voice4	pitch=0/4/0/1	key=67	drum=	dur=2/0/1/1	marks=	grace=
+note	8/4	0/1	Staff1	Voice4	pitch=0/5/0/1	key=69	drum=	dur=2/0/1/1	marks=	grace=
+note	9/4	0/1	Staff1	Voice4	pitch=0/6/0/1	key=71	drum=	dur=2/0/1/1	marks=	grace=
+note	5/2	0/1	Staff1	Voice4	pitch=1/0/0/1	key=72	drum=	dur=1/0/1/1	marks=	grace=
+timing	5/2	0/1			bar=3	pos=0/1	len=1/1	sig=4/4	timing=1
+mmrest	3/1	0/1	Staff1	Voice4	dur=
+note	3/1	0/1	Staff1	Voice4	pitch=1/1/0/1	key=74	drum=	dur=0/0/1/1	marks=	grace=
+timing	3/1	0/1			bar=4	pos=0/1	len=1/1	sig=4/4	timing=1
+end	4/1	0/1		

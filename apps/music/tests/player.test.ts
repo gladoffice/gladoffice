@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MusicRenderer, newScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
-import type { RenderRequest } from '../src/render-worker'
+import type { RenderRequest, WorkerRequest } from '../src/render-worker'
 
 class RenderWorker extends EventTarget {
   static latest: RenderWorker
@@ -11,8 +11,9 @@ class RenderWorker extends EventTarget {
     super()
     RenderWorker.latest = this
   }
-  postMessage(request: RenderRequest) {
-    this.requests.push(request)
+  postMessage(request: WorkerRequest) {
+    // preloads and seeks are covered in player-progressive.test.ts
+    if (!request.type || request.type === 'render') this.requests.push(request)
   }
   reply(data: unknown) {
     this.dispatchEvent(new MessageEvent('message', { data }))
