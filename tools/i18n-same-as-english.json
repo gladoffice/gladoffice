@@ -270,6 +270,7 @@
   "apps/music/src/i18n|track_pad": ["es", "pt", "it", "nl", "pl", "id", "ms"],
   "apps/music/src/i18n|track_snare": ["de", "nl", "id"],
   "apps/music/src/i18n|tremolo": ["de", "it", "nl", "pl", "cs", "vi", "id", "ms"],
+  "apps/music/src/i18n|triplet": ["ms"],
   "apps/music/src/i18n|unit_cents": ["fr", "es", "pt", "nl", "vi"],
   "apps/music/src/i18n|unit_Hz": "*",
   "apps/music/src/i18n|unit_s": "*",
