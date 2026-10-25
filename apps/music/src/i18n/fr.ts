@@ -417,7 +417,7 @@ export default {
   rhythm: 'Rythme',
   tie: 'Lier à la note suivante',
   triplet: 'Triolet',
-  playOnEntry: 'Jouer les notes à la saisie',
+  playOnEntry: 'Écouter en écrivant',
   playOnEntryTooltip: 'Jouer chaque note lorsque vous l’écrivez ou la déplacez',
   tieNeedsSamePitch:
     'Une liaison relie deux notes de même hauteur. Modifiez d’abord la note suivante.',

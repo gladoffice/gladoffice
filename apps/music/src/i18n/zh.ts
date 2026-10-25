@@ -404,7 +404,7 @@ export default {
   rhythm: '节奏',
   tie: '连接到下一个音符的连音线',
   triplet: '三连音',
-  playOnEntry: '输入时播放音符',
+  playOnEntry: '边写边听',
   playOnEntryTooltip: '在写入或移动每个音符时播放它',
   tieNeedsSamePitch: '连音线连接两个音高相同的音符。请先修改下一个音符。',
   tupletInTheWay: '有三连音挡住了。请先移除三连音（R）。',

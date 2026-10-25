@@ -414,7 +414,7 @@ export default {
   rhythm: 'Ritmo',
   tie: 'Lega alla nota successiva',
   triplet: 'Terzina',
-  playOnEntry: 'Riproduci le note all’inserimento',
+  playOnEntry: 'Ascolta mentre scrivi',
   playOnEntryTooltip: 'Riproduci ogni nota mentre la scrivi o la sposti',
   tieNeedsSamePitch:
     'Una legatura unisce due note della stessa altezza. Cambia prima la nota successiva.',

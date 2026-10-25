@@ -418,7 +418,7 @@ export default {
   rhythm: 'Ritmo',
   tie: 'Ligar à nota seguinte',
   triplet: 'Tercina',
-  playOnEntry: 'Tocar notas ao inserir',
+  playOnEntry: 'Ouvir ao escrever',
   playOnEntryTooltip: 'Tocar cada nota ao escrevê-la ou movê-la',
   tieNeedsSamePitch:
     'Uma ligadura une duas notas da mesma altura. Altere primeiro a nota seguinte.',

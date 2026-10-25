@@ -412,7 +412,7 @@ export default {
   rhythm: 'Rytmus',
   tie: 'Spojit s další notou',
   triplet: 'Triola',
-  playOnEntry: 'Přehrát noty při zadání',
+  playOnEntry: 'Slyšet při psaní',
   playOnEntryTooltip: 'Přehrát každou notu při psaní nebo přesunu',
   tieNeedsSamePitch: 'Ligatura spojuje dvě noty stejné výšky. Nejprve změňte další notu.',
   tupletInTheWay: 'Triola překáží. Nejprve triolu odstraňte (R).',

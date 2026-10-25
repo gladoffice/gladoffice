@@ -97,7 +97,7 @@ export const en = {
   rhythm: 'Rhythm',
   tie: 'Tie to the next note',
   triplet: 'Triplet',
-  playOnEntry: 'Play notes on entry',
+  playOnEntry: 'Hear notes while writing',
   playOnEntryTooltip: 'Play each note as you write or move it',
   tieNeedsSamePitch: 'A tie joins two notes of the same pitch. Change the next note first.',
   tupletInTheWay: 'A triplet is in the way. Remove the triplet first (R).',

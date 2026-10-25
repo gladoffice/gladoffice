@@ -414,7 +414,7 @@ export default {
   rhythm: 'Rytm',
   tie: 'Połącz łukiem z następną nutą',
   triplet: 'Triola',
-  playOnEntry: 'Odtwarzaj nuty podczas wprowadzania',
+  playOnEntry: 'Słuchaj podczas pisania',
   playOnEntryTooltip: 'Odtwarzaj każdą nutę podczas pisania lub przesuwania',
   tieNeedsSamePitch: 'Łuk łączy dwie nuty o tej samej wysokości. Najpierw zmień następną nutę.',
   tupletInTheWay: 'Triola stoi na przeszkodzie. Najpierw usuń triolę (R).',

@@ -409,7 +409,7 @@ export default {
   rhythm: 'Ritme',
   tie: 'Ikat ke not berikutnya',
   triplet: 'Triol',
-  playOnEntry: 'Mainkan not saat dimasukkan',
+  playOnEntry: 'Dengar saat menulis',
   playOnEntryTooltip: 'Mainkan setiap not saat Anda menulis atau memindahkannya',
   tieNeedsSamePitch:
     'Garis ikat menyambung dua not dengan tinggi nada sama. Ubah not berikutnya terlebih dahulu.',

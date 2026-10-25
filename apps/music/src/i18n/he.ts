@@ -408,7 +408,7 @@ export default {
   rhythm: 'קצב',
   tie: 'קשירה לתו הבא',
   triplet: 'שלשה',
-  playOnEntry: 'נגינת תווים בהזנה',
+  playOnEntry: 'שמיעה תוך כדי כתיבה',
   playOnEntryTooltip: 'נגינת כל תו בזמן כתיבתו או הזזתו',
   tieNeedsSamePitch: 'קשת קשירה מחברת שני תווים באותו גובה. שנו קודם את התו הבא.',
   tupletInTheWay: 'שלשה חוסמת את הדרך. הסירו קודם את השלשה (R).',

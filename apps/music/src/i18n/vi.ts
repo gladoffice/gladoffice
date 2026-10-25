@@ -408,7 +408,7 @@ export default {
   rhythm: 'Nhịp điệu',
   tie: 'Nối với nốt kế tiếp',
   triplet: 'Nốt chùm ba',
-  playOnEntry: 'Phát nốt khi nhập',
+  playOnEntry: 'Nghe khi viết nốt',
   playOnEntryTooltip: 'Phát từng nốt khi bạn viết hoặc di chuyển',
   tieNeedsSamePitch: 'Dấu nối liên kết hai nốt cùng cao độ. Hãy đổi nốt kế tiếp trước.',
   tupletInTheWay: 'Một nốt chùm ba đang cản trở. Hãy xóa nốt chùm ba trước (R).',

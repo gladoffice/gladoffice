@@ -416,7 +416,7 @@ export default {
   rhythm: 'Ritmo',
   tie: 'Ligar con la nota siguiente',
   triplet: 'Tresillo',
-  playOnEntry: 'Reproducir notas al introducirlas',
+  playOnEntry: 'Escuchar al escribir',
   playOnEntryTooltip: 'Reproducir cada nota al escribirla o moverla',
   tieNeedsSamePitch:
     'Una ligadura une dos notas de la misma altura. Cambia primero la nota siguiente.',

@@ -412,7 +412,7 @@ export default {
   rhythm: 'リズム',
   tie: '次の音符にタイでつなぐ',
   triplet: '3連符',
-  playOnEntry: '入力時に音を鳴らす',
+  playOnEntry: '入力中に音を聴く',
   playOnEntryTooltip: '音符を書き込んだり移動したりするたびに鳴らします',
   tieNeedsSamePitch: 'タイは同じ音高の2つの音符をつなぎます。先に次の音符を変更してください。',
   tupletInTheWay: '3連符が邪魔になっています。先に3連符を削除してください（R）。',

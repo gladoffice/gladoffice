@@ -409,7 +409,7 @@ export default {
   rhythm: 'लय',
   tie: 'अगले नोट से टाई करें',
   triplet: 'ट्रिपलेट',
-  playOnEntry: 'एंट्री पर नोट बजाएँ',
+  playOnEntry: 'लिखते समय सुनें',
   playOnEntryTooltip: 'हर नोट को लिखते या हिलाते समय बजाएँ',
   tieNeedsSamePitch: 'टाई एक ही पिच के दो नोट जोड़ती है। पहले अगला नोट बदलें।',
   tupletInTheWay: 'एक ट्रिपलेट रास्ते में है। पहले ट्रिपलेट हटाएँ (R)।',

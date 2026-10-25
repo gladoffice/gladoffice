@@ -408,7 +408,7 @@ export default {
   rhythm: '리듬',
   tie: '다음 음표와 붙임줄로 연결',
   triplet: '셋잇단음표',
-  playOnEntry: '입력 시 소리 재생',
+  playOnEntry: '쓰는 동안 듣기',
   playOnEntryTooltip: '음표를 쓰거나 이동할 때마다 소리를 재생합니다',
   tieNeedsSamePitch: '붙임줄은 같은 음높이의 두 음표를 잇습니다. 먼저 다음 음표를 바꾸세요.',
   tupletInTheWay: '셋잇단음표가 방해하고 있습니다. 먼저 셋잇단음표를 제거하세요(R).',

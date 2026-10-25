@@ -415,7 +415,7 @@ export default {
   rhythm: 'Ritme',
   tie: 'Binden aan de volgende noot',
   triplet: 'Triool',
-  playOnEntry: 'Noten afspelen bij invoer',
+  playOnEntry: 'Horen tijdens schrijven',
   playOnEntryTooltip: 'Speel elke noot af terwijl je hem schrijft of verplaatst',
   tieNeedsSamePitch:
     'Een bindboog verbindt twee noten met dezelfde toonhoogte. Wijzig eerst de volgende noot.',

@@ -410,7 +410,7 @@ export default {
   rhythm: 'Rentak',
   tie: 'Ikat kepada nota seterusnya',
   triplet: 'Triplet',
-  playOnEntry: 'Mainkan nota semasa input',
+  playOnEntry: 'Dengar semasa menulis',
   playOnEntryTooltip: 'Mainkan setiap nota semasa anda menulis atau mengalihkannya',
   tieNeedsSamePitch: 'Garis ikat menyambung dua nota yang sama nada. Tukar nota seterusnya dahulu.',
   tupletInTheWay: 'Ada triplet yang menghalang. Buang triplet dahulu (R).',

@@ -418,7 +418,7 @@ export default {
   rhythm: 'Rhythmus',
   tie: 'Mit der nächsten Note binden',
   triplet: 'Triole',
-  playOnEntry: 'Noten bei Eingabe abspielen',
+  playOnEntry: 'Beim Schreiben hören',
   playOnEntryTooltip: 'Jede Note beim Schreiben oder Verschieben abspielen',
   tieNeedsSamePitch:
     'Ein Haltebogen verbindet zwei Noten gleicher Tonhöhe. Ändere zuerst die nächste Note.',
