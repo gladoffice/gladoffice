@@ -528,6 +528,18 @@ function staticOutput(): Plugin {
         const source = resolve(repoRoot, filename)
         if (existsSync(source)) cpSync(source, resolve(licenses, filename))
       }
+      // notices of shipped data and assets that the root NOTICE names by repository path
+      for (const filename of [
+        'packages/stylepick/LICENSE',
+        'packages/stylepick/NOTICE',
+        'apps/pdf/THIRD_PARTY_NOTICES.md',
+        'packages/pptx-artboard/data/table-styles/MICROSOFT-LICENSE.txt',
+      ]) {
+        const source = resolve(repoRoot, filename)
+        if (!existsSync(source)) continue
+        mkdirSync(dirname(resolve(licenses, filename)), { recursive: true })
+        cpSync(source, resolve(licenses, filename))
+      }
       for (const directory of [
         'apps/docs/src/renderer/fonts',
         'packages/ui/src/fonts',

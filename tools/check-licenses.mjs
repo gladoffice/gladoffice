@@ -23,7 +23,6 @@ const ALLOWED = new Set([
   '0BSD',
   'BlueOak-1.0.0',
   'CC0-1.0',
-  'CC-BY-4.0',
   'Zlib',
   'Unlicense',
   'Python-2.0',
@@ -37,6 +36,13 @@ const EXCEPTIONS = {
   '@univerjs/telemetry': 'Apache-2.0',
   // mermaid dependency; ships an MIT `license` file but no package.json field
   khroma: 'MIT',
+}
+
+/** Licences outside the allowlist that were reviewed for one package and version (a new
+ * version of the package fails until it is reviewed again). */
+const REVIEWED = {
+  // MPL-2.0 is file-level copyleft; used unmodified, source offered in NOTICE (Mediabunny)
+  'mediabunny@1.61.6': 'MPL-2.0',
 }
 
 /** Minimal SPDX expression check: OR passes if any branch is allowed,
@@ -123,7 +129,7 @@ while (queue.length) {
       EXCEPTIONS[name]
     if (!license) {
       violations.push(`${name}: no license field (add to EXCEPTIONS after verifying)`)
-    } else if (!isAllowed(license)) {
+    } else if (!isAllowed(license) && REVIEWED[`${dep.name}@${dep.version}`] !== license) {
       violations.push(`${name}: ${license}`)
     }
   }

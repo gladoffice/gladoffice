@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const LEGAL = /^(?:licen[cs]e|copying|notice|copyright|ofl|patents)(?:[._-]|$)/i
-const FONT = /\.(?:otf|ttf|woff2?|pfb)(?:\.gz)?$/i
+// also a content-hashed gzip such as RareHan.ttf-<hash>.gz
+const FONT = /\.(?:otf|ttf|woff2?|pfb)(?:[-.][\w-]*\.gz)?$/i
 const slash = (path) => path.replaceAll('\\', '/')
 const sorted = (items) => [...items].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 const read = (path) => readFileSync(path, 'utf8')
@@ -282,6 +283,13 @@ export function generateWebNotices({
   const pdfCopied = files.filter((path) => slash(relative(dist, path)).startsWith('pdfjs/'))
   if (pdfCopied.length && !packages.some(({ pkg }) => pkg.name === 'pdfjs-dist')) {
     const directory = join(root, 'node_modules/pdfjs-dist')
+    packages.push({ directory, pkg: json(join(directory, 'package.json')) })
+  }
+  // HarfBuzz's subsetter wasm is a copied asset, not a module of the graph: its package
+  // (and the native engine notices the reviewed supplement carries) must still be listed.
+  const hbCopied = files.some((path) => /[/\\]harfbuzz-subset[^/\\]*\.wasm$/.test(path))
+  if (hbCopied && !packages.some(({ pkg }) => pkg.name === 'harfbuzzjs')) {
+    const directory = join(root, 'node_modules/harfbuzzjs')
     packages.push({ directory, pkg: json(join(directory, 'package.json')) })
   }
   for (const { directory, pkg } of packages) {
