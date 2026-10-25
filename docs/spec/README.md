@@ -165,6 +165,9 @@ One line each; the details are in the spec named, and the open questions are in
   encodings under CC0, a Public Domain dedication, MIT or BSD; pieces that would need OMR move
   to the Beta release. The 35 batch 1 pieces already converted from OMR stay, subject to the
   owner's listening review.
+  Owner's picks for OMR before the Alpha release: Vivaldi's Spring (RV 269/I) and the
+  Toreador Song; Offenbach's Can-can uses the CC0 encoding of the anonymous 1862 piano version
+  (an anonymous 1862 print is public domain without the arranger's death date).
 
 ### Decided by the agent (change if you disagree)
 
