@@ -28,9 +28,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### In progress
 
 - [ ] Translation fit of auto-layout websites and apps: owner decision, no 'taller than the original' rule; fit = no overflow or clipping at 1280/768/390 (Codex running) (2026-10-25)
-- [ ] Status bars under the header ground in 260 templates (257 mobile apps): scripted reorder with a render check (Codex running) (2026-10-25) — report: packages/templates/reports/critique-library.md
-- [ ] Lighthouse performance ≥ 95: measure `tools/lighthouse-pages.mjs` on an idle machine first (shared-machine runs swing 30–99); then the editors' start-up blocking time on mobile (Sheets 4.3 s of script), the Home strip's 480 ms mount and its late first thumbnail (desktop largest paint), PDF's 0.12–0.20 layout shift on first open (Codex running) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (about 139 of 244 done, Codex running) (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
+- [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 ### Waiting on the owner
 
@@ -58,6 +57,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [x] Language matrix follow-ups: 47 new UI keys translated in all 19 languages, 16 long labels shortened; Sheets tab labels and new-file sheet names, template category counts and French cursor text localized; existing preview/status/shortcut keys verified. Five-language desktop rerun: 110 screens, no layout findings (2026-10-25)
 - [x] Bug-report strings translated in all 19 languages (zh-TW generated): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
+- [x] Status bars under the header ground: 296 phone templates fixed by sibling reorder; skipped for later: none (no affected ids in `auto-layout-dot-b.md` or `g32*`/`g33*`) (2026-10-25) — report: packages/templates/reports/critique-library.md — commit: 1e25cf1bfb
 - [x] Re-translated the five reworded UI keys (protect tip, chart tip, column chart, new-document notice, pivot overlap) in 19 dictionaries (2026-10-25) — commit: ef0d37b821
 - [x] Translations that overflowed at 70 % (Dot B's 17, Dot 012–019's 68 and older ones): sizes re-fitted (386), 135 texts shortened, 10 keep the original; nothing overflows (2026-10-25) — commit: 5119611e9b
 - [x] Dot B07–B10 held translation files: French no-break spaces into three templates; the 24 own-language metadata files and the zh compatibility files stay held (templates are not translated into their own language) (2026-10-25) — commit: 5991e9c125

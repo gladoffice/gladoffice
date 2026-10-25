@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
   import { nearView } from '@gladoffice/ui/in-view'
@@ -52,6 +51,7 @@
   const width = $derived(bounds?.width ?? 0)
   /** near the screen: a live render; far away, the placeholder (the template stays cached) */
   let near = $state(false)
+  let PageThumbnail = $state<typeof import('../components/canvas/PageThumbnail.svelte').default>()
 
   const ensureLoaded = async () => {
     const wanted = lang
@@ -73,10 +73,17 @@
   })
 
   function loadOnSight() {
-    if (template) return
-    // make sure the fonts used by the preview are requested
-    void ensureLoaded()
-      .then((tpl) => ensureDocumentFonts(tpl))
+    if (template && PageThumbnail) return
+    // Start the JSON request before loading the renderer; offscreen cards need neither.
+    const content = ensureLoaded().then((tpl) =>
+      ensureDocumentFonts({ pages: tpl.pages.slice(0, 1) }),
+    )
+    void Promise.all([content, import('../components/canvas/PageThumbnail.svelte')])
+      .then(async ([, renderer]) => {
+        // Each preview gets its own task after a paint, instead of mounting the whole row.
+        await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+        PageThumbnail = renderer.default
+      })
       .catch(() => undefined)
   }
 </script>
@@ -117,7 +124,7 @@
       style:height={height ? `${height}px` : undefined}
       style:max-height={height ? undefined : '340px'}
     >
-      {#if template && near}
+      {#if template && near && PageThumbnail}
         <!-- fill the card box with a scaled live render of page 1 -->
         <div bind:contentRect={bounds} class="h-full w-full">
           {#if width > 0}

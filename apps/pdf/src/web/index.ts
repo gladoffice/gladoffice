@@ -77,7 +77,10 @@ export async function mountEditor(
   await initI18n(lang);
 
   const releaseScreenTips = installScreenTips();
+  documentStore.setState({ loading: true });
   const root = mount(App, { target: container });
+  // Give the fixed workspace chrome its own task before document initialization.
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
   if (context.file) {
     context.onTitle(context.file.name);
     await openFile({ name: context.file.name, bytes: context.file.bytes.slice() });

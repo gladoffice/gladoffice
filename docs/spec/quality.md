@@ -749,6 +749,49 @@ Home, then created for the first time offline` (`e2e/web/offline.spec.ts`) for D
   (`main > div.relative`). Each needs its own work (splitting the editors' start-up,
   painting the strip's first thumbnails earlier), not a small fix.
 
+- **Startup scheduling** (2026-10-25). Home defers loading its template shelf while
+  an editor is active and cancels pending idle loads; returning Home still loads its
+  daily cards and opens previews normally. Visible cards start loading their template before the page-renderer
+  chunk, and mount live previews in separate tasks after a paint; offscreen cards keep
+  their fixed-size palette placeholders. PDF reserves its sidebar and stage while the
+  first document loads; its chrome gets a separate task before opening the file.
+  The welcome screen is omitted during loading, so the page arrives without moving
+  the workspace. A source that cannot open still shows its password/error dialog.
+  Acceptance (`e2e/web/startup-performance.spec.ts`): `an editor first open leaves the
+Home template strip unloaded until Home is opened`, `an unknown new-document link returns
+to Home with working templates`, `a new PDF paints its page without
+first painting the welcome screen`, `Home draws visible previews and loads the last
+card when scrolled into view`. PDF unit: `a new PDF mounts its document workspace
+without an intermediate welcome screen` (`apps/pdf/tests/app/mount.test.ts`).
+
+  2026-10-25 targeted production-build comparison, including the converter, one run
+  per page and preset. The shared machine had a load of about 9 before and 6–7
+  after; these are diagnostics, not the idle-machine release check. TBT is in ms;
+  long tasks are the audit's listed count / longest duration in ms; LCP is in seconds.
+
+  | Page   | Preset  | TBT before → after | Long tasks before → after | CLS before → after | LCP before → after |
+  | ------ | ------- | -----------------: | ------------------------- | ------------------ | ------------------ |
+  | home   | mobile  |         1998 → 356 | 13 / 1548 → 9 / 323       | 0.0000 → 0.0016    | 2.33 → 2.17        |
+  | home   | desktop |           435 → 88 | 7 / 225 → 3 / 126         | 0.0000 → 0.0003    | 7.67 → 5.55        |
+  | sheets | mobile  |        2546 → 1734 | 17 / 1675 → 12 / 1070     | 0.0022 → 0.0000    | 2.10 → 2.27        |
+  | sheets | desktop |          135 → 304 | 4 / 219 → 5 / 325         | 0.0000 → 0.0000    | 9.14 → 0.50        |
+  | pdf    | mobile  |          336 → 588 | 8 / 278 → 9 / 279         | 0.2013 → 0.0022    | 2.04 → 2.27        |
+  | pdf    | desktop |             70 → 8 | 5 / 100 → 3 / 63          | 0.1197 → 0.0000    | 11.92 → 0.53       |
+
+  Home's mobile shelf-attributed task is 173 → 80 ms. Its renderer is no longer a
+  static import of the strip, and direct `#/new/…` links do not request the hidden shelf.
+  Sheets mobile still lists a 1,070 ms unattributed task and a 294 ms Sheets-bundle
+  task. PDF mobile lists shared-UI tasks of 279 and 174 ms and an unattributed task
+  of 256 ms. Its workspace width stays fixed while opening (the phone E2E), and
+  CLS falls from 0.2013 to 0.0022 on mobile and from 0.1197 to 0 on desktop.
+
+  Blocking time did not improve everywhere: Sheets desktop and PDF mobile are
+  higher in this pass, and Home desktop's largest paint is still late. Performance
+  scores after are Home 89/76, Sheets 69/85 and PDF 82/100 (mobile/desktop); the
+  other three categories are 100 in all six before and after reports. Keep the
+  full Home-and-eight-editors release measurement open until the machine is idle.
+  The build check passes at 85.2 KiB Brotli initial JavaScript (150 KiB cap).
+
 - Real BYOK CORS check with each provider (needs paid keys).
 - Native File System Access save in place in Chrome or Edge.
 - Install as a PWA, then open a `.docx` from the OS.

@@ -56,11 +56,11 @@
   <Ribbon />
   <div class="flex min-h-0 flex-1 flex-col sm:flex-row" data-testid="pdf-workspace">
     <div class="flex min-h-0 min-w-0 flex-1">
-      {#if hasDoc}<LeftPanel />{/if}
+      {#if hasDoc || document.current.loading}<LeftPanel />{/if}
       <main class="relative flex min-w-0 flex-1 flex-col">
         {#if hasDoc}<FindBar />{/if}
         <div class="relative min-h-0 flex-1">
-          {#if hasDoc}<CommentedPageStage />{:else}<WelcomeScreen />{/if}
+          {#if hasDoc}<CommentedPageStage />{:else if !document.current.loading}<WelcomeScreen />{/if}
         </div>
       </main>
     </div>
