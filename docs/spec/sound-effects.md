@@ -311,6 +311,21 @@ is recorded in TODO.md and not built.
   imported one as `{ name }` (never its bytes).
 - `guide animation` lists the sound ids.
 
+## Later: `.gladsound` documents
+
+Owner decision (2026-10-24), after launch, not built:
+
+- Sound effects become declarative JSON documents, `.gladsound`, made of building
+  blocks that `music-core` interprets: oscillators, noise, bells and partials, measured
+  band envelopes, filters, envelopes, repeats with seeded randomness, and reverb.
+- **No executable code.** A `.gladsound` holds data only, never JavaScript: opening
+  someone else's script would run arbitrary code.
+- The 22 built-in recipes are rewritten in this form. Users open one, tweak it, save it
+  as their own sound and use it in Slides.
+- The music editor opens a `.gladsound` in a sound view (waveform, layer list,
+  parameter sliders, play, export WAV), not on a staff. Later still: an effects track in
+  a song that triggers sounds on beats.
+
 ## Acceptance (test names)
 
 - `sfx every sound renders deterministically` (music-core)

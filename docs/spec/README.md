@@ -77,6 +77,72 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
     but have not been run yet.
 15. Commit freely but never push. The remote `gladoffice/gladoffice` does not exist yet.
 
+### Decided by the user (2026-10-12 to 2026-10-25)
+
+One line each; the details are in the spec named, and the open questions are in
+`TODO.md` → Owner.
+
+- 2026-10-12: every template is remade; the catalogue grows to about 7,750 (later
+  10,000–11,000) templates.
+- 2026-10-13: templates are served from their own site, `tmpl0.gladoffice.com`
+  ([architecture.md](architecture.md) → Templates); catalogue budgets count Brotli
+  bytes ([quality.md](quality.md)); 250 of the 3,369 old templates are kept.
+- 2026-10-13: templates carry `styles` and fuller tags; a style is a hard search term
+  ([template-semantics.md](template-semantics.md)).
+- 2026-10-14: Traditional Chinese is generated from Simplified Chinese with OpenCC
+  ([i18n.md](i18n.md)); template text is translated into en, fr and zh, then es, ja
+  and ko (2026-10-15).
+- 2026-10-14: the converter package ships as a public GitHub Release asset.
+- 2026-10-15: the name is GladOffice (`gladoffice.com`); one extension, `.glad`, for
+  Design, Slides and Website & App; numbered subdomains (`tmpl0`, `font0`, later `img0`,
+  `img1`); fonts are served from the fonts site ([architecture.md](architecture.md)).
+- 2026-10-15: a privacy page, no cookie banner, contact address
+  `contact@gladoffice.com` ([site-pages.md](site-pages.md)).
+- 2026-10-15: `gladoffice.com/new/<type>` opens a new document; aliases added
+  2026-10-25 ([architecture.md](architecture.md) → New-document links).
+- 2026-10-15: keyboard key names follow Microsoft Office in each language.
+- 2026-10-16: one control interface serves the in-app AI and outside AI tools (browser
+  extension, CLI, MCP); the extension matches only `https://gladoffice.com/*`; a
+  connection needs the user's approval on the page ([browser-bridge.md](browser-bridge.md)).
+- 2026-10-18: the repository is public; only `main` is pushed; template pictures and
+  fonts leave git for release packs.
+- 2026-10-20: template pictures move to their own site, `img0` ([architecture.md](architecture.md)
+  → Pictures site); one colour per document kind ([shell.md](shell.md)); the editor's
+  Design panel changes one design item at a time, no whole-style restyle.
+- 2026-10-21: catalogue and search budgets are per category; palettes have no colour
+  limit; the gallery's style filter lists every style.
+- 2026-10-21: all motion effects, used in templates with per-category shares
+  ([motion.md](motion.md)); no Remotion, GSAP or ffmpeg.wasm; video export uses
+  WebCodecs with Mediabunny; the SVG editor waits for version 2.
+- 2026-10-22: shaders use WebGL, not WebGPU; 3D is faked with cards, no GLB.
+- 2026-10-22: during feature work, code, unit tests and typecheck only; one build and
+  the all-browser E2E run at the end of a block.
+- 2026-10-23: an outside AI the user allowed reconnects after a reload in the same tab
+  session ([browser-bridge.md](browser-bridge.md)).
+- By 2026-10-24: version 1 is the web app and PWA only, no desktop or mobile app; the
+  launch does not wait for Dot; responsive v2 ships before launch; the LibreOffice
+  converter ships, loaded on demand; the PDF editor is rewritten in Svelte before
+  launch; tooltips stay native `title`; Jev is not in version 1; UI translations get no
+  native-speaker review.
+- 2026-10-24: no CC-BY assets anywhere (samples, sounds, pictures): CC0, public domain
+  or no-restriction only.
+- 2026-10-24: classical pieces only from CC0 or public-domain scores, never arranged or
+  written by AI; an OMR misreading may be corrected to the same print after two
+  independent readings ([music.md](music.md) → Classical and public-domain imports).
+- 2026-10-24: MP3 export uses rusty_mp3; the music master gets gentle compression by
+  default, and imports get a default ensemble mix ([music.md](music.md)).
+- 2026-10-24: the template catalogue's per-category cap is 500 KB, not split; a second
+  pictures site, `img1`.
+- 2026-10-24: about 500 classical pieces before launch (batch 2 paused 2026-10-25).
+- 2026-10-25: music editing, the music CLI and MCP, and ABC notation are launch
+  requirements; one always-editable score; tempo shown in the transport.
+- 2026-10-24: a classical piece must be first published in 1930 or earlier, by a
+  composer dead at least 70 years; 2026-10-25: hard orchestral pieces may use a
+  public-domain piano version ([music.md](music.md)).
+- 2026-10-25: after launch: a singing voice (no CC-BY-SA dictionaries), `.gladsound`
+  documents ([sound-effects.md](sound-effects.md)); version 2: MuseScore `.mscz`,
+  clean-room ([music.md](music.md) → Later versions).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before
