@@ -167,7 +167,9 @@ One line each; the details are in the spec named, and the open questions are in
   owner's listening review.
   Owner's picks for OMR before the Alpha release: Vivaldi's Spring (RV 269/I) and the
   Toreador Song; Offenbach's Can-can uses the CC0 encoding of the anonymous 1862 piano version
-  (an anonymous 1862 print is public domain without the arranger's death date).
+  (an anonymous 1862 print is public domain without the arranger's death date); Verdi's Brindisi
+  uses Mutopia's Public Domain encoding of N. Toledo's 1857–1869 piano transcription (the
+  transcriber's death date is unverified; protection would need him alive after 1955).
 
 ### Decided by the agent (change if you disagree)
 

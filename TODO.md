@@ -54,6 +54,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
+- [ ] Verdi, Brindisi: import Mutopia 1215 (Public Domain), N. Toledo's 1857–1869 piano transcription (owner accepts the unverified transcriber's death date) (2026-10-25) — prompt: music-library/classical/top200/brindisi-prompt.md
 - [ ] Offenbach, Can-can: import the Noctave CC0 anonymous 1862 piano version (owner decision: anonymous 1862 print is public domain) (2026-10-25) — prompt: music-library/classical/top200/cancan-prompt.md
 - [ ] Bizet, Carmen, Toreador Song: OMR of the 1875 Choudens vocal score with a second PD print, the same method as Spring (owner's pick) (2026-10-25) — prompt: music-library/classical/top200/toreador-omr-prompt.md
 - [ ] Vivaldi, Spring (RV 269/I): OMR of the 1725 parts with a second PD print, corrections per bar, the owner's crops for unresolved bars (owner's pick for the Alpha release; the other OMR pieces wait for Beta) (2026-10-25) — prompt: music-library/classical/top200/spring-omr-prompt.md
