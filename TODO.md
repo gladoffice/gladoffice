@@ -50,7 +50,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Music editor UI part 2: add/delete/duplicate/move tracks, chord-suggest button, metronome, on-screen piano keyboard, transpose and key/time/tempo/pickup controls (2026-10-25) — spec: docs/spec/music.md#tracks — branch: feat/music-ui-2
 - [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md — branch: feat/autolayout-dot-b
 - [ ] Owner decisions 2026-10-25: fix g1238 locally; remap gig-poster; deploy `404.html`; AI sets font width and axes; `apply_template` re-applies the style; allow "whole file stays original" records (2026-10-25) — spec: docs/spec/README.md — branch: fix/owner-decisions-1025
-- [ ] Release names Alpha, Beta, Stable and SemVer prerelease versions; TODO.md in English by release (2026-10-25) — spec: docs/spec/architecture.md#releases-and-version-numbers — branch: chore/alpha-beta-names
 
 ### Waiting on the owner
 
@@ -78,6 +77,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Release names Alpha, Beta, Stable and SemVer prerelease versions; TODO.md in English by release (2026-10-25) — spec: docs/spec/architecture.md#releases-and-version-numbers
 - [x] Music exports: FLAC, PDF score (Canon 6 pages), SVG/PNG, CLI `music render`; Classical masterpieces collection (2026-10-25)
 - [x] Dot B07–B10: 120 templates, 298 pictures on `img1` (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [x] Music note entry as in Flat, one always-editable score, clipboard, phone bottom sheet (2026-10-25) — spec: docs/spec/music.md#note-entry-and-editing
