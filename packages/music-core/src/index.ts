@@ -88,3 +88,4 @@ export {
   type MetronomeOptions,
 } from './metronome'
 export { DRUM_PARTS, TRACK_ROLES, type DrumPart, type TrackRoleName } from './tracks'
+export { scoreText } from './score-text'
