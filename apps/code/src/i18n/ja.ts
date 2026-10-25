@@ -19,4 +19,7 @@ export default {
   editorLabel: '{name}のテキスト',
   notText: '「{name}」はUTF-8またはUTF-16のテキストファイルではないため、ここでは編集できません。',
   copyErrorDetails: 'Copy error details',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

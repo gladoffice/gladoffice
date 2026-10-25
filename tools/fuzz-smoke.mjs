@@ -158,7 +158,12 @@ async function bundleHarness() {
   const { build } = createRequire(join(REPO, 'packages/cli/package.json'))('esbuild')
   const outdir = join(WORK, 'build')
   await build({
-    entryPoints: [join(REPO, 'tools/fuzz-smoke/open.mjs')],
+    // the Markdown parse worker too (docs/spec/quality.md, Malformed files), as a
+    // worker_threads entry the harness's Worker stand-in starts
+    entryPoints: [
+      join(REPO, 'tools/fuzz-smoke/open.mjs'),
+      join(REPO, 'tools/fuzz-smoke/markup-worker-node.mjs'),
+    ],
     bundle: true,
     splitting: true,
     platform: 'node',
@@ -470,6 +475,9 @@ async function zipMutations(kind, bytes, random) {
     const tail = Buffer.from(rootClose)
     const bomb = await deflatedRepeat(head, unit, 400 * 1024 * 1024, tail)
     out.push(['zip-bomb-400mb', zipWithDeflated(rest, main.name, bomb.bytes, bomb.length)])
+    // just over the XML part limit (64 MiB), honestly declared
+    const over = await deflatedRepeat(head, unit, 65 * 1024 * 1024, tail)
+    out.push(['zip-xml-65mib', zipWithDeflated(rest, main.name, over.bytes, over.length)])
     // the same payload declaring a tiny size (the metered gate must catch the lie)
     out.push(['zip-bomb-liar', zipWithDeflated(rest, main.name, bomb.bytes, 4096)])
   }
@@ -597,6 +605,13 @@ function markdownMutations() {
     ],
     ['md-nested-brackets', text(`${'['.repeat(50000)}x${']('.repeat(1)}y)${']'.repeat(50000)}\n`)],
     ['md-emphasis-runs', text(`${'*a '.repeat(200000)}\n`)],
+    // the 60 KB emphasis run that took 34 s on the page thread
+    ['md-emphasis-60k', text(`${'*a '.repeat(20000)}\n`)],
+    // 1,000 levels in 1 MB, under the size limit
+    [
+      'md-deep-lists-1000',
+      text(Array.from({ length: 1000 }, (_, i) => `${'  '.repeat(i)}- item ${i}`).join('\n')),
+    ],
     ['md-long-line', text(`${'x'.repeat(16 * 1024 * 1024)}\n`)],
     [
       'md-table-wide',
@@ -618,6 +633,8 @@ function htmlMutations() {
     ],
     ['html-deep-lists', text(`${'<ul><li>'.repeat(20000)}x${'</li></ul>'.repeat(20000)}`)],
     ['html-unclosed', text('<p>'.repeat(200000))],
+    // flat, just over the element limit
+    ['html-many-elements', text('<p>x</p>'.repeat(50001))],
     ['html-huge-attr', text(`<p title="${'a'.repeat(32 * 1024 * 1024)}">x</p>`)],
     [
       'html-big-colspan',

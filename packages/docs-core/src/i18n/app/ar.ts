@@ -527,4 +527,8 @@ export const ar = {
   appDocsConverterBadOutput: 'لم يُرجع محوّل المستندات ملف {format} قابلًا للاستخدام.',
   appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

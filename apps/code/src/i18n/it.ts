@@ -20,4 +20,7 @@ export default {
   notText:
     '«{name}» non è un file di testo in UTF-8 o UTF-16, quindi non può essere modificato qui.',
   copyErrorDetails: 'Copy error details',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

@@ -17,6 +17,9 @@ export const en = {
   diagram: 'Diagram',
   previewOf: 'Preview of {name}',
   remoteNotLoaded: 'Content from other sites is not loaded in this preview.',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
   editorLabel: 'Text of {name}',
   notText: '“{name}” is not a text file in UTF-8 or UTF-16, so it cannot be edited here.',
   copyErrorDetails: 'Copy error details',

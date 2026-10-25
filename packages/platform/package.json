@@ -11,7 +11,9 @@
     "./agent-surface": "./src/agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",
     "./rulers": "./src/rulers.ts",
-    "./error-report": "./src/error-report.ts"
+    "./error-report": "./src/error-report.ts",
+    "./timed-worker": "./src/timed-worker.ts",
+    "./zip-parts": "./src/zip-parts.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -19,6 +21,7 @@
     "test:browser": "playwright test --config tests/browser/playwright.config.ts"
   },
   "devDependencies": {
+    "fflate": "^0.8.3",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
     "fake-indexeddb": "^6.2.4",

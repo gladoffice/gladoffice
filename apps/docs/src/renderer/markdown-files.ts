@@ -2,7 +2,12 @@
 import type { JSONContent } from '@tiptap/core'
 import { decodeText, encodeText, type TextEncodingName } from '@gladoffice/platform'
 import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
-import { mapDocToSaveBlocks, parseMarkdown, serializeMarkdown } from '@gladoffice/markdown-docx'
+import { mapDocToSaveBlocks, serializeMarkdown } from '@gladoffice/markdown-docx'
+import {
+  MARKUP_LIMITS,
+  isMarkupLimitError,
+  parseMarkdownOffThread,
+} from '@gladoffice/markdown-docx/off-thread'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
 import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
@@ -49,6 +54,16 @@ const diagnostic = (
   severity: 'warning' | 'error' = 'error',
 ): MarkdownDiagnostic => ({ code, path, severity })
 const failed = (diagnostics: MarkdownDiagnostic[]): Failure => ({ ok: false, diagnostics })
+/** A file refused by the Markdown limits (docs/spec/quality.md, Malformed files). */
+export const FILE_TOO_LARGE = 'file-too-large'
+export const FILE_TOO_COMPLEX = 'file-too-complex'
+const limitFailure = (error: unknown): Failure | null =>
+  isMarkupLimitError(error)
+    ? failed([diagnostic(error.reason === 'too-large' ? FILE_TOO_LARGE : FILE_TOO_COMPLEX, '')])
+    : // raw HTML that the check below missed and the worker cannot parse without a DOM
+      error instanceof Error && error.name === 'MarkupHtmlError'
+      ? failed([diagnostic('unsupported-html', '')])
+      : null
 const hasErrors = (diagnostics: MarkdownDiagnostic[]) =>
   diagnostics.some((item) => item.severity === 'error')
 const plain = (node: JSONContent): string =>
@@ -308,6 +323,7 @@ function enrich(node: PmNode, plan: Plan, diagnostics: MarkdownDiagnostic[], pat
 
 /** Import .md into the existing DOCX editing model, retaining the semantic document separately. */
 export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImportResult> {
+  if (bytes.length > MARKUP_LIMITS.maxChars) return failed([diagnostic(FILE_TOO_LARGE, '')])
   const decoded = decodeText(bytes)
   if (!decoded) return failed([diagnostic('invalid-encoding', '')])
   const diagnostics: MarkdownDiagnostic[] = []
@@ -327,7 +343,8 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
   try {
     const body = decoded.text.slice(frontmatter.length).replace(/\r\n?/g, '\n')
     if (containsRawHtml(body)) return failed([diagnostic('unsupported-html', '')])
-    const document = await parseMarkdown(body)
+    // in a worker, with the size, nesting and time limits
+    const document = await parseMarkdownOffThread(body)
     const plans = planBlocks(document, diagnostics)
     if (hasErrors(diagnostics)) return failed(diagnostics)
     if (
@@ -367,8 +384,8 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
     )
     if (hasErrors(diagnostics)) return failed(diagnostics)
     return { ok: true, docxBytes, parsed, document: editing, source, diagnostics }
-  } catch {
-    return failed([...diagnostics, diagnostic('conversion-failed', '')])
+  } catch (error) {
+    return limitFailure(error) ?? failed([...diagnostics, diagnostic('conversion-failed', '')])
   }
 }
 

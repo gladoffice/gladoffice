@@ -3,7 +3,7 @@
 // a document can neither run scripts nor make network requests: its HTML is made
 // inert first (inert-html.ts), and the frame's own CSP is the second wall.
 import DOMPurify from 'dompurify'
-import { Marked, marked } from 'marked'
+import { Marked, marked, type Token } from 'marked'
 import { DIAGRAM_LANGS, diagramKey, type DiagramLang, type Diagrams } from './diagrams'
 import { inertHtml, type InertHtml } from './inert-html'
 import type { MathSupport } from './math'
@@ -16,6 +16,12 @@ export interface PreviewExtras {
   diagramLabel?: string
   /** a table preview of tab-separated text */
   tsv?: boolean
+  /**
+   * the Markdown's tokens, lexed off the page (`markdownSource` of the text, with the math
+   * tokenizers when `math` is set; docs/spec/quality.md, Malformed files); without them
+   * the text is parsed here
+   */
+  tokens?: Token[]
 }
 import { extensionOf } from './languages'
 
@@ -64,6 +70,9 @@ const markdownStyle =
 
 // YAML (---) or TOML (+++) front matter at the very top is metadata, not text.
 const frontMatter = /^\uFEFF?(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(\r?\n|$)/
+
+/** The Markdown the preview renders: the text without its front matter. */
+export const markdownSource = (text: string): string => text.replace(frontMatter, '')
 
 /** the most rows a table preview shows (the editor holds the rest) */
 export const TABLE_PREVIEW_ROWS = 2000
@@ -128,7 +137,7 @@ function tableDocument(text: string, tsv: boolean): string {
 export function previewPage(
   kind: 'markdown' | 'html' | 'table',
   text: string,
-  { math, diagrams, diagramLabel = 'Diagram', tsv = false }: PreviewExtras = {},
+  { math, diagrams, diagramLabel = 'Diagram', tsv = false, tokens }: PreviewExtras = {},
 ): InertHtml {
   if (kind === 'html') {
     const page = inertHtml(text, { wholeDocument: true, inertLinks: true })
@@ -140,7 +149,8 @@ export function previewPage(
   if (diagrams) parser.use(diagramRenderer(diagrams, diagramLabel))
   // KaTeX's MathML keeps the source formula in <annotation>, plain text; never
   // annotation-xml, which can carry HTML.
-  const body = inertHtml(parser.parse(text.replace(frontMatter, ''), { async: false }), {
+  const html = tokens ? parser.parser(tokens) : parser.parse(markdownSource(text), { async: false })
+  const body = inertHtml(html, {
     addTags: ['semantics', 'annotation'],
     addAttr: ['encoding'],
     inertLinks: true,
@@ -174,10 +184,14 @@ export function printDocument(name: string, text: string, extras?: PreviewExtras
   const kind = previewKindFor(name)
   if (kind === 'markdown' || kind === 'html' || kind === 'table')
     return previewDocument(kind, text, { ...extras, tsv: /\.tsv$/i.test(name) })
-  const title = `<title>${escapeHtml(name)}</title>`
-  const body =
-    kind === 'svg'
-      ? `<img src="${svgImageUrl(text)}" style="max-width:100%">`
-      : `<pre>${escapeHtml(text)}</pre>`
-  return `<!doctype html><html><head>${head}${title}${textStyle}</head><body>${body}</body></html>`
+  if (kind === 'svg')
+    return printPage(name, `<img src="${svgImageUrl(text)}" style="max-width:100%">`)
+  return textPrintDocument(name, text)
 }
+
+/** The text itself as a page to print (also a Markdown file whose preview hit a limit). */
+export const textPrintDocument = (name: string, text: string): string =>
+  printPage(name, `<pre>${escapeHtml(text)}</pre>`)
+
+const printPage = (name: string, body: string) =>
+  `<!doctype html><html><head>${head}<title>${escapeHtml(name)}</title>${textStyle}</head><body>${body}</body></html>`

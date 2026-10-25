@@ -2438,4 +2438,6 @@ export default {
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Щёлкните по главному объекту на изображении или переместите точку клавишами со стрелками и нажмите Ввод',
   'Copy error details': 'Copy error details',
+  'This file cannot be opened: one of its parts is larger than {limit} MB.':
+    'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<MessageKey, string>

@@ -6,6 +6,7 @@ import {
   assertDeclaredSizesWithinLimits,
   assertZipInflatesWithinLimits,
 } from '@gladoffice/zip-gate'
+import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 
 export interface Xml {
   name: string
@@ -93,6 +94,8 @@ export async function musicXmlText(input: Uint8Array | string): Promise<string> 
   if (typeof input === 'string') return input
   if (input[0] !== 0x50 || input[1] !== 0x4b)
     return new TextDecoder('utf-8', { fatal: true }).decode(input)
+  // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
+  assertXmlPartsWithinLimit(input)
   await assertZipInflatesWithinLimits(input)
   const files = unzipSync(input)
   assertDeclaredSizesWithinLimits(

@@ -3,7 +3,8 @@
 // KaTeX in this page (the preview frame runs no script). KaTeX, its stylesheet
 // and its fonts load only when a document has a formula, from our own origin.
 import type { MarkedExtension, Tokens } from 'marked'
-import { containsMathSyntax, matchInlineMath, strictInlineMathStart } from './math-syntax'
+import { containsMathSyntax } from '@gladoffice/markdown-docx/math-syntax'
+import { mathTokenizers } from '@gladoffice/markdown-docx/math-tokens'
 
 export interface MathSupport {
   extension: MarkedExtension
@@ -51,37 +52,13 @@ export function loadMath(): Promise<MathSupport> {
         trust: false,
         strict: 'ignore',
       })
+    // the tokenizers are shared with the preview's worker, which lexes with them
+    const renderer = (token: Tokens.Generic) =>
+      token.type === 'blockMath'
+        ? `<p>${render(token.text as string, true)}</p>\n`
+        : render(token.text as string, false)
     const extension: MarkedExtension = {
-      extensions: [
-        {
-          name: 'blockMath',
-          level: 'block',
-          start: (src: string) => {
-            const at = src.search(/^\$\$/m)
-            return at < 0 ? undefined : at
-          },
-          tokenizer(src: string) {
-            const match = /^\$\$([\s\S]+?)\$\$[ \t]*(?:\n|$)/.exec(src)
-            if (match) return { type: 'blockMath', raw: match[0], text: match[1]!.trim() }
-            return undefined
-          },
-          renderer: (token: Tokens.Generic) => `<p>${render(token.text as string, true)}</p>\n`,
-        },
-        {
-          name: 'inlineMath',
-          level: 'inline',
-          start: (src: string) => {
-            const at = strictInlineMathStart(src)
-            return at < 0 ? undefined : at
-          },
-          tokenizer(src: string) {
-            const match = matchInlineMath(src)
-            if (match) return { type: 'inlineMath', raw: match.raw, text: match.latex }
-            return undefined
-          },
-          renderer: (token: Tokens.Generic) => render(token.text as string, false),
-        },
-      ],
+      extensions: mathTokenizers.map((tokenizer) => ({ ...tokenizer, renderer })),
     }
     return { extension, css: fontCss }
   })()

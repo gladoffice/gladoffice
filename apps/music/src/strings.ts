@@ -6,6 +6,7 @@ export const en = {
   // file and score
   untitledTitle: 'Untitled song',
   notMusic: '“{name}” could not be opened as a music score: {reason}',
+  partTooLarge: 'one of its parts is larger than {limit} MB',
   openExample: 'Open the example song',
   exampleFailed: 'Could not load the example song: {reason}. Check the connection and try again.',
   emptyMelody: 'This song has no melody yet. Click on the staff to write one, or type A–G.',

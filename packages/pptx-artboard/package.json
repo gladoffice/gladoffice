@@ -18,6 +18,7 @@
     "@gladoffice/artboard": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/music-core": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/pptx-render": "*",
     "fast-xml-parser": "^5.3.4"

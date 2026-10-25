@@ -43,7 +43,10 @@ import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { toggleAllFieldCodes, type FieldRange } from '@gladoffice/docs-core/editor/field-codes'
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { insertInlineField } from './inline-field-actions'
-import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
+import {
+  looksLikeMarkdown,
+  markdownPasteHtmlOffThread,
+} from '@gladoffice/docs-core/editor/markdown-paste'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { linkRemotePictures, type PastedHtml } from '@gladoffice/ui/pasted-html'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
@@ -2044,6 +2047,42 @@ export function createDocumentController(options: DocumentControllerOptions) {
     linkedPictures = 0
     if (count) showToast(t('editorPastedRemotePictures'), 'info')
   }
+  /**
+   * The HTML of a Markdown paste, inserted at the selection as it is now; false when it
+   * cannot be (the caller pastes the text as it is).
+   */
+  const insertMarkdownHtml = (view: Editor['view'], markdownHtml: string): boolean => {
+    try {
+      // cleanPastedHtml unwraps <li><p>…</p></li> from loose lists —
+      // docListItem only allows inline content and would shatter them.
+      const pictures = linkRemotePictures(markdownHtml)
+      const dom = new window.DOMParser().parseFromString(
+        cleanPastedHtml(markdownHtml, pictures),
+        'text/html',
+      )
+      const parser = PmDOMParser.fromSchema(view.state.schema)
+      const { $from: fromPosition, empty: selEmpty } = view.state.selection
+      if (
+        selEmpty &&
+        fromPosition.parent.isTextblock &&
+        fromPosition.parent.content.size === 0 &&
+        fromPosition.depth === 1
+      ) {
+        // same wholesale replace as block HTML onto an empty paragraph
+        const parsed = parser.parse(dom.body)
+        if (parsed.content.childCount === 0) return false
+        view.dispatch(
+          view.state.tr.replaceWith(fromPosition.before(1), fromPosition.after(1), parsed.content),
+        )
+      } else {
+        view.dispatch(view.state.tr.replaceSelection(parser.parseSlice(dom.body)).scrollIntoView())
+      }
+      noteLinkedPictures(pictures.linked)
+      return true
+    } catch {
+      return false
+    }
+  }
 
   const editor = new Editor({
     ...{
@@ -2263,48 +2302,18 @@ export function createDocumentController(options: DocumentControllerOptions) {
           // text/plain-only Markdown (code blocks, terminals, .md files, LLM
           // output): convert and insert as formatted content instead of literal
           // "## Heading" / "**bold**" characters
-          if (!html && text) {
-            const markdownHtml = markdownPasteHtml(text)
-            if (markdownHtml !== null) {
-              try {
-                // cleanPastedHtml unwraps <li><p>…</p></li> from loose lists —
-                // docListItem only allows inline content and would shatter them.
-                const pictures = linkRemotePictures(markdownHtml)
-                const dom = new window.DOMParser().parseFromString(
-                  cleanPastedHtml(markdownHtml, pictures),
-                  'text/html',
-                )
-                const parser = PmDOMParser.fromSchema(view.state.schema)
-                if (
-                  selEmpty &&
-                  fromPosition.parent.isTextblock &&
-                  fromPosition.parent.content.size === 0 &&
-                  fromPosition.depth === 1
-                ) {
-                  // same wholesale replace as block HTML onto an empty paragraph
-                  const parsed = parser.parse(dom.body)
-                  if (parsed.content.childCount > 0) {
-                    view.dispatch(
-                      view.state.tr.replaceWith(
-                        fromPosition.before(1),
-                        fromPosition.after(1),
-                        parsed.content,
-                      ),
-                    )
-                    noteLinkedPictures(pictures.linked)
-                    return true
-                  }
-                } else {
-                  view.dispatch(
-                    view.state.tr.replaceSelection(parser.parseSlice(dom.body)).scrollIntoView(),
-                  )
-                  noteLinkedPictures(pictures.linked)
-                  return true
-                }
-              } catch {
-                /* fall back to default literal paste on parse failure */
-              }
-            }
+          if (!html && text && looksLikeMarkdown(text.replace(/\r\n?/g, '\n'))) {
+            // parsed in a worker with a time limit (docs/spec/quality.md, Malformed
+            // files), so the paste lands a moment later, at the selection as it is then;
+            // past a limit the text pastes as it is
+            void markdownPasteHtmlOffThread(text).then((markdownHtml) => {
+              if (view.isDestroyed) return
+              if (markdownHtml !== null && insertMarkdownHtml(view, markdownHtml)) return
+              const slice = pasteTextSlice(text, view.state.selection.$from, view)
+              view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())
+              noteLinkedPictures()
+            })
+            return true
           }
           // the default paste inserts the slice transformPastedHTML cleaned
           noteLinkedPictures()

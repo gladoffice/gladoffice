@@ -19,4 +19,7 @@ export default {
   editorLabel: 'Văn bản của {name}',
   notText: '“{name}” không phải là tệp văn bản UTF-8 hoặc UTF-16 nên không thể chỉnh sửa tại đây.',
   copyErrorDetails: 'Copy error details',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

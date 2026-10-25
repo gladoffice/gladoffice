@@ -113,7 +113,15 @@ export async function mountEditor(
       throw new Error(
         translate(strings, 'notMusic', {
           name: context.file!.name,
-          reason: error instanceof Error ? error.message : String(error),
+          // the XML part limit (docs/spec/quality.md, Malformed files) in the UI language
+          reason:
+            error instanceof Error && error.name === 'PartTooLargeError'
+              ? translate(strings, 'partTooLarge', {
+                  limit: (error as Error & { limit: number }).limit / 1024 / 1024,
+                })
+              : error instanceof Error
+                ? error.message
+                : String(error),
         }),
         { cause: error },
       )

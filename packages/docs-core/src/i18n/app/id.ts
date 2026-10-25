@@ -540,4 +540,8 @@ export const id = {
     'Konverter dokumen tidak mengembalikan file {format} yang dapat digunakan.',
   appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
+  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooComplex:
+    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
+  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

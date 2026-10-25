@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 
@@ -56,6 +57,18 @@ export const isDocsLegacy = (format: DocsFormat): format is DocsLegacyFormat =>
 export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily): Promise<void> {
   // Retain the established zero-byte DOCX -> blank document behavior.
   if (!bytes.length && format === 'docx') return
+  // an XML part the parse worker could not hold (docs/spec/quality.md, Malformed files)
+  try {
+    assertXmlPartsWithinLimit(bytes)
+  } catch (error) {
+    if (!(error instanceof PartTooLargeError)) throw error
+    throw Object.assign(
+      new DocsFormatError(error.message, 'appDocsPartTooLarge', {
+        limit: String(error.limit / 1024 / 1024),
+      }),
+      { cause: error },
+    )
+  }
   let part: string | null
   try {
     part = await readDocxPartBase64(bytes, '[Content_Types].xml')

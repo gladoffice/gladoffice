@@ -19,4 +19,7 @@ export default {
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan fail teks dalam UTF-8 atau UTF-16, jadi tidak boleh disunting di sini.',
   copyErrorDetails: 'Copy error details',
+  previewTooLarge: 'This file is too large to preview (the limit is {limit} MB).',
+  previewTooComplex:
+    'This file is too complex to preview: it nests too deeply or takes too long to read.',
 } satisfies CodeStrings

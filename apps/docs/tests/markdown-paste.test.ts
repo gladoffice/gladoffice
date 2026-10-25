@@ -2,7 +2,12 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { looksLikeMarkdown, markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
+import {
+  looksLikeMarkdown,
+  markdownPasteHtml,
+  markdownPasteHtmlOffThread,
+} from '@gladoffice/docs-core/editor/markdown-paste'
+import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
 
 describe('looksLikeMarkdown', () => {
   it('recognizes unambiguous constructs on their own', () => {
@@ -60,5 +65,24 @@ describe('markdownPasteHtml', () => {
     const html = markdownPasteHtml('| A | B |\n| --- | --- |\n| 1 | 2 |')
     expect(html).toContain('<table>')
     expect(html).toContain('<td>1</td>')
+  })
+})
+
+describe('markdownPasteHtmlOffThread', () => {
+  it('gives what the page parse gave', async () => {
+    for (const text of [
+      '## Title\n\nSome **bold** text.\n\n- one\n- two',
+      '| A | B |\n| --- | --- |\n| 1 | 2 |',
+      '# A\r\n\r\n- x\r\n- y',
+      'Just an ordinary sentence.',
+    ])
+      expect(await markdownPasteHtmlOffThread(text)).toBe(markdownPasteHtml(text))
+  })
+
+  it('a paste over the limits stays literal text', async () => {
+    const big = `## Title\n\n${'x'.repeat(MARKUP_LIMITS.maxChars)}`
+    expect(await markdownPasteHtmlOffThread(big)).toBeNull()
+    const nested = Array.from({ length: 200 }, (_, i) => `${'  '.repeat(i)}- item ${i}`).join('\n')
+    expect(await markdownPasteHtmlOffThread(nested)).toBeNull()
   })
 })
