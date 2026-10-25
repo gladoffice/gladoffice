@@ -494,7 +494,12 @@ preview worker, within its gzip budget`.
   `show`).
 - **English** in code and tracked docs (`check-english-comments`).
 - **Licence headers and inventory:** `bun run licenses` and
-  `tools/gen-web-notices.mjs`.
+  `tools/gen-web-notices.mjs`. Reviewed supplements for `@embedpdf/pdfium@2.15.1`
+  include the enabled Anti-Grain Geometry 2.3, fast_float and Abseil code's exact
+  upstream licence texts, pinned to PDFium's dependency revisions. Do not include
+  the unreferenced dragonbox target or bigint, whose XFA build is disabled. The
+  build-source review is in `tools/web-notices/README.md`. Acceptance:
+  `the PDFium wasm package brings in the licenses of the libraries it links`.
 
 ## Release process
 

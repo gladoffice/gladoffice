@@ -185,6 +185,21 @@
         "file": "licenses/emscripten-compiler-rt-LICENSE.txt",
         "source": "https://github.com/emscripten-core/emscripten/blob/3.1.70/system/lib/compiler-rt/LICENSE.TXT (Emscripten 3.1.70, the emsdk image that builds pdfium.wasm; byte-identical to the 4.0.13 text)",
         "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      {
+        "file": "licenses/pdfium-agg23-copying.txt",
+        "source": "https://github.com/embedpdf/pdfium/blob/73a041a5c1aaffa09ebb64f1981ff501cb91a41c/third_party/agg23/copying (Anti-Grain Geometry 2.3; the exact copying text selected by third_party/agg23/README.pdfium)",
+        "sha256": "0e16f9c2285583269242e94c6f502de0c9910dfcbbc7b386e236cdf29ecd4333"
+      },
+      {
+        "file": "licenses/pdfium-fast-float-LICENSE-MIT.txt",
+        "source": "https://github.com/fastfloat/fast_float/blob/cb1d42aaa1e14b09e1452cfdef373d051b8c02a4/LICENSE-MIT (fast_float 7.0.0, PDFium DEPS fast_float_revision at 73a041a5c1aaffa09ebb64f1981ff501cb91a41c)",
+        "sha256": "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6"
+      },
+      {
+        "file": "licenses/pdfium-abseil-LICENSE.txt",
+        "source": "https://github.com/abseil/abseil-cpp/blob/0437a6d16a02455a07bb59da6f08ef01c6a20682/LICENSE (upstream revision in Chromium abseil-cpp README.chromium at 675d3d37ecbec78fd51378c6774c45715b1e4382, pinned by PDFium DEPS at 73a041a5c1aaffa09ebb64f1981ff501cb91a41c; byte-identical to its LICENSE)",
+        "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
       }
     ]
   }

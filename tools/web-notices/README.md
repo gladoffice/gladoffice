@@ -24,9 +24,12 @@ The command-line equivalent, after a successful web build, is:
 
 ```sh
 node tools/gen-web-notices.mjs --root . --graph dist/gladoffice-build.json \
-  --dist dist --output THIRD-PARTY-NOTICES.txt
+  --dist dist --fonts packages/fonts/hosted --output THIRD-PARTY-NOTICES.txt
 node --test tools/web-notices/tests/generator.test.mjs
 ```
+
+`--fonts` matches the build's hosted-font inventory even when those files are served
+from `dist-font` rather than the main `dist`. Keep it when regenerating the root notice.
 
 A malformed/empty graph, unresolvable package, missing full license, unreviewed
 font binary, or unavailable Cargo source is a build error. Output is replaced
@@ -83,8 +86,8 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
 
 - `@embedpdf/pdfium` 2.15.1 ships `pdfium.wasm`, built by EmbedPDF (branch `v2` of
   `embedpdf/embed-pdf-viewer`, `packages/pdfium`, PDFium fork `embedpdf/pdfium` at
-  `73a041a5c1aaffa09ebb64f1981ff501cb91a41c`, `pdf_is_complete_lib=true`, so every
-  PDFium third-party library is linked statically, with Emscripten 3.1.70). The package
+  `73a041a5c1aaffa09ebb64f1981ff501cb91a41c`, `pdf_is_complete_lib=true`, which collects
+  the enabled dependencies into its static library, with Emscripten 3.1.70). The package
   carries only its own MIT and the PDFium BSD text; the linked libraries' texts are
   kept here, each from its official source at the version that PDFium pins:
   FreeType 2.14.1 (FTL, with the credit line the FTL asks for and the project's licensing
@@ -93,8 +96,37 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
   bytes as the 4.0.13 ones above). Verified in the shipped wasm: the strings `1.6.43`
   (libpng version) and `1.3.1` (zlib), the libpng, OpenJPEG and Little CMS message tables,
   FreeType's module and property names, and libjpeg's `jpeg_natural_order` table.
-  Other PDFium third-party code (Anti-Grain Geometry 2.3, fast_float, dragonbox, bigint,
-  Abseil) is not yet inventoried; see TODO.md.
+  The follow-up review also includes Anti-Grain Geometry 2.3 (`copying`), fast_float
+  7.0.0 (`LICENSE-MIT`) and Abseil (`LICENSE`, Apache-2.0). Their exact dependency
+  revisions and saved legal texts are bound in `provenance.json`.
+
+### PDFium's enabled native code (reviewed 2026-10-25)
+
+The installed wasm is byte-identical to
+[`packages/pdfium/src/vendor/pdfium.wasm`](https://github.com/embedpdf/embed-pdf-viewer/blob/dfb2df818065c704a0241beb0791e2fd0d55a10e/packages/pdfium/src/vendor/pdfium.wasm)
+at EmbedPDF commit `dfb2df818065c704a0241beb0791e2fd0d55a10e` (its package version is
+2.15.1 and its PDFium submodule is the revision above).
+Its [build script](https://github.com/embedpdf/embed-pdf-viewer/blob/dfb2df818065c704a0241beb0791e2fd0d55a10e/packages/pdfium/scripts/build.sh)
+sets `pdf_use_skia=false`, `pdf_enable_xfa=false`, `pdf_enable_v8=false`,
+`pdf_is_complete_lib=true` and `symbol_level=0`.
+
+`strings`, `llvm-readobj --sections --symbols` and `llvm-nm` show API exports, but
+no internal component names or name/debug sections. Missing component names alone
+cannot establish absence. The enabled build and its source calls establish the
+following; fast_float's power-of-ten table also matches the wasm's data bytes.
+
+| Component        | In this build | Source review at the pinned PDFium revision                                                                                                                                                                                                                                                                                          |
+| ---------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AGG 2.3          | Yes           | `core/fxge/BUILD.gn` enables the AGG renderer; `agg/cfx_agg_devicedriver.cpp` calls its rasterizer, strokes and paths. Its exact licence is `third_party/agg23/copying`.                                                                                                                                                             |
+| fast_float 7.0.0 | Yes           | `core/fxcrt/fx_string.cpp` and `fx_extension.cpp` call `fast_float::from_chars`; DEPS pins `cb1d42aaa1e14b09e1452cfdef373d051b8c02a4`.                                                                                                                                                                                               |
+| Abseil           | Yes           | `core/fpdfapi/page/cpdf_sampledfunc.cpp` uses `absl::InlinedVector`; `core/fpdfdoc/cpdf_nametree.cpp` uses `absl::flat_hash_set`. DEPS pins Chromium revision `675d3d37ecbec78fd51378c6774c45715b1e4382`, whose `README.chromium` identifies upstream `0437a6d16a02455a07bb59da6f08ef01c6a20682`. Their LICENSE files are identical. |
+| dragonbox        | No            | Its header-only target has no incoming dependency among the 49 `BUILD.gn` files, and no source includes or calls it. Merely fetching its DEPS entry does not ship it.                                                                                                                                                                |
+| bigint           | No            | `third_party/BUILD.gn` defines its target only under `pdf_enable_xfa`; its consumer is `fxbarcode`, part of the disabled XFA build.                                                                                                                                                                                                  |
+
+Dragonbox and bigint therefore add no supplements for this package version.
+Acceptance: `the PDFium wasm package brings in the licenses of the libraries it links`
+(`tests/generator.test.mjs`) requires the three added texts alongside the earlier
+native notices and continues to reject an unreviewed package upgrade.
 
 Font metadata was extracted with FontTools from the checked-in fonts and
 installed KaTeX font bytes (name IDs 0, 13 and 14, all unique records). OFL
