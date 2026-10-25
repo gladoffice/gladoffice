@@ -13,11 +13,12 @@
 - [ ] Music exports: FLAC, PDF score, SVG/PNG; Classical masterpieces collection (2026-10-25) — branch: feat/music-exports
 - [ ] Music editor UI part 2: add/delete/duplicate/move tracks, chord-suggest button, metronome, on-screen piano keyboard, transpose and key/time/tempo/pickup controls (2026-10-25) — spec: docs/spec/music.md#tracks
 - [ ] Music tempo in the transport; "Show tempo on the score" toggle, off by default (2026-10-25)
-- [ ] CLI `music render` FLAC/PDF/PNG and ABC in `convert`/`create_music` (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
+- [ ] CLI `music render` FLAC/PDF/PNG (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
 - [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md
 - [ ] Four auto-animate snapshot tests fail on `next` (seen during the B07–B10 import) (2026-10-25)
+- [ ] Unit tests failing on `next`: stylepick `picker-subjects` (4,295 manifest pictures without a known subject), CLI `guard` "a template file's images outside the allowed roots are refused" (2026-10-25)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -39,7 +40,6 @@
 - [ ] pptx-engine 七处只认双引号的读取；另存为的纯文本判断可被骗过 (2026-10-16)
 - [ ] `bun audit` 复查 `braces`、`node-forge` (2026-10-14)
 - [ ] 部署后：真实模板站上看风格缩略图；`curl -I` 转换器分块并线上开 .doc (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
-- [ ] Owner decisions 2026-10-25: fix g1238 locally; remap gig-poster; deploy `404.html`; AI sets font width and axes; `apply_template` re-applies the style; allow "whole file stays original" records (2026-10-25) — spec: docs/spec/README.md
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
 - [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
@@ -126,6 +126,13 @@
 
 ## Done
 
+- [x] g1238: the studio photo no longer covers the kicker and heading (2026-10-25) — commit: ca67526e72
+- [x] gig-poster only on posters; `screen-print` maps to `risograph` (131 templates) (2026-10-25) — commit: e9c250c19d
+- [x] Deploy `404.html` per page language (2026-10-25) — spec: docs/spec/site-pages.md — commit: 642f8b4040
+- [x] The in-app AI sets font width and variable axes (2026-10-25) — spec: docs/spec/editors.md — commit: 4a3b9484fa
+- [x] `apply_template` keeping content re-applies the template's style (also CLI) (2026-10-25) — spec: docs/spec/ai.md — commit: 3be836ddbe
+- [x] "Whole file stays original" translation record confirmed (already in place since 2026-10-20) (2026-10-25) — spec: docs/spec/template-semantics.md
+- [x] ABC notation in CLI `convert` and `music create --abc` / `create_music` (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2 — commit: 9dfcbe7302
 - [x] Dot B07–B10: 120 templates, 298 pictures on `img1` (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [x] Music note entry as in Flat, one always-editable score, clipboard, phone bottom sheet (2026-10-25) — spec: docs/spec/music.md#note-entry-and-editing
 - [x] `/new/<type>` links with aliases, PWA shortcuts, `_redirects` (2026-10-25) — spec: docs/spec/shell.md
