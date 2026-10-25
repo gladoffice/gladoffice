@@ -21,8 +21,13 @@ test('buildStatus marks only items whose branch has a worktree as doing', () => 
     '- [ ] B (2026-10-25) — branch: feat/b',
     '- [x] C (2026-10-24)',
     '## Owner',
+    '### Before launch',
     '- [ ] 建仓库 (2026-10-18)',
     '- [ ] 决定：颜色 (2026-10-23)',
+    '### After launch',
+    '- [ ] 决定：桌面版 (2026-10-17)',
+    '## After launch',
+    '- [ ] 录音 (2026-10-25)',
     '## Waiting on Codex',
     '- [ ] 古典 (2026-10-25)',
     '## Done',
@@ -32,7 +37,11 @@ test('buildStatus marks only items whose branch has a worktree as doing', () => 
   assert.equal(s.launch.target, '第一版只上网页版')
   assert.deepEqual(
     s.launch.items.map((i) => i.state),
-    ['doing', 'todo', 'done'],
+    ['doing', 'todo', 'done', 'waiting', 'waiting', 'waiting'],
+  )
+  assert.deepEqual(
+    s.later.map((i) => i.title),
+    ['录音', '决定：桌面版'],
   )
   assert.deepEqual(
     s.doing.map((i) => i.title),
@@ -40,7 +49,7 @@ test('buildStatus marks only items whose branch has a worktree as doing', () => 
   )
   assert.deepEqual(
     s.waiting.map((i) => i.who),
-    ['等你', '等你', '等 Codex 额度'],
+    ['等你 · 上线前', '等你 · 上线前', '等 Codex 额度 · 上线前'],
   )
   assert.deepEqual(s.done, [{ date: '2026-10-25', title: 'D', note: 'abc' }])
 })

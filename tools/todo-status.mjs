@@ -38,47 +38,72 @@ export function parseItem(line) {
 export function parseTodo(text) {
   const sections = {}
   let current = null
+  let phase = ''
   let status = ''
   for (const line of text.split('\n')) {
     const heading = /^## (.+)$/.exec(line)
-    if (heading) current = sections[heading[1].trim()] = []
+    const sub = /^### (.+)$/.exec(line)
+    if (heading) {
+      current = sections[heading[1].trim()] = []
+      phase = ''
+    } else if (sub) phase = sub[1].trim()
     else if (current) {
       const item = parseItem(line)
-      if (item) current.push(item)
+      if (item) current.push({ ...item, phase })
     } else if (line.includes('状态：')) status = line.slice(line.indexOf('状态：') + 3).trim()
   }
   return { status, sections }
 }
 
+/** Owner and Waiting on Codex items count for launch unless filed under "### After launch". */
+const forLaunch = (i) => i.phase !== 'After launch'
+const isDecision = (i) => i.title.startsWith('决定')
+
 export function buildStatus({ todo, decisions, liveBranches, now }) {
   const { status, sections } = parseTodo(todo)
+  const open = (name) => (sections[name] ?? []).filter((i) => !i.done)
   const before = sections['Before launch'] ?? []
-  const owner = sections['Owner'] ?? []
-  const codex = sections['Waiting on Codex'] ?? []
-  const done = sections['Done'] ?? []
+  const owner = open('Owner')
+  const codex = open('Waiting on Codex')
   const running = (i) => !i.done && i.refs.branch && liveBranches.has(i.refs.branch)
   const note = (i) => [i.date, i.refs.branch && `分支 ${i.refs.branch}`].filter(Boolean).join(' · ')
-  const ownerTasks = owner.filter((i) => !i.done && !i.title.startsWith('决定'))
-  const ownerDecisions = owner.filter((i) => !i.done && i.title.startsWith('决定'))
+  const ownerTasks = owner.filter((i) => forLaunch(i) && !isDecision(i))
+  const ownerDecisions = owner.filter((i) => forLaunch(i) && isDecision(i))
+  const codexLaunch = codex.filter(forLaunch)
+  const decisionItem = ownerDecisions.length
+    ? [{ title: `${ownerDecisions.length} 个决定等你拍板（TODO.md → Owner）`, note: '' }]
+    : []
   return {
     updated: now,
     launch: {
       target: status.split('；')[0] || status,
-      items: before.map((i) => ({
-        title: i.title,
-        state: i.done ? 'done' : running(i) ? 'doing' : 'todo',
-        note: note(i),
-      })),
+      items: [
+        ...before.map((i) => ({
+          title: i.title,
+          state: i.done ? 'done' : running(i) ? 'doing' : 'todo',
+          note: note(i),
+        })),
+        ...ownerTasks.map((i) => ({ title: i.title, state: 'waiting', note: `等你 · ${i.date}` })),
+        ...decisionItem.map((i) => ({ ...i, state: 'waiting' })),
+        ...codexLaunch.map((i) => ({
+          title: i.title,
+          state: 'waiting',
+          note: `等 Codex 额度 · ${i.date}`,
+        })),
+      ],
     },
     doing: before.filter(running).map((i) => ({ title: i.title, detail: note(i) })),
     waiting: [
-      ...ownerTasks.map((i) => ({ title: i.title, who: '等你' })),
-      ...(ownerDecisions.length
-        ? [{ title: `${ownerDecisions.length} 个决定等你拍板（TODO.md → Owner）`, who: '等你' }]
-        : []),
-      ...codex.filter((i) => !i.done).map((i) => ({ title: i.title, who: '等 Codex 额度' })),
+      ...ownerTasks.map((i) => ({ title: i.title, who: '等你 · 上线前' })),
+      ...decisionItem.map((i) => ({ title: i.title, who: '等你 · 上线前' })),
+      ...codexLaunch.map((i) => ({ title: i.title, who: '等 Codex 额度 · 上线前' })),
     ],
-    done: done
+    later: [
+      ...open('After launch').map((i) => ({ title: i.title, who: '' })),
+      ...owner.filter((i) => !forLaunch(i)).map((i) => ({ title: i.title, who: '等你' })),
+      ...codex.filter((i) => !forLaunch(i)).map((i) => ({ title: i.title, who: '等 Codex 额度' })),
+    ],
+    done: (sections['Done'] ?? [])
       .slice(0, 12)
       .map((i) => ({ date: i.date, title: i.title, note: i.refs.commit ?? '' })),
     decided: decisions,
