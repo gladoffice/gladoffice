@@ -213,7 +213,7 @@ test('music toolbar buttons are never blank at 390 px', async ({ page }) => {
   const buttons = music.locator('.music-toolbar button')
   expect(await buttons.count()).toBeGreaterThan(10)
   const blank = await buttons.evaluateAll((all) =>
-    all
+    (all as HTMLElement[])
       .filter((button) => {
         // innerText leaves out labels hidden by display: none
         const icon = [...button.querySelectorAll('svg')].some((svg) => {
