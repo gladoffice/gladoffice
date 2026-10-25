@@ -6,8 +6,7 @@ export default {
   untitledTitle: 'Utwór bez tytułu',
   notMusic: 'Nie udało się otworzyć „{name}” jako partytury: {reason}',
   openExample: 'Otwórz przykładowy utwór',
-  emptyMelody:
-    'Ten utwór nie ma jeszcze melodii. Przełącz widok na „Zapis melodii” i kliknij pauzę na pięciolinii, aby napisać melodię.',
+  emptyMelody: 'This song has no melody yet. Click on the staff to write one, or type A–G.',
   importScore: 'Importuj…',
   exportGroup: 'Eksport',
   exportMusicXml: 'MusicXML…',
@@ -33,15 +32,7 @@ export default {
   scoreLabel: 'Partytura: {title}',
   loadingScore: 'Wczytywanie partytury…',
   scoreView: 'Widok partytury',
-  viewMelody: 'Zapis melodii',
-  viewFull: 'Pełna partytura',
-  fullReadOnly:
-    'Pełna partytura jest tylko do odczytu. Przełącz na „Zapis melodii”, aby edytować nuty.',
-  fullAutoHint:
-    'Ścieżka {track} jest odtwarzana na podstawie symboli akordów i jej wzorca akompaniamentu. Zmień je w panelu „Ścieżki”.',
   scoreUnavailable: 'Nie udało się wyświetlić partytury. Odtwarzanie i edycja nadal działają.',
-  noNotesTracks:
-    'Ten utwór zawiera tylko ścieżki akompaniamentu. Otwórz widok „Pełna partytura”, aby je zobaczyć.',
   renderFailed:
     'Nie udało się wyrenderować muzyki: {reason}. Otwórz partyturę ponownie i spróbuj jeszcze raz.',
   renderInvalidSettings:
@@ -90,7 +81,6 @@ export default {
   repeatPass: '(przebieg {n})',
   dot: 'Kropka',
   makeRest: 'Zamień na pauzę',
-  insertNote: 'Wstaw nutę za zaznaczeniem',
   rest: 'Pauza',
   bars: 'Takty',
   addBar: 'Dodaj takt',
@@ -102,9 +92,10 @@ export default {
   deleteBar: 'Usuń takt',
   addEditChord: 'Dodaj/edytuj akord',
   keyboardShortcuts:
-    '←/→: wybór nut; Alt+↑/↓: zmiana ścieżki; C: dodanie lub edycja akordu; Spacja: odtwarzanie lub zatrzymanie.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
   editChord: 'Edytuj akord',
-  hintSelect: 'Kliknij nutę, aby ją zaznaczyć; kliknij pauzę na pięciolinii, aby wstawić tam nutę.',
+  hintSelect:
+    'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, takt {bar}, nuta {note}: {pitch}, {duration}',
   issueCount: 'Problemy: {count}',
   issueBarLength: 'Długość taktu w szesnastkach: {value} zamiast {max}.',
@@ -403,4 +394,24 @@ export default {
   rehearsalMark: 'Znak rewizyjny',
   set: 'Ustaw',
   removeMark: 'Usuń',
+  showAccompaniment: 'Accompaniment',
+  showAccompanimentTooltip: 'Show or hide the accompaniment tracks played from the chords',
+  accompanimentHint:
+    '{track}: generated from the chords and pattern. Change the chords or the pattern, or convert this track to notes to edit it.',
+  convertToNotes: 'Convert to notes',
+  notePalette: 'Note entry',
+  voice: 'Voice',
+  voiceN: 'Voice {n}',
+  moreValues: 'Shorter notes',
+  accidentals: 'Accidentals',
+  sharpen: 'Sharpen (up a semitone)',
+  flatten: 'Flatten (down a semitone)',
+  rhythm: 'Rhythm',
+  tie: 'Tie to the next note',
+  triplet: 'Triplet',
+  playOnEntry: 'Play notes on entry',
+  playOnEntryTooltip: 'Play each note as you write or move it',
+  tieNeedsSamePitch: 'A tie joins two notes of the same pitch. Change the next note first.',
+  tupletInTheWay: 'A triplet is in the way. Remove the triplet first (R).',
+  tripletTooShort: 'This note is too short for a triplet. Choose a longer note.',
 } satisfies MusicStrings

@@ -6,8 +6,7 @@ export default {
   untitledTitle: 'Композиция без названия',
   notMusic: 'Не удалось открыть «{name}» как партитуру: {reason}',
   openExample: 'Открыть пример композиции',
-  emptyMelody:
-    'В этой композиции ещё нет мелодии. Переключитесь в режим «Ноты мелодии» и щёлкните по паузе на нотном стане, чтобы написать мелодию.',
+  emptyMelody: 'This song has no melody yet. Click on the staff to write one, or type A–G.',
   importScore: 'Импорт…',
   exportGroup: 'Экспорт',
   exportMusicXml: 'MusicXML…',
@@ -34,15 +33,7 @@ export default {
   scoreLabel: 'Партитура: {title}',
   loadingScore: 'Загрузка партитуры…',
   scoreView: 'Вид партитуры',
-  viewMelody: 'Ноты мелодии',
-  viewFull: 'Полная партитура',
-  fullReadOnly:
-    'Полная партитура доступна только для чтения. Чтобы редактировать ноты, переключитесь на «Ноты мелодии».',
-  fullAutoHint:
-    'Дорожка «{track}» воспроизводится на основе обозначений аккордов и её паттерна аккомпанемента. Измените их на панели «Дорожки».',
   scoreUnavailable: 'Не удалось отобразить партитуру. Воспроизведение и редактирование доступны.',
-  noNotesTracks:
-    'В этой композиции есть только дорожки аккомпанемента. Откройте полную партитуру, чтобы увидеть их.',
   renderFailed:
     'Не удалось выполнить рендеринг музыки: {reason}. Заново откройте партитуру и повторите попытку.',
   renderInvalidSettings:
@@ -91,7 +82,6 @@ export default {
   repeatPass: '({n}-й раз)',
   dot: 'Точка',
   makeRest: 'Заменить паузой',
-  insertNote: 'Вставить ноту после выделения',
   rest: 'Пауза',
   bars: 'Такты',
   addBar: 'Добавить такт',
@@ -103,10 +93,10 @@ export default {
   deleteBar: 'Удалить такт',
   addEditChord: 'Добавить/изменить аккорд',
   keyboardShortcuts:
-    '←/→: выбор нот; Alt+↑/↓: смена дорожки; C: добавить или изменить аккорд; Пробел: воспроизвести или остановить.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
   editChord: 'Изменить аккорд',
   hintSelect:
-    'Щёлкните ноту, чтобы выбрать её; щёлкните паузу на нотном стане, чтобы вставить ноту на её место.',
+    'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, такт {bar}, нота {note}: {pitch}, {duration}',
   issueCount: 'Проблемы: {count}',
   issueBarLength: 'Длительность такта в шестнадцатых: {value} вместо {max}.',
@@ -404,4 +394,24 @@ export default {
   rehearsalMark: 'Партитурный ориентир',
   set: 'Задать',
   removeMark: 'Удалить',
+  showAccompaniment: 'Accompaniment',
+  showAccompanimentTooltip: 'Show or hide the accompaniment tracks played from the chords',
+  accompanimentHint:
+    '{track}: generated from the chords and pattern. Change the chords or the pattern, or convert this track to notes to edit it.',
+  convertToNotes: 'Convert to notes',
+  notePalette: 'Note entry',
+  voice: 'Voice',
+  voiceN: 'Voice {n}',
+  moreValues: 'Shorter notes',
+  accidentals: 'Accidentals',
+  sharpen: 'Sharpen (up a semitone)',
+  flatten: 'Flatten (down a semitone)',
+  rhythm: 'Rhythm',
+  tie: 'Tie to the next note',
+  triplet: 'Triplet',
+  playOnEntry: 'Play notes on entry',
+  playOnEntryTooltip: 'Play each note as you write or move it',
+  tieNeedsSamePitch: 'A tie joins two notes of the same pitch. Change the next note first.',
+  tupletInTheWay: 'A triplet is in the way. Remove the triplet first (R).',
+  tripletTooShort: 'This note is too short for a triplet. Choose a longer note.',
 } satisfies MusicStrings

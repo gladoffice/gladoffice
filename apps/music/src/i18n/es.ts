@@ -6,8 +6,7 @@ export default {
   untitledTitle: 'Canción sin título',
   notMusic: 'No se pudo abrir «{name}» como partitura: {reason}',
   openExample: 'Abrir la canción de ejemplo',
-  emptyMelody:
-    'Esta canción aún no tiene melodía. Cambia a «Partitura de la melodía» y haz clic en un silencio del pentagrama para escribir una melodía.',
+  emptyMelody: 'This song has no melody yet. Click on the staff to write one, or type A–G.',
   importScore: 'Importar…',
   exportGroup: 'Exportar',
   exportMusicXml: 'MusicXML…',
@@ -33,16 +32,8 @@ export default {
   scoreLabel: 'Partitura de {title}',
   loadingScore: 'Cargando la partitura…',
   scoreView: 'Vista de la partitura',
-  viewMelody: 'Partitura de la melodía',
-  viewFull: 'Partitura general',
-  fullReadOnly:
-    'La partitura general es de solo lectura. Cambia a «Partitura de la melodía» para editar las notas.',
-  fullAutoHint:
-    'La pista {track} se reproduce a partir de los símbolos de acordes y su patrón de acompañamiento. Modifícalos en el panel «Pistas».',
   scoreUnavailable:
     'No se pudo mostrar la partitura. La reproducción y la edición siguen funcionando.',
-  noNotesTracks:
-    'Esta canción solo tiene pistas de acompañamiento. Abre «Partitura general» para verlas.',
   renderFailed:
     'No se pudo generar el audio: {reason}. Vuelve a abrir la partitura e inténtalo de nuevo.',
   renderInvalidSettings:
@@ -91,7 +82,6 @@ export default {
   repeatPass: '(pasada {n})',
   dot: 'Puntillo',
   makeRest: 'Convertir en silencio',
-  insertNote: 'Insertar una nota después de la selección',
   rest: 'Silencio',
   bars: 'Compases',
   addBar: 'Añadir compás',
@@ -103,10 +93,10 @@ export default {
   deleteBar: 'Eliminar el compás',
   addEditChord: 'Añadir/editar acorde',
   keyboardShortcuts:
-    '←/→: seleccionar notas; Alt+↑/↓: cambiar de pista; C: añadir o editar un acorde; Barra espaciadora: reproducir o detener.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
   editChord: 'Editar el acorde',
   hintSelect:
-    'Haz clic en una nota para seleccionarla; haz clic en un silencio del pentagrama para escribir una nota en su lugar.',
+    'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, compás {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemas: {count}',
   issueBarLength: 'La duración del compás equivale a {value} semicorcheas en lugar de {max}.',
@@ -405,4 +395,24 @@ export default {
   rehearsalMark: 'Marca de ensayo',
   set: 'Establecer',
   removeMark: 'Quitar',
+  showAccompaniment: 'Accompaniment',
+  showAccompanimentTooltip: 'Show or hide the accompaniment tracks played from the chords',
+  accompanimentHint:
+    '{track}: generated from the chords and pattern. Change the chords or the pattern, or convert this track to notes to edit it.',
+  convertToNotes: 'Convert to notes',
+  notePalette: 'Note entry',
+  voice: 'Voice',
+  voiceN: 'Voice {n}',
+  moreValues: 'Shorter notes',
+  accidentals: 'Accidentals',
+  sharpen: 'Sharpen (up a semitone)',
+  flatten: 'Flatten (down a semitone)',
+  rhythm: 'Rhythm',
+  tie: 'Tie to the next note',
+  triplet: 'Triplet',
+  playOnEntry: 'Play notes on entry',
+  playOnEntryTooltip: 'Play each note as you write or move it',
+  tieNeedsSamePitch: 'A tie joins two notes of the same pitch. Change the next note first.',
+  tupletInTheWay: 'A triplet is in the way. Remove the triplet first (R).',
+  tripletTooShort: 'This note is too short for a triplet. Choose a longer note.',
 } satisfies MusicStrings

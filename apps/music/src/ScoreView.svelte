@@ -4,19 +4,22 @@
   import {
     TICKS_PER_WHOLE,
     arrange,
-    barBeats,
-    barTicks,
+    diatonicStep,
     notesTracks,
-    parseKey,
+    pitchName,
+    rests,
     staffPitch,
-    timeline,
+    timeVoice,
+    type Duration,
     type Issue,
+    type VoiceNo,
   } from '@gladoffice/music-core'
-  import type { Address, MusicController } from './controller.svelte'
-  import { layoutFull } from './full-score'
-  import { cursorX, layoutScore, type LaidSystem } from './layout'
+  import { sameAddress, type Address, type MusicController } from './controller.svelte'
+  import { voiceView } from './entry'
+  import { layoutScore } from './full-score'
+  import { cursorX, tickAtX, type LaidSystem } from './layout'
   import { playbackAt, type BarRange } from './loop'
-  import type { DrawnBar, DrawnStaff } from './notation'
+  import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
@@ -28,10 +31,15 @@
     strings,
     onChord,
     onBarMenu,
-    onFill,
+    onWrite,
+    onChordNote,
+    onMove,
+    voice,
+    onVoice,
+    inputDur,
     onFailure,
-    view,
-    onReadOnly,
+    accompaniment,
+    onAccompaniment,
     bars,
     loopBars,
     onBar,
@@ -42,13 +50,22 @@
     /** the chord editor for a bar's beat, opened at a point in the page */
     onChord: (section: string, bar: number, beat: number, at: { x: number; y: number }) => void
     onBarMenu: (section: string, bar: number, at: { x: number; y: number }) => void
-    /** a rest clicked on the staff becomes this pitch */
-    onFill: (address: Address, pitch: number) => void
+    /** a click at a rest writes a note of the input value at this pitch */
+    onWrite: (address: Address, pitch: number) => void
+    /** a click above or below the selected note (a long press on touch) adds a chord note */
+    onChordNote: (address: Address, pitch: number) => void
+    /** a note dragged up or down by diatonic steps */
+    onMove: (address: Address, steps: number) => void
+    /** the voice being edited, and a note of another voice picked */
+    voice: VoiceNo
+    onVoice: (voice: VoiceNo) => void
+    /** the palette's input value, drawn by the ghost note */
+    inputDur: Duration
     onFailure: (key: MusicKey) => void
-    /** the melody score (editable) or the full score (every track, read-only) */
-    view: 'melody' | 'full'
-    /** a click on the read-only full score: what to tell the user */
-    onReadOnly: (track?: string) => void
+    /** whether the accompaniment (auto tracks) is drawn */
+    accompaniment: boolean
+    /** a click on an accompaniment note: its track ("drums" for the kit) */
+    onAccompaniment: (track: string) => void
     /** the selected bars and the looped ones, by place in the shown score */
     bars: BarRange | null
     loopBars: BarRange | null
@@ -63,12 +80,11 @@
   /** the page: systems are laid out in its content box, so none runs past its edge */
   let paper: HTMLDivElement
   const systems = $derived<LaidSystem[]>(
-    width <= 0
-      ? []
-      : view === 'full'
-        ? layoutFull(controller.doc, width)
-        : layoutScore(controller.doc, width),
+    width <= 0 ? [] : layoutScore(controller.doc, width, accompaniment),
   )
+  /** whether a staff belongs to a notes track (the others are accompaniment) */
+  const isNotes = (track: string) =>
+    controller.doc.tracks.some((t) => t.id === track && t.kind === 'notes')
   /** each system's first bar, by place in the score */
   const offsets = $derived.by(() => {
     let at = 0
@@ -180,27 +196,78 @@
   const first = (bar: DrawnBar) => bar.staves[0]!
 
   function tickAt(bar: DrawnBar, x: number): number {
-    const events = first(bar).events.filter((e) => e.voice === 1 && e.ticks > 0)
-    for (let i = events.length - 1; i >= 0; i--) {
-      const e = events[i]!
-      if (x >= e.x - 4) {
-        const nextX = events[i + 1]?.x ?? bar.x + bar.width
-        return Math.min(
-          e.start + e.ticks - 1,
-          e.start + Math.floor(((x - e.x) / Math.max(1, nextX - e.x)) * e.ticks),
-        )
-      }
-    }
-    return 0
+    return Math.min(bar.ticks - 1, Math.max(0, Math.floor(tickAtX(bar, x, bar.ticks))))
   }
 
+  /** Half a staff space: one line or space of pitch. */
+  const halfSpace = (staff: DrawnStaff) => (staff.bottom - staff.top) / 8
+  /** Staff steps from the top line at a y, kept within four ledger lines. */
+  const stepAt = (staff: DrawnStaff, y: number) =>
+    Math.max(-9, Math.min(17, Math.round((y - staff.top) / halfSpace(staff))))
+
   function pitchAt(staff: DrawnStaff, y: number, bar: DrawnBar): number {
-    const half = (staff.bottom - staff.top) / 8
-    const steps = Math.round((y - staff.top) / half)
+    const steps = stepAt(staff, y)
     // the top line: F5 on the treble clef, A3 on the bass clef
     const diatonic = (staff.clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps
     const letter = ((diatonic % 7) + 7) % 7
     return Math.max(0, Math.min(127, staffPitch(letter, Math.floor(diatonic / 7), bar.key)))
+  }
+
+  /** One event of the edited voice on a staff: a drawn one, or a rest of a voice not written yet. */
+  interface Slot {
+    address: Address
+    start: number
+    ticks: number
+    rest: boolean
+    drawn?: DrawnEvent
+  }
+  function slots(bar: DrawnBar, staff: DrawnStaff, v: VoiceNo): Slot[] {
+    const extra = v !== 1 ? { voice: v } : {}
+    const address = (note: number) => ({ section: bar.section, bar: bar.bar, note, ...extra })
+    const own = staff.events.filter((e) => e.voice === v && e.ticks > 0)
+    if (own.length)
+      return own.map((e) => ({
+        address: address(e.note),
+        start: e.start,
+        ticks: e.ticks,
+        rest: e.rest,
+        drawn: e,
+      }))
+    // a voice not written in this bar is a full-bar rest to write into
+    return timeVoice(rests(bar.ticks)).map((t) => ({
+      address: address(t.index + 1),
+      start: t.start,
+      ticks: t.ticks,
+      rest: true,
+    }))
+  }
+  function slotAt(bar: DrawnBar, staff: DrawnStaff, x: number): Slot | undefined {
+    const tick = tickAt(bar, x)
+    let found: Slot | undefined
+    for (const slot of slots(bar, staff, voice)) if (slot.start <= tick) found = slot
+    return found
+  }
+
+  /** A written note whose head is under the point, in any voice of the staff. */
+  function headAt(bar: DrawnBar, staff: DrawnStaff, x: number, y: number) {
+    const reach = halfSpace(staff) * 1.4
+    for (const e of staff.events) {
+      if (e.rest || !e.ticks || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
+      const head = e.heads.find((h) => Math.abs(h - y) <= reach)
+      if (head === undefined) continue
+      const address: Address = {
+        section: bar.section,
+        bar: bar.bar,
+        note: e.note,
+        ...(e.voice !== 1 ? { voice: e.voice } : {}),
+      }
+      const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, e.voice)?.events[
+        e.note - 1
+      ]
+      if (!event || event.pitch === null) continue
+      return { address, drawn: e, pitch: event.pitch, head, dur: event.dur }
+    }
+    return undefined
   }
 
   function locate(event: MouseEvent, index: number) {
@@ -214,21 +281,108 @@
     return bar ? { bar, x, y } : null
   }
 
+  /** The translucent note under the pointer: where a click writes, or a dragged note goes. */
+  let ghost = $state<{
+    system: number
+    x: number
+    top: number
+    half: number
+    step: number
+    label: string
+    dur: Duration
+  } | null>(null)
+  /** The rubber band of a mouse drag over the staff, in its system's coordinates. */
+  let band = $state<{ system: number; x0: number; y0: number; x1: number; y1: number } | null>(null)
+  let hoverHead = $state(false)
+
+  interface Press {
+    index: number
+    bar: DrawnBar
+    staff: DrawnStaff
+    x0: number
+    y0: number
+    touch: boolean
+    shift: boolean
+    head?: NonNullable<ReturnType<typeof headAt>>
+    slot?: Slot
+    mode: 'click' | 'drag' | 'band' | 'done'
+    timer?: ReturnType<typeof setTimeout>
+  }
+  let press: Press | null = null
+
+  /** Input mode: a single rest is selected, so a click at a rest writes there. */
+  function restSelected(): boolean {
+    const selection = controller.selection
+    return (
+      !!selection &&
+      sameAddress(selection.anchor, selection.focus) &&
+      controller.event(selection.focus)?.pitch === null
+    )
+  }
+
+  /** The ghost's x for a slot: where the note starts on the bar's time grid. */
+  const slotX = (bar: DrawnBar, slot: Slot) =>
+    slot.drawn && !slot.rest ? slot.drawn.x : cursorX(bar, slot.start, bar.ticks)
+
+  function showGhost(
+    index: number,
+    bar: DrawnBar,
+    staff: DrawnStaff,
+    x: number,
+    step: number,
+    pitch: number,
+    dur: Duration,
+  ) {
+    ghost = {
+      system: index,
+      x,
+      top: staff.top,
+      half: halfSpace(staff),
+      step,
+      label: pitchName(pitch, bar.key),
+      dur,
+    }
+  }
+
+  /** Mouse hover: a ghost at a rest of the edited voice, or beside the selected note. */
+  function hover(event: PointerEvent, index: number) {
+    const hit = locate(event, index)
+    ghost = null
+    hoverHead = false
+    if (!hit) return
+    const { bar, x, y } = hit
+    if (y < chordTop(bar) + 22) return
+    const staff = staffAt(bar, y)
+    if (
+      !isNotes(staff.track) ||
+      staff.clef === 'percussion' ||
+      Math.abs(y - (staff.top + staff.bottom) / 2) > 90
+    )
+      return
+    if (headAt(bar, staff, x, y)) {
+      hoverHead = true
+      return
+    }
+    const slot = slotAt(bar, staff, x)
+    if (!slot) return
+    const focus = controller.selection?.focus
+    const chordTarget =
+      !slot.rest &&
+      staff.track === controller.track &&
+      !!focus &&
+      sameAddress(focus, slot.address) &&
+      sameAddress(controller.selection!.anchor, focus)
+    if (slot.rest ? staff.track !== controller.track || !restSelected() : !chordTarget) return
+    const dur = chordTarget ? (controller.event(slot.address)?.dur ?? inputDur) : inputDur
+    showGhost(index, bar, staff, slotX(bar, slot), stepAt(staff, y), pitchAt(staff, y, bar), dur)
+  }
+
   function pointerDown(event: PointerEvent, index: number) {
     if (event.button !== 0) return
     const hit = locate(event, index)
     if (!hit) return
     const { bar, x, y } = hit
     const place = offsets[index]! + drawn[index]!.indexOf(bar)
-    if (view === 'full') {
-      // the full score selects bars, not notes
-      const staff = staffAt(bar, y)
-      onBar(place, event.shiftKey)
-      host.focus()
-      const track = controller.doc.tracks.find((t) => t.id === staff.track)
-      onReadOnly(track?.kind === 'notes' ? undefined : (track?.id ?? 'drums'))
-      return
-    }
     if (y < chordTop(bar) + 22) {
       const beat = 1 + Math.floor(tickAt(bar, x) / (TICKS_PER_WHOLE / bar.timeSig[1]))
       onChord(bar.section, bar.bar, beat, { x: event.clientX, y: event.clientY })
@@ -243,24 +397,201 @@
       host.focus()
       return
     }
-    const candidates = staff.events.filter((e) => e.voice === 1)
-    let found = candidates[0]
-    for (const e of candidates) if (x >= e.x - 6) found = e
-    if (!found) return
-    const address = { section: bar.section, bar: bar.bar, note: found.note }
     host.focus()
+    if (!isNotes(staff.track)) {
+      // accompaniment comes from the chords and patterns: its bar, and a hint
+      onBar(place, event.shiftKey)
+      onAccompaniment(staff.track)
+      return
+    }
+    const head = headAt(bar, staff, x, y)
+    press = {
+      index,
+      bar,
+      staff,
+      x0: x,
+      y0: y,
+      touch: event.pointerType === 'touch',
+      shift: event.shiftKey,
+      head,
+      slot: head ? undefined : slotAt(bar, staff, x),
+      mode: 'click',
+    }
+    if (head) event.preventDefault()
+    ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
+    if (press.touch) {
+      const pressed = press
+      pressed.timer = setTimeout(() => longPress(pressed), 500)
+    }
+  }
+
+  /** Touch: a long press at a note's column adds a chord note at that pitch. */
+  function longPress(p: Press) {
+    if (press !== p || p.mode !== 'click') return
+    const slot = p.slot ?? (p.head && { address: p.head.address, rest: false })
+    if (!slot || slot.rest) return
+    p.mode = 'done'
+    if (p.staff.track !== controller.track) controller.track = p.staff.track
+    controller.select(slot.address)
+    onChordNote(slot.address, pitchAt(p.staff, p.y0, p.bar))
+  }
+
+  function pointerMove(event: PointerEvent, index: number) {
+    if (!press) {
+      if (event.pointerType !== 'touch') hover(event, index)
+      return
+    }
+    const p = press
+    if (p.mode === 'done') return
+    const target = targets[p.index]
+    if (!target) return
+    const rect = target.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    const dx = x - p.x0
+    const dy = y - p.y0
+    if (p.head && (p.mode === 'drag' || Math.abs(dy) > 4)) {
+      p.mode = 'drag'
+      clearTimeout(p.timer)
+      const half = halfSpace(p.staff)
+      const delta = Math.round(dy / half)
+      const step0 = Math.round((p.head.head - p.staff.top) / half)
+      showGhost(
+        p.index,
+        p.bar,
+        p.staff,
+        p.head.drawn.x,
+        step0 + delta,
+        diatonicStep(p.head.pitch, -delta, p.bar.key),
+        p.head.dur,
+      )
+      return
+    }
+    if (Math.hypot(dx, dy) > (p.touch ? 8 : 6)) {
+      clearTimeout(p.timer)
+      if (p.touch) {
+        // a touch that moves scrolls the page
+        p.mode = 'done'
+        return
+      }
+      p.mode = 'band'
+      ghost = null
+      band = { system: p.index, x0: p.x0, y0: p.y0, x1: x, y1: y }
+    }
+  }
+
+  /** The notes of one voice of the band's staff that the band touches become the selection. */
+  function selectBand(p: Press, b: NonNullable<typeof band>) {
+    const left = Math.min(b.x0, b.x1),
+      right = Math.max(b.x0, b.x1),
+      top = Math.min(b.y0, b.y1),
+      bottom = Math.max(b.y0, b.y1)
+    const found: Address[] = []
+    let v: VoiceNo | undefined
+    for (const bar of drawn[p.index] ?? []) {
+      const staff = bar.staves.find((s) => s.staff === p.staff.staff)
+      for (const e of staff?.events ?? []) {
+        if (!e.ticks) continue
+        const { x, y, w, h } = e.box
+        if (x > right || x + w < left || y > bottom || y + h < top) continue
+        v ??= e.voice
+        if (e.voice !== v) continue
+        found.push({
+          section: bar.section,
+          bar: bar.bar,
+          note: e.note,
+          ...(e.voice !== 1 ? { voice: e.voice } : {}),
+        })
+      }
+    }
+    if (!found.length || !v) return
+    if (p.staff.track !== controller.track) controller.track = p.staff.track
+    if (v !== voice) onVoice(v)
+    controller.select(found[0]!)
+    controller.select(found.at(-1)!, true)
+  }
+
+  function pointerUp(event: PointerEvent) {
+    const p = press
+    press = null
+    if (!p) return
+    clearTimeout(p.timer)
+    if (p.mode === 'done') return
+    if (p.mode === 'band') {
+      if (band) selectBand(p, band)
+      band = null
+      return
+    }
+    const target = targets[p.index]
+    const rect = target?.getBoundingClientRect()
+    const y = rect ? event.clientY - rect.top : p.y0
+    if (p.mode === 'drag' && p.head) {
+      ghost = null
+      const steps = -Math.round((y - p.y0) / halfSpace(p.staff))
+      if (p.staff.track !== controller.track) controller.track = p.staff.track
+      if (steps) onMove(p.head.address, steps)
+      else controller.select(p.head.address)
+      return
+    }
     // a click on another staff edits that track; a range stays on one track
-    const extend = event.shiftKey && staff.track === controller.track
-    if (staff.track !== controller.track) controller.track = staff.track
-    if (found.rest && !event.shiftKey) {
-      controller.select(address)
-      onFill(address, pitchAt(staff, y, bar))
-    } else controller.select(address, extend)
+    const extend = p.shift && p.staff.track === controller.track
+    const trackChanged = p.staff.track !== controller.track
+    if (trackChanged) controller.track = p.staff.track
+    if (p.head) {
+      const v = p.head.address.voice ?? 1
+      if (v !== voice) onVoice(v)
+      controller.select(p.head.address, extend)
+      return
+    }
+    const slot = p.slot
+    if (!slot) return
+    if (p.shift) controller.select(slot.address, extend)
+    else if (slot.rest) {
+      // the first click picks the rest (input mode); with a rest picked, a click writes
+      const write = restSelected() && !trackChanged
+      controller.select(slot.address)
+      if (write || p.touch) onWrite(slot.address, pitchAt(p.staff, p.y0, p.bar))
+      ghost = null
+    } else {
+      const selected = controller.selection
+      if (
+        selected &&
+        sameAddress(selected.focus, slot.address) &&
+        sameAddress(selected.anchor, slot.address)
+      )
+        onChordNote(slot.address, pitchAt(p.staff, p.y0, p.bar))
+      else controller.select(slot.address)
+    }
+  }
+
+  function pointerCancel() {
+    if (press) clearTimeout(press.timer)
+    press = null
+    band = null
+    ghost = null
+  }
+
+  // a note being dragged on a touch screen does not scroll the page
+  $effect(() => {
+    const stop = (event: TouchEvent) => {
+      if (press?.head && press.mode !== 'done') event.preventDefault()
+    }
+    host.addEventListener('touchmove', stop, { passive: false })
+    return () => host.removeEventListener('touchmove', stop)
+  })
+
+  /** The selected events of a staff that are not drawn (a voice not written in the bar yet). */
+  function undrawnSelected(bar: DrawnBar, staff: DrawnStaff): Slot[] {
+    const v = controller.selection?.focus.voice ?? 1
+    if (staff.events.some((e) => e.voice === v)) return []
+    return slots(bar, staff, v).filter((slot) =>
+      selectedSet.has(`${bar.section}:${bar.bar}:${v}:${slot.address.note}`),
+    )
   }
 
   function contextMenu(event: MouseEvent, index: number) {
     const hit = locate(event, index)
-    if (!hit || view === 'full') return
+    if (!hit) return
     event.preventDefault()
     onBarMenu(hit.bar.section, hit.bar.bar, { x: event.clientX, y: event.clientY })
   }
@@ -276,21 +607,12 @@
     let frame = 0
     const tick = () => {
       const position = playbackAt(arrangement, player.position())
-      const index = position?.index ?? -1
       const at = position?.bar
       cursor = null
-      // the full score writes the timeline out: its n-th bar is the timeline's n-th
-      let offset = 0
+      // repeats are written once: the cursor stands on the written bar of the current pass
       if (at)
         drawn.forEach((bars, s) => {
-          const count = systems[s]?.bars.length ?? 0
-          const bar =
-            view === 'full'
-              ? index >= offset && index < offset + count
-                ? bars?.[index - offset]
-                : undefined
-              : bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
-          offset += count
+          const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
           if (!bar) return
           const tickInBar = position!.tick
           const top = first(bar).top
@@ -343,16 +665,23 @@
     {#if controller.doc.meta.composer}
       <p class="music-composer">{controller.doc.meta.composer}</p>
     {/if}
-    {#if view === 'melody' && !notesTracks(controller.doc).length}
-      <p role="status">{t('noNotesTracks')}</p>
-    {/if}
     {#each systems as system, index (index)}
       <div class="music-system" data-system={index}>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           class="music-system-svg"
+          class:over-head={hoverHead}
           bind:this={targets[index]}
           onpointerdown={(event) => pointerDown(event, index)}
+          onpointermove={(event) => pointerMove(event, index)}
+          onpointerup={pointerUp}
+          onpointercancel={pointerCancel}
+          onpointerleave={() => {
+            if (!press) {
+              ghost = null
+              hoverHead = false
+            }
+          }}
           oncontextmenu={(event) => contextMenu(event, index)}
         ></div>
         {#if drawn[index]}
@@ -364,7 +693,7 @@
                 {#if system.spec.staves[k]?.label !== false}
                   <span
                     class="music-staff-name"
-                    class:editing={view === 'melody' && staff.track === controller.track}
+                    class:editing={staff.track === controller.track}
                     style:left="{bar.x + 10}px"
                     style:top="{staff.top - 28}px"
                     >{track ? trackName(track, strings) : t('role_drums')}</span
@@ -393,26 +722,18 @@
               ></span>
             {/if}
             {#each laid?.chords ?? [] as chord (chord.beat)}
-              {#if view === 'full'}
-                <span
-                  class="music-chord"
-                  style:left="{beatX(bar, chord.beat)}px"
-                  style:top="{chordTop(bar)}px">{chord.symbol}</span
-                >
-              {:else}
-                <button
-                  type="button"
-                  class="music-chord"
-                  style:left="{beatX(bar, chord.beat)}px"
-                  style:top="{chordTop(bar)}px"
-                  title={t('editChord')}
-                  onclick={(event) =>
-                    onChord(bar.section, bar.bar, chord.beat, {
-                      x: event.clientX,
-                      y: event.clientY,
-                    })}>{chord.symbol}</button
-                >
-              {/if}
+              <button
+                type="button"
+                class="music-chord"
+                style:left="{beatX(bar, chord.beat)}px"
+                style:top="{chordTop(bar)}px"
+                title={t('editChord')}
+                onclick={(event) =>
+                  onChord(bar.section, bar.bar, chord.beat, {
+                    x: event.clientX,
+                    y: event.clientY,
+                  })}>{chord.symbol}</button
+              >
             {/each}
             {@const place = offsets[index]! + b}
             {#if inRange(loopBars, place)}
@@ -458,7 +779,7 @@
                 if (dragging && event.buttons & 1) onBar(place, true)
               }}>{place + 1}</button
             >
-            {@const staff = view === 'melody' ? editing(bar) : undefined}
+            {@const staff = editing(bar)}
             {#each staff?.events ?? [] as e (`${e.voice}:${e.note}`)}
               {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.voice}:${e.note}`)}
                 <span
@@ -472,7 +793,74 @@
                 ></span>
               {/if}
             {/each}
+            {#each staff ? undrawnSelected(bar, staff) : [] as slot (slot.address.note)}
+              {@const x0 = cursorX(bar, slot.start, bar.ticks)}
+              <span
+                class="music-selected"
+                style:left="{x0}px"
+                style:top="{staff!.top - 3}px"
+                style:width="{Math.max(
+                  12,
+                  cursorX(bar, slot.start + slot.ticks, bar.ticks) - x0 - 4,
+                )}px"
+                style:height="{staff!.bottom - staff!.top + 6}px"
+              ></span>
+            {/each}
           {/each}
+        {/if}
+        {#if ghost?.system === index}
+          {@const g = ghost}
+          {@const y = g.top + g.step * g.half}
+          {@const rx = g.half * 1.25}
+          {@const up = g.step >= 4}
+          <svg class="music-ghost" aria-hidden="true">
+            {#each Array.from({ length: Math.max(0, Math.floor(-g.step / 2)) }, (_, k) => g.top - (k + 1) * 2 * g.half) as ly (ly)}
+              <line x1={g.x - 4} x2={g.x + 2 * rx + 4} y1={ly} y2={ly} />
+            {/each}
+            {#each Array.from({ length: Math.max(0, Math.floor((g.step - 8) / 2)) }, (_, k) => g.top + (10 + 2 * k) * g.half) as ly (ly)}
+              <line x1={g.x - 4} x2={g.x + 2 * rx + 4} y1={ly} y2={ly} />
+            {/each}
+            <ellipse
+              cx={g.x + rx}
+              cy={y}
+              {rx}
+              ry={g.half * 0.85}
+              transform="rotate(-20 {g.x + rx} {y})"
+              class:hollow={g.dur.base <= 2}
+            />
+            {#if g.dur.base > 1}
+              <line
+                x1={up ? g.x + 2 * rx - 0.6 : g.x + 0.6}
+                x2={up ? g.x + 2 * rx - 0.6 : g.x + 0.6}
+                y1={y}
+                y2={up ? y - 7 * g.half : y + 7 * g.half}
+              />
+              {#each Array.from({ length: Math.max(0, Math.log2(g.dur.base) - 2) }, (_, k) => k) as k (k)}
+                {@const sx = up ? g.x + 2 * rx - 0.6 : g.x + 0.6}
+                {@const sy = up
+                  ? y - 7 * g.half + k * 1.6 * g.half
+                  : y + 7 * g.half - k * 1.6 * g.half}
+                <path
+                  class="flag"
+                  d="M{sx} {sy} q {g.half * 1.6} {up ? g.half * 1.4 : -g.half * 1.4} {g.half *
+                    1.2} {up ? g.half * 3.2 : -g.half * 3.2}"
+                />
+              {/each}
+            {/if}
+            {#if g.dur.dots}
+              <circle cx={g.x + 2 * rx + 5} cy={y - (g.step % 2 === 0 ? g.half : 0)} r="1.8" />
+            {/if}
+            <text x={g.x + 2 * rx + (g.dur.dots ? 11 : 6)} y={y - g.half * 1.2}>{g.label}</text>
+          </svg>
+        {/if}
+        {#if band?.system === index}
+          <span
+            class="music-band"
+            style:left="{Math.min(band.x0, band.x1)}px"
+            style:top="{Math.min(band.y0, band.y1)}px"
+            style:width="{Math.abs(band.x1 - band.x0)}px"
+            style:height="{Math.abs(band.y1 - band.y0)}px"
+          ></span>
         {/if}
         {#if cursor?.system === index}
           <span

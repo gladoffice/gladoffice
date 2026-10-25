@@ -6,8 +6,7 @@ export default {
   untitledTitle: 'Brano senza titolo',
   notMusic: 'Impossibile aprire “{name}” come spartito musicale: {reason}',
   openExample: 'Apri il brano di esempio',
-  emptyMelody:
-    'Questo brano non ha ancora una melodia. Passa a «Partitura della melodia» e fai clic su una pausa nel pentagramma per scrivere una melodia.',
+  emptyMelody: 'This song has no melody yet. Click on the staff to write one, or type A–G.',
   importScore: 'Importa…',
   exportGroup: 'Esporta',
   exportMusicXml: 'MusicXML…',
@@ -34,15 +33,7 @@ export default {
   scoreLabel: 'Spartito di {title}',
   loadingScore: 'Caricamento dello spartito…',
   scoreView: 'Visualizzazione della partitura',
-  viewMelody: 'Partitura della melodia',
-  viewFull: 'Partitura completa',
-  fullReadOnly:
-    'La partitura completa è di sola lettura. Passa a «Partitura della melodia» per modificare le note.',
-  fullAutoHint:
-    'La traccia {track} viene riprodotta in base ai simboli degli accordi e al suo pattern di accompagnamento. Modificali nel pannello «Tracce».',
   scoreUnavailable: 'Impossibile visualizzare lo spartito. Puoi comunque riprodurlo e modificarlo.',
-  noNotesTracks:
-    'Questo brano contiene solo tracce di accompagnamento. Apri “Partitura completa” per vederle.',
   renderFailed: 'Impossibile eseguire il rendering audio: {reason}. Riapri lo spartito e riprova.',
   renderInvalidSettings:
     'Impossibile eseguire il rendering audio. Correggi il tempo o le impostazioni audio segnalate nei problemi dello spartito e riprova.',
@@ -90,7 +81,6 @@ export default {
   repeatPass: '(passaggio {n})',
   dot: 'Punto',
   makeRest: 'Trasforma in pausa',
-  insertNote: 'Inserisci una nota dopo la selezione',
   rest: 'Pausa',
   bars: 'Battute',
   addBar: 'Aggiungi battuta',
@@ -102,10 +92,10 @@ export default {
   deleteBar: 'Elimina la battuta',
   addEditChord: 'Aggiungi/modifica accordo',
   keyboardShortcuts:
-    '←/→: seleziona le note; Alt+↑/↓: cambia traccia; C: aggiungi o modifica un accordo; Barra spaziatrice: riproduci o ferma.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
   editChord: "Modifica l'accordo",
   hintSelect:
-    'Fai clic su una nota per selezionarla; fai clic su una pausa sul pentagramma per inserire una nota al suo posto.',
+    'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, battuta {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemi: {count}',
   issueBarLength: 'La durata della battuta equivale a {value} semicrome anziché {max}.',
@@ -404,4 +394,24 @@ export default {
   rehearsalMark: 'Segno di prova',
   set: 'Imposta',
   removeMark: 'Rimuovi',
+  showAccompaniment: 'Accompaniment',
+  showAccompanimentTooltip: 'Show or hide the accompaniment tracks played from the chords',
+  accompanimentHint:
+    '{track}: generated from the chords and pattern. Change the chords or the pattern, or convert this track to notes to edit it.',
+  convertToNotes: 'Convert to notes',
+  notePalette: 'Note entry',
+  voice: 'Voice',
+  voiceN: 'Voice {n}',
+  moreValues: 'Shorter notes',
+  accidentals: 'Accidentals',
+  sharpen: 'Sharpen (up a semitone)',
+  flatten: 'Flatten (down a semitone)',
+  rhythm: 'Rhythm',
+  tie: 'Tie to the next note',
+  triplet: 'Triplet',
+  playOnEntry: 'Play notes on entry',
+  playOnEntryTooltip: 'Play each note as you write or move it',
+  tieNeedsSamePitch: 'A tie joins two notes of the same pitch. Change the next note first.',
+  tupletInTheWay: 'A triplet is in the way. Remove the triplet first (R).',
+  tripletTooShort: 'This note is too short for a triplet. Choose a longer note.',
 } satisfies MusicStrings

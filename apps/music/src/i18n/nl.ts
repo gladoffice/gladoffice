@@ -6,8 +6,7 @@ export default {
   untitledTitle: 'Naamloos nummer',
   notMusic: '“{name}” kan niet als partituur worden geopend: {reason}',
   openExample: 'Voorbeeldnummer openen',
-  emptyMelody:
-    'Dit nummer heeft nog geen melodie. Schakel over naar ‘Melodiepartituur’ en klik op een rust op de notenbalk om een melodie te schrijven.',
+  emptyMelody: 'This song has no melody yet. Click on the staff to write one, or type A–G.',
   importScore: 'Importeren…',
   exportGroup: 'Exporteren',
   exportMusicXml: 'MusicXML…',
@@ -33,16 +32,8 @@ export default {
   scoreLabel: 'Partituur van {title}',
   loadingScore: 'Partituur laden…',
   scoreView: 'Partituurweergave',
-  viewMelody: 'Melodiepartituur',
-  viewFull: 'Volledige partituur',
-  fullReadOnly:
-    'De volledige partituur is alleen-lezen. Schakel over naar ‘Melodiepartituur’ om noten te bewerken.',
-  fullAutoHint:
-    '{track} wordt gespeeld op basis van de akkoordsymbolen en het bijbehorende begeleidingspatroon. Wijzig deze in het paneel ‘Sporen’.',
   scoreUnavailable:
     'De partituur kan niet worden weergegeven. Afspelen en bewerken blijven mogelijk.',
-  noNotesTracks:
-    'Dit nummer heeft alleen begeleidingssporen. Open “Volledige partituur” om ze te bekijken.',
   renderFailed:
     'De muziek kon niet worden gerenderd: {reason}. Open de partituur opnieuw en probeer het nogmaals.',
   renderInvalidSettings:
@@ -91,7 +82,6 @@ export default {
   repeatPass: '(doorgang {n})',
   dot: 'Punt',
   makeRest: 'Omzetten in rust',
-  insertNote: 'Noot invoegen na de selectie',
   rest: 'Rust',
   bars: 'Maten',
   addBar: 'Maat toevoegen',
@@ -103,10 +93,10 @@ export default {
   deleteBar: 'Maat verwijderen',
   addEditChord: 'Akkoord toevoegen/bewerken',
   keyboardShortcuts:
-    '←/→: noten selecteren; Alt+↑/↓: van spoor wisselen; C: akkoord toevoegen of bewerken; Spatiebalk: afspelen of stoppen.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
   editChord: 'Akkoord bewerken',
   hintSelect:
-    'Klik op een noot om die te selecteren; klik op een rust op de notenbalk om daar een noot in te voeren.',
+    'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, maat {bar}, noot {note}: {pitch}, {duration}',
   issueCount: 'Problemen: {count}',
   issueBarLength: 'De maat duurt {value} in plaats van {max} zestienden.',
@@ -404,4 +394,24 @@ export default {
   rehearsalMark: 'Repetitieteken',
   set: 'Instellen',
   removeMark: 'Verwijderen',
+  showAccompaniment: 'Accompaniment',
+  showAccompanimentTooltip: 'Show or hide the accompaniment tracks played from the chords',
+  accompanimentHint:
+    '{track}: generated from the chords and pattern. Change the chords or the pattern, or convert this track to notes to edit it.',
+  convertToNotes: 'Convert to notes',
+  notePalette: 'Note entry',
+  voice: 'Voice',
+  voiceN: 'Voice {n}',
+  moreValues: 'Shorter notes',
+  accidentals: 'Accidentals',
+  sharpen: 'Sharpen (up a semitone)',
+  flatten: 'Flatten (down a semitone)',
+  rhythm: 'Rhythm',
+  tie: 'Tie to the next note',
+  triplet: 'Triplet',
+  playOnEntry: 'Play notes on entry',
+  playOnEntryTooltip: 'Play each note as you write or move it',
+  tieNeedsSamePitch: 'A tie joins two notes of the same pitch. Change the next note first.',
+  tupletInTheWay: 'A triplet is in the way. Remove the triplet first (R).',
+  tripletTooShort: 'This note is too short for a triplet. Choose a longer note.',
 } satisfies MusicStrings

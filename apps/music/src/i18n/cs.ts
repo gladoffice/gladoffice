@@ -6,8 +6,7 @@ export default {
   untitledTitle: 'Nepojmenovaná skladba',
   notMusic: 'Soubor „{name}“ se nepodařilo otevřít jako notový zápis: {reason}',
   openExample: 'Otevřít ukázkovou skladbu',
-  emptyMelody:
-    'Tato skladba zatím nemá melodii. Chcete-li ji napsat, přepněte na „Notový zápis melodie“ a klikněte na pomlku v notové osnově.',
+  emptyMelody: 'This song has no melody yet. Click on the staff to write one, or type A–G.',
   importScore: 'Importovat…',
   exportGroup: 'Export',
   exportMusicXml: 'MusicXML…',
@@ -33,15 +32,7 @@ export default {
   scoreLabel: 'Notový zápis: {title}',
   loadingScore: 'Načítání notového zápisu…',
   scoreView: 'Zobrazení partitury',
-  viewMelody: 'Notový zápis melodie',
-  viewFull: 'Úplná partitura',
-  fullReadOnly:
-    'Úplná partitura je jen pro čtení. Pro úpravu not přepněte na „Notový zápis melodie“.',
-  fullAutoHint:
-    'Stopa {track} se přehrává podle akordových značek a svého doprovodného vzoru. Změňte je v panelu „Stopy“.',
   scoreUnavailable: 'Notový zápis se nepodařilo vykreslit. Přehrávání a úpravy nadále fungují.',
-  noNotesTracks:
-    'Tato skladba obsahuje pouze doprovodné stopy. Otevřete zobrazení „Úplná partitura“, kde je uvidíte.',
   renderFailed:
     'Zvuk se nepodařilo vygenerovat: {reason}. Otevřete partituru znovu a zkuste to ještě jednou.',
   renderInvalidSettings:
@@ -89,7 +80,6 @@ export default {
   repeatPass: '(průchod {n})',
   dot: 'Tečka',
   makeRest: 'Změnit na pomlku',
-  insertNote: 'Vložit notu za výběr',
   rest: 'Pomlka',
   bars: 'Takty',
   addBar: 'Přidat takt',
@@ -101,10 +91,10 @@ export default {
   deleteBar: 'Odstranit takt',
   addEditChord: 'Přidat/upravit akord',
   keyboardShortcuts:
-    '←/→: výběr not; Alt+↑/↓: přepnutí stopy; C: přidání nebo úprava akordu; Mezerník: přehrávání nebo zastavení.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
   editChord: 'Upravit akord',
   hintSelect:
-    'Kliknutím na notu ji vyberete; kliknutím na pomlku v notové osnově místo ní zapíšete notu.',
+    'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, takt {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problémy: {count}',
   issueBarLength: 'Délka taktu v šestnáctinách je {value} místo {max}.',
@@ -402,4 +392,24 @@ export default {
   rehearsalMark: 'Orientační značka',
   set: 'Nastavit',
   removeMark: 'Odstranit',
+  showAccompaniment: 'Accompaniment',
+  showAccompanimentTooltip: 'Show or hide the accompaniment tracks played from the chords',
+  accompanimentHint:
+    '{track}: generated from the chords and pattern. Change the chords or the pattern, or convert this track to notes to edit it.',
+  convertToNotes: 'Convert to notes',
+  notePalette: 'Note entry',
+  voice: 'Voice',
+  voiceN: 'Voice {n}',
+  moreValues: 'Shorter notes',
+  accidentals: 'Accidentals',
+  sharpen: 'Sharpen (up a semitone)',
+  flatten: 'Flatten (down a semitone)',
+  rhythm: 'Rhythm',
+  tie: 'Tie to the next note',
+  triplet: 'Triplet',
+  playOnEntry: 'Play notes on entry',
+  playOnEntryTooltip: 'Play each note as you write or move it',
+  tieNeedsSamePitch: 'A tie joins two notes of the same pitch. Change the next note first.',
+  tupletInTheWay: 'A triplet is in the way. Remove the triplet first (R).',
+  tripletTooShort: 'This note is too short for a triplet. Choose a longer note.',
 } satisfies MusicStrings
