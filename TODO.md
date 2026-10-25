@@ -58,7 +58,6 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
-- [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 - [ ] Classical batch 1: 47 pieces left; only those with a ready CC0/Public Domain/MIT/BSD encoding are done now, the rest move to Beta (needs OMR): `music-library/classical/top200/continue3-no-omr-prompt.md` (2026-10-25)
 - [ ] Classical batch 2, 270 pieces: only those with a ready CC0/Public Domain/MIT/BSD encoding are done now, the rest move to Beta (needs OMR) (2026-10-25) — report: music-library/classical/top500/report.md
 - [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
@@ -68,6 +67,7 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 
 ### Done
 
+- [x] Picture subjects for 4,295 manifest pictures (Codex Astra), library rebuilt; stylepick `picker-subjects` passes (2026-10-25)
 - [x] Tests on main: stylepick `DATA_HASH` regenerated after the screen-print remap (web `stylepick-brief`/`stylepick-picker` 404s); pdf `mount` resets the error dialog a broken-file test left open; pdf, sheets and artboard icon tests get suite-load timeouts (2026-10-25) — commit: c9861e9b93
 - [x] PDF comment margins: anchor rectangles worked out once per annotation change and rescaled for zoom, no longer loading every commented page on each zoom, language or selection change (2026-10-25) — commit: c9861e9b93
 - [x] Music: M4A export (AAC-LC through WebCodecs, MP4 by Mediabunny), shown only where the browser encodes AAC; no CLI M4A (2026-10-25) — spec: docs/spec/music.md — commit: d4fb9296f8

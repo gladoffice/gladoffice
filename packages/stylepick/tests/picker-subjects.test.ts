@@ -44,9 +44,9 @@ describe('picture subjects data', () => {
     expect(Object.keys(assets).filter((n) => !ids.has(labels[n] ?? ''))).toEqual([])
     expect(labels['ukiyo-e--person.webp'] ?? labels['ukiyo-e--still.webp']).toBeTruthy()
     expect(labels['ukiyo-e--still.webp']).toBe('home/still-life')
-    // a cut-out shows what its source shows
+    // a cut-out shows what its source shows (sources outside the manifest, such as src/ originals, have no label)
     const derived = Object.entries(assets as Record<string, { derivedFrom?: string }>).filter(
-      ([, a]) => a.derivedFrom,
+      ([, a]) => a.derivedFrom && a.derivedFrom in assets,
     )
     for (const [name, a] of derived) expect(labels[name], name).toBe(labels[a.derivedFrom!])
   })
