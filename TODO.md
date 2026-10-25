@@ -12,7 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Owner review page of the ~446 model cut-outs in their pages (`cutout-review-20261025/index.html` next to the repository); revert the ones marked bad (2026-10-25)
 - [ ] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25) — spec: packages/templates/IMAGES.md#13-cut-outs
 - [ ] Bad networks, fonts: a font file cut mid-download stays failed in that document (CSS never retries a face in error) and nothing says so; a PDF/PNG export made then silently embeds the fallback. Recommendation: before an export, check `document.fonts` for faces in error among the used families, declare them again and warn ("Some fonts could not be downloaded…") when they still fail (2026-10-25) — spec: docs/spec/quality.md#bad-networks
 - [ ] Bad networks, stalls: after an editor starts, nothing limits a request that stays open with no bytes (a template JSON, a lazy chunk); cuts fail fast and are covered, a silent stall spins until the browser gives up. Recommendation: a no-progress watchdog (e.g. 30 s) on template loading in `openDesign` that rejects into the failure panel (2026-10-25) — spec: docs/spec/quality.md#bad-networks
@@ -70,6 +69,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] The owner reviewed the 446 model cut-outs in their pages and kept all of them (2026-10-25)
 - [x] MPL-2.0 MTX decoder (`packages/pptx-engine/src/vendor/mtx`): the NOTICE pointer to its path in the public repository is its source offer (owner, 2026-10-25)
 - [x] Notices: the PDFium wasm (`@embedpdf/pdfium` 2.15.1) links FreeType 2.14.1 (FTL, with its credit line), libpng 1.6.43, zlib 1.3.1, OpenJPEG 2.5.4, libjpeg-turbo 3.1.0 and Little CMS 2.15 (Emscripten 3.1.70 runtime); the exact texts are reviewed supplements in `tools/web-notices/` and in `THIRD-PARTY-NOTICES.txt` (2026-10-25) — commit: 49ab8c3d98
 - [x] Notices: `SPDX-License-Identifier: Apache-2.0` first line added to 259 `apps/pdf` and `packages/stylepick` TypeScript sources and 3 `apps/pdf` stylesheets (generated stylepick snapshots and the LibreOffice HTML fixture left alone) (2026-10-25) — commit: ec1a61d2f0
