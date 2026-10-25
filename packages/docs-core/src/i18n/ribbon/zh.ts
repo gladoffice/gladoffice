@@ -261,7 +261,7 @@ export const zh = {
   ribbonPictureTip: '插入图片',
   ribbonPictureLabel: '图片({name})',
   ribbonChart: '图表',
-  ribbonChartTip: '插入图表(柱形/折线/饼图)',
+  ribbonChartTip: '插入图表（柱形图、折线图或饼图）',
   ribbonShapes: '形状',
   ribbonShapesTip: '插入形状',
   ribbonShapeLabel: '形状({name})',
@@ -801,7 +801,7 @@ export const zh = {
   ribbonCompare: '比较',
   ribbonCompareTip: '比较：选择另一个文档，按段落对比差异',
   ribbonProtectDoc: '保护文档',
-  ribbonProtectDocTip: '保护文档：打开密码、修改密码、编辑限制与隐私设置',
+  ribbonProtectDocTip: '保护文档：修改密码、编辑限制和隐私设置',
   ribbonGroupProtect: '保护',
   // View
   ribbonPrintLayout: '页面视图',

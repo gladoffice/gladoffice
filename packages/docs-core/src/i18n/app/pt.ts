@@ -54,7 +54,7 @@ export const pt = {
   appDocLargeSpellOff:
     'Documento grande ({blocks} parágrafos): a verificação ortográfica ao digitar está desativada — ative-a em Revisão › Ortografia',
   appFontsMissing: 'Fontes do documento ausentes: {names} (substitutas exibidas)',
-  appNewDocCreated: 'Documento em branco criado. Descreva o que gerar no painel de IA à esquerda.',
+  appNewDocCreated: 'Documento em branco criado. Descreva o que escrever no painel de AI.',
   appNewFailed: 'Falha ao criar o documento: {error}',
   appSaveFailed: 'Falha ao salvar: {error}',
   appSectionBreakInserted: 'Quebra de seção inserida ({type})',

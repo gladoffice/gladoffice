@@ -378,7 +378,7 @@ export const pl = {
   appPivotNeedsValues: 'Tabela przestawna wymaga jednego pola wartości.',
   appPivotTooManyRowLines: 'Tabela przestawna ma ponad 20 000 linii układu wierszy.',
   appPivotOverlapSource:
-    'Wyniki tabeli przestawnej nakładałyby się na zakres źródłowy — wybierz inną komórkę docelową.',
+    'Tabela przestawna nakładałaby się na dane źródłowe. Wybierz inną komórkę docelową.',
   appPivotOverlapExisting:
     'Wyniki tabeli przestawnej nakładałyby się na istniejącą tabelę przestawną w arkuszu docelowym.',
   appPivotOverlapSession:

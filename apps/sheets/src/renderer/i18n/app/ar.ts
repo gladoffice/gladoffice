@@ -348,7 +348,7 @@ export const ar = {
   appPivotTooManyColLines: 'يحتوي الجدول المحوري على أكثر من 1,000 سطر تخطيط أعمدة.',
   appPivotNeedsValues: 'يحتاج الجدول المحوري إلى حقل قيمة واحد.',
   appPivotTooManyRowLines: 'يحتوي الجدول المحوري على أكثر من 20,000 سطر تخطيط صفوف.',
-  appPivotOverlapSource: 'ستتداخل ناحية إخراج الجدول المحوري مع نطاق المصدر — اختر خلية هدف أخرى.',
+  appPivotOverlapSource: 'سيتداخل الجدول المحوري مع بيانات المصدر. اختر خلية وجهة أخرى.',
   appPivotOverlapExisting:
     'ستتداخل ناحية إخراج الجدول المحوري مع جدول محوري موجود في الورقة الهدف.',
   appPivotOverlapSession:

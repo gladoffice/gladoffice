@@ -384,8 +384,7 @@ export const nl = {
   appPivotTooManyColLines: 'De draaitabel heeft meer dan 1.000 kolomindelingsregels.',
   appPivotNeedsValues: 'De draaitabel heeft één waardeveld nodig.',
   appPivotTooManyRowLines: 'De draaitabel heeft meer dan 20.000 rijindelingsregels.',
-  appPivotOverlapSource:
-    'De uitvoer van de draaitabel zou het bronbereik overlappen — kies een andere doelcel.',
+  appPivotOverlapSource: 'De draaitabel zou de brongegevens overlappen. Kies een andere doelcel.',
   appPivotOverlapExisting:
     'De uitvoer van de draaitabel zou een bestaande draaitabel op het doelwerkblad overlappen.',
   appPivotOverlapSession:

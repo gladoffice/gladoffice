@@ -403,7 +403,7 @@ export const fr = {
   appPivotTooManyRowLines:
     'Le tableau croisé dynamique compte plus de 20 000 lignes de disposition de lignes.',
   appPivotOverlapSource:
-    'La sortie du tableau croisé dynamique chevaucherait sa plage source — choisissez une autre cellule cible.',
+    'Le tableau croisé dynamique chevaucherait ses données sources. Choisissez une autre cellule de destination.',
   appPivotOverlapExisting:
     'La sortie du tableau croisé dynamique chevaucherait un tableau croisé dynamique existant sur la feuille cible.',
   appPivotOverlapSession:

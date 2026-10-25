@@ -256,7 +256,7 @@ export const hi = {
   ribbonPictureTip: 'चित्र सम्मिलित करें',
   ribbonPictureLabel: 'चित्र ({name})',
   ribbonChart: 'चार्ट',
-  ribbonChartTip: 'चार्ट सम्मिलित करें (बार/रेखा/पाई)',
+  ribbonChartTip: 'चार्ट सम्मिलित करें (स्तंभ, रेखा या पाई)',
   ribbonShapes: 'आकृतियाँ',
   ribbonShapesTip: 'आकृति सम्मिलित करें',
   ribbonShapeLabel: 'आकृति ({name})',
@@ -363,7 +363,7 @@ export const hi = {
     'अभी कोई बुकमार्क नहीं है। जिस स्थान का संदर्भ देना है उसे चिह्नित करने के लिए "सम्मिलित करें → बुकमार्क" का उपयोग करें।',
   ribbonChartInsertTitle: 'चार्ट सम्मिलित करें',
   ribbonChartTitlePh: 'चार्ट शीर्षक',
-  ribbonChartBar: 'बार',
+  ribbonChartBar: 'स्तंभ',
   ribbonChartLine: 'रेखा',
   ribbonChartPie: 'पाई',
   ribbonCategoryN: 'श्रेणी {n}',
@@ -799,7 +799,8 @@ export const hi = {
   ribbonCompareTip:
     'तुलना करें: कोई दूसरा दस्तावेज़ चुनें और अनुच्छेद के अनुसार अंतर की तुलना करें',
   ribbonProtectDoc: 'दस्तावेज़ सुरक्षित करें',
-  ribbonProtectDocTip: 'दस्तावेज़ सुरक्षा: खोलने/संशोधन पासवर्ड, संपादन प्रतिबंध और गोपनीयता',
+  ribbonProtectDocTip:
+    'दस्तावेज़ सुरक्षित करें: संशोधन के लिए पासवर्ड, संपादन प्रतिबंध और गोपनीयता',
   ribbonGroupProtect: 'सुरक्षा',
   ribbonPrintLayout: 'प्रिंट लेआउट',
   ribbonPrintLayoutTip: 'प्रिंट लेआउट: दस्तावेज़ को पृष्ठ आकार में दिखाएँ',

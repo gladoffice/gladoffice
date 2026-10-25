@@ -324,7 +324,7 @@ export const zh = {
   appPivotTooManyColLines: '透视表列布局线超过1,000条。',
   appPivotNeedsValues: '透视表需要一个值字段。',
   appPivotTooManyRowLines: '透视表行布局线超过20,000条。',
-  appPivotOverlapSource: '透视表输出区会与源数据区重叠——请换一个目标单元格。',
+  appPivotOverlapSource: '数据透视表会与其源数据重叠。请选择其他目标单元格。',
   appPivotOverlapExisting: '透视表输出区会与目标工作表上已有的透视表重叠。',
   appPivotOverlapSession: '透视表输出区会与本次会话创建的透视表“{name}”重叠。',
   appPivotNameUsed: '透视表名“{name}”本次会话已使用过。',

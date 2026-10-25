@@ -390,7 +390,7 @@ export const de = {
   appPivotNeedsValues: 'Die PivotTable benötigt ein Wertfeld.',
   appPivotTooManyRowLines: 'Die PivotTable hat mehr als 20.000 Zeilenlayoutlinien.',
   appPivotOverlapSource:
-    'Die PivotTable-Ausgabe würde sich mit ihrem Quellbereich überschneiden — wählen Sie eine andere Zielzelle.',
+    'Die PivotTable würde sich mit ihren Quelldaten überschneiden. Wählen Sie eine andere Zielzelle.',
   appPivotOverlapExisting:
     'Die PivotTable-Ausgabe würde sich mit einer vorhandenen PivotTable auf dem Zielblatt überschneiden.',
   appPivotOverlapSession:

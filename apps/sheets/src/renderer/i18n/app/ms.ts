@@ -361,7 +361,7 @@ export const ms = {
   appPivotNeedsValues: 'Pangsi memerlukan satu entri nilai.',
   appPivotTooManyRowLines: 'Pangsi mempunyai lebih daripada 20,000 baris susun atur baris.',
   appPivotOverlapSource:
-    'Output pangsi akan bertindih dengan julat sumbernya — pilih sel sasaran lain.',
+    'Jadual Pangsi akan bertindih dengan data sumbernya. Pilih sel destinasi lain.',
   appPivotOverlapExisting:
     'Output pangsi akan bertindih dengan pangsi sedia ada pada helaian sasaran.',
   appPivotOverlapSession:

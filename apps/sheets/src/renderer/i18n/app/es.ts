@@ -385,7 +385,7 @@ export const es = {
   appPivotNeedsValues: 'La tabla dinámica necesita un campo de valores.',
   appPivotTooManyRowLines: 'La tabla dinámica tiene más de 20.000 líneas de diseño de filas.',
   appPivotOverlapSource:
-    'La salida de la tabla dinámica se superpondría con su rango de origen — elige otra celda de destino.',
+    'La tabla dinámica se superpondría con sus datos de origen. Elige otra celda de destino.',
   appPivotOverlapExisting:
     'La salida de la tabla dinámica se superpondría con una tabla dinámica existente en la hoja de destino.',
   appPivotOverlapSession:

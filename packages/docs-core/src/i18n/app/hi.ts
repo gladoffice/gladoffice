@@ -53,7 +53,7 @@ export const hi = {
   appDocLargeSpellOff:
     'बड़ा दस्तावेज़ ({blocks} अनुच्छेद): टाइप करते समय वर्तनी जाँच बंद है — समीक्षा › वर्तनी में इसे चालू करें',
   appFontsMissing: 'दस्तावेज़ के फ़ॉन्ट इंस्टॉल नहीं हैं: {names} (विकल्प फ़ॉन्ट दिखाए गए)',
-  appNewDocCreated: 'खाली दस्तावेज़ बनाया गया। बाईं ओर AI पैनल में बताएँ कि क्या जनरेट करना है।',
+  appNewDocCreated: 'खाली दस्तावेज़ बनाया गया। AI पैनल में बताएँ कि क्या लिखना है।',
   appNewFailed: 'दस्तावेज़ बनाने में विफल: {error}',
   appSaveFailed: 'सहेजने में विफल: {error}',
   appSectionBreakInserted: 'अनुभाग विराम सम्मिलित किया गया ({type})',

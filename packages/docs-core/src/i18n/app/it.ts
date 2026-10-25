@@ -54,7 +54,7 @@ export const it = {
   appDocLargeSpellOff:
     'Documento grande ({blocks} paragrafi): il controllo ortografico durante la digitazione è disattivato; attivalo in Revisione › Ortografia',
   appFontsMissing: 'Font del documento mancanti: {names} (mostrati sostituti)',
-  appNewDocCreated: 'Documento vuoto creato. Descrivi cosa generare nel pannello AI a sinistra.',
+  appNewDocCreated: 'Documento vuoto creato. Descrivi cosa scrivere nel pannello AI.',
   appNewFailed: 'Creazione del documento non riuscita: {error}',
   appSaveFailed: 'Salvataggio non riuscito: {error}',
   appSectionBreakInserted: 'Interruzione di sezione inserita ({type})',

@@ -331,7 +331,7 @@ export const he = {
   appPivotTooManyColLines: 'לטבלת הציר יותר מ-1,000 שורות פריסת עמודות.',
   appPivotNeedsValues: 'טבלת הציר דורשת שדה ערכים אחד.',
   appPivotTooManyRowLines: 'לטבלת הציר יותר מ-20,000 שורות פריסת שורות.',
-  appPivotOverlapSource: 'פלט טבלת הציר יחפוף לטווח המקור — בחר תא יעד אחר.',
+  appPivotOverlapSource: 'טבלת הציר תחפוף לנתוני המקור שלה. בחר תא יעד אחר.',
   appPivotOverlapExisting: 'פלט טבלת הציר יחפוף לטבלת ציר קיימת בגיליון היעד.',
   appPivotOverlapSession: 'פלט טבלת הציר יחפוף לטבלת הציר "{name}" שנוצרה בהפעלה זו.',
   appPivotNameUsed: 'שם טבלת הציר "{name}" כבר שימש בהפעלה זו.',

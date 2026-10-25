@@ -55,7 +55,7 @@ export const nl = {
     "Groot document ({blocks} alinea's): spellingcontrole tijdens het typen staat uit – zet deze aan via Controleren › Spelling",
   appFontsMissing: 'Ontbrekende documentlettertypen: {names} (vervangingen weergegeven)',
   appNewDocCreated:
-    'Leeg document gemaakt. Beschrijf in het AI-paneel links wat er gegenereerd moet worden.',
+    'Leeg document gemaakt. Beschrijf in het AI-paneel wat er geschreven moet worden.',
   appNewFailed: 'Document maken mislukt: {error}',
   appSaveFailed: 'Opslaan mislukt: {error}',
   appSectionBreakInserted: 'Sectie-einde ingevoegd ({type})',

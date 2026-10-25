@@ -383,7 +383,7 @@ export const ja = {
   appPivotNeedsValues: 'ピボットテーブルには値フィールドが1つ必要です。',
   appPivotTooManyRowLines: 'ピボットテーブルの行レイアウト線が20,000本を超えています。',
   appPivotOverlapSource:
-    'ピボットテーブルの出力範囲がソースデータ範囲と重なります — 別の対象セルを選んでください。',
+    'ピボットテーブルがソースデータと重なります。別の配置先セルを選んでください。',
   appPivotOverlapExisting:
     'ピボットテーブルの出力範囲が、対象シート上の既存のピボットテーブルと重なります。',
   appPivotOverlapSession:

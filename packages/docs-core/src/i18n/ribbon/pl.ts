@@ -257,7 +257,7 @@ export const pl = {
   ribbonPictureTip: 'Wstaw obraz',
   ribbonPictureLabel: 'Obraz ({name})',
   ribbonChart: 'Wykres',
-  ribbonChartTip: 'Wstaw wykres (kolumnowy/liniowy/kołowy)',
+  ribbonChartTip: 'Wstaw wykres (kolumnowy, liniowy lub kołowy)',
   ribbonShapes: 'Kształty',
   ribbonShapesTip: 'Wstaw kształt',
   ribbonShapeLabel: 'Kształt ({name})',
@@ -802,7 +802,7 @@ export const pl = {
   ribbonCompareTip: 'Porównaj: wybierz inny dokument i porównaj różnice akapit po akapicie',
   ribbonProtectDoc: 'Chroń dokument',
   ribbonProtectDocTip:
-    'Ochrona dokumentu: hasła otwarcia/modyfikacji, ograniczenia edytowania i prywatność',
+    'Ochrona dokumentu: hasło do modyfikacji, ograniczenia edytowania i prywatność',
   ribbonGroupProtect: 'Ochrona',
   ribbonPrintLayout: 'Układ wydruku',
   ribbonPrintLayoutTip: 'Układ wydruku: pokaż dokument w rozmiarze strony',
