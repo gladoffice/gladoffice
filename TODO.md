@@ -13,10 +13,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Not started
 
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
-- [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
-- [ ] Four auto-animate snapshot tests fail on `next` (seen during the B07–B10 import) (2026-10-25)
-- [ ] Unit tests failing on `next`: stylepick `picker-subjects` (4,295 manifest pictures without a known subject), CLI `guard` "a template file's images outside the allowed roots are refused" (2026-10-25)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -30,18 +27,13 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] TheGallery: translate the page text of the ten websites (2026-10-23) — spec: docs/spec/template-semantics.md
 - [ ] Template translation leftovers: es/ja/ko descriptions and tags, size check of 125 Simplified Chinese templates, the Chinese name of g3245 (2026-10-22) — spec: docs/spec/template-semantics.md
 - [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
-- [ ] The search test for "满版" (full bleed) fails: add `full-bleed` visuals or drop the tag (2026-10-20)
-- [ ] Unit tests that time out under load: import the big modules statically or set `testTimeout` (2026-10-20)
-- [ ] English source wording: `ribbonProtectDocTip`, `appNewDocCreated`, chart "bar", `appPivotOverlapSource` (2026-10-15)
-- [ ] PPTX save: layouts without an original slide are written as own shapes; `showMasterSp="0"` still shows the footer (2026-10-16)
-- [ ] Code & Text preview: `@\69mport` shows no external-content notice (2026-10-16)
-- [ ] pptx-engine: seven readers accept only double quotes; Save As's plain-text check can be fooled (2026-10-16)
-- [ ] `bun audit`: recheck `braces`, `node-forge` (2026-10-14)
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
 - [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
 - [ ] Classical: one listening page per batch for the owner (2026-10-25)
+- [ ] pptx-artboard `motion.test` "push-in and pull-out … depth parallax moves the pictures" fails on `main` too: three motion paths where two are expected (2026-10-25)
+- [ ] `bun audit`: 21 advisories left, none with a fix inside our ranges checked yet: `dompurify` 3.4.16 (critical, `SAFE_FOR_TEMPLATES`), `undici`, `zod`, `hono`, `fast-uri`, `ip-address`, `body-parser` (2026-10-25)
 
 ### In progress
 
@@ -64,6 +56,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
+- [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
+- [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 - [ ] Classical batch 1: 56 pieces left (mostly orchestral): `music-library/classical/top200/continue2-prompt.md` (2026-10-25)
 - [ ] Classical batch 2, about 270 pieces: paused by the owner until they say to resume (2026-10-25)
 - [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
@@ -73,6 +67,18 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Music: a click on a drum track's staff writes the preset's General MIDI key (2026-10-25) — spec: docs/spec/music.md — commit: 1f8e71f30d
+- [x] Auto-animate reads through auto layout's wrapper groups; the four storyboard tests pass, snapshots follow Dot's relaid deck (2026-10-25) — spec: docs/spec/motion.md — commit: a3bca491a7
+- [x] "满版" finds full-bleed templates (already true; regression test added) (2026-10-25) — commit: 538b48f8c2
+- [x] Unit tests keep their time limits under load (web, artboard, stylepick seeds, CLI session cap) (2026-10-25) — commit: af61f9690c
+- [x] PPTX save: a hidden footer, date or slide number stays hidden (`showMasterSp="0"`); new slides on a layout with no original slide left keep master graphics with the master (2026-10-25) — spec: docs/spec/pptx-mapping.md — commit: 709d462aeb
+- [x] Code & Text preview: an escaped `@import` shows the external-content notice (2026-10-25) — spec: docs/spec/editors.md — commit: db93bbad30
+- [x] pptx-engine reads single-quoted attributes; Save As treats a NUL anywhere as binary (2026-10-25) — spec: docs/spec/pptx-mapping.md — commit: 2c74986cf3
+- [x] `bun audit`: `braces` no longer flagged; `node-forge` 1.4.0 is the latest (no fix), its advisory is already covered by strict RSA verification (`rsa-strict-verify.test.ts`) (2026-10-25)
+- [x] `check-web-build` counts a single-site build's pictures per picture site, as the deploy splits them (2026-10-25) — spec: docs/spec/architecture.md — commit: 285bb32da6
+- [x] CLI guard test: g2006's route map is the library picture again, not an inlined copy (2026-10-25) — commit: 3fcb32751f
+- [x] `e2e/web/music.spec.ts` typechecks (2026-10-25) — commit: 4e4a0041f1
+- [x] English source wording: protect tip, new-document notice, column chart, pivot overlap (2026-10-25) — commit: 0b87c24c6a
 - [x] Old branches deleted (kept as `archive/branch/*` tags); `feat/responsive-qa` dropped: auto layout has its own checks (2026-10-25)
 - [x] Music editor UI part 2: tracks, chord suggestions, metronome with count-in, on-screen piano, transpose, key/time/tempo/pickup, tempo in the transport, Canon as the example (2026-10-25) — spec: docs/spec/music.md
 - [x] g1238: the studio photo no longer covers the kicker and heading (2026-10-25) — commit: ca67526e72
@@ -195,12 +201,26 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
+- [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
+- [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 - [ ] The remaining 308 package-B templates (Codex burst) (2026-10-24)
 
 ### Waiting on Claude quota
 
 ### Done
 
+- [x] Music: a click on a drum track's staff writes the preset's General MIDI key (2026-10-25) — spec: docs/spec/music.md — commit: 1f8e71f30d
+- [x] Auto-animate reads through auto layout's wrapper groups; the four storyboard tests pass, snapshots follow Dot's relaid deck (2026-10-25) — spec: docs/spec/motion.md — commit: a3bca491a7
+- [x] "满版" finds full-bleed templates (already true; regression test added) (2026-10-25) — commit: 538b48f8c2
+- [x] Unit tests keep their time limits under load (web, artboard, stylepick seeds, CLI session cap) (2026-10-25) — commit: af61f9690c
+- [x] PPTX save: a hidden footer, date or slide number stays hidden (`showMasterSp="0"`); new slides on a layout with no original slide left keep master graphics with the master (2026-10-25) — spec: docs/spec/pptx-mapping.md — commit: 709d462aeb
+- [x] Code & Text preview: an escaped `@import` shows the external-content notice (2026-10-25) — spec: docs/spec/editors.md — commit: db93bbad30
+- [x] pptx-engine reads single-quoted attributes; Save As treats a NUL anywhere as binary (2026-10-25) — spec: docs/spec/pptx-mapping.md — commit: 2c74986cf3
+- [x] `bun audit`: `braces` no longer flagged; `node-forge` 1.4.0 is the latest (no fix), its advisory is already covered by strict RSA verification (`rsa-strict-verify.test.ts`) (2026-10-25)
+- [x] `check-web-build` counts a single-site build's pictures per picture site, as the deploy splits them (2026-10-25) — spec: docs/spec/architecture.md — commit: 285bb32da6
+- [x] CLI guard test: g2006's route map is the library picture again, not an inlined copy (2026-10-25) — commit: 3fcb32751f
+- [x] `e2e/web/music.spec.ts` typechecks (2026-10-25) — commit: 4e4a0041f1
+- [x] English source wording: protect tip, new-document notice, column chart, pivot overlap (2026-10-25) — commit: 0b87c24c6a
 ## Stable
 
 ### Not started
@@ -211,6 +231,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
+- [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
+- [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 ### Waiting on Claude quota
 
 ### Done
