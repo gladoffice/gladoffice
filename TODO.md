@@ -15,9 +15,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] QA: a post-deploy smoke script for every deploy: CORP header on `/web-present*`, the font/template/picture sites load, stale-chunk recovery after a new version, converter download, one file of each kind opens (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: a user-driven bug report path (no telemetry): on an error, a "Copy error details" button and where to send it (GitHub Issues, `contact@gladoffice.com`) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: audit data safety: what recovers after a browser crash, a discarded tab and going offline (autosave, recovery prompt); write the missing tests, fix gaps (2026-10-25) — spec: docs/spec/quality.md
-- [ ] QA: check what malformed-file handling exists (zip-gate limits, parser timeouts); a short fuzz smoke run of the docx/xlsx/pptx/pdf openers for hangs and memory blow-ups (2026-10-25) — spec: docs/spec/quality.md
+- [ ] Markdown and HTML opening freezes the window: `marked`'s emphasis tokenizer is quadratic (a 60 KB `*a *a …` file took 34 s), 5,000 nested list levels take over 2 GB, 600 KB of unclosed `<p>` 15–21 s, all on the Docs page thread; Code & Text's preview and Markdown paste use `marked` too. Recommendation: parse Markdown/HTML for Docs import, the preview and paste in a worker with a time limit and a size cap; report the emphasis case to `marked` (2026-10-25) — spec: docs/spec/quality.md#malformed-files
+- [ ] An honest 400 MB XML part (a 400 KB file) passes zip-gate's 512 MiB part limit: docx exhausts the parse worker's memory, pptx and .mxl hang or exhaust the page thread. Recommendation: a cap on inflated XML/rels parts (about 64 MiB) checked before the engines (Slides island, Docs mount, music-core), media parts unchanged; pptx import into a worker in Beta (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
-- [ ] Load flakes (pass alone, fail only with the whole suite on a busy box): sheets `xlsx-save-edits` "applies 100k inserts and 100k overwrites" (30 s budget), sheets `chrome-a11y` "Insert Icons colours are named" and `formula-descriptions` (dialog/chunk load), artboard `drawnReal` "1000 px line within budget", artboard suite's occasional `EnvironmentTeardownError` loading pptx-render after teardown (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
@@ -72,6 +72,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] QA: malformed-file inventory and fuzz smoke run (`tools/fuzz-smoke.mjs`, 324 cases); fixed: docx tables nested 20,000 deep took 8 min (fast-xml-parser `jPath: false`), .glad groups 100,000 deep overflowed the stack (64-level cap, grouping too), MIDI with 2,000,000 notes took 2 GB (200,000-note cap); two findings left as Alpha items (2026-10-25) — spec: docs/spec/quality.md#malformed-files — commit: 7cd6ef0f97, fbc403b28b, b1dc2098b0, 61760de0e0
+- [x] Load flakes fixed at their causes: sheets 100k-edit budget and artboard drawn budget measure CPU time; Insert Icons waited on Vite transforming the 4 MB Fluent icon ESM barrel (tests alias its CommonJS build); formula descriptions one test per language; the artboard `EnvironmentTeardownError` was mount.test's chart starting the chart renderer load without awaiting it (2026-10-25) — commit: be46504917, feb2a0b3c4
 - [x] Classical batch 2 without OMR: 87 pieces with previews, 175 to Beta (needs OMR), 7 without a usable source, 1 import blocked (Ravel, Jeux d'eau) (2026-10-25) — report: music-library/classical/top500/report.md
 - [x] Classical batch 1 without OMR: 11 more pieces (177 with previews), 35 to Beta (needs OMR), 21 without a usable source (2026-10-25) — report: music-library/classical/top200/report.md
 - [x] Picture subjects for 4,295 manifest pictures (Codex Astra), library rebuilt; stylepick `picker-subjects` passes (2026-10-25)
@@ -169,6 +171,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] QA: accessibility beyond Lighthouse: axe-core scans of every editor, a keyboard-only pass of the main flows, VoiceOver/NVDA spot checks (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: a full fuzzing campaign for the file parsers (structure-aware docx/xlsx/pptx/pdf mutations) in CI (2026-10-25) — spec: docs/spec/quality.md
+- [ ] Page-thread openers into workers with time limits (pptx import, PDFium, .glad, music, CSV decoding), hard size caps for text, PDF, .glad and music files, and a shell watchdog for a mount that never finishes; run the fuzz cases in real browsers too (deep HTML only hangs in jsdom) (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: performance with large files and long sessions: 300-page document, 100k-row workbook, an hour of editing; memory must not keep growing (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: screenshot baselines of the key editor screens (check what exists first) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Classical pieces that need OMR (batch 1 and batch 2 rows marked `deferred to Beta (needs OMR)`) (2026-10-25)
