@@ -28,7 +28,7 @@ import { keepContent, type KeepResult } from '../../../artboard/src/keep/apply'
 import { estimateMeasurer } from '../../../artboard/src/keep/fit'
 import { resolveKind } from '../../../artboard/src/export/html/kind'
 import {
-  getCatalogSearch,
+  searchCatalog,
   loadCatalog,
   catalogCategories,
 } from '../../../artboard/src/gallery/catalogSearch'
@@ -64,31 +64,29 @@ function libraryDir(): string {
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
 
-/** concept → its words in every language, from the per-language shards */
-function mergedLexicon(src: string): Record<string, string[]> {
-  const merged: Record<string, string[]> = {}
-  for (const lang of readJson<string[]>(join(src, 'lexicon-langs.json')))
-    for (const [concept, terms] of Object.entries(
-      readJson<Record<string, string[]>>(join(src, 'search', `lexicon.${lang}.json`)),
-    ))
-      merged[concept] = [...(merged[concept] ?? []), ...terms]
-  return merged
-}
 let catalogue: TemplateCatalog | undefined
 
 function library(): TemplateCatalog {
   if (!catalogue) {
     const src = join(libraryDir(), '..', 'src')
-    let lexicon: Record<string, string[]> | undefined
+    const lexicons = new Map<string, Record<string, string[]>>()
     catalogue = {
       index: readJson(join(src, 'index.json')),
       loadCategory: async (category) => readJson(join(src, 'catalog', `${category}.json`)),
       loadSearchResources: async (category) => ({
         ...readJson<object>(join(src, 'search', `${category}.json`)),
-        // every language's lexicon shard, merged once (docs/spec/architecture.md, Templates)
-        lexicon: (lexicon ??= mergedLexicon(src)),
         categoryTerms: CATEGORY_SYNONYMS,
       }),
+      lexiconShards: readJson(join(src, 'lexicon-shards.json')),
+      loadLexicon: async (lang, n) => {
+        const key = `${lang}.${n}`
+        let table = lexicons.get(key)
+        if (!table) {
+          table = readJson<Record<string, string[]>>(join(src, 'search', `lexicon.${key}.json`))
+          lexicons.set(key, table)
+        }
+        return table
+      },
     }
   }
   return catalogue
@@ -114,7 +112,7 @@ export async function searchTemplates(
     (c) => (!q.category || c === q.category) && (!q.kind || docKindFor(c) === q.kind),
   )
   const index = await loadCatalog(catalog, scope)
-  const ranked = q.query ? (await getCatalogSearch(catalog, scope)).search(q.query) : null
+  const ranked = q.query ? await searchCatalog(catalog, q.query, 'en', scope) : null
   const metas = templateHits(index, ranked, q)
   const hits = metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m)))
   const choices = metas.slice(0, CHOICE_HITS)

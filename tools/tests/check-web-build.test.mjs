@@ -450,7 +450,8 @@ test("each category's template data stays within its Brotli budget", () => {
       'catalog/presentation.json',
       'search/poster.json',
       'search/presentation.json',
-      'search/lexicon.zh.json',
+      'search/lexicon.zh.0.json',
+      'search/lexicon.th.1.json',
       'search/looks.en.json',
     ].map((path) => ({ path, brotli: (over[path] ?? 0) + 1000, gzip: 2000 }))
   assert.deepEqual(templateDataErrors(files()), [])
@@ -474,8 +475,12 @@ test("each category's template data stays within its Brotli budget", () => {
     /catalog\/poster\.ja\.json .* 500 KiB/,
   )
   assert.match(
-    templateDataErrors(files({ 'search/lexicon.zh.json': shard })).join(),
-    /lexicon\.zh\.json .* 128 KiB/,
+    templateDataErrors(files({ 'search/lexicon.zh.0.json': shard - 1000 })).join(),
+    /lexicon\.zh\.0\.json .* 128 KiB/,
+  )
+  assert.match(
+    templateDataErrors(files({ 'search/lexicon.th.1.json': shard })).join(),
+    /lexicon\.th\.1\.json .* 128 KiB/,
   )
   assert.match(templateDataErrors([]).join(), /Missing the template catalogue/)
 })
@@ -487,7 +492,7 @@ test('the sizes of All are the sums of its categories', () => {
     { path: 'catalog/menu.json', brotli: 30, gzip: 40 },
     { path: 'search/poster.json', brotli: 100, gzip: 200 },
     { path: 'search/menu.json', brotli: 300, gzip: 400 },
-    { path: 'search/lexicon.zh.json', brotli: 50, gzip: 60 },
+    { path: 'search/lexicon.zh.0.json', brotli: 50, gzip: 60 },
   ])
   assert.deepEqual(sizes.categories, [
     { category: 'menu', catalogue: { brotli: 30, gzip: 40 }, search: { brotli: 300, gzip: 400 } },

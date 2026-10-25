@@ -39,13 +39,13 @@ export interface TemplateLibrary {
    * in the metadata's `i18n`; cards show them once loaded
    */
   loadNames?: (category: string, lang: string) => Promise<Record<string, string>>
-  /** languages with a search lexicon shard */
-  lexiconLangs?: string[]
+  /** language → number of search lexicon hash buckets */
+  lexiconShards?: Record<string, number>
   /**
-   * one language's search lexicon (concept → its words), loaded as queries need it
+   * one numbered bucket of a language's search lexicon, loaded as queries need it
    * (`searchCatalog`); without it, `loadSearchResources` carries the whole lexicon
    */
-  loadLexicon?: (lang: string) => Promise<Record<string, string[]>>
+  loadLexicon?: (lang: string, shard: number) => Promise<Record<string, string[]>>
   /**
    * the picture library: pictures ranked for a style (docs/spec/editors.md, Pictures for a
    * style), loaded on first use; templates keep their pictures without it
@@ -134,7 +134,7 @@ export type TemplateCatalog = Pick<
   | 'loadCategory'
   | 'loadSearchResources'
   | 'loadNames'
-  | 'lexiconLangs'
+  | 'lexiconShards'
   | 'loadLexicon'
 >
 

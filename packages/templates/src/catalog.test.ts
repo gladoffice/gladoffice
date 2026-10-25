@@ -2,10 +2,11 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { promisify } from 'node:util'
 import { brotliCompress, constants } from 'node:zlib'
+import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE_NAME_LANGS } from '../scripts/translations-core.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL } from '../scripts/shelf-core.mjs'
-import { CATALOGUE_BUDGETS, categoryFileBudget } from '../scripts/catalog-files.mjs'
+import { CATALOGUE_BUDGETS, categoryFileBudget, splitLexicon } from '../scripts/catalog-files.mjs'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url))
 const brotli = promisify(brotliCompress)
@@ -23,9 +24,15 @@ describe('category catalogue', () => {
       expect(Object.keys(search)).toEqual(['extras'])
       ids.push(...metas.map((m) => m.id))
     }
-    // one lexicon shard per language, each with most concepts
-    for (const lang of json('./lexicon-langs.json') as string[])
-      expect(Object.keys(json(`./search/lexicon.${lang}.json`)).length, lang).toBeGreaterThan(1000)
+    // numbered shards collectively keep every language's concepts
+    for (const [lang, count] of Object.entries(
+      json('./lexicon-shards.json') as Record<string, number>,
+    )) {
+      const concepts = new Set<string>()
+      for (let n = 0; n < count; n++)
+        Object.keys(json(`./search/lexicon.${lang}.${n}.json`)).forEach((c) => concepts.add(c))
+      expect(concepts.size, lang).toBeGreaterThan(1000)
+    }
     expect(ids.sort()).toEqual(summary.map((m) => m.id).sort())
     // names files: a reader language of a category, naming only its templates
     for (const file of readdirSync(new URL('./catalog/', import.meta.url))) {
@@ -93,11 +100,38 @@ describe('category catalogue', () => {
     expect(categoryFileBudget('catalog/presentation.json')).toBe(500 * 1024)
     expect(categoryFileBudget('catalog/presentation.zh-TW.json')).toBe(500 * 1024)
     expect(categoryFileBudget('search/presentation.json')).toBe(1024 * 1024)
-    expect(categoryFileBudget('search/lexicon.zh-TW.json')).toBe(128 * 1024)
+    expect(categoryFileBudget('search/lexicon.zh-TW.0.json')).toBe(128 * 1024)
+    expect(categoryFileBudget('search/lexicon.th.12.json')).toBe(128 * 1024)
     expect(categoryFileBudget('search/looks.en.json')).toBe(128 * 1024)
     expect(categoryFileBudget('library/photo.json')).toBeUndefined()
   })
 })
+
+it(
+  'growing lexicons split into numbered shards below the unchanged budget',
+  { timeout: 60_000 },
+  async () => {
+    const source = Object.fromEntries(
+      Array.from({ length: 5000 }, (_, i) => [
+        `concept-${i}`,
+        [0, 1, 2].map((n) => createHash('sha256').update(`${i}:${n}`).digest('hex')),
+      ]),
+    )
+    const shards = splitLexicon(source)
+    expect(shards.length).toBeGreaterThan(1)
+    const merged: Record<string, string[]> = {}
+    for (const shard of shards) {
+      const bytes = await brotli(Buffer.from(JSON.stringify(shard)), {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+      })
+      expect(bytes.length).toBeLessThan(128 * 1024)
+      for (const [concept, terms] of Object.entries(shard)) (merged[concept] ??= []).push(...terms)
+    }
+    for (const concept of Object.keys(source))
+      expect(merged[concept].sort(), concept).toEqual(source[concept].sort())
+    expect(splitLexicon({ harbour: ['puerto'] })).toEqual([{ harbour: ['puerto'] }])
+  },
+)
 
 type Meta = {
   id: string

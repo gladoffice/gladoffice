@@ -354,7 +354,7 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   compressed, cached and reused on its own. The ceilings, Brotli quality 11, each file
   alone (`CATALOGUE_BUDGETS` in `packages/templates/scripts/catalog-files.mjs`): a category
   catalogue or names file below 500 KiB (512,000 bytes), a category search file below
-  1,024 KiB, a per-language shard (`search/lexicon.<lang>.json`, `search/looks.<lang>.json`) below
+  1,024 KiB, a per-language shard (`search/lexicon.<lang>.<n>.json`, `search/looks.<lang>.json`) below
   128 KiB, and the global summary with the Home shelf candidates below 250 KiB together.
   The category ceilings are sized for the planned 2,000 presentations, the largest
   category: about 110 bytes of catalogue and 450 bytes of search data each (owner,
@@ -377,6 +377,20 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   Acceptance: `category files cover every template without duplicate metadata`,
   `catalogue payloads stay within their Brotli budgets` (unit), `each category's template
 data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+- Lexicon terms use stable hash buckets within each language, numbered from zero in
+  `search/lexicon.<lang>.<n>.json`. `lexicon-shards.json` records each language's bucket
+  count. Generation starts with one bucket and doubles the count until every file is
+  below the unchanged 128 KiB Brotli ceiling (quality 11); an individual term that
+  cannot fit fails generation and must be trimmed. Terms of one concept may live in
+  different buckets and are merged without losing synonyms. The browser and CLI select
+  buckets from folded query terms, including whitespace phrases and the substrings
+  used by CJK query expansion, then cache and reuse each bucket. Language selection
+  remains the UI language, the query's writing systems and the Latin fallback.
+  Acceptance: `growing lexicons split into numbered shards below the unchanged budget`,
+  `queries load only their numbered lexicon shards and reuse them`,
+  `numbered shards preserve phrase, diacritic and unspaced CJK search`,
+  `CLI search reads only numbered lexicon shards needed by its query`,
+  `Thai gallery search loads only the required numbered shard` (Chromium E2E).
 - **All templates** is the sum of its categories and has no budget of its own: browsing it
   fetches the 31 category catalogues, and a search in it the 31 category search files,
   in parallel, only when the reader chooses All or searches from Home (never on Home's
@@ -412,10 +426,11 @@ across categories`, which checks that an All search fetches each category's own 
   added 22.2 KiB of metadata; searching that category added 273.0 KiB, including its
   lexicon. Since 2026-10-19 the categories share the
   lexicon instead of each carrying the concepts it uses (the 31 copies had summed to
-  5,400 KiB for a 364.7 KiB union), and it comes in one shard per language,
-  `search/lexicon.<lang>.json`, each below 128 KiB: after the lexicon grew to 4,791 tag
+  5,400 KiB for a 364.7 KiB union). It originally came in one shard per language,
+  each below 128 KiB: after the lexicon grew to 4,791 tag
   concepts and the 1,108 styles (2026-10-19, Sol 6.1), one file would have been
-  1,429 KiB. A search loads the shard of the UI language (none for English, whose
+  1,429 KiB. Since 2026-10-26 numbered hash buckets split languages as they grow.
+  A search loads the needed buckets of the UI language (none for English, whose
   concepts are the keys), those of the writing systems a query uses (Han and kana: the
   Chinese, Japanese and Korean shards), and, when a Latin word matches nothing, the
   Latin-script ones. Concepts no template can match are left out. With 5,718 templates

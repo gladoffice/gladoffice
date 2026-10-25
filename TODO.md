@@ -254,12 +254,14 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Codex quota
 
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
-- [ ] The remaining 308 package-B templates (Codex burst) (2026-10-24)
+- [ ] Translate the template text of the 308 codex-308 templates (zh, fr, es, ja, ko; their `i18n` still holds `EN: ` placeholders): ids in `../b-plan/codex-308/translate-ids.txt`; `node tools/delivery/jobs.mjs prepare tr --ids <that file> --tag codex-308 --jobs <dir>`, then `left`, `merge tr` and `translations.mjs check --fix-sizes` (2026-10-26)
 
 ### Waiting on Claude quota
 
 ### Done
 
+- [x] Split growing search lexicons into numbered hash buckets below the unchanged 128 KiB Brotli ceiling; browser and CLI load only the query's buckets (2026-10-26) — spec: docs/spec/quality.md — commit: ea0d910f18
+- [x] The remaining 308 package-B templates (Codex burst): 308 made by Codex Sol xhigh workers on feat/codex-308, pictures generated with Codex image_gen, floating objects generated on plain grounds and cut out (BiRefNet lite); every batch validate, critique 0 errors, dot_variety, dot_motion and (apps) dot_responsive clean (2026-10-26) — commit: 80d523fe7c
 - [x] Music: a click on a drum track's staff writes the preset's General MIDI key (2026-10-25) — spec: docs/spec/music.md — commit: 1f8e71f30d
 - [x] Auto-animate reads through auto layout's wrapper groups; the four storyboard tests pass, snapshots follow Dot's relaid deck (2026-10-25) — spec: docs/spec/motion.md — commit: a3bca491a7
 - [x] "满版" finds full-bleed templates (already true; regression test added) (2026-10-25) — commit: 538b48f8c2

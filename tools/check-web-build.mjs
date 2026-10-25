@@ -85,7 +85,7 @@ export function templateDataSizes(files) {
   const all = { catalogue: zero(), search: zero() }
   const shards = { count: 0, brotli: 0, largest: 0 }
   for (const { path, brotli, gzip } of files) {
-    if (/^search\/lexicon\.[a-zA-Z-]+\.json$/.test(path)) {
+    if (/^search\/lexicon\.[a-zA-Z-]+\.\d+\.json$/.test(path)) {
       shards.count++
       shards.brotli += brotli
       shards.largest = Math.max(shards.largest, brotli)
@@ -585,11 +585,12 @@ async function main() {
     for (const folder of ['catalog', 'search'])
       if (!existsSync(resolve(templateRoot, folder, `${category}.json`)))
         errors.push(`Missing template ${folder}/${category}.json`)
-  for (const lang of JSON.parse(
-    readFileSync(resolve(root, 'packages/templates/src/lexicon-langs.json'), 'utf8'),
+  for (const [lang, count] of Object.entries(
+    JSON.parse(readFileSync(resolve(root, 'packages/templates/src/lexicon-shards.json'), 'utf8')),
   ))
-    if (!existsSync(resolve(templateRoot, 'search', `lexicon.${lang}.json`)))
-      errors.push(`Missing template search/lexicon.${lang}.json`)
+    for (let n = 0; n < count; n++)
+      if (!existsSync(resolve(templateRoot, 'search', `lexicon.${lang}.${n}.json`)))
+        errors.push(`Missing template search/lexicon.${lang}.${n}.json`)
   const templateData = await measureTemplateData(templateRoot)
   errors.push(...templateDataErrors(templateData))
   const sizes = templateDataSizes(templateData)

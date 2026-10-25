@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
 import { createServer, request as httpRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { lexiconQueryShards } from '../../packages/artboard/src/search/lexicon-shards.mjs'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -16,6 +17,19 @@ const categories = [
     ).map((m) => m.category),
   ),
 ].sort()
+
+const lexiconShards = JSON.parse(
+  readFileSync(join(repoRoot, 'packages/templates/src/lexicon-shards.json'), 'utf8'),
+) as Record<string, number>
+const lexiconPaths = (query: string, langs: string[]) =>
+  langs
+    .flatMap((lang) =>
+      lexiconQueryShards(query, lexiconShards[lang]).map(
+        (n) => `/search/lexicon.${lang}.${n}.json`,
+      ),
+    )
+    .sort()
+const hanPaths = lexiconPaths('海报', ['ja', 'ko', 'zh-TW', 'zh'])
 
 const categoryPaths = (page: Page) => {
   const paths = new Set<string>()
@@ -60,20 +74,36 @@ test('a category gallery searches and opens a template without other categories'
   expect([...paths]).toEqual(['/catalog/poster.json'])
   await searchPosters(page)
   // a Chinese query under the English UI: the shards of the Han-script languages
-  expect([...paths].sort()).toEqual([
-    '/catalog/poster.json',
-    '/search/lexicon.ja.json',
-    '/search/lexicon.ko.json',
-    '/search/lexicon.zh-TW.json',
-    '/search/lexicon.zh.json',
-    '/search/poster.json',
-  ])
+  expect([...paths].sort()).toEqual(['/catalog/poster.json', ...hanPaths, '/search/poster.json'])
   await useTemplate(gallery(page).getByTestId('template-card').first())
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(
     'Untitled design',
   )
+})
+
+test('Thai gallery search loads only the required numbered shard', async ({ page }) => {
+  const paths = categoryPaths(page)
+  await page.goto('/')
+  await openCategory(page, 'Invitation')
+  await gallery(page).getByPlaceholder('Search by name, tag or style').fill('วันเกิด')
+  await expect(gallery(page).getByTestId('template-count')).not.toHaveText('Searching…')
+  await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
+  const needed = lexiconPaths('วันเกิด', ['th'])
+  expect(needed).toHaveLength(1)
+  expect(lexiconShards.th).toBeGreaterThan(1)
+  expect([...paths].sort()).toEqual(
+    ['/catalog/invitation.json', ...needed, '/search/invitation.json'].sort(),
+  )
+  await useTemplate(gallery(page).getByTestId('template-card').first())
+  await expect(
+    page
+      .frameLocator('iframe[data-editor-kind="design"]')
+      .last()
+      .locator('.artboard-page-shell')
+      .first(),
+  ).toBeVisible()
 })
 
 test('Home search finds posters across categories', async ({ page }) => {
@@ -92,12 +122,7 @@ test('Home search finds posters across categories', async ({ page }) => {
   expect(own('search')).toEqual(categories.map((c) => `/search/${c}.json`))
   expect(
     [...paths].filter((path) => !/^\/(catalog|search)\/[a-z-]+\.json$/.test(path)).sort(),
-  ).toEqual([
-    '/search/lexicon.ja.json',
-    '/search/lexicon.ko.json',
-    '/search/lexicon.zh-TW.json',
-    '/search/lexicon.zh.json',
-  ])
+  ).toEqual(hanPaths)
   await useTemplate(gallery(page).getByTestId('template-card').first())
   await expect(
     page
@@ -153,7 +178,9 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
     })
     incoming.pipe(upstream)
   })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  await new Promise<void>((resolve) =>
+    server.listen(Number(process.env.GLADOFFICE_TEST_PROXY_PORT ?? 0), '127.0.0.1', resolve),
+  )
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
   const stop = () =>
     new Promise<void>((resolve, reject) => {
@@ -176,15 +203,18 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
     const count = await gallery(page).getByTestId('template-count').textContent()
     await expect
       .poll(() =>
-        page.evaluate(async () => {
-          const cache = await caches.open('gladoffice-templates')
-          const paths = (await cache.keys()).map((r) => new URL(r.url).pathname)
-          return (
-            paths.some((p) => p.endsWith('/catalog/poster.json')) &&
-            paths.some((p) => p.endsWith('/search/poster.json')) &&
-            paths.some((p) => p.endsWith('/search/lexicon.zh.json'))
-          )
-        }),
+        page.evaluate(
+          async (lexiconFiles) => {
+            const cache = await caches.open('gladoffice-templates')
+            const paths = (await cache.keys()).map((r) => new URL(r.url).pathname)
+            return (
+              paths.some((p) => p.endsWith('/catalog/poster.json')) &&
+              paths.some((p) => p.endsWith('/search/poster.json')) &&
+              lexiconFiles.every((file) => paths.some((p) => p.endsWith(file)))
+            )
+          },
+          lexiconPaths('海报', ['zh']),
+        ),
       )
       .toBe(true)
     await stop()
@@ -247,15 +277,7 @@ for (const kind of ['slides', 'design'] as const) {
     await expect(tile).toBeVisible()
     const searchPaths = [...paths].filter((path) => path.startsWith('/search/')).sort()
     expect(searchPaths).toEqual(
-      kind === 'slides'
-        ? ['/search/presentation.json']
-        : [
-            '/search/lexicon.ja.json',
-            '/search/lexicon.ko.json',
-            '/search/lexicon.zh-TW.json',
-            '/search/lexicon.zh.json',
-            '/search/poster.json',
-          ],
+      kind === 'slides' ? ['/search/presentation.json'] : [...hanPaths, '/search/poster.json'],
     )
     if (kind === 'slides')
       expect([...paths].filter((path) => path.startsWith('/catalog/'))).toEqual([

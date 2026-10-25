@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { TemplateMeta } from '../types'
 import { getCatalogSearch, loadCatalog, searchCatalog } from './catalogSearch'
+import { lexiconBucket } from '../search/lexicon-shards.mjs'
 const meta: TemplateMeta = {
   id: 'a',
   name: 'Clean resume',
@@ -55,13 +56,13 @@ describe('searchCatalog', () => {
     zh: { 'clean resume': ['简历'] },
   }
   const libraryWith = () => {
-    const loadLexicon = vi.fn(async (lang: string) => shards[lang] ?? {})
+    const loadLexicon = vi.fn(async (lang: string, _n: number) => shards[lang] ?? {})
     const library: TemplateLibrary = {
       index: [meta],
       loadCategory: async () => [meta],
       loadSearchResources: async () => ({}),
       load: vi.fn(),
-      lexiconLangs: ['de', 'fr', 'ja', 'ko', 'zh', 'zh-TW'],
+      lexiconShards: { de: 1, fr: 1, ja: 1, ko: 1, zh: 1, 'zh-TW': 1 },
       loadLexicon,
     }
     return { library, loaded: () => loadLexicon.mock.calls.map(([lang]) => lang).sort() }
@@ -101,5 +102,26 @@ describe('searchCatalog', () => {
     const { library, loaded } = libraryWith()
     expect(await searchCatalog(library, 'lebenslauf', 'en')).toEqual(['a'])
     expect(loaded()).toEqual(['de', 'fr'])
+  })
+
+  it('numbered shards preserve phrase, diacritic and unspaced CJK search', async () => {
+    const count = 64
+    const tables: Record<string, string[]>[] = Array.from({ length: count }, () => ({}))
+    const terms = ['café épuré', '履歴書', '简历', 'geburtstagsfeier']
+    for (const term of terms) (tables[lexiconBucket(term, count)]['clean resume'] ??= []).push(term)
+    const loadLexicon = vi.fn(async (_lang: string, n: number) => tables[n])
+    const library: TemplateLibrary = {
+      index: [meta],
+      loadCategory: async () => [meta],
+      load: vi.fn(),
+      lexiconShards: { de: count },
+      loadLexicon,
+    }
+    for (const query of ['CAFE EPURE', '履歴書简历', 'geburtstagsfeier', 'café épuré'])
+      expect(await searchCatalog(library, query, 'de'), query).toEqual(['a'])
+    const loaded = loadLexicon.mock.calls.map(([, n]) => n)
+    expect(new Set(loaded).size).toBe(loaded.length)
+    expect(loaded.length).toBeLessThan(count)
+    for (const term of terms) expect(loaded).toContain(lexiconBucket(term, count))
   })
 })

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { TemplateCatalog } from '../components/config'
 import { trackCategories } from '../i18n/template-names'
+import { lexiconQueryShards } from '../search/lexicon-shards.mjs'
 import {
   lazyTemplateSearch,
   type SearchResources,
@@ -78,7 +79,7 @@ const SCRIPT_LANGS: [RegExp, string[]][] = [
 const LATIN_LANGS = ['cs', 'de', 'es', 'fr', 'id', 'it', 'ms', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']
 const LATIN = /[a-zÀ-ɏ]/i
 
-/** each engine's lexicon languages already added, by the engine's pending build */
+/** each engine's numbered lexicon buckets already added, by its pending build */
 const extended = new WeakMap<Promise<TemplateSearch>, Set<string>>()
 
 /** the shards are fetched while the engine's data loads and its index builds, not after */
@@ -86,18 +87,26 @@ async function addLexicons(
   library: TemplateCatalog,
   pending: Promise<TemplateSearch>,
   langs: string[],
+  query: string,
 ) {
   let done = extended.get(pending)
   if (!done) extended.set(pending, (done = new Set()))
-  const wanted = langs.filter((lang) => library.lexiconLangs?.includes(lang) && !done.has(lang))
+  const wanted = [...new Set(langs)].flatMap((lang) => {
+    const count = library.lexiconShards?.[lang]
+    return count
+      ? lexiconQueryShards(query, count)
+          .map((n) => ({ lang, n, key: `${lang}.${n}` }))
+          .filter(({ key }) => !done.has(key))
+      : []
+  })
   const [engine, tables] = await Promise.all([
     pending,
-    Promise.all(wanted.map((lang) => library.loadLexicon!(lang))),
+    Promise.all(wanted.map(({ lang, n }) => library.loadLexicon!(lang, n))),
   ])
-  wanted.forEach((lang, i) => {
-    if (done.has(lang)) return
+  wanted.forEach(({ key }, i) => {
+    if (done.has(key)) return
     engine.extend(tables[i]!)
-    done.add(lang)
+    done.add(key)
   })
   return engine
 }
@@ -106,7 +115,8 @@ async function addLexicons(
  * Ranked ids for `query` in `categories`, with the lexicon shards it needs: the UI
  * language's, those of the query's writing systems, and, when a Latin word matches
  * nothing, every Latin-script language (a word typed in another language than the
- * UI's). A library without shards (the CLI loads all of them) searches as it is.
+ * UI's). Only buckets needed by the query are loaded. A library without a lexicon
+ * loader searches its supplied resources as they are.
  */
 export async function searchCatalog(
   library: TemplateCatalog,
@@ -121,13 +131,15 @@ export async function searchCatalog(
     return (await pending).search(query)
   }
   const [engine] = await Promise.all([
-    addLexicons(library, pending, [
-      lang,
-      ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
-    ]),
+    addLexicons(
+      library,
+      pending,
+      [lang, ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : []))],
+      query,
+    ),
     indexed,
   ])
   if (engine.unknownWords(query).some((word) => LATIN.test(word)))
-    await addLexicons(library, pending, LATIN_LANGS)
+    await addLexicons(library, pending, LATIN_LANGS, query)
   return engine.search(query)
 }

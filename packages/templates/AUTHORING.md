@@ -1110,8 +1110,11 @@ concepts), loaded on the first search in that category. The multilingual concept
 lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`); after editing
 it run `node scripts/build-lexicon.mjs` to regenerate the category search files. A concept is an
 English tag that templates share: one already in `lexicon/concepts.json` stays while at least two
-templates carry it, a new one needs at least three, which keeps each language's lexicon shard
-(`search/lexicon.<lang>.json`, under 128 KiB Brotli) from growing with one-off tag pairs.
+templates carry it, a new one needs at least three, which avoids growing the lexicon with
+one-off tag pairs. Generation hashes folded terms into numbered files
+(`search/lexicon.<lang>.<n>.json`) and doubles each language's bucket count until every
+file is below 128 KiB Brotli. `src/lexicon-shards.json` records the counts; queries load
+only the buckets their terms need. Never raise the ceiling to fit more concepts.
 
 ## Pre-flight checklist (run mentally before validating)
 
