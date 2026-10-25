@@ -539,7 +539,9 @@ describe('large edit batches', () => {
         })
       }
     }
-    const started = performance.now()
+    // CPU time of this test process (Vitest's forks pool runs one file per process), not wall
+    // time: other processes on a loaded machine stretch the wall clock, not this work
+    const started = process.cpuUsage()
     const insertMutation = await applyCellEditsToXlsx(await blankXlsxBuffer(), inserts)
     const worksheet = await entryText(insertMutation.buffer, 'xl/worksheets/sheet1.xml')
     expect(worksheet).toContain('<dimension ref="A1:AX2000"/>')
@@ -559,9 +561,11 @@ describe('large edit batches', () => {
     )
     expect(rewritten).not.toContain('<v>0</v>')
 
-    // Generous CI budget; the quadratic path this guards against took hours.
-    expect(performance.now() - started).toBeLessThan(30_000)
-  }, 60_000)
+    // Generous CI budget (about 6 s idle); the quadratic path this guards against took hours.
+    const cpu = process.cpuUsage(started)
+    expect((cpu.user + cpu.system) / 1000).toBeLessThan(30_000)
+    // the wall-clock limit only stops a hang; the CPU budget above is the assertion
+  }, 300_000)
 })
 
 describe('text rotation and double underline save', () => {
