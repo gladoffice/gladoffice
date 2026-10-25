@@ -142,6 +142,18 @@ One line each; the details are in the spec named, and the open questions are in
 - 2026-10-25: after launch: a singing voice (no CC-BY-SA dictionaries), `.gladsound`
   documents ([sound-effects.md](sound-effects.md)); version 2: MuseScore `.mscz`,
   clean-room ([music.md](music.md) → Later versions).
+- 2026-10-25: owner decisions on the open questions: auto-animate never touches manual
+  transitions; chart reveal delay keeps counting from the last category (as PowerPoint);
+  g1238 is fixed locally; the 10 flagship websites stay; the 973-template motion re-flow
+  stays; `deco: divider` stays; the Gregorian year in es/fr stays; the 4 romanised
+  Japanese templates get Japanese text; a "whole file stays original" translation record
+  is allowed; gallery cards keep English names; the near-ground cut-out runs on a sample
+  first; music keeps `#C2185B`; gig-poster is remapped to another print style; Sheets
+  keeps Export CSV only; the deploy has a `404.html`; the AI may set font width and
+  variable axes; `apply_template` re-applies the template style when keeping content;
+  the 1,100 library pieces are re-balanced for the compressed master; classical pieces
+  are reviewed on one listening page per batch. All 49 parity `drop?` rows are dropped
+  ([parity/README.md](parity/README.md)).
 
 ### Decided by the agent (change if you disagree)
 

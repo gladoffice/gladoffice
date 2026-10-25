@@ -5,17 +5,16 @@
  */
 import {
   applyMusicOps,
-  barEvents,
   checkScore,
   notesTracks,
   sectionContexts,
-  voiceEvents,
   type VoiceNo,
   type Issue,
   type MusicDoc,
   type NoteEvent,
 } from '@gladoffice/music-core'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
+import { voiceOf } from './entry'
 
 /** One event of a notes track: section id, 1-based bar and note. */
 export interface Address {
@@ -120,14 +119,13 @@ export class MusicController {
     for (const section of this.doc.sections) {
       const contexts = sectionContexts(this.doc, section)
       section.bars.forEach((bar, b) => {
-        voiceEvents(barEvents(this.doc, bar, this.track, contexts[b]!.ticks), voice).forEach(
-          (_, n) =>
-            out.push({
-              section: section.id,
-              bar: b + 1,
-              note: n + 1,
-              ...(voice !== 1 ? { voice } : {}),
-            }),
+        voiceOf(this.doc, bar, this.track, contexts[b]!.ticks, voice).forEach((_, n) =>
+          out.push({
+            section: section.id,
+            bar: b + 1,
+            note: n + 1,
+            ...(voice !== 1 ? { voice } : {}),
+          }),
         )
       })
     }
@@ -138,13 +136,11 @@ export class MusicController {
     const section = this.doc.sections.find((s) => s.id === address.section)
     const bar = section?.bars[address.bar - 1]
     return bar && section
-      ? voiceEvents(
-          barEvents(
-            this.doc,
-            bar,
-            this.track,
-            sectionContexts(this.doc, section)[address.bar - 1]!.ticks,
-          ),
+      ? voiceOf(
+          this.doc,
+          bar,
+          this.track,
+          sectionContexts(this.doc, section)[address.bar - 1]!.ticks,
           address.voice ?? 1,
         )[address.note - 1]
       : undefined
@@ -171,12 +167,12 @@ export class MusicController {
     else this.selection = { anchor: address, focus: address }
   }
 
-  /** Move the selection to the previous or next event. */
-  step(by: -1 | 1): void {
+  /** Move the selection to the previous or next event; `extend` moves only its focus. */
+  step(by: -1 | 1, extend = false): void {
     const all = this.addresses()
     const at = this.selection ? all.findIndex((x) => sameAddress(x, this.selection!.focus)) : -1
     const next = all[Math.max(0, Math.min(all.length - 1, at < 0 ? 0 : at + by))]
-    if (next) this.select(next)
+    if (next) this.select(next, extend && at >= 0)
   }
 
   /** A selection still inside the score after an edit: clipped to the bar's events. */
@@ -185,13 +181,11 @@ export class MusicController {
       const section = this.doc.sections.find((s) => s.id === address.section)
       if (!section) return null
       const bar = Math.min(address.bar, section.bars.length)
-      const events = voiceEvents(
-        barEvents(
-          this.doc,
-          section.bars[bar - 1]!,
-          this.track,
-          sectionContexts(this.doc, section)[bar - 1]!.ticks,
-        ),
+      const events = voiceOf(
+        this.doc,
+        section.bars[bar - 1]!,
+        this.track,
+        sectionContexts(this.doc, section)[bar - 1]!.ticks,
         address.voice ?? 1,
       )
       return events.length ? { ...address, bar, note: Math.min(address.note, events.length) } : null

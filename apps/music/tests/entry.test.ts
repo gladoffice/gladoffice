@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: Apache-2.0
+// Note entry and editing (docs/spec/music.md): batches of existing ops, one step each.
+import { describe, expect, it } from 'vitest'
+import {
+  applyMusicOps,
+  barEvents,
+  newScore,
+  parseKey,
+  voiceEvents,
+  type MusicDoc,
+  type NoteEvent,
+} from '@gladoffice/music-core'
+import {
+  addChordNote,
+  entryAction,
+  letterPitch,
+  movePitch,
+  previousPitch,
+  restChunks,
+  setValue,
+  setValues,
+  toggleTie,
+  writeNote,
+  type EditResult,
+} from '../src/entry'
+
+const C = parseKey('C major')!
+const melody = (doc: MusicDoc, bar = 1, voice: 1 | 2 = 1, section = 0) =>
+  voiceEvents(barEvents(doc, doc.sections[section]!.bars[bar - 1]!, 'melody'), voice)
+const shape = (events: NoteEvent[]) =>
+  events.map(
+    (e) =>
+      `${e.pitch ?? 'r'}/${e.dur.base}${e.dur.dots ? '.' : ''}${e.tie ? '~' : ''}${
+        e.chord ? `+${e.chord.join(',')}` : ''
+      }`,
+  )
+function run(doc: MusicDoc, edit: EditResult): MusicDoc {
+  if (!edit || 'failure' in edit) throw new Error(`no edit: ${JSON.stringify(edit)}`)
+  const result = applyMusicOps(doc, edit.ops)
+  if ('failure' in result) throw new Error(result.failure.error)
+  return result.doc
+}
+function score(timeSig: [number, number] = [4, 4], bars = 2): MusicDoc {
+  const doc = newScore()
+  doc.global.timeSig = timeSig
+  doc.sections[0]!.bars = Array.from({ length: bars }, () => ({ notes: {} }))
+  return doc
+}
+const at = (bar: number, note: number) => ({ section: 'a', bar, note })
+
+describe('note entry', () => {
+  it("splits a rest into rests of the picked value by the meter's beat groups", () => {
+    expect(restChunks(0, 192, { base: 4 }, [4, 4])).toEqual(Array(4).fill({ base: 4 }))
+    expect(restChunks(0, 192, { base: 8 }, [4, 4])).toEqual(Array(8).fill({ base: 8 }))
+    expect(restChunks(0, 144, { base: 4 }, [6, 8])).toEqual([
+      { base: 4 },
+      { base: 8 },
+      { base: 4 },
+      { base: 8 },
+    ])
+    expect(restChunks(0, 144, { base: 2 }, [3, 4])).toEqual([{ base: 2 }, { base: 4 }])
+    expect(restChunks(0, 144, { base: 8 }, [6, 8])).toEqual(Array(6).fill({ base: 8 }))
+    // a value longer than a group starts on one
+    expect(restChunks(24, 168, { base: 4 }, [4, 4])).toEqual([
+      { base: 8 },
+      { base: 4 },
+      { base: 4 },
+      { base: 4 },
+    ])
+
+    let doc = score()
+    doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 4 }))
+    expect(shape(melody(doc))).toEqual(['r/4', 'r/4', 'r/4', 'r/4'])
+    doc = score()
+    doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 8 }))
+    expect(shape(melody(doc))).toEqual(Array(8).fill('r/8'))
+    doc = score([6, 8])
+    doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 4 }))
+    expect(shape(melody(doc))).toEqual(['r/4', 'r/8', 'r/4', 'r/8'])
+  })
+
+  it('a value as long as the rest leaves it', () => {
+    const doc = score()
+    expect(setValue(doc, 'melody', at(1, 1), { base: 1 })).toBeNull()
+    expect(setValue(score([3, 4]), 'melody', at(1, 1), { base: 1 })).toBeNull()
+  })
+
+  it('writes a note and selects the next rest of the same value', () => {
+    let doc = score()
+    let edit = writeNote(doc, 'melody', at(1, 1), { pitch: 64 }, { base: 4 })
+    doc = run(doc, edit)
+    expect(shape(melody(doc))).toEqual(['64/4', 'r/4', 'r/4', 'r/4'])
+    expect(edit && 'select' in edit && edit.select).toEqual(at(1, 2))
+    expect(edit && 'pitches' in edit && edit.pitches).toEqual([64])
+    for (const [note, pitch] of [
+      [2, 65],
+      [3, 67],
+      [4, 69],
+    ] as const) {
+      edit = writeNote(doc, 'melody', at(1, note), { pitch }, { base: 4 })
+      doc = run(doc, edit)
+    }
+    expect(shape(melody(doc))).toEqual(['64/4', '65/4', '67/4', '69/4'])
+    // the bar is full: the next bar's first rest is next
+    expect(edit && 'select' in edit && edit.select).toEqual(at(2, 1))
+    // one batch per note: one history step each
+    expect(doc.sections[0]!.bars).toHaveLength(2)
+  })
+
+  it('adds a bar when writing past the last bar', () => {
+    let doc = score([4, 4], 1)
+    const edit = writeNote(doc, 'melody', at(1, 1), { pitch: 60 }, { base: 1 })
+    doc = run(doc, edit)
+    expect(doc.sections[0]!.bars).toHaveLength(2)
+    expect(edit && 'select' in edit && edit.select).toEqual(at(2, 1))
+  })
+
+  it('adds a chord note above or below the selected note', () => {
+    let doc = score()
+    doc = run(doc, writeNote(doc, 'melody', at(1, 1), { pitch: 64 }, { base: 4 }))
+    doc = run(doc, addChordNote(doc, 'melody', at(1, 1), 67))
+    doc = run(doc, addChordNote(doc, 'melody', at(1, 1), 60))
+    expect(shape(melody(doc))[0]).toBe('64/4+60,67')
+    expect(addChordNote(doc, 'melody', at(1, 1), 64)).toBeNull()
+    expect(addChordNote(doc, 'melody', at(1, 2), 64)).toBeNull()
+  })
+
+  it('a shorter value leaves rests and a longer one consumes what follows', () => {
+    let doc = score()
+    for (const [note, pitch] of [
+      [1, 60],
+      [2, 62],
+      [3, 64],
+      [4, 65],
+    ] as const)
+      doc = run(doc, writeNote(doc, 'melody', at(1, note), { pitch }, { base: 4 }))
+    doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 2 }))
+    expect(shape(melody(doc))).toEqual(['60/2', '64/4', '65/4'])
+    doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 8 }))
+    expect(shape(melody(doc))).toEqual(['60/8', 'r/8', 'r/4', '64/4', '65/4'])
+    // delete leaves a rest of the same length
+    const result = applyMusicOps(doc, [{ op: 'delete_note', section: 'a', bar: 1, note: 4 }])
+    if ('failure' in result) throw new Error(result.failure.error)
+    expect(shape(melody(result.doc))).toEqual(['60/8', 'r/8', 'r/4', 'r/4', '65/4'])
+  })
+
+  it('a note crossing the bar line is split and tied', () => {
+    let doc = score()
+    doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 4 }))
+    doc = run(doc, writeNote(doc, 'melody', at(1, 4), { pitch: 67 }, { base: 2 }))
+    expect(shape(melody(doc))).toEqual(['r/4', 'r/4', 'r/4', '67/4~'])
+    expect(shape(melody(doc, 2))).toEqual(['67/4', 'r/4', 'r/2'])
+    // lengthening a note over the bar line ties it too
+    doc = score()
+    doc = run(doc, writeNote(doc, 'melody', at(1, 1), { pitch: 60 }, { base: 2, dots: 1 }))
+    doc = run(doc, setValue(doc, 'melody', at(1, 1), { base: 1, dots: 1 }))
+    expect(shape(melody(doc))).toEqual(['60/1~'])
+    expect(shape(melody(doc, 2))).toEqual(['60/2', 'r/2'])
+  })
+
+  it('a value for a selected range rewrites each event with it, bars staying full', () => {
+    let doc = score()
+    for (const [note, pitch] of [
+      [1, 60],
+      [2, 62],
+      [3, 64],
+      [4, 65],
+    ] as const)
+      doc = run(doc, writeNote(doc, 'melody', at(1, note), { pitch }, { base: 4 }))
+    const range = [at(1, 1), at(1, 2), at(1, 3), at(1, 4)]
+    const shorter = run(doc, setValues(doc, 'melody', range, { base: 8 }))
+    expect(shape(melody(shorter))).toEqual(['60/8', '62/8', '64/8', '65/8', 'r/2'])
+    const longer = setValues(doc, 'melody', range.slice(0, 2), { base: 2 })
+    doc = run(doc, longer)
+    expect(shape(melody(doc))).toEqual(['60/2', '62/2'])
+    expect(longer && 'select' in longer && [longer.select, longer.range]).toEqual([
+      at(1, 1),
+      at(1, 2),
+    ])
+    // a range that would cross the bar line is tied into the next bar
+    doc = run(doc, setValues(doc, 'melody', [at(1, 1), at(1, 2)], { base: 2, dots: 1 }))
+    expect(shape(melody(doc))).toEqual(['60/2.', '62/4~'])
+    expect(shape(melody(doc, 2))).toEqual(['62/2', 'r/2'])
+  })
+
+  it('drags a note by diatonic steps in the key', () => {
+    let doc = score()
+    doc = run(doc, writeNote(doc, 'melody', at(1, 1), { pitch: 66 }, { base: 4 }))
+    const edit = movePitch(doc, 'melody', at(1, 1), 1)
+    doc = run(doc, edit)
+    // F#4 keeps its sharp from the key's F: G#4
+    expect(melody(doc)[0]!.pitch).toBe(68)
+    expect(edit && 'pitches' in edit && edit.pitches).toEqual([68])
+    expect(movePitch(doc, 'melody', at(1, 2), 1)).toBeNull()
+  })
+
+  it('ties to the next note and fills a rest after it', () => {
+    let doc = score()
+    doc = run(doc, writeNote(doc, 'melody', at(1, 1), { pitch: 64 }, { base: 4 }))
+    doc = run(doc, toggleTie(doc, 'melody', at(1, 1)))
+    expect(shape(melody(doc))).toEqual(['64/4~', '64/4', 'r/4', 'r/4'])
+    doc = run(doc, toggleTie(doc, 'melody', at(1, 1)))
+    expect(shape(melody(doc))[0]).toBe('64/4')
+    doc = run(doc, writeNote(doc, 'melody', at(1, 2), { pitch: 65 }, { base: 4 }))
+    const refused = toggleTie(doc, 'melody', at(1, 1))
+    expect(refused && 'failure' in refused).toBe(true)
+  })
+
+  it('writes into voice 2 of a bar that has none yet', () => {
+    let doc = score()
+    const voice2 = { section: 'a', bar: 1, note: 1, voice: 2 as const }
+    doc = run(doc, writeNote(doc, 'melody', voice2, { pitch: 55 }, { base: 2 }))
+    expect(shape(melody(doc, 1, 2))).toEqual(['55/2', 'r/2'])
+    expect(shape(melody(doc, 1, 1))).toEqual(['r/1'])
+  })
+
+  it('picks the octave nearest the previous note', () => {
+    expect(letterPitch(0, 71, C)).toBe(72)
+    expect(letterPitch(6, 62, C)).toBe(59)
+    expect(letterPitch(3, 64, parseKey('D major')!)).toBe(66)
+    let doc = score()
+    doc = run(doc, writeNote(doc, 'melody', at(1, 1), { pitch: 76 }, { base: 4 }))
+    expect(previousPitch(doc, 'melody', at(1, 2))).toBe(76)
+    expect(previousPitch(doc, 'melody', at(2, 1))).toBe(76)
+    expect(previousPitch(doc, 'melody', at(1, 1))).toBeUndefined()
+  })
+
+  it('maps keys to entry actions', () => {
+    expect(entryAction({ key: '5' })).toEqual({ kind: 'duration', base: 4 })
+    expect(entryAction({ key: '7' })).toEqual({ kind: 'duration', base: 1 })
+    expect(entryAction({ key: '3' })).toEqual({ kind: 'duration', base: 16 })
+    expect(entryAction({ key: 'e' })).toEqual({ kind: 'letter', letter: 2, chord: false })
+    expect(entryAction({ key: 'G', shiftKey: true })).toEqual({
+      kind: 'letter',
+      letter: 4,
+      chord: true,
+    })
+    expect(entryAction({ key: 'ArrowUp' })).toEqual({ kind: 'pitch', steps: 1 })
+    expect(entryAction({ key: 'ArrowDown', ctrlKey: true })).toEqual({
+      kind: 'pitch',
+      semitones: -12,
+    })
+    expect(entryAction({ key: 'ArrowUp', metaKey: true })).toEqual({
+      kind: 'pitch',
+      semitones: 12,
+    })
+    expect(entryAction({ key: '#' })).toEqual({ kind: 'accidental', semitones: 1 })
+    expect(entryAction({ key: '+' })).toEqual({ kind: 'accidental', semitones: 1 })
+    expect(entryAction({ key: '-' })).toEqual({ kind: 'accidental', semitones: -1 })
+    expect(entryAction({ key: 'ArrowRight', shiftKey: true })).toEqual({
+      kind: 'move',
+      by: 1,
+      extend: true,
+    })
+    expect(entryAction({ key: 'Backspace' })).toEqual({ kind: 'rest' })
+    expect(entryAction({ key: 'Delete' })).toEqual({ kind: 'rest' })
+    expect(entryAction({ key: 't' })).toEqual({ kind: 'tie' })
+    expect(entryAction({ key: 'r' })).toEqual({ kind: 'triplet' })
+    expect(entryAction({ key: '3', ctrlKey: true })).toEqual({ kind: 'triplet' })
+    expect(entryAction({ key: '3', metaKey: true })).toEqual({ kind: 'triplet' })
+    expect(entryAction({ key: 'b' })).toEqual({ kind: 'letter', letter: 6, chord: false })
+    expect(entryAction({ key: 'v' })).toEqual({ kind: 'voice' })
+    expect(entryAction({ key: 'k' })).toEqual({ kind: 'chordSymbol' })
+    expect(entryAction({ key: '.' })).toEqual({ kind: 'dot' })
+    // the browser keeps its own shortcuts
+    expect(entryAction({ key: 'c', ctrlKey: true })).toBeUndefined()
+    expect(entryAction({ key: 'n' })).toBeUndefined()
+  })
+})

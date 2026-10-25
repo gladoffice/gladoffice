@@ -7,7 +7,7 @@ export default {
   notMusic: 'Impossible d’ouvrir « {name} » comme partition : {reason}',
   openExample: 'Ouvrir le morceau d’exemple',
   emptyMelody:
-    'Ce morceau n’a pas encore de mélodie. Passez à « Partition de la mélodie » et cliquez sur un silence sur la portée pour en écrire une.',
+    'Ce morceau n’a pas encore de mélodie. Cliquez sur la portée pour en écrire une, ou tapez A–G.',
   importScore: 'Importer…',
   exportGroup: 'Exporter',
   exportMusicXml: 'MusicXML…',
@@ -41,16 +41,8 @@ export default {
   scoreLabel: 'Partition de {title}',
   loadingScore: 'Chargement de la partition…',
   scoreView: 'Vue de la partition',
-  viewMelody: 'Partition de la mélodie',
-  viewFull: 'Conducteur',
-  fullReadOnly:
-    'Le conducteur est en lecture seule. Passez à « Partition de la mélodie » pour modifier les notes.',
-  fullAutoHint:
-    'La piste {track} est jouée à partir des symboles d’accords et de son motif d’accompagnement. Modifiez-les dans le panneau « Pistes ».',
   scoreUnavailable:
     'Impossible d’afficher la partition. La lecture et la modification restent possibles.',
-  noNotesTracks:
-    'Ce morceau ne contient que des pistes d’accompagnement. Ouvrez « Conducteur » pour les voir.',
   renderFailed:
     'Impossible d’effectuer le rendu audio : {reason}. Rouvrez la partition et réessayez.',
   renderInvalidSettings:
@@ -102,7 +94,6 @@ export default {
   repeatPass: '(passage {n})',
   dot: 'Point',
   makeRest: 'Transformer en silence',
-  insertNote: 'Insérer une note après la sélection',
   rest: 'Silence',
   bars: 'Mesures',
   addBar: 'Ajouter une mesure',
@@ -114,10 +105,10 @@ export default {
   deleteBar: 'Supprimer la mesure',
   addEditChord: 'Ajouter/modifier un accord',
   keyboardShortcuts:
-    '←/→ : sélectionner les notes ; Alt+↑/↓ : changer de piste ; C : ajouter ou modifier un accord ; Espace : lire ou arrêter.',
+    'A–G : écrire une note ; 1–7 : durée de la note ; Haut/Bas : déplacer la note ; Gauche/Droite : sélectionner des notes ; T : liaison ; R : triolet ; K : symbole d’accord ; Alt+Haut/Bas : changer de piste ; Espace : lecture ou arrêt.',
   editChord: 'Modifier l’accord',
   hintSelect:
-    'Cliquez sur une note pour la sélectionner ; cliquez sur un silence de la portée pour y écrire une note.',
+    'Choisissez une durée de note, puis cliquez sur la portée pour écrire des notes, ou tapez A–G. Faites glisser une note pour changer sa hauteur.',
   selectionInfo: '{section}, mesure {bar}, note {note} : {pitch}, {duration}',
   issueCount: 'Problèmes : {count}',
   issueBarLength: 'La mesure dure l’équivalent de {value} doubles croches au lieu de {max}.',
@@ -416,4 +407,26 @@ export default {
   rehearsalMark: 'Repère',
   set: 'Définir',
   removeMark: 'Supprimer',
+  showAccompaniment: 'Accompagnement',
+  showAccompanimentTooltip:
+    'Afficher ou masquer les pistes d’accompagnement jouées à partir des accords',
+  accompanimentHint:
+    '{track} : généré à partir des accords et du motif. Modifiez les accords ou le motif, ou convertissez cette piste en notes pour la modifier.',
+  convertToNotes: 'Convertir en notes',
+  notePalette: 'Saisie des notes',
+  voice: 'Voix',
+  voiceN: 'Voix {n}',
+  moreValues: 'Notes plus courtes',
+  accidentals: 'Altérations',
+  sharpen: 'Dièse (un demi-ton plus haut)',
+  flatten: 'Bémol (un demi-ton plus bas)',
+  rhythm: 'Rythme',
+  tie: 'Lier à la note suivante',
+  triplet: 'Triolet',
+  playOnEntry: 'Écouter en écrivant',
+  playOnEntryTooltip: 'Jouer chaque note lorsque vous l’écrivez ou la déplacez',
+  tieNeedsSamePitch:
+    'Une liaison relie deux notes de même hauteur. Modifiez d’abord la note suivante.',
+  tupletInTheWay: 'Un triolet gêne. Supprimez d’abord le triolet (R).',
+  tripletTooShort: 'Cette note est trop courte pour un triolet. Choisissez une note plus longue.',
 } satisfies MusicStrings

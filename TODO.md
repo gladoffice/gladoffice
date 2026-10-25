@@ -4,17 +4,14 @@
 
 更新：2026-10-25。状态：第一版只上网页版（含 PWA）；音乐编辑器收尾中，等你建 GitHub 仓库和 Cloudflare 项目后推送、部署。
 
-每条一行：`- [ ] 一句话 (日期)`，可在同一行加 `— spec: …`、`report: …`、`branch: …`、`commit: …`；细节写进规格、报告和提交，不写在这里。本文件是 `.status/status.json` 的来源。规则见 [`AGENTS.md`](AGENTS.md)，背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，主人的决定见 [`docs/spec/README.md`](docs/spec/README.md)。2026-10-25 之前的详细台账：`git show archive/ledger-20261025:TODO.md`（更早的在 `archive/ledger-20261011`）。
+「Before launch」= 第一版上线前必须做完；「After launch」= 上线后再做。Owner 和 Waiting on Codex 也各分这两小节。每条一行：`- [ ] 一句话 (日期)`，可在同一行加 `— spec: …`、`report: …`、`branch: …`、`commit: …`；细节写进规格、报告和提交，不写在这里。本文件是 `.status/status.js` 的来源（`tools/todo-status.mjs`，git 钩子自动运行）。规则见 [`AGENTS.md`](AGENTS.md)，背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，主人的决定见 [`docs/spec/README.md`](docs/spec/README.md)。2026-10-25 之前的详细台账：`git show archive/ledger-20261025:TODO.md`（更早的在 `archive/ledger-20261011`）。
 
 **禁止 push，禁止部署。**
 
 ## Before launch
 
-- [ ] `/new/<type>` links with aliases and `/new/music` (2026-10-25) — spec: docs/spec/architecture.md#build-and-hosting — branch: feat/new-links
-- [ ] Music note entry as in Flat, one always-editable score (2026-10-25) — spec: docs/spec/music.md#editor — branch: feat/music-note-entry
 - [ ] Music exports: FLAC, PDF score, SVG/PNG; Classical masterpieces collection (2026-10-25) — branch: feat/music-exports
-- [ ] Music editor UI part 2: tracks, clipboard, note drag, lyrics, chord suggestions, metronome (2026-10-25) — spec: docs/spec/music.md#tracks
-- [ ] Music UI from the gap list: letter keys, ties across bars, transpose, zoom, practice speed (2026-10-25) — spec: docs/research/music-editor-gaps.md
+- [ ] Music editor UI part 2: add/delete/duplicate/move tracks, chord-suggest button, metronome, on-screen piano keyboard, transpose and key/time/tempo/pickup controls (2026-10-25) — spec: docs/spec/music.md#tracks
 - [ ] Music tempo in the transport; "Show tempo on the score" toggle, off by default (2026-10-25)
 - [ ] CLI ABC in `convert`/`create_music` (`music render` FLAC/PDF/SVG/PNG done on feat/music-exports) (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
@@ -40,11 +37,19 @@
 - [ ] pptx-engine 七处只认双引号的读取；另存为的纯文本判断可被骗过 (2026-10-16)
 - [ ] `bun audit` 复查 `braces`、`node-forge` (2026-10-14)
 - [ ] 部署后：真实模板站上看风格缩略图；`curl -I` 转换器分块并线上开 .doc (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
+- [ ] Owner decisions 2026-10-25: fix g1238 locally; remap gig-poster; deploy `404.html`; AI sets font width and axes; `apply_template` re-applies the style; allow "whole file stays original" records (2026-10-25) — spec: docs/spec/README.md
+- [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
+- [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
+- [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
+- [ ] Classical: one listening page per batch for the owner (2026-10-25)
 - [ ] `feat/responsive-qa`: merge the responsive QA tool or drop it (2026-10-22) — branch: feat/responsive-qa
 - [ ] Delete branches already on `next` or obsolete: `feat/music-reorch-labels`, `feat/fonts-zh-i18n`, `codex/key-names-translations`, `fix/e2e-multi-browser` (2026-10-25)
 
 ## Owner
 
+### Before launch
+
+- [ ] 在真手机上试音乐编辑器的触摸拖音符和长按 (2026-10-25)
 - [ ] 建空的公开仓库 `gladoffice/gladoffice`，确认 `gh auth status`，然后叫我推送 (2026-10-18)
 - [ ] Cloudflare Pages：`font0`、`img0`、`img1`、`tmpl0`、主站；按此顺序部署 (2026-10-24) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Cloudflare：Email Routing `contact@gladoffice.com`；关掉全部可选统计 (2026-10-15)
@@ -55,35 +60,18 @@
 - [ ] 审阅隐私页英文和中文 (2026-10-15)
 - [ ] 手动检查：Chrome/Edge 原生保存、Safari（macOS、iOS）(2026-10-15)
 - [ ] 在 PowerPoint 里看：手绘线、SVG 填充、空相框、新切换和动画 (2026-10-22)
-- [ ] 上架 Chrome/Edge 商店后填 `CHROME_STORE_EXTENSION_IDS` (2026-10-17)
 - [ ] 写信请 TypeSafe 把 `https://gladoffice.com` 加进 CORS 白名单 (2026-10-16)
 - [ ] 有空时听一遍全部合成声音的对照页，标 OK 或重做 (2026-10-24)
-- [ ] 决定：自动动画重跑时去掉与家族默认相同的手工转场，还是手工设置一律不动 (2026-10-22)
-- [ ] 决定：图表逐类出现后的延时从最后一类算（同 PowerPoint），保持还是改 (2026-10-22)
-- [ ] 决定：g1238 首页照片遮字由本地修，还是等 Dot (2026-10-22)
-- [ ] 决定：10 个旗舰网站按 Dot 的版式手工重做，还是保留 (2026-10-22)
-- [ ] 决定：范围外 973 个模板的动效重排保留还是丢弃 (2026-10-22)
-- [ ] 决定：3 个模板的 `deco: divider` 线改成 `blank`，还是保留 (2026-10-21)
-- [ ] 决定：西、法译文把泰国佛历换成公历（40 条）接受还是改回 (2026-10-21)
-- [ ] 决定：4 个只有罗马字的日文模板放行，还是要日文 (2026-10-21)
-- [ ] 决定：近地面抠图全量跑（约 9 小时）还是不跑，先看样本 (2026-10-22) — branch: feat/cutout-near-ground
-- [ ] 决定：音乐类别颜色洋红 `#C2185B` 保留还是换 (2026-10-23) — spec: docs/spec/shell.md
-- [ ] 决定：gig-poster 映射改成别的版画风格，还是搜索名去掉 poster (2026-10-20)
-- [ ] 决定：对照表约 51 行 `drop?` 逐行批准或保留 (2026-10-14) — spec: docs/spec/parity/
-- [ ] 决定：Sheets 另存为加 CSV，还是只留「导出 CSV」(2026-10-14)
-- [ ] 决定：部署时加 `404.html`，还是保持现状 (2026-10-22)
-- [ ] 决定：AI 能设字宽和可变轴（清单预算已有余地）做还是不做 (2026-10-22)
-- [ ] 决定：允许「整份照原文」的译文记录（runwell），还是接受一直算缺 (2026-10-20)
-- [ ] 决定：`apply_template` 保留内容时重新套用文档风格，还是不套 (2026-10-20)
-- [ ] 决定：es/ja/ko 模板名进图库卡片（首屏索引大约三分之一），还是只用英文 (2026-10-15)
+
+### After launch
+
+- [ ] 上架 Chrome/Edge 商店后填 `CHROME_STORE_EXTENSION_IDS` (2026-10-17)
 - [ ] 决定：发布 npm 包 `gladoffice`；模板库随包还是不随包 (2026-10-14)
-- [ ] 决定：音乐库按压缩后的总输出重新平衡 1,100 首，还是接受余量 (2026-10-24)
-- [ ] 决定：古典曲的审核方式（每批试听页，还是抽查）(2026-10-24)
-- [ ] 决定：翻译暂由 Sonnet 做，`AGENTS.md`「Who does what」要不要写明 (2026-10-25)
 - [ ] 决定：什么时候恢复桌面版 (2026-10-17)
 
 ## After launch
 
+- [ ] Music: zoom, slow practice playback, a lyrics entry UI (`set_lyric` already works for the AI and MCP) (owner, 2026-10-25) — spec: docs/research/music-editor-gaps.md
 - [ ] Music editor: Web MIDI input, real-time recording, piano roll, drum grid, manual clefs (2026-10-25) — spec: docs/research/music-editor-gaps.md
 - [ ] Singing voice: a licence-clean robot singer first (2026-10-25) — spec: docs/spec/music.md#later-versions — branch: feat/music-voice
 - [ ] `.gladsound` declarative sound documents (2026-10-24) — spec: docs/spec/sound-effects.md#later-gladsound-documents
@@ -123,14 +111,21 @@
 
 ## Waiting on Codex
 
-- [ ] 剩下的 308 个 B 包模板（Codex burst）(2026-10-24)
+### Before launch
+
 - [ ] 古典第一批剩 56 首（多为管弦）：`music-library/classical/top200/continue2-prompt.md` (2026-10-25)
 - [ ] 古典第二批约 270 首：你已暂停，等你说再开 (2026-10-25)
 - [ ] Dot B 后续：17 条溢出译文 (2026-10-25)
 - [ ] Dot 012–019 后续：4 个日文模板、68 条要改短的译文、词库 (2026-10-21)
 
+### After launch
+
+- [ ] 剩下的 308 个 B 包模板（Codex burst）(2026-10-24)
+
 ## Done
 
+- [x] Music note entry as in Flat, one always-editable score, clipboard, phone bottom sheet (2026-10-25) — spec: docs/spec/music.md#note-entry-and-editing
+- [x] `/new/<type>` links with aliases, PWA shortcuts, `_redirects` (2026-10-25) — spec: docs/spec/shell.md
 - [x] ABC notation import and export (2026-10-25) — commit: 3baceab26b
 - [x] Music in the CLI and MCP (2026-10-25) — commit: 7fa5da558f
 - [x] Music progressive playback, seeking, "Preparing sound…" (2026-10-25) — commit: 729bc798b3

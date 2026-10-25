@@ -24,8 +24,8 @@ it('music editor edits 64ths, 32nds and dotted 16ths with MuseScore keys', async
       player,
       strings: en,
       lang: 'en',
-      view: 'melody',
-      onView: () => {},
+      accompaniment: true,
+      onAccompaniment: () => {},
       onOpen: () => {},
       onSave: () => {},
       onSaveAs: () => {},
@@ -59,6 +59,8 @@ it('music editor edits 64ths, 32nds and dotted 16ths with MuseScore keys', async
   expect(controller.doc.sections[0]!.bars[0]!.notes.melody!.find((e) => e.voice === 2)?.pitch).toBe(
     48,
   )
+  // the 32nd sits in the palette's overflow
+  flushSync(() => host.querySelector<HTMLButtonElement>('[aria-label="Shorter notes"]')!.click())
   const button = host.querySelector<HTMLButtonElement>('[title="32nd note (2)"]')!
   flushSync(() => button.click())
   expect(selected().dur).toEqual({ base: 32 })
@@ -84,8 +86,8 @@ it('music marks tab edits the selection through undoable ops', async () => {
       player,
       strings: en,
       lang: 'en',
-      view: 'melody',
-      onView: () => {},
+      accompaniment: true,
+      onAccompaniment: () => {},
       onOpen: () => {},
       onSave: () => {},
       onSaveAs: () => {},

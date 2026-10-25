@@ -259,6 +259,7 @@
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/pptx-engine": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/zip-gate": "*",

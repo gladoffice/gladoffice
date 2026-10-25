@@ -82,7 +82,7 @@ async function exampleScore(): Promise<{ doc: MusicDoc; bytes: Uint8Array }> {
 export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
-): Promise<EditorHandle> {
+): Promise<EditorHandle & { showAccompaniment: () => boolean }> {
   let original = context.file
   const [strings, audioFormats] = await Promise.all([
     loadStrings(context.lang),
@@ -194,7 +194,8 @@ export async function mountEditor(
       bytes = await exportScore($state.snapshot(controller.doc), format as 'pdf', {
         lang: props.lang,
         strings: props.strings,
-        accompaniment: props.exportAccompaniment,
+        // the export follows the score's Show accompaniment tracks
+        accompaniment: props.accompaniment,
       })
     } else {
       const buffer = await player.current()
@@ -212,26 +213,20 @@ export async function mountEditor(
     }
   }
 
-  // the score view is remembered per document in this browser (docs/spec/music.md, Full score)
-  const viewKey = `gladoffice-music-view:${original?.id ?? untitledId}`
-  // the full score unless this document was last edited in the melody score
-  let storedView: 'melody' | 'full' = 'full'
+  // showing the accompaniment is remembered per document in this browser (One score)
+  const accompanimentKey = `gladoffice-music-accompaniment:${original?.id ?? untitledId}`
+  let storedAccompaniment = true
   try {
-    if (localStorage.getItem(viewKey) === 'melody') storedView = 'melody'
+    if (localStorage.getItem(accompanimentKey) === 'off') storedAccompaniment = false
   } catch {
-    // storage blocked: the full score
+    // storage blocked: shown
   }
   const props = $state({
-    view: storedView,
-    /** score PDF and images include the auto accompaniment tracks (on by default) */
-    exportAccompaniment: true,
-    onExportAccompaniment() {
-      props.exportAccompaniment = !props.exportAccompaniment
-    },
-    onView(view: 'melody' | 'full') {
-      props.view = view
+    accompaniment: storedAccompaniment,
+    onAccompaniment(show: boolean) {
+      props.accompaniment = show
       try {
-        localStorage.setItem(viewKey, view)
+        localStorage.setItem(accompanimentKey, show ? 'on' : 'off')
       } catch {
         // storage blocked: the choice lasts while the tab is open
       }
@@ -367,6 +362,8 @@ export async function mountEditor(
       props.aiAvailable = available && !!agent && !!context.agentHost
     },
     ...(agent ? { agent } : {}),
+    /** whether the score shows the accompaniment, for the PDF and image export */
+    showAccompaniment: () => props.accompaniment,
     dispose() {
       agent?.dispose()
       player.dispose()

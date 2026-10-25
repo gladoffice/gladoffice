@@ -7,7 +7,7 @@ export default {
   notMusic: '“{name}” kan niet als partituur worden geopend: {reason}',
   openExample: 'Voorbeeldnummer openen',
   emptyMelody:
-    'Dit nummer heeft nog geen melodie. Schakel over naar ‘Melodiepartituur’ en klik op een rust op de notenbalk om een melodie te schrijven.',
+    'Dit nummer heeft nog geen melodie. Klik op het notenbalksysteem om er een te schrijven, of typ A–G.',
   importScore: 'Importeren…',
   exportGroup: 'Exporteren',
   exportMusicXml: 'MusicXML…',
@@ -40,16 +40,8 @@ export default {
   scoreLabel: 'Partituur van {title}',
   loadingScore: 'Partituur laden…',
   scoreView: 'Partituurweergave',
-  viewMelody: 'Melodiepartituur',
-  viewFull: 'Volledige partituur',
-  fullReadOnly:
-    'De volledige partituur is alleen-lezen. Schakel over naar ‘Melodiepartituur’ om noten te bewerken.',
-  fullAutoHint:
-    '{track} wordt gespeeld op basis van de akkoordsymbolen en het bijbehorende begeleidingspatroon. Wijzig deze in het paneel ‘Sporen’.',
   scoreUnavailable:
     'De partituur kan niet worden weergegeven. Afspelen en bewerken blijven mogelijk.',
-  noNotesTracks:
-    'Dit nummer heeft alleen begeleidingssporen. Open “Volledige partituur” om ze te bekijken.',
   renderFailed:
     'De muziek kon niet worden gerenderd: {reason}. Open de partituur opnieuw en probeer het nogmaals.',
   renderInvalidSettings:
@@ -101,7 +93,6 @@ export default {
   repeatPass: '(doorgang {n})',
   dot: 'Punt',
   makeRest: 'Omzetten in rust',
-  insertNote: 'Noot invoegen na de selectie',
   rest: 'Rust',
   bars: 'Maten',
   addBar: 'Maat toevoegen',
@@ -113,10 +104,10 @@ export default {
   deleteBar: 'Maat verwijderen',
   addEditChord: 'Akkoord toevoegen/bewerken',
   keyboardShortcuts:
-    '←/→: noten selecteren; Alt+↑/↓: van spoor wisselen; C: akkoord toevoegen of bewerken; Spatiebalk: afspelen of stoppen.',
+    'A–G: noot schrijven; 1–7: nootlengte; Omhoog/Omlaag: noot verplaatsen; Links/Rechts: noten selecteren; T: bindboog; R: triool; K: akkoordsymbool; Alt+Omhoog/Omlaag: van spoor wisselen; Spatie: afspelen of stoppen.',
   editChord: 'Akkoord bewerken',
   hintSelect:
-    'Klik op een noot om die te selecteren; klik op een rust op de notenbalk om daar een noot in te voeren.',
+    'Kies een nootlengte en klik op de notenbalk om noten te schrijven, of typ A–G. Sleep een noot om de toonhoogte te wijzigen.',
   selectionInfo: '{section}, maat {bar}, noot {note}: {pitch}, {duration}',
   issueCount: 'Problemen: {count}',
   issueBarLength: 'De maat duurt {value} in plaats van {max} zestienden.',
@@ -414,4 +405,26 @@ export default {
   rehearsalMark: 'Repetitieteken',
   set: 'Instellen',
   removeMark: 'Verwijderen',
+  showAccompaniment: 'Begeleiding',
+  showAccompanimentTooltip:
+    'Toon of verberg de begeleidingssporen die uit de akkoorden worden gespeeld',
+  accompanimentHint:
+    '{track}: gegenereerd uit de akkoorden en het patroon. Wijzig de akkoorden of het patroon, of zet dit spoor om in noten om het te bewerken.',
+  convertToNotes: 'Omzetten naar noten',
+  notePalette: 'Noteninvoer',
+  voice: 'Stem',
+  voiceN: 'Stem {n}',
+  moreValues: 'Kortere noten',
+  accidentals: 'Voortekens',
+  sharpen: 'Verhogen (een halve toon hoger)',
+  flatten: 'Verlagen (een halve toon lager)',
+  rhythm: 'Ritme',
+  tie: 'Binden aan de volgende noot',
+  triplet: 'Triool',
+  playOnEntry: 'Horen tijdens schrijven',
+  playOnEntryTooltip: 'Speel elke noot af terwijl je hem schrijft of verplaatst',
+  tieNeedsSamePitch:
+    'Een bindboog verbindt twee noten met dezelfde toonhoogte. Wijzig eerst de volgende noot.',
+  tupletInTheWay: 'Een triool zit in de weg. Verwijder eerst de triool (R).',
+  tripletTooShort: 'Deze noot is te kort voor een triool. Kies een langere noot.',
 } satisfies MusicStrings

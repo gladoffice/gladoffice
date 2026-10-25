@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Staff notation shared by the melody and expanded full score. Free of VexFlow. */
+/** Staff notation shared by the notes tracks and the accompaniment. Free of VexFlow. */
 import {
   DRUM_PRESETS,
   VOICE_NUMBERS,

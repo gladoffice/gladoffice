@@ -18,7 +18,7 @@ remain to-do, and any proposed removal needs a reason. See `TODO.md` and
 
 1. **The originals set the bar.** A feature they had stays, unless we judge it
    genuinely unnecessary. Then it is dropped _with the reason written in its row_
-   (`drop?` rows are proposals; the owner can overrule any of them).
+   (`drop?` rows are proposals; the owner can overrule any of them). On 2026-10-25 the owner approved every `drop?` row then listed (49 rows), so they now read `dropped` (`drop` in the Slides tables); the summary counts below predate that.
 2. **Keep regression coverage.** The `Test` column names the unit test or end-to-end
    spec found during the audit; `none` records missing evidence, not a mandatory
    dedicated-test task. Actual fixes receive targeted regression tests.

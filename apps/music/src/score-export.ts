@@ -7,24 +7,9 @@
  * image (SVG, PNG). Loaded only on these exports.
  */
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
-import {
-  TICKS_PER_WHOLE,
-  barEvents,
-  fillTicks,
-  notesTracks,
-  type MusicDoc,
-} from '@gladoffice/music-core'
-import { fullScore } from './full-score'
-import {
-  cursorX,
-  flowSystems,
-  layoutScore,
-  sectionNotation,
-  type FlowBar,
-  type LaidSystem,
-} from './layout'
-import { fromNote, type StaffEvent } from './staff-events'
-import type { StaffSpec } from './notation'
+import { TICKS_PER_WHOLE, type MusicDoc } from '@gladoffice/music-core'
+import { layoutScore } from './full-score'
+import { cursorX, type LaidSystem } from './layout'
 import { trackName } from './names'
 import { paperFor, scorePdf } from './score-pdf'
 import type { DrawnBar } from './notation'
@@ -96,56 +81,16 @@ export async function exportScore(
 }
 
 /**
- * The score as written, sections in their order with their repeat signs: the notes
- * tracks, and with `accompaniment` the auto tracks as the arranger plays each bar the
- * first time (pad, arpeggio and bass on their staves, the kit on one percussion staff).
+ * The score as written, as the editor's one score lays it out (`layoutScore`): sections in
+ * their order with their repeat signs, and with `accompaniment` the auto tracks as each bar
+ * plays the first time, in the lighter ink.
  */
 export function writtenSystems(
   doc: MusicDoc,
   accompaniment: boolean,
   width = LAYOUT_WIDTH,
 ): LaidSystem[] {
-  if (!accompaniment) return notesTracks(doc).length ? layoutScore(doc, width) : []
-  const score = fullScore(doc)
-  if (!score.staves.length) return []
-  const first = new Map<string, number>()
-  score.bars.forEach((t, i) => {
-    const key = `${t.section.id}:${t.bar}`
-    if (!first.has(key)) first.set(key, i)
-  })
-  const rest = (ticks: number): StaffEvent[] =>
-    fillTicks(ticks).map((dur) => fromNote({ pitch: null, dur }))
-  const bars: FlowBar[] = doc.sections.flatMap((section) => {
-    const contexts = sectionNotation(doc, section)
-    return section.bars.map((bar, i) => {
-      const at = first.get(`${section.id}:${i + 1}`)
-      const ticks = contexts[i]!.ticks
-      return {
-        ...contexts[i]!,
-        section: section.id,
-        sectionName: section.name,
-        sectionStart: i === 0,
-        bar: i + 1,
-        events: score.staves.map((staff) =>
-          staff.kind === 'notes'
-            ? barEvents(doc, bar, staff.track, ticks).map(fromNote)
-            : at === undefined
-              ? rest(ticks)
-              : staff.bars[at]!,
-        ),
-        chords: bar.chords ?? [],
-      }
-    })
-  })
-  const staves: StaffSpec[] = score.staves.map((s) => ({
-    track: s.track,
-    clef: s.clef,
-    tieIn: false,
-    ...(s.id !== s.track || s.kind === 'drums' ? { staff: s.id } : {}),
-    ...(s.label === null ? { label: false as const } : {}),
-    ...(s.id.endsWith(':low') ? { grandLower: true as const } : {}),
-  }))
-  return flowSystems(bars, staves, width)
+  return layoutScore(doc, width, accompaniment)
 }
 
 /** Draws every system off screen, with the staff names, section names and chord symbols. */

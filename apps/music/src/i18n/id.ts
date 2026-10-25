@@ -6,8 +6,7 @@ export default {
   untitledTitle: 'Lagu tanpa judul',
   notMusic: '“{name}” tidak dapat dibuka sebagai partitur: {reason}',
   openExample: 'Buka lagu contoh',
-  emptyMelody:
-    'Lagu ini belum memiliki melodi. Beralih ke “Partitur melodi” dan klik tanda istirahat pada paranada untuk menulis melodi.',
+  emptyMelody: 'Lagu ini belum punya melodi. Klik pada paranada untuk menulisnya, atau ketik A–G.',
   importScore: 'Impor…',
   exportGroup: 'Ekspor',
   exportMusicXml: 'MusicXML…',
@@ -39,15 +38,7 @@ export default {
   scoreLabel: 'Partitur {title}',
   loadingScore: 'Memuat partitur…',
   scoreView: 'Tampilan partitur',
-  viewMelody: 'Partitur melodi',
-  viewFull: 'Partitur lengkap',
-  fullReadOnly:
-    'Partitur lengkap hanya dapat dibaca. Beralihlah ke “Partitur melodi” untuk mengedit not.',
-  fullAutoHint:
-    'Trek {track} dimainkan berdasarkan simbol akor dan pola iringannya. Ubah keduanya di panel “Trek”.',
   scoreUnavailable: 'Partitur tidak dapat ditampilkan. Pemutaran dan pengeditan tetap berfungsi.',
-  noNotesTracks:
-    'Lagu ini hanya memiliki trek pengiring. Buka “Partitur lengkap” untuk melihatnya.',
   renderFailed: 'Musik tidak dapat dirender: {reason}. Buka kembali partitur dan coba lagi.',
   renderInvalidSettings:
     'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
@@ -97,7 +88,6 @@ export default {
   repeatPass: '(pemutaran {n})',
   dot: 'Titik',
   makeRest: 'Jadikan tanda istirahat',
-  insertNote: 'Sisipkan not setelah pilihan',
   rest: 'Tanda istirahat',
   bars: 'Birama',
   addBar: 'Tambah birama',
@@ -109,10 +99,10 @@ export default {
   deleteBar: 'Hapus birama',
   addEditChord: 'Tambah/edit akor',
   keyboardShortcuts:
-    '←/→: pilih not; Alt+↑/↓: ganti trek; C: tambah atau edit akor; Space: putar atau hentikan.',
+    'A–G: tulis not; 1–7: panjang not; Atas/Bawah: pindahkan not; Kiri/Kanan: pilih not; T: garis ikat; R: triol; K: simbol akor; Alt+Atas/Bawah: ganti trek; Spasi: putar atau hentikan.',
   editChord: 'Edit akor',
   hintSelect:
-    'Klik not untuk memilihnya; klik tanda istirahat pada paranada untuk menulis not di sana.',
+    'Pilih panjang not, lalu klik pada paranada untuk menulis not, atau ketik A–G. Seret not untuk mengubah tinggi nadanya.',
   selectionInfo: '{section}, birama {bar}, not {note}: {pitch}, {duration}',
   issueCount: 'Masalah: {count}',
   issueBarLength: 'Panjang birama setara {value} not 1/16, seharusnya {max}.',
@@ -410,4 +400,25 @@ export default {
   rehearsalMark: 'Penanda latihan',
   set: 'Atur',
   removeMark: 'Hapus',
+  showAccompaniment: 'Iringan',
+  showAccompanimentTooltip: 'Tampilkan atau sembunyikan trek iringan yang dimainkan dari akor',
+  accompanimentHint:
+    '{track}: dibuat dari akor dan pola. Ubah akor atau pola, atau konversi trek ini menjadi not untuk mengeditnya.',
+  convertToNotes: 'Konversi ke not',
+  notePalette: 'Input not',
+  voice: 'Suara',
+  voiceN: 'Suara {n}',
+  moreValues: 'Not lebih pendek',
+  accidentals: 'Tanda kromatik',
+  sharpen: 'Naikkan (satu semiton)',
+  flatten: 'Turunkan (satu semiton)',
+  rhythm: 'Ritme',
+  tie: 'Ikat ke not berikutnya',
+  triplet: 'Triol',
+  playOnEntry: 'Dengar saat menulis',
+  playOnEntryTooltip: 'Mainkan setiap not saat Anda menulis atau memindahkannya',
+  tieNeedsSamePitch:
+    'Garis ikat menyambung dua not dengan tinggi nada sama. Ubah not berikutnya terlebih dahulu.',
+  tupletInTheWay: 'Ada triol yang menghalangi. Hapus triol terlebih dahulu (R).',
+  tripletTooShort: 'Not ini terlalu pendek untuk triol. Pilih not yang lebih panjang.',
 } satisfies MusicStrings

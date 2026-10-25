@@ -7,7 +7,7 @@ export default {
   notMusic: 'Não foi possível abrir “{name}” como partitura: {reason}',
   openExample: 'Abrir a música de exemplo',
   emptyMelody:
-    'Esta música ainda não tem melodia. Alterne para “Partitura da melodia” e clique em uma pausa na pauta para escrever a melodia.',
+    'Esta música ainda não tem melodia. Clique na pauta para escrever uma, ou digite A–G.',
   importScore: 'Importar…',
   exportGroup: 'Exportar',
   exportMusicXml: 'MusicXML…',
@@ -41,15 +41,8 @@ export default {
   scoreLabel: 'Partitura de {title}',
   loadingScore: 'Carregando a partitura…',
   scoreView: 'Visualização da partitura',
-  viewMelody: 'Partitura da melodia',
-  viewFull: 'Partitura geral',
-  fullReadOnly:
-    'A partitura geral é somente leitura. Mude para “Partitura da melodia” para editar as notas.',
-  fullAutoHint:
-    'A faixa {track} é reproduzida com base nos símbolos de acordes e no seu padrão de acompanhamento. Altere-os no painel “Faixas”.',
   scoreUnavailable:
     'Não foi possível exibir a partitura. A reprodução e a edição continuam funcionando.',
-  noNotesTracks: 'Esta música só tem faixas de acompanhamento. Abra “Partitura geral” para vê-las.',
   renderFailed:
     'Não foi possível renderizar o áudio: {reason}. Reabra a partitura e tente novamente.',
   renderInvalidSettings:
@@ -101,7 +94,6 @@ export default {
   repeatPass: '(passagem {n})',
   dot: 'Ponto de aumento',
   makeRest: 'Converter em pausa',
-  insertNote: 'Inserir nota após a seleção',
   rest: 'Pausa',
   bars: 'Compassos',
   addBar: 'Adicionar compasso',
@@ -113,10 +105,10 @@ export default {
   deleteBar: 'Excluir o compasso',
   addEditChord: 'Adicionar/editar acorde',
   keyboardShortcuts:
-    '←/→: selecionar notas; Alt+↑/↓: trocar de faixa; C: adicionar ou editar um acorde; Barra de espaços: reproduzir ou parar.',
+    'A–G: escrever uma nota; 1–7: duração da nota; Para cima/Para baixo: mover a nota; Esquerda/Direita: selecionar notas; T: ligadura; R: tercina; K: cifra de acorde; Alt+Para cima/Para baixo: alternar faixas; Espaço: tocar ou parar.',
   editChord: 'Editar o acorde',
   hintSelect:
-    'Clique em uma nota para selecioná-la; clique em uma pausa na pauta para inserir uma nota nessa posição.',
+    'Escolha uma duração de nota e clique na pauta para escrever notas, ou digite A–G. Arraste uma nota para alterar sua altura.',
   selectionInfo: '{section}, compasso {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemas: {count}',
   issueBarLength: 'A duração do compasso equivale a {value} semicolcheias em vez de {max}.',
@@ -416,4 +408,26 @@ export default {
   rehearsalMark: 'Marca de ensaio',
   set: 'Definir',
   removeMark: 'Remover',
+  showAccompaniment: 'Acompanhamento',
+  showAccompanimentTooltip:
+    'Mostrar ou ocultar as faixas de acompanhamento tocadas a partir dos acordes',
+  accompanimentHint:
+    '{track}: gerada a partir dos acordes e do padrão. Altere os acordes ou o padrão, ou converta esta faixa em notas para editá-la.',
+  convertToNotes: 'Converter em notas',
+  notePalette: 'Entrada de notas',
+  voice: 'Voz',
+  voiceN: 'Voz {n}',
+  moreValues: 'Notas mais curtas',
+  accidentals: 'Acidentes',
+  sharpen: 'Sustenizar (um semitom acima)',
+  flatten: 'Bemolizar (um semitom abaixo)',
+  rhythm: 'Ritmo',
+  tie: 'Ligar à nota seguinte',
+  triplet: 'Tercina',
+  playOnEntry: 'Ouvir ao escrever',
+  playOnEntryTooltip: 'Tocar cada nota ao escrevê-la ou movê-la',
+  tieNeedsSamePitch:
+    'Uma ligadura une duas notas da mesma altura. Altere primeiro a nota seguinte.',
+  tupletInTheWay: 'Há uma tercina no caminho. Remova primeiro a tercina (R).',
+  tripletTooShort: 'Esta nota é curta demais para uma tercina. Escolha uma nota mais longa.',
 } satisfies MusicStrings

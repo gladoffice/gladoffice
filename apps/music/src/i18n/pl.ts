@@ -7,7 +7,7 @@ export default {
   notMusic: 'Nie udało się otworzyć „{name}” jako partytury: {reason}',
   openExample: 'Otwórz przykładowy utwór',
   emptyMelody:
-    'Ten utwór nie ma jeszcze melodii. Przełącz widok na „Zapis melodii” i kliknij pauzę na pięciolinii, aby napisać melodię.',
+    'Ten utwór nie ma jeszcze melodii. Kliknij pięciolinię, aby ją napisać, lub wpisz A–G.',
   importScore: 'Importuj…',
   exportGroup: 'Eksport',
   exportMusicXml: 'MusicXML…',
@@ -40,15 +40,7 @@ export default {
   scoreLabel: 'Partytura: {title}',
   loadingScore: 'Wczytywanie partytury…',
   scoreView: 'Widok partytury',
-  viewMelody: 'Zapis melodii',
-  viewFull: 'Pełna partytura',
-  fullReadOnly:
-    'Pełna partytura jest tylko do odczytu. Przełącz na „Zapis melodii”, aby edytować nuty.',
-  fullAutoHint:
-    'Ścieżka {track} jest odtwarzana na podstawie symboli akordów i jej wzorca akompaniamentu. Zmień je w panelu „Ścieżki”.',
   scoreUnavailable: 'Nie udało się wyświetlić partytury. Odtwarzanie i edycja nadal działają.',
-  noNotesTracks:
-    'Ten utwór zawiera tylko ścieżki akompaniamentu. Otwórz widok „Pełna partytura”, aby je zobaczyć.',
   renderFailed:
     'Nie udało się wyrenderować muzyki: {reason}. Otwórz partyturę ponownie i spróbuj jeszcze raz.',
   renderInvalidSettings:
@@ -100,7 +92,6 @@ export default {
   repeatPass: '(przebieg {n})',
   dot: 'Kropka',
   makeRest: 'Zamień na pauzę',
-  insertNote: 'Wstaw nutę za zaznaczeniem',
   rest: 'Pauza',
   bars: 'Takty',
   addBar: 'Dodaj takt',
@@ -112,9 +103,10 @@ export default {
   deleteBar: 'Usuń takt',
   addEditChord: 'Dodaj/edytuj akord',
   keyboardShortcuts:
-    '←/→: wybór nut; Alt+↑/↓: zmiana ścieżki; C: dodanie lub edycja akordu; Spacja: odtwarzanie lub zatrzymanie.',
+    'A–G: wpisz nutę; 1–7: wartość nuty; Góra/Dół: przesuń nutę; Lewo/Prawo: zaznacz nuty; T: łuk; R: triola; K: symbol akordu; Alt+Góra/Dół: przełącz ścieżkę; Spacja: odtwórz lub zatrzymaj.',
   editChord: 'Edytuj akord',
-  hintSelect: 'Kliknij nutę, aby ją zaznaczyć; kliknij pauzę na pięciolinii, aby wstawić tam nutę.',
+  hintSelect:
+    'Wybierz wartość nuty, a następnie kliknij pięciolinię, aby wpisać nuty, lub wpisz A–G. Przeciągnij nutę, aby zmienić jej wysokość.',
   selectionInfo: '{section}, takt {bar}, nuta {note}: {pitch}, {duration}',
   issueCount: 'Problemy: {count}',
   issueBarLength: 'Długość taktu w szesnastkach: {value} zamiast {max}.',
@@ -413,4 +405,24 @@ export default {
   rehearsalMark: 'Znak rewizyjny',
   set: 'Ustaw',
   removeMark: 'Usuń',
+  showAccompaniment: 'Akompaniament',
+  showAccompanimentTooltip: 'Pokaż lub ukryj ścieżki akompaniamentu odtwarzane z akordów',
+  accompanimentHint:
+    '{track}: wygenerowana z akordów i wzorca. Zmień akordy lub wzorzec albo przekonwertuj tę ścieżkę na nuty, aby ją edytować.',
+  convertToNotes: 'Konwertuj na nuty',
+  notePalette: 'Wprowadzanie nut',
+  voice: 'Głos',
+  voiceN: 'Głos {n}',
+  moreValues: 'Krótsze nuty',
+  accidentals: 'Znaki chromatyczne',
+  sharpen: 'Podwyższ (o półton)',
+  flatten: 'Obniż (o półton)',
+  rhythm: 'Rytm',
+  tie: 'Połącz łukiem z następną nutą',
+  triplet: 'Triola',
+  playOnEntry: 'Słuchaj podczas pisania',
+  playOnEntryTooltip: 'Odtwarzaj każdą nutę podczas pisania lub przesuwania',
+  tieNeedsSamePitch: 'Łuk łączy dwie nuty o tej samej wysokości. Najpierw zmień następną nutę.',
+  tupletInTheWay: 'Triola stoi na przeszkodzie. Najpierw usuń triolę (R).',
+  tripletTooShort: 'Ta nuta jest za krótka na triolę. Wybierz dłuższą nutę.',
 } satisfies MusicStrings

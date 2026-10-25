@@ -7,7 +7,7 @@ export default {
   notMusic: '„{name}“ konnte nicht als Partitur geöffnet werden: {reason}',
   openExample: 'Beispielsong öffnen',
   emptyMelody:
-    'Dieser Song hat noch keine Melodie. Wechsle zur „Melodiepartitur“ und klicke auf eine Pause im Notensystem, um eine Melodie zu schreiben.',
+    'Dieser Song hat noch keine Melodie. Klicke ins Notensystem, um eine zu schreiben, oder tippe A–G.',
   importScore: 'Importieren…',
   exportGroup: 'Exportieren',
   exportMusicXml: 'MusicXML…',
@@ -44,16 +44,8 @@ export default {
   scoreLabel: 'Partitur von {title}',
   loadingScore: 'Partitur wird geladen…',
   scoreView: 'Partituransicht',
-  viewMelody: 'Melodiepartitur',
-  viewFull: 'Gesamtpartitur',
-  fullReadOnly:
-    'Die Gesamtpartitur ist schreibgeschützt. Wechseln Sie zu „Melodiepartitur“, um Noten zu bearbeiten.',
-  fullAutoHint:
-    '{track} wird anhand der Akkordsymbole und des zugehörigen Begleitmusters gespielt. Ändern Sie diese im Bereich „Spuren“.',
   scoreUnavailable:
     'Die Partitur konnte nicht angezeigt werden. Wiedergabe und Bearbeitung sind weiterhin möglich.',
-  noNotesTracks:
-    'Dieser Song enthält nur Begleitspuren. Öffnen Sie die Gesamtpartitur, um sie zu sehen.',
   renderFailed:
     'Die Musik konnte nicht gerendert werden: {reason}. Öffnen Sie die Partitur erneut und versuchen Sie es noch einmal.',
   renderInvalidSettings:
@@ -105,7 +97,6 @@ export default {
   repeatPass: '(Durchgang {n})',
   dot: 'Punktierung',
   makeRest: 'In Pause umwandeln',
-  insertNote: 'Note nach der Auswahl einfügen',
   rest: 'Pause',
   bars: 'Takte',
   addBar: 'Takt hinzufügen',
@@ -117,10 +108,10 @@ export default {
   deleteBar: 'Takt löschen',
   addEditChord: 'Akkord hinzufügen/bearbeiten',
   keyboardShortcuts:
-    '←/→: Noten auswählen; Alt+↑/↓: Spur wechseln; C: Akkord hinzufügen oder bearbeiten; Leertaste: abspielen oder stoppen.',
+    'A–G: Note schreiben; 1–7: Notenwert; Auf/Ab: Note verschieben; Links/Rechts: Noten auswählen; T: Haltebogen; R: Triole; K: Akkordsymbol; Alt+Auf/Ab: Spur wechseln; Leertaste: Wiedergabe oder Stopp.',
   editChord: 'Akkord bearbeiten',
   hintSelect:
-    'Klicken Sie auf eine Note, um sie auszuwählen, oder auf eine Pause im Notensystem, um dort eine Note einzugeben.',
+    'Wähle einen Notenwert und klicke dann ins Notensystem, um Noten zu schreiben, oder tippe A–G. Ziehe eine Note, um ihre Tonhöhe zu ändern.',
   selectionInfo: '{section}, Takt {bar}, Note {note}: {pitch}, {duration}',
   issueCount: 'Probleme: {count}',
   issueBarLength: 'Die Taktlänge beträgt {value} statt {max} Sechzehntel.',
@@ -419,4 +410,25 @@ export default {
   rehearsalMark: 'Studierzeichen',
   set: 'Setzen',
   removeMark: 'Entfernen',
+  showAccompaniment: 'Begleitung',
+  showAccompanimentTooltip: 'Aus den Akkorden gespielte Begleitspuren ein- oder ausblenden',
+  accompanimentHint:
+    '{track}: aus den Akkorden und dem Muster erzeugt. Ändere die Akkorde oder das Muster oder wandle diese Spur in Noten um, um sie zu bearbeiten.',
+  convertToNotes: 'In Noten umwandeln',
+  notePalette: 'Noteneingabe',
+  voice: 'Stimme',
+  voiceN: 'Stimme {n}',
+  moreValues: 'Kürzere Noten',
+  accidentals: 'Vorzeichen',
+  sharpen: 'Erhöhen (einen Halbton höher)',
+  flatten: 'Erniedrigen (einen Halbton tiefer)',
+  rhythm: 'Rhythmus',
+  tie: 'Mit der nächsten Note binden',
+  triplet: 'Triole',
+  playOnEntry: 'Beim Schreiben hören',
+  playOnEntryTooltip: 'Jede Note beim Schreiben oder Verschieben abspielen',
+  tieNeedsSamePitch:
+    'Ein Haltebogen verbindet zwei Noten gleicher Tonhöhe. Ändere zuerst die nächste Note.',
+  tupletInTheWay: 'Eine Triole ist im Weg. Entferne zuerst die Triole (R).',
+  tripletTooShort: 'Diese Note ist für eine Triole zu kurz. Wähle eine längere Note.',
 } satisfies MusicStrings
