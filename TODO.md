@@ -10,8 +10,6 @@
 
 ## Before launch
 
-- [ ] Music editor UI part 2: add/delete/duplicate/move tracks, chord-suggest button, metronome, on-screen piano keyboard, transpose and key/time/tempo/pickup controls (2026-10-25) — spec: docs/spec/music.md#tracks
-- [ ] Music tempo in the transport; "Show tempo on the score" toggle, off by default (2026-10-25)
 - [ ] CLI ABC in `convert`/`create_music` (`music render` FLAC/PDF/SVG/PNG done on feat/music-exports) (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
@@ -125,6 +123,8 @@
 
 ## Done
 
+- [x] Music editor UI part 2: tracks panel (add/delete/duplicate/reorder), Suggest chords with preview, metronome and count-in, piano keyboard, transpose (`transpose_piece`), pickup and bar changes, the Canon as example, library button (2026-10-25) — spec: docs/spec/music.md#tracks-in-the-panel
+- [x] Music tempo in the transport; "Show tempo on the score", off by default (2026-10-25) — spec: docs/spec/music.md#song-settings-key-time-pickup-and-tempo
 - [x] Music exports: FLAC, PDF score (Canon 6 pages), SVG/PNG, CLI `music render`; Classical masterpieces collection (2026-10-25)
 - [x] Dot B07–B10: 120 templates, 298 pictures on `img1` (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [x] Music note entry as in Flat, one always-editable score, clipboard, phone bottom sheet (2026-10-25) — spec: docs/spec/music.md#note-entry-and-editing
