@@ -593,7 +593,8 @@ fixture per check):
   runs the in-app check on templates in a browser (the artboard dev harness's
   `__critique`) and prints the counts per check and the noisiest templates. On 50
   templates (2026-10-23): 158 findings (27 errors, 98 warnings, 33 infos), 12 templates
-  clean; the ones looked at were real (TODO.md lists the ten noisiest).
+  clean; the ones looked at were real. The whole library (2026-10-25, after hand fixes
+  of the ten noisiest): `packages/templates/reports/critique-library.md`.
 
 ### CJK line breaking
 
