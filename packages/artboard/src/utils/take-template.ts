@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Taking a template whole, and whether a design holds the user's content: shared by the
-// Templates panel and the agent's apply_template (docs/spec/ai.md).
+// Templates panel, the agent's apply_template and the CLI (docs/spec/ai.md).
 import { resolveKind } from '../export/html/kind'
-import type { ArtboardDocument, CanvasElement, Template } from '../types'
+import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
 import { docKindFor } from './pages'
 import { UNTITLED_DESIGN } from './factory'
 import { copyPages } from './resize'
@@ -24,11 +24,14 @@ export function takeTemplate(d: ArtboardDocument, template: Template, untitled =
 }
 
 /**
- * After keeping content in a template on every page (an immer draft or a copy): the
- * design is the template's, so design items chosen for the old design go, with the deck
- * theme they wrote (owner decision 2026-10-25, docs/spec/ai.md, apply_template).
+ * Keeping content in a template on every page (an immer draft or a copy): the kept pages
+ * replace the document's and the design is the template's, so design items chosen for
+ * the old design go, with the deck theme they wrote (owner decision 2026-10-25,
+ * docs/spec/template-semantics.md, The template's style). The one path for the Templates
+ * panel, "Back to the template's design", the agent's apply_template and the CLI.
  */
-export function adoptTemplateDesign(d: ArtboardDocument, templateId: string) {
+export function keepInTemplate(d: ArtboardDocument, pages: Page[], templateId: string) {
+  d.pages = pages
   d.template = templateId
   if (!d.design) return
   delete d.design

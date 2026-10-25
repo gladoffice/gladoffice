@@ -3,7 +3,7 @@
 // Templates inside the editor (docs/spec/editors.md, Design: Templates).
 import { afterEach, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import type { Template } from '../../types'
+import type { ArtboardDocument, Template } from '../../types'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { finishDialog, overlays } from '../overlays.svelte'
 import { chooseAndApply, previewPage } from './templates'
@@ -139,6 +139,60 @@ it('applying a template is one undo step', async () => {
   expect(editor.doc.pages[1]!.background).toBe('#0b3d2e')
   editor.undo()
   expect(editor.doc).toBe(before)
+})
+
+const oldStyle = () => ({
+  design: { items: { colour: 'ocean' }, version: 1 },
+  theme: {
+    colors: Object.fromEntries(
+      [
+        'dk1',
+        'lt1',
+        'dk2',
+        'lt2',
+        'accent1',
+        'accent2',
+        'accent3',
+        'accent4',
+        'accent5',
+        'accent6',
+        'hlink',
+        'folHlink',
+      ].map((slot) => [slot, '#123456']),
+    ) as NonNullable<ArtboardDocument['theme']>['colors'],
+    fonts: { major: 'Inter', minor: 'Inter' },
+  },
+})
+
+it("applying to every slide keeping content takes the template's style, not the old design items", async () => {
+  // docs/spec/template-semantics.md, The template's style (owner decision, 2026-10-25):
+  // the same as the AI's apply_template keeping content
+  const doc = { ...deckWithContent(), ...oldStyle() }
+  editor.loadDoc(doc)
+  const before = editor.doc
+  const applying = chooseAndApply(presentation())
+  finishDialog('keep')
+  await applying
+  expect(editor.doc.template).toBe('presentation')
+  expect(editor.doc.design).toBeUndefined()
+  expect(editor.doc.theme).toBeUndefined()
+  // the template's fills and text style, the user's words
+  const title = editor.doc.pages[0]!.elements[0]!
+  expect(editor.doc.pages[0]!.background).toBe('#0b3d2e')
+  expect(title).toMatchObject({ text: 'My title', fontSize: 80 })
+  editor.undo()
+  expect(editor.doc).toBe(before)
+})
+
+it('applying to this slide keeping content keeps the design items', async () => {
+  const doc = { ...deckWithContent(), ...oldStyle() }
+  editor.loadDoc(doc)
+  const applying = chooseAndApply(presentation())
+  finishDialog('keep-page')
+  await applying
+  expect(editor.doc.pages[0]!.background).toBe('#0b3d2e')
+  expect(editor.doc.design).toEqual(doc.design)
+  expect(editor.doc.theme).toEqual(doc.theme)
 })
 
 it('a deck with only empty placeholders takes the template whole', async () => {

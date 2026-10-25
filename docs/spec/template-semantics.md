@@ -402,6 +402,16 @@ Website & App share it.
   The document keeps its size: the template is laid out to fit it, as "Add as new
   pages" does (a website's long pages keep their proportion to the window height).
 
+- **The template's style** (owner decision, 2026-10-25): applying to every page (or
+  slide) keeping content makes the template the document's design, the same way as the
+  AI tool `apply_template` and the CLI's `design apply-template` ([ai.md](ai.md),
+  apply_template): the document records the template (`template`) and drops the design
+  items chosen for its old design (`design`, and in a deck the theme they wrote), so
+  every page shows the template's fills, fonts and colours. All of them, and "Back to
+  the template's design", go through one function (`keepInTemplate`,
+  `packages/artboard/src/utils/take-template.ts`). Applying to one page only keeps the
+  document's record.
+
 - **Roles at apply time:** an element's or page's own `role` wins; a Slides placeholder
   has its placeholder's role. A page that carries no element roles has them inferred
   (`keep/infer.ts`, to be replaced by the templates' own roles): the largest text in the
@@ -537,7 +547,10 @@ transition set by hand; otherwise the template page's wins`, `a page keeps the
 background set by hand; otherwise the template page's wins`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
-is asked whether to keep it`, `a deck with only empty placeholders takes the template
+is asked whether to keep it`, `applying to every slide keeping content takes the
+template's style, not the old design items`, `applying to this slide keeping content
+keeps the design items`, `keeping content in a template on every page takes its style
+and drops the old design items`, `a deck with only empty placeholders takes the template
 whole`, `applying a presentation template keeps a deck's content`
   (E2E).
 

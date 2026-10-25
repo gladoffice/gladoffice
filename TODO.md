@@ -32,7 +32,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
 - [ ] Classical: one listening page per batch for the owner (2026-10-25)
-- [ ] Template panel "apply to every page, keeping content" re-applies the template style through the same code path as AI `apply_template` (owner decision) (2026-10-25) — spec: docs/spec/ai.md
 
 ### In progress
 
@@ -68,6 +67,7 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 ### Done
 
 - [x] Picture subjects for 4,295 manifest pictures (Codex Astra), library rebuilt; stylepick `picker-subjects` passes (2026-10-25)
+- [x] Template panel "apply to every page, keeping content" re-applies the template style through the same code path as AI `apply_template` (owner decision) (2026-10-25) — spec: docs/spec/ai.md — commit: e001d6eba5
 - [x] Tests on main: stylepick `DATA_HASH` regenerated after the screen-print remap (web `stylepick-brief`/`stylepick-picker` 404s); pdf `mount` resets the error dialog a broken-file test left open; pdf, sheets and artboard icon tests get suite-load timeouts (2026-10-25) — commit: c9861e9b93
 - [x] PDF comment margins: anchor rectangles worked out once per annotation change and rescaled for zoom, no longer loading every commented page on each zoom, language or selection change (2026-10-25) — commit: c9861e9b93
 - [x] Music: M4A export (AAC-LC through WebCodecs, MP4 by Mediabunny), shown only where the browser encodes AAC; no CLI M4A (2026-10-25) — spec: docs/spec/music.md — commit: d4fb9296f8

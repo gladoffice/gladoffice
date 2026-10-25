@@ -36,8 +36,8 @@ import type { TemplateCatalog } from '../../../artboard/src/components/config'
 import type { ArtboardDocument } from '../../../artboard/src/types'
 import { docKindFor } from '../../../artboard/src/utils/pages'
 import {
-  adoptTemplateDesign,
   holdsContent,
+  keepInTemplate,
   keepsContent,
   takeTemplate,
 } from '../../../artboard/src/utils/take-template'
@@ -161,8 +161,8 @@ export function applyTemplateTo(
     )
   const spill = resolveKind(doc) !== 'deck'
   const result = keepContent(doc, t, { measurer: estimateMeasurer, spill })
-  const next = { ...doc, pages: result.pages }
-  adoptTemplateDesign(next, template.id)
+  const next = { ...doc }
+  keepInTemplate(next, result.pages, template.id)
   return { doc: next, detail: keepReport(result) }
 }
 
