@@ -57,6 +57,9 @@
   "apps/music/src/i18n|exportAbc": "*",
   "apps/music/src/i18n|exportFlac": ["it"],
   "apps/music/src/i18n|exportGroup": ["cs"],
+  "apps/music/src/i18n|exportM4a": [
+    "ko", "fr", "de", "es", "pt", "it", "nl", "pl", "cs", "ru", "ar", "he", "hi", "th", "vi", "id", "ms"
+  ],
   "apps/music/src/i18n|exportMidi": "*",
   "apps/music/src/i18n|exportMp3": "*",
   "apps/music/src/i18n|exportMusicXml": "*",

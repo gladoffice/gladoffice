@@ -19,6 +19,7 @@ export default {
   exportWav24Item: 'WAV (24 bitů)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (bezeztrátový)…',
   exportPdf: 'Partitura ve formátu PDF…',
   exportSvg: 'Obrázek partitury (SVG)…',

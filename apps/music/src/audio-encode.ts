@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
+import { supportsAac } from './aac-encode'
 import { supportsOpus } from './opus-encode'
 
-export type AudioFormat = 'mp3' | 'ogg' | 'flac'
+export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
 
 /** The pinned WASM wrapper flushes audio and writes exact gapless trimming. */
 export const MP3_EXPORT_ENABLED = true
@@ -13,6 +14,8 @@ export async function audioExportFormats(): Promise<AudioFormat[]> {
   const formats: AudioFormat[] =
     MP3_EXPORT_ENABLED && typeof WebAssembly !== 'undefined' ? ['mp3'] : []
   if (await supportsOpus()) formats.push('ogg')
+  // AAC through the browser's encoder; hidden where there is none (Firefox)
+  if (await supportsAac()) formats.push('m4a')
   // our own FLAC encoder needs only the Worker
   formats.push('flac')
   return formats

@@ -35,7 +35,7 @@
   import { clefFor } from './layout'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
-  import { MP3_EXPORT_ENABLED } from './audio-encode'
+  import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
@@ -88,7 +88,7 @@
     onSaveAs: () => void
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
     onImport: () => Promise<void>
-    audioFormats: ('mp3' | 'ogg' | 'flac')[]
+    audioFormats: AudioFormat[]
     onOpenExample: () => Promise<void>
     /** whether the score shows the accompaniment (auto tracks), and its toggle */
     accompaniment: boolean
@@ -845,6 +845,10 @@
             disabled: !audioFormats.includes('ogg'),
             onSelect: () => void onExport('ogg'),
           },
+          // hidden, not disabled, where the browser has no AAC encoder (Firefox)
+          ...(audioFormats.includes('m4a')
+            ? [{ label: t('exportM4a'), onSelect: () => void onExport('m4a') }]
+            : []),
           {
             label: t('exportFlac'),
             disabled: !audioFormats.includes('flac'),

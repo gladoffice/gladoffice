@@ -17,6 +17,7 @@ export default {
   exportWav24Item: 'WAV (24 บิต)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (ไม่สูญเสียคุณภาพ)…',
   exportPdf: 'โน้ตเพลง PDF…',
   exportSvg: 'ภาพโน้ตเพลง (SVG)…',

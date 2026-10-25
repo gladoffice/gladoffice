@@ -17,6 +17,7 @@ export default {
   exportWav24Item: 'WAV (24 סיביות)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (ללא אובדן)…',
   exportPdf: 'פרטיטורה ב־PDF…',
   exportSvg: 'תמונת הפרטיטורה (SVG)…',

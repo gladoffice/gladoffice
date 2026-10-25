@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * M4A export: AAC-LC from the browser's WebCodecs encoder in an MP4 container written
+ * by Mediabunny, the library the video export uses (docs/spec/music.md, M4A).
+ */
+import type { StereoBuffer } from '@gladoffice/music-core'
+import { resampleStereo } from './audio-resample'
+
+export const AAC_BITRATE = 192000
+
+/** AAC takes the synthesizer's rate when it is one of these; others resample to 48 kHz */
+const AAC_RATES = [44100, 48000]
+
+const aacRate = (sampleRate: number) => (AAC_RATES.includes(sampleRate) ? sampleRate : 48000)
+
+export function aacConfig(sampleRate: number) {
+  return {
+    codec: 'mp4a.40.2',
+    sampleRate: aacRate(sampleRate),
+    numberOfChannels: 2,
+    bitrate: AAC_BITRATE,
+  } as const
+}
+
+/** whether this browser encodes AAC (Firefox does not); checked at the synthesizer's rate */
+export async function supportsAac(sampleRate = 44100): Promise<boolean> {
+  if (typeof AudioEncoder === 'undefined') return false
+  try {
+    return !!(await AudioEncoder.isConfigSupported(aacConfig(sampleRate))).supported
+  } catch {
+    return false
+  }
+}
+
+export async function encodeM4a(buffer: StereoBuffer): Promise<Uint8Array> {
+  if (!(await supportsAac(buffer.sampleRate)))
+    throw new Error('This browser cannot encode M4A. Choose MP3 or WAV instead.')
+  const pcm = resampleStereo(buffer, aacRate(buffer.sampleRate))
+  if (!pcm.left.length) throw new Error('There is no audio to export. Add notes and try again.')
+  const { AudioSample, AudioSampleSource, BufferTarget, Mp4OutputFormat, Output, Quality } =
+    await import('mediabunny')
+  const target = new BufferTarget()
+  const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target })
+  const source = new AudioSampleSource({
+    codec: 'aac',
+    quality: new Quality({ bitrate: AAC_BITRATE }),
+  })
+  output.addAudioTrack(source)
+  await output.start()
+  const frames = 1024
+  for (let offset = 0; offset < pcm.left.length; offset += frames) {
+    const n = Math.min(frames, pcm.left.length - offset)
+    const data = new Float32Array(n * 2)
+    data.set(pcm.left.subarray(offset, offset + n))
+    data.set(pcm.right.subarray(offset, offset + n), n)
+    const sample = new AudioSample({
+      data,
+      format: 'f32-planar',
+      numberOfChannels: 2,
+      sampleRate: pcm.sampleRate,
+      timestamp: offset / pcm.sampleRate,
+    })
+    try {
+      await source.add(sample)
+    } finally {
+      sample.close()
+    }
+  }
+  await output.finalize()
+  if (!target.buffer) throw new Error('The M4A writer returned no file. Choose WAV instead.')
+  return new Uint8Array(target.buffer)
+}

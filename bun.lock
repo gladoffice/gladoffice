@@ -137,6 +137,7 @@
         "@tonaljs/key": "4.11.4",
         "@tonaljs/note": "4.12.3",
         "@vexflow-fonts/bravura": "1.0.2",
+        "mediabunny": "1.61.6",
         "pdf-lib": "^1.17.1",
         "svelte": "^5.57.2",
         "vexflow": "5.0.0",

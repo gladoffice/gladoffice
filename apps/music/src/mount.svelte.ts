@@ -26,7 +26,7 @@ import {
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import MusicEditor from './MusicEditor.svelte'
-import { audioExportFormats, encodeAudio } from './audio-encode'
+import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
 import { createMusicAgentSurface } from './agent/surface'
 import { starterScore } from './starter'
 import { MusicController } from './controller.svelte'
@@ -44,12 +44,13 @@ const EXPORT_FORMATS: SaveFormat[] = [
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg' },
   { id: 'ogg', extensions: ['ogg'], mimeType: 'audio/ogg' },
+  { id: 'm4a', extensions: ['m4a'], mimeType: 'audio/mp4' },
   { id: 'flac', extensions: ['flac'], mimeType: 'audio/flac' },
   { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
   { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
   { id: 'png', extensions: ['png'], mimeType: 'image/png' },
 ]
-const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'flac'])
+const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'm4a', 'flac'])
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
 const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
@@ -92,7 +93,7 @@ export async function mountEditor(
   ])
   const exportFormats = EXPORT_FORMATS.filter(
     (format) =>
-      !AUDIO_EXPORTS.has(format.id) || audioFormats.includes(format.id as 'mp3' | 'ogg' | 'flac'),
+      !AUDIO_EXPORTS.has(format.id) || audioFormats.includes(format.id as AudioFormat),
   )
   let initialReport: InterchangeNote[] = []
   let initialMix: MixNote[] = []
@@ -205,7 +206,7 @@ export async function mountEditor(
       bytes =
         format === 'wav'
           ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
-          : await encodeAudio(buffer, format as 'mp3' | 'ogg' | 'flac')
+          : await encodeAudio(buffer, format as AudioFormat)
     }
     return {
       id: crypto.randomUUID(),

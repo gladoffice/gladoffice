@@ -17,6 +17,7 @@ export default {
   exportWav24Item: 'WAV(24비트)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC(무손실)…',
   exportPdf: 'PDF 악보…',
   exportSvg: '악보 이미지(SVG)…',

@@ -1171,6 +1171,7 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `exportAbc(doc) → {text, report}`                        | `.abc`                      |
 | `encodeAudio(rendered, 'mp3' or 'ogg')`                  | `.mp3`, `.ogg` (Opus)       |
 | `encodeAudio(rendered, 'flac')`                          | `.flac` (24-bit, lossless)  |
+| `encodeAudio(rendered, 'm4a')`                           | `.m4a` (AAC-LC), app only   |
 | `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`      |
 
 ### Classical and public-domain imports
@@ -1887,6 +1888,23 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   (3,139,038 samples at 44.1 kHz), matching its WAV export. FFmpeg is only a
   local verification tool, never an app dependency.
   Real Opus packets remuxed through the Ogg writer decode to 9,600 stereo samples.
+
+### M4A (AAC)
+
+- File › Export › M4A writes AAC-LC (stereo, 192 kbit/s, the rendered rate when it is
+  44.1 or 48 kHz, else resampled to 48 kHz) in an MP4 container. Encoding is the
+  browser's WebCodecs `AudioEncoder` (`mp4a.40.2`); the container is written by
+  Mediabunny (MPL-2.0, unmodified), the library the video export already uses
+  (`AudioSampleSource` into `Mp4OutputFormat`), loaded only on M4A export inside the same
+  short-lived Worker as MP3, Ogg and FLAC (`apps/music/src/aac-encode.ts`).
+- The option is shown only where `AudioEncoder.isConfigSupported` accepts that AAC
+  configuration; elsewhere (Firefox has no AAC encoder) it is hidden, not disabled, as
+  no reason helps the user: the other formats stay.
+- The CLI has no M4A: Node has no WebCodecs and GladOffice ships no AAC encoder of its
+  own (a WASM AAC encoder would be large and patent-encumbered for little gain over the
+  CLI's MP3, FLAC and WAV).
+- Acceptance: `music m4a is offered only where the browser encodes AAC`,
+  `music m4a writes AAC in an MP4 container through Mediabunny`.
 
 ### FLAC
 

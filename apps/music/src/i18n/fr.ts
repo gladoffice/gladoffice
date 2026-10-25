@@ -19,6 +19,7 @@ export default {
   exportWav24Item: 'WAV (24 bits)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (sans perte)…',
   exportPdf: 'Partition PDF…',
   exportSvg: 'Image de la partition (SVG)…',

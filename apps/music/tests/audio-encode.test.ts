@@ -14,7 +14,7 @@ it('music audio exports only supported compressed formats', async () => {
   const supported = vi.fn(async () => ({ supported: true }))
   vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
   vi.stubGlobal('AudioData', class {})
-  expect(await audioExportFormats()).toEqual(['mp3', 'ogg', 'flac'])
+  expect(await audioExportFormats()).toEqual(['mp3', 'ogg', 'm4a', 'flac'])
   expect(supported).toHaveBeenCalledWith(
     expect.objectContaining({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 }),
   )

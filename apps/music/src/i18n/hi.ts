@@ -18,6 +18,7 @@ export default {
   exportWav24Item: 'WAV (24-बिट)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (लॉसलेस)…',
   exportPdf: 'PDF स्वरलिपि…',
   exportSvg: 'स्वरलिपि छवि (SVG)…',
