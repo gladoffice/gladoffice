@@ -618,6 +618,40 @@ describe('design ops refuse what the editor would not make', () => {
     expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('letterSpacing (em, -1..2)')
   })
 
+  it('the AI sets font width and variable axes within the file ranges', async () => {
+    // docs/spec/editors.md, Font width and variable axes (owner decision, 2026-10-25)
+    const { output } = await apply('axes', [
+      { op: 'updateElement', id: 't', set: { fontStretch: 125, fontVariation: { CASL: 1 } } },
+      {
+        op: 'setRichText',
+        id: 't',
+        paragraphs: [{ runs: [{ text: 'Hello ' }, { text: 'world', fontStretch: 75 }] }],
+      },
+    ])
+    expect(output.applied, JSON.stringify(output)).toBe(true)
+    const t = el<TextElement>('t')
+    expect([t.fontStretch, t.fontVariation]).toEqual([125, { CASL: 1 }])
+    expect(t.paragraphs?.[0]?.runs.map((r) => r.fontStretch)).toEqual([undefined, 75])
+    for (const [ops, message] of [
+      [
+        [{ op: 'updateElement', id: 't', set: { fontStretch: 300 } }],
+        /fontStretch: .*%, 50\.\.200/,
+      ],
+      [[{ op: 'updateElement', id: 't', set: { fontVariation: { wght: 700 } } }], /fontVariation/],
+      [[{ op: 'updateElement', id: 't', set: { fontVariation: { ab: 1 } } }], /fontVariation/],
+      [
+        [{ op: 'updateElement', id: 'a', set: { fontStretch: 90 } }],
+        /a shape element takes no fontStretch/,
+      ],
+    ] as [unknown[], RegExp][]) {
+      const { result } = await apply('axes-refused', ops)
+      expect(result.isError, JSON.stringify(ops)).toBe(true)
+      expect(result.output, JSON.stringify(ops)).toMatch(message)
+    }
+    const { DESIGN_ELEMENT_FIELDS } = await import('./design-ops')
+    expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('fontStretch (%, 50..200)')
+  })
+
   it("addElement takes the caller's id and later ops of the batch use it", async () => {
     const { output } = await apply('ids', [
       { op: 'addElement', page: 0, element: { type: 'shape', id: 'card-1', x: 0, y: 0 } },

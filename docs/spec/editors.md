@@ -2067,8 +2067,11 @@ casual and mono axes in Glyphaus).
   slider (the family's hosted width range, in percent). Both style the selection while
   editing, else the whole box, like the size and letter spacing. For a family without a
   hosted width axis the popover says "This font has no width axis" instead of the Width
-  slider. `fontVariation` has no control yet: templates set it. The AI's operations do not
-  offer either field yet (the agent manifest is at its byte budget; TODO.md).
+  slider. `fontVariation` has no control yet: templates and the AI set it.
+- **AI** (owner decision, 2026-10-25): `updateElement` and `addElement` take `fontStretch`
+  (50–200) and `fontVariation` (axis tags, never `wght`, `wdth` or `ital`) on text boxes,
+  and `setRichText` runs take `fontStretch`, checked as a file's are (`text/axes.ts`).
+  The fields are listed in the `elements` guide topic, so the manifest does not grow.
 - **Keeping content** measures text with the canvas 2D font shorthand, which has no
   percentage widths: a box with a width is measured at its normal width (a known limit).
 - **Templates:** the validator accepts `fontStretch` (50–200) only in a family hosted with
@@ -2085,6 +2088,7 @@ casual and mono axes in Glyphaus).
   - `html export declares italic and width faces`
   - `pptx export names a hosted width sibling or leaves the width out`
   - `the validator checks font width and axes against the hosted axes`
+  - `the AI sets font width and variable axes within the file ranges`
   - `the weight and width popover styles the box and has no width without an axis` (E2E)
   - `a wide Archivo headline exports to PDF in the wide face` (E2E)
 

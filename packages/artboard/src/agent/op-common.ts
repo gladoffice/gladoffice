@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import type { ArtboardDocument, BackgroundImage, CanvasElement, Page } from '../types'
 
 /**
@@ -31,12 +32,23 @@ export const styleValue = z
   .min(1)
   .regex(/^[^;"'\\{}<>]+$/)
 
+/** a font width and variable axes, checked as a file's are (text/axes.ts) */
+export const fontStretch = z.number().min(STRETCH_MIN).max(STRETCH_MAX).describe('%')
+export const fontVariation = z
+  .record(z.string(), z.number())
+  .refine(
+    (v) => Object.keys(cleanVariation(v) ?? {}).length === Object.keys(v).length,
+    'axis tags of 4 letters or digits (not wght, wdth, ital)',
+  )
+  .describe('other variable axes by tag, e.g. {"CASL":1}')
+
 export const textRun = z
   .object({
     text: z.string(),
     fontFamily: styleValue.optional(),
     fontSize: z.number().min(2).max(800).optional(),
     fontWeight: z.number().min(1).max(1000).optional(),
+    fontStretch: fontStretch.optional(),
     italic: z.boolean().optional(),
     underline: z.boolean().optional(),
     strike: z.boolean().optional(),

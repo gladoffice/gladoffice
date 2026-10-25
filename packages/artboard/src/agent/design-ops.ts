@@ -45,6 +45,8 @@ import {
   element,
   elementId,
   fill,
+  fontStretch,
+  fontVariation,
   locate,
   pageIndex,
   pageRef,
@@ -332,6 +334,8 @@ const SETTABLE = {
   // text (fontFamily … color also tables)
   text: z.string().min(1),
   ...textStyle,
+  fontStretch,
+  fontVariation,
   textTransform: z.enum(['none', 'uppercase', 'lowercase', 'capitalize']),
   listStyle: z.enum(['none', 'bullet', 'number']),
   backgroundColor: color.describe('text highlight behind the box'),
@@ -410,6 +414,8 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   text: [
     'text',
     ...TEXT_STYLE_KEYS,
+    'fontStretch',
+    'fontVariation',
     'textTransform',
     'listStyle',
     'backgroundColor',
