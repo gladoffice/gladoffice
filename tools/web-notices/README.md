@@ -81,6 +81,21 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
   submodule to `4de187dd0a915d13c976fa8bd474c084229f3aab`; the exact COPYING at that
   revision is retained. The npm license is preserved alongside it.
 
+- `@embedpdf/pdfium` 2.15.1 ships `pdfium.wasm`, built by EmbedPDF (branch `v2` of
+  `embedpdf/embed-pdf-viewer`, `packages/pdfium`, PDFium fork `embedpdf/pdfium` at
+  `73a041a5c1aaffa09ebb64f1981ff501cb91a41c`, `pdf_is_complete_lib=true`, so every
+  PDFium third-party library is linked statically, with Emscripten 3.1.70). The package
+  carries only its own MIT and the PDFium BSD text; the linked libraries' texts are
+  kept here, each from its official source at the version that PDFium pins:
+  FreeType 2.14.1 (FTL, with the credit line the FTL asks for and the project's licensing
+  overview), libpng 1.6.43, zlib 1.3.1, OpenJPEG 2.5.4, libjpeg-turbo 3.1.0 (IJG and
+  BSD-3-Clause), Little CMS 2.15 (MIT) and the Emscripten 3.1.70 runtime texts (the same
+  bytes as the 4.0.13 ones above). Verified in the shipped wasm: the strings `1.6.43`
+  (libpng version) and `1.3.1` (zlib), the libpng, OpenJPEG and Little CMS message tables,
+  FreeType's module and property names, and libjpeg's `jpeg_natural_order` table.
+  Other PDFium third-party code (Anti-Grain Geometry 2.3, fast_float, dragonbox, bigint,
+  Abseil) is not yet inventoried; see TODO.md.
+
 Font metadata was extracted with FontTools from the checked-in fonts and
 installed KaTeX font bytes (name IDs 0, 13 and 14, all unique records). OFL
 attribution/reserved names are additionally retained from the existing

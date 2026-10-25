@@ -291,6 +291,23 @@ test('includes pinned native runtime notices and rejects unaudited package upgra
   assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed supplemental licenses/)
 })
 
+test('the PDFium wasm package brings in the licenses of the libraries it links', (t) => {
+  const root = fixture(t)
+  const module = pkg(root, '@embedpdf/pdfium', '2.15.1')
+  const graph = { modules: { main: [module] } }
+  const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.match(text, /The FreeType Project LICENSE/)
+  assert.match(text, /Portions of this software are copyright © 2025 The FreeType Project/)
+  assert.match(text, /PNG Reference Library Authors/)
+  assert.match(text, /Jean-loup Gailly and Mark Adler/)
+  assert.match(text, /Universite catholique de Louvain/)
+  assert.match(text, /libjpeg-turbo Licenses/)
+  assert.match(text, /Independent JPEG Group/)
+  assert.match(text, /Marti Maria Saguer/)
+  pkg(root, '@embedpdf/pdfium', '2.16.0')
+  assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed supplemental licenses/)
+})
+
 test('a nested component license does not hide a missing parent package license', (t) => {
   const root = fixture(t)
   const module = pkg(root, 'missing-parent', '1.0.0', '')
