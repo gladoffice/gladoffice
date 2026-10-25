@@ -207,7 +207,20 @@ test('a local build counts its templates, pictures and fonts folders as their ow
   assert.deepEqual(siteLimitErrors(pictures, ['templates/', 'templates/img/', 'fonts/']), [])
   assert.match(
     siteLimitErrors([...pictures, ...files('templates/img/x', 1_001)], ['templates/img/']).join(),
-    /dist\/templates\/img has 20,001 files/,
+    /dist\/templates\/img \(img0\) has 20,001 files/,
+  )
+  // the pictures split over their picture sites as the deploy splits them (img<N>- names
+  // and their thumbnails on site N), each under the limit, and an overflow is still found
+  const two = [
+    ...files('templates/img/', 15_000),
+    ...files('templates/img/thumb/', 3_000),
+    ...files('templates/img/img1-', 1_800),
+    ...files('templates/img/thumb/img1-', 341),
+  ]
+  assert.deepEqual(siteLimitErrors(two, ['templates/img/']), [])
+  assert.match(
+    siteLimitErrors([...two, ...files('templates/img/img1-x', 17_860)], ['templates/img/']).join(),
+    /dist\/templates\/img \(img1\) has 20,001 files/,
   )
   assert.match(
     siteLimitErrors(pictures, ['templates/', 'fonts/']).join(),

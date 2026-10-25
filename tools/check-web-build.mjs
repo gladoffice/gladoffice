@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompress, constants, gzipSync } from 'node:zlib'
 import { promisify } from 'node:util'
 import { categoryFileBudget } from '../packages/templates/scripts/catalog-files.mjs'
+import { pictureSite } from '../packages/templates/scripts/picture-sites.mjs'
 import { libraryBudget, musicLibraryErrors } from '../packages/music-library/scripts/budgets.mjs'
 
 export { musicLibraryErrors }
@@ -292,28 +293,34 @@ export function converterErrors(files, parts) {
 }
 
 /**
+ * The site a file of `dist` deploys to, as `siteLimitErrors` names it (`ownSites` deepest
+ * first). Pictures (`templates/img/`) split over their picture sites by name, as the
+ * deploy splits them (docs/spec/architecture.md, Pictures site): `img<N>-` names and their
+ * thumbnails on site N.
+ */
+function siteOfFile(path, deepestFirst) {
+  const folder = deepestFirst.find((own) => path.startsWith(own))
+  if (!folder) return { site: 'dist', folder: '' }
+  const site = `dist/${folder.replace(/\/$/, '')}`
+  if (folder !== 'templates/img/') return { site, folder }
+  return { site: `${site} (img${pictureSite(path.slice(path.lastIndexOf('/') + 1))})`, folder }
+}
+
+/**
  * The host's limits for `dist` (`files`: every path and size). `ownSites` are its folders
  * that a deploy serves from a site of their own (`templates/`, `templates/img/`, `fonts/`
- * in a build without that site): each is counted as that site, a file for the deepest
- * folder it is in, and `dist` without them as the main site.
+ * in a build without that site): each is counted as that site (pictures as their picture
+ * sites), a file for the deepest folder it is in, and `dist` without them as the main site.
  */
 export function siteLimitErrors(files, ownSites) {
   const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
-  const siteOf = (file) => deepestFirst.find((folder) => file.path.startsWith(folder))
-  const errors = hostLimitErrors(
-    'dist',
-    files.filter((file) => !siteOf(file)),
-  )
-  for (const folder of ownSites)
-    errors.push(
-      ...hostLimitErrors(
-        `dist/${folder.replace(/\/$/, '')}`,
-        files
-          .filter((file) => siteOf(file) === folder)
-          .map((file) => ({ ...file, path: file.path.slice(folder.length) })),
-      ),
-    )
-  return errors
+  const sites = new Map([['dist', []]])
+  for (const file of files) {
+    const { site, folder } = siteOfFile(file.path, deepestFirst)
+    if (!sites.has(site)) sites.set(site, [])
+    sites.get(site).push({ ...file, path: file.path.slice(folder.length) })
+  }
+  return [...sites].flatMap(([site, list]) => hostLimitErrors(site, list))
 }
 
 /**
@@ -490,8 +497,7 @@ async function main() {
   const counts = { dist: 0 }
   const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
   for (const file of distFiles) {
-    const folder = deepestFirst.find((own) => file.path.startsWith(own))
-    const site = folder ? `dist/${folder.slice(0, -1)}` : 'dist'
+    const { site } = siteOfFile(file.path, deepestFirst)
     counts[site] = (counts[site] ?? 0) + 1
   }
   for (const name of [
