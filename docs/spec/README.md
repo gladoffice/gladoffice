@@ -159,6 +159,8 @@ One line each; the details are in the spec named, and the open questions are in
   the first stable version. Never "v1", "version 1" or "version 2" for releases; stores
   that need numbers use `0.1.x`, `0.9.x` and `1.0.0` ([architecture.md](architecture.md)
   → Releases and version numbers).
+- 2026-10-25: the template panel's "apply to every page, keeping content" re-applies the
+  template's style the same way as AI `apply_template` (one shared code path).
 
 ### Decided by the agent (change if you disagree)
 
