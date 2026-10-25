@@ -17,6 +17,7 @@
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
 - [ ] Import Dot's B07–B10 deliveries (2026-10-25) — branch: feat/dot-b07-b10
+- [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
