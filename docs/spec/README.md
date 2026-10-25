@@ -152,8 +152,8 @@ One line each; the details are in the spec named, and the open questions are in
   keeps Export CSV only; the deploy has a `404.html`; the AI may set font width and
   variable axes; `apply_template` re-applies the template style when keeping content;
   the 1,100 library pieces are re-balanced for the compressed master; classical pieces
-  are reviewed on one listening page per batch. The parity `drop?` rows are decided row
-  by row on a checklist page.
+  are reviewed on one listening page per batch. All 49 parity `drop?` rows are dropped
+  ([parity/README.md](parity/README.md)).
 
 ### Decided by the agent (change if you disagree)
 

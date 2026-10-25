@@ -64,7 +64,6 @@
 - [ ] 在 PowerPoint 里看：手绘线、SVG 填充、空相框、新切换和动画 (2026-10-22)
 - [ ] 写信请 TypeSafe 把 `https://gladoffice.com` 加进 CORS 白名单 (2026-10-16)
 - [ ] 有空时听一遍全部合成声音的对照页，标 OK 或重做 (2026-10-24)
-- [ ] 决定：对照表约 51 行 `drop?` 逐行批准或保留（做成勾选表给你） (2026-10-14) — spec: docs/spec/parity/
 
 ### After launch
 
