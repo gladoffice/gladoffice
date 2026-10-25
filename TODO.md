@@ -14,7 +14,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
 - [ ] Translation fit of websites and apps: a library-wide `translations.mjs check --fix-sizes` would set 26,859 sizes and leave 2,591 texts overflowing, nearly all "taller than the original text" in auto layout websites and apps; decide whether that rule fits auto layout before shrinking (2026-10-25)
-- [ ] Status bars under the header ground in 260 templates (257 mobile apps): scripted reorder with a render check (2026-10-25) — report: packages/templates/reports/critique-library.md
 - [ ] Translate the artboard string "Pictures that could not be downloaded: {count}. Check your connection and open the template again." (English in every dictionary; `tools/i18n-untranslated.mjs` lists it) (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
@@ -22,12 +21,13 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
 - [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
-- [ ] Lighthouse performance ≥ 95: measure `tools/lighthouse-pages.mjs` on an idle machine first (shared-machine runs swing 30–99); then the editors' start-up blocking time on mobile (Sheets 4.3 s of script), the Home strip's 480 ms mount and its late first thumbnail (desktop largest paint), PDF's 0.12–0.20 layout shift on first open (2026-10-25) — spec: docs/spec/quality.md
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] Privacy page in the other 18 languages (Sonnet translates after the owner reviews English and Chinese) (2026-10-15) — spec: docs/spec/site-pages.md
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
+
+- [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 
 ### Waiting on the owner
@@ -56,6 +56,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Claude quota
 
 ### Done
+
+- [x] Status bars under the header ground: 296 phone templates fixed by sibling reorder; skipped for later: none (no affected ids in `auto-layout-dot-b.md` or `g32*`/`g33*`) (2026-10-25) — report: packages/templates/reports/critique-library.md — commit: 1e25cf1bfb
 
 - [x] Re-translated the five reworded UI keys (protect tip, chart tip, column chart, new-document notice, pivot overlap) in 19 dictionaries (2026-10-25) — commit: ef0d37b821
 - [x] Translations that overflowed at 70 % (Dot B's 17, Dot 012–019's 68 and older ones): sizes re-fitted (386), 135 texts shortened, 10 keep the original; nothing overflows (2026-10-25) — commit: 5119611e9b

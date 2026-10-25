@@ -10,9 +10,11 @@
     formatBytes,
     gladKind,
     tileKind,
+    readHashRoute,
   } from '../file-kind'
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
+  import { newRoute } from '../new-links'
   import { templateCounts } from '../template-counts'
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
@@ -99,7 +101,10 @@
       ] as const
     ).filter((bubble) => bubble.formats.length)
   $effect(() => {
+    if (workspace.active !== 'home' || shelf) return
     const load = () => {
+      // A direct new-document link still restores the session before activating its tab.
+      if (workspace.active !== 'home' || newRoute(readHashRoute(location.hash))?.target) return
       idle = true
       shelf = import('./TemplateShelf.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
@@ -107,8 +112,12 @@
         ({ templateLibrary }) => (counts = templateCounts(templateLibrary.index)),
       )
     }
-    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 2000 })
-    else setTimeout(load, 200)
+    if ('requestIdleCallback' in window) {
+      const pending = requestIdleCallback(load, { timeout: 2000 })
+      return () => cancelIdleCallback(pending)
+    }
+    const pending = setTimeout(load, 200)
+    return () => clearTimeout(pending)
   })
 </script>
 

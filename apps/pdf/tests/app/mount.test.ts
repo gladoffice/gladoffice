@@ -65,6 +65,23 @@ describe('the GladOffice island', () => {
     expect(ctx.onDirty).not.toHaveBeenCalled();
   });
 
+  it('a new PDF mounts its document workspace without an intermediate welcome screen', async () => {
+    const target = document.body.appendChild(document.createElement('div'));
+    let welcomeSeen = false;
+    const observer = new MutationObserver(() => {
+      welcomeSeen ||= target.querySelector('[data-testid="welcome"]') !== null;
+    });
+    observer.observe(target, { childList: true, subtree: true });
+    try {
+      handle = await mountEditor(target, context());
+      flushSync();
+      expect(within(target).getByTestId('page-stage')).toBeInTheDocument();
+      expect(welcomeSeen).toBe(false);
+    } finally {
+      observer.disconnect();
+    }
+  });
+
   it('switches theme on the document element', async () => {
     handle = await mountEditor(document.createElement('div'), context());
     handle.setTheme('dark');

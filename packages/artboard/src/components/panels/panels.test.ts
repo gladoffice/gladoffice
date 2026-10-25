@@ -33,6 +33,11 @@ vi.mock('../../export/rasterize', async (original) => {
 })
 
 beforeAll(() => {
+  // jsdom has no FontFaceSet; these empty pages have no pending or failed faces.
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: { ready: Promise.resolve(), [Symbol.iterator]: () => [][Symbol.iterator]() },
+  })
   globalThis.IntersectionObserver = class {
     observe() {}
     unobserve() {}

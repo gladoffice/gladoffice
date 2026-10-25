@@ -5,15 +5,12 @@
   import { untrack } from 'svelte'
   import '@gladoffice/artboard/styles.css'
   import {
-    TemplateGallery,
-    TemplateLinkPreview,
     TemplateStrip,
-    loadCatalog,
     pickOnePerCategory,
     setLang,
     setTheme,
     type TemplateMeta,
-  } from '@gladoffice/artboard/gallery'
+  } from '@gladoffice/artboard/gallery/home'
   import {
     templateLibrary,
     FEATURED,
@@ -45,6 +42,12 @@
       date: today,
     }),
   )
+  // Browsing and full-page previews load when asked for; the strip starts with cards only.
+  let dialogs = $state<Promise<typeof import('@gladoffice/artboard/gallery')>>()
+  const loadDialogs = () => (dialogs ??= import('@gladoffice/artboard/gallery'))
+  $effect(() => {
+    if (galleryOpen || linked) loadDialogs()
+  })
   let dialog = $state<HTMLDialogElement>()
   let galleryOpen = $state(false)
   let galleryCategory = $state<string | undefined>()
@@ -83,7 +86,8 @@
         leaveLink()
       } else {
         // through loadCatalog, so the card gets its name in the reader's language too
-        void loadCatalog(templateLibrary, [summary.category])
+        void loadDialogs()
+          .then(({ loadCatalog }) => loadCatalog(templateLibrary, [summary.category]))
           .then((metas) => {
             if (templateRoute(readHashRoute(location.hash))?.id === link.id)
               linked = metas.find((meta) => meta.id === link.id)
@@ -227,13 +231,17 @@
 
 {#snippet templatePreview(meta: TemplateMeta)}
   {#key meta.id}
-    <TemplateLinkPreview
-      {meta}
-      library={templateLibrary}
-      onOpen={open}
-      onClose={closePreview}
-      actions={linkButton}
-    />
+    {#await dialogs then module}
+      {#if module}
+        <module.TemplateLinkPreview
+          {meta}
+          library={templateLibrary}
+          onOpen={open}
+          onClose={closePreview}
+          actions={linkButton}
+        />
+      {/if}
+    {/await}
   {/key}
 {/snippet}
 
@@ -290,13 +298,17 @@
   >
   {#if galleryOpen}
     <div class="gladoffice-artboard template-gallery-body">
-      <TemplateGallery
-        library={templateLibrary}
-        onPreview={showPreview}
-        bind:category={galleryCategory}
-        bind:query={galleryQuery}
-        {stylePicker}
-      />
+      {#await dialogs then module}
+        {#if module}
+          <module.TemplateGallery
+            library={templateLibrary}
+            onPreview={showPreview}
+            bind:category={galleryCategory}
+            bind:query={galleryQuery}
+            {stylePicker}
+          />
+        {/if}
+      {/await}
     </div>
     {#if linked}{@render templatePreview(linked)}{/if}
   {/if}

@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test } from '@playwright/test'
+import { editor, fallbackFileApis } from './helpers'
+
+test('an editor first open leaves the Home template strip unloaded until Home is opened', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/#/new/sheet')
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  await expect(page.locator('.editor-loading')).toHaveCount(0)
+  expect(await page.locator('#home-panel .templates-section').count()).toBe(0)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  const card = page.getByTestId('template-card').first()
+  await expect(card).toBeVisible()
+  await card.click()
+  await expect(page.locator('.template-preview-stage [data-el-id]').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Use this template', exact: true }).click()
+  const design = await editor(page, 'design')
+  await expect(design.locator('.artboard-page-shell [data-el-id]').first()).toBeVisible()
+})
+
+test('an unknown new-document link returns to Home with working templates', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/#/new/missing-editor')
+  await expect(page).toHaveURL(/#\/home$/)
+  const card = page.getByTestId('template-card').first()
+  await expect(card).toBeVisible()
+  await card.click()
+  await expect(page.locator('.template-preview-stage [data-el-id]').first()).toBeVisible()
+})
+
+test('a new PDF paints its page without first painting the welcome screen', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    const seen = window as unknown as { welcomeSeen: boolean; stageWidths: number[] }
+    seen.welcomeSeen = false
+    seen.stageWidths = []
+    const measure = () => {
+      const stage = document.querySelector('main > div.relative')
+      if (stage) seen.stageWidths.push(Math.round(stage.getBoundingClientRect().width))
+      requestAnimationFrame(measure)
+    }
+    requestAnimationFrame(measure)
+    new MutationObserver(() => {
+      seen.welcomeSeen ||= document.querySelector('[data-testid="welcome"]') !== null
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/#/new/pdf')
+  const frame = await editor(page, 'pdf')
+  await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
+  expect(
+    await frame
+      .locator('body')
+      .evaluate(() => (window as unknown as { welcomeSeen: boolean }).welcomeSeen),
+  ).toBe(false)
+  const widths = await frame
+    .locator('body')
+    .evaluate(() => (window as unknown as { stageWidths: number[] }).stageWidths)
+  expect(widths.length).toBeGreaterThan(0)
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
+})
+
+test('Home draws visible previews and loads the last card when scrolled into view', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const first = page.getByTestId('template-card').first()
+  const last = page.getByTestId('template-card').last()
+  await first.scrollIntoViewIfNeeded()
+  await expect(first.locator('[data-el-id]').first()).toBeVisible()
+  expect(await last.locator('[data-el-id]').count()).toBe(0)
+  await last.scrollIntoViewIfNeeded()
+  await expect(last.locator('[data-el-id]').first()).toBeVisible()
+  await last.click()
+  await expect(page.locator('.template-preview-stage [data-el-id]').first()).toBeVisible()
+})
