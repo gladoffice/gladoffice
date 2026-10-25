@@ -366,6 +366,9 @@ which stays unchanged: the object is cut out on a transparent ground with
 `birefnet-general` model, MIT, on the CPU while a template is made), trimmed and re-encoded as
 WebP. They keep the original's licence (`CC0-1.0`). The model and its weights are build-time
 tools, never shipped or fetched at run time (packages/templates/IMAGES.md, Cut-outs).
+The three accepted near-ground cut-outs (g20995, g3032 and g5131, 2026-10-25) use
+the full-size originals, limited to the part each element showed, with cut sides faded
+when away from the page edge; the accepted sample placements are preserved.
 
 ## Dot's pictures for held templates (package R)
 

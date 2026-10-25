@@ -379,6 +379,10 @@ holes. A picture meant to stand free on the page is *generated* on a transparent
 when that is not possible, on a plain white, green or red ground, and then cut out. A picture
 whose ground already blends with the page stays as it is. The near-ground bulk run is
 cancelled; of its 32-picture sample only g20995, g3032 and g5131 were accepted.
+Re-cut those three original pictures at full resolution using the near-ground method
+from `feat/cutout-near-ground`: keep only the part shown by the old element, fade any
+cut side away from the page edge, trim with a 2 % margin and register the result. Apply
+the accepted sample placements. Acceptance: `opening an accepted near-ground template keeps its cut-out and placement through save and reopen`.
 
 A picture of an object on a plain or near-plain ground often looks better as a **cut-out**:
 the object alone on a transparent ground, standing directly on the page. Two cases call for
