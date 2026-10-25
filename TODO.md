@@ -42,8 +42,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
 - [ ] Classical: one listening page per batch for the owner (2026-10-25)
-- [ ] `feat/responsive-qa`: merge the responsive QA tool or drop it (2026-10-22) — branch: feat/responsive-qa
-- [ ] Delete branches already on `next` or obsolete: `feat/music-reorch-labels`, `feat/fonts-zh-i18n`, `codex/key-names-translations`, `fix/e2e-multi-browser` (2026-10-25)
 
 ### In progress
 
@@ -75,6 +73,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Old branches deleted (kept as `archive/branch/*` tags); `feat/responsive-qa` dropped: auto layout has its own checks (2026-10-25)
 - [x] Music editor UI part 2: tracks, chord suggestions, metronome with count-in, on-screen piano, transpose, key/time/tempo/pickup, tempo in the transport, Canon as the example (2026-10-25) — spec: docs/spec/music.md
 - [x] g1238: the studio photo no longer covers the kicker and heading (2026-10-25) — commit: ca67526e72
 - [x] gig-poster only on posters; `screen-print` maps to `risograph` (131 templates) (2026-10-25) — commit: e9c250c19d
