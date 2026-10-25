@@ -13,7 +13,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Not started
 
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
-- [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -32,8 +31,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
 - [ ] Classical: one listening page per batch for the owner (2026-10-25)
-- [ ] pptx-artboard `motion.test` "push-in and pull-out … depth parallax moves the pictures" fails on `main` too: three motion paths where two are expected (2026-10-25)
-- [ ] `bun audit`: 21 advisories left, none with a fix inside our ranges checked yet: `dompurify` 3.4.16 (critical, `SAFE_FOR_TEMPLATES`), `undici`, `zod`, `hono`, `fast-uri`, `ip-address`, `body-parser` (2026-10-25)
 
 ### In progress
 
@@ -67,6 +64,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Music: M4A export (AAC-LC through WebCodecs, MP4 by Mediabunny), shown only where the browser encodes AAC; no CLI M4A (2026-10-25) — spec: docs/spec/music.md — commit: d4fb9296f8
+- [x] pptx-artboard `motion.test` depth parallax: the test now expects written depths to move (spec 7.14; the code was right) (2026-10-25) — spec: docs/spec/motion.md — commit: da720f4925
+- [x] `bun audit` 21 → 2: dompurify 3.4.17, undici 7.30.1, fast-uri 3.1.9, MCP SDK 1.32.2 (hono, body-parser, ip-address follow), zod 4.6.7, vitest 4.1.12; left: `node-forge` 1.4.0 (no fix released; strict RSA verification covers it), `zod` 3.25.76 (dev-only, inside eslint-plugin-react-hooks and lighthouse's chromium-bidi; no 3.x fix) (2026-10-25) — commit: 72c88b2cd2
 - [x] Auto layout, scripted part: 251 of 449 Dot websites converted (205 pass at 1280/768/390); export caps fixed-width grid boxes (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Music: a click on a drum track's staff writes the preset's General MIDI key (2026-10-25) — spec: docs/spec/music.md — commit: 1f8e71f30d
 - [x] Auto-animate reads through auto layout's wrapper groups; the four storyboard tests pass, snapshots follow Dot's relaid deck (2026-10-25) — spec: docs/spec/motion.md — commit: a3bca491a7
