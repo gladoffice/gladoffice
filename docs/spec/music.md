@@ -544,7 +544,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
 | tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `freeze_track`                                                                                                      |
 | sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
-| song       | `set_global` (bpm, key, time signature), `set_meta`                                                                                                                               |
+| song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
 - `transpose {section, bar?, note?, toBar?, toNote?, steps? | semitones?}` moves a range:
   `steps` moves diatonically in the key (the letter moves, the key signature's accidental
@@ -606,6 +606,13 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   rejected. `splitLyrics(text)` is the pure split.
 - `harmonize {section, bar?, toBar?, track?, voice?}` replaces the chord symbols of the
   bars (default the whole section) with the harmonizer's suggestions (Harmonizer).
+- `transpose_piece {semitones}` (−24 to 24) transposes the whole piece chromatically: every
+  note of every notes track (chord notes, tie pitches and ornament auxiliaries with it),
+  except tracks whose preset is a drum voice (their notes are kit places); every chord
+  symbol (its root and slash bass spelled in the bar's new key); the global key and every
+  bar's key change. A new key takes the tonic with the fewest accidentals: C, D♭, D, E♭,
+  E, F, F♯, G, A♭, A, B♭, B in major and C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B in minor.
+  Auto tracks follow the chords. A note moved outside MIDI 0–127 rejects the batch.
 - The track ops are in Tracks; `paste`, `delete_notes` and `clear_bars` in Clipboard.
 
 ## Tracks
@@ -2622,6 +2629,9 @@ Decided by the owner, not built yet:
 - `music harmonizer harmonizes a minor tune with i, iv, V and i`
 - `music harmonizer is deterministic and scores its alternatives`
 - `music ops harmonize replaces the chords of the range in one step`
+- `music ops transpose_piece moves every note, chord symbol and key`
+- `music ops transpose_piece spells the new key with the fewest accidentals`
+- `music ops transpose_piece leaves drum-voice notes tracks and rejects pitches out of range`
 - `music metronome clicks each beat, accents beat 1 and follows tempo changes`
 - `music metronome counts in one or two bars at the opening tempo and meter`
 - `music metronome clicks dotted quarters in 6/8 and counts a pickup back from its end`

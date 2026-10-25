@@ -83,6 +83,7 @@ export {
 } from './harmonize'
 export {
   clickBeats,
+  clickSamples,
   metronomeClicks,
   renderMetronome,
   type Click,

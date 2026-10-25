@@ -65,6 +65,7 @@ import {
   voiceEvents,
   voicesIn,
   notesTracks,
+  DRUM_PRESETS,
   type AutoPattern,
   type Bar,
   type BarContext,
@@ -96,6 +97,8 @@ import {
   parseKey,
   parsePitchName,
   pitchName,
+  transposeChord,
+  transposeKey,
   type KeyInfo,
 } from './theory'
 
@@ -671,6 +674,14 @@ const OP_SCHEMAS = {
       voice: voiceNo.optional(),
     })
     .describe("Replace the bars' chord symbols with chords suggested from the melody (rule-based)"),
+  transpose_piece: z
+    .strictObject({
+      op: z.literal('transpose_piece'),
+      semitones: z.number().int().min(-24).max(24).describe('up (positive) or down'),
+    })
+    .describe(
+      'Transpose the whole piece: every note of the notes tracks (not drum voices), every chord symbol and every key',
+    ),
 } as const
 
 export type MusicOpName = keyof typeof OP_SCHEMAS
@@ -739,7 +750,11 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
     summary: 'instruments, mix, accompaniment patterns, master',
     ops: ['set_track_instrument', 'set_track_mix', 'set_track_pattern', 'set_master'],
   },
-  { name: 'song', summary: 'tempo, key, time signature, title', ops: ['set_global', 'set_meta'] },
+  {
+    name: 'song',
+    summary: 'tempo, key, time signature, title, transposing the whole piece',
+    ops: ['set_global', 'set_meta', 'transpose_piece'],
+  },
 ]
 
 const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
@@ -768,6 +783,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   ],
   set_lyrics: ['{"op":"set_lyrics","section":"a","bar":1,"text":"Twin-kle twin-kle lit-tle star"}'],
   harmonize: ['{"op":"harmonize","section":"a"}'],
+  transpose_piece: ['{"op":"transpose_piece","semitones":-2}'],
 }
 
 const opSchemaJson = (name: MusicOpName) =>
@@ -2043,6 +2059,44 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
         bar.chords = [...(bar.chords ?? []), { beat: c.beat, symbol: c.symbol }]
       }
       return `${section.name} bars ${first}-${last}: ${chords.map((c) => c.symbol).join(' ')}`
+    }
+    case 'transpose_piece': {
+      const by = op.semitones
+      const move = (p: number) => {
+        const q = p + by
+        if (q < 0 || q > 127)
+          throw new OpError(`a note would move to ${q}, outside MIDI 0-127`, 'out_of_range')
+        return q
+      }
+      const tracks = doc.tracks.filter(
+        (t) => t.kind === 'notes' && !DRUM_PRESETS.includes(t.instrument.preset),
+      )
+      let moved = 0
+      for (const section of doc.sections) {
+        const contexts = sectionContexts(doc, section)
+        section.bars.forEach((bar, b) => {
+          for (const track of tracks)
+            for (const event of bar.notes[track.id] ?? []) {
+              if (event.pitch === null) continue
+              event.pitch = move(event.pitch)
+              if (event.chord) event.chord = event.chord.map(move)
+              if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
+              if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
+              if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
+              moved++
+            }
+          // chords are spelled in the bar's new key
+          const key = transposeKey(barKey(contexts[b]!), by)
+          for (const chord of bar.chords ?? []) chord.symbol = transposeChord(chord.symbol, by, key)
+        })
+        for (const bar of section.bars) {
+          const key = bar.key && parseKey(bar.key)
+          if (key) bar.key = keyName(transposeKey(key, by))
+        }
+      }
+      const global = parseKey(doc.global.key)
+      if (global) doc.global.key = keyName(transposeKey(global, by))
+      return `${moved} notes moved ${by} semitones, now in ${doc.global.key}`
     }
   }
 }
