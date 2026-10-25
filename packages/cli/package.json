@@ -1,6 +1,6 @@
 {
   "name": "gladoffice",
-  "version": "0.11.0",
+  "version": "1.0.0-alpha.1",
   "license": "(Apache-2.0 AND MIT)",
   "type": "module",
   "description": "Read, create and edit Word, Excel, PowerPoint, PDF, GladOffice design and text files from the command line or as an MCP server for coding agents",

@@ -3,7 +3,7 @@
   // About GladOffice (docs/spec/shell.md, About): the version, the About and Privacy
   // pages in the interface language (docs/spec/site-pages.md), the licences shipped with
   // the site and the source.
-  import { version } from '../brand'
+  import { releaseName, version } from '../brand'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { sitePagePath } from '../site-links'
@@ -39,7 +39,12 @@
       >{@html icon('close')}</button
     >
   </div>
-  <p class="about-version" id="about-version">{t('versionLabel', { version })}</p>
+  <p class="about-version" id="about-version">
+    {t('versionLabel', { version })}
+    {#if releaseName(version)}<span class="about-release" id="about-release"
+        >{releaseName(version)}</span
+      >{/if}
+  </p>
   <p>{t('aboutText')}</p>
   <ul class="about-links">
     <li>

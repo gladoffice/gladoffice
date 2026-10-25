@@ -9,7 +9,7 @@
 | `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
 | `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
-| `apps/pdf`                 | gladoffice-pdf, Svelte 5 UI in an editor frame                                                                                                                                                          | Apache-2.0              |
+| `apps/pdf`                 | gladoffice-pdf, Svelte 5 UI in an editor frame                                                                                                                                         | Apache-2.0              |
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                  | Apache-2.0              |
 | `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                           | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
@@ -199,7 +199,7 @@ never stall in Converting`.
   responses are retried on the next conversion attempt. Acceptance
   (`packages/office-convert/tests/convert.test.ts`):
   `a transient HTTP failure does not prevent retrying office conversion`.
-  **Deploying the converter** (decided 2026-10-23; version 1 ships it, loaded only when
+  **Deploying the converter** (decided 2026-10-23; the Alpha release ships it, loaded only when
   a doc, odt, rtf, ppt, odp, xls or ods file is opened or saved). It lives on the main
   site, under `convert/`: the frame must be same-origin with the page (it shares the
   page's cross-origin isolation for LibreOffice's `SharedArrayBuffer`, and the page
@@ -779,6 +779,37 @@ and transitions GladOffice has`.
   external (`jsdom`), never a workspace package, which is private and not on npm
   (`packages/cli/tests/package-manifest.test.ts`: `declares only the runtime
 dependencies the bundle leaves external`).
+
+## Releases and version numbers
+
+Owner decision, 2026-10-25. GladOffice has three named releases:
+
+- **Alpha release**: the first public launch, the web app and its PWA. Versions
+  `1.0.0-alpha.N`, starting at `1.0.0-alpha.1`.
+- **Beta release**: the next release, with what was deferred past the launch (for
+  example MuseScore `.mscz` and the SVG editor). Versions `1.0.0-beta.N`.
+- **Stable**: `1.0.0`, the first stable version.
+
+Versions follow SemVer. The root `package.json` carries the product version, and
+`apps/web/package.json` and `packages/cli/package.json` carry the same one; the build
+shows it with its commit (`shell.md` → About), and the About dialog adds the release
+name, "Alpha" or "Beta", taken from the prerelease tag. Release names, like GladOffice,
+are never translated. The other workspace packages are private and keep `0.1.0`.
+
+Stores and installers that accept only numeric versions use a mapping: Alpha is
+`0.1.x`, Beta `0.9.x`, Stable `1.0.0`. This covers the browser extension
+(`apps/extension/package.json`, which writes the Chrome and Firefox manifests), the
+Tauri apps (`apps/desktop/package.json`, `src-tauri/tauri.conf.json` and `Cargo.toml`)
+and Android's `versionName` and `versionCode`, which Tauri derives from that version.
+All of them are `0.1.0` for the Alpha release.
+
+Nothing is published to npm yet. When the `gladoffice` package is published, a
+prerelease goes out under the `alpha` or `beta` dist-tag (`npm publish --tag alpha`),
+never under `latest`.
+
+Format and schema versions (`.glad` schema 3, music schema 4), protocol versions
+(bridge protocol v1) and feature generations ("responsive v2", "motion v3") are not
+release versions and keep their own numbers.
 
 ## Desktop (phase 10)
 

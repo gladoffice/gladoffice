@@ -40,7 +40,7 @@ carry the numbers for each later change.
 Context that `TODO.md` no longer spells out (its old detailed ledger is in the tag
 `archive/ledger-20261025`):
 
-- **Launch scope.** Version 1 is the web app and PWA only. Since 2026-10-11 it gained a
+- **Launch scope.** The Alpha release is the web app and PWA only. Since 2026-10-11 it gained a
   Music editor (`apps/music`, `packages/music-core`, `packages/music-library`), slide
   sounds, a motion engine with auto-animate, responsive websites and apps, a Svelte PDF
   editor, the browser bridge and extension, a style engine (`packages/stylepick`) and
@@ -63,7 +63,7 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   in `../music-library/` (`instrument-demos-v2`, `sfx-demos`, `voice-demos`, the
   classical jobs in `classical/top200` and `classical/top500`).
 - **Mobile.** The Android build (merged, `docs/spec/mobile.md`) is about 81 MiB per ABI
-  and passed the emulator checks; signing and store work wait until after launch.
+  and passed the emulator checks; signing and store work wait until the Beta release.
 - **Known limitations.** Cross-format Save As loses undo history and the AI
   conversation; videos and audio in designs are stored as data URLs, so files over about
   400 MB cannot be inserted; Linux WebKit has no HTML clipboard, no MediaStream and no

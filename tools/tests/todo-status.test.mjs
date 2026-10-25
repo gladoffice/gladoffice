@@ -13,35 +13,47 @@ test('parseItem reads the title, date and references of a TODO line', () => {
   assert.equal(parseItem('plain text'), null)
 })
 
-test('buildStatus marks only items whose branch has a worktree as doing', () => {
+test('buildStatus reads the Alpha groups for the launch list and the rest as later', () => {
   const todo = [
-    '状态：第一版只上网页版；其余',
-    '## Before launch',
+    'Updated 2026-10-25. Status: the Alpha release is the web app only.',
+    '## Alpha release',
+    '### Not started',
+    '- [ ] B (2026-10-25)',
+    '### In progress',
     '- [ ] A (2026-10-25) — branch: feat/a',
-    '- [ ] B (2026-10-25) — branch: feat/b',
-    '- [x] C (2026-10-24)',
-    '## Owner',
-    '### Before launch',
-    '- [ ] 建仓库 (2026-10-18)',
-    '- [ ] 决定：颜色 (2026-10-23)',
-    '### After launch',
-    '- [ ] 决定：桌面版 (2026-10-17)',
-    '## After launch',
-    '- [ ] 录音 (2026-10-25)',
-    '## Waiting on Codex',
-    '- [ ] 古典 (2026-10-25)',
-    '## Done',
+    '### Waiting on the owner',
+    '- [ ] Create the repo (2026-10-18)',
+    '- [ ] Decide: colours (2026-10-23)',
+    '### Waiting on Codex quota',
+    '- [ ] Classical (2026-10-25)',
+    '### Waiting on Claude quota',
+    '- [ ] Translations (2026-10-25)',
+    '### Done',
     '- [x] D (2026-10-25) — commit: abc',
+    '## Beta release',
+    '### Not started',
+    '- [ ] Recording (2026-10-25)',
+    '### Waiting on the owner',
+    '- [ ] Decide: desktop app (2026-10-17)',
+    '### Done',
+    '- [x] E (2026-10-25)',
+    '## Stable',
+    '### Not started',
+    '- [ ] F (2026-10-25)',
   ].join('\n')
-  const s = buildStatus({ todo, decisions: [], liveBranches: new Set(['feat/a']), now: 'n' })
-  assert.equal(s.launch.target, '第一版只上网页版')
+  const s = buildStatus({ todo, decisions: [], now: 'n' })
+  assert.match(s.launch.target, /Alpha/)
   assert.deepEqual(
-    s.launch.items.map((i) => i.state),
-    ['doing', 'todo', 'done', 'waiting', 'waiting', 'waiting'],
-  )
-  assert.deepEqual(
-    s.later.map((i) => i.title),
-    ['录音', '决定：桌面版'],
+    s.launch.items.map((i) => [i.title, i.state]),
+    [
+      ['D', 'done'],
+      ['A', 'doing'],
+      ['Create the repo', 'waiting'],
+      ['1 个决定等你拍板（TODO.md → Waiting on the owner）', 'waiting'],
+      ['Classical', 'waiting'],
+      ['Translations', 'waiting'],
+      ['B', 'todo'],
+    ],
   )
   assert.deepEqual(
     s.doing.map((i) => i.title),
@@ -49,8 +61,13 @@ test('buildStatus marks only items whose branch has a worktree as doing', () => 
   )
   assert.deepEqual(
     s.waiting.map((i) => i.who),
-    ['等你 · 上线前', '等你 · 上线前', '等 Codex 额度 · 上线前'],
+    ['等你', '等你', '等 Codex 额度', '等 Claude 额度'],
   )
+  assert.deepEqual(s.later, [
+    { title: 'Recording', who: 'Beta' },
+    { title: 'Decide: desktop app', who: 'Beta' },
+    { title: 'F', who: 'Stable' },
+  ])
   assert.deepEqual(s.done, [{ date: '2026-10-25', title: 'D', note: 'abc' }])
 })
 

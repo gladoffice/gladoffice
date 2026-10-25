@@ -247,7 +247,7 @@
     },
     "apps/web": {
       "name": "@gladoffice/web",
-      "version": "0.1.0",
+      "version": "1.0.0-alpha.1",
       "dependencies": {
         "@gladoffice/agent-core": "*",
         "@gladoffice/ai-web": "*",
@@ -359,7 +359,7 @@
     },
     "packages/cli": {
       "name": "gladoffice",
-      "version": "0.11.0",
+      "version": "1.0.0-alpha.1",
       "bin": {
         "gladoffice": "bin/gladoffice",
       },

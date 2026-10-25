@@ -2573,11 +2573,11 @@ spectral strings), but it now runs behind playback. The e2e test logs the latenc
 Ties across bars in the UI, AI composing beyond the generic ops,
 SoundFont instruments, Firefox and WebKit E2E.
 
-## Later versions
+## Beta release
 
 Decided by the owner, not built yet:
 
-- **Singing voice** (after launch; 2026-10-24/25). The choir sings vowels only today;
+- **Singing voice** (Beta release; 2026-10-24/25). The choir sings vowels only today;
   the paused work is on `feat/music-voice`. First a small, licence-clean "retro robot"
   singer: formant or articulatory synthesis, lyrics turned into phonemes by a dictionary
   plus rules, no AI. English uses a permissively licensed pronunciation dictionary
@@ -2586,7 +2586,7 @@ Decided by the owner, not built yet:
   natural-sounding singer needs an AI model or a sung corpus with clean licences, and is
   built only if such data is found. Imported lyrics are kept already (schema 4);
   singing them waits for this voice.
-- **MuseScore `.mscz`** (version 2; 2026-10-25). `.mscz` is a zip holding `.mscx` XML,
+- **MuseScore `.mscz`** (Beta release; 2026-10-25). `.mscz` is a zip holding `.mscx` XML,
   undocumented and different between MuseScore 3.x and 4.x. MuseScore Studio is GPL
   (version 3 for MuseScore 4) and GladOffice is Apache-2.0: its code is never copied or
   adapted. The reader and writer are written clean-room, from files MuseScore saves and

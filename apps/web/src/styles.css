@@ -1554,6 +1554,15 @@ h2 {
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
+.shell-dialog .about-release {
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
 .shell-dialog .about-version + p {
   margin-top: 10px;
 }

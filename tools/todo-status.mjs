@@ -34,76 +34,86 @@ export function parseItem(line) {
   return { done: m[1] === 'x', title, date: dated?.[2] ?? '', refs }
 }
 
-/** TODO.md → { status line, sections: { 'Before launch': [items], … } } */
+/** TODO.md → { release: { group: [items] } }, e.g. sections['Alpha release']['Done'] */
 export function parseTodo(text) {
   const sections = {}
-  let current = null
-  let phase = ''
-  let status = ''
+  let release = null
+  let group = null
   for (const line of text.split('\n')) {
     const heading = /^## (.+)$/.exec(line)
     const sub = /^### (.+)$/.exec(line)
     if (heading) {
-      current = sections[heading[1].trim()] = []
-      phase = ''
-    } else if (sub) phase = sub[1].trim()
-    else if (current) {
+      release = sections[heading[1].trim()] = {}
+      group = null
+    } else if (sub && release) group = release[sub[1].trim()] = []
+    else if (group) {
       const item = parseItem(line)
-      if (item) current.push({ ...item, phase })
-    } else if (line.includes('状态：')) status = line.slice(line.indexOf('状态：') + 3).trim()
+      if (item) group.push(item)
+    }
   }
-  return { status, sections }
+  return sections
 }
 
-/** Owner and Waiting on Codex items count for launch unless filed under "### After launch". */
-const forLaunch = (i) => i.phase !== 'After launch'
-const isDecision = (i) => i.title.startsWith('决定')
+/** The owner page is in Chinese; TODO.md is in English. */
+const TARGET = 'Alpha 发布：只上网页版（含 PWA）'
+const WAITING = {
+  'Waiting on the owner': '等你',
+  'Waiting on Codex quota': '等 Codex 额度',
+  'Waiting on Claude quota': '等 Claude 额度',
+}
+const isDecision = (i) => i.title.startsWith('Decide:')
 
-export function buildStatus({ todo, decisions, liveBranches, now }) {
-  const { status, sections } = parseTodo(todo)
-  const open = (name) => (sections[name] ?? []).filter((i) => !i.done)
-  const before = sections['Before launch'] ?? []
-  const owner = open('Owner')
-  const codex = open('Waiting on Codex')
-  const running = (i) => !i.done && i.refs.branch && liveBranches.has(i.refs.branch)
+export function buildStatus({ todo, decisions, now }) {
+  const sections = parseTodo(todo)
+  const alpha = sections['Alpha release'] ?? {}
+  const group = (release, name) => (release[name] ?? []).filter((i) => !i.done)
   const note = (i) => [i.date, i.refs.branch && `分支 ${i.refs.branch}`].filter(Boolean).join(' · ')
-  const ownerTasks = owner.filter((i) => forLaunch(i) && !isDecision(i))
-  const ownerDecisions = owner.filter((i) => forLaunch(i) && isDecision(i))
-  const codexLaunch = codex.filter(forLaunch)
-  const decisionItem = ownerDecisions.length
-    ? [{ title: `${ownerDecisions.length} 个决定等你拍板（TODO.md → Owner）`, note: '' }]
-    : []
+  // the owner's decisions collapse into one line
+  const waiting = Object.entries(WAITING).flatMap(([name, who]) => {
+    const items = group(alpha, name)
+    const decide = items.filter(isDecision)
+    return [
+      ...items.filter((i) => !isDecision(i)).map((i) => ({ title: i.title, who, date: i.date })),
+      ...(decide.length
+        ? [
+            {
+              title: `${decide.length} 个决定等你拍板（TODO.md → Waiting on the owner）`,
+              who,
+              date: '',
+            },
+          ]
+        : []),
+    ]
+  })
+  const doing = group(alpha, 'In progress')
+  const later = (name, label) =>
+    Object.entries(sections[name] ?? {})
+      .filter(([g]) => g !== 'Done')
+      .flatMap(([, items]) => items.filter((i) => !i.done))
+      .map((i) => ({ title: i.title, who: label }))
   return {
     updated: now,
     launch: {
-      target: status.split('；')[0] || status,
+      target: TARGET,
       items: [
-        ...before.map((i) => ({
-          title: i.title,
-          state: i.done ? 'done' : running(i) ? 'doing' : 'todo',
-          note: note(i),
-        })),
-        ...ownerTasks.map((i) => ({ title: i.title, state: 'waiting', note: `等你 · ${i.date}` })),
-        ...decisionItem.map((i) => ({ ...i, state: 'waiting' })),
-        ...codexLaunch.map((i) => ({
+        ...(alpha['Done'] ?? []).map((i) => ({ title: i.title, state: 'done', note: note(i) })),
+        ...doing.map((i) => ({ title: i.title, state: 'doing', note: note(i) })),
+        ...waiting.map((i) => ({
           title: i.title,
           state: 'waiting',
-          note: `等 Codex 额度 · ${i.date}`,
+          note: [i.who, i.date].filter(Boolean).join(' · '),
+        })),
+        ...group(alpha, 'Not started').map((i) => ({
+          title: i.title,
+          state: 'todo',
+          note: note(i),
         })),
       ],
     },
-    doing: before.filter(running).map((i) => ({ title: i.title, detail: note(i) })),
-    waiting: [
-      ...ownerTasks.map((i) => ({ title: i.title, who: '等你 · 上线前' })),
-      ...decisionItem.map((i) => ({ title: i.title, who: '等你 · 上线前' })),
-      ...codexLaunch.map((i) => ({ title: i.title, who: '等 Codex 额度 · 上线前' })),
-    ],
-    later: [
-      ...open('After launch').map((i) => ({ title: i.title, who: '' })),
-      ...owner.filter((i) => !forLaunch(i)).map((i) => ({ title: i.title, who: '等你' })),
-      ...codex.filter((i) => !forLaunch(i)).map((i) => ({ title: i.title, who: '等 Codex 额度' })),
-    ],
-    done: (sections['Done'] ?? [])
+    doing: doing.map((i) => ({ title: i.title, detail: note(i) })),
+    waiting: waiting.map((i) => ({ title: i.title, who: i.who })),
+    later: [...later('Beta release', 'Beta'), ...later('Stable', 'Stable')],
+    done: (alpha['Done'] ?? [])
       .slice(0, 12)
       .map((i) => ({ date: i.date, title: i.title, note: i.refs.commit ?? '' })),
     decided: decisions,
@@ -132,18 +142,11 @@ function main() {
   const mainCheckout = dirname(git('rev-parse', '--path-format=absolute', '--git-common-dir'))
   const statusDir = join(mainCheckout, '.status')
   if (!existsSync(statusDir)) return
-  const liveBranches = new Set(
-    git('worktree', 'list', '--porcelain')
-      .split('\n')
-      .filter((l) => l.startsWith('branch refs/heads/'))
-      .map((l) => l.slice('branch refs/heads/'.length)),
-  )
   const pad = (n) => String(n).padStart(2, '0')
   const d = new Date()
   const data = buildStatus({
     todo: readFileSync(join(top, 'TODO.md'), 'utf8'),
     decisions: parseDecisions(readFileSync(join(top, 'docs/spec/README.md'), 'utf8')),
-    liveBranches,
     now: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
   })
   writeFileSync(

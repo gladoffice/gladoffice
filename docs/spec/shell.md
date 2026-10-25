@@ -712,7 +712,11 @@ ran in a git checkout, the short commit (`import.meta.env.GLADOFFICE_VERSION`, s
 GladOffice** dialog, opened from the command palette or the header's info button, which
 also links to the About and Privacy pages in the interface language ([site-pages.md](site-pages.md)),
 the licences shipped with the site (`licenses/`) and the source on GitHub. It names
-GladOffice only; attribution stays in NOTICE. Acceptance: `About GladOffice shows the version`
+GladOffice only; attribution stays in NOTICE. A prerelease version also shows its release
+name, "Alpha" or "Beta", as a small badge after the version, never translated
+([architecture.md](architecture.md) → Releases and version numbers). Acceptance:
+`the About dialog names the release from the prerelease tag`
+(`apps/web/tests/release-name.test.ts`), `About GladOffice shows the version`
 (`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
 language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
 
@@ -725,7 +729,7 @@ GladOffice has no settings page, so the line sits with the version. Acceptance: 
 
 ## Install
 
-Version 1 ships no desktop or mobile app: readers install the web app (the PWA manifest,
+The Alpha release ships no desktop or mobile app: readers install the web app (the PWA manifest,
 docs/spec/architecture.md). The shell shows how, without ever blocking the page.
 
 - **Entries.** "Install app" in the About dialog and in the command palette, and a
