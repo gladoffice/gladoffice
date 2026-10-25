@@ -142,6 +142,12 @@ describe('design template tools', () => {
       ]),
     )
     expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
+    // design items chosen for the old design (docs/spec/ai.md, apply_template)
+    const withItems = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>
+    writeFileSync(
+      file,
+      JSON.stringify({ ...withItems, design: { items: { colour: 'ocean' }, version: 1 } }),
+    )
     // a presentation template is not of a design's kind
     const refused = await run(['design', 'apply-template', file, '--template', DECK_A, '--json'])
     expect(refused.code).toBe(1)
@@ -150,6 +156,10 @@ describe('design template tools', () => {
     const kept = await run(['design', 'apply-template', file, '--template', FLYER, '--json'])
     expect(kept.code, kept.stdout).toBe(0)
     expect(kept.json().detail).toMatchObject({ keptContent: true })
+    // the template's style is applied again: the old items go, the template is recorded
+    const keptDoc = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>
+    expect(keptDoc.design).toBeUndefined()
+    expect(keptDoc.template).toBe(FLYER)
     expect(texts(file)).toEqual(
       expect.arrayContaining([
         'Bake sale',

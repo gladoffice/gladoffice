@@ -31,7 +31,12 @@ import {
 import { docKindFor, forEachElement } from '../utils/pages'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
-import { holdsContent, keepsContent, takeTemplate } from '../utils/take-template'
+import {
+  adoptTemplateDesign,
+  holdsContent,
+  keepsContent,
+  takeTemplate,
+} from '../utils/take-template'
 import {
   contentDeck,
   decidedRoles,
@@ -778,7 +783,7 @@ export function createArtboardAgentSurface(
             throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
           const next = produce(store.doc, (d) => {
             d.pages = result.pages
-            d.template = template.id
+            adoptTemplateDesign(d as ArtboardDocument, template.id)
           })
           edit(run.id, () => install(next))
           store.checkTextFit(result.fit)

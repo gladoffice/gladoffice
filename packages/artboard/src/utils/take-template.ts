@@ -23,6 +23,18 @@ export function takeTemplate(d: ArtboardDocument, template: Template, untitled =
   if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
 }
 
+/**
+ * After keeping content in a template on every page (an immer draft or a copy): the
+ * design is the template's, so design items chosen for the old design go, with the deck
+ * theme they wrote (owner decision 2026-10-25, docs/spec/ai.md, apply_template).
+ */
+export function adoptTemplateDesign(d: ArtboardDocument, templateId: string) {
+  d.template = templateId
+  if (!d.design) return
+  delete d.design
+  if (resolveKind(d) === 'deck') delete d.theme
+}
+
 /** the elements hold something of the user's: more than empty placeholders and master shapes */
 export function holdsContent(els: CanvasElement[]): boolean {
   return els.some((e) => {

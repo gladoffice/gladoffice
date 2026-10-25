@@ -35,7 +35,12 @@ import {
 import type { TemplateCatalog } from '../../../artboard/src/components/config'
 import type { ArtboardDocument } from '../../../artboard/src/types'
 import { docKindFor } from '../../../artboard/src/utils/pages'
-import { holdsContent, keepsContent, takeTemplate } from '../../../artboard/src/utils/take-template'
+import {
+  adoptTemplateDesign,
+  holdsContent,
+  keepsContent,
+  takeTemplate,
+} from '../../../artboard/src/utils/take-template'
 import { CATEGORY_SYNONYMS } from '../../../templates/src/category-synonyms'
 import { decide } from '../decide'
 import { templatesDir } from '../resources'
@@ -156,7 +161,9 @@ export function applyTemplateTo(
     )
   const spill = resolveKind(doc) !== 'deck'
   const result = keepContent(doc, t, { measurer: estimateMeasurer, spill })
-  return { doc: { ...doc, pages: result.pages }, detail: keepReport(result) }
+  const next = { ...doc, pages: result.pages }
+  adoptTemplateDesign(next, template.id)
+  return { doc: next, detail: keepReport(result) }
 }
 
 /** what keeping content did, with the text that found no slot (as `design write` reports it) */

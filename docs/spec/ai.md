@@ -419,7 +419,11 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     keeps its content (Keeping content, every page, one undo step) and reports the
     template page each page took, how many items moved to the notes (and, as `unplaced`,
     which texts, as `write_content` lists them), how many pages were added for text with no
-    slot, and how many objects kept their size. An empty
+    slot, and how many objects kept their size. Keeping content re-applies the
+    template's style (owner decision, 2026-10-25): the document records the template
+    (`template`) and drops the design items chosen for its old design (`design`, and in a
+    deck the theme they wrote), as "Back to the template's design" does; the CLI's
+    `design apply-template` does the same. An empty
     document, or `sampleContent: true`, takes the template whole (its pages, size and
     kind, as the Templates panel's "Use the template's sample content"). Keeping content
     with a template of another kind is refused with a message; `sampleContent` works
@@ -464,7 +468,8 @@ template`, `the agent searches templates and applies one keeping the content`,
   `write_content without a template uses the open deck's design`, `write_content picks
 a template by decision and falls back to the rules`, `a slide without a role gets one
 by decision or by the rules`, `apply_template keeps content only with a template of the
-document's kind`, `apply_template keeps a design's content`, `a website generated from
+document's kind`, `apply_template keeps a design's content`, `apply_template keeping
+content takes the template's style, not the old design items`, `a website generated from
 a topic is content applied to a website template`, `a design's content goes into a
 design template with its overflow on a new page`, `a site page without a role gets one
 by decision or by the rules`, `design write fills a template with content by role`

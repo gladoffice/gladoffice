@@ -132,6 +132,41 @@ describe('artboard agent template tools', () => {
     expect(fills(editor.doc)).not.toContain('#0b6e4f')
   })
 
+  it("apply_template keeping content takes the template's style, not the old design items", async () => {
+    // docs/spec/ai.md, apply_template (owner decision, 2026-10-25)
+    const doc = deckWithContent()
+    doc.design = { items: { colour: 'ocean' }, version: 1 }
+    doc.theme = {
+      colors: Object.fromEntries(
+        [
+          'dk1',
+          'lt1',
+          'dk2',
+          'lt2',
+          'accent1',
+          'accent2',
+          'accent3',
+          'accent4',
+          'accent5',
+          'accent6',
+          'hlink',
+          'folHlink',
+        ].map((slot) => [slot, '#123456']),
+      ) as never,
+      fonts: { major: 'Inter', minor: 'Inter' },
+    }
+    const { begin, undo } = open(doc)
+    const run = await begin('restyle')
+    const applied = await run.call('apply_template', { id: 'forest-pitch' })
+    expect(out(applied)).toMatchObject({ applied: true, keptContent: true })
+    expect(editor.doc.design).toBeUndefined()
+    expect(editor.doc.theme).toBeUndefined()
+    expect(editor.doc.template).toBe('forest-pitch')
+    await run.end()
+    expect(await undo('restyle')).toBe('undone')
+    expect(editor.doc.design).toEqual({ items: { colour: 'ocean' }, version: 1 })
+  })
+
   it('a deck generated from a topic is content applied to a template', async () => {
     const decide = vi.fn<Decider>(async () => ({
       template: { type: 'choice', choice: 'sunrise-pitch' },

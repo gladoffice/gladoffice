@@ -214,7 +214,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'apply_template',
-        'Apply a template from template_search. A document with content keeps it when the template is of its kind (deck, design, site or app): every page is redesigned with the template, its text in the template slots of its role (what has no slot goes to the notes in a deck, to a new page elsewhere). sampleContent: true, or an empty document, takes the template whole with its sample text. One undo step.',
+        'Apply a template from template_search. A document with content keeps it when the template is of its kind (deck, design, site or app): every page takes the template’s design and style, its text in the template slots of its role (no slot: to the notes in a deck, else to a new page). sampleContent: true, or an empty document, takes the template whole with its sample text. One undo step.',
         {
           type: 'object',
           properties: {
