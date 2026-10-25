@@ -31,7 +31,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
 - [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
-- [ ] Classical: one listening page per batch for the owner (2026-10-25)
+- [ ] Classical: one listening page per batch for the owner; batch 1 includes 35 OMR pieces the owner keeps if they pass listening (2026-10-25)
 
 ### In progress
 

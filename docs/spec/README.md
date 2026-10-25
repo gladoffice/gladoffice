@@ -163,7 +163,8 @@ One line each; the details are in the spec named, and the open questions are in
   template's style the same way as AI `apply_template` (one shared code path).
 - 2026-10-25: classical pieces for the Alpha release come only from ready machine-readable
   encodings under CC0, a Public Domain dedication, MIT or BSD; pieces that would need OMR move
-  to the Beta release.
+  to the Beta release. The 35 batch 1 pieces already converted from OMR stay, subject to the
+  owner's listening review.
 
 ### Decided by the agent (change if you disagree)
 
