@@ -12,8 +12,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] QA: network cut mid-download (editor chunks, fonts, templates, pictures, converter): no stuck half-state or broken cache; recovers when back online (E2E with `setOffline` / aborted routes) (2026-10-25) — spec: docs/spec/quality.md
-- [ ] QA: very slow and flapping networks (a few KB/s, intermittent): nothing spins forever; a clear timeout message and retry (E2E with CDP network throttling) (2026-10-25) — spec: docs/spec/quality.md
+- [ ] Bad networks, fonts: a font file cut mid-download stays failed in that document (CSS never retries a face in error) and nothing says so; a PDF/PNG export made then silently embeds the fallback. Recommendation: before an export, check `document.fonts` for faces in error among the used families, declare them again and warn ("Some fonts could not be downloaded…") when they still fail (2026-10-25) — spec: docs/spec/quality.md#bad-networks
+- [ ] Bad networks, stalls: after an editor starts, nothing limits a request that stays open with no bytes (a template JSON, a lazy chunk); cuts fail fast and are covered, a silent stall spins until the browser gives up. Recommendation: a no-progress watchdog (e.g. 30 s) on template loading in `openDesign` that rejects into the failure panel (2026-10-25) — spec: docs/spec/quality.md#bad-networks
+- [ ] Translate the artboard string "Pictures that could not be downloaded: {count}. Check your connection and open the template again." (English in every dictionary; `tools/i18n-untranslated.mjs` lists it) (2026-10-25)
 - [ ] QA: a user-driven bug report path (no telemetry): on an error, a "Copy error details" button and where to send it (GitHub Issues, `contact@gladoffice.com`) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: audit data safety: what recovers after a browser crash, a discarded tab and going offline (autosave, recovery prompt); write the missing tests, fix gaps (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: check what malformed-file handling exists (zip-gate limits, parser timeouts); a short fuzz smoke run of the docx/xlsx/pptx/pdf openers for hangs and memory blow-ups (2026-10-25) — spec: docs/spec/quality.md
@@ -25,7 +26,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
 - [ ] One Chromium motion regression from the full E2E run; rerun WebKit when the machine is idle (2026-10-24)
-- [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
+- [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters`, `bad-networks` (the cut tests; slow/flapping are Chromium-only; WebKit skips the offline one) (2026-10-25)
 - [ ] Release checks: Lighthouse ≥ 95, 21-language layout matrix (the `THIRD-PARTY-NOTICES.txt` review is done, 2026-10-25, branch feat/qa-notices; what it left is the next two items) (2026-10-14) — spec: docs/spec/quality.md
 - [ ] Notices: the PDFium wasm (`@embedpdf/pdfium`) statically bundles FreeType (FTL), libpng, zlib, openjpeg and probably libjpeg-turbo and lcms2, whose licences `THIRD-PARTY-NOTICES.txt` lacks; add them as reviewed supplements in `tools/web-notices/` (2026-10-25)
 - [ ] Notices: 236 `apps/pdf` and 35 `packages/stylepick` source files have no `SPDX-License-Identifier` line; `packages/pptx-engine/src/vendor/mtx` (MPL-2.0) needs the owner's nod that the repository counts as its source offer (2026-10-25)
@@ -73,6 +74,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] QA: network cut mid-download (editor chunks, fonts, templates, pictures, converter): nothing partial is cached, the user is told, Try again recovers; fixed: a lost connection was taken for a new release (page reload, tab gone), raw browser error text, false "Offline caching is unavailable" on a cut, no notice for missing template pictures. `bad-networks` E2E, 6 cut tests pass on Chromium (2026-10-25) — spec: docs/spec/quality.md#bad-networks — commit: f4f3312c10
+- [x] QA: very slow and flapping networks: at 20 KB/s the editor's files no longer trip the 15 s limit while they wait behind Home's (any finished page download restarts it); a flapping connection ends in the editor or Try again. 2 CDP tests pass on Chromium (2026-10-25) — spec: docs/spec/quality.md#bad-networks — commit: f4f3312c10
 - [x] QA: post-deploy smoke script `tools/smoke-deploy.mjs` (headers incl. CORP on `/web-present*`, font/template/picture sites, converter, files of each kind, a `.doc`, a template, stale-chunk reload); 15 of 15 pass on the local multi-server build (2026-10-25) — spec: docs/spec/quality.md — commit: fbfc5f6fa6
 - [x] E2E for hover-lift, pane splitters and motion policy: `hover-lift`, `pane-splitters`, `motion-policy` specs, 18 pass on Chromium (2026-10-25) — spec: docs/spec/motion.md — commit: 3844c318a8
 - [x] Classical batch 2 without OMR: 87 pieces with previews, 175 to Beta (needs OMR), 7 without a usable source, 1 import blocked (Ravel, Jeux d'eau) (2026-10-25) — report: music-library/classical/top500/report.md
