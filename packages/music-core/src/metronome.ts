@@ -77,7 +77,7 @@ export function metronomeClicks(
 /** seconds a click lasts */
 const CLICK_SECONDS = 0.06
 /** One click's samples: a decaying sine, higher and louder on beat 1. */
-function clickSamples(accent: boolean, gain: number, sr: number): Float32Array {
+export function clickSamples(accent: boolean, gain: number, sr: number): Float32Array {
   const n = Math.round(CLICK_SECONDS * sr)
   const out = new Float32Array(n)
   const freq = accent ? 1760 : 1320

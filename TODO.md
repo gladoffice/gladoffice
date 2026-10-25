@@ -12,7 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Music tempo in the transport; "Show tempo on the score" toggle, off by default (2026-10-25)
+- [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
 - [ ] Four auto-animate snapshot tests fail on `next` (seen during the B07–B10 import) (2026-10-25)
@@ -47,7 +47,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Music editor UI part 2: add/delete/duplicate/move tracks, chord-suggest button, metronome, on-screen piano keyboard, transpose and key/time/tempo/pickup controls (2026-10-25) — spec: docs/spec/music.md#tracks — branch: feat/music-ui-2
 - [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md — branch: feat/autolayout-dot-b
 
 ### Waiting on the owner
@@ -76,6 +75,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Music editor UI part 2: tracks, chord suggestions, metronome with count-in, on-screen piano, transpose, key/time/tempo/pickup, tempo in the transport, Canon as the example (2026-10-25) — spec: docs/spec/music.md
 - [x] g1238: the studio photo no longer covers the kicker and heading (2026-10-25) — commit: ca67526e72
 - [x] gig-poster only on posters; `screen-print` maps to `risograph` (131 templates) (2026-10-25) — commit: e9c250c19d
 - [x] Deploy `404.html` per page language (2026-10-25) — spec: docs/spec/site-pages.md — commit: 642f8b4040

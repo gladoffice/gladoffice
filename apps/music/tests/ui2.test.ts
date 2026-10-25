@@ -1,0 +1,316 @@
+// SPDX-License-Identifier: Apache-2.0
+/** The music editor UI, part 2 (docs/spec/music.md): tracks, chords, transpose, piano, song settings. */
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
+import { mountEditor } from '../src/index'
+import { layoutScore } from '../src/full-score'
+import { starterScore } from '../src/starter'
+import { previewChords, suggestOps } from '../src/suggest'
+import { en } from '../src/strings'
+import canon from '../../../packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic?raw'
+
+vi.mock('../src/notation', async (original) => ({
+  ...(await original<typeof import('../src/notation')>()),
+  loadNotationFont: async () => {},
+}))
+beforeAll(() => {
+  // jsdom has no layout: every observed box is 960 px wide (the popovers observe theirs)
+  globalThis.ResizeObserver ??= class {
+    constructor(private callback: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.callback(
+        [{ target, contentRect: { width: 960, height: 600 } } as unknown as ResizeObserverEntry],
+        this as unknown as ResizeObserver,
+      )
+    }
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver
+  HTMLCanvasElement.prototype.getContext = (() => ({
+    font: '',
+    measureText: (text: string) => ({
+      width: text.length * 10,
+      actualBoundingBoxAscent: 8,
+      actualBoundingBoxDescent: 2,
+      actualBoundingBoxLeft: 0,
+      actualBoundingBoxRight: 10,
+      fontBoundingBoxAscent: 10,
+      fontBoundingBoxDescent: 3,
+    }),
+  })) as unknown as HTMLCanvasElement['getContext']
+})
+afterEach(() => {
+  document.body.replaceChildren()
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
+
+/** The starter with Twinkle, Twinkle's first four bars as its melody. */
+function twinkle(): MusicDoc {
+  const doc = starterScore('Twinkle')
+  const q = (pitch: number) => ({ pitch, dur: { base: 4 as const } })
+  const h = (pitch: number) => ({ pitch, dur: { base: 2 as const } })
+  const bars = [
+    [q(60), q(60), q(67), q(67)],
+    [q(69), q(69), h(67)],
+    [q(65), q(65), q(64), q(64)],
+    [q(62), q(62), h(60)],
+  ]
+  bars.forEach((notes, i) => (doc.sections[0]!.bars[i]!.notes.melody = notes))
+  return doc
+}
+
+function context(file?: OfficeFile, extra: Partial<EditorContext> = {}): EditorContext {
+  return {
+    file,
+    lang: 'en',
+    platform: { dialogs: { alert: vi.fn(async () => {}) } } as unknown as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    ...extra,
+  }
+}
+const file = (doc: MusicDoc, id = 'f1'): OfficeFile => ({
+  id,
+  name: 'song.gladmusic',
+  bytes: new TextEncoder().encode(serializeText(doc)),
+  mimeType: 'application/vnd.gladoffice.music+json',
+  lastModified: 1,
+})
+
+async function open(doc: MusicDoc, extra: Partial<EditorContext> = {}) {
+  const host = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(host, context(file(doc), extra))
+  flushSync()
+  const saved = async () => parseMusicFile((await handle.save()).bytes)
+  const button = (label: string) =>
+    host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`) ??
+    [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === label,
+    )!
+  const click = (label: string) => flushSync(() => button(label).click())
+  const choose = (select: HTMLSelectElement, value: string) =>
+    flushSync(() => {
+      select.value = value
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  /** the bar-number strip, once the systems are drawn */
+  const barNumbers = async () => {
+    // VexFlow and the notation font load cold on first use
+    await vi.waitFor(
+      () => expect(host.querySelectorAll('.music-bar-number').length).toBeGreaterThan(2),
+      { timeout: 15_000 },
+    )
+    return [...host.querySelectorAll<HTMLButtonElement>('.music-bar-number')]
+  }
+  const tab = (label: string) =>
+    flushSync(() =>
+      [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+        .find((b) => b.textContent === label)!
+        .click(),
+    )
+  return { host, handle, saved, button, click, choose, tab, barNumbers }
+}
+
+describe('music tracks in the panel', () => {
+  it('music tracks: add, duplicate, reorder and delete as undoable steps', async () => {
+    const ui = await open(starterScore('Song'))
+    const ids = async () => (await ui.saved()).tracks.map((t) => t.id)
+    const form = ui.host.querySelector<HTMLFormElement>('.music-add-track')!
+    const [kind, preset] = [...form.querySelectorAll('select')]
+    ui.choose(kind!, 'bass')
+    ui.choose(preset!, 'cello')
+    flushSync(() => form.requestSubmit())
+    let doc = await ui.saved()
+    expect(doc.tracks.at(-1)).toMatchObject({ kind: 'auto', role: 'bass' })
+    expect(doc.tracks.at(-1)!.instrument.preset).toBe('cello')
+    ui.choose(kind!, 'notes')
+    ui.choose(preset!, '')
+    flushSync(() => form.requestSubmit())
+    expect((await ui.saved()).tracks.at(-1)!.kind).toBe('notes')
+    // the melody's copy goes right after it, then up above it
+    const melody = () => ui.host.querySelector('[data-track="melody"]')!
+    flushSync(() => melody().querySelector<HTMLButtonElement>(`[aria-label="${en.duplicateTrack}"]`)!.click())
+    const id = (await ids())[1]!
+    expect(id).toMatch(/^melody-/)
+    const copy = () => ui.host.querySelector(`[data-track="${id}"]`)!
+    flushSync(() => copy().querySelector<HTMLButtonElement>(`[aria-label="${en.moveTrackUp}"]`)!.click())
+    expect((await ids()).slice(0, 2)).toEqual([id, 'melody'])
+    flushSync(() => copy().querySelector<HTMLButtonElement>(`[aria-label="${en.deleteTrack}"]`)!.click())
+    expect(await ids()).not.toContain(id)
+    expect(ui.host.textContent).toContain('was deleted. Undo brings it back.')
+    await ui.handle.undo!()
+    expect((await ids())[0]).toBe(id)
+    // the Convert to notes (freeze) path is untouched: auto tracks still offer it
+    doc = await ui.saved()
+    expect(doc.tracks.some((t) => t.kind === 'auto')).toBe(true)
+    ui.handle.dispose()
+  })
+})
+
+describe('music chords suggested from the melody', () => {
+  it('music suggest chords previews in colour and accepts as one undo step', async () => {
+    const ui = await open(twinkle())
+    expect(ui.host.querySelector('.music-chord.preview')).toBeNull()
+    ui.click(en.suggestChords)
+    // previewed, not applied: the score keeps its chords
+    expect(ui.host.querySelector('.music-suggestion')?.textContent).toContain(en.suggestPreview)
+    await vi.waitFor(
+      () => expect(ui.host.querySelectorAll('.music-chord.preview').length).toBeGreaterThan(0),
+      { timeout: 15_000 },
+    )
+    const chords = (doc: MusicDoc) =>
+      doc.sections[0]!.bars.slice(0, 4).map((b) => b.chords!.map((c) => c.symbol).join(' '))
+    expect(chords(await ui.saved())).toEqual(['C', 'G', 'Am', 'F'])
+    ui.click(en.cancel)
+    expect(ui.host.querySelector('.music-suggestion')).toBeNull()
+    ui.click(en.suggestChords)
+    ui.click(en.accept)
+    expect(chords(await ui.saved())).toEqual(['C', 'F C', 'F C', 'G C'])
+    expect(ui.host.querySelector('.music-chord.preview')).toBeNull()
+    // the bars without melody keep theirs; one undo restores the starter's chords
+    expect((await ui.saved()).sections[0]!.bars[4]!.chords![0]!.symbol).toBe('C')
+    await ui.handle.undo!()
+    expect(chords(await ui.saved())).toEqual(['C', 'G', 'Am', 'F'])
+    ui.handle.dispose()
+  })
+
+  it('music suggest chords covers the selected bars only and is hidden without auto tracks', async () => {
+    const doc = twinkle()
+    const ops = suggestOps(doc, 'melody', [{ section: doc.sections[0]!.id, bar: 2, toBar: 2 }])
+    const preview = previewChords(doc, ops)!
+    expect([...preview.chords.keys()]).toEqual([`${doc.sections[0]!.id}:2`])
+    expect(preview.chords.get(`${doc.sections[0]!.id}:2`)!.map((c) => c.symbol)).toEqual(['F', 'C'])
+    // nothing to suggest from: no melody
+    expect(previewChords(starterScore('x'), suggestOps(starterScore('x'), 'melody', null))).toBeNull()
+    const notesOnly = twinkle()
+    notesOnly.tracks = notesOnly.tracks.filter((t) => t.kind === 'notes')
+    const ui = await open(notesOnly)
+    expect(ui.host.querySelector('.music-suggest')).toBeNull()
+    ui.handle.dispose()
+  })
+})
+
+describe('music transpose, piano and song settings', () => {
+  it('music transpose: the whole song by an interval, or the selection', async () => {
+    const ui = await open(twinkle())
+    ui.click(en.transpose)
+    const dialog = ui.host.querySelector('.music-transpose')!
+    ui.choose(dialog.querySelector('select')!, '-3')
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('.music-primary')!.click())
+    const doc = await ui.saved()
+    expect(doc.global.key).toBe('A major')
+    expect(doc.sections[0]!.bars[0]!.notes.melody![0]!.pitch).toBe(57)
+    expect(doc.sections[0]!.bars[1]!.chords![0]!.symbol).toBe('E')
+    // the selection: bar 1 picked on the bar strip, a major second up
+    const strip = await ui.barNumbers()
+    flushSync(() => strip[0]!.click())
+    ui.click(en.transpose)
+    const again = ui.host.querySelector('.music-transpose')!
+    expect(again.querySelector<HTMLInputElement>('input[value="selection"]')!.checked).toBe(true)
+    flushSync(() => again.querySelector<HTMLButtonElement>('.music-primary')!.click())
+    const after = await ui.saved()
+    expect(after.sections[0]!.bars[0]!.notes.melody![0]!.pitch).toBe(59)
+    expect(after.sections[0]!.bars[1]!.notes.melody![0]!.pitch).toBe(66)
+    expect(after.global.key).toBe('A major')
+    ui.handle.dispose()
+  })
+
+  it('music piano keyboard writes notes at the cursor and adds chord notes with Shift', async () => {
+    const ui = await open(starterScore('Song'))
+    expect(ui.host.querySelector('.music-piano')).toBeNull()
+    ui.click(en.pianoKeyboard)
+    expect(ui.button(en.pianoKeyboard).getAttribute('aria-expanded')).toBe('true')
+    expect(localStorage.getItem('gladoffice-music-piano')).toBe('on')
+    const key = (pitch: number) =>
+      ui.host.querySelector<HTMLButtonElement>(`.music-piano-key[data-pitch="${pitch}"]`)!
+    expect(key(61).getAttribute('aria-label')).toBe('C#4')
+    flushSync(() => key(64).click())
+    flushSync(() => key(67).click())
+    let melody = (await ui.saved()).sections[0]!.bars[0]!.notes.melody!
+    expect(melody.slice(0, 2).map((e) => [e.pitch, e.dur.base])).toEqual([
+      [64, 4],
+      [67, 4],
+    ])
+    // the cursor moved on to the rest after them; go back to the G and add a C above
+    ui.host
+      .querySelector('.gladoffice-music')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    flushSync()
+    flushSync(() => key(72).dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })))
+    melody = (await ui.saved()).sections[0]!.bars[0]!.notes.melody!
+    expect(melody[1]).toMatchObject({ pitch: 67, chord: [72] })
+    ui.click(en.pianoKeyboard)
+    expect(ui.host.querySelector('.music-piano')).toBeNull()
+    ui.handle.dispose()
+  })
+
+  it('music song tab sets the pickup, changes at a bar and the tempo mark toggle', async () => {
+    const ui = await open(twinkle(), {})
+    ui.tab(en.song)
+    const field = (label: string) =>
+      [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
+        (l) => l.querySelector('span')?.textContent === label,
+      )!
+    // the tempo lives in the transport; the Song tab only offers the mark on the score
+    expect(field(en.tempo)).toBeUndefined()
+    const show = field(en.showTempo).querySelector('input')!
+    expect(show.checked).toBe(false)
+    flushSync(() => show.click())
+    expect(localStorage.getItem('gladoffice-music-tempo-mark:f1')).toBe('on')
+    ui.choose(field(en.pickup).querySelector('select')!, '48')
+    expect((await ui.saved()).sections[0]!.bars[0]!.partial).toBe(48)
+    // a bar picked: its key, time and tempo changes
+    const strip = await ui.barNumbers()
+    flushSync(() => strip[2]!.click())
+    expect(ui.host.textContent).toContain('Changes at bar 3')
+    const changes = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')]
+    const keys = changes.filter((l) => l.querySelector('span')?.textContent === en.key)
+    ui.choose(keys.at(-1)!.querySelector('select')!, 'G major')
+    expect((await ui.saved()).sections[0]!.bars[2]!.key).toBe('G major')
+    const bpm = changes.find((l) => l.querySelector('span')?.textContent === en.tempoChange)!
+    const input = bpm.querySelector('input')!
+    flushSync(() => {
+      input.value = '72'
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect((await ui.saved()).sections[0]!.bars[2]!.tempo).toBe(72)
+    ui.handle.dispose()
+  })
+
+  it('music score hides the tempo mark unless Show tempo is on', () => {
+    const doc = twinkle()
+    const marks = (tempo: boolean) =>
+      layoutScore(doc, 900, true, tempo).flatMap((s) => s.bars.map((b) => b.marks.tempo))
+    expect(marks(false).filter(Boolean)).toEqual([])
+    expect(marks(true)[0]).toBe(doc.global.bpm)
+    // a tempo change written in a bar still shows
+    doc.sections[0]!.bars[2]!.tempo = 72
+    expect(marks(false).filter(Boolean)).toEqual([72])
+  })
+})
+
+describe('music example and library', () => {
+  it("music Open example opens Pachelbel's Canon from the library", async () => {
+    const fetched: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      fetched.push(String(url))
+      return new Response(canon)
+    })
+    const openNew = vi.fn()
+    const request = vi.fn()
+    const ui = await open(starterScore('Song'), { openNew, request })
+    ui.click(en.openExample)
+    await vi.waitFor(() => expect(openNew).toHaveBeenCalled())
+    expect(fetched[0]).toMatch(/pieces\/classical-pachelbel-canon\.gladmusic$/)
+    expect(openNew.mock.calls[0]![0].name).toBe("Pachelbel's Canon.gladmusic")
+    // the library is a click away in the toolbar
+    ui.click(en.libraryTooltip)
+    expect(request).toHaveBeenCalledWith('music-library')
+    ui.handle.dispose()
+  })
+})

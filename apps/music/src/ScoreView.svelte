@@ -10,6 +10,7 @@
     rests,
     staffPitch,
     timeVoice,
+    type ChordSlot,
     type Duration,
     type Issue,
     type VoiceNo,
@@ -39,6 +40,8 @@
     inputDur,
     onFailure,
     accompaniment,
+    showTempo = false,
+    previewChords = null,
     onAccompaniment,
     bars,
     loopBars,
@@ -64,6 +67,10 @@
     onFailure: (key: MusicKey) => void
     /** whether the accompaniment (auto tracks) is drawn */
     accompaniment: boolean
+    /** whether the opening tempo mark is drawn (off by default: tempo lives in the transport) */
+    showTempo?: boolean
+    /** suggested chords shown in colour instead of the bars' own, by `section:bar` */
+    previewChords?: Map<string, ChordSlot[]> | null
     /** a click on an accompaniment note: its track ("drums" for the kit) */
     onAccompaniment: (track: string) => void
     /** the selected bars and the looped ones, by place in the shown score */
@@ -80,7 +87,7 @@
   /** the page: systems are laid out in its content box, so none runs past its edge */
   let paper: HTMLDivElement
   const systems = $derived<LaidSystem[]>(
-    width <= 0 ? [] : layoutScore(controller.doc, width, accompaniment),
+    width <= 0 ? [] : layoutScore(controller.doc, width, accompaniment, showTempo),
   )
   /** whether a staff belongs to a notes track (the others are accompaniment) */
   const isNotes = (track: string) =>
@@ -802,10 +809,12 @@
                   .join('\n')}
               ></span>
             {/if}
-            {#each laid?.chords ?? [] as chord (chord.beat)}
+            {@const preview = previewChords?.get(`${bar.section}:${bar.bar}`)}
+            {#each preview ?? laid?.chords ?? [] as chord (chord.beat)}
               <button
                 type="button"
                 class="music-chord"
+                class:preview={!!preview}
                 style:left="{beatX(bar, chord.beat)}px"
                 style:top="{chordTop(bar)}px"
                 title={t('editChord')}

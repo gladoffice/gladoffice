@@ -3,6 +3,7 @@
   import {
     BPM_RANGE,
     DEFAULT_COMPRESSION,
+    TICKS_PER_WHOLE,
     MASTER_RANGES,
     MIX_RANGES,
     PRESET_GROUPS,
@@ -23,7 +24,7 @@
     roleLabel,
     trackName,
   } from './names'
-  import { translate, type MusicKey, type MusicStrings } from './strings'
+  import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
   import MarksPanel from './MarksPanel.svelte'
   import type { MarkOp, MarkTarget } from './marks'
   import type { Params } from '@gladoffice/i18n'
@@ -36,6 +37,10 @@
     sheet = $bindable(false),
     markTarget,
     runMarks,
+    currentBar = null,
+    showTempo = false,
+    onShowTempo = () => {},
+    say = () => {},
   }: {
     controller: MusicController
     strings: MusicStrings
@@ -47,6 +52,12 @@
     /** what the Marks tab edits: the shown track and the selection */
     markTarget: MarkTarget | null
     runMarks: (ops: MarkOp[] | null, refused: MusicKey) => void
+    /** the explicitly selected bar, for the Song tab's changes at that bar */
+    currentBar?: { section: string; bar: number } | null
+    showTempo?: boolean
+    onShowTempo?: (show: boolean) => void
+    /** a message in the status bar */
+    say?: (message: MusicMessage) => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -64,6 +75,48 @@
   }
 
   let newSection = $state('')
+
+  /** Tracks: add (a notes track or an accompaniment role), delete, duplicate, reorder. */
+  const NEW_KINDS = [
+    { id: 'pad', key: 'role_pad' },
+    { id: 'arp', key: 'role_arp' },
+    { id: 'bass', key: 'role_bass' },
+    { id: 'kick', key: 'track_kick' },
+    { id: 'snare', key: 'track_snare' },
+    { id: 'hat', key: 'track_hat' },
+  ] as const
+  let newKind = $state('notes')
+  let newPreset = $state('')
+  function addTrack(): void {
+    const drum = ['kick', 'snare', 'hat'].includes(newKind)
+    apply([
+      {
+        op: 'add_track',
+        ...(newKind === 'notes'
+          ? { kind: 'notes' }
+          : { kind: 'auto', role: drum ? 'drums' : newKind, ...(drum ? { drum: newKind } : {}) }),
+        ...(newPreset ? { preset: newPreset } : {}),
+      },
+    ])
+  }
+  function deleteTrack(track: Track): void {
+    if (apply([{ op: 'delete_track', track: track.id }]))
+      say({ key: 'trackDeleted', params: { track: trackName(track, strings) } })
+  }
+  const moveTrack = (id: string, to: number) => apply([{ op: 'move_track', track: id, to }])
+  let dragged = $state<string | null>(null)
+
+  /** The pickup: the first played section's first bar, shorter than its time signature. */
+  const opening = $derived(doc.sections.find((s) => s.id === doc.form[0]) ?? doc.sections[0]!)
+  const beatTicks = $derived(TICKS_PER_WHOLE / doc.global.timeSig[1])
+  const changeBar = $derived(
+    currentBar &&
+      doc.sections.find((s) => s.id === currentBar.section)?.bars[currentBar.bar - 1]
+      ? { ...currentBar, data: doc.sections.find((s) => s.id === currentBar.section)!.bars[currentBar.bar - 1]! }
+      : null,
+  )
+  const setBar = (fields: Record<string, unknown>) =>
+    changeBar && apply([{ op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields }])
 </script>
 
 <aside class="music-panel" class:sheet-open={sheet} aria-label={t('panel')}>
@@ -94,11 +147,35 @@
 
   {#if tab === 'tracks'}
     <div class="music-panel-body" role="tabpanel">
-      {#each doc.tracks as track (track.id)}
+      {#each doc.tracks as track, index (track.id)}
         {@const specs = paramSpecs(track.instrument.preset)}
         {@const params = effectiveParams(track)}
         <section class="music-track" data-track={track.id}>
-          <header class="music-track-head">
+          <!-- svelte-ignore a11y_no_static_element_interactions (the ↑ and ↓ buttons reorder by keyboard) -->
+          <header
+            class="music-track-head"
+            class:drop={dragged !== null && dragged !== track.id}
+            ondragover={(event) => {
+              if (dragged) event.preventDefault()
+            }}
+            ondrop={(event) => {
+              event.preventDefault()
+              if (dragged && dragged !== track.id) moveTrack(dragged, index + 1)
+              dragged = null
+            }}
+          >
+            <span
+              class="music-track-grip"
+              draggable="true"
+              role="img"
+              aria-label={t('dragTrack')}
+              title={t('dragTrack')}
+              ondragstart={(event) => {
+                dragged = track.id
+                event.dataTransfer?.setData('text/plain', track.id)
+              }}
+              ondragend={() => (dragged = null)}>⠿</span
+            >
             <strong>{trackName(track, strings)}</strong>
             <span class="music-track-kind"
               >{track.kind === 'notes' ? t('kindNotes') : roleLabel(track.role!, strings)}</span
@@ -122,6 +199,39 @@
               >{t('soloShort')}</button
             >
           </header>
+          <div class="music-track-actions">
+            <button
+              type="button"
+              class="music-tool"
+              aria-label={t('moveTrackUp')}
+              title={t('moveTrackUp')}
+              disabled={index === 0}
+              onclick={() => moveTrack(track.id, index)}>↑</button
+            >
+            <button
+              type="button"
+              class="music-tool"
+              aria-label={t('moveTrackDown')}
+              title={t('moveTrackDown')}
+              disabled={index === doc.tracks.length - 1}
+              onclick={() => moveTrack(track.id, index + 2)}>↓</button
+            >
+            <button
+              type="button"
+              class="music-tool"
+              aria-label={t('duplicateTrack')}
+              title={t('duplicateTrack')}
+              onclick={() => apply([{ op: 'duplicate_track', track: track.id }])}>⧉</button
+            >
+            <button
+              type="button"
+              class="music-tool"
+              aria-label={t('deleteTrack')}
+              title={t('deleteTrack')}
+              disabled={doc.tracks.length < 2}
+              onclick={() => deleteTrack(track)}>×</button
+            >
+          </div>
           <label class="music-field">
             <span>{t('instrument')}</span>
             <select
@@ -255,6 +365,40 @@
           {/if}
         </section>
       {/each}
+      <form
+        class="music-add-track"
+        onsubmit={(event) => {
+          event.preventDefault()
+          addTrack()
+        }}
+      >
+        <h3>{t('addTrack')}</h3>
+        <label class="music-field wide">
+          <span>{t('newTrackKind')}</span>
+          <select bind:value={newKind}>
+            <option value="notes">{t('kindNotes')}</option>
+            <optgroup label={t('trackKindAccompaniment')}>
+              {#each NEW_KINDS as kind (kind.id)}
+                <option value={kind.id}>{t(kind.key)}</option>
+              {/each}
+            </optgroup>
+          </select>
+        </label>
+        <label class="music-field wide">
+          <span>{t('instrument')}</span>
+          <select bind:value={newPreset}>
+            <option value="">{t('defaultInstrument')}</option>
+            {#each PRESET_GROUPS as { group, presets } (group)}
+              <optgroup label={groupLabel(group, strings)}>
+                {#each presets as preset (preset)}
+                  <option value={preset}>{presetLabel(preset, strings)}</option>
+                {/each}
+              </optgroup>
+            {/each}
+          </select>
+        </label>
+        <button type="submit" class="music-primary">{t('addTrack')}</button>
+      </form>
     </div>
   {:else if tab === 'master'}
     {@const reverb = doc.master.reverb}
@@ -354,15 +498,13 @@
             apply([{ op: 'set_meta', composer: (event.currentTarget as HTMLInputElement).value }])}
         />
       </label>
-      <label class="music-field">
-        <span>{t('tempo')}</span>
+      <label class="music-check">
         <input
-          type="number"
-          min={BPM_RANGE.min}
-          max={BPM_RANGE.max}
-          value={doc.global.bpm}
-          onchange={(event) => apply([{ op: 'set_global', bpm: number(event) }])}
+          type="checkbox"
+          checked={showTempo}
+          onchange={(event) => onShowTempo((event.currentTarget as HTMLInputElement).checked)}
         />
+        <span>{t('showTempo')}</span>
       </label>
       <label class="music-field">
         <span>{t('key')}</span>
@@ -393,6 +535,69 @@
           {/each}
         </select>
       </label>
+      <label class="music-field">
+        <span>{t('pickup')}</span>
+        <select
+          value={String(opening.bars[0]?.partial ?? '')}
+          onchange={(event) => {
+            const value = (event.currentTarget as HTMLSelectElement).value
+            apply([
+              { op: 'set_bar', section: opening.id, bar: 1, partial: value ? Number(value) : null },
+            ])
+          }}
+        >
+          <option value="">{t('pickupNone')}</option>
+          {#each Array.from({ length: doc.global.timeSig[0] - 1 }, (_, i) => i + 1) as n (n)}
+            <option value={String(n * beatTicks)}>{n}/{doc.global.timeSig[1]}</option>
+          {/each}
+        </select>
+      </label>
+      {#if changeBar}
+        {@const bar = changeBar.data}
+        <h3>{t('barChanges', { bar: changeBar.bar })}</h3>
+        <label class="music-field">
+          <span>{t('key')}</span>
+          <select
+            value={bar.key ?? ''}
+            onchange={(event) =>
+              setBar({ key: (event.currentTarget as HTMLSelectElement).value || null })}
+          >
+            <option value="">{t('noChange')}</option>
+            {#each KEYS as key (key)}
+              <option value={key}>{keyLabel(key, strings)}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="music-field">
+          <span>{t('timeSignature')}</span>
+          <select
+            value={bar.timeSig?.join('/') ?? ''}
+            onchange={(event) => {
+              const value = (event.currentTarget as HTMLSelectElement).value
+              setBar({ timeSig: value ? value.split('/').map(Number) : null })
+            }}
+          >
+            <option value="">{t('noChange')}</option>
+            {#each TIME_SIGNATURES as sig (sig)}
+              <option value={sig}>{sig}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="music-field">
+          <span>{t('tempoChange')}</span>
+          <input
+            type="number"
+            min={BPM_RANGE.min}
+            max={BPM_RANGE.max}
+            placeholder={t('noChange')}
+            value={bar.tempo ?? ''}
+            onchange={(event) => {
+              const value = (event.currentTarget as HTMLInputElement).value
+              setBar({ tempo: value ? Number(value) : null })
+            }}
+          />
+        </label>
+      {/if}
       <h3>{t('sections')}</h3>
       {#each doc.sections as section (section.id)}
         <div class="music-section-row">

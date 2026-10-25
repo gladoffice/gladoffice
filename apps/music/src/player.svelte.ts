@@ -7,7 +7,17 @@
  * same place once it has audio there; until then the old audio plays on, and with none,
  * the player waits (`waiting`) and starts by itself.
  */
-import { checkScore, MusicRenderer, SAMPLE_RATE, type MusicDoc } from '@gladoffice/music-core'
+import {
+  arrange,
+  checkScore,
+  clickSamples,
+  metronomeClicks,
+  MusicRenderer,
+  SAMPLE_RATE,
+  type Click,
+  type MusicDoc,
+} from '@gladoffice/music-core'
+import { clicksIn, type MetronomeSettings } from './metronome'
 import { wrapPosition } from './loop'
 import type { RenderReply, WorkerRequest } from './render-worker'
 import type { MusicMessage } from './strings'
@@ -21,6 +31,9 @@ export interface LoopRange {
 const LEAD = 0.5
 /** seconds between scheduling a node and its start, so it starts on its sample */
 const SCHEDULE_AHEAD = 0.03
+/** the metronome schedules its clicks this far ahead, every CLICK_TICK ms */
+const CLICK_AHEAD = 0.25
+const CLICK_TICK = 50
 
 /** The samples of one render, filled chunk by chunk. */
 interface Track {
@@ -75,6 +88,21 @@ export class Player {
   private preloaded = ''
   private timer: ReturnType<typeof setTimeout> | undefined
   private disposed = false
+  /** the metronome (docs/spec/music.md, Metronome in the transport) */
+  metronome = $state<MetronomeSettings>({ on: false, countIn: 0 })
+  private plain: MusicDoc | null = null
+  private clicks: { list: Click[]; countInSeconds: number; doc: MusicDoc | null } = {
+    list: [],
+    countInSeconds: 0,
+    doc: null,
+  }
+  private clickBuffers: { true: AudioBuffer; false: AudioBuffer } | null = null
+  private clickNodes: { node: AudioBufferSourceNode; when: number }[] = []
+  private clickTimer: ReturnType<typeof setInterval> | undefined
+  /** seconds after the playback's start scheduled so far */
+  private clicksUntil = 0
+  /** a count-in to play before the next start (set by Play) */
+  private leadIn = false
 
   constructor() {
     if (typeof Worker !== 'undefined') {
@@ -124,6 +152,7 @@ export class Player {
     this.timer = setTimeout(() => {
       // Svelte state proxies cannot be cloned; the score is plain data
       const plain = $state.snapshot(doc) as MusicDoc
+      this.plain = plain
       const invalid = checkScore(plain).find((issue) => issue.code === 'param-range')
       if (invalid) {
         this.fail(new Error(invalid.message), { key: 'renderInvalidSettings' })
@@ -327,6 +356,7 @@ export class Player {
       if (this.loop && (where < this.loop.start || where >= this.loop.end)) where = this.loop.start
       this.at = where
       if (this.failure) throw this.failure
+      this.leadIn = this.metronome.countIn > 0
       if (this.canPlay(where)) {
         this.start(where)
         return
@@ -344,6 +374,7 @@ export class Player {
   private silence(when?: number): void {
     const playback = this.playback
     this.playback = null
+    this.stopClicks(when)
     for (const node of playback?.nodes ?? []) {
       node.onended = null
       node.stop(when)
@@ -368,8 +399,12 @@ export class Player {
     const context = this.context
     if (!track || !context) return
     // on a sample boundary of the context's clock, a little ahead, so later chunks join on it
-    const at =
+    let at =
       Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
+    // Play with a count-in: its clicks first, the score after them
+    const lead = !handover && this.leadIn ? this.countIn(at) : 0
+    this.leadIn = false
+    at += lead
     if (handover) {
       seconds = wrapPosition(seconds + (at - context.currentTime), this.loop)
       this.silence(at)
@@ -402,6 +437,7 @@ export class Player {
     this.watch(playback, node)
     this.at = from / sr
     this.waiting = false
+    this.startClicks()
     const starters = this.starters
     this.starters = []
     starters.forEach(({ resolve }) => resolve())
@@ -494,6 +530,100 @@ export class Player {
       this.waiting = true
       this.prioritize(where)
     }
+  }
+
+  /** Turn the metronome or the count-in on or off; playing on, the clicks follow at once. */
+  setMetronome(settings: MetronomeSettings): void {
+    this.metronome = { ...settings }
+    this.stopClicks(this.context?.currentTime)
+    this.startClicks()
+  }
+
+  /** The clicks of the current score, worked out again when the score changed. */
+  private clickList(): { list: Click[]; countInSeconds: number } {
+    const doc = this.plain
+    if (doc && this.clicks.doc !== doc) {
+      try {
+        const result = metronomeClicks(arrange(doc), { countIn: 2 })
+        this.clicks = { list: result.clicks, countInSeconds: result.countInSeconds, doc }
+      } catch {
+        this.clicks = { list: [], countInSeconds: 0, doc }
+      }
+    }
+    return this.clicks
+  }
+
+  private click(accent: boolean, when: number): void {
+    const context = this.context!
+    this.clickBuffers ??= {
+      true: this.clickBuffer(true),
+      false: this.clickBuffer(false),
+    }
+    const node = this.node(this.clickBuffers[`${accent}`])
+    node.start(when)
+    this.clickNodes.push({ node, when })
+    // nodes that have sounded are dropped
+    const now = context.currentTime
+    while (this.clickNodes.length > 64 && this.clickNodes[0]!.when < now - 1)
+      this.clickNodes.shift()
+  }
+
+  private clickBuffer(accent: boolean): AudioBuffer {
+    const sr = this.context!.sampleRate
+    const samples = clickSamples(accent, 1, sr)
+    const buffer = this.context!.createBuffer(2, samples.length, sr)
+    buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
+    buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 1)
+    return buffer
+  }
+
+  /** Schedule the count-in's clicks to end at `at`: its length in seconds. */
+  private countIn(at: number): number {
+    const { list } = this.clickList()
+    const bars = this.metronome.countIn
+    const clicks = list.filter((c) => c.countIn)
+    if (!clicks.length) return 0
+    // the list counts in two bars; one bar is its second half
+    const barSeconds = -clicks[0]!.seconds / 2
+    const seconds = barSeconds * bars
+    for (const c of clicks) if (c.seconds >= -seconds - 1e-9) this.click(c.accent, at + seconds + c.seconds)
+    return seconds
+  }
+
+  /** Schedule the metronome's clicks a little ahead of playback, as it goes on. */
+  private startClicks(): void {
+    clearInterval(this.clickTimer)
+    this.clickTimer = undefined
+    const playback = this.playback
+    if (!this.metronome.on || !playback || !this.context) return
+    this.clicksUntil = Math.max(0, this.context.currentTime - playback.at)
+    const tick = () => {
+      const context = this.context
+      if (this.playback !== playback || !context) {
+        clearInterval(this.clickTimer)
+        return
+      }
+      const until = Math.max(0, context.currentTime - playback.at) + CLICK_AHEAD
+      const from = playback.from / playback.track.sampleRate
+      const loop = playback.looped ? this.loop : null
+      for (const c of clicksIn(this.clickList().list, from, this.clicksUntil, until, loop))
+        this.click(c.accent, playback.at + c.at)
+      this.clicksUntil = until
+    }
+    tick()
+    this.clickTimer = setInterval(tick, CLICK_TICK)
+  }
+
+  /** Stop the clicks scheduled from `when` on (all of them without it). */
+  private stopClicks(when?: number): void {
+    clearInterval(this.clickTimer)
+    this.clickTimer = undefined
+    this.clickNodes = this.clickNodes.filter(({ node, when: at }) => {
+      if (when !== undefined && at < when) return true
+      node.stop()
+      node.disconnect()
+      return false
+    })
   }
 
   dispose(): void {

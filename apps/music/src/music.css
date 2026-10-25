@@ -758,6 +758,100 @@
   background: var(--hover);
 }
 
+.music-count-in {
+  height: var(--control-height);
+  max-width: 9rem;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+/* suggested chords: chrome feedback over the paper, never exported */
+.music-chord.preview {
+  color: var(--music-select-edge);
+  background: var(--music-chord-hover);
+}
+.music-track-grip {
+  color: var(--text-tertiary);
+  cursor: grab;
+  user-select: none;
+}
+.music-track-head.drop {
+  box-shadow: 0 -2px 0 var(--accent);
+}
+.music-track-actions {
+  display: flex;
+  gap: 2px;
+  margin-bottom: var(--space-2);
+}
+.music-add-track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+}
+.music-add-track .music-primary {
+  align-self: flex-start;
+}
+.music-transpose fieldset {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  border: none;
+}
+.music-transpose legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+/* the on-screen piano: chrome, so it takes the theme */
+.music-piano {
+  flex: none;
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  background: var(--surface-subtle);
+  --piano-white: 32px;
+}
+.music-piano-keys {
+  position: relative;
+  display: flex;
+  height: 112px;
+  padding: var(--space-1) 0;
+}
+.music-piano-key {
+  flex: none;
+  width: var(--piano-white);
+  height: 100%;
+  padding: 0 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-tertiary);
+  font-size: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.music-piano-key.black {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(var(--white) * var(--piano-white) - var(--piano-white) * 0.3);
+  z-index: 1;
+  width: calc(var(--piano-white) * 0.6);
+  height: 62%;
+  border-color: var(--text);
+  background: var(--text);
+}
+.music-piano-key:hover:not(:disabled) {
+  background: var(--music-selection);
+}
+.music-piano-key:active:not(:disabled) {
+  background: var(--accent);
+}
+
 @media (max-width: 760px) {
   .music-body {
     flex-direction: column;
@@ -794,5 +888,11 @@
   }
   .music-scrubber {
     width: 96px;
+  }
+  .music-piano {
+    --piano-white: 40px;
+  }
+  .music-piano-keys {
+    height: 128px;
   }
 }

@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { musicOpCatalogBody, newScore, type MusicDoc } from '../src'
+import { rejected, sample, undoable } from './helpers'
+
+/** every written pitch of the notes tracks, chord notes included */
+const pitches = (doc: MusicDoc, track: string) =>
+  doc.sections.flatMap((s) =>
+    s.bars.flatMap((b) =>
+      (b.notes[track] ?? []).flatMap((e) => (e.pitch === null ? [] : [e.pitch, ...(e.chord ?? [])])),
+    ),
+  )
+const chords = (doc: MusicDoc) =>
+  doc.sections.flatMap((s) => s.bars.flatMap((b) => (b.chords ?? []).map((c) => c.symbol)))
+
+describe('music ops transpose_piece', () => {
+  it('music ops transpose_piece moves every note, chord symbol and key', () => {
+    const doc = sample()
+    const notes = doc.tracks.filter((t) => t.kind === 'notes').map((t) => t.id)
+    const out = undoable(doc, [
+      { op: 'set_bar', section: doc.sections[0]!.id, bar: 2, key: 'B minor' },
+      { op: 'set_chord', section: doc.sections[0]!.id, bar: 2, beat: 1, symbol: 'D/F#' },
+      { op: 'transpose_piece', semitones: 3 },
+    ])
+    expect(out.global.key).toBe('F major')
+    expect(out.sections[0]!.bars[1]!.key).toBe('D minor')
+    for (const id of notes) expect(pitches(out, id)).toEqual(pitches(doc, id).map((p) => p + 3))
+    // D major chords become F major chords, a slash bass moves with them
+    expect(chords(doc).slice(0, 1)).toEqual(['D'])
+    expect(chords(out)[0]).toBe('F')
+    expect(chords(out)[1]).toBe('F/A')
+    expect(chords(out)).not.toContain('D')
+  })
+
+  it('music ops transpose_piece spells the new key with the fewest accidentals', () => {
+    const key = (from: string, semitones: number) =>
+      undoable(newScore(), [
+        { op: 'set_global', key: from },
+        { op: 'transpose_piece', semitones },
+      ]).global.key
+    expect(key('C major', 1)).toBe('Db major')
+    expect(key('C major', -1)).toBe('B major')
+    expect(key('C major', 6)).toBe('F# major')
+    expect(key('A minor', 1)).toBe('Bb minor')
+    expect(key('A minor', -2)).toBe('G minor')
+    expect(key('A minor', 12)).toBe('A minor')
+  })
+
+  it('music ops transpose_piece leaves drum-voice notes tracks and rejects pitches out of range', () => {
+    const doc = undoable(newScore(), [
+      { op: 'add_track', kind: 'notes', preset: 'kick', id: 'kit' },
+      { op: 'set_note', section: 'a', bar: 1, note: 1, track: 'kit', pitch: 36, dur: '4' },
+      { op: 'add_track', kind: 'notes', id: 'lead' },
+      { op: 'set_note', section: 'a', bar: 1, note: 1, track: 'lead', pitch: 120, dur: '4' },
+    ])
+    const up = undoable(doc, [{ op: 'transpose_piece', semitones: 2 }])
+    expect(pitches(up, 'kit')).toEqual([36])
+    expect(pitches(up, 'lead')).toEqual([122])
+    expect(rejected(doc, [{ op: 'transpose_piece', semitones: 12 }]).error).toMatch(/MIDI 0-127/)
+    expect(musicOpCatalogBody().ops.find((o) => o.op === 'transpose_piece')?.group).toBe('song')
+  })
+})

@@ -544,7 +544,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
 | tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `freeze_track`                                                                                                      |
 | sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
-| song       | `set_global` (bpm, key, time signature), `set_meta`                                                                                                                               |
+| song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
 - `transpose {section, bar?, note?, toBar?, toNote?, steps? | semitones?}` moves a range:
   `steps` moves diatonically in the key (the letter moves, the key signature's accidental
@@ -606,6 +606,13 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   rejected. `splitLyrics(text)` is the pure split.
 - `harmonize {section, bar?, toBar?, track?, voice?}` replaces the chord symbols of the
   bars (default the whole section) with the harmonizer's suggestions (Harmonizer).
+- `transpose_piece {semitones}` (−24 to 24) transposes the whole piece chromatically: every
+  note of every notes track (chord notes, tie pitches and ornament auxiliaries with it),
+  except tracks whose preset is a drum voice (their notes are kit places); every chord
+  symbol (its root and slash bass spelled in the bar's new key); the global key and every
+  bar's key change. A new key takes the tonic with the fewest accidentals: C, D♭, D, E♭,
+  E, F, F♯, G, A♭, A, B♭, B in major and C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B in minor.
+  Auto tracks follow the chords. A note moved outside MIDI 0–127 rejects the batch.
 - The track ops are in Tracks; `paste`, `delete_notes` and `clear_bars` in Clipboard.
 
 ## Tracks
@@ -2054,8 +2061,11 @@ score and score images`, checks each of the four downloads is non-empty and of i
   mute and solo; the master (reverb, drive, gain, limiter, and "Gentle compression" with
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
-  composer, tempo, key, time signature); the Marks tab (Editing marks).
-- **Transport**: play, stop, loop, a position scrubber, tempo. Playback renders in a
+  composer, key, time signature, pickup, Show tempo on the score, the changes at the
+  selected bar); the Marks tab (Editing marks). The Tracks tab adds, deletes, copies and
+  reorders tracks (Tracks in the panel).
+- **Transport**: play, stop, loop, a position scrubber, the metronome and count-in
+  (Metronome in the transport), the tempo (a BPM field). Playback renders in a
   module Worker (same origin, `worker-src 'self'`) and plays through
   `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
@@ -2320,9 +2330,120 @@ New Song opens a starter, not an empty page (owner, 2026-10-23): eight bars in C
 4/4, chords C – G – Am – F twice, the default pad, arpeggio, bass and drum tracks
 playing, and an empty melody track, so Play makes music at once and only the melody is
 left to write (`apps/music/src/starter.ts`). While no notes track has a note, a banner
-says so and offers **Open the example song** (and, once the music library is on this
-branch, **Music library…**). Test: `starts a new song from a starter that plays: chords
-and accompaniment, no melody` (`apps/music/tests/mount.test.ts`).
+says so and offers **Open the example song** and **Music library…**. Test: `starts a
+new song from a starter that plays: chords and accompaniment, no melody`
+(`apps/music/tests/mount.test.ts`).
+
+- **The example song** is Pachelbel's Canon from the music library (owner, 2026-10-25;
+  `classical-pachelbel-canon`, fetched through `@gladoffice/music-library/files` from our
+  own origin when asked for, never bundled). It opens in its own tab named after its
+  title, unsaved; a failed fetch says so and leaves the editor as it was. New documents
+  still start from the C major starter. The File menu keeps **Open the example song**.
+- **Music library**: the toolbar has a library button (label "Library", tooltip "Open a
+  piece from the music library") beside the File menu, which asks the shell for the
+  library view as File › Music library… does. Home's Music card already has the
+  library's corner button (music-library.md, Shell), which is its "start from the
+  library" entry.
+
+### Tracks in the panel
+
+The Tracks tab manages the tracks with the core track ops (Tracks), each one undoable
+step (owner, 2026-10-25):
+
+- **Add**: under the tracks, "New track" (Notes, or an accompaniment role: Pad,
+  Arpeggio, Bass line, Kick, Snare, Hi-hat) and "Instrument" (Default instrument, or any
+  preset) and **Add track** run `add_track` (`kind`, `role`, `drum`, `preset`).
+- **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
+  `delete_track` (refused for the last track; the status bar says that undo brings it
+  back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another
+  one's header to put it there; the buttons are the keyboard way.
+- **Convert to notes** (`freeze_track`) stays on the accompaniment hint (One score).
+
+### Suggest chords
+
+The toolbar's **Suggest chords** button (tooltip: "Suggest chords from the melody, for the
+selected bars or the whole song") runs the harmonizer, rule-based, no AI (owner,
+2026-10-25; `apps/music/src/suggest.ts`). It is shown only when the score has an auto
+(accompaniment) track and a notes track.
+
+- **Scope**: the selected bars (bars picked on the strip, or the bars of the selected
+  notes), one `harmonize` op per section span; with nothing selected, the whole piece:
+  per section, one `harmonize` from the first to the last bar where the edited notes
+  track has a note, so bars before and after the melody (and sections without one) keep
+  their chords.
+- **Preview**: the suggested chords replace the bars' chord symbols on the score in the
+  selection colour (chrome feedback, never exported), and a banner says "The suggested
+  chords are shown in colour." with **Accept** and **Cancel**. Nothing changes until
+  Accept, which applies the ops as one undo step; the accompaniment follows the new
+  chords at once (it is drawn and played from them). Any edit or Cancel drops the
+  preview; with no melody to work from the status bar says so.
+
+### Metronome in the transport
+
+The transport has a **Metronome** toggle and a **Count-in** menu (No count-in, 1 bar,
+2 bars) (owner, 2026-10-25). Both are this browser's preferences
+(`localStorage['gladoffice-music-metronome']` `on`/`off` and
+`['gladoffice-music-count-in']` `0`/`1`/`2`, wrapped in try/catch), never the document's
+(Metronome and count-in).
+
+- The player takes the clicks from the core (`metronomeClicks` over `arrange()`, the
+  click sound `clickSamples`) and schedules them under the playing audio a quarter
+  second ahead, so they follow tempo changes, loops and seeks, and turning the metronome
+  on or off while playing takes effect at once. It does not keep a whole-piece click
+  buffer (`renderMetronome` stays for exports that ask for the click): for a long piece
+  that buffer would double the audio memory.
+- **Count-in**: Play (not a seek or an edit) first plays the count-in's clicks, in the
+  first bar's meter at the opening tempo, then starts the score; the cursor waits at
+  the play position meanwhile. The count-in plays whether the metronome is on or not.
+- Tests: `music metronome counts in before the score and clicks each beat while
+  playing`, `music metronome schedules clicks inside a loop as it wraps`
+  (`apps/music/tests/player.test.ts`).
+
+### Piano keyboard
+
+The palette's **Piano keyboard** toggle (`aria-expanded`) shows a keyboard under the
+score, C2 to C7, scrolled so middle C is near its start; it scrolls sideways on narrow
+screens, where its keys are larger (40 px white keys). The choice is kept per browser
+(`localStorage['gladoffice-music-piano']`). A key writes its pitch at the cursor with the
+note-entry model: on a rest the palette's input value, on a note its pitch only, then
+auto-advance, and play on entry sounds it; with nothing selected it starts at the
+track's first event. Shift+click adds the pitch to the selected note's chord. Keys are
+buttons named by their pitch as the key spells it ("C#4"), C keys labelled. Chrome
+tokens only.
+
+### Transpose
+
+The toolbar's **Transpose** button opens a small dialog: **Whole song** or
+**Selection** (the default when notes or bars are selected) and an interval, "Up: minor
+second" to "Up: octave" and "Down: minor second" to "Down: octave". **Apply** is one
+step: the whole song runs `transpose_piece` (notes, chord symbols and keys); selected
+notes run `transpose {semitones}` over their range; selected bars run `transpose` over
+those bars of every notes track (chords and keys stay).
+
+### Song settings: key, time, pickup and tempo
+
+- **Tempo lives in the transport** (owner, 2026-10-25): the BPM field there is the
+  song's tempo (`set_global {bpm}`); the Song tab has no tempo field. The score shows no
+  opening tempo mark unless **Show tempo on the score** (Song tab, off by default) is
+  on; tempo changes written in bars (`tempo`, ramps, mid-bar tempos) always show. The
+  choice is remembered per document in this browser
+  (`localStorage['gladoffice-music-tempo-mark:<file id>']`) and the PDF and image
+  exports follow it (`ScoreExportOptions.tempo`, default off; the CLI's `music render`
+  too).
+- **Key and time signature** of the song stay in the Song tab (`set_global`).
+- **Pickup (anacrusis)**: None, or 1 to n−1 beats of the time signature ("1/4", "2/4",
+  …) for the first bar of the first played section (`set_bar {partial}`).
+- **Changes at bar N**: with a bar selected, its key change, time signature change
+  (each "No change" or a value) and tempo change (empty is none), through `set_bar`.
+
+Tests (`apps/music/tests/ui2.test.ts`): `music tracks: add, duplicate, reorder and
+delete as undoable steps`, `music suggest chords previews in colour and accepts as one
+undo step`, `music suggest chords covers the selected bars only and is hidden without
+auto tracks`, `music transpose: the whole song by an interval, or the selection`,
+`music piano keyboard writes notes at the cursor and adds chord notes with Shift`,
+`music song tab sets the pickup, changes at a bar and the tempo mark toggle`, `music
+score hides the tempo mark unless Show tempo is on`, `music Open example opens
+Pachelbel's Canon from the library`.
 
 ### Editing marks
 
@@ -2627,6 +2748,9 @@ Decided by the owner, not built yet:
 - `music harmonizer harmonizes a minor tune with i, iv, V and i`
 - `music harmonizer is deterministic and scores its alternatives`
 - `music ops harmonize replaces the chords of the range in one step`
+- `music ops transpose_piece moves every note, chord symbol and key`
+- `music ops transpose_piece spells the new key with the fewest accidentals`
+- `music ops transpose_piece leaves drum-voice notes tracks and rejects pitches out of range`
 - `music metronome clicks each beat, accents beat 1 and follows tempo changes`
 - `music metronome counts in one or two bars at the opening tempo and meter`
 - `music metronome clicks dotted quarters in 6/8 and counts a pickup back from its end`

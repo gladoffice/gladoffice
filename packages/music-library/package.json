@@ -7,7 +7,8 @@
   "description": "GladOffice music library: the import tool, the served pieces, catalogue, facets, search, preview and the library view",
   "exports": {
     ".": "./src/index.ts",
-    "./view": "./src/view.ts"
+    "./view": "./src/view.ts",
+    "./files": "./src/files.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

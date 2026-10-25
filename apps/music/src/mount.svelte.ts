@@ -24,6 +24,7 @@ import {
   type OfficeFile,
   type SaveFormat,
 } from '@gladoffice/platform'
+import { LibraryFiles } from '@gladoffice/music-library/files'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio } from './audio-encode'
 import { createMusicAgentSurface } from './agent/surface'
@@ -72,9 +73,10 @@ function nameFor(title: string, fallback: string): string {
   return `${base || fallback}.${MUSIC_EXTENSION}`
 }
 
-/** The example song, loaded only when asked for. */
+/** The example song: Pachelbel's Canon from the music library, fetched when asked for. */
+export const EXAMPLE_PIECE = 'classical-pachelbel-canon'
 async function exampleScore(): Promise<{ doc: MusicDoc; bytes: Uint8Array }> {
-  const text = (await import('../../../fixtures/music/morning-light.gladmusic?raw')).default
+  const text = await new LibraryFiles().piece(EXAMPLE_PIECE)
   return { doc: parseMusicFile(text), bytes: new TextEncoder().encode(text) }
 }
 
@@ -194,8 +196,9 @@ export async function mountEditor(
       bytes = await exportScore($state.snapshot(controller.doc), format as 'pdf', {
         lang: props.lang,
         strings: props.strings,
-        // the export follows the score's Show accompaniment tracks
+        // the export follows the score's Show accompaniment tracks and Show tempo
         accompaniment: props.accompaniment,
+        tempo: props.showTempo,
       })
     } else {
       const buffer = await player.current()
@@ -221,8 +224,25 @@ export async function mountEditor(
   } catch {
     // storage blocked: shown
   }
+  // so is showing the opening tempo mark, off by default (Tempo in the transport)
+  const tempoKey = `gladoffice-music-tempo-mark:${original?.id ?? untitledId}`
+  let storedTempo = false
+  try {
+    storedTempo = localStorage.getItem(tempoKey) === 'on'
+  } catch {
+    // storage blocked: hidden
+  }
   const props = $state({
     accompaniment: storedAccompaniment,
+    showTempo: storedTempo,
+    onShowTempo(show: boolean) {
+      props.showTempo = show
+      try {
+        localStorage.setItem(tempoKey, show ? 'on' : 'off')
+      } catch {
+        // storage blocked: the choice lasts while the tab is open
+      }
+    },
     onAccompaniment(show: boolean) {
       props.accompaniment = show
       try {
@@ -297,12 +317,22 @@ export async function mountEditor(
       }
     },
     async onOpenExample() {
-      const example = await exampleScore()
-      // the example opens in its own tab, named and unedited
+      let example: Awaited<ReturnType<typeof exampleScore>>
+      try {
+        example = await exampleScore()
+      } catch (error) {
+        await context.platform.dialogs.alert(
+          translate(props.strings, 'exampleFailed', {
+            reason: error instanceof Error ? error.message : String(error),
+          }),
+        )
+        return
+      }
+      // the example opens in its own tab, named after the piece and unedited
       if (context.openNew)
         context.openNew({
           id: crypto.randomUUID(),
-          name: 'Morning Light.gladmusic',
+          name: nameFor(example.doc.meta.title, translate(props.strings, 'untitledTitle')),
           bytes: example.bytes,
           mimeType: MUSIC_MIME,
           lastModified: Date.now(),

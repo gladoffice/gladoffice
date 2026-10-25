@@ -250,7 +250,12 @@ const restBar = (ticks: number): StaffEvent[] =>
  * written, each bar once; notes tracks as written and, with `accompaniment`, the auto
  * tracks from the arranger's events of the bar's first pass, in a lighter ink.
  */
-export function layoutScore(doc: MusicDoc, width: number, accompaniment = true): LaidSystem[] {
+export function layoutScore(
+  doc: MusicDoc,
+  width: number,
+  accompaniment = true,
+  tempo = false,
+): LaidSystem[] {
   const hasAuto = accompaniment && doc.tracks.some((t) => t.kind === 'auto')
   const score = hasAuto ? fullScore(doc) : null
   const staves: FullStaff[] = score
@@ -272,7 +277,7 @@ export function layoutScore(doc: MusicDoc, width: number, accompaniment = true):
   )
   let index = 0
   const flow: FlowBar[] = doc.sections.flatMap((section) => {
-    const contexts = sectionNotation(doc, section)
+    const contexts = sectionNotation(doc, section, tempo)
     return section.bars.map((bar, i) => {
       const at = index++
       const pass = passes[at]!

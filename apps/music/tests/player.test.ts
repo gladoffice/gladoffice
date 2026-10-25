@@ -31,6 +31,7 @@ let resume: () => Promise<void>
 class TestAudioContext {
   state = 'suspended'
   currentTime = 0
+  sampleRate = 44_100
   destination = {}
   resume() {
     return resume()
@@ -178,5 +179,41 @@ describe('music player cancellation', () => {
     const result = outcome(subject.current())
     subject.dispose()
     expect(await result).toContain('closed')
+  })
+})
+
+describe('music metronome in the transport', () => {
+  it('music metronome counts in before the score and clicks each beat while playing', async () => {
+    const subject = player()
+    const doc = score()
+    doc.global.bpm = 120
+    subject.setMetronome({ on: true, countIn: 1 })
+    subject.render(doc, 0)
+    await vi.runOnlyPendingTimersAsync()
+    RenderWorker.latest.settle()
+    await subject.play()
+    const times = starts.mock.calls.map((call) => call[0] as number)
+    // four count-in clicks half a second apart, then the score and its beat-1 click two seconds later
+    const first = times[0]!
+    expect(times.slice(0, 4).map((t) => +(t - first).toFixed(3))).toEqual([0, 0.5, 1, 1.5])
+    expect(times.slice(4).map((t) => +(t - first).toFixed(3))).toContain(2)
+    expect(subject.position()).toBe(0)
+  })
+
+  it('music metronome schedules clicks inside a loop as it wraps', async () => {
+    const { clicksIn } = await import('../src/metronome')
+    const clicks = [0, 0.5, 1, 1.5].map((seconds, k) => ({
+      seconds,
+      beat: k,
+      accent: k === 0,
+      countIn: false,
+    }))
+    expect(clicksIn(clicks, 0.25, 0, 2, { start: 0.5, end: 1.5 })).toEqual([
+      { at: 0.25, accent: false },
+      { at: 0.75, accent: false },
+      { at: 1.25, accent: false },
+      { at: 1.75, accent: false },
+    ])
+    expect(clicksIn(clicks, 0, 0.6, 1.2, null)).toEqual([{ at: 1, accent: false }])
   })
 })
