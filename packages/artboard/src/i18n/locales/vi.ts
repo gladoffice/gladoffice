@@ -711,7 +711,7 @@ export default {
   'Click to add text': 'Bấm để thêm văn bản',
   'Paste as picture': 'Dán dưới dạng hình ảnh',
   'Slide Sorter': 'Phân loại Trang chiếu',
-  Normal: 'Bình thường',
+  Normal: 'Thường',
   'Chart styles': 'Kiểu biểu đồ',
   'Chart type': 'Loại biểu đồ',
   Clustered: 'Theo nhóm',

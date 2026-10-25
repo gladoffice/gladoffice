@@ -382,7 +382,7 @@ export const vi = {
   appHiddenText: 'Ẩn',
   appCharScale: 'Tỷ lệ (%)',
   appCharSpacing: 'Khoảng cách',
-  appCharSpacingNormal: 'Bình thường',
+  appCharSpacingNormal: 'Thường',
   appCharSpacingExpanded: 'Mở rộng',
   appCharSpacingCondensed: 'Thu hẹp',
   appCharPosition: 'Vị trí',

@@ -156,7 +156,7 @@ export default {
   steps: 'Pas',
   stepN: 'Pas {n}',
   arpRate: 'Vitesse',
-  register: 'Note la plus grave',
+  register: 'Note basse',
   soundParameters: 'Son',
   reverb: 'Réverbération',
   reverbDecay: 'Déclin',

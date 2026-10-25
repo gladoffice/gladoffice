@@ -152,7 +152,7 @@ export const fr = {
   ribbonStyleEmphasis: 'Accentuation',
   ribbonStyleIntenseEmphasis: 'Accentuation intense',
   ribbonStyleHeadingN: 'Titre {n}',
-  ribbonStyleNoSpacing: 'Sans interligne',
+  ribbonStyleNoSpacing: 'Sans esp.',
   ribbonStyleTitle: 'Titre',
   ribbonStyleSubtitle: 'Sous-titre',
   ribbonStyleSubtleEmphasis: 'Accentuation discrète',

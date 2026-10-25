@@ -155,7 +155,7 @@ export default {
   steps: 'Шаги',
   stepN: 'Шаг {n}',
   arpRate: 'Скорость',
-  register: 'Самая низкая нота',
+  register: 'Нижняя нота',
   soundParameters: 'Звук',
   reverb: 'Реверберация',
   reverbDecay: 'Затухание',

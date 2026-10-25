@@ -151,7 +151,7 @@ export const pl = {
   ribbonStyleEmphasis: 'Uwydatnienie',
   ribbonStyleIntenseEmphasis: 'Uwydatnienie intensywne',
   ribbonStyleHeadingN: 'Nagłówek {n}',
-  ribbonStyleNoSpacing: 'Bez odstępów',
+  ribbonStyleNoSpacing: 'Bez odst.',
   ribbonStyleTitle: 'Tytuł',
   ribbonStyleSubtitle: 'Podtytuł',
   ribbonStyleSubtleEmphasis: 'Wyróżnienie delikatne',
