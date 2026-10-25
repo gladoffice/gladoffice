@@ -187,6 +187,21 @@ export interface NoteEvent {
   chordVel?: number[]
   /** sustain pedal marks inside the event */
   pedalAt?: PedalAt[]
+  /** sung syllables, one per verse, in verse order */
+  lyric?: Lyric[]
+  /** the chord's pitches sound as one voice of the instrument, as an auto pad's chord does */
+  blend?: true
+}
+/** Where a syllable sits in its word; a whole word has none (docs/spec/music.md, Lyrics). */
+export type Syllabic = 'begin' | 'middle' | 'end'
+export const LYRIC_VERSES = 8
+export interface Lyric {
+  text: string
+  /** 1 to 8; 1 when omitted */
+  verse?: number
+  syllabic?: Syllabic
+  /** the syllable holds over the following notes (a melisma line) */
+  extend?: true
 }
 export interface ChordSlot {
   /** 1-based whole beat of the bar */

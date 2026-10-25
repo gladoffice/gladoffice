@@ -77,10 +77,6 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     ),
     await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
   ],
-  lyrics: async () => [
-    await importMusicXml(xml(q('C', '<lyric><text>Ah</text></lyric>') + q('D') + q('E') + q('F'))),
-    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
-  ],
   fingering: async () => [
     await importMusicXml(
       xml(
@@ -143,7 +139,7 @@ describe('harmless deviations', () => {
     }
     // the rule fills `explained` for those kinds only, and keeps a person's explanation
     const report: InterchangeNote[] = [
-      { kind: 'dropped', part: 'P', measure: 3, what: 'lyrics' },
+      { kind: 'dropped', part: 'P', measure: 3, what: 'fingering' },
       {
         kind: 'approximated',
         part: 'P',
@@ -166,7 +162,7 @@ describe('harmless deviations', () => {
     ]
     const explained = explainHarmless(report)
     expect(explained.map((n) => n.explained)).toEqual([
-      `harmless by rule: lyrics are text (${HARMLESS_RULE})`,
+      `harmless by rule: fingering is not sound (${HARMLESS_RULE})`,
       `harmless by rule: rests fill a gap between notes (${HARMLESS_RULE})`,
       undefined,
       undefined,

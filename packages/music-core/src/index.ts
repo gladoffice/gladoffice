@@ -53,3 +53,10 @@ export type { ImportOptions, ImportResult, InterchangeNote } from './interchange
 export { HARMLESS, explainHarmless, harmlessEntry } from './interchange/report'
 export type { MixNote } from './interchange/import-mix'
 export { programForPreset, presetForProgram } from './interchange/gm'
+export {
+  clickBeats,
+  metronomeClicks,
+  renderMetronome,
+  type Click,
+  type MetronomeOptions,
+} from './metronome'

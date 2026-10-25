@@ -10,6 +10,7 @@ import { DRUM_PRESETS, effectiveParams, type MusicDoc, type Track } from '../mod
 import { renderVoice, voiceSeconds } from './instruments'
 import { voiceOf } from './instruments/index'
 import { applyMaster, compressorFor } from './master'
+import { renderMetronome, type MetronomeOptions } from '../metronome'
 import { hash32, mulberry32 } from './prng'
 import { reverbPlan, reverberate } from './reverb'
 
@@ -204,6 +205,11 @@ export interface RenderOptions {
   /** seconds; default the end */
   to?: number
   sampleRate?: number
+  /**
+   * mix the metronome's clicks in after the master, and from the piece's start put the
+   * count-in before it (docs/spec/music.md, Metronome and count-in); off by default
+   */
+  metronome?: MetronomeOptions
 }
 export interface StereoBuffer {
   left: Float32Array
@@ -251,7 +257,36 @@ export function renderScore(doc: MusicDoc, options: RenderOptions = {}): StereoB
   if (doc.master.reverb.wet > 0)
     reverberate(plan, sendL, sendR, left, right, s0, doc.master.reverb.wet)
   applyMaster(doc.master, left, right, sr)
-  if (s0 === from) return { left, right, sampleRate: sr }
   const skip = Math.min(from, s1) - s0
-  return { left: left.slice(skip), right: right.slice(skip), sampleRate: sr }
+  const out =
+    s0 === from
+      ? { left, right, sampleRate: sr }
+      : { left: left.slice(skip), right: right.slice(skip), sampleRate: sr }
+  return options.metronome ? withClicks(doc, arrangement, out, from, options.metronome) : out
+}
+
+/** The score with the metronome's clicks added, and the count-in before a render from 0. */
+function withClicks(
+  doc: MusicDoc,
+  arrangement: Arrangement,
+  score: StereoBuffer,
+  from: number,
+  options: MetronomeOptions,
+): StereoBuffer {
+  const sr = score.sampleRate
+  const countIn = from === 0 ? options.countIn : 0
+  const clicks = renderMetronome(doc, { ...options, countIn, sampleRate: sr, arrangement })
+  const lead = Math.round(clicks.countInSeconds * sr)
+  const n = lead + score.left.length
+  const left = new Float32Array(n)
+  const right = new Float32Array(n)
+  left.set(score.left, lead)
+  right.set(score.right, lead)
+  // the clicks' buffer starts at the count-in; a later render starts at `from`
+  const shift = from - lead
+  for (let i = Math.max(0, shift); i < clicks.left.length && i - shift < n; i++) {
+    left[i - shift] = left[i - shift]! + clicks.left[i]!
+    right[i - shift] = right[i - shift]! + clicks.right[i]!
+  }
+  return { left, right, sampleRate: sr }
 }

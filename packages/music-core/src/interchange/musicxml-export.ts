@@ -302,6 +302,9 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         part: track.name,
         what: 'synthesizer instrument parameters and mixer settings',
       })
+  for (const track of doc.tracks)
+    if (bars.some(({ bar }) => bar.notes[track.id]?.some((e) => e.blend)))
+      report.push({ kind: 'dropped', part: track.name, what: 'blended chord sound' })
   const parts = doc.tracks.map((track, ti) => {
     const id = `P${ti + 1}`
     let divisions = 1
@@ -441,6 +444,9 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 ...(e.arp ? [`<arpeggiate${e.arp === 'down' ? ' direction="down"' : ''}/>`] : []),
               ]
               if (own.length) content += tag('notations', own.join(''))
+              if (!pi)
+                for (const l of e.lyric ?? [])
+                  content += `<lyric number="${l.verse ?? 1}"><syllabic>${l.syllabic ?? 'single'}</syllabic><text>${x(l.text)}</text>${l.extend ? '<extend/>' : ''}</lyric>`
               content += '</note>'
             }
           })
