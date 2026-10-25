@@ -55,7 +55,7 @@ export { importAbc, exportAbc, abcTunes, type AbcImportOptions } from './interch
 export type { ImportOptions, ImportResult, InterchangeNote } from './interchange/report'
 export { HARMLESS, explainHarmless, harmlessEntry } from './interchange/report'
 export type { MixNote } from './interchange/import-mix'
-export { programForPreset, presetForProgram } from './interchange/gm'
+export { drumKeyForPreset, programForPreset, presetForProgram } from './interchange/gm'
 export {
   CLIP_FORMAT,
   CLIP_MIME,

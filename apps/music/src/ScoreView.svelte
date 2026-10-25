@@ -17,6 +17,7 @@
   } from '@gladoffice/music-core'
   import { sameAddress, type Address, type MusicController } from './controller.svelte'
   import { voiceView } from './entry'
+  import { drumPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { cursorX, tickAtX, type LaidSystem } from './layout'
   import { playbackAt, secondsAtBar, type BarRange } from './loop'
@@ -213,6 +214,10 @@
     Math.max(-9, Math.min(17, Math.round((y - staff.top) / halfSpace(staff))))
 
   function pitchAt(staff: DrawnStaff, y: number, bar: DrawnBar): number {
+    if (staff.clef === 'percussion') {
+      const preset = controller.doc.tracks.find((t) => t.id === staff.track)?.instrument.preset
+      return preset ? drumPitch(preset) : 38
+    }
     const steps = stepAt(staff, y)
     // the top line: F5 on the treble clef, A3 on the bass clef
     const diatonic = (staff.clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps

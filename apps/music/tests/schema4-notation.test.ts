@@ -10,7 +10,7 @@ import {
 } from '@gladoffice/music-core'
 import { fullScore, layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
-import { staffVoices, fromNote } from '../src/staff-events'
+import { drumPitch, staffVoices, fromNote } from '../src/staff-events'
 
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = (() => ({
@@ -196,5 +196,17 @@ describe('music schema 4 notation', () => {
       expect(xs.at(-1)!).toBeLessThan(first!.x + first!.width)
       expect(first!.width).toBeGreaterThan(second!.width)
     })
+  })
+})
+
+describe('a click on a drum staff', () => {
+  it('writes the preset General MIDI key, not a treble pitch', () => {
+    expect(drumPitch('kickDrum')).toBe(36)
+    expect(drumPitch('snareDrum')).toBe(38)
+    expect(drumPitch('hiHat')).toBe(42)
+    expect(drumPitch('kick')).toBe(36)
+    expect(drumPitch('hat')).toBe(42)
+    expect(drumPitch('triangle')).toBe(81)
+    expect(drumPitch('toms')).toBe(45)
   })
 })
