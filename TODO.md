@@ -11,8 +11,7 @@
 ## Before launch
 
 - [ ] Music exports: FLAC, PDF score, SVG/PNG; Classical masterpieces collection (2026-10-25) — branch: feat/music-exports
-- [ ] Music editor UI part 2: tracks, clipboard, note drag, lyrics, chord suggestions, metronome (2026-10-25) — spec: docs/spec/music.md#tracks
-- [ ] Music UI from the gap list: letter keys, ties across bars, transpose, zoom, practice speed (2026-10-25) — spec: docs/research/music-editor-gaps.md
+- [ ] Music editor UI part 2: add/delete/duplicate/move tracks, chord-suggest button, metronome, on-screen piano keyboard, transpose and key/time/tempo/pickup controls (2026-10-25) — spec: docs/spec/music.md#tracks
 - [ ] Music tempo in the transport; "Show tempo on the score" toggle, off by default (2026-10-25)
 - [ ] CLI `music render` FLAC/PDF/PNG and ABC in `convert`/`create_music` (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
@@ -72,6 +71,7 @@
 
 ## After launch
 
+- [ ] Music: zoom, slow practice playback, a lyrics entry UI (`set_lyric` already works for the AI and MCP) (owner, 2026-10-25) — spec: docs/research/music-editor-gaps.md
 - [ ] Music editor: Web MIDI input, real-time recording, piano roll, drum grid, manual clefs (2026-10-25) — spec: docs/research/music-editor-gaps.md
 - [ ] Singing voice: a licence-clean robot singer first (2026-10-25) — spec: docs/spec/music.md#later-versions — branch: feat/music-voice
 - [ ] `.gladsound` declarative sound documents (2026-10-24) — spec: docs/spec/sound-effects.md#later-gladsound-documents
