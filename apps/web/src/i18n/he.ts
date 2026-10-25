@@ -150,6 +150,7 @@ export default {
   discardRecovery: 'מחיקה',
   restored:
     'קבצים ששוחזרו מהשחזור המקומי: {n}. כדאי לשמור עותק כדי לשמור על העבודה מחוץ לדפדפן הזה.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',
   updateReady: 'עדכון של GladOffice מוכן.',
   newVersionReload: 'זמינה גרסה חדשה. טען מחדש כדי להמשיך.',

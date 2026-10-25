@@ -156,6 +156,7 @@ export default {
   discardRecovery: 'Buang',
   restored:
     'File yang dipulihkan dari pemulihan lokal: {n}. Simpan salinan untuk menjaga pekerjaan Anda di luar browser ini.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Tab yang terbuka tidak dapat dipulihkan: {error}',
   updateReady: 'Pembaruan GladOffice sudah siap.',
   newVersionReload: 'Versi baru tersedia. Muat ulang untuk melanjutkan.',

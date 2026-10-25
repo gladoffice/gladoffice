@@ -120,6 +120,18 @@ export function installEntryVisible({ app, standalone }: InstallSituation): bool
 }
 
 /**
+ * Safari removes a site's storage, recovery copies included, after seven days without a
+ * visit unless the app is installed (docs/spec/quality.md, Data safety, Limits).
+ */
+export function copiesExpire({
+  app,
+  standalone,
+  browser,
+}: InstallSituation & { browser: Browser }): boolean {
+  return installEntryVisible({ app, standalone }) && browser === 'safari'
+}
+
+/**
  * The one-time hint on Home: as the entry, unless dismissed, and never where the
  * browser cannot install (desktop Firefox outside Windows) unless it offered a prompt.
  */

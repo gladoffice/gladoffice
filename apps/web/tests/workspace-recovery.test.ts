@@ -642,3 +642,21 @@ it('a recovery copy that cannot be written is reported once and the tab stays un
   expect(f.notify.mock.calls[0]![1]).toBe(true)
   expect(tab.dirty).toBe(true)
 })
+
+it('in Safari the restore notices say copies last 7 days unless installed', async () => {
+  await workspace.restoreSession('home')
+  const tab = workspace.createTab('code')
+  const context = await mount(tab, () => officeFile('new-note', 'Untitled.md', 'typed'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  for (const safari of [false, true]) {
+    vi.resetModules()
+    f.notify.mockClear()
+    workspace = await import('../src/lib/workspace.svelte')
+    const { install } = await import('../src/lib/install.svelte')
+    install.copiesExpire = safari
+    await workspace.restoreSession('home')
+    expect(notified()).toContain(safari ? 'restored safariKeepsCopies' : 'restored')
+  }
+})

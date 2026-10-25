@@ -3,6 +3,7 @@
 // own code loads only when it first opens.
 import { platform } from '@gladoffice/platform'
 import {
+  copiesExpire,
   detectPlatform,
   guideFor,
   installEntryVisible,
@@ -10,6 +11,7 @@ import {
   isStandalone,
   readHintDismissed,
   writeHintDismissed,
+  type Browser,
   type Guide,
 } from '../install'
 
@@ -32,15 +34,24 @@ export const install = $state<{
   hintDismissed: boolean
   /** the guide dialog is open */
   open: boolean
-}>({ prompt: undefined, installed: false, hintDismissed: false, open: false })
+  /** Safari outside the installed app: recovery copies last 7 days without a visit */
+  copiesExpire: boolean
+}>({ prompt: undefined, installed: false, hintDismissed: false, open: false, copiesExpire: false })
 
 let guide: Guide = 'chromium'
+let browser: Browser = 'other'
+const updateCopiesExpire = () => {
+  install.copiesExpire = copiesExpire({ app: platform.app, standalone: install.installed, browser })
+}
 
 /** Start listening as early as possible: Chromium fires the prompt event once, soon after load. */
 export function watchInstall(): void {
   install.installed = standalone()
   install.hintDismissed = readHintDismissed(() => localStorage)
-  guide = guideFor(detectPlatform(navigator))
+  const detected = detectPlatform(navigator)
+  guide = guideFor(detected)
+  browser = detected.browser
+  updateCopiesExpire()
   window.addEventListener('beforeinstallprompt', (event) => {
     // keep the browser's own banner away; the shell offers the prompt on request
     event.preventDefault()
@@ -49,6 +60,7 @@ export function watchInstall(): void {
   window.addEventListener('appinstalled', () => {
     install.installed = true
     install.prompt = undefined
+    updateCopiesExpire()
   })
 }
 

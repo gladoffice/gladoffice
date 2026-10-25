@@ -156,6 +156,7 @@ export default {
   discardRecovery: '버리기',
   restored:
     '로컬 복구에서 파일 {n}개를 복원했습니다. 이 브라우저 밖에도 작업을 보존하려면 사본을 저장하세요.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: '열린 탭을 복원할 수 없습니다: {error}',
   updateReady: 'GladOffice 업데이트가 준비되었습니다.',
   newVersionReload: '새 버전이 있습니다. 계속하려면 새로고침하세요.',

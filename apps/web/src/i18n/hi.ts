@@ -154,6 +154,7 @@ export default {
   discardRecovery: 'मिटाएँ',
   restored:
     'लोकल रिकवरी से वापस लाई गई फ़ाइलें: {n}। इस ब्राउज़र के बाहर अपना काम रखने के लिए एक कॉपी सहेजें।',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'खुले टैब वापस नहीं लाए जा सके: {error}',
   updateReady: 'GladOffice का अपडेट तैयार है।',
   newVersionReload: 'नया संस्करण उपलब्ध है। जारी रखने के लिए रीलोड करें।',

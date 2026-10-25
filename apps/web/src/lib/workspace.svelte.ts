@@ -60,6 +60,7 @@ import { theme } from './theme.svelte'
 import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 import { openMusicLibrary } from './music-library.svelte'
+import { install } from './install.svelte'
 import { pageBridge } from './page-bridge.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
@@ -1339,6 +1340,10 @@ export function startWorkspace(): void {
   })
 }
 
+/** Safari outside the installed app drops the copies after 7 days (docs/spec/quality.md). */
+const withCopiesLimit = (text: string): string =>
+  install.copiesExpire ? `${text} ${t('safariKeepsCopies')}` : text
+
 /**
  * Recovery copies no restored tab claims, offered once in one notice (docs/spec/shell.md,
  * Recovery): Restore opens them all, Discard removes each one no window rewrote since.
@@ -1347,9 +1352,11 @@ function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]):
   const [first] = unclaimed
   notify(
     () =>
-      unclaimed.length === 1
-        ? t('recoveryAvailable', { name: first!.recovery.name })
-        : t('recoveryAvailableMany', { n: unclaimed.length }),
+      withCopiesLimit(
+        unclaimed.length === 1
+          ? t('recoveryAvailable', { name: first!.recovery.name })
+          : t('recoveryAvailableMany', { n: unclaimed.length }),
+      ),
     false,
     [
       {
@@ -1417,7 +1424,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,
         false,
       )
-    if (recovered) notify(() => t('restored', { n: recovered }))
+    if (recovered) notify(() => withCopiesLimit(t('restored', { n: recovered })))
   } catch (error) {
     notify(() => t('restoreTabsFailed', { error: messageForError(error) }), true)
   } finally {

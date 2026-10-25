@@ -157,6 +157,7 @@ export default {
   discardRecovery: '破棄',
   restored:
     'ローカル復元から{n}個のファイルを復元しました。このブラウザーの外にも作業を残すにはコピーを保存してください。',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
   updateReady: 'GladOfficeのアップデートがあります。',
   newVersionReload: '新しいバージョンがあります。続行するには再読み込みしてください。',

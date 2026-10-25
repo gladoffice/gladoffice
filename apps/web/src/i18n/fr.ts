@@ -161,6 +161,7 @@ export default {
   discardRecovery: 'Supprimer',
   restored:
     'Fichiers restaurés depuis la récupération locale : {n}. Enregistrez une copie pour conserver votre travail en dehors de ce navigateur.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
   updateReady: 'Une mise à jour de GladOffice est prête.',
   newVersionReload: 'Une nouvelle version est disponible. Rechargez pour continuer.',
