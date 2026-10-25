@@ -156,7 +156,7 @@ describe('batch 1 in PowerPoint (docs/spec/motion.md, 9.7)', () => {
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
   })
 
-  it('push-in and pull-out are left out and listed; depth parallax moves the pictures', async () => {
+  it('push-in and pull-out are left out and listed; depth parallax moves the pictures and written depths', async () => {
     for (const move of ['push-in', 'pull-out'] as const) {
       const doc = createDocument({ width: 1920, height: 1080, name: 'Push' })
       doc.pages[0]!.elements.push(createImage({ x: 200, y: 150, width: 900, height: 600, src: '' }))
@@ -175,12 +175,14 @@ describe('batch 1 in PowerPoint (docs/spec/motion.md, 9.7)', () => {
       depth: 0.5,
     }
     const badge = { ...createShape({ x: 1500, y: 200, width: 100, height: 100 }), depth: 0.4 }
-    doc.pages[0]!.elements.push(ground, subject, badge)
+    const plain = createShape({ x: 1500, y: 500, width: 100, height: 100 })
+    doc.pages[0]!.elements.push(ground, subject, badge, plain)
     doc.pages[0]!.camera = { move: 'depth-parallax', direction: 'right' }
     const result = await exportPptx(doc, { loadImage: async () => null })
     const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
-    // the two pictures travel; the badge (a shape) stays
-    expect(anims.map((a) => a.effect)).toEqual(['motionPath', 'motionPath'])
+    // the two pictures and the badge, whose depth is written, travel; the plain shape
+    // stays (docs/spec/motion.md, 7.14)
+    expect(anims.map((a) => a.effect)).toEqual(['motionPath', 'motionPath', 'motionPath'])
     expect(result.notice).toEqual([])
   })
 })
