@@ -18,7 +18,7 @@
       type="button"
       aria-pressed={active}
       onclick={() => (editor.activePanel = active ? null : tab.id)}
-      class="flex min-w-16 flex-1 shrink-0 flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-semibold whitespace-nowrap {active
+      class="flex min-w-16 flex-auto shrink-0 flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-semibold whitespace-nowrap {active
         ? 'text-brand-600'
         : 'text-ink-500'}"
     >

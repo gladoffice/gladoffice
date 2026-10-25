@@ -57,7 +57,10 @@
 
 <footer class="status-bar" oncontextmenu={openStats}>
   <div class="status-left">
-    <span class="status-msg" role="status" aria-live="polite">{s.statusMessage}</span>
+    <!-- an ellipsised message keeps the whole text in its tooltip -->
+    <span class="status-msg" role="status" aria-live="polite" title={s.statusMessage}
+      >{s.statusMessage}</span
+    >
   </div>
   <div class="status-right">
     <!-- One-of-N view switcher: a radiogroup, not a second set of View-tab buttons. -->

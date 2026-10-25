@@ -856,6 +856,9 @@
 .gladoffice-artboard .flex-1 {
     flex: 1;
   }
+.gladoffice-artboard .flex-auto {
+    flex: auto;
+  }
 .gladoffice-artboard .shrink {
     flex-shrink: 1;
   }
@@ -1687,6 +1690,13 @@
   }
 .gladoffice-artboard .text-wrap {
     text-wrap: wrap;
+  }
+.gladoffice-artboard .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+.gladoffice-artboard .hyphens-auto {
+    -webkit-hyphens: auto;
+    hyphens: auto;
   }
 .gladoffice-artboard .whitespace-nowrap {
     white-space: nowrap;

@@ -213,6 +213,7 @@
 
 .music-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
@@ -222,6 +223,7 @@
   font-size: var(--text-sm);
 }
 .music-banner .music-tool {
+  flex-shrink: 0;
   border-color: var(--border);
   color: var(--accent);
 }
@@ -888,6 +890,11 @@
   }
   .music-scrubber {
     width: 96px;
+  }
+  /* a long label (Count-in, a translated Play) wraps inside its group, never off the screen */
+  .music-toolbar .music-group {
+    flex-wrap: wrap;
+    min-width: 0;
   }
   .music-piano {
     --piano-white: 40px;
