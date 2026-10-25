@@ -229,3 +229,24 @@ test('About GladOffice shows the version', async ({ page }) => {
     'licenses/THIRD-PARTY-NOTICES.txt',
   )
 })
+
+test('the template strip arrives without moving the recent files', async ({ page }) => {
+  // from the first paint: where the recent files' heading stands, frame by frame
+  await page.addInitScript(() => {
+    const tops: number[] = ((window as unknown as { recentTops: number[] }).recentTops = [])
+    const watch = () => {
+      const heading = document.getElementById('recent-heading')
+      if (heading) tops.push(Math.round(heading.getBoundingClientRect().top))
+      requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+  })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
+  await page.waitForTimeout(500)
+  const tops = await page.evaluate(() => (window as unknown as { recentTops: number[] }).recentTops)
+  expect(tops.length).toBeGreaterThan(0)
+  // the strip's text has the platform's line heights: a few pixels, never the strip
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(12)
+})

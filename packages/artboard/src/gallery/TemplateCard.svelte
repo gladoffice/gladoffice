@@ -161,7 +161,7 @@
       style:max-width={height ? `${Math.round(height * ratio)}px` : undefined}
     >
       <p class="truncate text-[13px] font-medium text-ink-800">{loc.name}</p>
-      <p class="text-[11px] text-ink-400">{category}</p>
+      <p class="text-[11px] text-ink-500">{category}</p>
     </div>
   </div>
 </div>

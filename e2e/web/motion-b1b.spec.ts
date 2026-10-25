@@ -298,8 +298,10 @@ test('thirty elements with the new effects animate without layout', async ({
   doc.pages[0]!.elements = Array.from({ length: 30 }, (_, i) => {
     const effect = kinds[i % kinds.length]!
     const box = { x: 60 + (i % 6) * 300, y: 60 + Math.floor(i / 6) * 200, width: 240, height: 150 }
+    // 3 s: every effect still plays when the 1.5 s measurement ends; an effect that ends
+    // puts its element back (clips and filters dropped), a layout that is not playing
     const a = fx(effect, {
-      duration: 1500,
+      duration: 3000,
       delay: i ? 20 : 0,
       ...(effect === 'text-rise' ? { split: 'word' as const } : {}),
     })

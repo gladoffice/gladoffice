@@ -110,17 +110,20 @@
   const opening = $derived(doc.sections.find((s) => s.id === doc.form[0]) ?? doc.sections[0]!)
   const beatTicks = $derived(TICKS_PER_WHOLE / doc.global.timeSig[1])
   const changeBar = $derived(
-    currentBar &&
-      doc.sections.find((s) => s.id === currentBar.section)?.bars[currentBar.bar - 1]
-      ? { ...currentBar, data: doc.sections.find((s) => s.id === currentBar.section)!.bars[currentBar.bar - 1]! }
+    currentBar && doc.sections.find((s) => s.id === currentBar.section)?.bars[currentBar.bar - 1]
+      ? {
+          ...currentBar,
+          data: doc.sections.find((s) => s.id === currentBar.section)!.bars[currentBar.bar - 1]!,
+        }
       : null,
   )
   const setBar = (fields: Record<string, unknown>) =>
-    changeBar && apply([{ op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields }])
+    changeBar &&
+    apply([{ op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields }])
 </script>
 
 <aside class="music-panel" class:sheet-open={sheet} aria-label={t('panel')}>
-  <div class="music-tabs" role="tablist">
+  <div class="music-tabs">
     <button
       type="button"
       class="music-sheet-toggle"
@@ -131,18 +134,21 @@
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
     </button>
-    {#each [['tracks', 'tracks'], ['master', 'master'], ['song', 'song'], ['marks', 'marks']] as [id, key] (id)}
-      <button
-        type="button"
-        role="tab"
-        class="music-tab"
-        aria-selected={tab === id}
-        onclick={() => {
-          tab = id as typeof tab
-          sheet = true
-        }}>{t(key as MusicKey)}</button
-      >
-    {/each}
+    <!-- only tabs in the tab list; the sheet toggle sits beside it -->
+    <div class="music-tablist" role="tablist">
+      {#each [['tracks', 'tracks'], ['master', 'master'], ['song', 'song'], ['marks', 'marks']] as [id, key] (id)}
+        <button
+          type="button"
+          role="tab"
+          class="music-tab"
+          aria-selected={tab === id}
+          onclick={() => {
+            tab = id as typeof tab
+            sheet = true
+          }}>{t(key as MusicKey)}</button
+        >
+      {/each}
+    </div>
   </div>
 
   {#if tab === 'tracks'}
@@ -372,7 +378,7 @@
           addTrack()
         }}
       >
-        <h3>{t('addTrack')}</h3>
+        <h2>{t('addTrack')}</h2>
         <label class="music-field wide">
           <span>{t('newTrackKind')}</span>
           <select bind:value={newKind}>
@@ -404,7 +410,7 @@
     {@const reverb = doc.master.reverb}
     {@const compression = doc.master.compression ?? DEFAULT_COMPRESSION}
     <div class="music-panel-body" role="tabpanel">
-      <h3>{t('reverb')}</h3>
+      <h2>{t('reverb')}</h2>
       {#each [['decay', 'reverbDecay', 0.05, REVERB_RANGES.decay], ['preDelayMs', 'reverbPreDelay', 1, REVERB_RANGES.preDelayMs], ['damping', 'reverbDamping', 0.01, REVERB_RANGES.damping], ['wet', 'reverbWet', 0.01, REVERB_RANGES.wet]] as const as [field, key, step, range] (field)}
         <label class="music-field">
           <span>{t(key)}</span>
@@ -419,7 +425,7 @@
           <output>{fixed(reverb[field], step)}</output>
         </label>
       {/each}
-      <h3>{t('masterOut')}</h3>
+      <h2>{t('masterOut')}</h2>
       {#each [['driveDb', 'drive', MASTER_RANGES.driveDb], ['gainDb', 'gain', MASTER_RANGES.gainDb]] as const as [field, key, range] (field)}
         <label class="music-field">
           <span>{t(key)}</span>
@@ -554,7 +560,7 @@
       </label>
       {#if changeBar}
         {@const bar = changeBar.data}
-        <h3>{t('barChanges', { bar: changeBar.bar })}</h3>
+        <h2>{t('barChanges', { bar: changeBar.bar })}</h2>
         <label class="music-field">
           <span>{t('key')}</span>
           <select
@@ -598,7 +604,7 @@
           />
         </label>
       {/if}
-      <h3>{t('sections')}</h3>
+      <h2>{t('sections')}</h2>
       {#each doc.sections as section (section.id)}
         <div class="music-section-row">
           <input
@@ -646,7 +652,7 @@
         />
         <button type="submit" class="music-tool">{t('addSection')}</button>
       </form>
-      <h3>{t('form')}</h3>
+      <h2>{t('form')}</h2>
       <div class="music-form" role="list">
         {#each doc.form as id, i (i)}
           <span class="music-chip" role="listitem">

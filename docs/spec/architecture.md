@@ -426,7 +426,11 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
   - at most 20,000 files;
   - at most 25 MiB per file;
   - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
-    assets. The CSP allows no form submissions (`form-action 'none'`). It is a header
+    assets. The CSP allows no form submissions (`form-action 'none'`) and no code made
+    from strings (no `'unsafe-eval'`): zod, which probes for `new Function` before it
+    compiles its object parsers, runs `jitless` in the shell and the editor frame, set
+    before anything else loads (`apps/web/src/zod-jitless.ts`;
+    `apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`). It is a header
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
 

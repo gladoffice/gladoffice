@@ -199,8 +199,14 @@
       {/each}
     </div>
   </section>
-  {#await shelf then module}
-    {#if module}<module.default />{/if}
+  <!-- the strip's place is kept while its chunk loads: the recent files below stay put -->
+  {#await shelf}
+    <div class="templates-placeholder" aria-hidden="true"></div>
+  {:then module}
+    {#if module}<module.default />{:else}<div
+        class="templates-placeholder"
+        aria-hidden="true"
+      ></div>{/if}
   {/await}
   <section class="recent-section" aria-labelledby="recent-heading">
     <div class="section-heading">

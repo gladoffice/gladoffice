@@ -399,7 +399,6 @@ input:focus-visible {
   border-color: var(--accent-dark);
 }
 .keyboard-hint {
-  opacity: 0.85;
   font-weight: 450;
   font-size: 12.5px;
   margin-inline-start: 14px;
@@ -1496,6 +1495,17 @@ h2 {
 }
 .templates-section {
   margin-top: 28px;
+}
+/* The template strip's height (a 28 px heading, the chips and a row of cards) until it
+   loads; its heading tools wrap under the heading on a phone (docs/spec/shell.md). */
+.templates-placeholder {
+  margin-top: 28px;
+  min-height: 312px;
+}
+@media (max-width: 480px) {
+  .templates-placeholder {
+    min-height: 348px;
+  }
 }
 .template-dialog {
   width: min(1180px, calc(100vw - 32px));

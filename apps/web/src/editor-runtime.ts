@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// first: zod must not probe for code from strings when an editor defines its schemas
+import './zod-jitless'
 import {
   platform,
   type EditorContext,

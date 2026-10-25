@@ -80,7 +80,7 @@
     {target ? t('marksHelp') : t('marksHint')}
   </p>
 
-  <h3>{t('marksOnNotes')}</h3>
+  <h2>{t('marksOnNotes')}</h2>
   <div class="music-marks-row" role="group" aria-label={t('slur')}>
     <span>{t('slur')}</span>
     <button
@@ -152,7 +152,7 @@
     </select>
   </label>
 
-  <h3>{t('marksAtPosition')}</h3>
+  <h2>{t('marksAtPosition')}</h2>
   <form
     class="music-marks-text"
     onsubmit={(event) => {
