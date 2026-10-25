@@ -69,13 +69,13 @@ export const en = {
     'The site is static pages hosted on Cloudflare; we run no server of our own and keep no access logs. To deliver pages and block attacks, Cloudflare processes technical details of each visit (such as IP address and browser details, and a security cookie when needed) under {cloudflarePolicy}, not under our control. We have switched off every optional Cloudflare statistics feature (such as Web Analytics and browser performance insights), and our pages carry no analytics script of any kind; the dashboard shows only the platform’s built-in totals, never individual visitors.',
   cloudflarePolicy: 'its own privacy policy',
   logsOtherSites:
-    'The template site ({templates}), the font site ({fonts}) and the files of the document converter are hosted the same way.',
+    'Our other sites under gladoffice.com (the template sites, tmpl…; the font sites, font…; the picture sites, img…) and the files of the document converter are hosted the same way.',
   extensionHeading: 'Browser extension and AI tools on your computer',
   extensionText:
     'The GladOffice browser extension is optional. It runs only on gladoffice.com, asks for a single permission (to talk to a program on your computer), collects nothing and sends nothing to the internet. It only passes messages between the GladOffice page and the GladOffice command-line tool on your computer, through which an AI tool you run yourself can read and edit the documents open in the page. Nothing connects until you allow it on the page; while a tool is connected the page says so, and you can disconnect at any time. The desktop app accepts the same connections, only from your own computer. What such a tool sends on to its AI provider is up to that tool and that provider.',
   desktopHeading: 'Desktop and mobile apps, command line',
   desktopText:
-    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The command-line tool goes online only for the Jev decision service, and only when you configure it.',
+    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The command-line tool makes no network requests of its own. The one exception is the optional AI decision service, which it uses only after you give it a key.',
   changesHeading: 'Changes',
   changesText: 'When this page changes, we update the date at its end.',
   questionsHeading: 'Suggestions and questions',

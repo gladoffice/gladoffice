@@ -140,12 +140,7 @@ function renderPage(
               cloudflarePolicy: link(CLOUDFLARE_PRIVACY, strings.cloudflarePolicy),
             }),
           ),
-          p(
-            text('logsOtherSites', {
-              templates: 'tmpl0.gladoffice.com',
-              fonts: 'font0.gladoffice.com',
-            }),
-          ),
+          p(text('logsOtherSites')),
           h2('extensionHeading'),
           p(text('extensionText')),
           h2('desktopHeading'),
