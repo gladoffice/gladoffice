@@ -562,7 +562,12 @@ front survives the save`, `sending an unchanged object to the back survives the 
   4. Decorations are never written while unchanged (the master draws them). If one is
      changed or deleted, the slide gets `showMasterSp="0"` (replacing any value it had,
      such as an explicit `"1"`) and its remaining decorations are written as ordinary
-     shapes. Acceptance: `a deleted master graphic stays deleted on a slide that says
+     shapes. A slide with `showMasterSp="0"` shows none of the master's or layout's footer,
+     date and slide-number placeholders either (PowerPoint draws only a slide's own), so a
+     hidden or deleted one stays away and a written copy is not doubled. Acceptance: `a new
+slide with hidden background graphics shows no footer, date or slide number`, `a
+duplicated slide whose layout has no original slide left leaves master graphics to the
+master`. Acceptance: `a deleted master graphic stays deleted on a slide that says
 showMasterSp="1"`. A page whose layout changed (Change Layout) moves its slide to that
      layout when the package has it: the slide's layout relationship points at it (the
      layout's empty placeholders are not added; the page has its own), the slide's

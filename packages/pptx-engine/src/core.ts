@@ -601,11 +601,13 @@ function buildDecorations(
     !!xml && new RegExp(`<p:ph\\b[^>]*type="${type}"`).test(xml)
 
   // Slide-level showMasterSp="0" ("hide background graphics") hides both master and layout
-  // decoration shapes; layout-level only stops the master's from showing through. Footer
-  // placeholders are not background graphics and keep following the <p:hf> toggles.
+  // decoration shapes; layout-level only stops the master's from showing through.
   const slideHidesInherited = /<p:sld\b[^>]*showMasterSp=(?:"(?:0|false)"|'(?:0|false)')/.test(
     slideXml,
   )
+  // GladOffice: nor the inherited footer placeholders (PowerPoint draws only the slide's own),
+  // so a footer hidden or deleted on the slide stays away after a save
+  if (slideHidesInherited) enabled.clear()
   const masterShown =
     !slideHidesInherited &&
     !(

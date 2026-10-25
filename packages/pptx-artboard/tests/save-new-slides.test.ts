@@ -431,6 +431,61 @@ describe('saving new slides onto the original', () => {
     }
   })
 
+  it('a duplicated slide whose layout has no original slide left leaves master graphics to the master', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>
+      xml.replace('</p:grpSpPr>', `</p:grpSpPr>${rect(99, 'Logo', 100000, 'FF0000')}`),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    // footer, date and slide number on (Insert › Header & Footer)
+    edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>
+      xml.replace('<p:txStyles>', '<p:hf hdr="0" ftr="1" sldNum="1" dt="1"/><p:txStyles>'),
+    )
+    // slide 2 is the only slide on slideLayout2: duplicate it, then delete the original
+    const copy = structuredClone(doc.pages[1]!)
+    copy.id = uid()
+    const reId = (els: CanvasElement[]) =>
+      els.forEach((e) => {
+        e.id = uid()
+        if (e.type === 'group') reId(e.children)
+      })
+    reId(copy.elements)
+    doc.pages.splice(1, 1, copy)
+    const saved = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved.bytes)).deck.slides[1]!
+    expect(slide.layoutPath).toBe('ppt/slideLayouts/slideLayout2.xml')
+    const xml = strFromU8(unzipSync(saved.bytes)[slide.path]!)
+    expect(xml).not.toMatch(/showMasterSp="0"|FF0000/)
+    // reopened, the master draws the logo once
+    const reopened = (await importPptx(saved.bytes)).doc.pages[1]!
+    const logos = reopened.elements.filter((e) => e.type === 'shape' && e.fill === '#ff0000')
+    expect(logos.map((e) => !!e.master)).toEqual([true])
+  })
+
+  it('a new slide with hidden background graphics shows no footer, date or slide number', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>
+      xml.replace('<p:txStyles>', '<p:hf hdr="0" ftr="1" sldNum="1" dt="1"/><p:txStyles>'),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    const fields = (p: { elements: CanvasElement[] }) =>
+      p.elements.filter((e) => e.master && !e.hidden && e.type === 'text')
+    expect(fields(doc.pages[1]!).length).toBeGreaterThan(0)
+    const copy = structuredClone(doc.pages[1]!)
+    copy.id = uid()
+    for (const e of copy.elements) {
+      e.id = uid()
+      if (e.master) e.hidden = true
+    }
+    doc.pages.splice(2, 0, copy)
+    const saved = await savePptxOnto(doc, base)
+    const xml = strFromU8(
+      unzipSync(saved.bytes)[(await openPptx(saved.bytes)).deck.slides[2]!.path]!,
+    )
+    expect(xml).toMatch(/<p:sld\b[^>]*showMasterSp="0"/)
+    expect(fields((await importPptx(saved.bytes)).doc.pages[2]!)).toEqual([])
+  })
+
   it('an added table gets a shape id no shape on the slide has, group children included', async () => {
     const zip = fixture()
     const slide = 'ppt/slides/slide1.xml'
