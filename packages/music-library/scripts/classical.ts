@@ -27,35 +27,44 @@ export interface ClassicalMeta extends PieceMeta {
   from: string
   /** track id → the name the library shows (presentation only; Classical pieces, Track names) */
   trackNames?: Record<string, string>
+  /** section id → the name the library shows (presentation only, as `trackNames`) */
+  sectionNames?: Record<string, string>
 }
 
-/** A presentation change the repair record lists: a track shown under another name. */
+/** A presentation change the repair record lists: a track or section shown under another name. */
 interface Presentation {
-  track: string
+  track?: string
+  section?: string
   from: string
   to: string
 }
 
 /**
- * The score with `trackNames` applied; each rename must be in the record's `presentation`
- * with the source's old name, so the record shows it is not a note change.
+ * The score with `trackNames` and `sectionNames` applied; each rename must be in the
+ * record's `presentation` with the source's old name, so the record shows it is not a
+ * note change.
  */
 export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown): MusicDoc {
-  const renames = Object.entries(meta.trackNames ?? {})
-  if (!renames.length) return doc
-  const listed = ((record as { presentation?: Presentation[] }).presentation ?? []).filter(
-    (entry) => entry && typeof entry.track === 'string',
-  )
-  for (const [id, name] of renames) {
-    const track = doc.tracks.find((t) => t.id === id)
-    if (!track) throw new Error(`${meta.id}: trackNames names no track ${id}`)
-    if (!listed.some((e) => e.track === id && e.from === track.name && e.to === name))
-      throw new Error(`${meta.id}: the record's presentation does not list ${id} → "${name}"`)
+  const listed = (record as { presentation?: Presentation[] }).presentation ?? []
+  const check = (kind: 'track' | 'section', id: string, from: string | undefined, to: string) => {
+    if (from === undefined) throw new Error(`${meta.id}: ${kind}Names names no ${kind} ${id}`)
+    if (!listed.some((e) => e[kind] === id && e.from === from && e.to === to))
+      throw new Error(`${meta.id}: the record's presentation does not list ${kind} ${id} → "${to}"`)
   }
+  for (const [id, name] of Object.entries(meta.trackNames ?? {}))
+    check('track', id, doc.tracks.find((t) => t.id === id)?.name, name)
+  for (const [id, name] of Object.entries(meta.sectionNames ?? {}))
+    check('section', id, doc.sections.find((s) => s.id === id)?.name, name)
+  if (!meta.trackNames && !meta.sectionNames) return doc
   return {
     ...doc,
     tracks: doc.tracks.map((track) =>
       meta.trackNames?.[track.id] ? { ...track, name: meta.trackNames[track.id]! } : track,
+    ),
+    sections: doc.sections.map((section) =>
+      meta.sectionNames?.[section.id]
+        ? { ...section, name: meta.sectionNames[section.id]! }
+        : section,
     ),
   }
 }

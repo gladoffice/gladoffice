@@ -145,7 +145,7 @@ describe('classical pieces', () => {
     expect(lowest(113, 'Continuo LH', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
   })
 
-  it("the Canon is Pachelbel's Canon and its piano track keeps Violin I in its name", () => {
+  it("the Canon is Pachelbel's Canon, its section Canon and its piano track keeps Violin I in its name", () => {
     const doc = canon()
     expect(doc.meta.title).toBe("Pachelbel's Canon")
     expect(doc.tracks.map((track) => track.name)).toEqual([
@@ -161,10 +161,14 @@ describe('classical pieces', () => {
     const presentation = (record as unknown as { presentation: unknown[] }).presentation
     expect(presentation).toEqual([
       expect.objectContaining({ track: 'track1', from: 'Violin I', to: 'Piano (Violin I)' }),
+      expect.objectContaining({ section: 'score', from: 'Canon in D restored', to: 'Canon' }),
     ])
+    expect(doc.sections.map((section) => section.name)).toEqual(['Canon'])
     const meta = classicalMetas().find((m) => m.id === ID)!
     const unnamed = { ...meta, trackNames: { track1: 'Something else' } }
     expect(() => renameTracks(canon(), unnamed, record)).toThrow(/presentation/)
+    const section = { ...meta, sectionNames: { score: 'Something else' } }
+    expect(() => renameTracks(canon(), section, record)).toThrow(/presentation/)
   })
 
   it('classical pieces are in the catalogue with their composer as author', () => {
