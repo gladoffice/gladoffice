@@ -1596,12 +1596,13 @@ one left).
   remainder as the largest rests (a quarter in 6/8: quarter, eighth, quarter, eighth); a
   longer value starts on a group. A value as long as the rest (or longer) leaves it: a
   whole rest with a whole note stays one whole rest.
-- **Ghost note**: hovering over the staff at a rest of the edited voice (or at the
-  selected note, away from its heads) shows a translucent note of the input value at
+- **Ghost note**: with a rest selected (input mode), hovering over the staff at a rest
+  of the edited voice (or, with a note selected, at that note away from its heads) shows a translucent note of the input value at
   the line or space under the pointer, with ledger lines as needed and a small pitch
   label ("E5"). The key signature's accidental applies.
-- **Click to write**: a click at a rest writes a note of the input value there, at the
-  ghost's pitch. What is left of the rest becomes rests of the input value in the
+- **Click to write**: the first click on a rest selects it (input mode, as in Flat);
+  with a rest selected, a click at a rest writes a note of the input value there, at
+  the ghost's pitch (on touch, where there is no hover, a tap at a rest writes at once). What is left of the rest becomes rests of the input value in the
   meter's groups, and the next event is selected (**auto-advance**), normally a rest of
   the same value, so the user clicks note after note. Shift-click extends the selection
   instead.
@@ -1662,7 +1663,8 @@ Tests (`apps/music/tests/entry.test.ts`): `splits a rest into rests of the picke
 by the meter's beat groups`, `a value as long as the rest leaves it`, `writes a note
 and selects the next rest of the same value`, `adds a bar when writing past the last
 bar`, `adds a chord note above or below the selected note`, `a shorter value leaves
-rests and a longer one consumes what follows`, `a value for a selected range rewrites
+rests and a longer one consumes what follows`, `writes into voice 2 of a bar that has
+none yet`, `a value for a selected range rewrites
 each event with it, bars staying full`, `a note crossing the bar line is split
 and tied`, `drags a note by diatonic steps in the key`, `ties to the next note and
 fills a rest after it`, `maps keys to entry actions`, `picks the octave nearest the
@@ -1938,6 +1940,7 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music notation draws key and time changes and sizes bars by length`
 - `music notation draws a narrower pickup without a new time signature`
 - `music notation draws voltas and repeat barlines`
+- `music score keeps schema 2 notation in a repeated bar written once`
 - `music notation draws dynamics, hairpins, articulations and pedal marks`
 - `music notation continues hairpins and tempo ramps across systems`
 - `music score splits auto tracks at changing bar lengths`
