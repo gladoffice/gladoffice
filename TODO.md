@@ -4,7 +4,7 @@
 
 更新：2026-10-25。状态：第一版只上网页版（含 PWA）；音乐编辑器收尾中，等你建 GitHub 仓库和 Cloudflare 项目后推送、部署。
 
-每条一行：`- [ ] 一句话 (日期)`，可在同一行加 `— spec: …`、`report: …`、`branch: …`、`commit: …`；细节写进规格、报告和提交，不写在这里。本文件是 `.status/status.json` 的来源。规则见 [`AGENTS.md`](AGENTS.md)，背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，主人的决定见 [`docs/spec/README.md`](docs/spec/README.md)。2026-10-25 之前的详细台账：`git show archive/ledger-20261025:TODO.md`（更早的在 `archive/ledger-20261011`）。
+每条一行：`- [ ] 一句话 (日期)`，可在同一行加 `— spec: …`、`report: …`、`branch: …`、`commit: …`；细节写进规格、报告和提交，不写在这里。本文件是 `.status/status.js` 的来源（`tools/todo-status.mjs`，git 钩子自动运行）。规则见 [`AGENTS.md`](AGENTS.md)，背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，主人的决定见 [`docs/spec/README.md`](docs/spec/README.md)。2026-10-25 之前的详细台账：`git show archive/ledger-20261025:TODO.md`（更早的在 `archive/ledger-20261011`）。
 
 **禁止 push，禁止部署。**
 
