@@ -1604,6 +1604,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   80 characters and titles exceeding 200 characters are shortened with a report. The
   existing score limits (64 tracks, 4096 bars per section, 256 written events per
   track/bar) are refused with a request to split the source, rather than losing notes.
+  So is a file with more than 200,000 notes, before they are notated: a few megabytes of
+  MIDI can carry millions of notes at about 1.2 KB of memory each (acceptance:
+  `music MIDI refuses more than 200,000 notes before notating them`).
 - Export is type 1, PPQ 480: a conductor track with title, the arranger's tempo map
   (including ramp steps and fermatas), meter and key events, then one track per score
   track. Notes, velocities, repeated passages and expanded auto patterns come from

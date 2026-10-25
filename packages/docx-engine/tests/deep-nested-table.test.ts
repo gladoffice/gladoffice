@@ -53,6 +53,16 @@ describe('deeply nested tables keep their content', () => {
     expect(saved).toEqual(source)
   })
 
+  // the XML parser built a path string per tag (fast-xml-parser's jPath), quadratic in
+  // depth: 10,000 levels took 25 s, this file over eight minutes
+  it('a 20,000-level table opens in well under the time limit', async () => {
+    const doc = await parseDocx(await buildDocx({ bodyXml: deepTableXml(20_000) }))
+    expect(doc.blocks[0].type).toBe('table')
+    const { texts, maxDepth } = collectTexts(doc.blocks[0].table!)
+    expect(texts).toHaveLength(20_000)
+    expect(maxDepth).toBe(9)
+  }, 30_000)
+
   it('does not flatten tables nested within the cap', async () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: deepTableXml(4) }))
     const model = doc.blocks[0].table

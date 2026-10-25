@@ -72,6 +72,8 @@ const MINOR_KEYS = [
   'A#',
 ]
 const valueOf = (bytes: Uint8Array) => bytes.reduce((n, b) => n * 256 + b, 0)
+/** Notes a file may hold: each costs about 1.2 KB once notated, and a few MB of MIDI can carry millions. */
+const MAX_MIDI_NOTES = 200_000
 function keyOf(data: Uint8Array): string | undefined {
   const fifths = data[0]! > 127 ? data[0]! - 256 : data[0]!
   if (fifths < -7 || fifths > 7 || data[1]! > 1) return undefined
@@ -116,6 +118,7 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
   const parts = new Map<string, Part>()
   const active = new Map<string, { note: MidiNote; source: number }[]>()
   const pedals = new Map<number, PedalMark[]>()
+  let noteCount = 0
   for (const event of file.events) {
     const at = (event.at * 48) / file.ppq
     const channel = event.status & 15,
@@ -132,6 +135,8 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
       dropOnce(event, 'sysex', 'sysex messages skipped')
     else if (kind === 0xc0) programs[channel] = a
     else if (kind === 0x90 && b > 0) {
+      if (++noteCount > MAX_MIDI_NOTES)
+        throw new Error('MIDI has more than 200,000 notes; split the file before importing.')
       const id = `${event.track}:${channel}`
       let part = parts.get(id)
       if (!part) {

@@ -271,6 +271,24 @@ describe('Standard MIDI File interchange', () => {
     expect(() => importMidi(smf([[{ at: 0, data: [0x90, 60, 200] }]], 0))).toThrow(/data byte/i)
     expect(() => importMidi(smf([[]], 0, 0))).toThrow(/PPQ/i)
   })
+  it('music MIDI refuses more than 200,000 notes before notating them', () => {
+    // 200,001 note-ons at one time (an 800 KB file): about 1.2 KB of memory each once notated
+    const events = new Uint8Array(200_001 * 4)
+    for (let i = 0; i < 200_001; i++) events.set([0, 0x90, 60, 100], i * 4)
+    const end = [0, 255, 47, 0]
+    const bytes = new Uint8Array([
+      ...text('MThd'),
+      ...be(6, 4),
+      ...be(0, 2),
+      ...be(1, 2),
+      ...be(480, 2),
+      ...text('MTrk'),
+      ...be(events.length + end.length, 4),
+      ...events,
+      ...end,
+    ])
+    expect(() => importMidi(bytes)).toThrow(/more than 200,000 notes.*split/i)
+  })
   it('music MIDI imports tempo, meter, key changes and explicit pickups', () => {
     const { doc, report } = importMidi(
       smf(

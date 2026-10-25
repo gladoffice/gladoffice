@@ -33,6 +33,7 @@ import {
   sanitizeParagraphs,
 } from '../text/runs'
 import { validStretch } from '../utils/crop'
+import { MAX_GROUP_DEPTH } from '../utils/group-depth'
 import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
@@ -77,7 +78,7 @@ function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
 }
 
-function isValidElement(el: unknown): boolean {
+function isValidElement(el: unknown, depth = 0): boolean {
   if (typeof el !== 'object' || el === null) return false
   const e = el as Record<string, unknown>
   if (typeof e.type !== 'string' || !ELEMENT_TYPES.has(e.type)) return false
@@ -90,7 +91,12 @@ function isValidElement(el: unknown): boolean {
     return false
   }
   if (e.type === 'group') {
-    return Array.isArray(e.children) && e.children.every(isValidElement)
+    // deeper nesting is refused before anything recurses into it (a stack overflow)
+    return (
+      depth < MAX_GROUP_DEPTH &&
+      Array.isArray(e.children) &&
+      e.children.every((child) => isValidElement(child, depth + 1))
+    )
   }
   if (e.type === 'table') {
     return (
@@ -1227,7 +1233,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         (typeof page.background === 'string' ||
           (typeof page.background === 'object' && page.background !== null)) &&
         Array.isArray(page.elements) &&
-        (page.elements as unknown[]).every(isValidElement)
+        (page.elements as unknown[]).every((el) => isValidElement(el))
       )
     })
     if (!ok || !masters.length) delete raw.masters
@@ -1315,7 +1321,7 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
     const bg = pg.background
     if (typeof bg !== 'string' && (typeof bg !== 'object' || bg === null)) fail()
     if (!Array.isArray(pg.elements)) fail()
-    if (!(pg.elements as unknown[]).every(isValidElement)) fail()
+    if (!(pg.elements as unknown[]).every((el) => isValidElement(el))) fail()
   }
 
   const now = Date.now()

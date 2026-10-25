@@ -86,6 +86,27 @@ describe('.glad round trip', () => {
   })
 })
 
+describe('.glad group nesting', () => {
+  /** a page whose one element is `depth` groups around a text box (written without recursion) */
+  const nested = (depth: number): string => {
+    const doc = createDocument({ name: 'Deep', width: 100, height: 100 })
+    const leaf = JSON.stringify(createText({ id: 'leaf', text: 'x' }))
+    const group = (i: number) =>
+      `{"id":"g${i}","type":"group","x":0,"y":0,"width":10,"height":10,"rotation":0,"opacity":1,"children":[`
+    const elements =
+      Array.from({ length: depth }, (_, i) => group(i)).join('') + leaf + ']}'.repeat(depth)
+    return serializeDoc(doc).replace('"elements":[]', `"elements":[${elements}]`)
+  }
+
+  it('opens groups nested 64 deep, as PowerPoint import keeps them', () => {
+    expect(parseGladOfficeFile(nested(64)).pages[0].elements).toHaveLength(1)
+  })
+
+  it.each([65, 100_000])('rejects groups nested %i deep as not a design file', (depth) => {
+    expect(() => parseGladOfficeFile(nested(depth))).toThrow('Not a valid .glad design file')
+  })
+})
+
 describe('safeFileName', () => {
   it('strips hostile characters and never returns empty', () => {
     expect(safeFileName('a/b\\c:d*e?f"g<h>i|j')).toBe('abcdefghij')
