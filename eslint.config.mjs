@@ -175,8 +175,8 @@ export default tseslint.config(
     },
   },
   {
-    // template tools drive a browser page: callbacks run there
-    files: ['packages/templates/tools/**/*.mjs'],
+    // template tools and the deploy smoke test drive a browser page: callbacks run there
+    files: ['packages/templates/tools/**/*.mjs', 'tools/smoke-deploy.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

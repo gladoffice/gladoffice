@@ -242,6 +242,58 @@ preview worker, within its gzip budget`.
 - **Licence headers and inventory:** `bun run licenses` and
   `tools/gen-web-notices.mjs`.
 
+## Release process
+
+1. Before the release: the release checks below, the final `build:web` and
+   `check-web-build`, and E2E on all three engines.
+2. Deploy the picture sites, the template site and the font site, then the main site
+   (architecture.md, Build and hosting).
+3. After every deploy, also a deploy without a release: the smoke test,
+   `node tools/smoke-deploy.mjs` (MIT, `tools/smoke-deploy.mjs`; `--help` lists the flags).
+   It exits 1 when any check fails and prints one PASS or FAIL line per check:
+   - `main-headers`: the main site's CSP (`form-action 'none'`, `object-src 'none'`,
+     `base-uri`, `frame-ancestors`; the font site in `font-src`, each picture site in
+     `img-src`), COOP `same-origin`, COEP `require-corp`, `nosniff`, `no-referrer`,
+     `Permissions-Policy`, `no-cache` on the page; a hashed `assets/` script cached for a
+     year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
+     `Service-Worker-Allowed: /`.
+   - `web-present-headers`: `/web-present.html` and `/web-present` carry
+     `Cross-Origin-Resource-Policy: cross-origin` and Present's own CSP
+     (`default-src 'none'`, a script hash), not joined with the site's.
+   - `missing-chunk`: a hashed chunk that does not exist is not answered as JavaScript.
+   - `new-links`: `/new/doc` redirects to `/#/new/doc`.
+   - `site-metadata`: `llms.txt`, `agents.md`, the `.glad` schema, the web manifest,
+     `robots.txt` and `sitemap.xml` with their types.
+   - `font-site`: `manifest.json`, a family's `faces.json` and one WOFF2 file, each with
+     `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: same-site`; the
+     manifest `no-cache`, the font immutable.
+   - `template-site`: the Presentation catalogue and its first template, public and
+     `no-cache`.
+   - `picture-sites`: one picture of each picture site, found through the templates
+     (`img<N>-` names are on site N), public, `nosniff`, an image type.
+   - `converter`: `convert/manifest.json`, each module's `parts.json`, its first wasm
+     and data pieces (immutable) and `runner.html`, `runner.js`, `soffice.js`.
+   - `app-loads`: Home shows and the service worker becomes ready, with no CSP
+     violation or page error (in every browser check below too).
+   - `cross-origin-loads`: in the app's page, a font from the font site loads as a
+     `FontFace`, a template JSON is fetched and each picture site's picture loads with
+     `crossorigin="anonymous"`.
+   - `files-open`: a `.docx`, `.xlsx`, `.pptx`, `.pdf`, `.gladmusic`, `.md` and `.glad`
+     (small repository fixtures) each open in their editor.
+   - `converter-open`: a `.doc` opens in Docs with its text, through the converter
+     (about 35 MB; `--no-convert-open` skips it).
+   - `template-opens`: a website template card shows its picture from a picture site
+     and opens.
+   - `stale-chunk`: with the Present chunk asked for under a name the site does not
+     have, as a window on an older release asks for a removed chunk, Present reloads the
+     page once (the reload claimed in `sessionStorage`), and Present works after it.
+4. `--only <names>` runs some of the checks. Locally the script runs against a build
+   made with the site variables and served by `vite preview` and
+   `tools/serve-static.mjs` (AGENTS.md, Commands), given the ports the build was made
+   for: `--main http://127.0.0.1:4180/ --tmpl http://127.0.0.1:4181/ --img
+http://127.0.0.1:4182/,http://127.0.0.1:4183/ --font http://127.0.0.1:4184/`. All 15
+   checks passed so on 2026-10-25.
+
 ## Release checks (manual, before each release)
 
 - Real BYOK CORS check with each provider (needs paid keys).
