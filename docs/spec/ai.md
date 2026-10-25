@@ -424,7 +424,9 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     template's style (owner decision, 2026-10-25): the document records the template
     (`template`) and drops the design items chosen for its old design (`design`, and in a
     deck the theme they wrote), as "Back to the template's design" does; the CLI's
-    `design apply-template` does the same. An empty
+    `design apply-template` and the Templates panel's "Apply to every page" (or slide)
+    keeping content do the same, through one shared function (`keepInTemplate`,
+    [template-semantics.md](template-semantics.md), The template's style). An empty
     document, or `sampleContent: true`, takes the template whole (its pages, size and
     kind, as the Templates panel's "Use the template's sample content"). Keeping content
     with a template of another kind is refused with a message; `sampleContent` works

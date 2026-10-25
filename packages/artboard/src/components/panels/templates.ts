@@ -8,7 +8,7 @@ import type { TemplateLibrary } from '../config'
 import { choiceDialog, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
-import { holdsContent, keepsContent, takeTemplate } from '../../utils/take-template'
+import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
 
 // ───────────────────────────── apply template
 
@@ -36,14 +36,10 @@ function applyTemplate(template: Template, mode: ApplyMode) {
  * Keep the document's content in the template's design (docs/spec/template-semantics.md,
  * Keeping content), every page or one, in one undo step. Pretext and the template's
  * fonts load first, so text is fitted before it is drawn. Outside a deck, text with no
- * slot goes to new pages (there are no notes to see). `also` changes the document in the
- * same commit.
+ * slot goes to new pages (there are no notes to see). Every page takes the template's
+ * style as the agent's apply_template does (keepInTemplate, The template's style).
  */
-async function keepContent(
-  template: Template,
-  only?: number,
-  also?: (d: ArtboardDocument) => void,
-) {
+async function keepContent(template: Template, only?: number) {
   const [keep, { keepFitted }] = await Promise.all([
     import('../../keep/apply'),
     import('../../keep/measure'),
@@ -60,12 +56,8 @@ async function keepContent(
   )
   if (!result) return null
   editor.mapDocument((d) => {
-    if (only === undefined) {
-      d.pages = result.pages
-      // the design is the template's on every page now
-      d.template = template.id
-    } else d.pages.splice(only, 1, ...result.pages)
-    also?.(d)
+    if (only === undefined) keepInTemplate(d, result.pages, template.id)
+    else d.pages.splice(only, 1, ...result.pages)
   })
   editor.checkTextFit(result.fit)
   return result
@@ -74,8 +66,9 @@ async function keepContent(
 /**
  * "Back to the template's design" (docs/spec/editors.md, Changing design items): the
  * engine cannot take design items off, so the template the document was made from is
- * applied again keeping the content, and the items go in the same undo step. False when
- * there is nothing to go back to (no source template or library, Slide Master view).
+ * applied again keeping the content, which takes the items off in the same undo step.
+ * False when there is nothing to go back to (no source template or library, Slide
+ * Master view).
  */
 export async function restoreDesign(library: TemplateLibrary | undefined): Promise<boolean> {
   const id = editor.doc.template
@@ -84,13 +77,7 @@ export async function restoreDesign(library: TemplateLibrary | undefined): Promi
   editor.stopCrop()
   editor.stopEditPoints()
   const template = await inlineTemplateImages(await library.load(id, locale.current))
-  const deck = resolveKind(editor.doc) === 'deck'
-  const result = await keepContent(template, undefined, (d) => {
-    delete d.design
-    // the items wrote the deck's theme; a template carries none
-    if (deck) delete d.theme
-  })
-  return !!result
+  return !!(await keepContent(template))
 }
 
 /** what applying a template did, for its toast */
