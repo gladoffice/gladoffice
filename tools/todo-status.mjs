@@ -55,67 +55,49 @@ export function parseTodo(text) {
 }
 
 /** The owner page is in Chinese; TODO.md is in English. */
-const TARGET = 'Alpha 发布：只上网页版（含 PWA）'
-const WAITING = {
-  'Waiting on the owner': '等你',
-  'Waiting on Codex quota': '等 Codex 额度',
-  'Waiting on Claude quota': '等 Claude 额度',
-}
-const isDecision = (i) => i.title.startsWith('Decide:')
+const RELEASES = [
+  ['Alpha release', 'Alpha 发布', '首次上线：只上网页版（含 PWA）'],
+  ['Beta release', 'Beta 发布', 'Alpha 之后的下一版'],
+  ['Stable', 'Stable 1.0.0', '第一个正式版'],
+]
+const GROUPS = [
+  ['In progress', '进行中', 'doing'],
+  ['Waiting on the owner', '等你', 'owner'],
+  ['Waiting on Codex quota', '等 Codex 额度', 'codex'],
+  ['Waiting on Claude quota', '等 Claude 额度', 'claude'],
+  ['Not started', '未开始', 'todo'],
+  ['Done', '已完成', 'done'],
+]
 
+/** Every release with its groups in TODO.md's order of urgency; "Decide:" items are flagged. */
 export function buildStatus({ todo, decisions, now }) {
   const sections = parseTodo(todo)
-  const alpha = sections['Alpha release'] ?? {}
-  const group = (release, name) => (release[name] ?? []).filter((i) => !i.done)
-  const note = (i) => [i.date, i.refs.branch && `分支 ${i.refs.branch}`].filter(Boolean).join(' · ')
-  // the owner's decisions collapse into one line
-  const waiting = Object.entries(WAITING).flatMap(([name, who]) => {
-    const items = group(alpha, name)
-    const decide = items.filter(isDecision)
-    return [
-      ...items.filter((i) => !isDecision(i)).map((i) => ({ title: i.title, who, date: i.date })),
-      ...(decide.length
-        ? [
-            {
-              title: `${decide.length} 个决定等你拍板（TODO.md → Waiting on the owner）`,
-              who,
-              date: '',
-            },
-          ]
-        : []),
-    ]
-  })
-  const doing = group(alpha, 'In progress')
-  const later = (name, label) =>
-    Object.entries(sections[name] ?? {})
-      .filter(([g]) => g !== 'Done')
-      .flatMap(([, items]) => items.filter((i) => !i.done))
-      .map((i) => ({ title: i.title, who: label }))
+  const note = (i) =>
+    [i.date, i.refs.branch && `分支 ${i.refs.branch}`, i.refs.commit && `提交 ${i.refs.commit}`]
+      .filter(Boolean)
+      .join(' · ')
   return {
     updated: now,
-    launch: {
-      target: TARGET,
-      items: [
-        ...(alpha['Done'] ?? []).map((i) => ({ title: i.title, state: 'done', note: note(i) })),
-        ...doing.map((i) => ({ title: i.title, state: 'doing', note: note(i) })),
-        ...waiting.map((i) => ({
-          title: i.title,
-          state: 'waiting',
-          note: [i.who, i.date].filter(Boolean).join(' · '),
-        })),
-        ...group(alpha, 'Not started').map((i) => ({
-          title: i.title,
-          state: 'todo',
-          note: note(i),
-        })),
-      ],
-    },
-    doing: doing.map((i) => ({ title: i.title, detail: note(i) })),
-    waiting: waiting.map((i) => ({ title: i.title, who: i.who })),
-    later: [...later('Beta release', 'Beta'), ...later('Stable', 'Stable')],
-    done: (alpha['Done'] ?? [])
-      .slice(0, 12)
-      .map((i) => ({ date: i.date, title: i.title, note: i.refs.commit ?? '' })),
+    releases: RELEASES.map(([name, label, target]) => ({
+      name,
+      label,
+      target,
+      groups: GROUPS.map(([group, groupLabel, state]) => ({
+        name: group,
+        label: groupLabel,
+        state,
+        items: (sections[name]?.[group] ?? [])
+          .filter((i) => state === 'done' || !i.done)
+          .map((i) => {
+            const decide = i.title.startsWith('Decide:')
+            return {
+              title: decide ? i.title.slice(7).trim() : i.title,
+              decide,
+              note: note(i),
+            }
+          }),
+      })),
+    })),
     decided: decisions,
   }
 }

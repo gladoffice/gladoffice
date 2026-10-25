@@ -13,9 +13,9 @@ test('parseItem reads the title, date and references of a TODO line', () => {
   assert.equal(parseItem('plain text'), null)
 })
 
-test('buildStatus reads the Alpha groups for the launch list and the rest as later', () => {
+test('buildStatus lists every release with its groups, open items only outside Done', () => {
   const todo = [
-    'Updated 2026-10-25. Status: the Alpha release is the web app only.',
+    'Updated 2026-10-25.',
     '## Alpha release',
     '### Not started',
     '- [ ] B (2026-10-25)',
@@ -24,51 +24,42 @@ test('buildStatus reads the Alpha groups for the launch list and the rest as lat
     '### Waiting on the owner',
     '- [ ] Create the repo (2026-10-18)',
     '- [ ] Decide: colours (2026-10-23)',
+    '- [x] Closed but not moved (2026-10-23)',
     '### Waiting on Codex quota',
     '- [ ] Classical (2026-10-25)',
     '### Waiting on Claude quota',
-    '- [ ] Translations (2026-10-25)',
     '### Done',
     '- [x] D (2026-10-25) — commit: abc',
     '## Beta release',
     '### Not started',
     '- [ ] Recording (2026-10-25)',
-    '### Waiting on the owner',
-    '- [ ] Decide: desktop app (2026-10-17)',
-    '### Done',
-    '- [x] E (2026-10-25)',
     '## Stable',
     '### Not started',
     '- [ ] F (2026-10-25)',
   ].join('\n')
-  const s = buildStatus({ todo, decisions: [], now: 'n' })
-  assert.match(s.launch.target, /Alpha/)
+  const s = buildStatus({ todo, decisions: ['x'], now: 'n' })
   assert.deepEqual(
-    s.launch.items.map((i) => [i.title, i.state]),
+    s.releases.map((r) => r.label),
+    ['Alpha 发布', 'Beta 发布', 'Stable 1.0.0'],
+  )
+  const alpha = Object.fromEntries(s.releases[0].groups.map((g) => [g.state, g.items]))
+  assert.deepEqual(
+    s.releases[0].groups.map((g) => g.state),
+    ['doing', 'owner', 'codex', 'claude', 'todo', 'done'],
+  )
+  assert.deepEqual(alpha.doing, [{ title: 'A', decide: false, note: '2026-10-25 · 分支 feat/a' }])
+  assert.deepEqual(
+    alpha.owner.map((i) => [i.title, i.decide]),
     [
-      ['D', 'done'],
-      ['A', 'doing'],
-      ['Create the repo', 'waiting'],
-      ['1 个决定等你拍板（TODO.md → Waiting on the owner）', 'waiting'],
-      ['Classical', 'waiting'],
-      ['Translations', 'waiting'],
-      ['B', 'todo'],
+      ['Create the repo', false],
+      ['colours', true],
     ],
   )
-  assert.deepEqual(
-    s.doing.map((i) => i.title),
-    ['A'],
-  )
-  assert.deepEqual(
-    s.waiting.map((i) => i.who),
-    ['等你', '等你', '等 Codex 额度', '等 Claude 额度'],
-  )
-  assert.deepEqual(s.later, [
-    { title: 'Recording', who: 'Beta' },
-    { title: 'Decide: desktop app', who: 'Beta' },
-    { title: 'F', who: 'Stable' },
-  ])
-  assert.deepEqual(s.done, [{ date: '2026-10-25', title: 'D', note: 'abc' }])
+  assert.deepEqual(alpha.claude, [])
+  assert.deepEqual(alpha.done, [{ title: 'D', decide: false, note: '2026-10-25 · 提交 abc' }])
+  assert.equal(s.releases[1].groups.find((g) => g.state === 'todo').items[0].title, 'Recording')
+  assert.equal(s.releases[2].groups.find((g) => g.state === 'todo').items[0].title, 'F')
+  assert.deepEqual(s.decided, ['x'])
 })
 
 test('parseDecisions joins wrapped lines and lists the newest first', () => {
