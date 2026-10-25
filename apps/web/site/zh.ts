@@ -8,6 +8,10 @@ export default {
   navPrivacy: '隐私',
   otherLanguages: '此页面的其他语言版本',
 
+  // Not found (404.html)
+  notFoundTitle: '找不到页面',
+  notFoundText: '此地址下没有内容。链接可能已过期，或者输入有误。',
+
   // About
   aboutTitle: '关于GladOffice',
   aboutDescription:

@@ -2,7 +2,8 @@
 /**
  * The About and Privacy pages (docs/spec/site-pages.md): plain HTML per page language,
  * emitted into the build (`about.html`, `zh/privacy.html`, …) and served by the dev
- * server at the same clean URLs. No script; the style and the logo are inline.
+ * server at the same clean URLs, plus the not-found page (`404.html`) for the deploy.
+ * No script; the style and the logo are inline.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -210,6 +211,56 @@ ${
 `
 }
 
+/**
+ * The not-found page (docs/spec/site-pages.md, Not found): Cloudflare Pages serves the
+ * nearest `404.html` at any depth, so its links start at the site root.
+ */
+function renderNotFound(lang: Lang, langs: Lang[], strings: SiteStrings, css: string): string {
+  const home = `<a href="/">${escape(strings.openApp)}</a>`
+  const nav = (page: SitePage, key: SiteKey) =>
+    `<a href="/${sitePagePath(page, lang, langs)}">${escape(strings[key])}</a>`
+  return `<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>${escape(strings.notFoundTitle)} · GladOffice</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+${css}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="site-logo" href="/" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
+<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}</nav>
+</header>
+<main>
+<h1>${escape(strings.notFoundTitle)}</h1>
+<p class="site-lead">${escape(strings.notFoundText)}</p>
+<p>${home}</p>
+</main>
+</body>
+</html>
+`
+}
+
+/** the not-found page of every page language: `404.html`, `zh/404.html`, … → HTML */
+export function notFoundFiles(options: SiteOptions): Record<string, string> {
+  const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
+  const langs = siteLangs(dictionaries)
+  const css = style()
+  return Object.fromEntries(
+    langs.map((lang) => [
+      lang === 'en' ? '404.html' : `${lang}/404.html`,
+      renderNotFound(lang, langs, dictionaries[lang]!, css),
+    ]),
+  )
+}
+
 /** every page of every page language: output path (`zh/about.html`) → HTML */
 export function sitePageFiles(options: SiteOptions): Record<string, string> {
   const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
@@ -243,7 +294,8 @@ export function sitePages(options: SiteOptions): Plugin {
       })
     },
     generateBundle() {
-      for (const [fileName, source] of Object.entries(sitePageFiles(options)))
+      const files = { ...sitePageFiles(options), ...notFoundFiles(options) }
+      for (const [fileName, source] of Object.entries(files))
         this.emitFile({ type: 'asset', fileName, source })
     },
   }

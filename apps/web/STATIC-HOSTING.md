@@ -12,6 +12,8 @@ Cache `/assets/` (content-hashed) and `/pdfjs/<version>/` immutably for a year. 
 
 The About and Privacy pages are plain files (`about.html`, `privacy.html`, `zh/about.html`, …; `docs/spec/site-pages.md`) linked by clean URLs (`/about`, `/zh/about`). Cloudflare Pages and `vite preview` serve them that way; elsewhere add the extension yourself (nginx: `try_files $uri $uri.html $uri/ =404;`). Their canonical and `hreflang` links name `GLADOFFICE_SITE_URL` (default `https://gladoffice.com/`); set it when building for another domain.
 
+The build also writes a not-found page per page language (`404.html`, `zh/404.html`, …). Cloudflare Pages serves the nearest one with status 404; elsewhere point the server's 404 page at it (nginx: `error_page 404 /404.html;`). Its links start at `/`, so it assumes the site is at the domain root.
+
 New links (`/new/<type>`, e.g. `/new/doc`, `/new/xlsx`, `/new/music`; `docs/spec/shell.md`, New links) are the app's hash routes written as paths: the host sends `/new/<type>` to `/#/new/<type>` and `/new` to `/`, and the app opens the document and replaces the address with `#/home`. The shipped `_redirects` does it on Cloudflare Pages (`/new/* /#/new/:splat 302`, `/new / 302`); `vite dev` and `vite preview` do it with a small middleware (`config/new-links.ts`). Other hosts need a temporary (302) redirect of the same shape, with no rewrite and no 200 response: the page's assets are relative, so they would not load under `/new/`. Netlify reads `_redirects` too (give each rule `302`, as in the file). nginx:
 
 ```nginx

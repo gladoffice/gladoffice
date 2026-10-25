@@ -11,6 +11,7 @@ import {
   GITHUB,
   LIBREOFFICE_COMMIT,
   LIBREOFFICE_SOURCE,
+  notFoundFiles,
   PRIVACY_UPDATED,
   SITE_PAGES,
   siteLangs,
@@ -163,5 +164,29 @@ describe('site pages', () => {
     expect(sitePagePath('privacy', 'zh', langs)).toBe('zh/privacy')
     expect(sitePagePath('privacy', 'zh-TW', langs)).toBe('zh-TW/privacy')
     expect(sitePagePath('about', 'fr', langs)).toBe('about')
+  })
+
+  it('each page language has a 404 page with root-absolute links home, no script and noindex', () => {
+    const langs = siteLangs()
+    const pages = notFoundFiles(options)
+    expect(Object.keys(pages).sort()).toEqual(
+      langs.map((lang) => (lang === 'en' ? '404.html' : `${lang}/404.html`)).sort(),
+    )
+    for (const [file, html] of Object.entries(pages)) {
+      const lang = file.includes('/') ? file.split('/')[0]! : 'en'
+      const strings = SITE_DICTIONARIES[lang as Lang]!
+      // Cloudflare Pages serves it at any depth: every link starts at the site root
+      for (const raw of [...attributes(html, 'href'), ...attributes(html, 'src')])
+        expect(raw.startsWith('/') && !raw.startsWith('//'), `${file}: ${raw}`).toBe(true)
+      expect(html, file).toContain('<a class="site-logo" href="/"')
+      expect(html, file).toContain(`<a href="/">${strings.openApp}</a>`)
+      expect(html, file).toContain(`<h1>${strings.notFoundTitle}</h1>`)
+      expect(html, file).toContain('<meta name="robots" content="noindex">')
+      expect(html, file).not.toMatch(/rel="canonical"|hreflang|<script|\son[a-z]+=/i)
+      expect(html, file).toMatch(/@media \(prefers-color-scheme: dark\)/)
+      expect(html, file).not.toMatch(/url\(\s*['"]?(?:https?:)?\/\/|@import|<img|<iframe/)
+    }
+    expect(pages['zh/404.html']).toContain('href="/zh/about"')
+    expect(pages['404.html']).toContain('href="/privacy"')
   })
 })

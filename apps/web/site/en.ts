@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The About and Privacy pages (docs/spec/site-pages.md): English defines the keys; every
+// The About, Privacy and not-found pages (docs/spec/site-pages.md): English defines the keys; every
 // other page language is checked against them. {placeholders} become links or values.
 export const en = {
   // shared
@@ -7,6 +7,10 @@ export const en = {
   navAbout: 'About',
   navPrivacy: 'Privacy',
   otherLanguages: 'This page in other languages',
+
+  // Not found (404.html)
+  notFoundTitle: 'Page not found',
+  notFoundText: 'There is nothing at this address. The link may be out of date or mistyped.',
 
   // About
   aboutTitle: 'About GladOffice',

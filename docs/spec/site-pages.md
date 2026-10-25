@@ -30,6 +30,18 @@ Two plain pages beside the app (owner decisions, 2026-10-15): **About**
   The pages name GladOffice and, for the converter, LibreOffice (its licence asks for
   it, owner decision 2026-10-23); other attribution stays in `licenses/NOTICE`.
 
+## Not found (404)
+
+The deploy includes a `404.html` (owner decision, 2026-10-25). Cloudflare Pages answers
+a missing path with the nearest `404.html` up the path and status 404, so the build
+writes one per page language beside the pages: `404.html`, `zh/404.html`,
+`zh-TW/404.html`. It is built like the other pages (no script, inline style and logo,
+both themes through `prefers-color-scheme`) but, because it answers at any depth, its
+links and favicon are root-absolute (`/`, `/favicon.svg`, `/about`), it has no canonical or
+`hreflang` links and it says `noindex`. It shows the logo and the About and Privacy
+links, a heading ("Page not found"), one sentence and a link home ("Open GladOffice").
+The app's own routes are hash routes, so they never reach it.
+
 ## Languages
 
 - The text is UI text: `apps/web/site/en.ts` holds the English source with a key per
@@ -84,6 +96,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `pages need no script and name no upstream project`
 - `the privacy page ends with its date in the page language`
 - `the app links a page in the interface language or else in English`
+- `each page language has a 404 page with root-absolute links home, no script and noindex`
 
 Browser (`e2e/web/site-pages.spec.ts`):
 
