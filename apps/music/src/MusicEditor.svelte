@@ -949,7 +949,8 @@
         oninput={(event) => seek(Number((event.currentTarget as HTMLInputElement).value))}
         onkeydown={scrubKey}
       />
-      <span class="music-clock" aria-label={t('position')}
+      <!-- a time reads "position / length" left to right in every language -->
+      <span class="music-clock" dir="ltr" aria-label={t('position')}
         >{clock(now)} / {clock(player.duration)}</span
       >
       <button
