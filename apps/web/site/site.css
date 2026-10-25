@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* The About and Privacy pages (docs/spec/site-pages.md), after packages/ui/src/tokens.css.
+/* The static site pages (docs/spec/site-pages.md), after packages/ui/src/tokens.css.
    No data-theme attribute: the tokens follow prefers-color-scheme. Links are Navy in the
    light theme and Sky Light in the dark one, as in the shell. */
 :root {
@@ -22,6 +22,7 @@ body {
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
 }
 a {

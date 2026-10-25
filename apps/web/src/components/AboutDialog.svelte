@@ -74,6 +74,14 @@
         >{t('sourceCode')}</a
       >
     </li>
+    <li>
+      <a
+        id="licenses-page-link"
+        href={sitePagePath('licenses', currentLang())}
+        target="_blank"
+        rel="noopener">{t('licensesLink')}</a
+      >
+    </li>
   </ul>
   {#if offlineBytes > 0}
     <p class="about-offline" id="about-offline">

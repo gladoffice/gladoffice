@@ -6,6 +6,7 @@ export const en = {
   openApp: 'Open GladOffice',
   navAbout: 'About',
   navPrivacy: 'Privacy',
+  navLicenses: 'Licences & credits',
   otherLanguages: 'This page in other languages',
 
   // Not found (404.html)
@@ -26,18 +27,69 @@ export const en = {
   aboutAi: 'Optional AI with your own provider.',
   versionHeading: 'Version',
   version: 'Version {version}',
-  sourceHeading: 'Source code and licence',
-  sourceText: 'GladOffice is open source. The source code is on GitHub: {github}.',
-  licenseText:
-    'GladOffice’s own code is under the MIT License; parts that come from other projects keep their own licences.',
+  licensesPointer: 'Source code, licences and permissions: {licenses}.',
   licenseLink: 'Licence',
   thirdPartyNotices: 'Third-party notices',
   noticeLink: 'Notice',
   converterText:
-    'Older Office and OpenDocument files (doc, xls, ppt, odt, ods, odp and rtf) are opened and saved with LibreOffice, built for WebAssembly, which is licensed under the Mozilla Public License 2.0. Its source code: {libreoffice}. Our changes to it and the scripts that build it: {buildScripts}.',
+    'The optional converter opens and saves older Office and OpenDocument files (doc, xls, ppt, odt, ods, odp and rtf) using LibreOffice, built for WebAssembly, which is licensed under the Mozilla Public License 2.0. Its source code: {libreoffice}. Our changes to it and the scripts that build it: {buildScripts}.',
   contactHeading: 'Contact',
   contactText: 'Questions and suggestions are welcome at {email}.',
   privacyPointer: 'How GladOffice handles your data: {privacy}.',
+
+  // Licences & credits
+  licensesTitle: 'Licences & credits',
+  licensesDescription:
+    'Licences, permissions and credits for GladOffice, its libraries and the works you make with it.',
+  openSourceHeading: 'Open source',
+  openSourceText:
+    'GladOffice is open source under the MIT licence: {license}. Source code: {github}. Third-party components keep their own licences.',
+  ownershipHeading: 'Your files are yours',
+  ownershipText: 'The documents and other works you make are your own. We claim no rights in them.',
+  permissionHeading: 'Additional permission',
+  permissionText:
+    'In addition to the MIT licence, documents, slides, sites, videos, music and other works you make with GladOffice’s templates, pictures, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice.',
+  permissionScope:
+    'This permission is about your works. Fonts and third-party components keep their own licences.',
+  templatesHeading: 'Templates',
+  templatesText:
+    'The templates are MIT licensed, with the additional permission above for the works you make with them.',
+  picturesHeading: 'Pictures',
+  picturesText:
+    '17,833 pictures are CC0 1.0 Universal. The 55 pictures from TheGallery website templates are MIT licensed: TheGallery, copyright 2026 Kyle Provost. Thank you. The full credit and licence are in {notice}.',
+  iconsHeading: 'Icons',
+  iconsText:
+    'Phosphor Icons is a third-party icon library under the MIT licence. Its full licence is in {notices}.',
+  fontsHeading: 'Fonts',
+  fontsText:
+    'The 409 font families are licensed under the SIL Open Font License (OFL) or Apache 2.0. Embedding them in documents is allowed. Reserved Font Names and any local renaming are documented in {notice} and the font licences in {notices}. OFL font files may not be sold on their own.',
+  musicHeading: 'Music and sounds',
+  musicScores:
+    'The music library ships scores, not recordings. A .gladmusic file is note data: notes, rhythm and instrument choice. The score files of both the original library pieces and the classical pieces are CC0 1.0 Universal; see {scoreLicense}.',
+  musicSources:
+    'Classical scores come from public-domain prints and CC0 or public-domain encodings. Thank you to OpenScore, PDMX, Mutopia and the other sources listed in {notice}.',
+  musicSynth:
+    'No recordings ship. Sound is generated in your browser by GladOffice’s synthesizer (Apache-2.0 code). Instrument sounds are parameter files of that synthesizer, part of the Apache-2.0 software, fitted to CC0 or public-domain recordings that do not ship. Sources are in {notice} and {assets}.',
+  musicEffects:
+    'The 22 slide sound effects ship no audio files: each is synthesized from a recipe (Apache-2.0 code). Of these, five recipes were analysed from reference recordings that do not ship; see “Sound effects analysed from recordings” in {assets}.',
+  musicExports:
+    'Music and sounds you export or put in your decks are your works under the additional permission above. This includes MP3, WAV, FLAC, M4A, PDF/PNG/SVG scores and videos.',
+  builtOnHeading: 'Built on',
+  builtOnText:
+    'Thank you to GenOffice (Apache-2.0, by Genspark) for the document, sheet and slide engines.',
+  enginesText:
+    'GladOffice also uses PDFium, PDF.js, HarfBuzz, QuickJS, Tesseract and other third-party engines and libraries. Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
+  sourceOffersHeading: 'Source offers',
+  mtxText:
+    'The MicroType Express (MTX) decoder is under MPL-2.0. Its source is in the repository at {mtx}.',
+  trademarksHeading: 'Trademarks',
+  trademarksText:
+    'Microsoft Word, Excel, PowerPoint and other product names are trademarks of their respective owners. GladOffice is not affiliated with them.',
+  copyrightHeading: 'Copyright concerns',
+  copyrightText:
+    'If you have a copyright concern, please contact {email} with the item and the details so we can investigate.',
+  scoreLicenseLink: 'Score licence (CC0 1.0)',
+  assetModificationsLink: 'Asset modifications',
 
   // Privacy
   privacyTitle: 'Privacy',

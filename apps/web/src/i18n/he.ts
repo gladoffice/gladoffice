@@ -266,6 +266,7 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'עוד על GladOffice',
   privacyLink: 'פרטיות',
+  licensesLink: 'Licences & credits',
   offlineFiles: 'קבצים לא מקוונים לפורמטים ישנים ולזיהוי טקסט: {size}',
   removeOfflineFiles: 'הסרה',
   installApp: 'התקנת אפליקציה',

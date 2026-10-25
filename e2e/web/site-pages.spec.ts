@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The About and Privacy pages (docs/spec/site-pages.md) on the production build.
+// The static site pages (docs/spec/site-pages.md) on the production build.
 import { expect, test, type Page } from '@playwright/test'
 
 /** every request the page makes, to check that none leaves the site */
@@ -12,13 +12,16 @@ function record(page: Page): string[] {
 const pages = [
   { path: 'about', lang: 'en-US', heading: 'About GladOffice' },
   { path: 'privacy', lang: 'en-US', heading: 'Privacy' },
+  { path: 'licenses', lang: 'en-US', heading: 'Licences & credits' },
   { path: 'zh/about', lang: 'zh-CN' },
   { path: 'zh/privacy', lang: 'zh-CN' },
+  { path: 'zh/licenses', lang: 'zh-CN', heading: '许可与致谢' },
   { path: 'zh-TW/about', lang: 'zh-TW' },
   { path: 'zh-TW/privacy', lang: 'zh-TW' },
+  { path: 'zh-TW/licenses', lang: 'zh-TW' },
 ]
 
-test('About and Privacy open in English, Chinese and Traditional Chinese with no third-party request', async ({
+test('About, Privacy and Licences open in English, Chinese and Traditional Chinese with no third-party request', async ({
   page,
   baseURL,
 }) => {
@@ -53,7 +56,10 @@ test('About and Privacy open in English, Chinese and Traditional Chinese with no
   ).toEqual([])
 })
 
-test('the About dialog links both pages in the interface language', async ({ page, context }) => {
+test('the About dialog links all three pages in the interface language', async ({
+  page,
+  context,
+}) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
   })
@@ -63,22 +69,26 @@ test('the About dialog links both pages in the interface language', async ({ pag
   await expect(about).toBeVisible()
   await expect(about.locator('#about-page-link')).toHaveAttribute('href', 'zh/about')
   await expect(about.locator('#privacy-page-link')).toHaveAttribute('href', 'zh/privacy')
+  await expect(about.locator('#licenses-page-link')).toHaveAttribute('href', 'zh/licenses')
   const opened = context.waitForEvent('page')
-  await about.locator('#privacy-page-link').click()
-  const privacy = await opened
-  await privacy.waitForLoadState()
-  expect(new URL(privacy.url()).pathname).toBe('/zh/privacy')
-  await expect(privacy.locator('html')).toHaveAttribute('lang', 'zh-CN')
-  await privacy.close()
+  await about.locator('#licenses-page-link').click()
+  const credits = await opened
+  await credits.waitForLoadState()
+  expect(new URL(credits.url()).pathname).toBe('/zh/licenses')
+  await expect(credits.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  await credits.close()
   // a language without pages links the English ones
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
   await page.reload()
   await page.locator('#about-button').click()
   await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'about')
   await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'privacy')
+  await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'licenses')
 })
 
-test("the Home panel's footer links both pages in the interface language", async ({ page }) => {
+test("the Home panel's footer links all three pages in the interface language", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
   })
@@ -86,10 +96,17 @@ test("the Home panel's footer links both pages in the interface language", async
   const home = page.locator('#home-panel')
   await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'zh/about')
   await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'zh/privacy')
+  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'zh/licenses')
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
   await page.reload()
   await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'about')
   await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'privacy')
+  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'licenses')
+  const opened = page.waitForEvent('popup')
+  await home.locator('#home-licenses-link').click()
+  const credits = await opened
+  await expect(credits.getByRole('heading', { level: 1 })).toHaveText('Licences & credits')
+  await credits.close()
 })
 
 test("the header's About button opens the About dialog", async ({ page, context }) => {
@@ -104,4 +121,51 @@ test("the header's About button opens the About dialog", async ({ page, context 
   expect(new URL(page2.url()).pathname).toBe('/about')
   await expect(page2.getByRole('heading', { level: 1 })).toHaveText('About GladOffice')
   await expect(page2.getByText(/^Version \d+\.\d+\.\d+/)).toBeVisible()
+})
+
+test('Licences opens from About and its licence files remain accessible beside the clean URL', async ({
+  page,
+}) => {
+  for (const prefix of ['', '/zh', '/zh-TW']) {
+    await page.goto(`${prefix}/about`)
+    await page
+      .locator('main')
+      .getByRole('link', { name: /Licences & credits|许可与致谢|許可與致謝/ })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`${prefix}/licenses$`))
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(12)
+    for (const [file, content] of [
+      ['LICENSE', 'GladOffice licensing'],
+      ['NOTICE', 'GenOffice'],
+      ['THIRD-PARTY-NOTICES.txt', 'GladOffice web distribution'],
+      ['ASSET-MODIFICATIONS.md', 'Sound effects analysed from recordings'],
+      ['packages/music-library/library/LICENSE-CONTENT', 'CC0 1.0 Universal'],
+    ]) {
+      const link = page.locator(`main a[href$="licenses/${file}"]`).first()
+      const response = await page.request.get(
+        new URL((await link.getAttribute('href'))!, page.url()).href,
+      )
+      expect(response.status()).toBe(200)
+      const text = await response.text()
+      expect(text).toContain(content)
+      expect(text).not.toMatch(/gladoffice|one\s*true\s*pdf|artboard/i)
+      if (file !== 'NOTICE') expect(text).not.toMatch(/genoffice|genspark/i)
+    }
+  }
+})
+
+test('Licences stays readable on narrow screens in both themes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    for (const path of ['/licenses', '/zh/licenses', '/zh-TW/licenses']) {
+      await page.goto(path)
+      await expect(page.locator('main')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320,
+      )
+      await page.locator('main a[href^="mailto:"]').scrollIntoViewIfNeeded()
+      await expect(page.locator('main a[href^="mailto:"]')).toBeInViewport()
+    }
+  }
 })

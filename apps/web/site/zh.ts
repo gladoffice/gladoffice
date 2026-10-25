@@ -6,6 +6,7 @@ export default {
   openApp: '打开GladOffice',
   navAbout: '关于',
   navPrivacy: '隐私',
+  navLicenses: '许可与致谢',
   otherLanguages: '此页面的其他语言版本',
 
   // Not found (404.html)
@@ -25,17 +26,62 @@ export default {
   aboutAi: '可选用AI，服务商由你自行配置。',
   versionHeading: '版本',
   version: '版本{version}',
-  sourceHeading: '源代码与许可证',
-  sourceText: 'GladOffice是开源软件。源代码位于GitHub：{github}。',
-  licenseText: 'GladOffice自身的代码采用Apache-2.0许可证；来自其他项目的部分保留各自的许可证。',
+  licensesPointer: '源代码、许可证和使用授权：{licenses}。',
   licenseLink: '许可证',
   thirdPartyNotices: '第三方声明',
   noticeLink: '声明',
   converterText:
-    '旧版Office文件和OpenDocument文件（doc、xls、ppt、odt、ods、odp和rtf）使用编译为WebAssembly的LibreOffice打开和保存。LibreOffice采用Mozilla Public License 2.0许可证。其源代码：{libreoffice}。我们对LibreOffice的修改和构建脚本：{buildScripts}。',
+    '可选转换器使用编译为WebAssembly的LibreOffice打开和保存旧版Office文件和OpenDocument文件（doc、xls、ppt、odt、ods、odp和rtf）。LibreOffice采用Mozilla Public License 2.0许可证。其源代码：{libreoffice}。我们对LibreOffice的修改和构建脚本：{buildScripts}。',
   contactHeading: '联系',
   contactText: '欢迎将问题和建议发送至{email}。',
   privacyPointer: 'GladOffice如何处理你的数据：{privacy}。',
+
+  // Licences & credits
+  licensesTitle: '许可与致谢',
+  licensesDescription: 'GladOffice、所用资源及你用它创作的作品的许可、使用授权与致谢。',
+  openSourceHeading: '开源软件',
+  openSourceText:
+    'GladOffice采用Apache-2.0许可证开源：{license}。源代码：{github}。第三方组件保留各自的许可证。',
+  ownershipHeading: '你的文件属于你',
+  ownershipText: '你创作的文档和其他作品都属于你。我们不主张其中的任何权利。',
+  permissionHeading: '额外授权',
+  permissionText:
+    '除MIT许可证授予的权利外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、幻灯片、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
+  permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
+  templatesHeading: '模板',
+  templatesText: '模板采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
+  picturesHeading: '图片',
+  picturesText:
+    '17,833张图片采用CC0 1.0通用公共领域贡献。另有55张来自TheGallery网站模板的图片采用MIT许可证：TheGallery，版权归Kyle Provost所有，2026年。在此致谢。完整署名和许可证见{notice}。',
+  iconsHeading: '图标',
+  iconsText: 'Phosphor Icons是采用MIT许可证的第三方图标库。完整许可证见{notices}。',
+  fontsHeading: '字体',
+  fontsText:
+    '409个字体家族采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
+  musicHeading: '音乐与音效',
+  musicScores:
+    '音乐库提供的是乐谱，不是录音。.gladmusic文件保存音符、节奏和乐器选择等音符数据。原创曲目和古典曲目的乐谱文件均采用CC0 1.0通用公共领域贡献，详见{scoreLicense}。',
+  musicSources:
+    '古典乐谱来自公共领域的印刷谱，以及采用CC0或属于公共领域的数字编码。感谢OpenScore、PDMX、Mutopia及{notice}中列出的其他来源。',
+  musicSynth:
+    'GladOffice不附带任何录音。声音由GladOffice的合成器在你的浏览器中生成，合成器代码采用Apache-2.0许可证。乐器音色是合成器的参数文件，属于Apache-2.0软件的一部分；参数由CC0或公共领域录音拟合而来，这些录音不随软件提供。来源见{notice}和{assets}。',
+  musicEffects:
+    '22种幻灯片音效均不附带音频文件，每种都由配方合成，配方代码采用Apache-2.0许可证。其中5种配方通过分析参考录音得出，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
+  musicExports:
+    '你导出或放入幻灯片的音乐和音效属于你的作品，适用上述额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
+  builtOnHeading: '所用项目',
+  builtOnText: '感谢Genspark的GenOffice（Apache-2.0）提供文档、表格和幻灯片引擎。',
+  enginesText:
+    'GladOffice还使用PDFium、PDF.js、HarfBuzz、QuickJS、Tesseract等第三方引擎和库。其许可证和署名见{notices}，其他致谢见{notice}。',
+  sourceOffersHeading: '源代码获取',
+  mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
+  trademarksHeading: '商标',
+  trademarksText:
+    'Microsoft Word、Excel、PowerPoint及其他产品名称是其各自所有者的商标。GladOffice与这些所有者无关联。',
+  copyrightHeading: '版权问题',
+  copyrightText: '如有版权问题，请将相关项目及具体情况发送至{email}，以便我们核查。',
+  scoreLicenseLink: '乐谱许可（CC0 1.0）',
+  assetModificationsLink: '资源修改说明',
 
   // Privacy
   privacyTitle: '隐私',

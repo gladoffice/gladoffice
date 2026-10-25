@@ -530,6 +530,7 @@ function staticOutput(): Plugin {
       }
       // notices of shipped data and assets that the root NOTICE names by repository path
       for (const filename of [
+        'packages/music-library/library/LICENSE-CONTENT',
         'packages/stylepick/LICENSE',
         'packages/stylepick/NOTICE',
         'apps/pdf/THIRD_PARTY_NOTICES.md',
@@ -725,7 +726,7 @@ export default defineConfig(({ command }) => ({
     html2docxExtractor(),
     // /new/<type> to the app's hash route (docs/spec/shell.md, New links)
     newLinks(),
-    // About and Privacy (docs/spec/site-pages.md)
+    // Static site pages (docs/spec/site-pages.md)
     sitePages({
       version: buildVersion(),
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),

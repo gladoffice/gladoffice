@@ -10,7 +10,11 @@ from public-domain sources name their composer (Classical pieces, below).
 
 ## Package
 
-`packages/music-library` (Apache-2.0): the import tool, the served files, the catalogue, facet
+`packages/music-library`: the code is MIT; the score files are CC0 1.0 Universal,
+including both original pieces and classical pieces in `library/pieces/*.gladmusic`.
+`library/LICENSE-CONTENT` carries the dedication and the full CC0 legal text. No
+recordings ship. The import tool preserves this licence file when regenerating the
+library. The Apache-2.0 code includes the import tool, the catalogue, facet
 and search code, the preview player and the library view. The shell and the music editor
 reach it through small hooks only (Shell, below). It depends on `@gladoffice/music-core`
 and `@gladoffice/i18n`.
@@ -32,7 +36,7 @@ and `@gladoffice/i18n`.
 `../music-library`, outside the repository):
 `out/<job>/<id>.gladmusic`, `<id>.meta.json` and `<id>.report.json`, `out/<job>/MODEL`
 ("`<model> <effort>`") and the style definitions `styles.json`, `styles-2.json`,
-`styles-3.json`. It rewrites `library/` completely, so a second run with the same input
+`styles-3.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
 gives the same bytes, and prints what it took, dropped and renamed.
 
 1. **Gate.** A piece is taken only when its report says `ok`, has no warnings and
@@ -400,6 +404,7 @@ Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.t
 Files (`packages/music-library/tests/catalog.test.ts`):
 
 - `the catalogue lists every piece file and nothing else`
+- `library scores carry the full CC0 dedication and code remains MIT`
 - `library files stay within their Brotli budgets`
 - `library URLs follow the template files in a build and the package otherwise`
 

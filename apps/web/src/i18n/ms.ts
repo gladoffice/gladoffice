@@ -277,6 +277,7 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Maklumat lanjut tentang GladOffice',
   privacyLink: 'Privasi',
+  licensesLink: 'Licences & credits',
   offlineFiles: 'Fail luar talian untuk format lama dan pengecaman teks: {size}',
   removeOfflineFiles: 'Alih keluar',
   installApp: 'Pasang apl',

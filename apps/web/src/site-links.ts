@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Where the About and Privacy pages live (docs/spec/site-pages.md): English at the
+// Where the static site pages live (docs/spec/site-pages.md): English at the
 // root, every other page language under its code. The app links the page in its
 // interface language, or the English page when that language has none.
 import type { Lang } from '@gladoffice/i18n'
 
-export type SitePage = 'about' | 'privacy'
+export type SitePage = 'about' | 'privacy' | 'licenses'
 
 /** the page's path relative to the site root, without `.html` (clean URL) */
 export function sitePagePath(

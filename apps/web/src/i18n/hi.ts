@@ -271,6 +271,7 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'GladOffice के बारे में और जानें',
   privacyLink: 'गोपनीयता',
+  licensesLink: 'Licences & credits',
   offlineFiles: 'पुराने फ़ॉर्मेट और टेक्स्ट की पहचान के लिए ऑफ़लाइन फ़ाइलें: {size}',
   removeOfflineFiles: 'हटाएँ',
   installApp: 'ऐप इंस्टॉल करें',

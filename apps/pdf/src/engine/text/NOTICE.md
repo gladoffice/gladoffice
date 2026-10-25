@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Notice
 
 The files in this directory (except `pdfiumShim.ts`, `config.ts`, `session.ts`
@@ -8,7 +10,7 @@ Copyright (c) Stirling PDF contributors, MIT License.
 
 They were imported by `scripts/port-stirling.py` and then adapted:
 
-- imports point at GladOffice PDF's engine (`@/engine/text/...`),
+- imports point at GladOffice's engine (`@/engine/text/...`),
 - the Spring-backend charcode strategy was removed (client strategies only),
 - `EditorDocument` borrows the document handle from `PdfDocument`,
 - font sources (fallback font, installed fonts) come from `config.ts` instead of URLs and browser-only APIs.

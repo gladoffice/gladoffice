@@ -2,8 +2,7 @@
 
 # PDF editor (`@gladoffice/pdf`)
 
-The GladOffice PDF editor. It is [gladoffice-pdf](https://gladoffice-pdf.com) (same author),
-imported with its history and maintained here as its only source. It edits the text
+The GladOffice PDF editor (Apache-2.0). It edits the text
 and images of existing PDFs in place while keeping the original fonts, and covers
 annotations and comments, forms, redaction, digital signatures, page layout, OCR,
 conversions and printing. Everything runs in the browser through WebAssembly.

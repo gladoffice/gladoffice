@@ -17,6 +17,19 @@ const catalog = JSON.parse(readFileSync(at('catalog.json'), 'utf8')) as LibraryC
 afterEach(() => vi.unstubAllEnvs())
 
 describe('library files', () => {
+  it('library scores carry the full CC0 dedication and code remains MIT', () => {
+    const license = readFileSync(at('LICENSE-CONTENT'), 'utf8')
+    expect(license).toContain('library/pieces/*.gladmusic')
+    expect(license).toContain('original library pieces and classical score files')
+    expect(license).toContain('CC0 1.0 Universal')
+    expect(license).toContain('3. Public License Fallback.')
+    expect(license).toContain('4. Limitations and Disclaimers.')
+    const pkg = JSON.parse(readFileSync(join(root, '..', 'package.json'), 'utf8'))
+    expect(pkg.license).toBe('MIT')
+    expect(catalog.pieces.some((piece) => piece.collection === 'classical')).toBe(true)
+    expect(catalog.pieces.some((piece) => piece.collection !== 'classical')).toBe(true)
+  })
+
   it('the catalogue lists every piece file and nothing else', () => {
     const files = readdirSync(at('pieces')).sort()
     expect(files).toEqual(catalog.pieces.map((piece) => `${piece.id}.gladmusic`).sort())
