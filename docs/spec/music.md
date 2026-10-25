@@ -1713,9 +1713,17 @@ the editor's Show accompaniment tracks toggle once that exists) adds the auto tr
 pad, arpeggio and bass as the arranger plays each bar the first time, the drum tracks
 on one percussion staff; off, only the notes tracks print. VexFlow systems carry the
 page's staff names, section names and chord symbols. `apps/music/src/score-export.ts`,
-loaded only on these exports, draws the systems off screen at a fixed layout width
-(900 px) with the editor's `flowSystems`, so system breaks follow the bars' natural
-widths as on screen, and trims each system to its drawn height.
+loaded only on these exports, draws the systems off screen with the editor's
+`flowSystems`, so system breaks follow the bars' natural widths as on screen.
+
+- **Print spacing** (owner, 2026-10-25), for the PDF and images only; the editor keeps
+  its roomy staves. Each system is drawn once with the editor's spacing, every mark is
+  measured and given to its nearest staff, and the system is drawn again with each
+  staff only as far from the next as their marks need (14 px clear, at least 36 px from
+  bottom line to top line, room for the staff names), then trimmed to its marks. The
+  PDF lays the systems out 2,000 px wide, so a staff is about 3.7 mm on A4 or Letter (a
+  full score's rastral 8); the images use 900 px. Pachelbel's Canon (six staves, 114
+  bars) prints on 7 Letter pages with four systems a page instead of 40 pages.
 
 - **Music glyphs as paths.** The Bravura text VexFlow writes is replaced by the glyphs'
   outlines (fontkit reads the Bravura WOFF2 the editor already serves from our origin),
@@ -1737,6 +1745,7 @@ widths as on screen, and trims each system to its drawn height.
   background and black ink in either theme: document content never uses chrome tokens.
 - Acceptance: `music score PDF lays the systems out on pages with title and page numbers`,
   `music score PDF uses Letter where the locale does and A4 elsewhere`,
+  `music score PDF packs systems with print spacing`,
   `music score exports lay the score out as written, with or without accompaniment`,
   `music score PDF opens in pdf.js with its title in the text layer`,
   `music score image draws music glyphs as paths on white paper`,
@@ -2384,6 +2393,7 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music kinds route notation files and keep generic XML as text`
 
 - `music progressive render chunks equal the full render to the bit`
+- `music score PDF packs systems with print spacing`
 - `music progressive render from the start leaves the renderer ready to patch an edit`
 - `music progressive render from a later place matches the full render below -90 dB`
 - `music progressive render with the compressor off equals the full render`

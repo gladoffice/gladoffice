@@ -40,10 +40,22 @@ export interface ScoreExportOptions {
   locale?: string
   /** the auto accompaniment tracks (pad, arpeggio, bass, drums) too; default on */
   accompaniment?: boolean
+  /**
+   * Hosts without the app's files (the CLI): the Bravura bytes, and the PDF's text in
+   * the standard Times faces instead of the GladOffice fonts
+   */
+  musicFont?: () => Promise<Uint8Array>
+  standardText?: boolean
 }
 
-/** The width the systems are laid out at, in CSS pixels. */
+/** The width the image's systems are laid out at, in CSS pixels. */
 export const LAYOUT_WIDTH = 900
+/**
+ * The PDF's: wider, so a page's content width (A4 or Letter) scales a staff (40 px) to
+ * about 3.7 mm, the usual staff size of a full score (rastral 8), and more bars fit a
+ * system
+ */
+export const PRINT_WIDTH = 2000
 const SVG_NS = 'http://www.w3.org/2000/svg'
 /** room kept above and below a system's drawn marks */
 const TRIM_PAD = 10
@@ -64,15 +76,20 @@ export async function exportScore(
   format: ScoreFormat,
   options: ScoreExportOptions,
 ): Promise<Uint8Array> {
-  const systems = await drawScore(doc, options.accompaniment ?? true, options.strings)
-  await outlineMusicGlyphs(systems.map((s) => s.svg))
+  const width = format === 'pdf' ? PRINT_WIDTH : LAYOUT_WIDTH
+  const systems = await drawScore(doc, options.accompaniment ?? true, options.strings, width)
+  await outlineMusicGlyphs(
+    systems.map((s) => s.svg),
+    options.musicFont,
+  )
   const meta = { title: doc.meta.title, composer: doc.meta.composer ?? '' }
   if (format === 'pdf')
     return scorePdf(
       systems,
       meta,
-      LAYOUT_WIDTH,
+      width,
       paperFor(options.locale ?? globalThis.navigator?.language ?? options.lang),
+      { standardText: options.standardText === true },
     )
   const svg = scoreSvg(systems, meta)
   return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
@@ -136,20 +153,29 @@ export async function drawScore(
   doc: MusicDoc,
   accompaniment: boolean,
   strings: MusicStrings,
+  width = LAYOUT_WIDTH,
 ): Promise<PrintedSystem[]> {
   const notation = await import('./notation')
   await notation.loadNotationFont()
   const host = document.createElement('div')
   // measured (getBBox) but never seen
-  host.style.cssText = `position:fixed;left:-${LAYOUT_WIDTH * 4}px;top:0;width:${LAYOUT_WIDTH}px;visibility:hidden;pointer-events:none`
+  host.style.cssText = `position:fixed;left:-${width * 4}px;top:0;width:${width}px;visibility:hidden;pointer-events:none`
   document.body.append(host)
   try {
-    return writtenSystems(doc, accompaniment).map((system) => {
+    // labels drawn wider stay as large on paper as the editor's are on screen, up to 1.6x
+    const labelScale = Math.min(1.6, width / LAYOUT_WIDTH)
+    return writtenSystems(doc, accompaniment, width).map((system) => {
       const target = host.appendChild(document.createElement('div'))
-      const bars = notation.drawSystem(target, system.spec)
+      // drawn once with the editor's roomy staves, then again with print spacing
+      const first = notation.drawSystem(target, system.spec)
+      const spec = {
+        ...system.spec,
+        ...printSpacing(target.querySelector('svg')!, first, system, notation.STAVE_Y, labelScale),
+      }
+      const bars = notation.drawSystem(target, spec)
       const svg = target.querySelector('svg')!
-      addLabels(svg, system, bars, doc, strings)
-      const full = notation.systemHeight(system.spec.staves.length)
+      addLabels(svg, system, bars, doc, strings, labelScale)
+      const full = spec.height
       let top = 0
       let height = full
       const box = typeof svg.getBBox === 'function' ? safeBox(svg) : null
@@ -157,11 +183,94 @@ export async function drawScore(
         top = Math.max(0, Math.floor(box.y - TRIM_PAD))
         height = Math.min(full, Math.ceil(box.y + box.height + TRIM_PAD)) - top
       }
-      return { svg, width: system.spec.width, top, height }
+      return { svg, width: spec.width, top, height }
     })
   } finally {
     host.remove()
   }
+}
+
+/** Clear space between one staff's lowest mark and the next staff's highest. */
+const STAFF_CLEAR = 14
+/** At least this much from one staff's bottom line to the next one's top line. */
+const MIN_STAFF_DISTANCE = 36
+/** Room above a staff for its name at the start of a system (addLabels). */
+const NAME_ROOM = 30
+
+/**
+ * Print spacing (docs/spec/music.md, Score PDF and image): each staff only as far
+ * from the next as their marks need, measured on the first drawing. Every drawn mark
+ * belongs to the staff nearest its middle; marks taller than a staff's reach (bar
+ * lines across staves, braces) are left out. Without a layout engine (jsdom) the
+ * notes' boxes stand in for the marks.
+ */
+function printSpacing(
+  svg: SVGSVGElement,
+  bars: DrawnBar[],
+  system: LaidSystem,
+  staveY: number,
+  labelScale: number,
+): { staffTops: number[]; height: number } {
+  const lines = bars[0]!.staves.map((staff) => ({ top: staff.top, bottom: staff.bottom }))
+  const reach = lines.length > 1 ? lines[1]!.top - lines[0]!.top : Infinity
+  const high = lines.map((l) => l.top)
+  const low = lines.map((l) => l.bottom)
+  const nearest = (y: number) => {
+    let best = 0
+    lines.forEach((l, k) => {
+      if (
+        Math.abs(y - (l.top + l.bottom) / 2) <
+        Math.abs(y - (lines[best]!.top + lines[best]!.bottom) / 2)
+      )
+        best = k
+    })
+    return best
+  }
+  const add = (y0: number, y1: number) => {
+    if (!(y1 > y0) || y1 - y0 > reach * 0.9) return
+    const k = nearest((y0 + y1) / 2)
+    high[k] = Math.min(high[k]!, y0)
+    low[k] = Math.max(low[k]!, y1)
+  }
+  let measured = false
+  if (typeof (svg as SVGGraphicsElement).getBBox === 'function')
+    for (const mark of svg.querySelectorAll<SVGGraphicsElement>('path, rect, text')) {
+      try {
+        const box = mark.getBBox()
+        if (box.width || box.height) {
+          add(box.y, box.y + box.height)
+          measured = true
+        }
+      } catch {
+        // not laid out
+      }
+    }
+  if (!measured)
+    for (const bar of bars)
+      for (const staff of bar.staves) for (const e of staff.events) add(e.box.y, e.box.y + e.box.h)
+  // the staff names sit above each named staff of a multi-staff system
+  if (lines.length > 1)
+    system.spec.staves.forEach((staff, k) => {
+      if (staff.label !== false)
+        high[k] = Math.min(high[k]!, lines[k]!.top - NAME_ROOM * labelScale)
+    })
+  // a stave's y is above its top line by VexFlow's own space; keep that offset
+  const offset = lines[0]!.top - staveY
+  const tops: number[] = []
+  let at = lines[0]!.top - high[0]! + TRIM_PAD
+  lines.forEach((line, k) => {
+    if (k > 0) {
+      const previous = lines[k - 1]!
+      const need = low[k - 1]! - previous.bottom + (line.top - high[k]!) + STAFF_CLEAR
+      at += previous.bottom - previous.top + Math.max(MIN_STAFF_DISTANCE, need)
+    }
+    tops.push(at - offset)
+  })
+  const last = lines.at(-1)!
+  const height = Math.ceil(
+    at + (last.bottom - last.top) + (low.at(-1)! - last.bottom) + TRIM_PAD * 2,
+  )
+  return { staffTops: tops, height }
 }
 
 function safeBox(svg: SVGSVGElement): DOMRect | null {
@@ -199,6 +308,7 @@ function addLabels(
   bars: DrawnBar[],
   doc: MusicDoc,
   strings: MusicStrings,
+  k = 1,
 ): void {
   const group = document.createElementNS(SVG_NS, 'g')
   group.setAttribute('class', 'music-print-labels')
@@ -210,7 +320,7 @@ function addLabels(
         if (system.spec.staves[k]?.label === false) return
         const track = doc.tracks.find((t) => t.id === staff.track)
         const name = track ? trackName(track, strings) : translate(strings, 'role_drums')
-        svgText(group, name, bar.x + 10, staff.top - 28 + 11, { size: 11, italic: true })
+        svgText(group, name, bar.x + 10, staff.top - 17 * k, { size: 11 * k, italic: true })
       })
     if (laid?.sectionStart) {
       const name =
@@ -218,22 +328,25 @@ function addLabels(
         (laid.repeatPass && laid.repeatPass > 1
           ? ` ${translate(strings, 'repeatPass', { n: laid.repeatPass })}`
           : '')
-      const label = svgText(group, name, bar.x + 4, 2 + 13, { size: 12, weight: 700 })
+      const label = svgText(group, name, bar.x + 4 * k, 2 + 13 * k, { size: 12 * k, weight: 700 })
       const box = document.createElementNS(SVG_NS, 'rect')
       box.setAttribute('x', String(bar.x))
       box.setAttribute('y', '2')
-      box.setAttribute('width', String(textWidth(name, 12, label) + 8))
-      box.setAttribute('height', '18')
+      box.setAttribute('width', String(textWidth(name, 12 * k, label) + 8 * k))
+      box.setAttribute('height', String(18 * k))
       box.setAttribute('fill', 'none')
       box.setAttribute('stroke', INK)
       box.setAttribute('stroke-width', '1')
       group.append(box)
     }
     if (!first) return
-    const top = Math.max(2, Math.min(first.top - 34, ...first.events.map((e) => e.box.y - 24)))
+    const top = Math.max(
+      2,
+      Math.min(first.top - 34 * k, ...first.events.map((e) => e.box.y - 24 * k)),
+    )
     for (const chord of laid?.chords ?? []) {
       const x = cursorX(bar, (chord.beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
-      svgText(group, chord.symbol, x, top + 15, { size: 14, weight: 600 })
+      svgText(group, chord.symbol, x, top + 15 * k, { size: 14 * k, weight: 600 })
     }
   })
   svg.append(group)
@@ -263,15 +376,18 @@ interface GlyphFont {
 
 let bravura: Promise<GlyphFont> | undefined
 
-async function loadBravura(): Promise<GlyphFont> {
+/** Bravura from our own origin, as the editor draws it */
+async function fetchBravura(): Promise<Uint8Array> {
+  const response = await fetch(new URL(bravuraUrl, document.baseURI))
+  if (!response.ok) throw new Error('Could not load the music font.')
+  return new Uint8Array(await response.arrayBuffer())
+}
+
+async function loadBravura(bytes: () => Promise<Uint8Array> = fetchBravura): Promise<GlyphFont> {
   bravura ??= (async () => {
     const { loadFontkit } = await import('@gladoffice/pdf-text')
-    const [fontkit, response] = await Promise.all([
-      loadFontkit(),
-      fetch(new URL(bravuraUrl, document.baseURI)),
-    ])
-    if (!response.ok) throw new Error('Could not load the music font.')
-    return fontkit.create(new Uint8Array(await response.arrayBuffer())) as unknown as GlyphFont
+    const [fontkit, font] = await Promise.all([loadFontkit(), bytes()])
+    return fontkit.create(font) as unknown as GlyphFont
   })()
   bravura.catch(() => (bravura = undefined))
   return bravura
@@ -298,14 +414,17 @@ export function fontPx(size: string | null): number {
 const r = (n: number) => Math.round(n * 100) / 100
 
 /** Replaces the Bravura text of each SVG with the glyphs' outlines. */
-export async function outlineMusicGlyphs(svgs: SVGSVGElement[]): Promise<void> {
+export async function outlineMusicGlyphs(
+  svgs: SVGSVGElement[],
+  musicFont?: () => Promise<Uint8Array>,
+): Promise<void> {
   const texts = svgs.flatMap((svg) =>
     [...svg.querySelectorAll('text')].filter((t) =>
       /bravura/i.test(inherited(t, 'font-family') ?? ''),
     ),
   )
   if (!texts.length) return
-  const font = await loadBravura()
+  const font = await loadBravura(musicFont)
   for (const text of texts) {
     const size = fontPx(inherited(text, 'font-size'))
     const scale = size / font.unitsPerEm

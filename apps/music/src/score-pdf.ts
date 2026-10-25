@@ -331,6 +331,35 @@ async function embedFaces(pdf: PDFDocument, all: Words[]): Promise<Faces> {
   return faces
 }
 
+/**
+ * The standard Times faces (not embedded, WinAnsi only), for hosts without the
+ * GladOffice fonts; a character they cannot encode is left out.
+ */
+async function standardFaces(pdf: PDFDocument, all: Words[]): Promise<Faces> {
+  const { StandardFonts } = await import('pdf-lib')
+  const faces: Faces = new Map()
+  for (const words of all) {
+    const key = styleKey(words.style)
+    if (faces.has(key)) continue
+    const bold = words.style.weight >= 600
+    const name = words.style.italic
+      ? bold
+        ? StandardFonts.TimesRomanBoldItalic
+        : StandardFonts.TimesRomanItalic
+      : bold
+        ? StandardFonts.TimesRomanBold
+        : StandardFonts.TimesRoman
+    const font = await pdf.embedFont(name)
+    const chars = new Map<string, PDFFont>()
+    for (const other of all)
+      if (styleKey(other.style) === key)
+        for (const char of other.text)
+          if (!chars.has(char) && safeWidth(font, char, 10) > 0) chars.set(char, font)
+    faces.set(key, chars)
+  }
+  return faces
+}
+
 /** Text in runs of one font; a character with no face is left out. */
 function runs(text: string, fonts: Map<string, PDFFont>): { text: string; font: PDFFont }[] {
   const out: { text: string; font: PDFFont }[] = []
@@ -489,6 +518,7 @@ export async function scorePdf(
   meta: ScoreMeta,
   width: number,
   paper: Paper,
+  options: { standardText?: boolean } = {},
 ): Promise<Uint8Array> {
   const { PDFDocument } = await import('pdf-lib')
   const pdf = await PDFDocument.create()
@@ -567,10 +597,8 @@ export async function scorePdf(
     })
   for (const item of placed)
     for (const w of systemWords(item)) words.push({ page: item.page, words: w })
-  const faces = await embedFaces(
-    pdf,
-    words.map((w) => w.words),
-  )
+  const all = words.map((w) => w.words)
+  const faces = options.standardText ? await standardFaces(pdf, all) : await embedFaces(pdf, all)
   const pages = Array.from({ length: count }, () => pdf.addPage([pageWidth, pageHeight]))
   for (const item of placed) await drawShapes(pages[item.page]!, item)
   for (const item of words) setText(pages[item.page]!, item.words, faces)

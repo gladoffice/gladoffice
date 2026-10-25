@@ -3,6 +3,7 @@
 // WAV and gapless MP3; the notation font comes from our own origin.
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { PDFDocument } from 'pdf-lib'
 import { editor, fallbackFileApis, fileMenuItem, openFile } from './helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
@@ -289,6 +290,10 @@ test.describe('music score and lossless exports', () => {
     }
     expect(saved.flac!.subarray(0, 4).toString('latin1')).toBe('fLaC')
     expect(saved.pdf!.subarray(0, 5).toString('latin1')).toBe('%PDF-')
+    // print spacing: several systems a page (the Canon was 40 pages with the editor's)
+    const pages = (await PDFDocument.load(saved.pdf!)).getPageCount()
+    expect(pages).toBeGreaterThan(0)
+    if (demos) expect(pages).toBeLessThanOrEqual(8)
     expect(saved.svg!.toString('utf8')).toMatch(
       /^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/,
     )

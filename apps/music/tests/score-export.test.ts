@@ -11,7 +11,8 @@ import { PDFDocument } from 'pdf-lib'
 import { pdfToText } from '@gladoffice/file-parse'
 import { parseMusicFile } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
-import { exportScore, paperFor, writtenSystems } from '../src/score-export'
+import { drawScore, exportScore, paperFor, writtenSystems } from '../src/score-export'
+import { systemHeight } from '../src/notation'
 import { en } from '../src/strings'
 
 vi.mock('../src/notation', async (original) => ({
@@ -86,8 +87,18 @@ const options = (locale = 'de-DE', accompaniment = true) => ({
   accompaniment,
 })
 
+/** The sample's sections four times over: a score long enough for several pages. */
+const long = () => {
+  const score = doc()
+  score.sections = [1, 2, 3, 4].flatMap((n) =>
+    score.sections.map((section) => ({ ...section, id: `${section.id}${n}` })),
+  )
+  score.form = score.sections.map((section) => section.id)
+  return score
+}
+
 it('music score PDF lays the systems out on pages with title and page numbers', async () => {
-  const bytes = await exportScore(doc(), 'pdf', options())
+  const bytes = await exportScore(long(), 'pdf', options())
   expect(new TextDecoder().decode(bytes.subarray(0, 5))).toBe('%PDF-')
   const pdf = await PDFDocument.load(bytes)
   const pages = pdf.getPageCount()
@@ -102,7 +113,7 @@ it('music score PDF lays the systems out on pages with title and page numbers', 
   text.forEach((page, i) => expect(page).toMatch(new RegExp(`(^|\\s)${i + 1}(\\s|$)`)))
   // without the accompaniment tracks: fewer staves, fewer pages
   const notesOnly = await PDFDocument.load(
-    await exportScore(doc(), 'pdf', options(undefined, false)),
+    await exportScore(long(), 'pdf', options(undefined, false)),
   )
   expect(notesOnly.getPageCount()).toBeLessThan(pages)
   // no third-party request: the music font and the text faces come from our own files
@@ -129,6 +140,28 @@ it('music score exports lay the score out as written, with or without accompanim
     systems[0]!.spec.staves.map((staff) => staff.staff ?? staff.track)
   expect(staves(notes)).toEqual(['melody', 'low'])
   expect(staves(all)).toEqual(expect.arrayContaining(['melody', 'low', 'pad', 'bass', 'drums']))
+})
+
+it('music score PDF packs systems with print spacing', async () => {
+  const score = doc()
+  const laid = writtenSystems(score, true, 2000)
+  const printed = await drawScore(score, true, en, 2000)
+  expect(printed).toHaveLength(laid.length)
+  printed.forEach((system, i) => {
+    const staves = laid[i]!.spec.staves.length
+    // each staff only as far from the next as its marks need: well under the editor's room
+    expect(system.height).toBeLessThan(systemHeight(staves) * 0.75)
+    const tops = [...system.svg.querySelectorAll('.vf-stave')].map((stave) =>
+      Number(stave.querySelector('path')!.getAttribute('d')!.split(/[ML ]/)[2]),
+    )
+    // each stave's top line: one row per staff, closer than the editor's STAFF_GAP (152)
+    const rows = [...new Set(tops)].sort((a, b) => a - b)
+    expect(rows).toHaveLength(staves)
+    for (let k = 1; k < rows.length; k++) {
+      expect(rows[k]! - rows[k - 1]!).toBeLessThan(152)
+      expect(rows[k]! - rows[k - 1]!).toBeGreaterThanOrEqual(40 + 36)
+    }
+  })
 })
 
 it('music score PDF uses Letter where the locale does and A4 elsewhere', async () => {
