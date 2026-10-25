@@ -237,7 +237,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
-- [ ] The remaining 308 package-B templates (Codex burst) (2026-10-24) — in progress on feat/codex-308 (10 Codex Sol xhigh workers, generated pictures + cut-outs): 138 of 308 committed; template text still to translate
+- [ ] The remaining 308 package-B templates (Codex burst) (2026-10-24) — in progress on feat/codex-308 (10 Codex Sol xhigh workers, generated pictures + cut-outs): 163 of 308 committed; template text still to translate
 
 ### Waiting on Claude quota
 
