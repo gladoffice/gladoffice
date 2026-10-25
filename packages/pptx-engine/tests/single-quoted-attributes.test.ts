@@ -179,7 +179,7 @@ describe('reads of single-quoted attributes', () => {
           durationMs,
           delayMs,
         ]),
-        layouts: listSlideLayouts(o.archive).map((l) => [l.name, l.type]),
+        layouts: listSlideLayouts(o.archive).map((l) => [l.name, l.layoutType, l.placeholders]),
         masters: listMasterParts(o.archive).map((p) => p.name),
         colours: [
           ...collectExplicitColors(o.deck.slides.map((x) => o.archive.readText(x.path) ?? '')),
