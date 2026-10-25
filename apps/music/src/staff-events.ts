@@ -2,6 +2,7 @@
 /** Staff notation shared by the notes tracks and the accompaniment. Free of VexFlow. */
 import {
   DRUM_PRESETS,
+  drumKeyForPreset,
   VOICE_NUMBERS,
   eventPitches,
   timeVoice,
@@ -41,6 +42,10 @@ const KIT: Partial<Record<InstrumentPreset, string>> = {
 const OTHER_DRUM = 'e/5'
 export const kitKey = (preset: InstrumentPreset) => KIT[preset] ?? OTHER_DRUM
 export const isDrumPreset = (preset: InstrumentPreset) => DRUM_PRESETS.includes(preset)
+/** The General MIDI key a click on a drum track's staff writes: the preset's own key. */
+const KIT_KEYS: Partial<Record<InstrumentPreset, number>> = { kick: 36, snare: 38, hat: 42 }
+export const drumPitch = (preset: InstrumentPreset) =>
+  drumKeyForPreset(preset) ?? KIT_KEYS[preset] ?? 38
 
 /**
  * A notes track played by a drum voice (Schema 4): its General MIDI keys are drawn as

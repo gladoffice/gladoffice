@@ -164,7 +164,7 @@ const hueDist = (a: number, b: number): number => {
 /** Low saturation / near black-white counts as neutral (mapped along the dk1↔lt1 axis) */
 const isNeutral = ({ s, l }: Hsl) => s < 0.15 || l > 0.95 || l < 0.07
 
-const SRGB_RE = /<a:srgbClr val="([0-9A-Fa-f]{6})"/g
+const SRGB_RE = /<a:srgbClr val=["']([0-9A-Fa-f]{6})["']/g
 
 /** Count explicit srgbClr colors in a batch of slide XML (uppercase hex → occurrence count). */
 export function collectExplicitColors(xmls: string[]): Map<string, number> {

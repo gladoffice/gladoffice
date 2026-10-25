@@ -353,7 +353,7 @@ export const en = {
   appPivotNeedsValues: 'The pivot needs one values entry.',
   appPivotTooManyRowLines: 'The pivot has more than 20,000 row lines.',
   appPivotOverlapSource:
-    'The pivot output would overlap its source range — pick another targetCell.',
+    'The PivotTable would overlap its source data. Choose another destination cell.',
   appPivotOverlapExisting: 'The pivot output would overlap an existing pivot on the target sheet.',
   appPivotOverlapSession: 'The pivot output would overlap pivot "{name}" created this session.',
   appPivotNameUsed: 'Pivot name "{name}" was already used this session.',

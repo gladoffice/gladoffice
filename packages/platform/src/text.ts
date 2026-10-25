@@ -14,8 +14,9 @@ export function decodeText(bytes: Uint8Array): DecodedText | null {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return decodeWith(bytes.subarray(2), 'utf-16le', true)
   if (bytes[0] === 0xfe && bytes[1] === 0xff) return decodeWith(bytes.subarray(2), 'utf-16be', true)
   const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
-  // NUL never appears in UTF-8 text; it is the cheapest sign of binary data.
-  if (bytes.subarray(0, 8192).includes(0)) return null
+  // NUL never appears in UTF-8 text; it is the cheapest sign of binary data, anywhere in
+  // the file (a binary part can start with a valid-looking text header)
+  if (bytes.includes(0)) return null
   return decodeWith(bom ? bytes.subarray(3) : bytes, 'utf-8', bom)
 }
 

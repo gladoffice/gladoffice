@@ -62,7 +62,7 @@ const HARMLESS = /^(?:data:|#)/i
 const isName = (c: string | undefined) => c !== undefined && (/[\w-]/.test(c) || c >= '\x80')
 
 /**
- * Whether CSS text calls a function that loads, read by the CSS tokenizer's rules
+ * Whether CSS text calls a function that loads or has an `@import`, read by the CSS tokenizer's rules
  * (css-syntax-3 § 4): the parser hands back custom properties and values with `var()`
  * as written, so `u\72l(`, `\75 rl(` and `u\rl(` are all `url(`. Comments split
  * tokens, strings only mention functions, and anything unexpected inside a `url()` counts
@@ -116,9 +116,9 @@ function loads(text: string): boolean {
       i = end < 0 ? css.length : end + 2
     } else if (c === '"' || c === "'") string(c)
     else if (c === '#' || c === '@') {
-      // a hash or an at-keyword, never a function
+      // a hash or an at-keyword, never a function; an @import (however escaped) loads
       i++
-      name()
+      if (name().toLowerCase() === 'import' && c === '@') return true
     } else if (isName(c) || escapes()) {
       const word = name()
       if (css[i] !== '(' || !LOADS.test(word)) continue
@@ -175,14 +175,15 @@ function cleanRules(parent: RuleParent | CSSKeyframesRule): boolean {
 /**
  * CSS read by the browser's own parser and written back as it understood it; what it keeps
  * as written, `loads` reads with the tokenizer's rules, so escapes (`u\72l(`) cannot hide
- * a URL either way. `@import`s never make it into a constructed sheet.
+ * a URL either way. `@import`s never make it into a constructed sheet; the text as written
+ * is read for them (and for loads in rules the parser dropped) with the same tokenizer.
  * `<` is escaped, so nothing in the text can close its style element.
  */
 function inertCss(css: string): { css: string; removed: boolean } {
   if (!parsable()) return { css: '', removed: css.trim() !== '' }
   const sheet = new CSSStyleSheet()
   sheet.replaceSync(css)
-  const removed = cleanRules(sheet) || /@import/i.test(css)
+  const removed = cleanRules(sheet) || loads(css)
   const text = Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n')
   return { css: text.replace(/</g, '\\3c '), removed }
 }

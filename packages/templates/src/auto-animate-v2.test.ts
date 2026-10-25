@@ -130,8 +130,10 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     expect(p1.get('p1-kicker')!.at).toBe(600)
     expect(['text-rise', 'track-in', 'wipe']).toContain(effectOf(plan, 0, 'p1-title')!.effect)
     expect(effectOf(plan, 0, 'p1-img')).toMatchObject({ effect: 'ink-roll', params: { passes: 1 } })
-    // p2 from the right; its stats wait for a click and count up
-    expect(effectOf(plan, 1, 'art-0')!.params).toMatchObject({ from: 'right' })
+    // p2 from the right (Dot's relayout made its art-0 a full-page ground, which fades);
+    // its stats wait for a click and count up
+    expect(effectOf(plan, 1, 'art-0')!.effect).toBe('fade')
+    expect(effectOf(plan, 1, 'p2-img')!.params).toMatchObject({ from: 'right' })
     expect(effectOf(plan, 1, 'p2-stat1')).toMatchObject({ effect: 'count-up', trigger: 'click' })
     // the stamp: the closing page's short label, and labels across the deck (7.11)
     expect(effectOf(plan, 6, 'p5-buna')!.effect).toBe('stamp')

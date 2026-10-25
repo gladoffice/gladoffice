@@ -429,7 +429,8 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
   (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
 build check`). A build without the template, picture or font site keeps those files in
   `dist/templates/`, `dist/templates/img/` and `dist/fonts/`; the check then counts each
-  of these folders as the site it stands for (a file counts for the deepest of them),
+  of these folders as the site it stands for (a file counts for the deepest of them;
+  `dist/templates/img/` as each picture site, split by name as the deploy splits it),
   and `dist` without them as the main site, so a local build checks the same limits a
   deploy meets (`a local build counts its templates, pictures and fonts folders as their
 own sites`).

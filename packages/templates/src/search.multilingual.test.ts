@@ -231,6 +231,14 @@ describe('styles and looks (real catalog)', () => {
         expect(lookNames(lang)[id], `${lang} ${id}`).toBeTruthy()
   })
 
+  it('满版 (full bleed) finds templates with the full-bleed look, whatever the top five are', () => {
+    for (const q of ['满版', '滿版', 'full bleed'])
+      expect(
+        top(q).filter((m) => m.looks?.includes('full-bleed')).length,
+        q,
+      ).toBeGreaterThanOrEqual(15)
+  })
+
   it(
     "a look's or a style's name in any language finds templates with it",
     { timeout: 60_000 },

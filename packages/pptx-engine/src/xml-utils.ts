@@ -125,3 +125,16 @@ export function creationIdExtXml(): string {
 export function creationIdXml(): string {
   return `<a:extLst>${creationIdExtXml()}</a:extLst>`
 }
+
+/**
+ * Single-quoted attributes written double-quoted (XML allows both quotes), so a reader that
+ * looks for `name="…"` also finds `name='…'`. For reading only: never write the result back.
+ * GladOffice.
+ */
+export function dq(xml: string): string {
+  return xml.replace(
+    /(\s[\w:.-]+)\s*=\s*(?:"[^"]*"|'([^']*)')/g,
+    (all, name: string, single?: string) =>
+      single === undefined ? all : `${name}="${single.replace(/"/g, '&quot;')}"`,
+  )
+}

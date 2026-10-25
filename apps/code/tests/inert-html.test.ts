@@ -136,6 +136,17 @@ describe('inert HTML', () => {
     expect(inertHtml(`<p style="background:url(${R}/x.png)">x</p>`).removed).toBe(true)
   })
 
+  it('an escaped @import is reported as removed too; one in a comment or string is not', () => {
+    for (const at of ['@import', '@\\69mport', '@\\49 MPORT', '@i\\mport'])
+      expect(inertHtml(`<p>x</p><style>${at} "${R}/a.css"; p{color:red}</style>`).removed, at).toBe(
+        true,
+      )
+    expect(
+      inertHtml(`<p>x</p><style>/* @import "${R}/a.css"; */ p{color:red}</style>`).removed,
+    ).toBe(false)
+    expect(inertHtml(`<p>x</p><style>p::after{content:"@import"}</style>`).removed).toBe(false)
+  })
+
   it('the preview and the print make an HTML page and Markdown inert', () => {
     // where the remote origin is still named: only unused link addresses
     const named = (out: string) => {

@@ -22,6 +22,7 @@
  * map to a similar effect in the same class).
  */
 import type { Slide, SlideElement } from './types'
+import { dq } from './xml-utils'
 
 export type AnimEffectKind =
   // Entrance
@@ -736,7 +737,7 @@ export function timingInsertPos(bodySuffix: string): number {
 
 /** Content span of the mainSeq cTn; returns null when there is no main sequence. */
 function mainSeqSpan(timing: string): { start: number; end: number } | null {
-  const m = /<p:cTn\b[^>]*\bnodeType="mainSeq"[^>]*>/.exec(timing)
+  const m = /<p:cTn\b[^>]*\bnodeType=["']mainSeq["'][^>]*>/.exec(timing)
   if (!m) return null
   const start = m.index + m[0].length
   return { start, end: findCTnEnd(timing, start) }
@@ -744,7 +745,7 @@ function mainSeqSpan(timing: string): { start: number; end: number } | null {
 
 /** Whether the tmRoot cTn's childTnLst has no children left (after removing the main sequence, decides whether the whole timing is still meaningful). */
 function rootChildTnLstEmpty(timing: string): boolean {
-  const rootM = /<p:cTn\b[^>]*\bnodeType="tmRoot"[^>]*>/.exec(timing)
+  const rootM = /<p:cTn\b[^>]*\bnodeType=["']tmRoot["'][^>]*>/.exec(timing)
   if (!rootM) return true
   const childOpen = timing.indexOf('<p:childTnLst>', rootM.index + rootM[0].length)
   if (childOpen < 0) return true
@@ -788,7 +789,7 @@ function rebuildBldLst(timing: string, anims: SlideAnimation[]): string {
  * Returns null when the structure is unexpected; the caller falls back to a fresh build.
  */
 function rebuildTimingPreservingXml(timing: string, anims: SlideAnimation[]): string | null {
-  const seqCtnM = /<p:cTn\b[^>]*\bnodeType="mainSeq"[^>]*>/.exec(timing)
+  const seqCtnM = /<p:cTn\b[^>]*\bnodeType=["']mainSeq["'][^>]*>/.exec(timing)
   let newTiming: string
   if (anims.length === 0) {
     if (!seqCtnM) return rebuildBldLst(timing, anims)
@@ -814,7 +815,7 @@ function rebuildTimingPreservingXml(timing: string, anims: SlideAnimation[]): st
       timing.slice(0, childOpen + '<p:childTnLst>'.length) + groupXml + timing.slice(childClose)
   } else {
     // Original timing has no main sequence (only trigger/media nodes): insert a brand-new <p:seq> at the end of the tmRoot childTnLst
-    const rootM = /<p:cTn\b[^>]*\bnodeType="tmRoot"[^>]*>/.exec(timing)
+    const rootM = /<p:cTn\b[^>]*\bnodeType=["']tmRoot["'][^>]*>/.exec(timing)
     if (!rootM) return null
     const childOpen = timing.indexOf('<p:childTnLst>', rootM.index + rootM[0].length)
     if (childOpen < 0) return null
@@ -833,7 +834,7 @@ function rebuildTimingPreservingXml(timing: string, anims: SlideAnimation[]): st
 }
 
 function appendMissingMediaNodes(timing: string, anims: SlideAnimation[], gen: IdGen): string {
-  const rootM = /<p:cTn\b[^>]*\bnodeType="tmRoot"[^>]*>/.exec(timing)
+  const rootM = /<p:cTn\b[^>]*\bnodeType=["']tmRoot["'][^>]*>/.exec(timing)
   if (!rootM) return timing
   const childOpen = timing.indexOf('<p:childTnLst>', rootM.index + rootM[0].length)
   if (childOpen < 0) return timing
@@ -900,13 +901,13 @@ export function readSlideTimingXml(bodySuffix: string): SlideAnimation[] {
   const seq = mainSeqSpan(timing)
   if (!seq) return []
   const out: SlideAnimation[] = []
-  const re = /<p:cTn\b([^>]*\bpresetClass="[^"]*"[^>]*)>/g
+  const re = /<p:cTn\b([^>]*\bpresetClass=["'][^>]*)>/g
   re.lastIndex = seq.start
   let m: RegExpExecArray | null
   let prevStart = 0
   let prevEnd = 0
   while ((m = re.exec(timing)) !== null && m.index < seq.end) {
-    const attrs = m[1]!
+    const attrs = dq(m[1]!)
     const cls = /\bpresetClass="([^"]*)"/.exec(attrs)?.[1] ?? 'entr'
     const pid = Number(/\bpresetID="(\d+)"/.exec(attrs)?.[1] ?? '0')
     const psub = Number(/\bpresetSubtype="(\d+)"/.exec(attrs)?.[1] ?? '0')
@@ -914,7 +915,8 @@ export function readSlideTimingXml(bodySuffix: string): SlideAnimation[] {
     const trigger: AnimTrigger =
       nodeType === 'withEffect' ? 'withPrev' : nodeType === 'afterEffect' ? 'afterPrev' : 'onClick'
     const bodyEnd = findCTnEnd(timing, re.lastIndex)
-    const body = timing.slice(re.lastIndex, bodyEnd)
+    // read only: the bytes kept verbatim are sliced from timing
+    const body = dq(timing.slice(re.lastIndex, bodyEnd))
     re.lastIndex = bodyEnd
 
     const spidM = /<p:spTgt\s[^>]*\bspid="(\d+)"/.exec(body)
@@ -1134,7 +1136,7 @@ export function patchSlideTimingIncrementalXml(
     for (const a of anims)
       kindBySpid.set(a.spid, (kindBySpid.get(a.spid) ?? 0) | (a.paragraph == null ? 1 : 2))
     if (added.some((a) => kindBySpid.get(a.spid) === 3)) return null
-    const seqM = /<p:cTn\b[^>]*\bnodeType="mainSeq"[^>]*>/.exec(timing)
+    const seqM = /<p:cTn\b[^>]*\bnodeType=["']mainSeq["'][^>]*>/.exec(timing)
     if (!seqM) return null
     const childOpen = timing.indexOf('<p:childTnLst>', seqM.index + seqM[0].length)
     if (childOpen < 0) return null

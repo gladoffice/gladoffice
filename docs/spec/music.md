@@ -383,7 +383,9 @@ A notes track whose preset is a drum voice (`drum` in the instrument table: the 
 hand drums, taiko, gong) holds General MIDI percussion keys as pitches (35 bass drum,
 38 snare, 42 hi-hat, 49 crash, 81 triangle, …), plays each with that one preset and is
 drawn with the percussion clef, each note at its preset's place on the accompaniment's
-kit staff (all of a track's notes on one line). No schema change is needed for it.
+kit staff (all of a track's notes on one line). No schema change is needed for it. A click on
+such a staff writes the preset's own General MIDI key (`drumKeyForPreset`; kick 36, snare
+38, hi-hat 42; 38 for a drum with no key), never a treble-clef pitch.
 
 #### Master compression
 

@@ -544,8 +544,8 @@ function hfState(xml: string | undefined, attr: 'ftr' | 'sldNum' | 'dt'): 'on' |
   if (!xml) return 'unset'
   const hf = /<p:hf\b[^>]*\/?>/.exec(xml)?.[0]
   if (!hf) return 'unset'
-  if (new RegExp(`\\b${attr}="(?:1|true)"`).test(hf)) return 'on'
-  if (new RegExp(`\\b${attr}="(?:0|false)"`).test(hf)) return 'off'
+  if (new RegExp(`\\b${attr}=["'](?:1|true)["']`).test(hf)) return 'on'
+  if (new RegExp(`\\b${attr}=["'](?:0|false)["']`).test(hf)) return 'off'
   return 'unset'
 }
 
@@ -598,14 +598,16 @@ function buildDecorations(
     slide.elements.map((e) => (e as { placeholder?: string }).placeholder).filter(Boolean),
   )
   const hasPh = (xml: string | undefined, type: string) =>
-    !!xml && new RegExp(`<p:ph\\b[^>]*type="${type}"`).test(xml)
+    !!xml && new RegExp(`<p:ph\\b[^>]*type=["']${type}["']`).test(xml)
 
   // Slide-level showMasterSp="0" ("hide background graphics") hides both master and layout
-  // decoration shapes; layout-level only stops the master's from showing through. Footer
-  // placeholders are not background graphics and keep following the <p:hf> toggles.
+  // decoration shapes; layout-level only stops the master's from showing through.
   const slideHidesInherited = /<p:sld\b[^>]*showMasterSp=(?:"(?:0|false)"|'(?:0|false)')/.test(
     slideXml,
   )
+  // GladOffice: nor the inherited footer placeholders (PowerPoint draws only the slide's own),
+  // so a footer hidden or deleted on the slide stays away after a save
+  if (slideHidesInherited) enabled.clear()
   const masterShown =
     !slideHidesInherited &&
     !(
@@ -4016,7 +4018,7 @@ export interface ElementClipboardItem {
   contentTypes?: Readonly<Record<string, string>>
 }
 
-const RID_ATTR_RE = /\br:(?:embed|link|id)="(rId\d+)"/g
+const RID_ATTR_RE = /\br:(?:embed|link|id)=["'](rId\d+)["']/g
 
 /** Copy: grab the element's current XML and the relationships it references (part paths that pictures/charts etc. point at). */
 export function copyElementData(
@@ -4124,7 +4126,10 @@ export function pasteElements(
         byKey.set(key, rid)
       }
       if (rid !== rel.rid) {
-        xml = xml.replace(new RegExp(`\\br:(embed|link|id)="${rel.rid}"`, 'g'), `r:$1="${rid}"`)
+        xml = xml.replace(
+          new RegExp(`\\br:(embed|link|id)=(["'])${rel.rid}\\2`, 'g'),
+          `r:$1="${rid}"`,
+        )
       }
     }
     xml = xml.replace(
@@ -4141,8 +4146,8 @@ export function pasteElements(
     // Offset only the outermost xfrm's off (group child coordinate systems stay put)
     xml = xml.replace(/<a:off\b[^>]*\/>/, (tag) =>
       tag
-        .replace(/\bx="(-?\d+)"/, (_m, v: string) => `x="${Number(v) + shiftEmu.dx}"`)
-        .replace(/\by="(-?\d+)"/, (_m, v: string) => `y="${Number(v) + shiftEmu.dy}"`),
+        .replace(/\bx=["'](-?\d+)["']/, (_m, v: string) => `x="${Number(v) + shiftEmu.dx}"`)
+        .replace(/\by=["'](-?\d+)["']/, (_m, v: string) => `y="${Number(v) + shiftEmu.dy}"`),
     )
     return xml
   })

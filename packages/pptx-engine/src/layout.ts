@@ -13,7 +13,7 @@ import { Buffer } from 'buffer'
 import { nextSlideId } from './slide-ids'
 import type { PackageArchive } from './zip'
 import { resolveTarget, relsPathFor } from './zip'
-import { escapeXmlAttr, hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
+import { dq, escapeXmlAttr, hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
 import type { SlideDeck } from './types'
 
 // ── Layout placeholder summary ─────────────────────────────────────────────
@@ -58,13 +58,13 @@ export const FUNCTION_TYPES = new Set(['ftr', 'sldNum', 'dt', 'pic'])
 
 /** Quick-parse the <p:cSld> name attribute from the layout XML */
 function parseLayoutName(xml: string, fallback: string): string {
-  const m = /<p:cSld\s[^>]*name="([^"]*)"/.exec(xml)
+  const m = /<p:cSld\s[^>]*name="([^"]*)"/.exec(dq(xml))
   return m?.[1] || fallback
 }
 
 /** Quick-parse the <p:sldLayout> type attribute from the layout XML */
 function parseLayoutType(xml: string): string {
-  const m = /<p:sldLayout\b[^>]*\btype="([^"]*)"/.exec(xml)
+  const m = /<p:sldLayout\b[^>]*\btype="([^"]*)"/.exec(dq(xml))
   return m?.[1] ?? 'custom'
 }
 
@@ -77,7 +77,7 @@ export function parseLayoutPlaceholders(xml: string): LayoutPlaceholder[] {
     const sp = spMatch[1] ?? spMatch[2] ?? spMatch[3]!
     const phMatch = /<p:ph\b([^>]*)\/?>/.exec(sp)
     if (!phMatch) continue
-    const phAttr = phMatch[1]!
+    const phAttr = dq(phMatch[1]!)
     const typeM = /\btype="([^"]*)"/.exec(phAttr)
     const idxM = /\bidx="([^"]*)"/.exec(phAttr)
     const type = typeM?.[1] ?? ''
@@ -91,8 +91,8 @@ export function parseLayoutPlaceholders(xml: string): LayoutPlaceholder[] {
     const xfrmContent = xfrmM[1]!
     const offM = /<a:off\b([^>]*)\/?/.exec(xfrmContent)
     const extM = /<a:ext\b([^>]*)\/?/.exec(xfrmContent)
-    const off = offM?.[1] ?? ''
-    const ext = extM?.[1] ?? ''
+    const off = dq(offM?.[1] ?? '')
+    const ext = dq(extM?.[1] ?? '')
     const x = parseInt(/\bx="([^"]*)"/.exec(off)?.[1] ?? '', 10)
     const y = parseInt(/\by="([^"]*)"/.exec(off)?.[1] ?? '', 10)
     const cx = parseInt(/\bcx="([^"]*)"/.exec(ext)?.[1] ?? '', 10)

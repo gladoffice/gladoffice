@@ -144,8 +144,12 @@ function flatten(els: CanvasElement[], dx: number, dy: number, out: Item[], skip
       skip.add(el.id)
       continue
     }
-    // websites' bands and a collection's items are read through; other groups move as one
-    if (el.type === 'group' && (el.role === 'section' || el.role === 'collection')) {
+    // websites' bands, a collection's items and auto layout's wrappers (no role, ids
+    // `<page>-al-<n>`) are read through; other groups move as one
+    if (
+      el.type === 'group' &&
+      (el.role === 'section' || el.role === 'collection' || (!el.role && /-al-\d+$/.test(el.id)))
+    ) {
       flatten(el.children, box.x, box.y, out, skip)
       continue
     }

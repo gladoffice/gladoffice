@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 /**
  * Slide master / layout edit view support (6.16).
  *
@@ -9,6 +10,7 @@
  */
 import type { PackageArchive } from './zip'
 import { resolveTarget } from './zip'
+import { dq } from './xml-utils'
 import { parseClrMap, parseTheme } from './theme'
 import { parseSlide, parseDecorations, type ParseContext } from './parse'
 import { parsePlaceholderMap, parseMasterTextStyles } from './placeholder'
@@ -25,7 +27,7 @@ export interface MasterPartInfo {
 const partNum = (p: string) => parseInt(/(\d+)\.xml$/.exec(p)?.[1] ?? '0', 10)
 
 function cSldName(xml: string | null | undefined, fallback: string): string {
-  const m = xml ? /<p:cSld\s[^>]*name="([^"]*)"/.exec(xml) : null
+  const m = xml ? /<p:cSld\s[^>]*name="([^"]*)"/.exec(dq(xml)) : null
   return m?.[1] || fallback
 }
 
