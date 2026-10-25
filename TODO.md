@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Home's template strip shows English for a moment before the artboard language pack loads (from the language matrix) (2026-10-25)
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
 - [ ] Translation fit of websites and apps: a library-wide `translations.mjs check --fix-sizes` would set 26,859 sizes and leave 2,591 texts overflowing, nearly all "taller than the original text" in auto layout websites and apps; decide whether that rule fits auto layout before shrinking (2026-10-25)
 - [ ] Status bars under the header ground in 260 templates (257 mobile apps): scripted reorder with a render check (2026-10-25) — report: packages/templates/reports/critique-library.md
@@ -29,6 +30,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
+- [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (about 139 of 244 done, Codex running) (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 
 ### Waiting on the owner
 
@@ -49,14 +51,13 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-- [ ] Language matrix follow-ups: 47 new UI keys translated in all 19 languages, 16 long labels shortened; Sheets tab labels and new-file sheet names, template category counts and French cursor text localized; existing preview/status/shortcut keys verified. Five-language desktop rerun: 110 screens, no layout findings. Remaining: the Home template strip can briefly show English before the artboard language pack loads (2026-10-25) — spec: docs/spec/i18n.md — report: ../i18n-matrix-tr-new-20261025/report.json — branch: feat/tr-new
-- [x] Bug-report strings translated in all 19 languages (zh-TW generated): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
-- [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 
 ### Waiting on Claude quota
 
 ### Done
 
+- [x] Language matrix follow-ups: 47 new UI keys translated in all 19 languages, 16 long labels shortened; Sheets tab labels and new-file sheet names, template category counts and French cursor text localized; existing preview/status/shortcut keys verified. Five-language desktop rerun: 110 screens, no layout findings (2026-10-25)
+- [x] Bug-report strings translated in all 19 languages (zh-TW generated): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
 - [x] Re-translated the five reworded UI keys (protect tip, chart tip, column chart, new-document notice, pivot overlap) in 19 dictionaries (2026-10-25) — commit: ef0d37b821
 - [x] Translations that overflowed at 70 % (Dot B's 17, Dot 012–019's 68 and older ones): sizes re-fitted (386), 135 texts shortened, 10 keep the original; nothing overflows (2026-10-25) — commit: 5119611e9b
 - [x] Dot B07–B10 held translation files: French no-break spaces into three templates; the 24 own-language metadata files and the zh compatibility files stay held (templates are not translated into their own language) (2026-10-25) — commit: 5991e9c125
