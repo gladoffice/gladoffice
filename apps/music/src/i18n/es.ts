@@ -490,4 +490,7 @@ export default {
     'Una ligadura une dos notas de la misma altura. Cambia primero la nota siguiente.',
   tupletInTheWay: 'Hay un tresillo en medio. Quita primero el tresillo (R).',
   tripletTooShort: 'Esta nota es demasiado corta para un tresillo. Elige una nota más larga.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

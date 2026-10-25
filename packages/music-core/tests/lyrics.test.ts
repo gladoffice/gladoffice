@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   arrange,
+  chordNote,
   exportMusicXml,
   importMusicXml,
   newScore,
@@ -267,5 +268,70 @@ describe('music note moves', () => {
         },
       ]).error,
     ).toMatch(/one note/)
+  })
+})
+
+describe('music single chord notes', () => {
+  /** bar 1 note 1: C4 E4 G4 (velocities .8 .6 .4), tied by its E4 and G4 */
+  const triad = () =>
+    undoable(tune(), [
+      { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 'C4', chord: ['E4', 'G4'], vel: 0.8 },
+    ])
+  const withMarks = (doc: MusicDoc) => {
+    const event = bar(doc, 1)[0]!
+    event.chordVel = [0.6, 0.4]
+    event.tie = [64, 67]
+    return doc
+  }
+
+  it('music ops delete_note with a pitch removes one pitch of a chord', () => {
+    const doc = withMarks(triad())
+    const noE = undoable(doc, [{ op: 'delete_note', section: 'a', bar: 1, note: 1, pitch: 'E4' }])
+    expect(bar(noE, 1)[0]).toMatchObject({ pitch: 60, chord: [67], chordVel: [0.4], tie: [67] })
+    // the main pitch: the lowest left takes its place, with its velocity
+    const noC = undoable(doc, [{ op: 'delete_note', section: 'a', bar: 1, note: 1, pitch: 60 }])
+    expect(bar(noC, 1)[0]).toMatchObject({ pitch: 64, chord: [67], chordVel: [0.4], vel: 0.6 })
+    // the last pitch left: a rest, as without pitch
+    const one = undoable(noE, [
+      { op: 'delete_note', section: 'a', bar: 1, note: 1, pitch: 67 },
+      { op: 'delete_note', section: 'a', bar: 1, note: 1, pitch: 60 },
+    ])
+    expect(bar(one, 1)[0]!.pitch).toBeNull()
+    expect(bar(one, 1)[0]!.chord).toBeUndefined()
+    expect(
+      rejected(doc, [{ op: 'delete_note', section: 'a', bar: 1, note: 1, pitch: 62 }]).error,
+    ).toMatch(/pitch/)
+  })
+
+  it('music ops move_notes with a pitch moves one pitch of a chord', () => {
+    const doc = withMarks(triad())
+    const up = undoable(doc, [
+      { op: 'move_notes', section: 'a', notes: [{ bar: 1, note: 1, pitch: 'E4' }], steps: 1 },
+    ])
+    expect(bar(up, 1)[0]).toMatchObject({ pitch: 60, chord: [65, 67], chordVel: [0.6, 0.4] })
+    expect(bar(up, 1)[0]!.tie).toEqual([65, 67])
+    // the main pitch moves above the others: the chord stays sorted, velocities follow
+    const high = undoable(doc, [
+      { op: 'move_notes', section: 'a', notes: [{ bar: 1, note: 1, pitch: 60 }], semitones: 12 },
+    ])
+    expect(bar(high, 1)[0]).toMatchObject({ pitch: 72, chord: [64, 67], chordVel: [0.6, 0.4] })
+    expect(
+      rejected(doc, [
+        { op: 'move_notes', section: 'a', notes: [{ bar: 1, note: 1, pitch: 64 }], steps: 2 },
+      ]).error,
+    ).toMatch(/already/)
+    expect(
+      rejected(doc, [
+        { op: 'move_notes', section: 'a', notes: [{ bar: 1, note: 1, pitch: 61 }], steps: 1 },
+      ]).error,
+    ).toMatch(/pitch/)
+    // one pitch alone, for a one-note clip
+    expect(chordNote(bar(doc, 1)[0]!, 64)).toEqual({
+      pitch: 64,
+      dur: { base: 4 },
+      vel: 0.6,
+      tie: true,
+    })
+    expect(chordNote(bar(doc, 1)[0]!, 60)).toEqual({ pitch: 60, dur: { base: 4 }, vel: 0.8 })
   })
 })

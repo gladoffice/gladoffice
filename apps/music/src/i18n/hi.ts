@@ -480,4 +480,7 @@ export default {
   tieNeedsSamePitch: 'टाई एक ही पिच के दो नोट जोड़ती है। पहले अगला नोट बदलें।',
   tupletInTheWay: 'एक ट्रिपलेट रास्ते में है। पहले ट्रिपलेट हटाएँ (R)।',
   tripletTooShort: 'यह नोट ट्रिपलेट के लिए बहुत छोटा है। कोई लंबा नोट चुनें।',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

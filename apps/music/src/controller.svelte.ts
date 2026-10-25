@@ -26,6 +26,8 @@ export interface Address {
 export interface Selection {
   anchor: Address
   focus: Address
+  /** one pitch of a chord: the single selected event's note under the click (owner, 2026-10-25) */
+  pitch?: number
 }
 
 interface Step {
@@ -156,7 +158,11 @@ export class MusicController {
     return all.slice(Math.min(a, f), Math.max(a, f) + 1)
   }
 
-  select(address: Address | null, extend = false): void {
+  /**
+   * Select an event (`extend`: from the anchor to it). `pitch` selects that one note of a
+   * chord; it is dropped when the event is not a chord holding it.
+   */
+  select(address: Address | null, extend = false, pitch?: number): void {
     if (!address) this.selection = null
     else if (
       extend &&
@@ -164,7 +170,23 @@ export class MusicController {
       (this.selection.anchor.voice ?? 1) === (address.voice ?? 1)
     )
       this.selection = { anchor: this.selection.anchor, focus: address }
-    else this.selection = { anchor: address, focus: address }
+    else this.selection = this.withPitch({ anchor: address, focus: address }, pitch)
+  }
+
+  /** The selected chord note, when one note of a chord is selected. */
+  get pitch(): number | undefined {
+    return this.selection?.pitch
+  }
+
+  /** A single event's selection with `pitch` when that event is a chord holding it. */
+  private withPitch(selection: Selection, pitch: number | undefined): Selection {
+    if (pitch === undefined || !sameAddress(selection.anchor, selection.focus)) return selection
+    const event = this.event(selection.focus)
+    return event && event.pitch !== null && event.chord?.length
+      ? [event.pitch, ...event.chord].includes(pitch)
+        ? { ...selection, pitch }
+        : selection
+      : selection
   }
 
   /** Move the selection to the previous or next event; `extend` moves only its focus. */
@@ -192,6 +214,6 @@ export class MusicController {
     }
     const anchor = fix(selection.anchor)
     const focus = fix(selection.focus)
-    return anchor && focus ? { anchor, focus } : null
+    return anchor && focus ? this.withPitch({ anchor, focus }, selection.pitch) : null
   }
 }

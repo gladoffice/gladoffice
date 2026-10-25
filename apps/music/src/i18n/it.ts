@@ -488,4 +488,7 @@ export default {
     'Una legatura unisce due note della stessa altezza. Cambia prima la nota successiva.',
   tupletInTheWay: 'Una terzina è d’intralcio. Rimuovi prima la terzina (R).',
   tripletTooShort: 'Questa nota è troppo breve per una terzina. Scegli una nota più lunga.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

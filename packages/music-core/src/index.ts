@@ -20,6 +20,7 @@ export {
 export {
   MUSIC_OP_NAMES,
   applyMusicOps,
+  chordNote,
   describeDuration,
   musicOpCatalogBody,
   nudgePitch,

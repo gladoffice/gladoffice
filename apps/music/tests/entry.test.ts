@@ -14,12 +14,14 @@ import {
   addChordNote,
   entryAction,
   letterPitch,
+  moveChordNote,
   movePitch,
   previousPitch,
   restChunks,
   setValue,
   setValues,
   toggleTie,
+  walkChord,
   writeNote,
   type EditResult,
 } from '../src/entry'
@@ -236,6 +238,16 @@ describe('note entry', () => {
       chord: true,
     })
     expect(entryAction({ key: 'ArrowUp' })).toEqual({ kind: 'pitch', steps: 1 })
+    // Alt switches tracks (the editor); Alt+Shift walks the chord
+    expect(entryAction({ key: 'ArrowUp', altKey: true })).toBeUndefined()
+    expect(entryAction({ key: 'ArrowUp', altKey: true, shiftKey: true })).toEqual({
+      kind: 'chordWalk',
+      by: 1,
+    })
+    expect(entryAction({ key: 'ArrowDown', altKey: true, shiftKey: true })).toEqual({
+      kind: 'chordWalk',
+      by: -1,
+    })
     expect(entryAction({ key: 'ArrowDown', ctrlKey: true })).toEqual({
       kind: 'pitch',
       semitones: -12,
@@ -265,5 +277,41 @@ describe('note entry', () => {
     // the browser keeps its own shortcuts
     expect(entryAction({ key: 'c', ctrlKey: true })).toBeUndefined()
     expect(entryAction({ key: 'n' })).toBeUndefined()
+  })
+})
+
+describe('music single chord notes in entry', () => {
+  it('steps through the notes of a chord', () => {
+    const event: NoteEvent = { pitch: 64, chord: [60, 67], dur: { base: 4 } }
+    // from the whole chord: its top or bottom note
+    expect(walkChord(event, undefined, 1)).toBe(67)
+    expect(walkChord(event, undefined, -1)).toBe(60)
+    expect(walkChord(event, 60, 1)).toBe(64)
+    expect(walkChord(event, 64, 1)).toBe(67)
+    expect(walkChord(event, 64, -1)).toBe(60)
+    // the ends stay
+    expect(walkChord(event, 67, 1)).toBe(67)
+    expect(walkChord(event, 60, -1)).toBe(60)
+    // a single note has no chord to walk
+    expect(walkChord({ pitch: 60, dur: { base: 4 } }, undefined, 1)).toBeUndefined()
+  })
+
+  it("moves one chord note by steps, over the chord's other pitches", () => {
+    const doc = run(score(), {
+      ops: [
+        { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 60, chord: [64, 67], dur: '1' },
+      ],
+    })
+    const at = { section: 'a', bar: 1, note: 1 }
+    // a drag: that pitch only, by diatonic steps
+    const up = movePitch(doc, 'melody', at, 1, 64)
+    expect(up && 'ops' in up && [up.select, up.chordNote]).toEqual([at, 65])
+    expect(melody(run(doc, up))[0]).toMatchObject({ pitch: 60, chord: [65, 67] })
+    // a key: E4 up two steps lands on G4, so it goes on to the next free step, B4
+    const over = moveChordNote(doc, 'melody', at, 64, { steps: 2 })
+    expect(over && 'ops' in over && over.chordNote).toBe(71)
+    expect(melody(run(doc, over))[0]).toMatchObject({ pitch: 60, chord: [67, 71] })
+    const semitone = moveChordNote(doc, 'melody', at, 67, { semitones: -3 })
+    expect(semitone && 'ops' in semitone && semitone.chordNote).toBe(61)
   })
 })

@@ -486,4 +486,7 @@ export default {
   tieNeedsSamePitch: 'Лига соединяет две ноты одной высоты. Сначала измените следующую ноту.',
   tupletInTheWay: 'Триоль мешает. Сначала удалите триоль (R).',
   tripletTooShort: 'Эта нота слишком короткая для триоли. Выберите более длинную ноту.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

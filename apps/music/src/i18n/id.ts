@@ -481,4 +481,7 @@ export default {
     'Garis ikat menyambung dua not dengan tinggi nada sama. Ubah not berikutnya terlebih dahulu.',
   tupletInTheWay: 'Ada triol yang menghalangi. Hapus triol terlebih dahulu (R).',
   tripletTooShort: 'Not ini terlalu pendek untuk triol. Pilih not yang lebih panjang.',
+  // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
+  chordHasPitch: 'The chord already has that note.',
+  loopBand: 'Loop: bars {from} to {to}',
 } satisfies MusicStrings

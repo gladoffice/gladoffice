@@ -575,6 +575,12 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (o
 - `delete_voice {section, bar, track?, voice?}` removes a voice (default 2) of the bar.
 - `set_note`'s `chord` sets the other pitches of a chord (`null` or `[]` removes);
   `transpose` moves them with the note.
+- `delete_note`'s `pitch` removes only that pitch of a chord (owner, 2026-10-25): the
+  event keeps its other pitches, with their tie list and chord velocities (the lowest
+  one left becomes `pitch` when `pitch` itself goes); a single pitch left becomes a rest
+  as without `pitch`. A pitch the event does not have is refused. The pure
+  `chordNote(event, pitch)` is the event with that pitch only (its tie and velocity
+  kept), which the editor copies as a one-note clip.
 - `set_expression {section, bar, note, dyn?, hairpin?, pedal?, art?, slur?, hairpinText?,
 trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` and
   `words` replace the list (`[]` clears it). An `orn` without `upper`/`lower` takes the
@@ -599,7 +605,9 @@ ticks?}` is the drag of selected notes: `steps` moves each note diatonically in 
   place becomes rests and it is written over the new place as `paste` overwrites (what
   it covers goes, a note it cuts into keeps the part before it); the note must stay in
   the bar and on the 64th grid. The pure `nudgePitch(pitch, {steps | semitones}, key)`
-  is what the editor previews while dragging.
+  is what the editor previews while dragging. A ref's `pitch` moves only that pitch of
+  the chord (owner, 2026-10-25): its tie entry and velocity go with it, the other
+  pitches stay, and a move onto another pitch of the same chord is refused.
 - `set_lyric {section, bar, note, track?, voice?, verse?, text, syllabic?, extend?}` sets
   one note's syllable of a verse (default 1; `text: null` removes it; `syllabic`
   `single` is stored as no `syllabic`). `set_lyrics {section, bar, note?, track?, voice?,
@@ -2056,7 +2064,8 @@ score and score images`, checks each of the four downloads is non-empty and of i
   hashed asset of our own origin and loaded only when the music editor opens. VexFlow's
   `Font.HOST_URL` (jsDelivr by default) is pointed at our origin before any render, and
   the font is loaded with an explicit URL, so nothing is requested from a third party.
-- **Selection and keys** (in full: Note entry and editing): click a note to select it,
+- **Selection and keys** (in full: Note entry and editing): click a notehead to select
+  that note (in a chord, that pitch only), click the stem to select the whole chord,
   Shift-click to extend to a range. ↑/↓ move the selected notes a step in the key; with
   Ctrl/⌘ an octave, with Shift a semitone. Number keys set the duration with **MuseScore's real defaults: 3 = 16th,
   4 = eighth, 5 = quarter, 6 = half, 7 = whole** (owner, 2026-10-23, through try-0a: the
@@ -2099,16 +2108,31 @@ score and score images`, checks each of the four downloads is non-empty and of i
 - **Selecting bars**: a strip of bar numbers runs above each system. A click on a bar
   number, or on a bar's empty area (away from every staff), selects that bar;
   Shift-click extends to a range; dragging along the strip selects the bars it crosses.
-  Escape clears. Selected notes count as their bars.
+  Selected notes count as their bars. Notes and bars are never selected at once (owner,
+  2026-10-25): selecting a note clears the bar selection, and selecting bars clears
+  the note selection.
+- **Clearing the selection** (owner, 2026-10-25): Escape, a press on an empty part of
+  the page (outside every bar: the margins, the title, the space beside the systems)
+  and a second plain click on a bar that is already selected clear the note and bar
+  selection.
 - **Loop**: a toggle in the transport (tooltip: loop the selected bars, or the whole song
-  when no bar is selected). On, it loops the selected bars, or the whole song; a new bar
-  selection moves the loop; an edit keeps it playing where it is. The looped bars show a
-  tinted band and a bracket on the bar-number strip. The score shows the form as written
-  (One score), so a bar plays where the form first has it, and a range ends at its last
-  bar's first time after that.
+  when no bar is selected). The loop range is its own state, not the selection (owner,
+  2026-10-25): turning Loop on takes the selected bars (selected notes count as their
+  bars), or the whole song when nothing is selected. Afterwards clearing the selection
+  or selecting notes leaves the loop where it is; a new bar selection while Loop is on
+  moves the loop to those bars; an edit keeps it playing where it is (the same bars, the
+  whole song growing with it). Turning Loop off removes the loop and its band. The
+  looped bars show a band in the loop colour (`--music-loop`) along the top of the
+  bar-number strip, above the staff, with rounded ends at the loop's first and last
+  bar and a tooltip naming the bars; the selection keeps its own highlight. The score
+  shows the form as written (One score), so a bar plays where the form first has it,
+  and a range ends at its last bar's first time after that.
   Tests (`apps/music/tests/loop.test.ts`): `loops the selected written bars where the
 form first plays them`, `loops the whole song when no bars are selected`, `wraps
-playback inside the loop`, `maps a playing time to the written bar of the current pass`.
+playback inside the loop`, `maps a playing time to the written bar of the current pass`;
+  (`apps/music/tests/editor.test.ts`) `the loop keeps its bars when the selection is
+cleared and follows a new bar selection`, `a note click clears the bar selection and a
+second click on a selected bar clears it`.
 - **Playback cursor**: a line at the playing time. Seconds map through `beatAt` and
   each expanded bar's `start` and `beats`; loop endpoints map back through `secondsAt`,
   including tempo ramps, fermatas, pickups and meter changes. VexFlow lines the staves' notes up by
@@ -2230,9 +2254,26 @@ one left).
   that pitch to its chord. Shift+A–G does the same with the letter nearest above the
   note. On touch, a long press (500 ms) at a note's column adds the chord note.
 - **Drag to change pitch**: any written note can be dragged up or down without being
-  selected first; a ghost with the pitch label follows, and the drop moves the note
-  (and its chord) by diatonic steps in the key with `move_notes {steps}`, so a
-  chromatic note keeps its offset from the key signature.
+  selected first; a ghost with the pitch label follows, and the drop moves the note by
+  diatonic steps in the key with `move_notes {steps}`, so a chromatic note keeps its
+  offset from the key signature. Dragging a notehead of a chord moves that pitch only
+  (`move_notes` with the ref's `pitch`); dragging its stem, or a head while the whole
+  chord is selected, moves the whole chord.
+- **Single notes in chords** (owner, 2026-10-25): a click on a notehead of a chord
+  selects that note (pitch) only; a click on the stem selects the whole chord; the
+  rubber band and Shift-click select whole events, as before. On touch a tap on a head
+  selects that note, and a second tap on the same head widens the selection to the
+  whole chord. With one chord note selected: Delete, Backspace and 0 remove only that
+  pitch (`delete_note {pitch}`; the last pitch left becomes a rest as before); ↑/↓ (and
+  Shift, Ctrl/⌘, the accidental keys) and dragging move only that pitch (`move_notes`
+  with `pitch`; a key move steps over the chord's other pitches instead of landing on
+  them); copy and cut take that pitch as a one-note clip (a cut removes only that
+  pitch). With the whole chord selected, Delete makes a rest and the moves transpose the
+  chord, as before. Alt+Shift+↑/↓ moves the selection to the next higher or lower note
+  of the same chord (from the whole chord: its top or bottom note). Ctrl/⌘+↑/↓ already
+  moves the selection an octave (MuseScore's binding) and Alt+↑/↓ switches tracks, so
+  the chord walk takes Alt+Shift. The status line names the selected pitch. Every edit
+  is one undo step.
 - **Bars always stay full** (Bar integrity): Delete, Backspace and 0 turn the selected
   notes into rests of the same length. A shorter value leaves rests (in the meter's
   groups); a longer one consumes the following notes and rests. A note that would cross
@@ -2251,7 +2292,8 @@ one left).
   | ↑ / ↓                            | move the selected notes a step, diatonic in the key (owner, 2026-10-25; MuseScore's ↑/↓ move a semitone, here that is Shift+↑/↓); Ctrl/⌘ an octave; the new pitch sounds (play on entry) |
   | # (or + or =) / -                | sharpen / flatten by a semitone. MuseScore's `b` is not used: B is a note name here, so - flattens                                                                                       |
   | ← / →                            | select the previous / next note or rest, across bar lines; Shift extends the selection                                                                                                   |
-  | 0, Delete, Backspace             | rests of the same length                                                                                                                                                                 |
+  | Alt+Shift+↑ / ↓                  | select the next higher / lower note of the same chord (from the whole chord: its top / bottom note)                                                                                      |
+  | 0, Delete, Backspace             | rests of the same length; with one chord note selected, only that pitch goes                                                                                                             |
   | T                                | tie to the next note (a rest there takes the pitch; a different pitch is refused); again unties                                                                                          |
   | Ctrl/⌘+3, R                      | triplet from the selected event, as in MuseScore; inside a triplet, back to plain notes. Browsers may keep Ctrl+3 for their tabs, so R does the same                                     |
   | V                                | switch the voice (1 / 2)                                                                                                                                                                 |
@@ -2259,7 +2301,7 @@ one left).
   | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                                                                              |
   | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y | undo, redo                                                                                                                                                                               |
   | Space                            | play / stop                                                                                                                                                                              |
-  | Escape                           | clear the selection                                                                                                                                                                      |
+  | Escape                           | clear the note and bar selection                                                                                                                                                         |
 
   The keys follow MuseScore's conventions without an input mode (owner, 2026-10-25);
   mouse and touch stay Flat-style and modeless. With nothing selected, → and A–G start
@@ -2293,7 +2335,8 @@ one left).
 Tests (`apps/music/tests/entry.test.ts`): `splits a rest into rests of the picked value
 by the meter's beat groups`, `a value as long as the rest leaves it`, `writes a note
 and selects the next rest of the same value`, `adds a bar when writing past the last
-bar`, `adds a chord note above or below the selected note`, `a shorter value leaves
+bar`, `adds a chord note above or below the selected note`, `steps through the notes of
+a chord`, `a shorter value leaves
 rests and a longer one consumes what follows`, `writes into voice 2 of a bar that has
 none yet`, `a value for a selected range rewrites
 each event with it, bars staying full`, `a note crossing the bar line is split
@@ -2302,9 +2345,12 @@ fills a rest after it`, `maps keys to entry actions`, `picks the octave nearest 
 previous note`; (`apps/music/tests/editor.test.ts`) `keyboard-only entry writes a
 melody end to end and every action is one undo step`, `arrows move the selected note
 and the selection, palette buttons act on the selection`, `copies, cuts and pastes the
-selection through both clipboard types`, `the palette has labelled
+selection through both clipboard types`, `a single chord note is deleted, moved and
+copied alone, the whole chord as before`, `the palette has labelled
 buttons and remembers play on entry`; (`e2e/web/music-entry.spec.ts`) `writes a melody
-by clicking, drags a note, adds a chord note, deletes and undoes`.
+by clicking, drags a note, adds a chord note, deletes and undoes`, `a click on a chord's
+head selects that note, the stem the chord; an empty click clears; the loop band
+stays`.
 
 ### One score
 
@@ -2420,7 +2466,7 @@ The transport has a **Metronome** toggle and a **Count-in** menu (No count-in, 1
   first bar's meter at the opening tempo, then starts the score; the cursor waits at
   the play position meanwhile. The count-in plays whether the metronome is on or not.
 - Tests: `music metronome counts in before the score and clicks each beat while
-  playing`, `music metronome schedules clicks inside a loop as it wraps`
+playing`, `music metronome schedules clicks inside a loop as it wraps`
   (`apps/music/tests/player.test.ts`).
 
 ### Piano keyboard
@@ -2473,7 +2519,9 @@ Pachelbel's Canon from the library`.
 
 The schema 3 marks (Schema 3: performance marks) can be edited by hand, not only by the
 AI tool (owner, 2026-10-24). The panel has a fourth tab, **Marks**, next to Tracks,
-Master and Song; the toolbar's **Marks** button opens it. It works on the melody
+Master and Song; the toolbar's **Marks** button opens it. Its icon is an accent `>`
+over a staccato dot (owner, 2026-10-25), not an arc, so it is not mistaken for the
+Tie button's arc. It works on the melody
 score's note selection, so it moves to the bottom with the panel on narrow screens and
 takes the chrome tokens in both themes.
 
@@ -2764,6 +2812,8 @@ Decided by the owner, not built yet:
 - `music clipboard writes and reads a MusicXML fragment`
 - `music ops move_notes moves pitches diatonically and chromatically, spelled in the key`
 - `music ops move_notes moves an onset within the bar`
+- `music ops delete_note with a pitch removes one pitch of a chord`
+- `music ops move_notes with a pitch moves one pitch of a chord`
 - `music lyrics split a phrase on spaces, hyphens and melismas`
 - `music ops set_lyric and set_lyrics write verses and skip rests and tied notes`
 - `musicxml imports and exports lyrics with verses, syllabic and extend`
