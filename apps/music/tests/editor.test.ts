@@ -532,6 +532,16 @@ describe('music editor interaction fixes', () => {
     expect(panel.classList.contains('sheet-open')).toBe(true)
   })
 
+  it('the tab list holds only tabs and the panel headings follow the title', async () => {
+    const { host } = await open()
+    // the sheet handle sits beside the tab list, not in it (Lighthouse: aria-required-children)
+    const list = host.querySelector('.music-panel [role="tablist"]')!
+    expect([...list.children].every((c) => c.getAttribute('role') === 'tab')).toBe(true)
+    // the score's title is the h1: the panel's sections are h2, never a skipped level
+    expect(host.querySelector('.music-panel h3')).toBeNull()
+    expect(host.querySelector('.music-panel h2')).not.toBeNull()
+  })
+
   it('copies, cuts and pastes the selection through both clipboard types', async () => {
     const { controller, host, surface } = await open()
     const section = controller.doc.sections[0]!.id

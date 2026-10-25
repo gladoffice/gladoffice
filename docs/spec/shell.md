@@ -286,7 +286,12 @@ rotations`, `hand-picked templates join the rotation`, `the local calendar date 
 the day` (`packages/artboard/src/gallery/shelves.test.ts`), `the Home strip starts with
 presentation, website and mobile app` (`packages/templates/src/shelf-order.test.ts`), `Home shelf candidates give
 every UI language the rotation of the full catalogue`, `Home shelf candidates carry only
-what a card needs` (`packages/templates/src/catalog.test.ts`).
+what a card needs` (`packages/templates/src/catalog.test.ts`). The strip is its own
+    chunk, loaded once the page is idle; until it arrives Home keeps its place (an empty
+    block of the strip's height), so the recent files below it do not move when it
+    lands (Lighthouse's layout shift, quality.md, Release checks). E2E
+    (`e2e/web/shell-basics.spec.ts`): `the template strip arrives without moving the
+recent files`.
   - **Cards.** A card in the strip or the gallery is one control, named after the
     template and marked as opening a dialog; it has no hover caption and no separate
     preview button. Clicking it, or Enter or Space on it, opens the template's preview

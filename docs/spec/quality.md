@@ -439,6 +439,77 @@ Home, then created for the first time offline` (`e2e/web/offline.spec.ts`) for D
 
 ## Release checks (manual, before each release)
 
+- **Lighthouse ≥ 95** on Home and on each editor's first open (`/#/new/<type>`), mobile
+  and desktop presets, performance, accessibility, best practices and SEO, against the
+  production build with the converter (`GLADOFFICE_CONVERT_DIR`, as a deploy has it):
+  `node tools/lighthouse-pages.mjs <preview url> --out <dir>` prints the table and the
+  audits that hold a category under 95 (`tools/tests/lighthouse-pages.test.mjs`).
+  Measure on an idle machine: performance follows the CPU of the moment (the same
+  build scored 30–79 for Docs mobile and 68–99 for Code desktop on a shared machine at a
+  load of 12–60); the other three categories do not.
+
+  2026-10-25, branch `feat/release-checks` (shared machine, load 12–60; a bold score is
+  under 95). Before the fixes:
+
+  | Page    | Preset  | Performance | Accessibility | Best practices | SEO |
+  | ------- | ------- | ----------- | ------------- | -------------- | --- |
+  | home    | mobile  | **63**      | 100           | 100            | 100 |
+  | home    | desktop | **50**      | **96**        | 100            | 100 |
+  | docs    | mobile  | **70**      | 100           | 96             | 100 |
+  | docs    | desktop | **71**      | 100           | 96             | 100 |
+  | sheets  | mobile  | **60**      | 100           | **92**         | 100 |
+  | sheets  | desktop | **62**      | 100           | **92**         | 100 |
+  | slides  | mobile  | **57**      | 100           | 100            | 100 |
+  | slides  | desktop | 96          | 100           | 100            | 100 |
+  | pdf     | mobile  | **63**      | 100           | 100            | 100 |
+  | pdf     | desktop | **94**      | 100           | 100            | 100 |
+  | design  | mobile  | **46**      | 100           | 100            | 100 |
+  | design  | desktop | **64**      | 100           | 100            | 100 |
+  | website | mobile  | **63**      | 100           | 100            | 100 |
+  | website | desktop | **86**      | 100           | 100            | 100 |
+  | code    | mobile  | **73**      | 100           | 96             | 100 |
+  | code    | desktop | **68**      | 100           | 96             | 100 |
+  | music   | mobile  | **69**      | **92**        | 96             | 100 |
+  | music   | desktop | **92**      | 95            | 96             | 100 |
+
+  Fixed: Home's Open file shortcut hint and the template cards' category line had too
+  little contrast; the Home strip arrived above the recent files and moved them (layout
+  shift 0.10 on Home, and on every editor opened from Home: now 0, see shell.md, Home
+  strip); zod's `new Function` probe broke the CSP in Sheets, Code & Text and Music (see
+  architecture.md, Build and hosting); Music's tab list held its sheet handle, its panel
+  headings skipped a level and its secondary text had too little contrast; the Docs
+  404 on `convert/manifest.json` came from a build without the converter. After:
+
+  | Page    | Preset  | Performance   | Accessibility | Best practices | SEO |
+  | ------- | ------- | ------------- | ------------- | -------------- | --- |
+  | home    | mobile  | **65**–**82** | 100           | 100            | 100 |
+  | home    | desktop | **45**–**79** | 100           | 100            | 100 |
+  | docs    | mobile  | **30**–**69** | 100           | 100            | 100 |
+  | docs    | desktop | **67**–**92** | 100           | 100            | 100 |
+  | sheets  | mobile  | **59**–**65** | 100           | 100            | 100 |
+  | sheets  | desktop | **61**–**64** | 100           | 100            | 100 |
+  | slides  | mobile  | **75**–**78** | 100           | 100            | 100 |
+  | slides  | desktop | **74**–**77** | 100           | 100            | 100 |
+  | pdf     | mobile  | **63**–**72** | 100           | 100            | 100 |
+  | pdf     | desktop | **70**–**94** | 100           | 100            | 100 |
+  | design  | mobile  | **48**–**87** | 100           | 100            | 100 |
+  | design  | desktop | **60**–**73** | 100           | 100            | 100 |
+  | website | mobile  | **79**–**81** | 100           | 100            | 100 |
+  | website | desktop | **73**–**75** | 100           | 100            | 100 |
+  | code    | mobile  | **72**–**77** | 100           | 100            | 100 |
+  | code    | desktop | **77**–99     | 100           | 100            | 100 |
+  | music   | mobile  | **73**–**78** | 100           | 100            | 100 |
+  | music   | desktop | **77**–95     | 100           | 100            | 100 |
+
+  Left, performance only (two runs each, so ranges): total blocking time from the
+  editors' own start-up on the mobile preset's slowed CPU (Sheets' bundle alone 4.3 s of
+  script, Docs 0.7 s, the shell's Svelte chunks 0.5–0.9 s; the Home strip mounts in one
+  480 ms task); a late simulated largest paint on desktop (Home's first strip thumbnail,
+  painted at about 5 s; in the editors the shell's loading label, since the editor's own
+  paint is inside its frame); a layout shift of 0.12–0.20 in PDF's first open
+  (`main > div.relative`). Each needs its own work (splitting the editors' start-up,
+  painting the strip's first thumbnails earlier), not a small fix.
+
 - Real BYOK CORS check with each provider (needs paid keys).
 - Native File System Access save in place in Chrome or Edge.
 - Install as a PWA, then open a `.docx` from the OS.

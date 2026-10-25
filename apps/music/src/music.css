@@ -207,7 +207,7 @@
 }
 .music-render-state {
   margin-inline-start: auto;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
 }
 
@@ -430,6 +430,9 @@
   display: flex;
   border-bottom: 1px solid var(--border);
 }
+.music-tablist {
+  display: contents;
+}
 /* the bottom sheet's handle, on narrow screens only */
 .music-sheet-toggle {
   display: none;
@@ -479,7 +482,7 @@
   overflow: auto;
   padding: var(--space-3);
 }
-.music-panel-body h3 {
+.music-panel-body h2 {
   margin: var(--space-4) 0 var(--space-2);
   font-size: var(--text-sm);
   color: var(--text-secondary);
@@ -496,7 +499,7 @@
 }
 .music-track-kind {
   flex: 1;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
 }
 .music-toggle {
@@ -536,7 +539,7 @@
   grid-template-columns: 1fr;
 }
 .music-field output {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
@@ -590,7 +593,7 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
-.music-marks h3:first-of-type {
+.music-marks h2:first-of-type {
   margin-top: var(--space-2);
 }
 .music-marks-row {
@@ -638,7 +641,7 @@
   min-width: 0;
 }
 .music-muted {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
   white-space: nowrap;
 }
