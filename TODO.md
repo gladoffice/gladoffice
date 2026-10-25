@@ -44,7 +44,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
-- [ ] Decide: `packages/pptx-engine/src/vendor/mtx` is MPL-2.0; does the repository count as its source offer in `THIRD-PARTY-NOTICES.txt` (2026-10-25)
 - [ ] Listen to classical batch 2 (87 previews, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (177 previews, the 35 OMR pieces first) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Near-ground cut-out: sample page ready for the owner, `cutout-sample-20261025/index.html` next to the repository (32 pictures from 30 pages; near-ground cut out 8, skipped 24); the full run (~9 h) waits for the owner's look (2026-10-25) — branch: feat/cutout-near-ground
@@ -76,6 +75,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] MPL-2.0 MTX decoder (`packages/pptx-engine/src/vendor/mtx`): the NOTICE pointer to its path in the public repository is its source offer (owner, 2026-10-25)
 - [x] Notices: the PDFium wasm (`@embedpdf/pdfium` 2.15.1) links FreeType 2.14.1 (FTL, with its credit line), libpng 1.6.43, zlib 1.3.1, OpenJPEG 2.5.4, libjpeg-turbo 3.1.0 and Little CMS 2.15 (Emscripten 3.1.70 runtime); the exact texts are reviewed supplements in `tools/web-notices/` and in `THIRD-PARTY-NOTICES.txt` (2026-10-25) — commit: 49ab8c3d98
 - [x] Notices: `SPDX-License-Identifier: Apache-2.0` first line added to 259 `apps/pdf` and `packages/stylepick` TypeScript sources and 3 `apps/pdf` stylesheets (generated stylepick snapshots and the LibreOffice HTML fixture left alone) (2026-10-25) — commit: ec1a61d2f0
 - [x] QA: network cut mid-download (editor chunks, fonts, templates, pictures, converter): nothing partial is cached, the user is told, Try again recovers; fixed: a lost connection was taken for a new release (page reload, tab gone), raw browser error text, false "Offline caching is unavailable" on a cut, no notice for missing template pictures. `bad-networks` E2E, 6 cut tests pass on Chromium (2026-10-25) — spec: docs/spec/quality.md#bad-networks — commit: f4f3312c10

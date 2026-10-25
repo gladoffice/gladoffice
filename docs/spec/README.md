@@ -170,6 +170,8 @@ One line each; the details are in the spec named, and the open questions are in
   (an anonymous 1862 print is public domain without the arranger's death date); Verdi's Brindisi
   uses Mutopia's Public Domain encoding of N. Toledo's 1857–1869 piano transcription (the
   transcriber's death date is unverified; protection would need him alive after 1955).
+- 2026-10-25: the MPL-2.0 MTX decoder's source offer is the NOTICE pointer to its path in the
+  public repository.
 
 ### Decided by the agent (change if you disagree)
 
