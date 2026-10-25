@@ -175,6 +175,9 @@ One line each; the details are in the spec named, and the open questions are in
 - 2026-10-25: no cut-outs from complex grounds; free-standing pictures are generated on a
   transparent or plain ground; the near-ground bulk run is cancelled (only g20995, g3032 and
   g5131 take its cut-outs) ([IMAGES.md](../../packages/templates/IMAGES.md) → Cut-outs).
+- 2026-10-25: an OMR'd classical piece is checked bar by bar against an independent typeset
+  encoding, which may be CC BY or CC BY-SA because it is only a local reference: it is never
+  shipped or copied, and every correction is read from the public-domain print.
 
 ### Decided by the agent (change if you disagree)
 

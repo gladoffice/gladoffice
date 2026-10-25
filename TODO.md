@@ -63,6 +63,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
+- [ ] Classical OMR cross-check: the 35 kept OMR pieces plus Vivaldi's Spring and the Toreador Song, bar by bar against an independent typeset encoding (CC BY allowed as a local reference only), corrections only from the PD print (3 Codex jobs) (2026-10-25) — prompt: music-library/classical/top200/crosscheck-prompt.md
 - [ ] Translate the bug-report strings (English in every dictionary for now): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Verdi, Brindisi: import Mutopia 1215 (Public Domain), N. Toledo's 1857–1869 piano transcription (owner accepts the unverified transcriber's death date) (2026-10-25) — prompt: music-library/classical/top200/brindisi-prompt.md
 - [ ] Offenbach, Can-can: import the Noctave CC0 anonymous 1862 piano version (owner decision: anonymous 1862 print is public domain) (2026-10-25) — prompt: music-library/classical/top200/cancan-prompt.md
