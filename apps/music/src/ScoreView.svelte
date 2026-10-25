@@ -589,6 +589,15 @@
     ghost = null
   }
 
+  // an edit or a new selection (keys too) leaves no stale ghost behind
+  $effect(() => {
+    void controller.revision
+    void controller.selection
+    untrack(() => {
+      if (!press) ghost = null
+    })
+  })
+
   // a note being dragged on a touch screen does not scroll the page
   $effect(() => {
     const stop = (event: TouchEvent) => {
