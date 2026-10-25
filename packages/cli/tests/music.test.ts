@@ -1,0 +1,385 @@
+// SPDX-License-Identifier: Apache-2.0
+// The music domain of the CLI (docs/spec/music.md, Command line and MCP).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { exportMusicXml, parseMusicFile } from '../../music-core/src/index'
+import { scoreText } from '../../music-core/src/score-text'
+import { run, tempDir } from './helpers'
+
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
+
+const q = (pitch: number) => ({ pitch, dur: { base: 4 } })
+/** Twinkle's first two bars as a notes clip */
+const TWINKLE = {
+  format: 'gladmusic-clip',
+  version: 1,
+  kind: 'notes',
+  events: [60, 60, 67, 67, 69, 69].map(q).concat([{ pitch: 67, dur: { base: 2 } }]),
+}
+
+async function song(dir: string, name = 'song.gladmusic', extra: string[] = []) {
+  const r = await cli(['music', 'create', '--out', name, ...extra], dir)
+  expect(r.code, r.stdout).toBe(0)
+  return join(dir, name)
+}
+
+function writeOps(dir: string, ops: unknown[], name = 'ops.json') {
+  const path = join(dir, name)
+  writeFileSync(path, JSON.stringify(ops))
+  return path
+}
+
+/** The RIFF data chunk's 16-bit samples: the peak, 0 to 1 */
+function wavPeak(bytes: Uint8Array): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let peak = 0
+  for (let at = 44; at + 1 < bytes.length; at += 2)
+    peak = Math.max(peak, Math.abs(view.getInt16(at, true)) / 32768)
+  return peak
+}
+
+describe('music command', () => {
+  it('music create writes the starter song, which renders to sound', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const doc = parseMusicFile(readFileSync(path))
+    expect(doc.sections[0]!.bars.map((b) => b.chords![0]!.symbol)).toEqual([
+      'C',
+      'G',
+      'Am',
+      'F',
+      'C',
+      'G',
+      'Am',
+      'F',
+    ])
+    expect(doc.tracks.map((t) => t.id)).toEqual([
+      'melody',
+      'pad',
+      'arp',
+      'bass',
+      'kick',
+      'snare',
+      'hat',
+    ])
+    const r = await cli(['music', 'render', path, '--out', 'song.wav', '--end', '4'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(wavPeak(readFileSync(join(dir, 'song.wav')))).toBeGreaterThan(0.05)
+  })
+
+  it('music create takes key, tempo, meter, chords and style', async () => {
+    const dir = tempDir()
+    const path = await song(dir, 'waltz.gladmusic', [
+      '--title',
+      'Waltz',
+      '--key',
+      'D major',
+      '--bpm',
+      '84',
+      '--meter',
+      '3/4',
+      '--chords',
+      'D | A7 | Bm G | D',
+      '--style',
+      'ballad',
+    ])
+    const doc = parseMusicFile(readFileSync(path))
+    expect(doc.meta.title).toBe('Waltz')
+    expect(doc.global).toMatchObject({ bpm: 84, key: 'D major', timeSig: [3, 4] })
+    expect(doc.sections[0]!.bars.map((b) => b.chords)).toEqual([
+      [{ beat: 1, symbol: 'D' }],
+      [{ beat: 1, symbol: 'A7' }],
+      [
+        { beat: 1, symbol: 'Bm' },
+        { beat: 2, symbol: 'G' },
+      ],
+      [{ beat: 1, symbol: 'D' }],
+    ])
+    // the ballad has no hi-hat and a piano
+    expect(doc.tracks.some((t) => t.id === 'hat')).toBe(false)
+    expect(doc.tracks.find((t) => t.id === 'melody')!.instrument.preset).toBe('piano')
+    const ambient = parseMusicFile(
+      readFileSync(
+        await song(dir, 'calm.gladmusic', ['--style', 'ambient', '--chords', 'Am F C G']),
+      ),
+    )
+    expect(ambient.tracks.some((t) => t.role === 'drums')).toBe(false)
+    // without --chords, the starter's progression in the key
+    const minor = parseMusicFile(
+      readFileSync(await song(dir, 'minor.gladmusic', ['--key', 'A minor'])),
+    )
+    expect(minor.sections[0]!.bars.slice(0, 4).map((b) => b.chords![0]!.symbol)).toEqual([
+      'Am',
+      'F',
+      'C',
+      'G',
+    ])
+    expect(ambient.sections[0]!.bars).toHaveLength(4)
+  })
+
+  it('music create refuses an unknown key, chord, meter or style', async () => {
+    const dir = tempDir()
+    for (const bad of [
+      ['--key', 'H major'],
+      ['--chords', 'C Xyz9'],
+      ['--meter', '4/5'],
+      ['--style', 'polka'],
+    ]) {
+      const r = await cli(['music', 'create', '--out', 'x.gladmusic', ...bad], dir)
+      expect(r.code, bad.join(' ')).toBe(1)
+      expect(r.json().error).toBe('invalid_argument')
+    }
+    expect(existsSync(join(dir, 'x.gladmusic'))).toBe(false)
+  })
+
+  it('music read gives the summary and the score text the in-app AI reads', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const r = await cli(['music', 'read', path], dir)
+    expect(r.code).toBe(0)
+    const ok = r.json()
+    expect(ok.summary).toContain('song.gladmusic')
+    expect(ok.summary).toContain('100 BPM, C major, 4/4')
+    expect(ok.detail.text).toBe(scoreText(parseMusicFile(readFileSync(path))))
+    expect(ok.detail).toMatchObject({ sections: 1, bars: 8, tracks: 7, issues: 0 })
+    const human = await run(['music', 'read', path, '--section', 'a'], { cwd: dir, env })
+    expect(human.stdout).toContain('bar 1 | chords C@1')
+    const missing = await cli(['music', 'read', path, '--section', 'zz'], dir)
+    expect(missing.json().error).toBe('target_not_found')
+  })
+
+  it('music apply runs every op group in one atomic batch', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const ops = writeOps(dir, [
+      { op: 'paste', section: 'a', bar: 1, clip: TWINKLE },
+      { op: 'set_lyrics', section: 'a', bar: 1, text: 'Twin-kle twin-kle lit-tle star' },
+      { op: 'set_expression', section: 'a', bar: 1, note: 1, dyn: 'mf' },
+      { op: 'harmonize', section: 'a', bar: 1, toBar: 2 },
+      { op: 'transpose', section: 'a', steps: 1 },
+      { op: 'add_bar', section: 'a' },
+      { op: 'add_track', role: 'bass', name: 'Bass 2' },
+      { op: 'freeze_track', track: 'arp' },
+      { op: 'set_track_mix', track: 'pad', gainDb: -18 },
+      { op: 'set_master', compression: 0.5 },
+      { op: 'set_meta', title: 'Twinkle', composer: 'Trad.' },
+    ])
+    const dry = await cli(['music', 'apply', path, '--ops', ops, '--dry-run'], dir)
+    expect(dry.code, dry.stdout).toBe(0)
+    expect(parseMusicFile(readFileSync(path)).meta.title).not.toBe('Twinkle')
+    const r = await cli(['music', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({ ops: 11, check: { errors: 0 } })
+    expect(r.json().detail.records).toHaveLength(11)
+    const doc = parseMusicFile(readFileSync(path))
+    expect(doc.meta).toMatchObject({ title: 'Twinkle', composer: 'Trad.' })
+    expect(doc.sections[0]!.bars).toHaveLength(9)
+    expect(doc.tracks.find((t) => t.id === 'arp')!.kind).toBe('notes')
+    expect(doc.sections[0]!.bars[0]!.notes.melody![0]!.lyric).toEqual([
+      { text: 'Twin', syllabic: 'begin' },
+    ])
+  })
+
+  it('music apply rejects an op with its index, reason and usage and writes nothing', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const before = readFileSync(path, 'utf8')
+    const bad = writeOps(dir, [
+      { op: 'set_meta', title: 'Changed' },
+      { op: 'set_note', section: 'a', bar: 99, note: 1, pitch: 'C5' },
+    ])
+    const r = await cli(['music', 'apply', path, '--ops', bad], dir)
+    expect(r.code).toBe(1)
+    const err = r.json()
+    expect(err.error).toBe('out_of_range')
+    expect(err.message).toMatch(/^op 1 \(set_note\) rejected: bar 99 out of range \(1-8\)/)
+    expect(err.detail.failures[0]).toMatchObject({ index: 1, op: 'set_note', valid_range: [1, 8] })
+    expect(err.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 0 })
+    expect(err.suggestion).toContain('resend the whole batch')
+    const typo = await cli(
+      ['music', 'apply', path, '--ops', writeOps(dir, [{ op: 'set_nott' }])],
+      dir,
+    )
+    expect(typo.json()).toMatchObject({ error: 'unknown_op' })
+    expect(typo.json().detail.failures[0].did_you_mean).toBe('set_note')
+    const field = await cli(
+      ['music', 'apply', path, '--ops', writeOps(dir, [{ op: 'set_global', bpm: 'fast' }])],
+      dir,
+    )
+    expect(field.json().error).toBe('op_rejected')
+    expect(field.json().detail.failures[0].usage).toMatch(/^Usage: set_global /)
+    expect(readFileSync(path, 'utf8')).toBe(before)
+  })
+
+  it('music check lists the checker findings', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const clean = await cli(['music', 'check', path], dir)
+    expect(clean.json().detail.counts).toEqual({ error: 0, warning: 0, info: 0 })
+    const doc = JSON.parse(readFileSync(path, 'utf8'))
+    doc.sections[0].bars[2].chords = [{ beat: 1, symbol: 'Qzz' }]
+    writeFileSync(path, JSON.stringify(doc))
+    const r = await cli(['music', 'check', path], dir)
+    expect(r.code).toBe(0)
+    const issue = r.json().detail.issues[0]
+    expect(issue).toMatchObject({ code: 'unknown-chord', level: 'error', path: 'section a bar 3' })
+    expect(r.json().detail.checks).toContain('bar-overfull')
+    writeFileSync(path, '{"format":"gladmusic"')
+    const broken = await cli(['music', 'check', path], dir)
+    expect(broken.json().detail.issues[0]).toMatchObject({ code: 'parse', level: 'error' })
+  })
+
+  it('music render writes a non-silent WAV and an MP3', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const wav = await cli(
+      ['music', 'render', path, '--out', 'a.wav', '--bits', '24', '--end', '3'],
+      dir,
+    )
+    expect(wav.code, wav.stdout).toBe(0)
+    expect(wav.json().detail).toMatchObject({ format: 'wav', bits: 24, sampleRate: 44100 })
+    expect(wav.json().detail.peakDb).toBeGreaterThan(-30)
+    const bytes = readFileSync(join(dir, 'a.wav'))
+    expect(bytes.subarray(0, 4).toString()).toBe('RIFF')
+    expect(bytes.readUInt16LE(34)).toBe(24)
+    const mp3 = await cli(['music', 'render', path, '--out', 'a.mp3', '--end', '3'], dir)
+    expect(mp3.code, mp3.stdout).toBe(0)
+    const m = readFileSync(join(dir, 'a.mp3'))
+    // an MPEG audio frame sync
+    expect(m[0]).toBe(0xff)
+    expect(m[1]! & 0xe0).toBe(0xe0)
+    expect(m.length).toBeGreaterThan(20_000)
+  })
+
+  it('music render refuses ogg, flac, pdf and png with the reason', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    for (const format of ['ogg', 'flac', 'pdf', 'png']) {
+      const r = await cli(['music', 'render', path, '--out', `x.${format}`], dir)
+      expect(r.code, format).toBe(1)
+      expect(r.json().error).toBe('unsupported')
+      expect(r.json().message).toMatch(format === 'ogg' ? /WebCodecs/ : /not available yet/)
+      expect(existsSync(join(dir, `x.${format}`))).toBe(false)
+    }
+  })
+
+  it('convert turns gladmusic into MusicXML and MIDI and back', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    await cli(
+      [
+        'music',
+        'apply',
+        path,
+        '--ops',
+        writeOps(dir, [{ op: 'paste', section: 'a', bar: 1, clip: TWINKLE }]),
+      ],
+      dir,
+    )
+    const xml = await cli(['convert', path, '--to', 'musicxml'], dir)
+    expect(xml.code, xml.stdout).toBe(0)
+    const text = readFileSync(join(dir, 'song.musicxml'), 'utf8')
+    expect(text).toBe(exportMusicXml(parseMusicFile(readFileSync(path))).text)
+    const back = await cli(
+      ['convert', join(dir, 'song.musicxml'), '--to', 'gladmusic', '--out', 'back.gladmusic'],
+      dir,
+    )
+    expect(back.code, back.stdout).toBe(0)
+    const again = parseMusicFile(readFileSync(join(dir, 'back.gladmusic')))
+    const melody = again.tracks.find((t) => t.kind === 'notes')!
+    const first = again.sections[0]!.bars[0]!.notes[melody.id]!.map((e) => e.pitch)
+    expect(first).toEqual([60, 60, 67, 67])
+    const mid = await cli(['convert', path, '--to', 'mid'], dir)
+    expect(mid.code, mid.stdout).toBe(0)
+    expect(readFileSync(join(dir, 'song.mid')).subarray(0, 4).toString()).toBe('MThd')
+    const fromMid = await cli(
+      ['convert', join(dir, 'song.mid'), '--to', 'gladmusic', '--out', 'mid.gladmusic'],
+      dir,
+    )
+    expect(fromMid.code, fromMid.stdout).toBe(0)
+    expect(parseMusicFile(readFileSync(join(dir, 'mid.gladmusic'))).global.bpm).toBe(100)
+    const abc = await cli(['convert', path, '--to', 'abc'], dir)
+    expect(abc.json()).toMatchObject({ error: 'unsupported' })
+    expect(abc.json().message).toMatch(/ABC notation is not available yet/)
+    const wrong = await cli(['convert', path, '--to', 'docx'], dir)
+    expect(wrong.json().error).toBe('unsupported')
+  })
+
+  it('music harmonize suggests chords with alternatives and writes nothing', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    await cli(
+      [
+        'music',
+        'apply',
+        path,
+        '--ops',
+        writeOps(dir, [{ op: 'paste', section: 'a', bar: 1, clip: TWINKLE }]),
+      ],
+      dir,
+    )
+    const before = readFileSync(path, 'utf8')
+    const r = await cli(['music', 'harmonize', path, '--section', 'a', '--to-bar', '2'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const chords = r.json().detail.chords
+    expect(chords.map((c: { symbol: string }) => c.symbol)).toEqual(['C', 'F', 'C'])
+    expect(chords[0]).toMatchObject({ bar: 1, beat: 1, degree: 'I' })
+    expect(chords[0].alternatives.length).toBeGreaterThan(0)
+    expect(readFileSync(path, 'utf8')).toBe(before)
+    const missing = await cli(['music', 'harmonize', path, '--section', 'q'], dir)
+    expect(missing.json().error).toBe('target_not_found')
+  })
+
+  it('music search finds library pieces by words and facets', async () => {
+    const dir = tempDir()
+    const r = await cli(['music', 'search', 'Irish', '--limit', '3'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const { total, pieces } = r.json().detail
+    expect(total).toBeGreaterThan(3)
+    expect(pieces).toHaveLength(3)
+    expect(pieces[0]).toHaveProperty('id')
+    expect(pieces[0]).toHaveProperty('bpm')
+    const calm = await cli(['music', 'search', '--mood', 'calm', '--tempo', 'slow', '--loop'], dir)
+    for (const p of calm.json().detail.pieces) {
+      expect(p.moods).toContain('calm')
+      expect(p.loop).toBe(true)
+    }
+    const none = await cli(['music', 'search', '--style', 'no-such-style'], dir)
+    expect(none.json().detail.total).toBe(0)
+    const away = await cli(['music', 'search', 'Irish'], dir)
+    expect(away.code).toBe(0)
+    const nowhere = await run(['music', 'search', 'Irish', '--json'], {
+      cwd: dir,
+      env: { ...env, GLADOFFICE_MUSIC_LIBRARY: join(dir, 'nothing-here') },
+    })
+    expect(nowhere.json().error).toBe('file_not_found')
+  })
+
+  it('music open copies a library piece into a new file', async () => {
+    const dir = tempDir()
+    const [first] = (await cli(['music', 'search', '--limit', '1'], dir)).json().detail.pieces
+    const r = await cli(['music', 'open', first.id, '--out', 'piece.gladmusic'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const doc = parseMusicFile(readFileSync(join(dir, 'piece.gladmusic')))
+    expect(doc.global.bpm).toBe(first.bpm)
+    const again = await cli(['music', 'open', first.id, '--out', 'piece.gladmusic'], dir)
+    expect(again.json().error).toBe('output_exists')
+    const unknown = await cli(['music', 'open', 'no-such-piece', '--out', 'n.gladmusic'], dir)
+    expect(unknown.json().error).toBe('target_not_found')
+  })
+
+  it("guide music lists the op groups and one group's fields", async () => {
+    const dir = tempDir()
+    const all = await run(['guide', 'music'], { cwd: dir, env })
+    expect(all.code).toBe(0)
+    for (const group of ['Notes', 'Lyrics', 'Clipboard', 'Harmony', 'Tracks', 'Sound', 'Song'])
+      expect(all.stdout).toContain(`${group} (`)
+    const tracks = await run(['guide', 'music', 'tracks'], { cwd: dir, env })
+    expect(tracks.stdout).toContain('freeze_track {track')
+    expect(tracks.stdout).not.toContain('set_note')
+    const op = await cli(['guide', 'music', 'set_lyrics'], dir)
+    expect(op.json().detail.schema.properties.text).toBeDefined()
+  })
+})
