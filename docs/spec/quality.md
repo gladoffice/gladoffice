@@ -69,6 +69,66 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   `a Markdown file exports as a Word document with editable equations`.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
+- **Timing under load.** A performance budget in a unit test measures the test process's
+  CPU time (`process.cpuUsage()`; Vitest's forks pool runs one file per process), not wall
+  time, which other processes stretch. A test waits for every lazy chunk it starts (a
+  chart renderer, a dialog body) before it ends, so no load outlives its file's
+  environment, and a long sweep is split into one test per step so each step has the
+  whole time limit.
+
+## Malformed files
+
+What protects the app when it opens a broken or hostile file (inventory of 2026-10-25).
+The shell (`apps/web/src/file-kind.ts`, `editor-runtime.ts`) has no size cap of its own;
+an editor's mount error or `onOpenFailed` becomes the tab's failure screen. Docs, Sheets,
+PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
+the shell page, so a parse on any of their page threads freezes the whole window.
+
+| Kind                                    | Parser (where it runs)                                                                                                                           | Protections                                                                                                                                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| docx, docm, dotx                        | `parseDocx` (`@gladoffice/docx-engine`) in a Web Worker (`apps/docs/src/renderer/parse-off-thread.ts`); format check and macro probe on the page | zip-gate's metered inflate (10,000 parts, 512 MiB a part, 1.5 GiB in all); fast-xml-parser's 100-tag nesting cap (100,000 for tables, which model 8 levels); no DTD entities; a crashed worker fails the open with no inline retry; no timeout |
+| xlsx, xlsm, xltx                        | the Rust engine (`packages/xlsx-wasm`) in a dedicated worker                                                                                     | 128 MiB input, 64 MiB an entry, 256 MiB expanded, 10,000 entries, actual inflated lengths checked; a 180 s timeout kills the worker; streaming mode past 250,000 cells                                                                         |
+| csv, tsv                                | `decodeCsvBuffer` on the page, then the engine's `open_csv` in the worker                                                                        | row and column caps in the engine (`MAX_CSV_ROWS`, `MAX_CSV_COLUMNS`); no size cap before decoding                                                                                                                                             |
+| xls, ods, xlsb, doc, odt, rtf, ppt, odp | LibreOffice WASM in a hidden frame (`packages/office-convert`), calamine for xlsb                                                                | a "stopped responding" quiet timeout                                                                                                                                                                                                           |
+| pptx, pptm, ppsx, potx                  | `importPptx` (`@gladoffice/pptx-artboard`, over `pptx-engine`) on the Slides page thread                                                         | zip-gate as for docx; groups nest at most 64 deep with a shared descendant budget; no timeout                                                                                                                                                  |
+| pdf                                     | PDFium WASM (`apps/pdf/src/engine/pdfium`) on the PDF page thread                                                                                | password and security errors have their own dialogs, others an error dialog; render size capped per page (`MAX_RASTER_PIXELS`); a 200 MiB warning only; no worker, no timeout                                                                  |
+| md, html (Docs)                         | `importMarkdownFile` / `importHtml` (Tiptap, marked) on the Docs page thread                                                                     | raw HTML in Markdown refused; HTML parsed detached (no scripts, no requests); no size cap, no timeout                                                                                                                                          |
+| md, txt, code (Code & Text)             | `decodeText`, CodeMirror, `marked` + DOMPurify preview on the shell page                                                                         | non-text refused; the preview is a sandboxed frame with a CSP; no size cap                                                                                                                                                                     |
+| .glad                                   | `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                                     | hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                 |
+| .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page                                                                                                       | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                       |
+
+The CLI and MCP server use the same engines behind their own zip directory check
+(`packages/cli/src/limits.ts`) and upload caps.
+
+**Fuzz smoke run.** `node tools/fuzz-smoke.mjs` mutates small fixtures from the repository
+(byte flips, truncation, an empty file, a zeroed block, a garbage tail; for zips a
+corrupt entry, forged huge and tiny declared sizes, a broken central directory, 12,000
+parts, XML nested 1,000 and 100,000 deep, billion-laughs entities, an honest 400 MB part
+and the same part declaring 4 KB; for PDF page-tree loops, a huge `/Count`, nested
+arrays and dictionaries, a 400 MB Flate stream, a giant page, an XObject cycle; deep
+Markdown, HTML and JSON; very wide, tall and quoted CSV; MIDI with forged headers and
+2,000,000 notes). It bundles `tools/fuzz-smoke/open.mjs`, which opens a file with the
+web app's parser for its kind (jsdom stands in for the DOM), and runs every case in its
+own Node process with a 30 s limit and a 2 GiB RSS limit (RSS is read on Linux only;
+elsewhere V8's heap limit applies), four at a time. An Error from the opener is the
+expected refusal; a hang, a memory blow-up, a crash, an exception outside the open call
+or a thrown non-Error is a finding, a stack overflow or a case over 5 s a warning. About
+330 cases take two minutes on 20 cores. Options: `--kinds docx,pdf`, `--random N`
+(byte-flip cases per seed, default 6), `--seed`, `--jobs`, `--timeout` (seconds),
+`--rss` (MiB), `--report out.json`, `--keep` (keeps the cases under
+`node_modules/.cache/gladoffice-fuzz-smoke/`). It is a smoke run for a release, not a CI
+gate; the structure-aware campaign is a Beta item.
+
+Fixed after the first run (2026-10-25): docx tables nested 10,000 levels deep took 25 s
+(fast-xml-parser built a path string per tag; `jPath: false`), acceptance
+`a 20,000-level table opens in well under the time limit`; a .glad file with groups
+nested 100,000 deep overflowed the stack; an 8 MB MIDI file with 2,000,000 notes took
+over 2 GB. Open findings are in `TODO.md`: Markdown emphasis runs are quadratic in
+`marked` (60 KB took 34 s on the page thread), deeply nested lists and 600 KB of
+unclosed HTML paragraphs take seconds to tens of seconds and gigabytes, and an honest
+400 MB XML part (400 KB zipped) passes zip-gate and exhausts memory or time: in a docx
+(the parse worker), a pptx and a .mxl (both on a page thread). Deep HTML only hangs in
+jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser builds.
 
 ## CI (`.github/workflows`)
 
