@@ -81,6 +81,24 @@ authored roles and all other bytes`, `gives a calendar grid, a status-bar clock 
 write-in lines their roles, and decorated elements none`, `labels a status badge and
 skips only a phone's status bar`.
 
+## Status-bar drawing order
+
+Phone status-bar clocks, battery and signal marks must paint above the header ground.
+`tools/status-bars.mjs --findings <critic.json>` previews the mechanical repair;
+`--write` applies it. Only reorder siblings: put the status-bar elements last in their parent, keeping
+all element values, layout and other bytes.
+Skip every template named in `reports/auto-layout-dot-b.md` and ids ending in
+`g32*` or `g33*`, which other jobs own. Recheck every changed template with the
+validator and browser critic, and visually inspect 20 rendered samples.
+The 2026-10-25 pass finds 296 phone templates with covered status-bar text, beyond
+that report's summary of 260 templates; the repair also includes clocks written with
+other digits or times. No affected template is in either reserved set.
+
+Acceptance (`packages/templates/tools/status-bars.test.mjs`): `raises the phone
+status bar above its header without changing content or layout`, `keeps unrelated
+status badges and reserved templates untouched`, `dry run leaves the template on
+disk unchanged and write fixes the rendered order`.
+
 ## Styles and looks
 
 A template has two lists of ids (owner decision, 2026-10-20): `styles`, the styles of the
@@ -914,7 +932,7 @@ gallery templates and notes are strings`.
   page. A nav item whose section is not at the top of its page links to the section
   (`{ page, element }`, motion.md 9.11, In-page links); a nav item for the footer links to
   the footer of the page it is on. Acceptance: `nav links reach the section on its page,
-  and the footer on the page they are on`.
+and the footer on the page they are on`.
 - A pinned or scrubbed track (a 300vh sticky stage) collapses to its stage, one viewport,
   followed by what comes after it; the scroll distance comes back with `pin-scrub`, which
   extends the section in the export (motion.md 6.5).
