@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Four web stylepick adapter tests fail on main (`stylepick-brief`, `stylepick-picker`: hashed brief bucket `…/brief/en/08.json` 404) — probably stale generated data after the gig-poster remap; also pdf `i18n-keys` and `mount` tests fail on main (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
