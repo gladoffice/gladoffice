@@ -537,10 +537,10 @@ export const id = {
   appDocsConversionFailed: 'Dokumen tidak dapat dikonversi. Detail: {details}',
   appDocsConverterBadOutput:
     'Konverter dokumen tidak mengembalikan file {format} yang dapat digunakan.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Salin detail kesalahan',
   appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'File terlalu besar untuk dibuka di sini (batas {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'File terlalu rumit untuk dibuka: susunan terlalu dalam, terlalu banyak elemen, atau terlalu lama dibaca.',
+  appDocsPartTooLarge: 'File tidak dapat dibuka: salah satu bagiannya melebihi {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

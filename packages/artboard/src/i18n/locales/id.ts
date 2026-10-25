@@ -430,12 +430,13 @@ export default {
   Fit: 'Pas',
   'Could not load template': 'Tidak dapat memuat template',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '{count} gambar tidak dapat diunduh. Periksa koneksi dan buka kembali templat.',
   '{count} pages': '{count} halaman',
   'No templates available.': 'Tidak ada template yang tersedia.',
   'Search templates': 'Cari template',
   Styles: 'Gaya',
   'Loading styles…': 'Memuat gaya…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Ukuran ini ({count})',
   'All sizes': 'Semua ukuran',
   Category: 'Kategori',
@@ -2446,9 +2447,9 @@ export default {
   'Replaced a picture': 'Satu gambar telah diganti',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klik bagian gambar yang berisi subjek utamanya, atau geser titik dengan tombol panah lalu tekan Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Salin detail kesalahan',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'File tidak dapat dibuka: salah satu bagiannya melebihi {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Beberapa font tidak dapat diunduh: {fonts}. Periksa koneksi dan coba lagi, atau ekspor dengan font pengganti.',
 } satisfies Record<MessageKey, string>

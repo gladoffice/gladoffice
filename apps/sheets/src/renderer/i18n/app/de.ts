@@ -1263,6 +1263,8 @@ export const de = {
   appIconColorGreen: 'Grün',
   appIconColorGold: 'Gold',
   appIconColorDarkRed: 'Dunkelrot',
-  appCopyErrorDetails: 'Copy error details',
+  appDefaultSheet: 'Tabelle{n}',
+  appSheetTabs: 'Blattregister',
+  appCopyErrorDetails: 'Fehlerdetails kopieren',
   appRemotePictureNotLoaded: 'Externes Bild nicht geladen',
 } satisfies Record<keyof typeof zh, string>

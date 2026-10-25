@@ -479,8 +479,8 @@ export default {
   tupletInTheWay: 'שלשה חוסמת את הדרך. הסירו קודם את השלשה (R).',
   tripletTooShort: 'התו קצר מדי לשלשה. בחרו תו ארוך יותר.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'האקורד כבר מכיל את התו הזה.',
+  loopBand: 'לולאה: תיבות {from} עד {to}',
+  copyErrorDetails: 'העתקת פרטי השגיאה',
+  partTooLarge: 'אחד מחלקיו גדול מ-{limit} MB',
 } satisfies MusicStrings

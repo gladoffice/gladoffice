@@ -557,10 +557,10 @@ export const ko = {
   appDocsInvalidPackage: '이 Word 파일이 손상되었거나 Word 파일이 아닙니다.',
   appDocsConversionFailed: '문서를 변환할 수 없습니다. 세부 정보: {details}',
   appDocsConverterBadOutput: '문서 변환기가 사용할 수 있는 {format} 파일을 반환하지 않았습니다.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: '오류 세부 정보 복사',
   appExportNoPages: '페이지 미리 보기에 내보낼 페이지가 없습니다.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: '파일이 너무 커서 열 수 없습니다(최대 {limit}MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    '파일이 너무 복잡해서 열 수 없습니다. 중첩이 너무 깊거나, 요소가 너무 많거나, 읽는 데 너무 오래 걸립니다.',
+  appDocsPartTooLarge: '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',
 } satisfies Record<keyof typeof zh, string>

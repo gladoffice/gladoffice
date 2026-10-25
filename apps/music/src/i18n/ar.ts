@@ -478,8 +478,8 @@ export default {
   tupletInTheWay: 'توجد ثلاثية في الطريق. أزل الثلاثية أولاً (R).',
   tripletTooShort: 'هذه النوتة قصيرة جداً لتكون ثلاثية. اختر نوتة أطول.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'يحتوي التآلف على هذه النغمة بالفعل.',
+  loopBand: 'تكرار: الموازير من {from} إلى {to}',
+  copyErrorDetails: 'نسخ تفاصيل الخطأ',
+  partTooLarge: 'أحد أجزائه أكبر من {limit} م.ب',
 } satisfies MusicStrings

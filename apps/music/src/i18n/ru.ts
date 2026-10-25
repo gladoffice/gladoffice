@@ -155,7 +155,7 @@ export default {
   steps: 'Шаги',
   stepN: 'Шаг {n}',
   arpRate: 'Скорость',
-  register: 'Самая низкая нота',
+  register: 'Нижняя нота',
   soundParameters: 'Звук',
   reverb: 'Реверберация',
   reverbDecay: 'Затухание',
@@ -487,8 +487,8 @@ export default {
   tupletInTheWay: 'Триоль мешает. Сначала удалите триоль (R).',
   tripletTooShort: 'Эта нота слишком короткая для триоли. Выберите более длинную ноту.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'В аккорде уже есть эта нота.',
+  loopBand: 'Цикл: такты с {from} по {to}',
+  copyErrorDetails: 'Копировать сведения об ошибке',
+  partTooLarge: 'одна из его частей больше {limit} МБ',
 } satisfies MusicStrings

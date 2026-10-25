@@ -490,8 +490,8 @@ export default {
   tupletInTheWay: 'Een triool zit in de weg. Verwijder eerst de triool (R).',
   tripletTooShort: 'Deze noot is te kort voor een triool. Kies een langere noot.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'Het akkoord bevat die noot al.',
+  loopBand: 'Herhalen: maten {from} t/m {to}',
+  copyErrorDetails: 'Foutdetails kopiëren',
+  partTooLarge: 'een onderdeel is groter dan {limit} MB',
 } satisfies MusicStrings

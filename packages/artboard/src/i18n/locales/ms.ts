@@ -429,12 +429,13 @@ export default {
   Fit: 'Muat',
   'Could not load template': 'Tidak dapat memuatkan templat',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '{count} gambar tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',
   '{count} pages': '{count} halaman',
   'No templates available.': 'Tiada templat tersedia.',
   'Search templates': 'Cari templat',
   Styles: 'Gaya',
   'Loading styles…': 'Memuatkan gaya…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Saiz ini ({count})',
   'All sizes': 'Semua saiz',
   Category: 'Kategori',
@@ -2450,9 +2451,9 @@ export default {
   'Replaced a picture': 'Satu gambar telah diganti',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klik pada subjek dalam gambar, atau gerakkan titik dengan kekunci anak panah dan tekan Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Salin butiran ralat',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Fail ini tidak dapat dibuka: salah satu bahagiannya melebihi {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Sesetengah fon tidak dapat dimuat turun: {fonts}. Semak sambungan dan cuba lagi, atau eksport dengan fon gantian.',
 } satisfies Record<MessageKey, string>

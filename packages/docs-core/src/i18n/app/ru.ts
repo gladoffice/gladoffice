@@ -540,10 +540,10 @@ export const ru = {
   appDocsInvalidPackage: 'Этот файл Word повреждён или не является файлом Word.',
   appDocsConversionFailed: 'Не удалось преобразовать документ. Подробности: {details}',
   appDocsConverterBadOutput: 'Конвертер документов не вернул пригодный файл {format}.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Копировать сведения об ошибке',
   appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'Файл слишком велик для открытия здесь (не более {limit} МБ).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Файл слишком сложен для открытия: слишком глубокая вложенность, слишком много элементов или долгое чтение.',
+  appDocsPartTooLarge: 'Не удаётся открыть файл: одна из его частей больше {limit} МБ.',
 } satisfies Record<keyof typeof zh, string>

@@ -150,7 +150,7 @@ export const ru = {
   ribbonStyleEmphasis: 'Выделение',
   ribbonStyleIntenseEmphasis: 'Сильное выделение',
   ribbonStyleHeadingN: 'Заголовок {n}',
-  ribbonStyleNoSpacing: 'Без интервала',
+  ribbonStyleNoSpacing: 'Без инт.',
   ribbonStyleTitle: 'Название',
   ribbonStyleSubtitle: 'Подзаголовок',
   ribbonStyleSubtleEmphasis: 'Слабое выделение',

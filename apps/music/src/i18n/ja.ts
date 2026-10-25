@@ -9,7 +9,7 @@ export default {
   exampleFailed:
     'サンプル曲を読み込めませんでした：{reason}。接続を確認して、もう一度お試しください。',
   emptyMelody:
-    'この曲にはまだメロディーがありません。五線をクリックして書き込むか、A–G を入力してください。',
+    'この曲にはまだメロディーがありません。五線をクリックして書き込むか、A–Gを入力してください。',
   importScore: '読み込み…',
   exportGroup: '書き出し',
   exportMusicXml: 'MusicXML…',
@@ -109,7 +109,7 @@ export default {
     'A–G：音符を入力、1–7：音価、上/下：音符を移動、左/右：音符を選択、T：タイ、R：3連符、K：コードネーム、Alt+上/下：トラックを切り替え、スペース：再生または停止。',
   editChord: 'コードを編集',
   hintSelect:
-    '音価を選んで五線をクリックして音符を書き込むか、A–G を入力します。音符をドラッグすると音高を変更できます。',
+    '音価を選んで五線をクリックして音符を書き込むか、A–Gを入力します。音符をドラッグすると音高を変更できます。',
   selectionInfo: '{section}、第{bar}小節、{note}番目の音符：{pitch}、{duration}',
   issueCount: '問題：{count}件',
   issueBarLength: '小節の長さは16分音符{value}個分です（規定：{max}個分）。',
@@ -470,7 +470,7 @@ export default {
   convertToNotes: '音符に変換',
   notePalette: '音符入力',
   voice: '声部',
-  voiceN: '声部 {n}',
+  voiceN: '声部{n}',
   moreValues: '短い音符',
   accidentals: '臨時記号',
   sharpen: '半音上げる',
@@ -484,8 +484,8 @@ export default {
   tupletInTheWay: '3連符が邪魔になっています。先に3連符を削除してください（R）。',
   tripletTooShort: 'この音符は3連符にするには短すぎます。より長い音符を選んでください。',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'コードにはすでにその音符があります。',
+  loopBand: 'ループ：{from}〜{to}小節',
+  copyErrorDetails: 'エラーの詳細をコピー',
+  partTooLarge: '一部が{limit}MBを超えています',
 } satisfies MusicStrings

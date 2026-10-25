@@ -434,12 +434,13 @@ export default {
   Fit: 'Ajustar',
   'Could not load template': 'Não foi possível carregar o modelo',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'Não foi possível baixar {count} imagens. Verifique a conexão e reabra o modelo.',
   '{count} pages': '{count} páginas',
   'No templates available.': 'Nenhum modelo disponível.',
   'Search templates': 'Pesquisar modelos',
   Styles: 'Estilos',
   'Loading styles…': 'Carregando estilos…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Este tamanho ({count})',
   'All sizes': 'Todos os tamanhos',
   Category: 'Categoria',
@@ -937,7 +938,7 @@ export default {
   // ── sounds (docs/spec/sound-effects.md)
   Sound: 'Som',
   'Play sound': 'Reproduzir som',
-  '{name} (from the file)': '{name} (do ficheiro)',
+  '{name} (from the file)': '{name} (do arquivo)',
   'Mute sounds': 'Desativar sons',
   'By {author}': 'Por {author}',
   'Applause|sound': 'Aplausos',
@@ -2454,9 +2455,9 @@ export default {
   'Replaced a picture': 'Uma imagem substituída',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Clique na imagem onde está o elemento principal ou mova o ponto com as teclas de seta e pressione Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Copiar detalhes do erro',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Não é possível abrir este arquivo: uma das suas partes excede {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Não foi possível baixar algumas fontes: {fonts}. Verifique a conexão e tente novamente, ou exporte com fontes de substituição.',
 } satisfies Record<MessageKey, string>

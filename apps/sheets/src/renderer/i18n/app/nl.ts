@@ -1250,6 +1250,8 @@ export const nl = {
   appIconColorGreen: 'Groen',
   appIconColorGold: 'Goud',
   appIconColorDarkRed: 'Donkerrood',
-  appCopyErrorDetails: 'Copy error details',
+  appDefaultSheet: 'Blad{n}',
+  appSheetTabs: 'Bladtabs',
+  appCopyErrorDetails: 'Foutdetails kopiëren',
   appRemotePictureNotLoaded: 'Externe afbeelding niet geladen',
 } satisfies Record<keyof typeof zh, string>

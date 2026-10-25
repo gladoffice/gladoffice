@@ -479,8 +479,8 @@ export default {
   tupletInTheWay: '셋잇단음표가 방해하고 있습니다. 먼저 셋잇단음표를 제거하세요(R).',
   tripletTooShort: '이 음표는 셋잇단음표로 만들기에 너무 짧습니다. 더 긴 음표를 선택하세요.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: '화음에 이미 해당 음표가 있습니다.',
+  loopBand: '반복: {from}~{to}마디',
+  copyErrorDetails: '오류 세부 정보 복사',
+  partTooLarge: '파일의 일부가 {limit}MB를 초과합니다',
 } satisfies MusicStrings

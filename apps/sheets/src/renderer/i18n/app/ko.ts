@@ -1235,6 +1235,8 @@ export const ko = {
   appIconColorGreen: '녹색',
   appIconColorGold: '금색',
   appIconColorDarkRed: '진한 빨강',
-  appCopyErrorDetails: 'Copy error details',
+  appDefaultSheet: '시트{n}',
+  appSheetTabs: '시트 탭',
+  appCopyErrorDetails: '오류 세부 정보 복사',
   appRemotePictureNotLoaded: '원격 그림 로드 안 됨',
 } satisfies Record<keyof typeof zh, string>

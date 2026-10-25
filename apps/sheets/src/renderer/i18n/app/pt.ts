@@ -1257,6 +1257,8 @@ export const pt = {
   appIconColorGreen: 'Verde',
   appIconColorGold: 'Ouro',
   appIconColorDarkRed: 'Vermelho escuro',
-  appCopyErrorDetails: 'Copy error details',
+  appDefaultSheet: 'Planilha{n}',
+  appSheetTabs: 'Guias de planilha',
+  appCopyErrorDetails: 'Copiar detalhes do erro',
   appRemotePictureNotLoaded: 'Imagem remota não carregada',
 } satisfies Record<keyof typeof zh, string>

@@ -156,7 +156,7 @@ export default {
   steps: 'Pas',
   stepN: 'Pas {n}',
   arpRate: 'Vitesse',
-  register: 'Note la plus grave',
+  register: 'Note basse',
   soundParameters: 'Son',
   reverb: 'Réverbération',
   reverbDecay: 'Déclin',
@@ -492,8 +492,8 @@ export default {
   tupletInTheWay: 'Un triolet gêne. Supprimez d’abord le triolet (R).',
   tripletTooShort: 'Cette note est trop courte pour un triolet. Choisissez une note plus longue.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'L’accord contient déjà cette note.',
+  loopBand: 'Boucle : mesures {from} à {to}',
+  copyErrorDetails: 'Copier les détails de l’erreur',
+  partTooLarge: 'une de ses parties dépasse {limit} Mo',
 } satisfies MusicStrings

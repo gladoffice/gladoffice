@@ -152,7 +152,7 @@ export const id = {
   ribbonStyleEmphasis: 'Penekanan',
   ribbonStyleIntenseEmphasis: 'Penekanan Kuat',
   ribbonStyleHeadingN: 'Judul {n}',
-  ribbonStyleNoSpacing: 'Tanpa Spasi',
+  ribbonStyleNoSpacing: 'Rapat',
   ribbonStyleTitle: 'Judul',
   ribbonStyleSubtitle: 'Subjudul',
   ribbonStyleSubtleEmphasis: 'Penekanan Halus',

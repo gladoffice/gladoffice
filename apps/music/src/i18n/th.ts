@@ -478,8 +478,8 @@ export default {
   tupletInTheWay: 'มีทริปเล็ตขวางอยู่ ให้ลบทริปเล็ตก่อน (R)',
   tripletTooShort: 'โน้ตนี้สั้นเกินไปสำหรับทริปเล็ต เลือกโน้ตที่ยาวกว่า',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'คอร์ดมีโน้ตนี้อยู่แล้ว',
+  loopBand: 'วนซ้ำ: ห้อง {from} ถึง {to}',
+  copyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
+  partTooLarge: 'มีส่วนหนึ่งใหญ่กว่า {limit} MB',
 } satisfies MusicStrings

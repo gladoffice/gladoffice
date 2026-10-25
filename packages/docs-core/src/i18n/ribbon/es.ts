@@ -151,7 +151,7 @@ export const es = {
   ribbonStyleEmphasis: 'Énfasis',
   ribbonStyleIntenseEmphasis: 'Énfasis intenso',
   ribbonStyleHeadingN: 'Título {n}',
-  ribbonStyleNoSpacing: 'Sin espaciado',
+  ribbonStyleNoSpacing: 'Sin esp.',
   ribbonStyleTitle: 'Título',
   ribbonStyleSubtitle: 'Subtítulo',
   ribbonStyleSubtleEmphasis: 'Énfasis sutil',

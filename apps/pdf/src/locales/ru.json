@@ -211,11 +211,11 @@
       "unsupportedSecurity": "«{{name}}» использует неподдерживаемый обработчик защиты.",
       "outOfMemory": "Файл «{{name}}» слишком велик для открытия при доступном объёме памяти. Закройте другие вкладки и повторите попытку.",
       "unexpected": "Не удалось выполнить операцию. Повторите попытку.",
-      "copyDetails": "Copy error details",
-      "copied": "Error details copied.",
-      "copyFailed": "The error details could not be copied.",
-      "reportWhere": "Send the copied details to",
-      "githubIssues": "GitHub Issues"
+      "copyDetails": "Копировать сведения об ошибке",
+      "copied": "Сведения об ошибке скопированы.",
+      "copyFailed": "Не удалось скопировать сведения об ошибке.",
+      "reportWhere": "Отправить скопированные сведения",
+      "githubIssues": "Задачи GitHub"
     },
     "scope": {
       "title": "Страницы",

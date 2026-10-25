@@ -544,10 +544,10 @@ export const it = {
   appDocsConversionFailed: 'Impossibile convertire il documento. Dettagli: {details}',
   appDocsConverterBadOutput:
     'Il convertitore di documenti non ha restituito un file {format} utilizzabile.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Copia dettagli dell’errore',
   appExportNoPages: 'L’anteprima delle pagine non contiene pagine da esportare.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'Il file è troppo grande per essere aperto qui (limite: {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Il file è troppo complesso da aprire: troppi livelli di annidamento, troppi elementi o lettura troppo lenta.',
+  appDocsPartTooLarge: 'Impossibile aprire questo file: una delle sue parti supera {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

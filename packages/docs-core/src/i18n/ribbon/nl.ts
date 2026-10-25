@@ -152,7 +152,7 @@ export const nl = {
   ribbonStyleEmphasis: 'Nadruk',
   ribbonStyleIntenseEmphasis: 'Intensieve nadruk',
   ribbonStyleHeadingN: 'Kop {n}',
-  ribbonStyleNoSpacing: 'Geen afstand',
+  ribbonStyleNoSpacing: 'Geen wit',
   ribbonStyleTitle: 'Titel',
   ribbonStyleSubtitle: 'Ondertitel',
   ribbonStyleSubtleEmphasis: 'Subtiele benadrukking',

@@ -540,10 +540,10 @@ export const ms = {
   appDocsConversionFailed: 'Dokumen tidak dapat ditukar. Butiran: {details}',
   appDocsConverterBadOutput:
     'Penukar dokumen tidak memulangkan fail {format} yang boleh digunakan.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Salin butiran ralat',
   appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'Fail terlalu besar untuk dibuka di sini (had {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Fail terlalu rumit untuk dibuka: sarang terlalu dalam, terlalu banyak unsur atau bacaan terlalu lama.',
+  appDocsPartTooLarge: 'Fail ini tidak dapat dibuka: salah satu bahagiannya melebihi {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

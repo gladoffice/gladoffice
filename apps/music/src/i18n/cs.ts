@@ -485,8 +485,8 @@ export default {
   tupletInTheWay: 'Triola překáží. Nejprve triolu odstraňte (R).',
   tripletTooShort: 'Tato nota je na triolu příliš krátká. Zvolte delší notu.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'Akord už tuto notu obsahuje.',
+  loopBand: 'Smyčka: takty {from} až {to}',
+  copyErrorDetails: 'Kopírovat podrobnosti chyby',
+  partTooLarge: 'jedna z jeho částí je větší než {limit} MB',
 } satisfies MusicStrings

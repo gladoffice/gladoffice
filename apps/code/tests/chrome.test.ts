@@ -60,6 +60,23 @@ describe('Code & Text chrome', () => {
     handle.dispose()
   })
 
+  it('cursor and File menu shortcuts follow a live language switch', async () => {
+    const { host, status, handle } = await open(file('a.txt', 'one'))
+    handle.setLang!('fr')
+    await vi.waitFor(() => expect(status()).toContain('L 1, col 1'))
+    flushSync()
+    expect(status()).toContain('L 1, col 1')
+    host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    expect(host.querySelector('.gladoffice-file-menu-panel')!.textContent).toContain('Ctrl+Maj+S')
+    handle.setLang!('de')
+    await vi.waitFor(() => expect(status()).toContain('Zeile 1, Spalte 1'))
+    flushSync()
+    expect(status()).toContain('Zeile 1, Spalte 1')
+    expect(host.querySelector('.gladoffice-file-menu-panel')!.textContent).toContain('Strg+O')
+    handle.dispose()
+  })
+
   it('names the encoding, byte-order mark and line endings', async () => {
     const utf16 = await open(
       file('w.txt', new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x0d, 0x00, 0x0a, 0x00])),

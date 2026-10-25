@@ -540,10 +540,9 @@ export const zh = {
   appDocsInvalidPackage: '此Word文件已损坏，或不是Word文件。',
   appDocsConversionFailed: '无法转换文档。详细信息：{details}',
   appDocsConverterBadOutput: '文档转换器没有返回可用的{format}文件。',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: '复制错误详情',
   appExportNoPages: '页面预览中没有可导出的页面。',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
-  appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+  appDocsFileTooLarge: '文件过大，无法在此打开（上限为{limit}MB）。',
+  appDocsFileTooComplex: '文件过于复杂，无法打开：嵌套过深、元素过多或读取时间过长。',
+  appDocsPartTooLarge: '无法打开此文件：其中一个部分超过{limit}MB。',
 }

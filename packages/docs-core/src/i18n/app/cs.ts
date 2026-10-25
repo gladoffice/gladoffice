@@ -534,10 +534,10 @@ export const cs = {
   appDocsInvalidPackage: 'Tento soubor Wordu je poškozený nebo to není soubor Wordu.',
   appDocsConversionFailed: 'Dokument se nepodařilo převést. Podrobnosti: {details}',
   appDocsConverterBadOutput: 'Převodník dokumentů nevrátil použitelný soubor {format}.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Kopírovat podrobnosti chyby',
   appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'Soubor je příliš velký pro otevření zde (limit: {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Soubor je příliš složitý pro otevření: příliš hluboké vnoření, příliš mnoho prvků nebo příliš dlouhé čtení.',
+  appDocsPartTooLarge: 'Soubor nelze otevřít: jedna z jeho částí je větší než {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

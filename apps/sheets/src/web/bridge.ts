@@ -92,7 +92,7 @@ async function importable(
       stem
         .replace(/[\\/?*[\]:]/g, ' ')
         .slice(0, 31)
-        .trim() || 'Sheet1'
+        .trim() || t('appDefaultSheet', { n: 1 })
     const { blankXlsxBuffer, decodeCsvBuffer } = await csvImport()
     bytes = new Uint8Array(await blankXlsxBuffer(sheet))
     csv = {
@@ -287,7 +287,9 @@ export async function createSheetsBridge(
         ? {
             file: {
               ...context.file,
-              bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
+              bytes: new Uint8Array(
+                await (await csvImport()).blankXlsxBuffer(t('appDefaultSheet', { n: 1 })),
+              ),
             },
           }
         : context.file &&
@@ -297,7 +299,9 @@ export async function createSheetsBridge(
         file: {
           id: crypto.randomUUID(),
           name: 'Untitled spreadsheet.xlsx',
-          bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
+          bytes: new Uint8Array(
+            await (await csvImport()).blankXlsxBuffer(t('appDefaultSheet', { n: 1 })),
+          ),
           mimeType: MIME,
           lastModified: Date.now(),
         },

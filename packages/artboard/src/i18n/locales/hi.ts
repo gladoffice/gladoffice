@@ -431,12 +431,13 @@ export default {
   Fit: 'फ़िट',
   'Could not load template': 'टेम्पलेट लोड नहीं हो सका',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '{count} तस्वीरें डाउनलोड नहीं हो सकीं। कनेक्शन जाँचें और टेम्पलेट फिर से खोलें।',
   '{count} pages': '{count} पेज',
   'No templates available.': 'कोई टेम्पलेट उपलब्ध नहीं।',
   'Search templates': 'टेम्पलेट खोजें',
   Styles: 'स्टाइल',
   'Loading styles…': 'स्टाइल लोड हो रहे हैं…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'यही आकार ({count})',
   'All sizes': 'सभी आकार',
   Category: 'श्रेणी',
@@ -2419,9 +2420,9 @@ export default {
   'Replaced a picture': 'एक चित्र बदला गया',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'चित्र में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'त्रुटि का विवरण कॉपी करें',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'फ़ाइल नहीं खुल सकती: इसका एक हिस्सा {limit} MB से बड़ा है।',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'कुछ फ़ॉन्ट डाउनलोड नहीं हो सके: {fonts}। कनेक्शन जाँचकर फिर कोशिश करें या वैकल्पिक फ़ॉन्ट के साथ निर्यात करें।',
 } satisfies Record<MessageKey, string>

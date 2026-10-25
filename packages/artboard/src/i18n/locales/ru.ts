@@ -433,12 +433,13 @@ export default {
   Fit: 'Вписать',
   'Could not load template': 'Не удалось загрузить шаблон',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'Не удалось скачать изображения: {count}. Проверьте подключение и откройте шаблон заново.',
   '{count} pages': 'Страниц: {count}',
   'No templates available.': 'Нет доступных шаблонов.',
   'Search templates': 'Поиск шаблонов',
   Styles: 'Стили',
   'Loading styles…': 'Загрузка стилей…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Этот размер ({count})',
   'All sizes': 'Все размеры',
   Category: 'Категория',
@@ -2437,9 +2438,9 @@ export default {
   'Replaced a picture': 'Изображение заменено',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Щёлкните по главному объекту на изображении или переместите точку клавишами со стрелками и нажмите Ввод',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Копировать сведения об ошибке',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Не удаётся открыть файл: одна из его частей больше {limit} МБ.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Не удалось скачать некоторые шрифты: {fonts}. Проверьте подключение и повторите попытку или экспортируйте с заменой шрифтов.',
 } satisfies Record<MessageKey, string>

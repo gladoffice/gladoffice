@@ -432,12 +432,13 @@ export default {
   Fit: 'Ajuster',
   'Could not load template': 'Impossible de charger le modèle',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '{count} images n’ont pas pu être téléchargées. Vérifiez la connexion et rouvrez le modèle.',
   '{count} pages': '{count} pages',
   'No templates available.': 'Aucun modèle disponible.',
   'Search templates': 'Rechercher des modèles',
   Styles: 'Styles',
   'Loading styles…': 'Chargement des styles…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Cette taille ({count})',
   'All sizes': 'Tous les formats',
   Category: 'Catégorie',
@@ -2467,9 +2468,9 @@ export default {
   'Replaced a picture': 'Une image remplacée',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Cliquez sur le sujet de l’image, ou déplacez le point avec les touches fléchées et appuyez sur Entrée',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Copier les détails de l’erreur',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Impossible d’ouvrir ce fichier : une de ses parties dépasse {limit} Mo.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Certaines polices n’ont pas pu être téléchargées : {fonts}. Vérifiez la connexion et réessayez, ou exportez avec des polices de remplacement.',
 } satisfies Record<MessageKey, string>

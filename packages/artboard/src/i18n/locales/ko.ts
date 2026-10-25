@@ -430,12 +430,13 @@ export default {
   Fit: '맞춤',
   'Could not load template': '템플릿을 불러올 수 없습니다',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '사진 {count}개를 다운로드하지 못했습니다. 연결을 확인하고 템플릿을 다시 여세요.',
   '{count} pages': '페이지 {count}개',
   'No templates available.': '사용할 수 있는 템플릿이 없습니다.',
   'Search templates': '템플릿 검색',
   Styles: '스타일',
   'Loading styles…': '스타일 불러오는 중…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': '이 크기({count})',
   'All sizes': '모든 크기',
   Category: '카테고리',
@@ -2411,9 +2412,9 @@ export default {
   'Replaced a picture': '사진을 교체했습니다',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     '사진에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
-  'Copy error details': 'Copy error details',
+  'Copy error details': '오류 세부 정보 복사',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    '일부 글꼴을 다운로드하지 못했습니다: {fonts}. 연결을 확인하고 다시 시도하거나 대체 글꼴로 내보내세요.',
 } satisfies Record<MessageKey, string>
