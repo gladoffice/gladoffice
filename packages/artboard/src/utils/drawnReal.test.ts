@@ -352,15 +352,18 @@ describe('realistic drawn kinds', () => {
       const runs: number[] = []
       for (let i = 0; i < 5; i++) {
         clearDrawnCache()
-        const start = performance.now()
+        // CPU time of this test process (one file per forked process), not wall time:
+        // other processes on a loaded machine stretch the wall clock, not this work
+        const start = process.cpuUsage()
         drawnGeometry({ id: `perf-${i}`, kind, width: 6, d: 'M0 50C300 -50 700 150 1000 50' })
-        runs.push(performance.now() - start)
+        const cpu = process.cpuUsage(start)
+        runs.push((cpu.user + cpu.system) / 1000)
       }
       runs.sort((a, b) => a - b)
       times[kind] = Math.round(runs[2]! * 100) / 100
     }
     process.stderr.write(
-      `drawn ms per 1000 px line at 6 px (median of 5): ${JSON.stringify(times)}\n`,
+      `drawn CPU ms per 1000 px line at 6 px (median of 5): ${JSON.stringify(times)}\n`,
     )
     // a few milliseconds here; generous for slow CI machines
     for (const [kind, ms] of Object.entries(times)) expect(ms, kind).toBeLessThan(40)

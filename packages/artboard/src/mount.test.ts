@@ -17,6 +17,7 @@ import type { Template } from './types'
 import { createDocument, createText } from './utils/factory'
 import { exportPdf } from './export/pdf'
 import { createChart } from './chart/data'
+import { loadChartRenderer } from './chart/render'
 
 // rendering pages needs a browser; the workspace control's export only hands them over
 vi.mock('./export/pdf', () => ({
@@ -347,6 +348,11 @@ describe('mountEditor', () => {
     expect(document.querySelector('[aria-modal="true"] [data-chart-data]')).not.toBeNull()
     // the labelled toolbar button opens the same dialog
     expect(document.querySelector('[data-chart-edit-data]')?.textContent?.trim()).toBe('Edit data')
+    // the shown chart started loading its renderer: wait for it and the drawn chart, so the
+    // load never outlives this file's environment (a teardown error on a loaded machine)
+    await loadChartRenderer()
+    flushSync()
+    expect(node.querySelector('[data-chart] svg')).not.toBeNull()
     handle.dispose()
   })
 
