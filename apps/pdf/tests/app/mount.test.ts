@@ -27,7 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   flushSync(() => handle?.dispose());
   handle = undefined;
-  uiStore.setState({ busy: null });
+  uiStore.setState({ busy: null, errorDialog: null });
   document.body.replaceChildren();
   vi.unstubAllGlobals();
   if (scrollIntoView)

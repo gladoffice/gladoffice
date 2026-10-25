@@ -34,7 +34,9 @@ describe('icon geometry', () => {
     const bold = await iconMarkup('phosphor', 'acorn', 'bold')
     expect(regular!.markup).not.toBe(bold!.markup)
     expect((await iconNames('phosphor', 'regular')).length).toBeGreaterThan(1500)
-  }, 60_000)
+    // Six weights of about 1,500 raw SVG modules each: some 20 s alone, three times that or
+    // more while the whole suite runs on every core.
+  }, 180_000)
 
   it('iconMarkup returns null for an unknown icon', async () => {
     expect(await iconMarkup('lucide', 'no-such-icon')).toBeNull()

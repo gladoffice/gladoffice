@@ -56,6 +56,26 @@
         : [],
     ),
   );
+  // Each thread root's device rectangle at ANCHOR_SCALE, worked out once per annotation change:
+  // zoom, language and selection only rescale it, so they never reload every commented page.
+  const ANCHOR_SCALE = 8;
+  const anchorRects = $derived(
+    threads.map((items, pageIndex) => {
+      if (!doc || doc.isDisposed || !items.length) return undefined;
+      const document = doc;
+      const loaded = document.hasLoadedPage(pageIndex);
+      try {
+        return new Map(
+          items.map((thread) => [
+            thread.root,
+            rectToDevice(document, pageIndex, thread.root.rect, ANCHOR_SCALE),
+          ]),
+        );
+      } finally {
+        if (!loaded) document.releasePage(pageIndex);
+      }
+    }),
+  );
   const canEdit = $derived(canAnnotate(doc));
   const language = $derived(lang());
   // Stable props: a new margin array relays out every page row.
@@ -102,17 +122,23 @@
       const side = pageMargins[pageIndex]!.side;
       const page = pages[pageIndex]!;
       const width = Math.round(page.width * zoom);
-      const loaded = document.hasLoadedPage(pageIndex);
-      let anchors: CommentMarginProps['anchors'];
-      try {
-        anchors = commentThreadAnchors(
-          items,
-          (annotation) => rectToDevice(document, pageIndex, annotation.rect, width / page.width),
-          side,
-        );
-      } finally {
-        if (!loaded) document.releasePage(pageIndex);
-      }
+      const rects = anchorRects[pageIndex]!;
+      const ratio = width / page.width / ANCHOR_SCALE;
+      const anchors = commentThreadAnchors(
+        items,
+        (annotation) => {
+          const r = rects.get(annotation)!;
+          const left = Math.round(r.left * ratio);
+          const top = Math.round(r.top * ratio);
+          return {
+            left,
+            top,
+            width: Math.round((r.left + r.width) * ratio) - left,
+            height: Math.round((r.top + r.height) * ratio) - top,
+          };
+        },
+        side,
+      );
       return {
         documentKey: key,
         lang: language,

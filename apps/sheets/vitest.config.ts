@@ -19,5 +19,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // The chrome's jsdom tests compile Svelte chunks on first use; 5 s is too short while the
+    // suite runs on every core (as in apps/web and packages/artboard).
+    testTimeout: 30_000,
   },
 })
