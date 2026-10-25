@@ -542,7 +542,8 @@ never shows a download bar`.
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
   - Renaming is not converting: a picked name must keep the file's extension, in every
-    editor, before anything is written. Plain text (Code & Text) may take any name,
+    editor, before anything is written. Plain text (Code & Text: UTF-8 with no NUL byte
+    anywhere, or UTF-16 with a BOM) may take any name,
     except RTF, which stays a document, and a design (`.glad`, JSON text), which stays
     a design. Tests:
     - `rejects a workbook saved under a .csv name before opening a writer`

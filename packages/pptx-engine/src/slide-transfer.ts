@@ -12,7 +12,12 @@ import { Buffer } from 'buffer'
 /// paste does.
 
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
-import { hasContentTypeDefault, hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
+import {
+  dq,
+  hasContentTypeDefault,
+  hasContentTypeOverride,
+  maxRelationshipIdNumber,
+} from './xml-utils'
 
 const LAYOUT_REL = '/slideLayout'
 const NOTES_REL = '/notesSlide'
@@ -66,7 +71,9 @@ function overrideContentType(ct: string | null, partPath: string): string | unde
 
 function defaultContentType(ct: string | null, ext: string): string | undefined {
   if (!ct) return undefined
-  return new RegExp(`<Default[^>]*Extension="${ext}"[^>]*ContentType="([^"]+)"`, 'i').exec(ct)?.[1]
+  return new RegExp(`<Default[^>]*Extension="${ext}"[^>]*ContentType="([^"]+)"`, 'i').exec(
+    dq(ct),
+  )?.[1]
 }
 
 /** Walks a part's rel graph, collecting bytes + content types for everything reachable. */

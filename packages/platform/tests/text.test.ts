@@ -32,4 +32,10 @@ describe('text files', () => {
     expect(isTextFile(new TextEncoder().encode('# notes'))).toBe(true)
     expect(isTextFile(new Uint8Array())).toBe(true)
   })
+
+  it('a NUL after the first 8 KB still makes the file binary', () => {
+    const data = new Uint8Array(9000).fill(0x61)
+    data[8500] = 0
+    expect(isTextFile(data)).toBe(false)
+  })
 })

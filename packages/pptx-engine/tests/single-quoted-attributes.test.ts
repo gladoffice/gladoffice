@@ -26,6 +26,12 @@ import {
   setTableCellAnchor,
 } from '../src/index'
 import { hasContentTypeDefault } from '../src/xml-utils'
+import { readFileSync } from 'node:fs'
+import { addSlideComment, getSlideComments } from '../src/comments'
+import { getSlideAnimations, setSlideAnimations } from '../src/animation'
+import { listSlideLayouts } from '../src/layout'
+import { listMasterParts } from '../src/master-edit'
+import { collectExplicitColors } from '../src/theme-apply'
 
 const PNG_1PX = Uint8Array.from(
   Buffer.from(
@@ -130,5 +136,61 @@ describe('patches of single-quoted attributes', () => {
     const types = `<Types><Default ContentType='image/png' Extension='PNG'/></Types>`
     expect(hasContentTypeDefault(types, 'png')).toBe(true)
     expect(hasContentTypeDefault(types, 'gif')).toBe(false)
+  })
+})
+
+describe('reads of single-quoted attributes', () => {
+  it('comments, animations, layout and master names, colours and footers read the same in either quote style', async () => {
+    const opened = await openPptx(
+      new Uint8Array(
+        readFileSync(new URL('./fixtures/01_standard_business.pptx', import.meta.url)),
+      ),
+    )
+    addSlideComment(opened, 0, { author: "Ann O'Neil", initials: 'AO', text: 'check' })
+    const slide = opened.deck.slides[0]!
+    const spid = Number(
+      /<p:cNvPr\b[^>]*\bid="(\d+)"/.exec(slide.elements[0]!.anchor.originalXml)![1],
+    )
+    setSlideAnimations(slide, [
+      { spid, effect: 'fade', trigger: 'onClick', durationMs: 700, delayMs: 250 },
+    ])
+    const zip = await JSZip.loadAsync(await savePptx(opened))
+    // footer, date and slide number on, a coloured shape on the slide
+    const master = 'ppt/slideMasters/slideMaster1.xml'
+    zip.file(
+      master,
+      (await zip.file(master)!.async('string')).replace(
+        '<p:txStyles>',
+        '<p:hf hdr="0" ftr="1" sldNum="1" dt="1"/><p:txStyles>',
+      ),
+    )
+    const before = await zip.generateAsync({ type: 'uint8array' })
+    for (const name of Object.keys(zip.files))
+      if (/\.(xml|rels)$/.test(name))
+        zip.file(name, singleQuoted(await zip.file(name)!.async('string')))
+    const after = await zip.generateAsync({ type: 'uint8array' })
+    const read = async (bytes: Uint8Array) => {
+      const o = await openPptx(bytes)
+      const s = o.deck.slides[0]!
+      return {
+        comments: getSlideComments(o.archive, s.path).map(({ author, text }) => [author, text]),
+        animations: getSlideAnimations(s).map(({ effect, durationMs, delayMs }) => [
+          effect,
+          durationMs,
+          delayMs,
+        ]),
+        layouts: listSlideLayouts(o.archive).map((l) => [l.name, l.type]),
+        masters: listMasterParts(o.archive).map((p) => p.name),
+        colours: [
+          ...collectExplicitColors(o.deck.slides.map((x) => o.archive.readText(x.path) ?? '')),
+        ],
+        footers: (s.decorations ?? []).map((d) => (d as { placeholder?: string }).placeholder),
+      }
+    }
+    const want = await read(before)
+    expect(want.comments).toEqual([["Ann O'Neil", 'check']])
+    expect(want.animations.length).toBe(1)
+    expect(want.footers.filter(Boolean).length).toBeGreaterThan(0)
+    expect(await read(after)).toEqual(want)
   })
 })

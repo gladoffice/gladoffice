@@ -12,7 +12,7 @@ import { Buffer } from 'buffer'
  */
 import type { OpenedPptx } from './core'
 import { resolveTarget, type PackageArchive } from './zip'
-import { escapeXmlAttr, escapeXmlText, hasContentTypeOverride } from './xml-utils'
+import { dq, escapeXmlAttr, escapeXmlText, hasContentTypeOverride } from './xml-utils'
 import { appendRelationship, unescapeXml } from './notes'
 import { removeRelationshipAndCollectOwnedTarget } from './resource-cleanup'
 
@@ -66,7 +66,7 @@ function readAuthors(archive: PackageArchive): Map<number, { name: string; initi
   const xml = archive.readText(AUTHORS_PATH)
   if (!xml) return map
   for (const m of xml.matchAll(/<p:cmAuthor\b([^>]*)\/>/g)) {
-    const attrs = m[1]!
+    const attrs = dq(m[1]!)
     const id = Number(/\bid="(\d+)"/.exec(attrs)?.[1] ?? -1)
     if (id < 0) continue
     map.set(id, {
@@ -104,7 +104,7 @@ export function getSlideComments(archive: PackageArchive, slidePath: string): Sl
   const authors = readAuthors(archive)
   const out: SlideComment[] = []
   for (const m of xml.matchAll(/<p:cm\b([^>]*)>([\s\S]*?)<\/p:cm>/g)) {
-    const attrs = m[1]!
+    const attrs = dq(m[1]!)
     const authorId = Number(/\bauthorId="(\d+)"/.exec(attrs)?.[1] ?? 0)
     const a = authors.get(authorId)
     out.push({
@@ -136,13 +136,13 @@ function ensureAuthor(
   }
   // Existing author with the same name: reuse its id, lastIdx + 1
   for (const m of xml.matchAll(/<p:cmAuthor\b([^>]*)\/>/g)) {
-    const attrs = m[1]!
+    const attrs = dq(m[1]!)
     if (unescapeXml(/\bname="([^"]*)"/.exec(attrs)?.[1] ?? '') !== name) continue
     const authorId = Number(/\bid="(\d+)"/.exec(attrs)?.[1] ?? 0)
     const lastIdx = Number(/\blastIdx="(\d+)"/.exec(attrs)?.[1] ?? 0)
     const nextIdx = lastIdx + 1
-    const bumped = m[0].includes('lastIdx="')
-      ? m[0].replace(/\blastIdx="\d+"/, `lastIdx="${nextIdx}"`)
+    const bumped = /\blastIdx=["']/.test(m[0])
+      ? m[0].replace(/\blastIdx=["']\d+["']/, `lastIdx="${nextIdx}"`)
       : m[0].replace('/>', () => ` lastIdx="${nextIdx}"/>`)
     setEntry(
       archive,
@@ -153,7 +153,7 @@ function ensureAuthor(
   }
   // New author
   let maxId = -1
-  for (const m of xml.matchAll(/<p:cmAuthor\b[^>]*\bid="(\d+)"/g))
+  for (const m of xml.matchAll(/<p:cmAuthor\b[^>]*\bid=["'](\d+)["']/g))
     maxId = Math.max(maxId, Number(m[1]))
   const authorId = maxId + 1
   const tag =
@@ -233,7 +233,7 @@ export function deleteSlideComment(
   const xml = archive.readText(partPath)
   if (!xml) return false
   for (const m of xml.matchAll(/<p:cm\b([^>]*)>[\s\S]*?<\/p:cm>/g)) {
-    const attrs = m[1]!
+    const attrs = dq(m[1]!)
     if (
       Number(/\bauthorId="(\d+)"/.exec(attrs)?.[1] ?? -1) === ref.authorId &&
       Number(/\bidx="(\d+)"/.exec(attrs)?.[1] ?? -1) === ref.idx
