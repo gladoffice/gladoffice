@@ -40,6 +40,11 @@
 - [ ] pptx-engine 七处只认双引号的读取；另存为的纯文本判断可被骗过 (2026-10-16)
 - [ ] `bun audit` 复查 `braces`、`node-forge` (2026-10-14)
 - [ ] 部署后：真实模板站上看风格缩略图；`curl -I` 转换器分块并线上开 .doc (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
+- [ ] Owner decisions 2026-10-25: fix g1238 locally; remap gig-poster; deploy `404.html`; AI sets font width and axes; `apply_template` re-applies the style; allow "whole file stays original" records (2026-10-25) — spec: docs/spec/README.md
+- [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
+- [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
+- [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
+- [ ] Classical: one listening page per batch for the owner (2026-10-25)
 - [ ] `feat/responsive-qa`: merge the responsive QA tool or drop it (2026-10-22) — branch: feat/responsive-qa
 - [ ] Delete branches already on `next` or obsolete: `feat/music-reorch-labels`, `feat/fonts-zh-i18n`, `codex/key-names-translations`, `fix/e2e-multi-browser` (2026-10-25)
 
@@ -59,26 +64,7 @@
 - [ ] 在 PowerPoint 里看：手绘线、SVG 填充、空相框、新切换和动画 (2026-10-22)
 - [ ] 写信请 TypeSafe 把 `https://gladoffice.com` 加进 CORS 白名单 (2026-10-16)
 - [ ] 有空时听一遍全部合成声音的对照页，标 OK 或重做 (2026-10-24)
-- [ ] 决定：自动动画重跑时去掉与家族默认相同的手工转场，还是手工设置一律不动 (2026-10-22)
-- [ ] 决定：图表逐类出现后的延时从最后一类算（同 PowerPoint），保持还是改 (2026-10-22)
-- [ ] 决定：g1238 首页照片遮字由本地修，还是等 Dot (2026-10-22)
-- [ ] 决定：10 个旗舰网站按 Dot 的版式手工重做，还是保留 (2026-10-22)
-- [ ] 决定：范围外 973 个模板的动效重排保留还是丢弃 (2026-10-22)
-- [ ] 决定：3 个模板的 `deco: divider` 线改成 `blank`，还是保留 (2026-10-21)
-- [ ] 决定：西、法译文把泰国佛历换成公历（40 条）接受还是改回 (2026-10-21)
-- [ ] 决定：4 个只有罗马字的日文模板放行，还是要日文 (2026-10-21)
-- [ ] 决定：近地面抠图全量跑（约 9 小时）还是不跑，先看样本 (2026-10-22) — branch: feat/cutout-near-ground
-- [ ] 决定：音乐类别颜色洋红 `#C2185B` 保留还是换 (2026-10-23) — spec: docs/spec/shell.md
-- [ ] 决定：gig-poster 映射改成别的版画风格，还是搜索名去掉 poster (2026-10-20)
-- [ ] 决定：对照表约 51 行 `drop?` 逐行批准或保留 (2026-10-14) — spec: docs/spec/parity/
-- [ ] 决定：Sheets 另存为加 CSV，还是只留「导出 CSV」(2026-10-14)
-- [ ] 决定：部署时加 `404.html`，还是保持现状 (2026-10-22)
-- [ ] 决定：AI 能设字宽和可变轴（清单预算已有余地）做还是不做 (2026-10-22)
-- [ ] 决定：允许「整份照原文」的译文记录（runwell），还是接受一直算缺 (2026-10-20)
-- [ ] 决定：`apply_template` 保留内容时重新套用文档风格，还是不套 (2026-10-20)
-- [ ] 决定：es/ja/ko 模板名进图库卡片（首屏索引大约三分之一），还是只用英文 (2026-10-15)
-- [ ] 决定：音乐库按压缩后的总输出重新平衡 1,100 首，还是接受余量 (2026-10-24)
-- [ ] 决定：古典曲的审核方式（每批试听页，还是抽查）(2026-10-24)
+- [ ] 决定：对照表约 51 行 `drop?` 逐行批准或保留（做成勾选表给你） (2026-10-14) — spec: docs/spec/parity/
 
 ### After launch
 
