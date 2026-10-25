@@ -130,6 +130,43 @@ unclosed HTML paragraphs take seconds to tens of seconds and gigabytes, and an h
 (the parse worker), a pptx and a .mxl (both on a page thread). Deep HTML only hangs in
 jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser builds.
 
+## Language layout matrix
+
+A release check (Release process, step 1): every interface language on a desktop
+(1280×800) and a phone (390×844), in Chromium, against a running build:
+
+```bash
+node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<date> \
+  [--langs en,ar] [--viewports desktop,phone] [--screens home,docs] [--jobs 3]
+```
+
+- **Screens.** Home, the command palette, About, AI settings, the About page, the shared
+  File menu, and each editor (Docs, Sheets, Slides, PDF, Design, Website, Code & Text,
+  Music) with its toolbar or ribbon, plus one main dialog each, opened by keyboard or a
+  stable hook, never by a translated name: Docs Find and Replace (Ctrl+H), Sheets Format
+  Cells (Ctrl+1), the artboard's keyboard shortcuts (`?`) in Slides, Design and Website,
+  PDF QuickSign, the Code & Text search panel, Music Transpose. A dialog shot inspects the
+  dialog only.
+- **Findings.** `clipped` (text cut by its box or a clipping parent), `spills` (text
+  running out of a control that does not clip), `ellipsis` (shortened with no title or
+  aria-label that reads it all), `overlap` (two controls drawn over each other; a control
+  set inside another one and content scrolling under fixed chrome do not count),
+  `offscreen` (a control outside the window with no scrolling parent), `hscroll` (the page
+  or an editor frame scrolls sideways), `untranslated` (English in a non-English
+  interface, with the dictionary keys behind it when known: not translated in the
+  dictionary, shown in English although translated, or hard-coded), `script` (text in a
+  script the language does not use; native language names excepted), `direction` (`dir`
+  or the mirrored File menu wrong for the language). Document content, template names and
+  authors, fonts, key caps, brand names, file extensions and the values
+  `tools/i18n-same-as-english.json` accepts are not interface text. English runs first and
+  is the reference for hard-coded strings.
+- **Report.** `report.json` (per screen; a translation list per language and key, with
+  `untranslated`, `too long` and `wrong script` rows) and `index.html` (a contact sheet
+  of the screenshots grouped by language). Layout findings are fixed in the components;
+  translation rows go to the translators (AGENTS.md, Who does what). A site page with no
+  version in a language (the About page) is the English page by design and is not
+  checked for English.
+
 ## CI (`.github/workflows`)
 
 - Linux: unit tests, typecheck, lint, licence and theme checks, the build, and E2E on
@@ -304,7 +341,8 @@ preview worker, within its gzip budget`.
 
 ## Release process
 
-1. Before the release: the release checks below, the final `build:web` and
+1. Before the release: the release checks below, the language layout matrix (above),
+   the final `build:web` and
    `check-web-build`, and E2E on all three engines.
 2. Deploy the picture sites, the template site and the font site, then the main site
    (architecture.md, Build and hosting).
