@@ -1919,7 +1919,8 @@ loaded only on these exports, draws the systems off screen with the editor's
   bottom line to top line, room for the staff names), then trimmed to its marks. The
   PDF lays the systems out 2,000 px wide, so a staff is about 3.7 mm on A4 or Letter (a
   full score's rastral 8); the images use 900 px. Pachelbel's Canon (six staves, 114
-  bars) prints on 7 Letter pages with four systems a page instead of 40 pages.
+  bars) prints on 6 Letter pages with three systems a page (18 staves), instead
+  of 40 pages.
 
 - **Music glyphs as paths.** The Bravura text VexFlow writes is replaced by the glyphs'
   outlines (fontkit reads the Bravura WOFF2 the editor already serves from our origin),
