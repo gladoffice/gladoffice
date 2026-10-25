@@ -108,7 +108,7 @@
   },
   "screen-print": {
     "kind": "alias",
-    "to": "gig-poster"
+    "to": "risograph"
   },
   "shaped-pictures": {
     "kind": "look"

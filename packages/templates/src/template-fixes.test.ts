@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Local fixes to single templates (docs/spec/README.md, owner decisions of 2026-10-25)
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 type El = {
@@ -43,5 +43,22 @@ describe('template fixes', () => {
         expect(overlaps(b.get(art)!, b.get(text)!), `${art} covers ${text}`).toBe(false)
       }
     }
+  })
+
+  it('gig-poster: the old screen-print id maps to risograph, and only posters keep gig-poster', () => {
+    const map = JSON.parse(
+      readFileSync(new URL('../../stylepick/data/template-id-map.json', import.meta.url), 'utf8'),
+    ) as Record<string, { kind: string; to?: string }>
+    expect(map['screen-print']).toEqual({ kind: 'alias', to: 'risograph' })
+    const dir = new URL('../templates/', import.meta.url)
+    const offenders: string[] = []
+    for (const f of readdirSync(dir)) {
+      if (!f.endsWith('.json')) continue
+      const text = readFileSync(new URL(f, dir), 'utf8')
+      if (!text.includes('"gig-poster"')) continue
+      const t = JSON.parse(text) as { category: string; styles?: string[] }
+      if (t.styles?.includes('gig-poster') && t.category !== 'poster') offenders.push(f)
+    }
+    expect(offenders).toEqual([])
   })
 })
