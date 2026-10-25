@@ -42,6 +42,14 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?3 1 0px/)
   })
 
+  it('a fixed box in a column never outgrows its line less its side margins', () => {
+    const a = { ...createShape({ id: 'a', width: 800 }), layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 460 } } }
+    const b = { ...createShape({ id: 'b', width: 800 }), layout: { width: 'fixed' as const } }
+    const html = page(site([group('col', [a, b], { autoLayout: al({ direction: 'column' }) })]))
+    expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*max-width: ?calc\(100% - calc\(460 \* var\(--s, 1px\)\)\)/)
+    expect(html).toMatch(/<div[^>]*data-el-id="b"[^>]*max-width: ?100%/)
+  })
+
   it('breakpoint overrides become media rules', () => {
     const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
       autoLayout: { direction: 'column' },

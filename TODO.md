@@ -45,7 +45,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md — branch: feat/autolayout-dot-b
 
 ### Waiting on the owner
 
@@ -64,6 +63,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
+- [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Classical batch 1: 56 pieces left (mostly orchestral): `music-library/classical/top200/continue2-prompt.md` (2026-10-25)
 - [ ] Classical batch 2, about 270 pieces: paused by the owner until they say to resume (2026-10-25)
 - [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
@@ -73,6 +73,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Auto layout, scripted part: 251 of 449 Dot websites converted (205 pass at 1280/768/390); export caps fixed-width grid boxes (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Old branches deleted (kept as `archive/branch/*` tags); `feat/responsive-qa` dropped: auto layout has its own checks (2026-10-25)
 - [x] Music editor UI part 2: tracks, chord suggestions, metronome with count-in, on-screen piano, transpose, key/time/tempo/pickup, tempo in the transport, Canon as the example (2026-10-25) — spec: docs/spec/music.md
 - [x] g1238: the studio photo no longer covers the kicker and heading (2026-10-25) — commit: ca67526e72

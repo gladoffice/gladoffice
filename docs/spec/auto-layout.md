@@ -226,11 +226,16 @@ dropped`.
   1 px (`layoutGeometryProblems`, `packages/artboard/src/layout/validate.ts`). The `.mjs`
   validator cannot run the TypeScript engine, so the tools that write auto layout (the
   converter, the editor's relayout) run this check.
+- the rough "text likely overflows its box" estimate skips a text whose `layout.height` is
+  `hug`: the layout engine measures it and grows its box to its lines, whatever its stored
+  `autoHeight`.
 
 Acceptance: `src/layout-validate.test.ts` (templates): `accepts auto layout, sizing and
 website breakpoints`, `flags invalid auto layout and auto layout on a non-group`, `flags
 responsive overrides outside websites`; `layout/validate.test.ts` (artboard): `flags stored
-boxes that differ from the resolved desktop layout`.
+boxes that differ from the resolved desktop layout`; `src/elements-validate.test.ts`
+(templates): `a paragraph may wrap inside its box; a word wider than the box, or a fixed box
+too short, fails` (a hugging text passes).
 
 ### PPTX, PDF, PNG, thumbnails
 
@@ -381,7 +386,9 @@ layout) exports every page fixed. No script lays out or scales anything. Accepta
   - container: `display:flex; flex-direction; gap; row-gap (lineGap); padding;
 flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-end`, which
     follow `dir`);
-  - child: fixed `flex:none; width:Wpx; max-width:100%`; fill on the main axis
+  - child: fixed `flex:none; width:Wpx; max-width:100%` (in a column, `max-width:calc(100% -
+    side margins)`, as the engine caps it, so a box set in from the edge shrinks under 1440
+    instead of overflowing); fill on the main axis
     `flex:grow 1 0; min-width:0`; hug `flex:none; width:auto` (text: `width:auto` in a
     row, its content box); cross fill `align-self:stretch`; `ratio` `height:auto;
 aspect-ratio:W/H`; text heights are `auto`; `margin`; `order`;
@@ -434,7 +441,8 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   breakpoint. No script.
 - **Motion**: Scroll motion, below.
 
-Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`,
+Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`, `a fixed box
+in a column never outgrows its line less its side margins`,
 `fill exports as flex-grow`, `breakpoint overrides become media rules`, `a collapsed nav
 exports a details menu`, `pages without auto layout keep the fixed export`; e2e (one
 browser): `the exported page at 1440, 768 and 390 matches resolveLayout within 2 px`.
