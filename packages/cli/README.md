@@ -73,7 +73,8 @@ gladoffice music create --abc tune.abc --out tune.gladmusic [--title Dawn]   # a
 gladoffice music read song.gladmusic [--section a] --json    # summary + the score text the in-app AI reads
 gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--out copy.gladmusic]   # every op of the editor (`gladoffice guide music`)
 gladoffice music check song.gladmusic --json
-gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3] [--bits 24] [--start 0 --end 30]
+gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30]
+gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment]   # the notation; png needs a local Chrome
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
@@ -113,9 +114,11 @@ tracks and auto tracks that play patterns from the chord symbols, synthesized
 instruments, a mix and a master. `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
-one atomic batch; `music render` writes WAV or MP3 with the editor's
-synthesizer. Ogg (WebCodecs), FLAC, PDF and PNG are not available in the CLI
-yet. `convert` and `music create --abc` take ABC notation. The library (`music search`, `music open`) is read
+one atomic batch; `music render` writes WAV, MP3 or FLAC with the editor's
+synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF's
+words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
+Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
+take ABC notation. The library (`music search`, `music open`) is read
 from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`.
 
 #### Music with Claude Code or Codex

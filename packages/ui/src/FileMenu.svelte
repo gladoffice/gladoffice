@@ -6,6 +6,8 @@
     /** Mac notation (⌘O, ⇧⌘S); displayed with localized key names elsewhere. */
     shortcut?: string
     disabled?: boolean
+    /** an option that is on or off: shown with a check mark (menuitemcheckbox) */
+    checked?: boolean
     separatorBefore?: boolean
     onSelect: () => void
   }
@@ -47,7 +49,7 @@
   // The menu takes focus itself and hears Escape wherever focus is.
   $effect(() => {
     if (!open) return
-    root.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus()
+    root.querySelector<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')?.focus()
     const onEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
@@ -69,7 +71,7 @@
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     event.preventDefault()
     const enabled = [
-      ...root.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)'),
+      ...root.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)'),
     ]
     const at = enabled.indexOf(document.activeElement as HTMLButtonElement)
     const step = event.key === 'ArrowDown' ? 1 : -1
@@ -93,14 +95,20 @@
         {#if item.separatorBefore}<div class="gladoffice-file-menu-separator"></div>{/if}
         <button
           type="button"
-          role="menuitem"
+          role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+          aria-checked={item.checked}
           disabled={item.disabled}
           onclick={() => {
             open = false
             item.onSelect()
           }}
         >
-          <span>{item.label}</span>
+          <span
+            >{#if item.checked !== undefined}<span
+                class="gladoffice-file-menu-check"
+                aria-hidden="true">{item.checked ? '✓' : ''}</span
+              >{/if}{item.label}</span
+          >
           {#if item.shortcut}
             <span class="gladoffice-file-menu-key file-menu-key"
               >{platformShortcuts(item.shortcut, isLang(lang) ? lang : 'en')}</span

@@ -26,6 +26,8 @@ export const en = {
   done: 'Done',
   styles: 'Styles',
   allMusic: 'All music',
+  collection_classical: 'Classical masterpieces',
+  fromPublicDomain: '{composer} · from a public-domain score',
   columnName: 'Name',
   columnStyle: 'Style',
   columnMood: 'Mood',

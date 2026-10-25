@@ -673,12 +673,26 @@ export const TOOLS: ToolSpec[] = [
     verb: 'render',
     readOnly: true,
     description:
-      "Render a .gladmusic score to WAV or MP3 with the music editor's synthesizer; detail has seconds, peak and RMS dBFS and silent. Ogg, FLAC and PDF/PNG are not available here.",
+      "Render a .gladmusic score to WAV, MP3 or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
-      { key: 'out', description: 'output .wav or .mp3 path (required)', required: true },
-      { key: 'format', choices: ['wav', 'mp3'], description: 'default: the out extension' },
-      { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16)' },
+      {
+        key: 'out',
+        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path (required)',
+        required: true,
+      },
+      {
+        key: 'format',
+        choices: ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png'],
+        description: 'default: the out extension',
+      },
+      {
+        key: 'no_accompaniment',
+        option: 'no-accompaniment',
+        kind: 'boolean',
+        description: 'pdf, svg, png: the notes tracks only',
+      },
+      { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16); FLAC (default 24)' },
       { key: 'start', kind: 'number', description: 'seconds' },
       { key: 'end', kind: 'number', description: 'seconds' },
       'force',

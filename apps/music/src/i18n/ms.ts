@@ -17,6 +17,12 @@ export default {
   exportWav24Item: 'WAV (24-bit)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportFlac: 'FLAC (tanpa kehilangan)…',
+  exportPdf: 'Skor PDF…',
+  exportSvg: 'Imej skor (SVG)…',
+  exportPng: 'Imej skor (PNG)…',
+  exportAccompaniment: 'Sertakan trek iringan',
+  flacUnavailable: 'Pelayar ini tidak dapat menjalankan pengekod FLAC. Pilih WAV sebagai ganti.',
   opusUnavailable: 'Pelayar ini tidak dapat mengekod Ogg Opus. Pilih MP3 atau WAV sebagai ganti.',
   mp3Unavailable: 'Pelayar ini tidak dapat menjalankan pengekod MP3. Pilih WAV sebagai ganti.',
   importFailed:

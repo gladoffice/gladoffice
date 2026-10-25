@@ -21,6 +21,8 @@ export default {
   done: 'Gereed',
   styles: 'Stijlen',
   allMusic: 'Alle muziek',
+  collection_classical: 'Klassieke meesterwerken',
+  fromPublicDomain: '{composer} · uit een partituur in het publiek domein',
   columnName: 'Naam',
   columnStyle: 'Stijl',
   columnMood: 'Sfeer',

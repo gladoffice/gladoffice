@@ -188,7 +188,8 @@ panel language, never as host text`.
     `{model, answers, usage}` (`decisions call Jev through OpenRouter in the browser`).
     TypeSafe's own API (`api.typesafe.ai/v1/systemone`) refuses browser origins (CORS,
     checked 2026-10-14), so the browser never calls it; the desktop app offers it
-    ([Desktop](#desktop)).
+    ([Desktop](#desktop)). The owner decided not to ask TypeSafe to allow our origin
+    (2026-10-25); the browser keeps OpenRouter.
   - The OpenRouter key follows the main key's rules: in memory unless Remember is
     ticked, cleared by Forget. Its section is hidden until a provider is configured.
   - Errors: 401 or 403 is a configuration error in the panel's language

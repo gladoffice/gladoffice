@@ -271,6 +271,19 @@ export function secondsOf(doc: MusicDoc): number {
   return Math.round((beats * 600) / doc.global.bpm) / 10
 }
 
+/**
+ * A score's collection (Classical masterpieces): a source-tagged import whose sources are
+ * all CC0 or public domain. Pieces composed in a period style have no `meta.source`.
+ */
+export function collectionOf(doc: MusicDoc): 'classical' | undefined {
+  const source = doc.meta.source
+  if (!source) return undefined
+  const licences = [source.license, ...(source.others ?? []).map((other) => other.license)]
+  return licences.every((licence) => licence === 'CC0' || licence === 'public-domain')
+    ? 'classical'
+    : undefined
+}
+
 export function pieceEntry(
   doc: MusicDoc,
   meta: PieceMeta,
@@ -291,6 +304,7 @@ export function pieceEntry(
     key: doc.global.key,
     meter: doc.global.timeSig.join('/'),
     bytes,
+    ...(collectionOf(doc) ? { collection: collectionOf(doc) } : {}),
   }
 }
 

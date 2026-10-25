@@ -17,6 +17,12 @@ export default {
   exportWav24Item: 'WAV (24-बिट)…',
   exportMp3: 'MP3…',
   exportOgg: 'Ogg (Opus)…',
+  exportFlac: 'FLAC (लॉसलेस)…',
+  exportPdf: 'PDF स्वरलिपि…',
+  exportSvg: 'स्वरलिपि छवि (SVG)…',
+  exportPng: 'स्वरलिपि छवि (PNG)…',
+  exportAccompaniment: 'संगत ट्रैक शामिल करें',
+  flacUnavailable: 'यह ब्राउज़र FLAC एन्कोडर नहीं चला सकता। इसके बजाय WAV चुनें।',
   opusUnavailable: 'यह ब्राउज़र Ogg Opus में एन्कोड नहीं कर सकता। इसके बजाय MP3 या WAV चुनें।',
   mp3Unavailable: 'यह ब्राउज़र MP3 एन्कोडर नहीं चला सकता। इसके बजाय WAV चुनें।',
   importFailed:

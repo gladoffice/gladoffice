@@ -39,7 +39,7 @@ test('Shell phone palette and About keep settings and dismissal reachable', asyn
   const about = page.locator('#about-dialog')
   await inspectPhoneDialog(about)
   for (const link of await about.getByRole('link').all()) await expectReachable(link)
-  await expect(about.locator('#about-version')).toContainText('0.1.0')
+  await expect(about.locator('#about-version')).toContainText('1.0.0-alpha.1')
   await dismissPhoneDialog(about, 'Close')
   await command(page, 'Switch to dark theme')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')

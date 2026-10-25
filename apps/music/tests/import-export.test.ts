@@ -21,10 +21,14 @@ vi.mock('@gladoffice/music-core', async (original) => ({
 }))
 const audio = vi.hoisted(() => ({
   MP3_EXPORT_ENABLED: true,
-  audioExportFormats: vi.fn(async () => ['mp3', 'ogg']),
+  audioExportFormats: vi.fn(async () => ['mp3', 'ogg', 'flac']),
   encodeAudio: vi.fn(async () => new Uint8Array([42])),
 }))
 vi.mock('../src/audio-encode', () => audio)
+const scoreExport = vi.hoisted(() => ({
+  exportScore: vi.fn(async () => new Uint8Array([37])),
+}))
+vi.mock('../src/score-export', () => scoreExport)
 const handles: EditorHandle[] = []
 afterEach(() => {
   handles.splice(0).forEach((handle) => handle.dispose())
@@ -151,6 +155,10 @@ it('music export menu writes every format through the shell', async () => {
     'wav',
     'mp3',
     'ogg',
+    'flac',
+    'pdf',
+    'svg',
+    'png',
   ])
   app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
   flushSync()
@@ -167,6 +175,10 @@ it('music export menu writes every format through the shell', async () => {
     ['WAV (24-bit)…', 'wav', 'audio/wav'],
     ['MP3…', 'mp3', 'audio/mpeg'],
     ['Ogg (Opus)…', 'ogg', 'audio/ogg'],
+    ['FLAC (lossless)…', 'flac', 'audio/flac'],
+    ['PDF score…', 'pdf', 'application/pdf'],
+    ['Score image (SVG)…', 'svg', 'image/svg+xml'],
+    ['Score image (PNG)…', 'png', 'image/png'],
   ]) {
     vi.mocked(app.context.exportFile).mockClear()
     await app.click(label!)
@@ -182,8 +194,35 @@ it('music export menu writes every format through the shell', async () => {
     if (ext === 'musicxml') expect(new TextDecoder().decode(output.bytes)).toBe('<score-partwise/>')
     if (ext === 'abc') expect(new TextDecoder().decode(output.bytes)).toBe('X:1\nK:C\n')
   }
-  for (const format of ['musicxml', 'mid', 'abc', 'mp3', 'ogg'])
+  for (const format of ['musicxml', 'mid', 'abc', 'mp3', 'ogg', 'flac', 'pdf', 'svg', 'png'])
     expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
+  expect(audio.encodeAudio).toHaveBeenCalledWith(expect.anything(), 'flac')
+  // the score prints with its accompaniment tracks unless the option is turned off
+  for (const format of ['pdf', 'svg', 'png'])
+    expect(scoreExport.exportScore).toHaveBeenCalledWith(
+      expect.objectContaining({ meta: expect.anything() }),
+      format,
+      expect.objectContaining({ lang: 'en', accompaniment: true }),
+    )
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  const option = [...app.host.querySelectorAll<HTMLButtonElement>('[role=menuitemcheckbox]')].find(
+    (b) => b.textContent?.includes('Include accompaniment tracks'),
+  )!
+  expect(option.getAttribute('aria-checked')).toBe('true')
+  option.click()
+  flushSync()
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  expect(app.host.querySelector('[role=menuitemcheckbox]')!.getAttribute('aria-checked')).toBe(
+    'false',
+  )
+  await app.handle.exportAs!('pdf')
+  expect(scoreExport.exportScore).toHaveBeenLastCalledWith(
+    expect.anything(),
+    'pdf',
+    expect.objectContaining({ accompaniment: false }),
+  )
 })
 
 it('music import cancellation and failure preserve the current score', async () => {
@@ -228,5 +267,8 @@ it('disables unavailable audio formats with a reason and keeps the example song'
   const ogg = buttons.find((button) => button.textContent?.trim() === 'Ogg (Opus)…')!
   expect(ogg.disabled).toBe(true)
   expect(ogg.closest('[title]')?.getAttribute('title')).toContain('WAV')
+  expect(
+    buttons.find((button) => button.textContent?.trim() === 'FLAC (lossless)…')!.disabled,
+  ).toBe(true)
   expect(buttons.find((button) => button.textContent?.trim() === en.openExample)).toBeDefined()
 })

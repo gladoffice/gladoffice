@@ -1161,6 +1161,8 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `importAbc(text or bytes, {title?, defaultMix?, tune?})` | `.abc`                      |
 | `exportAbc(doc) → {text, report}`                        | `.abc`                      |
 | `encodeAudio(rendered, 'mp3' or 'ogg')`                  | `.mp3`, `.ogg` (Opus)       |
+| `encodeAudio(rendered, 'flac')`                          | `.flac` (24-bit, lossless)  |
+| `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`      |
 
 ### Classical and public-domain imports
 
@@ -1862,6 +1864,9 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   | Native Opus adapter                   |          967 |
   | MP3 WASM host                         |          356 |
   | MP3 WASM artifact (142,030 bytes raw) |       59,271 |
+  | FLAC encoder (TypeScript)             |        3,934 |
+  | Score drawing, outlines and SVG/PNG   |        2,651 |
+  | Score PDF pages (without `pdf-lib`)   |        3,537 |
 
   The MP3 WASM row is the upstream 1.0.5 Rust build (2026-10-24, rustc 1.94.0,
   no wasm-opt), about 58 KiB Brotli, loaded only on MP3 export. A 50 ms source at
@@ -1874,11 +1879,84 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   local verification tool, never an app dependency.
   Real Opus packets remuxed through the Ogg writer decode to 9,600 stereo samples.
 
+### FLAC
+
+- `packages/music-core/src/flac.ts` (`@gladoffice/music-core/flac`, DOM-free, so the CLI
+  uses it too) is our own Apache-2.0 encoder in TypeScript (no library, no WASM), loaded only on
+  FLAC export, inside the same short-lived Worker as MP3 and Ogg. Its tests are
+  `packages/music-core/tests/flac.test.ts`.
+  The menu's FLAC is 24-bit stereo at the rendered rate; the encoder also writes 16-bit.
+- The float render is quantised exactly as the WAV export (`encodeWav`: clamp to ±1,
+  round to the nearest step, NaN as 0), so a FLAC decodes to the WAV's samples.
+- Fixed-blocksize stream of 4,096-sample blocks. Per subframe the smallest of CONSTANT,
+  VERBATIM, FIXED (orders 0–4) and LPC (windowed autocorrelation, Levinson-Durbin,
+  quantised coefficients); Rice-coded residuals with a partition order search (RICE2
+  when a parameter needs it). Per frame the smallest of independent, left/side,
+  right/side and mid/side stereo. STREAMINFO is the only metadata block and carries the
+  frame sizes, total samples and the MD5 of the PCM.
+- Acceptance: `music flac writes a valid STREAMINFO with the PCM's MD5`,
+  `music flac quantizes like the WAV export`, `music flac decodes bit-exactly in FFmpeg`
+  (16 and 24 bits, 44.1 and 48 kHz: 1 sample, odd lengths, silence, full-scale noise, a
+  tonal mix; `flac -t` too when installed; skipped without FFmpeg),
+  `music flac compresses tonal audio and stays near the PCM size for noise`.
+
+### Score PDF and image
+
+The score prints as written, as the one score shows it (`layoutScore`, owner,
+2026-10-25): sections in their order with their repeat signs and voltas, never written
+out. File › Export › **Include accompaniment tracks** (a check item, on by default) is
+the score's own Show accompaniment tracks toggle (One score): on, the auto tracks print
+in the lighter ink as each bar plays the first time, the drum tracks on one percussion
+staff; off, only the notes tracks print. VexFlow systems carry the page's staff names,
+section names and chord symbols. `apps/music/src/score-export.ts`, loaded only on these
+exports, draws the systems off screen with the editor's layout, so system breaks follow
+the bars' natural widths as on screen.
+
+- **Print spacing** (owner, 2026-10-25), for the PDF and images only; the editor keeps
+  its roomy staves. Each system is drawn once with the editor's spacing, every mark is
+  measured and given to its nearest staff, and the system is drawn again with each
+  staff only as far from the next as their marks need (14 px clear, at least 36 px from
+  bottom line to top line, room for the staff names), then trimmed to its marks. The
+  PDF lays the systems out 2,000 px wide, so a staff is about 3.7 mm on A4 or Letter (a
+  full score's rastral 8); the images use 900 px. Pachelbel's Canon (six staves, 114
+  bars) prints on 6 Letter pages with three systems a page (18 staves), instead
+  of 40 pages.
+
+- **Music glyphs as paths.** The Bravura text VexFlow writes is replaced by the glyphs'
+  outlines (fontkit reads the Bravura WOFF2 the editor already serves from our origin),
+  so neither file needs the music font. Characters Bravura lacks (a tempo's "= 96") and
+  all other text stay text. Invisible hit areas (opacity 0) are not drawn.
+- **PDF** (`pdf-lib`, the repository's PDF writer, with `@gladoffice/pdf-text`'s fontkit):
+  vector pages, A4, or Letter where the locale's region uses it (US, Canada, Mexico,
+  the Philippines, Chile, Colombia, Venezuela and Puerto Rico; `Intl.Locale` maximised
+  from the browser's language). Margins 15 mm. Page 1 opens with the title (centred)
+  and the composer (right) when set; systems never split across pages; each page
+  number is centred at the foot. Text is real PDF text in subset Source Serif 4
+  (`sfntBytes`, served from our font folder) with the GladOffice script fallback for
+  characters it lacks, so the title is searchable and copyable.
+- **Image:** File › Export › Score image (SVG)… and Score image (PNG)… write the whole
+  score, as one tall image: the title and composer, then every system. SVG is vector
+  with the music glyphs as paths; PNG is at 2× the layout size, less for a score so long
+  that the image would pass 16 megapixels or 32,000 pixels in height (the browsers'
+  canvas limits; Safari's area limit is the smallest). Both have a white paper
+  background and black ink in either theme: document content never uses chrome tokens.
+- Acceptance: `music score PDF lays the systems out on pages with title and page numbers`,
+  `music score PDF uses Letter where the locale does and A4 elsewhere`,
+  `music score PDF packs systems with print spacing`,
+  `music score exports lay the score out as written, with or without accompaniment`,
+  `music score PDF opens in pdf.js with its title in the text layer`,
+  `music score image draws music glyphs as paths on white paper`,
+  `music score PDF turns SVG paths, colours and transforms into PDF geometry`.
+
 ### Editor wiring
 
 - File keeps Open the example song and adds Import… plus an Export group:
-  MusicXML…, MIDI…, ABC…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)….
-  `exportFormats` exposes musicxml, mid, abc, wav and supported compressed formats;
+  MusicXML…, MIDI…, ABC…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, FLAC
+  (lossless)…, PDF score…, Score image (SVG)…, Score image (PNG)…, and the check item
+  Include accompaniment tracks (the shared File menu's `checked` items are
+  `menuitemcheckbox`). A Chromium end-to-end test, `music editor exports FLAC, a PDF
+score and score images`, checks each of the four downloads is non-empty and of its
+  type. `exportFormats` exposes musicxml, mid, abc, wav and supported compressed formats;
   `exportAs` captures bytes, and the menu writes through `context.exportFile`.
 - Import uses `platform.files.open` with MusicXML, XML, MXL, MID, MIDI and ABC filters,
   without recording the source in recents. `context.openNew` receives a new unsaved
@@ -2372,7 +2450,7 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
 | `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                                                                      |
 | `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                                                             |
 | `create_music`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s] [--abc f]`                         | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter; or the song from ABC notation (`--abc`) |
-| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM, stereo CBR 192 kbit/s). `detail` has seconds, sample rate, peak and RMS in dBFS                                                                                                                                                                                                       |
+| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM, stereo CBR 192 kbit/s), FLAC 24-bit (16 with `--bits 16`), and the score as PDF, SVG or PNG (Score PDF and image; `--no-accompaniment` leaves the auto tracks out). `detail` has seconds, sample rate, peak and RMS in dBFS for audio, pages for a PDF                                |
 | `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                                                          |
 | `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                                                             |
 | `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                                                                    |
@@ -2387,9 +2465,15 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   or `music_library_search` + `music_library_open`.
 - **Render formats.** Ogg Opus needs WebCodecs `AudioEncoder`, which Node does not
   have: `--format ogg` answers `unsupported` with the reason and points to MP3 or WAV.
-  FLAC, PDF and PNG (score pictures) are not exports of the editor yet; they answer
-  `unsupported` ("not available yet") until their exports land on `next`, and are listed
-  in `TODO.md`. The format comes from `--format`, else from the output's extension.
+  FLAC is `music-core`'s encoder (`@gladoffice/music-core/flac`), as in the editor. PDF
+  and SVG are the editor's score export (`@gladoffice/music/score-export`) run in the
+  CLI's jsdom: text widths are estimated (no canvas), the Bravura bytes are read from
+  `dist/bravura.woff2` or the checkout, and the PDF's words are in the standard Times
+  faces (not embedded; characters outside WinAnsi are left out), since the CLI does not
+  ship the GladOffice fonts. PNG is that SVG drawn at 2× in a local Chrome, Chromium or
+  Edge (the diagram renderer's headless page); without one it answers `unsupported`
+  with the reason and points to SVG or PDF. The format comes from `--format`, else from
+  the output's extension.
 - **Data files.** The synthesizer's data files (`packages/music-core/models/`) are read
   from the checkout, or from `dist/music-models/` beside the npm bundle, which
   `build.mjs` copies with `rusty_mp3.wasm`. The library (57 MB) is not in the npm
@@ -2423,7 +2507,9 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
 - `music apply rejects an op with its index, reason and usage and writes nothing`
 - `music check lists the checker findings`
 - `music render writes a non-silent WAV and an MP3`
-- `music render refuses ogg, flac, pdf and png with the reason`
+- `music render refuses ogg with the reason`
+- `music render writes FLAC, a PDF score and an SVG score`
+- `music render draws a PNG score in a local browser or says it needs one`
 - `convert turns gladmusic into MusicXML and MIDI and back`
 - `convert takes ABC notation both ways`
 - `music create builds a song from ABC notation`
@@ -2492,11 +2578,11 @@ spectral strings), but it now runs behind playback. The e2e test logs the latenc
 Ties across bars in the UI, AI composing beyond the generic ops,
 SoundFont instruments, Firefox and WebKit E2E.
 
-## Later versions
+## Beta release
 
 Decided by the owner, not built yet:
 
-- **Singing voice** (after launch; 2026-10-24/25). The choir sings vowels only today;
+- **Singing voice** (Beta release; 2026-10-24/25). The choir sings vowels only today;
   the paused work is on `feat/music-voice`. First a small, licence-clean "retro robot"
   singer: formant or articulatory synthesis, lyrics turned into phonemes by a dictionary
   plus rules, no AI. English uses a permissively licensed pronunciation dictionary
@@ -2505,7 +2591,7 @@ Decided by the owner, not built yet:
   natural-sounding singer needs an AI model or a sung corpus with clean licences, and is
   built only if such data is found. Imported lyrics are kept already (schema 4);
   singing them waits for this voice.
-- **MuseScore `.mscz`** (version 2; 2026-10-25). `.mscz` is a zip holding `.mscx` XML,
+- **MuseScore `.mscz`** (Beta release; 2026-10-25). `.mscz` is a zip holding `.mscx` XML,
   undocumented and different between MuseScore 3.x and 4.x. MuseScore Studio is GPL
   (version 3 for MuseScore 4) and GladOffice is Apache-2.0: its code is never copied or
   adapted. The reader and writer are written clean-room, from files MuseScore saves and
@@ -2657,6 +2743,17 @@ Decided by the owner, not built yet:
 - `music imports notation into a new gladmusic tab and shows its report`
 - `music direct imports save gladmusic under the source basename with a fresh id`
 - `music export menu writes every format through the shell`
+- `music flac writes a valid STREAMINFO with the PCM's MD5`
+- `music flac quantizes like the WAV export`
+- `music flac decodes bit-exactly in FFmpeg`
+- `music flac compresses tonal audio and stays near the PCM size for noise`
+- `music score PDF lays the systems out on pages with title and page numbers`
+- `music score PDF uses Letter where the locale does and A4 elsewhere`
+- `music score PDF packs systems with print spacing`
+- `music score exports lay the score out as written, with or without accompaniment`
+- `music score PDF opens in pdf.js with its title in the text layer`
+- `music score image draws music glyphs as paths on white paper`
+- `music score PDF turns SVG paths, colours and transforms into PDF geometry`
 - `music import cancellation and failure preserve the current score`
 - `music kinds route notation files and keep generic XML as text`
 
@@ -2791,6 +2888,7 @@ offset`, `<preset> starts and ends without a click`, `<preset> decays after the 
 - `music surface applies ops as one undoable step`
 - `music surface undoes a run only while it is the latest change`
 - `music editor opens the sample, plays, edits a note and exports wav and mp3` (E2E, Chromium)
+- `music editor exports FLAC, a PDF score and score images` (E2E, Chromium)
 - `music editor makes no third-party requests` (E2E: no jsDelivr font fetch)
 - `check-web-build keeps music out of the initial shell bundle`
 - `music marks: a slur runs from the first selected note to the last with a free number`

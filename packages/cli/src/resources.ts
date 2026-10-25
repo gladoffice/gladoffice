@@ -98,6 +98,17 @@ export function mp3WasmPath(): string | null {
   ])
 }
 
+/** The music font (Bravura WOFF2, OFL) the score export outlines, beside the bundle or in the checkout. */
+export function bravuraPath(): string | null {
+  let installed: string | null = null
+  try {
+    installed = createRequire(
+      join(packageRoot(), '..', '..', 'apps', 'music', 'package.json'),
+    ).resolve('@vexflow-fonts/bravura/bravura.woff2')
+  } catch {}
+  return firstExisting([join(scriptDir(), 'bravura.woff2'), installed])
+}
+
 /**
  * The music library's served files (catalog.json, search.json, i18n/, pieces/): not in the
  * npm package (57 MB); GLADOFFICE_MUSIC_LIBRARY, else the checkout's.

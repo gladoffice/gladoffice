@@ -21,6 +21,8 @@ export default {
   done: 'हो गया',
   styles: 'शैलियाँ',
   allMusic: 'सभी धुनें',
+  collection_classical: 'शास्त्रीय उत्कृष्ट कृतियाँ',
+  fromPublicDomain: '{composer} · सार्वजनिक डोमेन की स्वरलिपि से',
   columnName: 'नाम',
   columnStyle: 'शैली',
   columnMood: 'मूड',

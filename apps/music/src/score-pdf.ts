@@ -1,0 +1,606 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The score's systems on PDF pages (docs/spec/music.md, Score PDF and image), with
+ * pdf-lib: the SVG VexFlow drew (music glyphs already outlined) becomes vector paths,
+ * its words real text in subset Source Serif 4 with the GladOffice script fallback.
+ */
+import type { PDFDocument, PDFFont, PDFPage } from 'pdf-lib'
+import type { PrintedSystem, ScoreMeta } from './score-export'
+
+/** PDF points: A4 and US Letter */
+export const PAPERS = { a4: [595.28, 841.89], letter: [612, 792] } as const
+export type Paper = keyof typeof PAPERS
+/** regions that print on Letter */
+const LETTER_REGIONS = new Set(['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'VE', 'PR'])
+/** 15 mm */
+export const MARGIN_PT = 42.52
+const FOOTER_PT = 24
+const TEXT_FAMILY = 'Source Serif 4'
+
+/** Letter where the locale's region prints on it, else A4. */
+export function paperFor(locale: string): Paper {
+  try {
+    const region = new Intl.Locale(locale).maximize().region
+    return region && LETTER_REGIONS.has(region) ? 'letter' : 'a4'
+  } catch {
+    return 'a4'
+  }
+}
+
+type Matrix = [number, number, number, number, number, number]
+const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0]
+
+/** m1 then m2 applied after: the point goes through `inner` first */
+const multiply = (outer: Matrix, inner: Matrix): Matrix => [
+  outer[0] * inner[0] + outer[2] * inner[1],
+  outer[1] * inner[0] + outer[3] * inner[1],
+  outer[0] * inner[2] + outer[2] * inner[3],
+  outer[1] * inner[2] + outer[3] * inner[3],
+  outer[0] * inner[4] + outer[2] * inner[5] + outer[4],
+  outer[1] * inner[4] + outer[3] * inner[5] + outer[5],
+]
+const apply = (m: Matrix, x: number, y: number): [number, number] => [
+  m[0] * x + m[2] * y + m[4],
+  m[1] * x + m[3] * y + m[5],
+]
+
+/** An SVG `transform` attribute as a matrix. */
+export function parseTransform(value: string | null): Matrix {
+  let m = IDENTITY
+  if (!value) return m
+  for (const [, name, args] of value.matchAll(/(\w+)\s*\(([^)]*)\)/g)) {
+    const n = args!
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map(Number)
+    let step: Matrix = IDENTITY
+    if (name === 'translate') step = [1, 0, 0, 1, n[0] ?? 0, n[1] ?? 0]
+    else if (name === 'scale') step = [n[0] ?? 1, 0, 0, n[1] ?? n[0] ?? 1, 0, 0]
+    else if (name === 'matrix' && n.length === 6) step = n as Matrix
+    else if (name === 'rotate') {
+      const a = ((n[0] ?? 0) * Math.PI) / 180
+      const [cx, cy] = [n[1] ?? 0, n[2] ?? 0]
+      step = multiply(
+        multiply([1, 0, 0, 1, cx, cy], [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]),
+        [1, 0, 0, 1, -cx, -cy],
+      )
+    }
+    m = multiply(m, step)
+  }
+  return m
+}
+
+/** A path in absolute moves, lines, cubic curves and closes. */
+export type PathOp =
+  ['M' | 'L', number, number] | ['C', number, number, number, number, number, number] | ['Z']
+
+/** SVG path data to absolute M, L, C and Z (quadratics and arcs as cubics). */
+export function parsePath(d: string): PathOp[] {
+  const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
+  const out: PathOp[] = []
+  let i = 0
+  let command = ''
+  let [x, y, startX, startY] = [0, 0, 0, 0]
+  let control: [number, number] | null = null
+  let quad: [number, number] | null = null
+  const num = () => Number(tokens[i++])
+  while (i < tokens.length) {
+    if (/[a-zA-Z]/.test(tokens[i]!)) command = tokens[i++]!
+    const rel = command === command.toLowerCase()
+    const ox = rel ? x : 0
+    const oy = rel ? y : 0
+    const upper = command.toUpperCase()
+    let nextControl: [number, number] | null = null
+    let nextQuad: [number, number] | null = null
+    if (upper === 'Z') {
+      out.push(['Z'])
+      ;[x, y] = [startX, startY]
+      // a Z takes no numbers: the next token must be a command
+      if (i < tokens.length && !/[a-zA-Z]/.test(tokens[i]!)) i++
+    } else if (upper === 'M') {
+      ;[x, y] = [ox + num(), oy + num()]
+      ;[startX, startY] = [x, y]
+      out.push(['M', x, y])
+      command = rel ? 'l' : 'L'
+    } else if (upper === 'L') {
+      ;[x, y] = [ox + num(), oy + num()]
+      out.push(['L', x, y])
+    } else if (upper === 'H') {
+      x = (rel ? x : 0) + num()
+      out.push(['L', x, y])
+    } else if (upper === 'V') {
+      y = (rel ? y : 0) + num()
+      out.push(['L', x, y])
+    } else if (upper === 'C' || upper === 'S') {
+      const [x1, y1]: [number, number] =
+        upper === 'C'
+          ? [ox + num(), oy + num()]
+          : control
+            ? [2 * x - control[0], 2 * y - control[1]]
+            : [x, y]
+      const [x2, y2] = [ox + num(), oy + num()]
+      const [ex, ey] = [ox + num(), oy + num()]
+      out.push(['C', x1, y1, x2, y2, ex, ey])
+      nextControl = [x2, y2]
+      ;[x, y] = [ex, ey]
+    } else if (upper === 'Q' || upper === 'T') {
+      const last: [number, number] | null = quad
+      const [qx, qy]: [number, number] =
+        upper === 'Q'
+          ? [ox + num(), oy + num()]
+          : last
+            ? [2 * x - last[0], 2 * y - last[1]]
+            : [x, y]
+      const [ex, ey] = [ox + num(), oy + num()]
+      out.push([
+        'C',
+        x + (2 / 3) * (qx - x),
+        y + (2 / 3) * (qy - y),
+        ex + (2 / 3) * (qx - ex),
+        ey + (2 / 3) * (qy - ey),
+        ex,
+        ey,
+      ])
+      nextQuad = [qx, qy]
+      ;[x, y] = [ex, ey]
+    } else if (upper === 'A') {
+      const [rx, ry, angle, large, sweep] = [num(), num(), num(), num(), num()]
+      const [ex, ey] = [ox + num(), oy + num()]
+      out.push(...arcToCubics(x, y, rx, ry, angle, !!large, !!sweep, ex, ey))
+      ;[x, y] = [ex, ey]
+    } else {
+      // an unknown command: skip its number
+      i++
+    }
+    control = nextControl
+    quad = nextQuad
+  }
+  return out
+}
+
+/** An SVG elliptical arc as cubic curves (SVG 1.1, F.6.5 and F.6.6). */
+function arcToCubics(
+  x1: number,
+  y1: number,
+  rx: number,
+  ry: number,
+  angle: number,
+  large: boolean,
+  sweep: boolean,
+  x2: number,
+  y2: number,
+): PathOp[] {
+  if (rx === 0 || ry === 0 || (x1 === x2 && y1 === y2)) return [['L', x2, y2]]
+  rx = Math.abs(rx)
+  ry = Math.abs(ry)
+  const phi = (angle * Math.PI) / 180
+  const [cos, sin] = [Math.cos(phi), Math.sin(phi)]
+  const dx = (x1 - x2) / 2
+  const dy = (y1 - y2) / 2
+  const xp = cos * dx + sin * dy
+  const yp = -sin * dx + cos * dy
+  const lambda = (xp * xp) / (rx * rx) + (yp * yp) / (ry * ry)
+  if (lambda > 1) {
+    rx *= Math.sqrt(lambda)
+    ry *= Math.sqrt(lambda)
+  }
+  const sign = large === sweep ? -1 : 1
+  const num = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp
+  const coef = sign * Math.sqrt(Math.max(0, num / (rx * rx * yp * yp + ry * ry * xp * xp)))
+  const cxp = (coef * rx * yp) / ry
+  const cyp = (-coef * ry * xp) / rx
+  const cx = cos * cxp - sin * cyp + (x1 + x2) / 2
+  const cy = sin * cxp + cos * cyp + (y1 + y2) / 2
+  const vecAngle = (ux: number, uy: number, vx: number, vy: number) =>
+    Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+  const theta = vecAngle(1, 0, (xp - cxp) / rx, (yp - cyp) / ry)
+  let delta = vecAngle((xp - cxp) / rx, (yp - cyp) / ry, (-xp - cxp) / rx, (-yp - cyp) / ry)
+  if (!sweep && delta > 0) delta -= 2 * Math.PI
+  if (sweep && delta < 0) delta += 2 * Math.PI
+  const parts = Math.ceil(Math.abs(delta) / (Math.PI / 2))
+  const step = delta / parts
+  const k = (4 / 3) * Math.tan(step / 4)
+  const point = (t: number): [number, number] => [
+    cx + rx * Math.cos(t) * cos - ry * Math.sin(t) * sin,
+    cy + rx * Math.cos(t) * sin + ry * Math.sin(t) * cos,
+  ]
+  const tangent = (t: number): [number, number] => [
+    -rx * Math.sin(t) * cos - ry * Math.cos(t) * sin,
+    -rx * Math.sin(t) * sin + ry * Math.cos(t) * cos,
+  ]
+  const out: PathOp[] = []
+  for (let p = 0; p < parts; p++) {
+    const a = theta + p * step
+    const b = a + step
+    const [ax, ay] = point(a)
+    const [bx, by] = p === parts - 1 ? [x2, y2] : point(b)
+    const [tax, tay] = tangent(a)
+    const [tbx, tby] = tangent(b)
+    out.push(['C', ax + k * tax, ay + k * tay, bx - k * tbx, by - k * tby, bx, by])
+  }
+  return out
+}
+
+/** A CSS colour as RGB 0–1; none is null; anything unknown is black ink. */
+export function parseColor(value: string | null): [number, number, number] | null {
+  if (!value || value === 'none' || value === 'transparent') return null
+  const v = value.trim().toLowerCase()
+  if (v === 'white') return [1, 1, 1]
+  let hex = /^#([0-9a-f]{3,8})$/.exec(v)?.[1]
+  if (hex) {
+    if (hex.length <= 4) hex = [...hex.slice(0, 3)].map((c) => c + c).join('')
+    return [0, 2, 4].map((at) => parseInt(hex!.slice(at, at + 2), 16) / 255) as [
+      number,
+      number,
+      number,
+    ]
+  }
+  const rgb = /^rgba?\(([^)]*)\)/.exec(v)?.[1]
+  if (rgb) {
+    const parts = rgb
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .slice(0, 3)
+    return parts.map((part) =>
+      part.endsWith('%') ? parseFloat(part) / 100 : parseFloat(part) / 255,
+    ) as [number, number, number]
+  }
+  return [0, 0, 0]
+}
+
+/** The attribute an element has or inherits from its groups. */
+function inherited(element: Element, name: string): string | null {
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    const value = at.getAttribute(name)
+    if (value) return value
+    if (at.localName === 'svg') break
+  }
+  return null
+}
+
+/** Hit areas and hidden marks: an element or group at zero opacity, or not shown. */
+function invisible(element: Element): boolean {
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    for (const name of ['opacity', 'fill-opacity'])
+      if (at.getAttribute(name) !== null && parseFloat(at.getAttribute(name)!) === 0) return true
+    if (at.getAttribute('visibility') === 'hidden' || at.getAttribute('display') === 'none')
+      return true
+    if (at.localName === 'svg') break
+  }
+  return false
+}
+
+/** A CSS font size in pixels: points are 4/3 px, numbers and px are pixels. */
+const fontPx = (size: string | null): number => {
+  const value = parseFloat(size ?? '')
+  if (!Number.isFinite(value)) return 16
+  return /pt\s*$/i.test(size!) ? (value * 4) / 3 : value
+}
+
+interface TextStyle {
+  weight: number
+  italic: boolean
+}
+const weightOf = (value: string | null): number =>
+  value === 'bold' || value === 'bolder' ? 700 : Number(value) || 400
+const styleKey = (style: TextStyle) => `${style.weight}${style.italic ? 'i' : ''}`
+
+/** A piece of text to set: where, how big, in which style, how anchored. */
+interface Words {
+  text: string
+  x: number
+  y: number
+  size: number
+  style: TextStyle
+  anchor: 'start' | 'middle' | 'end'
+}
+
+/** Every character's embedded font, per style. */
+type Faces = Map<string, Map<string, PDFFont>>
+
+async function embedFaces(pdf: PDFDocument, all: Words[]): Promise<Faces> {
+  const [{ sfntBytes, fallbackRuns }, { loadFontkit }] = await Promise.all([
+    import('@gladoffice/fonts'),
+    import('@gladoffice/pdf-text'),
+  ])
+  pdf.registerFontkit(await loadFontkit())
+  const byStyle = new Map<string, { style: TextStyle; text: string }>()
+  for (const words of all) {
+    const key = styleKey(words.style)
+    const entry = byStyle.get(key) ?? { style: words.style, text: '' }
+    entry.text += words.text
+    byStyle.set(key, entry)
+  }
+  const faces: Faces = new Map()
+  for (const [key, { style, text }] of byStyle) {
+    const chars = new Map<string, PDFFont>()
+    faces.set(key, chars)
+    const unique = [...new Set(text.replace(/\s/g, ''))].join('')
+    const byFamily = new Map<string, string>()
+    for (const run of fallbackRuns(TEXT_FAMILY, unique))
+      byFamily.set(run.family, (byFamily.get(run.family) ?? '') + run.text)
+    for (const [family, familyText] of byFamily) {
+      const result = await sfntBytes(family, style.weight, familyText, { italic: style.italic })
+      if (!result.ok) continue
+      for (const face of result.faces) {
+        const font = await pdf.embedFont(face.bytes)
+        for (const char of face.text) if (!chars.has(char)) chars.set(char, font)
+      }
+    }
+  }
+  return faces
+}
+
+/**
+ * The standard Times faces (not embedded, WinAnsi only), for hosts without the
+ * GladOffice fonts; a character they cannot encode is left out.
+ */
+async function standardFaces(pdf: PDFDocument, all: Words[]): Promise<Faces> {
+  const { StandardFonts } = await import('pdf-lib')
+  const faces: Faces = new Map()
+  for (const words of all) {
+    const key = styleKey(words.style)
+    if (faces.has(key)) continue
+    const bold = words.style.weight >= 600
+    const name = words.style.italic
+      ? bold
+        ? StandardFonts.TimesRomanBoldItalic
+        : StandardFonts.TimesRomanItalic
+      : bold
+        ? StandardFonts.TimesRomanBold
+        : StandardFonts.TimesRoman
+    const font = await pdf.embedFont(name)
+    const chars = new Map<string, PDFFont>()
+    for (const other of all)
+      if (styleKey(other.style) === key)
+        for (const char of other.text)
+          if (!chars.has(char) && safeWidth(font, char, 10) > 0) chars.set(char, font)
+    faces.set(key, chars)
+  }
+  return faces
+}
+
+/** Text in runs of one font; a character with no face is left out. */
+function runs(text: string, fonts: Map<string, PDFFont>): { text: string; font: PDFFont }[] {
+  const out: { text: string; font: PDFFont }[] = []
+  let space: PDFFont | undefined
+  for (const char of text) {
+    const font = /\s/.test(char)
+      ? (out.at(-1)?.font ?? space ?? fonts.values().next().value)
+      : fonts.get(char)
+    if (!font) continue
+    space = font
+    const last = out.at(-1)
+    if (last && last.font === font) last.text += char
+    else out.push({ text: char, font })
+  }
+  return out
+}
+
+function setText(page: PDFPage, words: Words, faces: Faces): void {
+  const pieces = runs(words.text, faces.get(styleKey(words.style)) ?? new Map())
+  const widths = pieces.map((piece) => safeWidth(piece.font, piece.text, words.size))
+  const total = widths.reduce((a, b) => a + b, 0)
+  let x =
+    words.anchor === 'middle'
+      ? words.x - total / 2
+      : words.anchor === 'end'
+        ? words.x - total
+        : words.x
+  pieces.forEach((piece, i) => {
+    page.drawText(piece.text, { x, y: words.y, size: words.size, font: piece.font })
+    x += widths[i]!
+  })
+}
+
+function safeWidth(font: PDFFont, text: string, size: number): number {
+  try {
+    return font.widthOfTextAtSize(text, size)
+  } catch {
+    return 0
+  }
+}
+
+/** What one placed system draws: paths with their matrix, and words. */
+interface Placed {
+  page: number
+  system: PrintedSystem
+  /** system coordinates to page points */
+  matrix: Matrix
+}
+
+/** The words of a system's SVG, in page points. */
+function systemWords(placed: Placed): Words[] {
+  const out: Words[] = []
+  for (const text of placed.system.svg.querySelectorAll('text')) {
+    const content = text.textContent ?? ''
+    if (!content.trim() || invisible(text)) continue
+    const m = multiply(placed.matrix, elementMatrix(text))
+    const [x, y] = apply(
+      m,
+      parseFloat(text.getAttribute('x') ?? '0'),
+      parseFloat(text.getAttribute('y') ?? '0'),
+    )
+    const anchor = inherited(text, 'text-anchor')
+    out.push({
+      text: content,
+      x,
+      y,
+      size: fontPx(inherited(text, 'font-size')) * Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])),
+      style: {
+        weight: weightOf(inherited(text, 'font-weight')),
+        italic: /italic|oblique/.test(inherited(text, 'font-style') ?? ''),
+      },
+      anchor: anchor === 'middle' || anchor === 'end' ? anchor : 'start',
+    })
+  }
+  return out
+}
+
+/** The element's own and its groups' transforms, up to the system's SVG. */
+function elementMatrix(element: Element): Matrix {
+  const chain: Element[] = []
+  for (let at: Element | null = element; at && at.localName !== 'svg'; at = at.parentElement)
+    chain.unshift(at)
+  return chain.reduce<Matrix>(
+    (m, el) => multiply(m, parseTransform(el.getAttribute('transform'))),
+    IDENTITY,
+  )
+}
+
+/** Draws a system's paths and rectangles as vector graphics. */
+async function drawShapes(page: PDFPage, placed: Placed): Promise<void> {
+  const ops = await import('pdf-lib')
+  const list: ReturnType<typeof ops.moveTo>[] = []
+  for (const element of placed.system.svg.querySelectorAll('path, rect, line')) {
+    if (element.closest('defs, clipPath, mask') || invisible(element)) continue
+    let path: PathOp[]
+    if (element.localName === 'path') path = parsePath(element.getAttribute('d') ?? '')
+    else if (element.localName === 'line') {
+      const n = (name: string) => parseFloat(element.getAttribute(name) ?? '0')
+      path = [
+        ['M', n('x1'), n('y1')],
+        ['L', n('x2'), n('y2')],
+      ]
+    } else {
+      const n = (name: string) => parseFloat(element.getAttribute(name) ?? '0')
+      const [x, y, w, h] = [n('x'), n('y'), n('width'), n('height')]
+      path = [['M', x, y], ['L', x + w, y], ['L', x + w, y + h], ['L', x, y + h], ['Z']]
+    }
+    if (!path.length) continue
+    const isLine = element.localName === 'line'
+    const fill = isLine ? null : parseColor(inherited(element, 'fill') ?? '#000')
+    const strokeValue = inherited(element, 'stroke')
+    const stroke = strokeValue ? parseColor(strokeValue) : isLine ? [0, 0, 0] : null
+    if (!fill && !stroke) continue
+    const m = multiply(placed.matrix, elementMatrix(element))
+    list.push(ops.pushGraphicsState(), ops.concatTransformationMatrix(...m))
+    if (fill) list.push(ops.setFillingRgbColor(...fill))
+    if (stroke) {
+      list.push(
+        ops.setStrokingRgbColor(...(stroke as [number, number, number])),
+        ops.setLineWidth(parseFloat(inherited(element, 'stroke-width') ?? '1') || 1),
+      )
+      const dash = inherited(element, 'stroke-dasharray')
+      if (dash && dash !== 'none')
+        list.push(
+          ops.setDashPattern(
+            dash
+              .split(/[\s,]+/)
+              .map(Number)
+              .filter(Number.isFinite),
+            0,
+          ),
+        )
+      const cap = inherited(element, 'stroke-linecap')
+      if (cap === 'round') list.push(ops.setLineCap(ops.LineCapStyle.Round))
+      else if (cap === 'square') list.push(ops.setLineCap(ops.LineCapStyle.Projecting))
+    }
+    for (const op of path) {
+      if (op[0] === 'M') list.push(ops.moveTo(op[1], op[2]))
+      else if (op[0] === 'L') list.push(ops.lineTo(op[1], op[2]))
+      else if (op[0] === 'C')
+        list.push(ops.appendBezierCurve(op[1], op[2], op[3], op[4], op[5], op[6]))
+      else list.push(ops.closePath())
+    }
+    list.push(fill && stroke ? ops.fillAndStroke() : fill ? ops.fill() : ops.stroke())
+    list.push(ops.popGraphicsState())
+  }
+  page.pushOperators(...list)
+}
+
+/**
+ * The systems on pages: page 1 opens with the title and the composer, systems never
+ * split, each page has its number at the foot.
+ */
+export async function scorePdf(
+  systems: PrintedSystem[],
+  meta: ScoreMeta,
+  width: number,
+  paper: Paper,
+  options: { standardText?: boolean } = {},
+): Promise<Uint8Array> {
+  const { PDFDocument } = await import('pdf-lib')
+  const pdf = await PDFDocument.create()
+  pdf.setTitle(meta.title || 'Score', { showInWindowTitleBar: true })
+  if (meta.composer) pdf.setAuthor(meta.composer)
+  pdf.setCreator('GladOffice Music')
+  pdf.setProducer('GladOffice')
+  const [pageWidth, pageHeight] = PAPERS[paper]
+  const scale = (pageWidth - 2 * MARGIN_PT) / width
+  const bottom = MARGIN_PT + FOOTER_PT
+  const words: { page: number; words: Words }[] = []
+  let page = 0
+  // y down from the page's top, in points
+  let y = MARGIN_PT
+  const regular: TextStyle = { weight: 400, italic: false }
+  if (meta.title) {
+    y += 18
+    words.push({
+      page,
+      words: {
+        text: meta.title,
+        x: pageWidth / 2,
+        y: pageHeight - y,
+        size: 18,
+        style: { weight: 700, italic: false },
+        anchor: 'middle',
+      },
+    })
+    y += 8
+  }
+  if (meta.composer) {
+    y += 11
+    words.push({
+      page,
+      words: {
+        text: meta.composer,
+        x: pageWidth - MARGIN_PT,
+        y: pageHeight - y,
+        size: 10.5,
+        style: regular,
+        anchor: 'end',
+      },
+    })
+    y += 6
+  }
+  const placed: Placed[] = []
+  let onPage = 0
+  for (const system of systems) {
+    const height = system.height * scale
+    if (onPage && y + height > pageHeight - bottom) {
+      page++
+      y = MARGIN_PT
+      onPage = 0
+    }
+    // system x, y (y down) to points (y up)
+    placed.push({
+      page,
+      system,
+      matrix: [scale, 0, 0, -scale, MARGIN_PT, pageHeight - y + system.top * scale],
+    })
+    y += height
+    onPage++
+  }
+  const count = page + 1
+  for (let at = 0; at < count; at++)
+    words.push({
+      page: at,
+      words: {
+        text: String(at + 1),
+        x: pageWidth / 2,
+        y: MARGIN_PT / 2 + 6,
+        size: 9,
+        style: regular,
+        anchor: 'middle',
+      },
+    })
+  for (const item of placed)
+    for (const w of systemWords(item)) words.push({ page: item.page, words: w })
+  const all = words.map((w) => w.words)
+  const faces = options.standardText ? await standardFaces(pdf, all) : await embedFaces(pdf, all)
+  const pages = Array.from({ length: count }, () => pdf.addPage([pageWidth, pageHeight]))
+  for (const item of placed) await drawShapes(pages[item.page]!, item)
+  for (const item of words) setText(pages[item.page]!, item.words, faces)
+  return pdf.save()
+}

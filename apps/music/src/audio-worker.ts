@@ -11,7 +11,9 @@ addEventListener(
       const bytes =
         format === 'mp3'
           ? await (await import('./mp3-encode')).encodeMp3(buffer)
-          : await encodeOpus(buffer)
+          : format === 'flac'
+            ? (await import('@gladoffice/music-core/flac')).encodeFlacAudio(buffer, 24)
+            : await encodeOpus(buffer)
       postMessage({ bytes }, { transfer: [bytes.buffer] })
     } catch (error) {
       postMessage({ error: error instanceof Error ? error.message : String(error) })

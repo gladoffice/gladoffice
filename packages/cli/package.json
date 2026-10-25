@@ -1,6 +1,6 @@
 {
   "name": "gladoffice",
-  "version": "0.11.0",
+  "version": "1.0.0-alpha.1",
   "license": "(Apache-2.0 AND MIT)",
   "type": "module",
   "description": "Read, create and edit Word, Excel, PowerPoint, PDF, GladOffice design and text files from the command line or as an MCP server for coding agents",
@@ -43,7 +43,6 @@
   },
   "devDependencies": {
     "@embedpdf/pdfium": "*",
-    "@modelcontextprotocol/sdk": "1.31.0",
     "@gladoffice/artboard": "*",
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/docs-core": "*",
@@ -56,6 +55,7 @@
     "@gladoffice/pptx-render": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/xlsx-gateway": "*",
+    "@modelcontextprotocol/sdk": "1.31.0",
     "@tiptap/core": "3.31.0",
     "@tiptap/extension-image": "3.31.0",
     "@tiptap/extension-list": "3.31.0",
@@ -68,6 +68,7 @@
     "jszip": "^3.10.1",
     "katex": "^0.18.2",
     "numfmt": "^3.2.6",
+    "pdf-lib": "^1.17.1",
     "pngjs": "^7.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11",

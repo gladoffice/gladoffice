@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# GladOffice v1 specification
+# GladOffice specification
 
 GladOffice is a free office suite that runs entirely in the browser, with no account and no
 tracking. It is open-source and local, and AI is optional with the user's own key. It is
@@ -46,7 +46,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
    Engine packages stay as close to GenOffice as possible, so upstream engine fixes can
    be cherry-picked.
 2. gladoffice-pdf and artboard are imported with their history. GladOffice becomes their
-   only source. svg-editor is not merged in v1. No code is taken from bento.
+   only source. svg-editor is not merged in the Alpha release. No code is taken from bento.
 3. **PDF** is gladoffice-pdf. GenOffice PDF strengths (for example the browser PDF-to-DOCX
    converter) are added to it.
 4. **Slides** is a new Svelte editor built on the artboard canvas, with rich text,
@@ -113,16 +113,16 @@ One line each; the details are in the spec named, and the open questions are in
   limit; the gallery's style filter lists every style.
 - 2026-10-21: all motion effects, used in templates with per-category shares
   ([motion.md](motion.md)); no Remotion, GSAP or ffmpeg.wasm; video export uses
-  WebCodecs with Mediabunny; the SVG editor waits for version 2.
+  WebCodecs with Mediabunny; the SVG editor waits for the Beta release.
 - 2026-10-22: shaders use WebGL, not WebGPU; 3D is faked with cards, no GLB.
 - 2026-10-22: during feature work, code, unit tests and typecheck only; one build and
   the all-browser E2E run at the end of a block.
 - 2026-10-23: an outside AI the user allowed reconnects after a reload in the same tab
   session ([browser-bridge.md](browser-bridge.md)).
-- By 2026-10-24: version 1 is the web app and PWA only, no desktop or mobile app; the
+- By 2026-10-24: the Alpha release is the web app and PWA only, no desktop or mobile app; the
   launch does not wait for Dot; responsive v2 ships before launch; the LibreOffice
   converter ships, loaded on demand; the PDF editor is rewritten in Svelte before
-  launch; tooltips stay native `title`; Jev is not in version 1; UI translations get no
+  launch; tooltips stay native `title`; Jev is not in the Alpha release; UI translations get no
   native-speaker review.
 - 2026-10-24: no CC-BY assets anywhere (samples, sounds, pictures): CC0, public domain
   or no-restriction only.
@@ -139,9 +139,9 @@ One line each; the details are in the spec named, and the open questions are in
 - 2026-10-24: a classical piece must be first published in 1930 or earlier, by a
   composer dead at least 70 years; 2026-10-25: hard orchestral pieces may use a
   public-domain piano version ([music.md](music.md)).
-- 2026-10-25: after launch: a singing voice (no CC-BY-SA dictionaries), `.gladsound`
-  documents ([sound-effects.md](sound-effects.md)); version 2: MuseScore `.mscz`,
-  clean-room ([music.md](music.md) → Later versions).
+- 2026-10-25: Beta release: a singing voice (no CC-BY-SA dictionaries), `.gladsound`
+  documents ([sound-effects.md](sound-effects.md)), MuseScore `.mscz`, clean-room
+  ([music.md](music.md) → Beta release).
 - 2026-10-25: owner decisions on the open questions: auto-animate never touches manual
   transitions; chart reveal delay keeps counting from the last category (as PowerPoint);
   g1238 is fixed locally; the 10 flagship websites stay; the 973-template motion re-flow
@@ -154,6 +154,11 @@ One line each; the details are in the spec named, and the open questions are in
   the 1,100 library pieces are re-balanced for the compressed master; classical pieces
   are reviewed on one listening page per batch. All 49 parity `drop?` rows are dropped
   ([parity/README.md](parity/README.md)).
+- 2026-10-25: release names: the first public launch (web app and PWA) is the Alpha
+  release, `1.0.0-alpha.N`; the next one is the Beta release, `1.0.0-beta.N`; `1.0.0` is
+  the first stable version. Never "v1", "version 1" or "version 2" for releases; stores
+  that need numbers use `0.1.x`, `0.9.x` and `1.0.0` ([architecture.md](architecture.md)
+  → Releases and version numbers).
 
 ### Decided by the agent (change if you disagree)
 

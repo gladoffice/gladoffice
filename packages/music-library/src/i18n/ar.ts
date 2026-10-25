@@ -21,6 +21,8 @@ export default {
   done: 'تم',
   styles: 'الأنماط',
   allMusic: 'كل الموسيقى',
+  collection_classical: 'روائع الموسيقى الكلاسيكية',
+  fromPublicDomain: '{composer} · من مدونة موسيقية في الملكية العامة',
   columnName: 'الاسم',
   columnStyle: 'النمط',
   columnMood: 'المزاج',
