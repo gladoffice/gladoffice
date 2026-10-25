@@ -430,6 +430,10 @@ interface Master {
   −16.7, from −16.5) and their peaks moved by −4.0 to +2.3 dB; 3 of the 44 now miss the
   library's level gate (peaks −0.19 and −0.25 dBFS against −0.5, one RMS −20.07 against
   −20) until the library is balanced again with this chain (`renderAndBalance` uses it).
+  Re-balanced 2026-10-25 ([music-library.md](music-library.md) → Re-balance for the
+  compressed master): of the 1,100 pieces, 54 were outside the gate with the compressor and
+  none after; RMS −20.1 to −12.0 dBFS (5–95 % spread 3.1 dB) became −19.4 to −14.9 (median
+  −16.5, spread 0.8 dB); 80 transient-heavy pieces stay below −17 dBFS, held by the peak.
   The Canon (canon-restored) goes from 7.2 to 3.3 LU between its opening and its body
   (RMS 6.4 to 2.4 dB). There is no slower levelling stage: the compressor alone brings a
   quiet opening close enough (Acceptance: the Canon-like test, 10.8 to 3.9 dB).

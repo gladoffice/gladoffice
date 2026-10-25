@@ -47,7 +47,21 @@ export function levelFailure(metrics: Metrics): string | undefined {
 export interface Balanced {
   doc: MusicDoc
   metrics: Metrics
+  /** the piece as given (its stored gains), through its master */
+  before: Metrics
   gains: { track: string; db: number }[]
+}
+
+interface Level {
+  delta: number
+  metrics: Metrics
+}
+
+/** The targeted level when it passes the gate, else the stored one when that passes. */
+export function preferPassing(targeted: Level, stored: Level): Level | undefined {
+  if (!levelFailure(targeted.metrics)) return targeted
+  if (!levelFailure(stored.metrics)) return stored
+  return undefined
 }
 
 function mixStems(stems: StereoBuffer[], doc: MusicDoc, original: number[]): StereoBuffer {
@@ -157,9 +171,14 @@ function mastered(raw: StereoBuffer, doc: MusicDoc, delta: number): StereoBuffer
   return { left, right, sampleRate: raw.sampleRate }
 }
 
-function commonGain(raw: StereoBuffer, doc: MusicDoc): { delta: number; metrics: Metrics } {
+/**
+ * One gain for every track that brings the mastered RMS to −16.5 dBFS (capped by a −0.65
+ * dBFS peak). Without `target` a piece that already passes the gate keeps its gains.
+ */
+function commonGain(raw: StereoBuffer, doc: MusicDoc, target = false): Level {
   const initial = measure(mastered(raw, doc, 0))
-  if (!levelFailure(initial)) return { delta: 0, metrics: initial }
+  const stored = { delta: 0, metrics: initial }
+  if (!levelFailure(initial) && !target) return stored
   if (!initial.finite || !Number.isFinite(initial.rmsDb)) throw new Error(levelFailure(initial))
   const drive = 10 ** (doc.master.driveDb / 20)
   const outputGain = 10 ** (doc.master.gainDb / 20)
@@ -204,17 +223,26 @@ function commonGain(raw: StereoBuffer, doc: MusicDoc): { delta: number; metrics:
     else hi = db
   }
   const delta = Math.floor(((lo + hi) / 2) * 1000) / 1000
-  return { delta, metrics: measure(mastered(raw, doc, delta)) }
+  const level = { delta, metrics: measure(mastered(raw, doc, delta)) }
+  return (target && preferPassing(level, stored)) || level
 }
 
-export async function renderAndBalance(input: MusicDoc): Promise<Balanced> {
+/**
+ * Render `input` in full and fix its level with track gains only. `target` (the library's
+ * re-balance) moves every piece to the library level, not only those outside the gate.
+ */
+export async function renderAndBalance(
+  input: MusicDoc,
+  { target = false }: { target?: boolean } = {},
+): Promise<Balanced> {
   const doc = structuredClone(input)
   await loadDataFor(doc)
   const neutral = { ...doc.master, driveDb: 0, gainDb: 0, limiter: false, compression: 0 }
   // Uniform track gain scales both dry and reverb buses linearly, before the preserved
   // nonlinear master. Reuse the complete render for gain search instead of resynthesizing.
   let raw = renderScore({ ...doc, master: neutral })
-  let level = commonGain(raw, doc)
+  const before = measure(mastered(raw, doc, 0))
+  let level = commonGain(raw, doc, target)
   if (levelFailure(level.metrics)) {
     // A transient-heavy stem can prevent common gain from meeting both limits. Render
     // the actual stems once, then try progressively more equal peak contributions.
@@ -252,6 +280,7 @@ export async function renderAndBalance(input: MusicDoc): Promise<Balanced> {
   return {
     doc,
     metrics: level.metrics,
+    before,
     gains: doc.tracks.flatMap((t, i) => {
       const db = +(t.mix.gainDb - input.tracks[i]!.mix.gainDb).toFixed(3)
       return db ? [{ track: t.id, db }] : []

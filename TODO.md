@@ -19,7 +19,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Load flakes (pass alone, fail only with the whole suite on a busy box): sheets `xlsx-save-edits` "applies 100k inserts and 100k overwrites" (30 s budget), sheets `chrome-a11y` "Insert Icons colours are named" and `formula-descriptions` (dialog/chunk load), artboard `drawnReal` "1000 px line within budget", artboard suite's occasional `EnvironmentTeardownError` loading pptx-render after teardown (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
-- [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
+- [ ] Dot B07–B10 follow-ups: 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
@@ -34,8 +34,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
-- [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
-- [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
 
 ### In progress
 
@@ -44,6 +42,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Listen to classical batch 2 (87 previews, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (177 previews, the 35 OMR pieces first) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
+- [ ] Near-ground cut-out: sample page ready for the owner, `cutout-sample-20261025/index.html` next to the repository (32 pictures from 30 pages; near-ground cut out 8, skipped 24); the full run (~9 h) waits for the owner's look (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
 - [ ] Create the empty public repository `gladoffice/gladoffice`, check `gh auth status`, then ask for the push (2026-10-18)
 - [ ] Cloudflare Pages: `font0`, `img0`, `img1`, `tmpl0`, the main site; deploy in this order (2026-10-24) — spec: docs/spec/architecture.md#build-and-hosting
@@ -74,6 +73,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [x] Classical batch 2 without OMR: 87 pieces with previews, 175 to Beta (needs OMR), 7 without a usable source, 1 import blocked (Ravel, Jeux d'eau) (2026-10-25) — report: music-library/classical/top500/report.md
 - [x] Classical batch 1 without OMR: 11 more pieces (177 with previews), 35 to Beta (needs OMR), 21 without a usable source (2026-10-25) — report: music-library/classical/top200/report.md
+- [x] Re-balance the 1,100 library pieces for the compressed master: one common track gain each to −16.5 dBFS RMS with the compressor; outside the gate 54 → 0, RMS 5–95 % spread 3.1 → 0.8 dB (`packages/music-library/REBALANCE.md`) (2026-10-25) — spec: docs/spec/music-library.md — commit: f2b1253dda, 3c0f0e9aef
+- [x] Dot B07–B10: the 49 placements Dot could not cut out show their cut-outs (41 new pictures, BiRefNet; only `src` changes) (2026-10-25) — commit: 9e5f26bc64
 - [x] Picture subjects for 4,295 manifest pictures (Codex Astra), library rebuilt; stylepick `picker-subjects` passes (2026-10-25)
 - [x] Template panel "apply to every page, keeping content" re-applies the template style through the same code path as AI `apply_template` (owner decision) (2026-10-25) — spec: docs/spec/ai.md — commit: e001d6eba5
 - [x] Tests on main: stylepick `DATA_HASH` regenerated after the screen-print remap (web `stylepick-brief`/`stylepick-picker` 404s); pdf `mount` resets the error dialog a broken-file test left open; pdf, sheets and artboard icon tests get suite-load timeouts (2026-10-25) — commit: c9861e9b93
