@@ -922,7 +922,9 @@ page's start (after its transition) unless marked `+` (after the previous step's
 The v1 rules stay the base (docs/spec/editors.md, Auto-animate): units (cards, stat
 groups, a picture and its caption, collections, timelines), what never animates, reading
 order by recursive cuts, delays, the 3 s budget, at most three clicks, by-paragraph builds,
-video timing. v2 adds:
+video timing. Auto layout's wrapper groups (no role, ids `<page>-al-<n>`;
+docs/spec/auto-layout.md) are read through like a website's bands, so a migrated design
+animates as its free layout did. v2 adds:
 
 - **The hero.** Each page has one hero: the largest picture (15 % of the page or more), else
   the title, else the chart. The hero gets `S`; nothing else on the page does, except
