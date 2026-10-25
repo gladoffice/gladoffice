@@ -182,7 +182,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
         }
       },
       "required": [
@@ -969,7 +972,10 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
                 },
                 "partial": {
                   "type": "integer",

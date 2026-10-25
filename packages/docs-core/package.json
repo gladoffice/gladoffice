@@ -29,7 +29,7 @@
     "@types/node": "^24.10.1",
     "jsdom": "^28.0.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; files moved from apps/docs stay Apache-2.0 and say so in their headers."
 }

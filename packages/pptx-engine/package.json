@@ -33,7 +33,7 @@
     "@types/node": "^24.10.1",
     "pptxgenjs": "^4.0.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11",
+    "vitest": "^4.1.12",
     "esbuild": "^0.25.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."

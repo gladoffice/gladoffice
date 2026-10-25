@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11",
+    "vitest": "^4.1.12",
     "fake-indexeddb": "^6.2.4",
     "@playwright/test": "^1.61.1",
     "vite": "^7.3.7"

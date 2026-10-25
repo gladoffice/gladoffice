@@ -55,7 +55,7 @@
     "@gladoffice/pptx-render": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/xlsx-gateway": "*",
-    "@modelcontextprotocol/sdk": "1.31.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@tiptap/core": "3.31.0",
     "@tiptap/extension-image": "3.31.0",
     "@tiptap/extension-list": "3.31.0",
@@ -71,8 +71,8 @@
     "pdf-lib": "^1.17.1",
     "pngjs": "^7.0.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11",
-    "zod": "^4.3.6"
+    "vitest": "^4.1.12",
+    "zod": "^4.6.7"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }
