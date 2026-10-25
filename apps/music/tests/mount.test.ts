@@ -109,6 +109,8 @@ describe('music editor', () => {
       expect(inspected.value.manifest.tools.map((tool) => tool.name)).toEqual([
         'music_read',
         'music_apply',
+        'music_check',
+        'music_harmonize',
         'guide',
       ])
       button.click()

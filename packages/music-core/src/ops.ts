@@ -778,8 +778,7 @@ let cached: OpCatalogBody | undefined
 /** The music catalog: one entry per op with its JSON schema (the agent's tool schema, the guide). */
 export function musicOpCatalogBody(): OpCatalogBody {
   cached ??= {
-    // GuideDomain does not list music yet: the CLI domain is phase 2
-    domain: 'music' as OpCatalogBody['domain'],
+    domain: 'music',
     groups: GROUPS.map((g) => ({ name: g.name, summary: g.summary, ops: [...g.ops] })),
     ops: GROUPS.flatMap((g) =>
       g.ops.map((op) => {

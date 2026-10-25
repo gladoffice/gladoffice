@@ -10,6 +10,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { artboardTools } from '../../artboard/src/agent/tools'
+import { musicTools } from '../../../apps/music/src/agent/surface'
 import { defaultRegistry } from '../src/cli'
 import { designOpCatalog } from '../src/formats/design'
 import { textOpCatalog } from '../src/formats/text'
@@ -24,7 +25,12 @@ type Schema = Record<string, unknown> & {
 }
 
 /** What each side has that the other cannot: MCP tools write files, in-app tools need the live editor. */
-const MCP_ONLY = { design: ['design_create'], text: [] as string[] }
+const MCP_ONLY = {
+  design: ['design_create'],
+  text: [] as string[],
+  // the library tools are the workspace control's in the app (apps/web/src/control.ts)
+  music: ['create_music', 'music_render', 'music_library_search', 'music_library_open'],
+}
 const IN_APP_ONLY = {
   design: [
     'write_design',
@@ -37,11 +43,13 @@ const IN_APP_ONLY = {
     'picture_replace',
   ],
   text: [] as string[],
+  music: [] as string[],
 }
 /** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
 const UNPREFIXED = {
   design: ['template_search', 'apply_template', 'write_content', 'style_prompt'],
   text: [] as string[],
+  music: [] as string[],
 }
 /** shared tools that read the catalogue, not a file */
 const NO_FILE = ['template_search', 'style_prompt']
@@ -84,6 +92,7 @@ describe('agent catalog parity', () => {
         prefix: 'design_',
         tools: Object.values(artboardTools()).flat(),
       },
+      music: { prefix: 'music_', tools: musicTools() },
     }
     for (const [domain, { prefix, tools }] of Object.entries(domains)) {
       const key = domain as keyof typeof IN_APP_ONLY

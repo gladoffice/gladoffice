@@ -64,6 +64,8 @@ describe('music agent surface', () => {
     expect(context.manifest.tools.map((t) => t.name)).toEqual([
       'music_read',
       'music_apply',
+      'music_check',
+      'music_harmonize',
       'guide',
     ])
     expect(context.document).toContain('Tempo 96 BPM, D major, 4/4; form: intro a b a2')
@@ -141,6 +143,36 @@ describe('music agent surface', () => {
     await run('user', [edit(84)])
     expect(await undoRun('two')).toBe('not-latest')
     expect(firstNote(await score())).toBe(84)
+    handle.dispose()
+  })
+
+  it('music surface checks the score and suggests chords without editing', async () => {
+    const { run, handle, score, context } = await open()
+    const before = await score()
+    const [check, harmony, missing] = await run('look', [
+      { name: 'music_check', input: {} },
+      { name: 'music_harmonize', input: { section: 'a', toBar: 2 } },
+      { name: 'music_harmonize', input: { section: 'nope' } },
+    ])
+    expect(JSON.parse(check!.output)).toEqual({ issues: [] })
+    const { chords } = JSON.parse(harmony!.output) as {
+      chords: {
+        bar: number
+        beat: number
+        symbol: string
+        degree: string
+        alternatives: unknown[]
+      }[]
+    }
+    expect(chords.length).toBeGreaterThan(0)
+    expect(chords[0]).toMatchObject({ bar: 1, beat: 1 })
+    expect(chords[0]!.degree).toBeTruthy()
+    expect(Array.isArray(chords[0]!.alternatives)).toBe(true)
+    expect(harmony!.mutated).toBeUndefined()
+    expect(missing!.isError).toBe(true)
+    expect(missing!.output).toContain('unknown section "nope"')
+    expect(await score()).toEqual(before)
+    expect(context.onDirty).not.toHaveBeenCalledWith(true)
     handle.dispose()
   })
 
