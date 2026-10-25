@@ -58,7 +58,7 @@ const UI = { test: (path) => SOURCES.includes(path) }
  * word: Simplified Chinese uses one word for both (docs/spec/i18n.md, Traditional Chinese).
  */
 export const PRESENTATION_KEYS = {
-  'apps/web/site/zh.ts': ['aboutApps'],
+  'apps/web/site/zh.ts': ['aboutApps', 'permissionText', 'musicExports'],
   'apps/web/src/i18n/zh.ts': [
     'label_slides',
     'action_slides',

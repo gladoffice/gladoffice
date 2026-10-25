@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Site pages: About and Privacy
+# Site pages: About, Privacy and Licences & credits
 
-Two plain pages beside the app (owner decisions, 2026-10-15): **About**
-(`https://gladoffice.com/about`) and **Privacy** (`https://gladoffice.com/privacy`).
+Three plain pages beside the app (owner decisions, 2026-10-15): **About**
+(`https://gladoffice.com/about`), **Privacy** (`https://gladoffice.com/privacy`) and
+**Licences & credits** (`https://gladoffice.com/licenses`, owner decision 2026-10-25).
 
 ## Pages
 
@@ -14,21 +15,21 @@ Two plain pages beside the app (owner decisions, 2026-10-15): **About**
   light or dark theme through `prefers-color-scheme` with the palette of
   `packages/ui/src/tokens.css` (inlined). It reads well from 320 px wide up.
 - **URLs.** English sits at the root, every other page language under its code:
-  `about.html` and `privacy.html`, `zh/about.html`, `zh-TW/privacy.html`. Cloudflare Pages
+  `about.html`, `privacy.html` and `licenses.html`, `zh/about.html`, `zh-TW/licenses.html`. Cloudflare Pages
   serves them at clean URLs (`/about`, `/zh/about`), as does `vite preview`; the dev
   server answers the same paths from the sources.
 - **Head.** Each page has a `<title>`, a description, a canonical link to its production
   URL (`GLADOFFICE_SITE_URL`, default `https://gladoffice.com`) and `hreflang`
   alternates for every page language plus `x-default` (English).
-- **Body.** A header with the GladOffice logo (a link back to the app) and links to both
+- **Body.** A header with the GladOffice logo (a link back to the app) and links to all three
   pages; the content; a footer with the page in each other page language (in its own
   script) and, on Privacy, the date it was last changed (`PRIVACY_UPDATED`, a constant
   in the source, never the build date), formatted for the page language.
 - **Links.** Inside the site, links are relative. The only links to other sites are
   Cloudflare's privacy policy, the GitHub repository (and its `tools/lo-wasm` folder),
   the LibreOffice source we built from and `mailto:contact@gladoffice.com`.
-  The pages name GladOffice and, for the converter, LibreOffice (its licence asks for
-  it, owner decision 2026-10-23); other attribution stays in `licenses/NOTICE`.
+  GenOffice and Genspark appear only as attribution on Licences & credits. The former
+  brand and internal project names never appear in public notices or UI.
 
 ## Not found (404)
 
@@ -38,7 +39,7 @@ writes one per page language beside the pages: `404.html`, `zh/404.html`,
 `zh-TW/404.html`. It is built like the other pages (no script, inline style and logo,
 both themes through `prefers-color-scheme`) but, because it answers at any depth, its
 links and favicon are root-absolute (`/`, `/favicon.svg`, `/about`), it has no canonical or
-`hreflang` links and it says `noindex`. It shows the logo and the About and Privacy
+`hreflang` links and it says `noindex`. It shows the logo and the About, Privacy and Licences & credits
 links, a heading ("Page not found"), one sentence and a link home ("Open GladOffice").
 The app's own routes are hash routes, so they never reach it.
 
@@ -51,7 +52,7 @@ The app's own routes are hash routes, so they never reach it.
   `hreflang` entries; adding a language is adding its dictionary to `apps/web/site/` and
   to the list in `apps/web/site/index.ts`. For now (owner, 2026-10-15) the pages are in
   English and Chinese only, until the owner has reviewed the text.
-- **In the app** the Home panel's footer and the About dialog link both pages. The links
+- **In the app** the Home panel's footer and the About dialog link all three pages. The links
   open the page in the interface language, or the English page when that language has
   none (`apps/web/src/site-links.ts`; the build passes the page languages as
   `GLADOFFICE_SITE_LANGS`). They open in a new tab, so open documents stay.
@@ -62,27 +63,60 @@ The app's own routes are hash routes, so they never reach it.
   spreadsheets, presentations, PDF, design, web and app mockups, code and text; no
   account; works offline; files stay on the device; opens and saves Word, Excel,
   PowerPoint and PDF files; optional AI with the user's own provider), the version with
-  its build commit, the source code, the licence (GladOffice's own code is Apache-2.0; parts from
-  other projects keep their own licences) with links to `licenses/LICENSE`,
-  `licenses/THIRD-PARTY-NOTICES.txt` and `licenses/NOTICE`, the contact address and a link
-  to Privacy.
-  - **LibreOffice** (owner decision 2026-10-23), after the licence paragraph: "Older
-    Office and OpenDocument files (doc, xls, ppt, odt, ods, odp and rtf) are opened and
-    saved with LibreOffice, built for WebAssembly, which is licensed under the Mozilla
-    Public License 2.0. Its source code: {libreoffice}. Our changes to it and the scripts
-    that build it: {buildScripts}." `{libreoffice}` links the LibreOffice core commit the
-    converter is built from (`https://git.libreoffice.org/core/+/<commit>`,
-    `LIBREOFFICE_COMMIT` in `apps/web/config/site-pages.ts`, the commit in
-    `tools/lo-wasm/README.md` and in each module's `SOURCE.txt`), `{buildScripts}` the
-    repository's `tools/lo-wasm` folder on GitHub (the patches are in it). Each converter
-    folder also carries LibreOffice's `LICENSE`, `NOTICE`, `CREDITS.fodt`, `SOURCE.txt`
-    and `patches/`.
+  its build commit, the contact address and a link to Privacy. The former source and
+  licence section becomes one short sentence linking to Licences & credits; converter
+  attribution and source offers move there too.
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources); documents; AI; external content in documents; server logs (the
   owner's text, naming `tmpl0.gladoffice.com`, `font0.gladoffice.com` and the converter
   files); the browser extension and AI tools on the user's computer (the bridge,
   `docs/spec/browser-bridge.md`); desktop and mobile apps and command line; changes; suggestions and questions; the date.
+
+## Licences page
+
+`licenses.html`, `zh/licenses.html` and generated `zh-TW/licenses.html` use the same
+head, theme, language fallback and navigation as About and Privacy. The page has these
+short sections: open source (MIT, LICENSE and repository), ownership of users' files,
+additional permission, templates, pictures (17,833 CC0 and 55 MIT pictures credited to
+TheGallery / Kyle Provost), Phosphor icons (MIT), 409 font families (OFL or Apache,
+embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
+upstream and third-party credits, source offers, trademarks and copyright contact.
+
+The additional permission lets users use documents, slides, sites, videos, music and
+other works made with GladOffice's templates, pictures, icons, music and sounds for any
+purpose, including commercial use, without attribution or licence notices. Fonts and
+third-party components retain their own licences; the permission covers users' works.
+
+The music section distinguishes CC0 score data (`.gladmusic`, notes, rhythm and
+instrument choice) from MIT synthesizer code, MIT instrument parameter files and the
+22 MIT slide sound recipes. No recordings ship; instrument models and five sound
+recipes were analysed from references kept outside the repository. Thank the score
+sources (OpenScore, PDMX, Mutopia and those in NOTICE). Exported MP3, WAV, FLAC, M4A,
+PDF/PNG/SVG scores and videos fall under the additional permission.
+
+Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS and
+Tesseract. The PDF and design editors are GladOffice code (Apache-2.0), with no separate
+internal-project attribution in public notices, READMEs or generated licence files. Links
+lead to `licenses/LICENSE`, `licenses/NOTICE` and `licenses/THIRD-PARTY-NOTICES.txt`.
+Source offers link to the MPL-2.0 MTX decoder's `packages/pptx-engine/src/vendor/mtx`
+repository path, the optional LibreOffice converter's pinned source commit and our
+`tools/lo-wasm` patches and build scripts. The contact uses `CONTACT`.
+
+The build keeps the page `licenses.html` alongside the `licenses/` directory, without
+an `index.html` inside that directory. Cloudflare Pages serves a matching HTML file at
+its extensionless URL ([Serving Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/));
+`/licenses` is the page and `/licenses/LICENSE`, `/licenses/NOTICE` and
+`/licenses/THIRD-PARTY-NOTICES.txt` remain files. Check this layout in Vite preview. The page also links the shipped asset modification
+record and the music score CC0 dedication; these files follow the same public naming rule.
+
+Acceptance (existing site-page test files):
+
+- `the Licences page explains permissions, assets, music and credits in every page language`
+- `About points to Licences instead of repeating licence details`
+- `site navigation links all three pages in every page language`
+- `Licences opens from About and its licence files remain accessible beside the clean URL`
+- `Licences stays readable on narrow screens in both themes`
 
 ## Acceptance (test names)
 
@@ -92,15 +126,15 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
 - `pages link to no other site except Cloudflare's privacy policy, GitHub, the LibreOffice source and the contact address`
-- `the About page names LibreOffice, its licence and the commit it is built from`
-- `pages need no script and name no upstream project`
+- `the Licences page offers the MTX and LibreOffice sources`
+- `pages need no script and reserve upstream attribution for Licences`
 - `the privacy page ends with its date in the page language`
 - `the app links a page in the interface language or else in English`
 - `each page language has a 404 page with root-absolute links home, no script and noindex`
 
 Browser (`e2e/web/site-pages.spec.ts`):
 
-- `About and Privacy open in English, Chinese and Traditional Chinese with no third-party request`
-- `the About dialog links both pages in the interface language`
-- `the Home panel's footer links both pages in the interface language`
+- `About, Privacy and Licences open in English, Chinese and Traditional Chinese with no third-party request`
+- `the About dialog links all three pages in the interface language`
+- `the Home panel's footer links all three pages in the interface language`
 - `the header's About button opens the About dialog`

@@ -34,6 +34,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
+- [ ] Review the English and Chinese Licences & credits page (`/licenses`) (2026-10-25)
 - [ ] Listen to classical batch 2 (87 previews, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (147 previews; 3 OMR pieces, cross-checked) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)

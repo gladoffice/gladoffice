@@ -348,5 +348,11 @@
       target="_blank"
       rel="noopener">{t('privacyLink')}</a
     >
+    <a
+      id="home-licenses-link"
+      href={sitePagePath('licenses', currentLang())}
+      target="_blank"
+      rel="noopener">{t('licensesLink')}</a
+    >
   </footer>
 </section>

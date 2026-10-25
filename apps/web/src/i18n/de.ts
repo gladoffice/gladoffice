@@ -281,6 +281,7 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Mehr über GladOffice',
   privacyLink: 'Datenschutz',
+  licensesLink: 'Licences & credits',
   offlineFiles: 'Offline-Dateien für ältere Formate und Texterkennung: {size}',
   removeOfflineFiles: 'Entfernen',
   installApp: 'App installieren',

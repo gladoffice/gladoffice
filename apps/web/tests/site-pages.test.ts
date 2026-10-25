@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/site-pages.md: the static About and Privacy pages the build writes.
+// docs/spec/site-pages.md: the static site pages the build writes.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { LANGS, type Lang } from '@gladoffice/i18n'
@@ -63,7 +63,9 @@ describe('site pages', () => {
     expect(Object.keys(withFrench).sort()).toEqual([
       'about.html',
       'fr/about.html',
+      'fr/licenses.html',
       'fr/privacy.html',
+      'licenses.html',
       'privacy.html',
     ])
     expect(withFrench['fr/about.html']).toContain('<html lang="fr-FR" dir="ltr">')
@@ -93,6 +95,7 @@ describe('site pages', () => {
       CLOUDFLARE_PRIVACY,
       GITHUB,
       CONVERTER_BUILD,
+      `${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx`,
       LIBREOFFICE_SOURCE,
       `mailto:${CONTACT}`,
     ])
@@ -117,35 +120,128 @@ describe('site pages', () => {
       expect(html.includes(`href="mailto:${CONTACT}"`), file).toBe(true)
     }
     expect(files['privacy.html']).toContain(`href="${CLOUDFLARE_PRIVACY}"`)
-    expect(files['about.html']).toContain('href="licenses/THIRD-PARTY-NOTICES.txt"')
-    expect(files['zh/about.html']).toContain('href="../licenses/THIRD-PARTY-NOTICES.txt"')
+    expect(files['licenses.html']).toContain('href="licenses/THIRD-PARTY-NOTICES.txt"')
+    expect(files['zh/licenses.html']).toContain('href="../licenses/THIRD-PARTY-NOTICES.txt"')
     expect(files['zh/about.html']).toContain('href="../"')
   })
 
-  it('the About page names LibreOffice, its licence and the commit it is built from', () => {
+  it('the Licences page offers the MTX and LibreOffice sources', () => {
     // docs/spec/site-pages.md, Content; the commit the converter's build scripts name
     const readme = readFileSync(resolve(__dirname, '../../../tools/lo-wasm/README.md'), 'utf8')
     expect(readme).toContain(LIBREOFFICE_COMMIT.slice(0, 9))
-    for (const file of ['about.html', 'zh/about.html', 'zh-TW/about.html']) {
+    for (const file of ['licenses.html', 'zh/licenses.html', 'zh-TW/licenses.html']) {
       const html = files[file]!
       expect(html, file).toContain('LibreOffice')
       expect(html, file).toContain('Mozilla Public License 2.0')
       expect(html, file).toContain(`href="${LIBREOFFICE_SOURCE}"`)
       expect(html, file).toContain(`href="${CONVERTER_BUILD}"`)
+      expect(html, file).toContain(`href="${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx"`)
     }
     expect(files['privacy.html']).not.toContain('LibreOffice')
   })
 
-  it('pages need no script and name no upstream project', () => {
+  it('pages need no script and reserve upstream attribution for Licences', () => {
     for (const [file, html] of Object.entries(files)) {
       expect(html, file).not.toMatch(/<script|\son[a-z]+=/i)
-      expect(html, file).not.toMatch(/genoffice|genspark|gladoffice-pdf|artboard/i)
+      expect(html, file).not.toMatch(/gladoffice|one\s*true\s*pdf|artboard/i)
+      if (!file.endsWith('licenses.html'))
+        expect(html, file).not.toMatch(/genoffice|genspark|gladoffice-pdf|artboard/i)
       expect(html, file).toMatch(/@media \(prefers-color-scheme: dark\)/)
       expect(html, file).toContain(
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
       )
     }
     expect(files['about.html']).toContain('Version 1.2.3 (abc1234)')
+  })
+
+  it('the Licences page explains permissions, assets, music and credits in every page language', () => {
+    for (const lang of siteLangs()) {
+      const strings = SITE_DICTIONARIES[lang]!
+      const file = `${sitePagePath('licenses', lang, siteLangs())}.html`
+      const html = files[file]!
+      expect(html, file).toContain(
+        `<h1>${unescape(strings.licensesTitle).replace(/&/g, '&amp;')}</h1>`,
+      )
+      expect(html, file).toContain(
+        `<title>${strings.licensesTitle.replace(/&/g, '&amp;')} · GladOffice</title>`,
+      )
+      expect(html, file).toContain(
+        `<meta name="description" content="${strings.licensesDescription}">`,
+      )
+      expect(html.match(/<h2>/g), file).toHaveLength(12)
+      for (const label of [
+        'MIT',
+        'CC0 1.0',
+        '17,833',
+        '55',
+        '409',
+        '22',
+        '.gladmusic',
+        'TheGallery',
+        'Kyle Provost',
+        'Phosphor Icons',
+        'OpenScore',
+        'PDMX',
+        'Mutopia',
+        'GenOffice',
+        'Genspark',
+        'Apache-2.0',
+        'PDFium',
+        'PDF.js',
+        'HarfBuzz',
+        'QuickJS',
+        'Tesseract',
+        'MPL-2.0',
+        'Microsoft Word',
+        'Excel',
+        'PowerPoint',
+        'MP3',
+        'WAV',
+        'FLAC',
+        'M4A',
+        'PDF/PNG/SVG',
+      ])
+        expect(html, `${file}: ${label}`).toContain(label)
+      for (const name of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt'])
+        expect(html, file).toContain(`href="${lang === 'en' ? '' : '../'}licenses/${name}"`)
+      expect(html, file).toContain(`href="mailto:${CONTACT}"`)
+    }
+    const html = files['licenses.html']!
+    expect(html).toContain(
+      'including commercial use, without attribution and without including any licence notice',
+    )
+    expect(html).toContain('No recordings ship')
+    expect(html).toContain('five recipes')
+    expect(html).toContain('SIL Open Font License')
+  })
+
+  it('About points to Licences instead of repeating licence details', () => {
+    for (const lang of siteLangs()) {
+      const html = files[`${sitePagePath('about', lang, siteLangs())}.html`]!
+      const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'))
+      const strings = SITE_DICTIONARIES[lang]!
+      expect(main).toContain(
+        `href="${lang === 'en' ? '' : '../'}${sitePagePath('licenses', lang, siteLangs())}"`,
+      )
+      expect(main).not.toMatch(/THIRD-PARTY-NOTICES|LibreOffice|MIT License/)
+      expect(main).toContain(strings.licensesTitle.replace(/&/g, '&amp;'))
+    }
+  })
+
+  it('site navigation links all three pages in every page language', () => {
+    for (const lang of siteLangs()) {
+      for (const page of SITE_PAGES) {
+        const html = files[`${sitePagePath(page, lang, siteLangs())}.html`]!
+        const nav = html.match(/<nav class="site-nav">(.*?)<\/nav>/)![1]!
+        for (const target of ['about', 'privacy', 'licenses'] as const)
+          expect(nav).toContain(
+            `href="${lang === 'en' ? '' : '../'}${sitePagePath(target, lang, siteLangs())}"`,
+          )
+      }
+      expect(notFoundFiles(options)[lang === 'en' ? '404.html' : `${lang}/404.html`]).toContain(
+        `href="/${sitePagePath('licenses', lang, siteLangs())}"`,
+      )
+    }
   })
 
   it('the privacy page ends with its date in the page language', () => {
@@ -164,6 +260,9 @@ describe('site pages', () => {
     expect(sitePagePath('privacy', 'zh', langs)).toBe('zh/privacy')
     expect(sitePagePath('privacy', 'zh-TW', langs)).toBe('zh-TW/privacy')
     expect(sitePagePath('about', 'fr', langs)).toBe('about')
+    expect(sitePagePath('licenses', 'fr', langs)).toBe('licenses')
+    expect(sitePagePath('licenses', 'zh', langs)).toBe('zh/licenses')
+    expect(sitePagePath('licenses', 'zh-TW', langs)).toBe('zh-TW/licenses')
   })
 
   it('each page language has a 404 page with root-absolute links home, no script and noindex', () => {

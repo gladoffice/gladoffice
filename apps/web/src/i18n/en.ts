@@ -269,6 +269,7 @@ export const en = {
   sourceCode: 'Source code',
   aboutPageLink: 'More about GladOffice',
   privacyLink: 'Privacy',
+  licensesLink: 'Licences & credits',
   offlineFiles: 'Offline files for older formats and text recognition: {size}',
   removeOfflineFiles: 'Remove',
   installApp: 'Install app',

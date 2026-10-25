@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The About and Privacy pages (docs/spec/site-pages.md): plain HTML per page language,
+ * The static site pages (docs/spec/site-pages.md): plain HTML per page language,
  * emitted into the build (`about.html`, `zh/privacy.html`, …) and served by the dev
  * server at the same clean URLs, plus the not-found page (`404.html`) for the deploy.
  * No script; the style and the logo are inline.
@@ -16,7 +16,7 @@ import { nativeLanguageNames } from '../src/language-names'
 import { gladofficeLogo } from '../src/logo'
 import { sitePagePath, type SitePage } from '../src/site-links'
 
-export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy']
+export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses']
 /** the day the privacy text last changed; update it with the text, never per build */
 export const PRIVACY_UPDATED = '2026-10-17'
 export const CONTACT = 'contact@gladoffice.com'
@@ -30,6 +30,7 @@ export const LIBREOFFICE_COMMIT = '6dd1d8df23886f8459ffbf08d662b1516b7f86a3'
 export const LIBREOFFICE_SOURCE = `https://git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT}`
 /** Our patches to LibreOffice and the scripts that build it. */
 export const CONVERTER_BUILD = `${GITHUB}/tree/main/tools/lo-wasm`
+export const MTX_SOURCE = `${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx`
 export const DEFAULT_SITE_URL = 'https://gladoffice.com/'
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -73,6 +74,10 @@ function renderPage(
   const text = (key: SiteKey, params: Record<string, string> = {}) =>
     format(escape(strings[key]), params)
   const email = link(`mailto:${CONTACT}`, CONTACT)
+  const license = link(`${root}licenses/LICENSE`, strings.licenseLink)
+  const notice = link(`${root}licenses/NOTICE`, strings.noticeLink)
+  const notices = link(`${root}licenses/THIRD-PARTY-NOTICES.txt`, strings.thirdPartyNotices)
+  const assets = link(`${root}licenses/ASSET-MODIFICATIONS.md`, strings.assetModificationsLink)
   const github = link(GITHUB, GITHUB.replace(/^https:\/\//, ''))
   const p = (body: string, className = '') =>
     `<p${className ? ` class="${className}"` : ''}>${body}</p>`
@@ -93,69 +98,103 @@ function renderPage(
           list(['aboutNoAccount', 'aboutOffline', 'aboutLocal', 'aboutFormats', 'aboutAi']),
           h2('versionHeading'),
           p(text('version', { version: escape(options.version) })),
-          h2('sourceHeading'),
-          p(text('sourceText', { github })),
-          p(text('licenseText')),
-          `<ul>${[
-            link(`${root}licenses/LICENSE`, strings.licenseLink),
-            link(`${root}licenses/THIRD-PARTY-NOTICES.txt`, strings.thirdPartyNotices),
-            link(`${root}licenses/NOTICE`, strings.noticeLink),
-          ]
-            .map((item) => `<li>${item}</li>`)
-            .join('')}</ul>`,
-          p(
-            text('converterText', {
-              libreoffice: link(
-                LIBREOFFICE_SOURCE,
-                `git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT.slice(0, 12)}`,
-              ),
-              buildScripts: link(CONVERTER_BUILD, CONVERTER_BUILD.replace(/^https:\/\//, '')),
-            }),
-          ),
+          p(text('licensesPointer', { licenses: link(here('licenses'), strings.licensesTitle) })),
           h2('contactHeading'),
           p(text('contactText', { email })),
           p(text('privacyPointer', { privacy: link(here('privacy'), strings.navPrivacy) })),
         ]
-      : [
-          `<h1>${text('privacyTitle')}</h1>`,
-          p(text('privacyIntro'), 'site-lead'),
-          h2('noneHeading'),
-          list([
-            'noneAnalytics',
-            'noneTracking',
-            'noneAccounts',
-            'noneCookies',
-            'noneFonts',
-            'noneResources',
-          ]),
-          h2('documentsHeading'),
-          p(text('documentsText')),
-          h2('aiHeading'),
-          p(text('aiText')),
-          h2('externalHeading'),
-          p(text('externalText')),
-          h2('logsHeading'),
-          p(
-            text('logsText', {
-              cloudflarePolicy: link(CLOUDFLARE_PRIVACY, strings.cloudflarePolicy),
-            }),
-          ),
-          p(text('logsOtherSites')),
-          h2('extensionHeading'),
-          p(text('extensionText')),
-          h2('desktopHeading'),
-          p(text('desktopText')),
-          h2('changesHeading'),
-          p(text('changesText')),
-          h2('questionsHeading'),
-          p(text('questionsText', { github, email })),
-          p(
-            text('updated', { date: `<time datetime="${PRIVACY_UPDATED}">${escape(date)}</time>` }),
-            'site-updated',
-          ),
-        ]
-  const title = page === 'about' ? strings.aboutTitle : `${strings.privacyTitle} · GladOffice`
-  const description = page === 'about' ? strings.aboutDescription : strings.privacyDescription
+      : page === 'privacy'
+        ? [
+            `<h1>${text('privacyTitle')}</h1>`,
+            p(text('privacyIntro'), 'site-lead'),
+            h2('noneHeading'),
+            list([
+              'noneAnalytics',
+              'noneTracking',
+              'noneAccounts',
+              'noneCookies',
+              'noneFonts',
+              'noneResources',
+            ]),
+            h2('documentsHeading'),
+            p(text('documentsText')),
+            h2('aiHeading'),
+            p(text('aiText')),
+            h2('externalHeading'),
+            p(text('externalText')),
+            h2('logsHeading'),
+            p(
+              text('logsText', {
+                cloudflarePolicy: link(CLOUDFLARE_PRIVACY, strings.cloudflarePolicy),
+              }),
+            ),
+            p(text('logsOtherSites')),
+            h2('extensionHeading'),
+            p(text('extensionText')),
+            h2('desktopHeading'),
+            p(text('desktopText')),
+            h2('changesHeading'),
+            p(text('changesText')),
+            h2('questionsHeading'),
+            p(text('questionsText', { github, email })),
+            p(
+              text('updated', {
+                date: `<time datetime="${PRIVACY_UPDATED}">${escape(date)}</time>`,
+              }),
+              'site-updated',
+            ),
+          ]
+        : [
+            `<h1>${text('licensesTitle')}</h1>`,
+            h2('openSourceHeading'),
+            p(text('openSourceText', { license, github })),
+            h2('ownershipHeading'),
+            p(text('ownershipText')),
+            h2('permissionHeading'),
+            p(text('permissionText')),
+            p(text('permissionScope')),
+            h2('templatesHeading'),
+            p(text('templatesText')),
+            h2('picturesHeading'),
+            p(text('picturesText', { notice })),
+            h2('iconsHeading'),
+            p(text('iconsText', { notices })),
+            h2('fontsHeading'),
+            p(text('fontsText', { notice, notices })),
+            h2('musicHeading'),
+            p(
+              text('musicScores', {
+                scoreLicense: link(
+                  `${root}licenses/packages/music-library/library/LICENSE-CONTENT`,
+                  strings.scoreLicenseLink,
+                ),
+              }),
+            ),
+            p(text('musicSources', { notice })),
+            p(text('musicSynth', { notice, assets })),
+            p(text('musicEffects', { assets })),
+            p(text('musicExports')),
+            h2('builtOnHeading'),
+            p(text('builtOnText')),
+            p(text('enginesText', { notice, notices })),
+            h2('sourceOffersHeading'),
+            p(text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') })),
+            p(
+              text('converterText', {
+                libreoffice: link(
+                  LIBREOFFICE_SOURCE,
+                  `git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT.slice(0, 12)}`,
+                ),
+                buildScripts: link(CONVERTER_BUILD, CONVERTER_BUILD.replace(/^https:\/\//, '')),
+              }),
+            ),
+            h2('trademarksHeading'),
+            p(text('trademarksText')),
+            h2('copyrightHeading'),
+            p(text('copyrightText', { email })),
+          ]
+  const title = page === 'about' ? strings.aboutTitle : `${strings[`${page}Title`]} · GladOffice`
+  const description = strings[`${page}Description`]
   const others = langs.filter((other) => other !== lang)
   const nav = (target: SitePage, key: SiteKey) =>
     `<a href="${here(target)}"${target === page ? ' aria-current="page"' : ''}>${text(key)}</a>`
@@ -184,7 +223,7 @@ ${css}
 <body>
 <header class="site-header">
 <a class="site-logo" href="${root || './'}" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
-<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}<a href="${root || './'}">${text('openApp')}</a></nav>
+<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}">${text('openApp')}</a></nav>
 </header>
 <main>
 ${body.join('\n')}
@@ -231,7 +270,7 @@ ${css}
 <body>
 <header class="site-header">
 <a class="site-logo" href="/" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
-<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}</nav>
+<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}</nav>
 </header>
 <main>
 <h1>${escape(strings.notFoundTitle)}</h1>
