@@ -360,7 +360,7 @@ export const id = {
   appPivotNeedsValues: 'PivotTable memerlukan satu bidang nilai.',
   appPivotTooManyRowLines: 'PivotTable memiliki lebih dari 20.000 baris tata letak baris.',
   appPivotOverlapSource:
-    'Keluaran PivotTable akan tumpang-tindih dengan rentang sumbernya — pilih sel target lain.',
+    'PivotTable akan tumpang-tindih dengan data sumbernya. Pilih sel tujuan lain.',
   appPivotOverlapExisting:
     'Keluaran PivotTable akan tumpang-tindih dengan PivotTable yang ada di lembar target.',
   appPivotOverlapSession:

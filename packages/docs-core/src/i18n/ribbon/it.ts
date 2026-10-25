@@ -259,7 +259,7 @@ export const it = {
   ribbonPictureTip: "Inserisci un'immagine",
   ribbonPictureLabel: 'Immagine ({name})',
   ribbonChart: 'Grafico',
-  ribbonChartTip: 'Inserisci un grafico (istogramma/linee/torta)',
+  ribbonChartTip: 'Inserisci un grafico (istogramma, a linee o a torta)',
   ribbonShapes: 'Forme',
   ribbonShapesTip: 'Inserisci una forma',
   ribbonShapeLabel: 'Forma ({name})',
@@ -808,7 +808,7 @@ export const it = {
   ribbonCompareTip: 'Confronta: scegli un altro documento e confronta le differenze per paragrafo',
   ribbonProtectDoc: 'Proteggi documento',
   ribbonProtectDocTip:
-    'Proteggi documento: password di apertura/modifica, limitazioni di modifica e privacy',
+    'Proteggi documento: password di modifica, limitazioni di modifica e privacy',
   ribbonGroupProtect: 'Proteggi',
   ribbonPrintLayout: 'Layout di stampa',
   ribbonPrintLayoutTip: 'Layout di stampa: mostra il documento nelle dimensioni della pagina',

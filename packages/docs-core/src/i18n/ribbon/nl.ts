@@ -258,7 +258,7 @@ export const nl = {
   ribbonPictureTip: 'Een afbeelding invoegen',
   ribbonPictureLabel: 'Afbeelding ({name})',
   ribbonChart: 'Grafiek',
-  ribbonChartTip: 'Een grafiek invoegen (kolom/lijn/cirkel)',
+  ribbonChartTip: 'Een grafiek invoegen (kolom, lijn of cirkel)',
   ribbonShapes: 'Vormen',
   ribbonShapesTip: 'Een vorm invoegen',
   ribbonShapeLabel: 'Vorm ({name})',
@@ -805,7 +805,7 @@ export const nl = {
   ribbonCompareTip: 'Vergelijken: kies een ander document en vergelijk de verschillen per alinea',
   ribbonProtectDoc: 'Document beveiligen',
   ribbonProtectDocTip:
-    'Document beveiligen: wachtwoorden voor openen/wijzigen, bewerkingsbeperkingen en privacy',
+    'Document beveiligen: wachtwoord voor wijzigen, bewerkingsbeperkingen en privacy',
   ribbonGroupProtect: 'Beveiligen',
   ribbonPrintLayout: 'Afdrukweergave',
   ribbonPrintLayoutTip: 'Afdrukweergave: het document op paginagrootte weergeven',

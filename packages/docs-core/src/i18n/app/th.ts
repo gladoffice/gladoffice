@@ -52,7 +52,7 @@ export const th = {
   appDocLargeSpellOff:
     'เอกสารขนาดใหญ่ ({blocks} ย่อหน้า): ปิดการตรวจการสะกดขณะพิมพ์แล้ว — เปิดได้ที่ ตรวจทาน › ตรวจการสะกด',
   appFontsMissing: 'ไม่มีแบบอักษรของเอกสาร: {names} (แสดงด้วยแบบอักษรทดแทน)',
-  appNewDocCreated: 'สร้างเอกสารเปล่าแล้ว อธิบายเนื้อหาที่ต้องการสร้างได้ในแผง AI ทางซ้าย',
+  appNewDocCreated: 'สร้างเอกสารเปล่าแล้ว อธิบายเนื้อหาที่ต้องการเขียนในแผง AI',
   appNewFailed: 'สร้างเอกสารไม่สำเร็จ: {error}',
   appSaveFailed: 'บันทึกไม่สำเร็จ: {error}',
   appSectionBreakInserted: 'แทรกตัวแบ่งส่วนแล้ว ({type})',

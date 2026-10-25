@@ -366,7 +366,7 @@ export const cs = {
   appPivotNeedsValues: 'Kontingenční tabulka potřebuje jednu položku hodnot.',
   appPivotTooManyRowLines: 'Kontingenční tabulka má více než 20 000 řádků.',
   appPivotOverlapSource:
-    'Výstup kontingenční tabulky by se překrýval s její zdrojovou oblastí — zvolte jinou cílovou buňku.',
+    'Kontingenční tabulka by se překrývala se zdrojovými daty. Zvolte jinou cílovou buňku.',
   appPivotOverlapExisting:
     'Výstup kontingenční tabulky by se překrýval s existující kontingenční tabulkou na cílovém listu.',
   appPivotOverlapSession:

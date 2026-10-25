@@ -53,7 +53,7 @@ export const ja = {
   appDocLargeSpellOff:
     '大きな文書（{blocks}段落）のため入力時のスペルチェックをオフにしました。「校閲 › スペル」でオンにできます',
   appFontsMissing: '文書のフォントが未インストールです: {names}（代替フォントで表示）',
-  appNewDocCreated: '空白の文書を作成しました。左側のAIパネルで生成したい内容を記述できます',
+  appNewDocCreated: '空白の文書を作成しました。AIパネルで、文書に書く内容を説明してください。',
   appNewFailed: '新規作成に失敗しました: {error}',
   appSaveFailed: '保存に失敗しました: {error}',
   // Section breaks

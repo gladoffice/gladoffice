@@ -389,7 +389,7 @@ export const it = {
   appPivotNeedsValues: 'La tabella pivot richiede un campo valori.',
   appPivotTooManyRowLines: 'La tabella pivot ha più di 20.000 linee di layout di riga.',
   appPivotOverlapSource:
-    "L'output della tabella pivot si sovrapporrebbe all'intervallo di origine — scegli un'altra cella di destinazione.",
+    "La tabella pivot si sovrapporrebbe ai dati di origine. Scegli un'altra cella di destinazione.",
   appPivotOverlapExisting:
     "L'output della tabella pivot si sovrapporrebbe a una tabella pivot esistente nel foglio di destinazione.",
   appPivotOverlapSession:

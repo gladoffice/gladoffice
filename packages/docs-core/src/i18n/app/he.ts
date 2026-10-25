@@ -51,7 +51,7 @@ export const he = {
   appDocLargeSpellOff:
     'מסמך גדול ({blocks} פסקאות): בדיקת האיות בזמן ההקלדה כבויה — ניתן להפעיל אותה תחת סקירה › איות',
   appFontsMissing: 'גופני המסמך חסרים: {names} (מוצגים גופנים חלופיים)',
-  appNewDocCreated: 'נוצר מסמך ריק. תארו בחלונית ה-AI משמאל מה ליצור.',
+  appNewDocCreated: 'נוצר מסמך ריק. תארו בחלונית ה-AI מה לכתוב.',
   appNewFailed: 'יצירת המסמך נכשלה: {error}',
   appSaveFailed: 'השמירה נכשלה: {error}',
   appSectionBreakInserted: 'הוסף מעבר מקטע ({type})',

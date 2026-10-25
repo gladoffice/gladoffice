@@ -256,7 +256,7 @@ export const ru = {
   ribbonPictureTip: 'Вставить рисунок',
   ribbonPictureLabel: 'Рисунок ({name})',
   ribbonChart: 'Диаграмма',
-  ribbonChartTip: 'Вставить диаграмму (гистограмма/график/круговая)',
+  ribbonChartTip: 'Вставить диаграмму (гистограмму, график или круговую)',
   ribbonShapes: 'Фигуры',
   ribbonShapesTip: 'Вставить фигуру',
   ribbonShapeLabel: 'Фигура ({name})',
@@ -801,7 +801,7 @@ export const ru = {
   ribbonCompareTip: 'Сравнить: выбрать другой документ и сравнить различия по абзацам',
   ribbonProtectDoc: 'Защитить документ',
   ribbonProtectDocTip:
-    'Защита документа: пароли на открытие/изменение, ограничения редактирования и конфиденциальность',
+    'Защита документа: пароль на изменение, ограничения редактирования и конфиденциальность',
   ribbonGroupProtect: 'Защитить',
   ribbonPrintLayout: 'Разметка страницы',
   ribbonPrintLayoutTip: 'Разметка страницы: показать документ в размере страницы',

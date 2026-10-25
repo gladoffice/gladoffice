@@ -263,7 +263,7 @@ export const ko = {
   ribbonPictureTip: '그림 삽입',
   ribbonPictureLabel: '그림({name})',
   ribbonChart: '차트',
-  ribbonChartTip: '차트 삽입(막대형/꺾은선형/원형)',
+  ribbonChartTip: '차트 삽입(세로 막대형, 꺾은선형 또는 원형)',
   ribbonShapes: '도형',
   ribbonShapesTip: '도형 삽입',
   ribbonShapeLabel: '도형({name})',
@@ -371,7 +371,7 @@ export const ko = {
   // Chart dialog
   ribbonChartInsertTitle: '차트 삽입',
   ribbonChartTitlePh: '차트 제목',
-  ribbonChartBar: '막대형 차트',
+  ribbonChartBar: '세로 막대형',
   ribbonChartLine: '꺾은선형 차트',
   ribbonChartPie: '원형 차트',
   ribbonCategoryN: '항목 {n}',
@@ -812,7 +812,7 @@ export const ko = {
   ribbonCompare: '비교',
   ribbonCompareTip: '비교: 다른 문서를 선택하여 단락별로 차이 비교',
   ribbonProtectDoc: '문서 보호',
-  ribbonProtectDocTip: '문서 보호: 열기/수정 암호, 편집 제한 및 개인 정보 설정',
+  ribbonProtectDocTip: '문서 보호: 수정 암호, 편집 제한 및 개인 정보 설정',
   ribbonGroupProtect: '보호',
   // View
   ribbonPrintLayout: '인쇄 모양',

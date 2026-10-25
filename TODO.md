@@ -12,6 +12,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
+- [ ] Translation fit of websites and apps: a library-wide `translations.mjs check --fix-sizes` would set 26,859 sizes and leave 2,591 texts overflowing, nearly all "taller than the original text" in auto layout websites and apps; decide whether that rule fits auto layout before shrinking (2026-10-25)
+- [ ] Status bars under the header ground in 260 templates (257 mobile apps): scripted reorder with a render check (2026-10-25) — report: packages/templates/reports/critique-library.md
 - [ ] Translate the artboard string "Pictures that could not be downloaded: {count}. Check your connection and open the template again." (English in every dictionary; `tools/i18n-untranslated.mjs` lists it) (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
@@ -26,11 +29,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Dot B07–B10 follow-ups: 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
-- [ ] TheGallery: translate the page text of the ten websites (2026-10-23) — spec: docs/spec/template-semantics.md
-- [ ] Template translation leftovers: es/ja/ko descriptions and tags, size check of 125 Simplified Chinese templates, the Chinese name of g3245 (2026-10-22) — spec: docs/spec/template-semantics.md
-- [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
-- [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
 
 ### Waiting on the owner
 
@@ -54,14 +52,19 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Language matrix follow-ups: layout fixed (artboard shortcut rows wrap; Docs style cards and Music lowest-note labels have full-name titles; 7-language rerun: 140 screens, no layout findings); translations: the 17 new Code & Text search-panel keys (`apps/code/src/i18n`, `search*`, `goToLine*`) in every language, too-long `ribbonStyleNoSpacing` (fr, es, pt, it, ru, id, vi, nl, pl) and `register` (music, fr, ru); hard-coded English to key: Sheets `Sheet tabs` label and default `Sheet1` name, website preview widths (`Desktop/Laptop/Tablet: … px`) and template category counts, File menu shortcuts shown as `Ctrl+O/S/P` in languages whose Office says otherwise (de `Strg`); the Home template strip briefly shows English before the artboard language pack loads (2026-10-25) — report: ../i18n-matrix-20261025/summary.json — branch: feat/i18n-fix (layout), feat/i18n-matrix (translations)
 - [ ] Translate the bug-report strings (English in every dictionary for now): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
-- [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
-- [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
-- [ ] Dot 012–019 follow-ups: 4 Japanese templates, 68 translations to shorten, the term list (2026-10-21)
 
 ### Waiting on Claude quota
 
 ### Done
 
+- [x] Re-translated the five reworded UI keys (protect tip, chart tip, column chart, new-document notice, pivot overlap) in 19 dictionaries (2026-10-25) — commit: ef0d37b821
+- [x] Translations that overflowed at 70 % (Dot B's 17, Dot 012–019's 68 and older ones): sizes re-fitted (386), 135 texts shortened, 10 keep the original; nothing overflows (2026-10-25) — commit: 5119611e9b
+- [x] Dot B07–B10 held translation files: French no-break spaces into three templates; the 24 own-language metadata files and the zh compatibility files stay held (templates are not translated into their own language) (2026-10-25) — commit: 5991e9c125
+- [x] The 4 romanised Japanese templates (g10199, g10585, g10587, g10581) have had Japanese text since 2026-10-22 (2026-10-25) — commit: 2def07d437
+- [x] TheGallery: the ten websites in fr, zh, es, ja, ko (zh-TW generated), with es/ja/ko descriptions and tags; all fit (2026-10-25) — commit: bbf8f90e2d
+- [x] Template translation leftovers: es/ja/ko descriptions and tags for 8,403 templates (no metadata names the template's own language); zh-TW of the 126 Simplified Chinese conversions fits; g3245 is 元宵花灯庭院 (2026-10-25) — commit: 5fb8221c6c
+- [x] Dot 012–019 term list: the lexicon covers every concept since the package B follow-ups (2026-10-25) — commit: b3f01f1ebf
+- [x] Design critic: the ten noisiest templates hand-fixed to no errors or warnings; whole library: 2,511 errors, 16,607 warnings, 8,745 infos (2026-10-25) — report: packages/templates/reports/critique-library.md
 - [x] Notices: PDFium 2.15.1 includes AGG 2.3, fast_float and Abseil; their exact licence texts are reviewed supplements and in the regenerated notices; dragonbox is unused and bigint is excluded with XFA disabled (2026-10-25) — report: tools/web-notices/README.md — commit: 728152ada9
 
 - [x] Bad networks, stalls: template-site JSON stops after 30 s without bytes, aborts and cancels its reader; Try again opens it once the connection recovers (2026-10-25) — spec: docs/spec/quality.md#bad-networks — commit: cce9ccb0c4
@@ -248,7 +251,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-- [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 - [ ] The remaining 308 package-B templates (Codex burst) (2026-10-24)
 
@@ -278,7 +280,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-- [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 ### Waiting on Claude quota
 

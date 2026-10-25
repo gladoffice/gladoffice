@@ -54,7 +54,7 @@ export const ms = {
     'Dokumen besar ({blocks} perenggan): semakan ejaan semasa menaip dimatikan — hidupkan di Semakan › Ejaan',
   appFontsMissing: 'Fon dokumen tiada: {names} (dipaparkan dengan fon ganti)',
   appNewDocCreated:
-    'Dokumen kosong telah dibuat. Terangkan kandungan yang hendak dijana di panel AI sebelah kiri.',
+    'Dokumen kosong telah dibuat. Dalam panel AI, terangkan kandungan yang hendak ditulis.',
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',
   appSectionBreakInserted: 'Pemisah seksyen disisipkan ({type})',

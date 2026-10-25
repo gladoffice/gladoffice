@@ -258,7 +258,7 @@ export const fr = {
   ribbonPictureTip: 'Insérer une image',
   ribbonPictureLabel: 'Image ({name})',
   ribbonChart: 'Graphique',
-  ribbonChartTip: 'Insérer un graphique (histogramme/courbes/secteurs)',
+  ribbonChartTip: 'Insérer un graphique (histogramme, courbes ou secteurs)',
   ribbonShapes: 'Formes',
   ribbonShapesTip: 'Insérer une forme',
   ribbonShapeLabel: 'Forme ({name})',
@@ -809,7 +809,7 @@ export const fr = {
     'Comparer : choisir un autre document et comparer les différences paragraphe par paragraphe',
   ribbonProtectDoc: 'Protéger le document',
   ribbonProtectDocTip:
-    'Protéger le document : mots de passe d’ouverture/modification, restrictions de modification et confidentialité',
+    'Protéger le document : mot de passe de modification, restrictions de modification et confidentialité',
   ribbonGroupProtect: 'Protéger',
   ribbonPrintLayout: 'Page',
   ribbonPrintLayoutTip: 'Mode Page : afficher le document au format de la page',

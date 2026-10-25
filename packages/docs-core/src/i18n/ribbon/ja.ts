@@ -265,7 +265,7 @@ export const ja = {
   ribbonPictureTip: '画像を挿入',
   ribbonPictureLabel: '画像({name})',
   ribbonChart: 'グラフ',
-  ribbonChartTip: 'グラフを挿入(縦棒/折れ線/円)',
+  ribbonChartTip: 'グラフを挿入（縦棒、折れ線、円）',
   ribbonShapes: '図形',
   ribbonShapesTip: '図形を挿入',
   ribbonShapeLabel: '図形({name})',
@@ -373,7 +373,7 @@ export const ja = {
   // Chart dialog
   ribbonChartInsertTitle: 'グラフの挿入',
   ribbonChartTitlePh: 'グラフ タイトル',
-  ribbonChartBar: '縦棒グラフ',
+  ribbonChartBar: '縦棒',
   ribbonChartLine: '折れ線グラフ',
   ribbonChartPie: '円グラフ',
   ribbonCategoryN: 'カテゴリ{n}',
@@ -813,7 +813,7 @@ export const ja = {
   ribbonCompare: '比較',
   ribbonCompareTip: '比較:別のドキュメントを選択し、段落ごとに差分を比較',
   ribbonProtectDoc: '文書の保護',
-  ribbonProtectDocTip: '文書の保護:開く/書き込みパスワード、編集の制限、プライバシー設定',
+  ribbonProtectDocTip: '文書の保護：書き込みパスワード、編集の制限、プライバシー',
   ribbonGroupProtect: '保護',
   // View
   ribbonPrintLayout: '印刷レイアウト',

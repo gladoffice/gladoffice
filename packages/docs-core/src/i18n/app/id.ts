@@ -54,8 +54,7 @@ export const id = {
   appDocLargeSpellOff:
     'Dokumen besar ({blocks} paragraf): pemeriksaan ejaan saat mengetik dimatikan — nyalakan di Tinjau › Ejaan',
   appFontsMissing: 'Font dokumen tidak tersedia: {names} (ditampilkan dengan font pengganti)',
-  appNewDocCreated:
-    'Dokumen kosong telah dibuat. Jelaskan konten yang ingin dibuat di panel AI sebelah kiri',
+  appNewDocCreated: 'Dokumen kosong telah dibuat. Jelaskan apa yang ingin ditulis di panel AI.',
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',
   appSectionBreakInserted: 'Pemisah bagian disisipkan ({type})',

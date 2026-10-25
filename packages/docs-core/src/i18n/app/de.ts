@@ -55,7 +55,7 @@ export const de = {
     'Großes Dokument ({blocks} Absätze): Rechtschreibprüfung beim Schreiben ist aus – unter Überprüfen › Rechtschreibung einschalten',
   appFontsMissing: 'Fehlende Dokumentschriftarten: {names} (Ersatzschriften werden angezeigt)',
   appNewDocCreated:
-    'Leeres Dokument erstellt. Beschreiben Sie im KI-Bereich links, was generiert werden soll.',
+    'Leeres Dokument erstellt. Beschreiben Sie im AI-Bereich, was geschrieben werden soll.',
   appNewFailed: 'Erstellen des Dokuments fehlgeschlagen: {error}',
   appSaveFailed: 'Speichern fehlgeschlagen: {error}',
   appSectionBreakInserted: 'Abschnittsumbruch eingefügt ({type})',

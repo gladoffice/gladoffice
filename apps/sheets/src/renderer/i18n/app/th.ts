@@ -343,8 +343,7 @@ export const th = {
   appPivotTooManyColLines: 'PivotTable มีบรรทัดเค้าโครงคอลัมน์เกิน 1,000 บรรทัด',
   appPivotNeedsValues: 'PivotTable ต้องมีเขตข้อมูลค่าหนึ่งรายการ',
   appPivotTooManyRowLines: 'PivotTable มีบรรทัดเค้าโครงแถวเกิน 20,000 บรรทัด',
-  appPivotOverlapSource:
-    'พื้นที่แสดงผลของ PivotTable จะทับช่วงข้อมูลต้นทาง — เลือกเซลล์เป้าหมายอื่น',
+  appPivotOverlapSource: 'PivotTable จะทับซ้อนกับข้อมูลต้นทาง เลือกเซลล์ปลายทางอื่น',
   appPivotOverlapExisting:
     'พื้นที่แสดงผลของ PivotTable จะทับ PivotTable ที่มีอยู่บนแผ่นงานเป้าหมาย',
   appPivotOverlapSession:

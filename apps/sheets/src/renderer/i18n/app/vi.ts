@@ -357,8 +357,7 @@ export const vi = {
   appPivotTooManyColLines: 'PivotTable có hơn 1.000 dòng cột.',
   appPivotNeedsValues: 'PivotTable cần một mục giá trị.',
   appPivotTooManyRowLines: 'PivotTable có hơn 20.000 dòng hàng.',
-  appPivotOverlapSource:
-    'Đầu ra PivotTable sẽ chồng chéo với vùng nguồn — hãy chọn một ô đích khác.',
+  appPivotOverlapSource: 'PivotTable sẽ chồng lên dữ liệu nguồn. Chọn một ô đích khác.',
   appPivotOverlapExisting:
     'Đầu ra PivotTable sẽ chồng chéo với một PivotTable hiện có trên trang tính đích.',
   appPivotOverlapSession:

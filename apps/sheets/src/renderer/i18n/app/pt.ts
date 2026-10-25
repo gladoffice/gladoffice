@@ -389,7 +389,7 @@ export const pt = {
   appPivotNeedsValues: 'A Tabela Dinâmica precisa de um campo de valores.',
   appPivotTooManyRowLines: 'A Tabela Dinâmica tem mais de 20.000 linhas de layout de linha.',
   appPivotOverlapSource:
-    'A saída da Tabela Dinâmica sobreporia o intervalo de origem — escolha outra célula de destino.',
+    'A Tabela Dinâmica se sobreporia aos dados de origem. Escolha outra célula de destino.',
   appPivotOverlapExisting:
     'A saída da Tabela Dinâmica sobreporia uma Tabela Dinâmica existente na planilha de destino.',
   appPivotOverlapSession:

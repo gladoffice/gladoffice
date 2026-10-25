@@ -366,8 +366,7 @@ export const ko = {
   appPivotTooManyColLines: '피벗 테이블 열 레이아웃 줄이 1,000개를 초과했습니다.',
   appPivotNeedsValues: '피벗 테이블에는 값 필드가 하나 필요합니다.',
   appPivotTooManyRowLines: '피벗 테이블 행 레이아웃 줄이 20,000개를 초과했습니다.',
-  appPivotOverlapSource:
-    '피벗 테이블 출력 영역이 원본 데이터 영역과 겹칩니다 — 다른 대상 셀을 선택하십시오.',
+  appPivotOverlapSource: '피벗 테이블이 원본 데이터와 겹칩니다. 다른 대상 셀을 선택하십시오.',
   appPivotOverlapExisting: '피벗 테이블 출력 영역이 대상 시트의 기존 피벗 테이블과 겹칩니다.',
   appPivotOverlapSession:
     '피벗 테이블 출력 영역이 이번 세션에서 만든 피벗 테이블 "{name}"과(와) 겹칩니다.',

@@ -53,7 +53,7 @@ export const vi = {
   appDocLargeSpellOff:
     'Tài liệu lớn ({blocks} đoạn văn): kiểm tra chính tả khi nhập đang tắt — bật lại trong Xem lại › Chính tả',
   appFontsMissing: 'Thiếu phông chữ trong tài liệu: {names} (đang hiển thị phông chữ thay thế)',
-  appNewDocCreated: 'Đã tạo tài liệu trống. Mô tả nội dung cần tạo trong ngăn AI ở bên trái.',
+  appNewDocCreated: 'Đã tạo tài liệu trống. Mô tả nội dung cần viết trong ngăn AI.',
   appNewFailed: 'Tạo tài liệu thất bại: {error}',
   appSaveFailed: 'Lưu thất bại: {error}',
   appSectionBreakInserted: 'Đã chèn dấu ngắt phần ({type})',
