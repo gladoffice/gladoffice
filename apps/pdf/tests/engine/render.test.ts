@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { deviceScale, rasterSize, renderPage, renderThumbnail } from '@/engine/pdfium/render';

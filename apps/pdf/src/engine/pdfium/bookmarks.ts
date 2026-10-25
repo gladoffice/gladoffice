@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Read and rewrite the document outline (bookmarks). */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';

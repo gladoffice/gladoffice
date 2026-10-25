@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { documentStore } from '@/app/stores/documentStore';
 import { makeFixture } from './helpers/fixtures';

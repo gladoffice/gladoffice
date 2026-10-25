@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** PDF pages → PNG files. */
 import type { PdfDocument } from '../pdfium/document';
 import { renderPage } from '../pdfium/render';

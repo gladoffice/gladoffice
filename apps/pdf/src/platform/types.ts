@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * What the editor needs from its host. In GladOffice the shell owns the open
  * document, tabs, recent files and saving it; the editor only asks the host

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { href } from './paths'
 /**
  * The compiler (design SPEC section 11): profile + fragment library + calculation + fixed

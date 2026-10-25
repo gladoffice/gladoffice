@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import type { Page } from '@/engine/text/model/Page';
 import type { TextRun } from '@/engine/text/model/TextRun';

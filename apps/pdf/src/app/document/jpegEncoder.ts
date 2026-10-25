@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Browser JPEG encoder for the compressor (canvas.toBlob); null when unavailable. */
 export async function encodeJpegInBrowser(
   rgba: Uint8Array,

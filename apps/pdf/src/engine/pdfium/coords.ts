@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Device (CSS pixel) ↔ page (PDF user space) conversions that honour /Rotate and CropBox. */
 import type { PdfDocument } from './document';
 import { readF64, withAlloc } from './memory';

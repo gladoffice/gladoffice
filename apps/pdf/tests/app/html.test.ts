@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sanitizeHtml, safeStyle } from '@/engine/convert/html/sanitize';
 import { pageSlices } from '@/engine/convert/html';

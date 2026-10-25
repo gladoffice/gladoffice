@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Temperament vectors, similarity and the derived dials (design SPEC sections 2 and 9). */
 import { AXES, type Vector } from './data'
 

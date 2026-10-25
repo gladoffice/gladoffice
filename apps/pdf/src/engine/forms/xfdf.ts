@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** XFDF import/export of form field values. */
 import type { PdfDocument } from '../pdfium/document';
 import { allFields, FIELD, setFieldValue } from '../pdfium/forms';

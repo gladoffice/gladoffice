@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Quiz cards (design SPEC section 5): everything a card shows, as data. A card is the round's
  * fixed values (every other dimension at the current inference) with one dimension replaced by

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Serialises PDFium render work on the main thread so that scrolling stays
  * responsive: one job per frame, visible pages before thumbnails, and jobs

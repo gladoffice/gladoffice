@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Detached CMS/PKCS#7 signatures (node-forge). */
 import forge from 'node-forge';
 import type { DigitalId } from './pkcs12';

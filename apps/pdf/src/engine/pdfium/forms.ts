@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';

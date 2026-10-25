@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Small helpers for moving data across the wasm boundary. */
 import { PdfError } from '../errors';
 import type { Pdfium } from './module';

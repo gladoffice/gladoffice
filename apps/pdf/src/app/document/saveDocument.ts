@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { countSignatures } from '@/engine/sign/verify';
 

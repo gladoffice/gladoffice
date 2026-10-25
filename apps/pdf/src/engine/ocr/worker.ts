@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** tesseract.js driver: PNG in, word boxes out. */
 import { createWorker, OEM, type Worker } from 'tesseract.js';
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Text selection geometry, copy and search on a page. */
 import type { PdfDocument } from './document';
 import type { Rect } from './links';

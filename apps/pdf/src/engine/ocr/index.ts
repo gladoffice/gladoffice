@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** OCR: render → recognise → invisible text layer. */
 import type { PdfDocument } from '../pdfium/document';
 import { extractPageText } from '../pdfium/text';

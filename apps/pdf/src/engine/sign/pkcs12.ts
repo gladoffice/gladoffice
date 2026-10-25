@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Digital IDs: PKCS#12 loading and self-signed creation (node-forge). */
 import forge from 'node-forge';
 import { PdfError } from '../errors';

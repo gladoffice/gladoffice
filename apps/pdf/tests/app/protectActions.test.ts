@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';

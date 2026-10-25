@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { PROMPT_LANGS, PROMPT_ONLY_LANGS } from '../src/core/i18n'
 import { STRINGS } from '../src/core/strings'
 import { describe, expect, test } from 'vitest'

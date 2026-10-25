@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Shrink a document: resample oversized images, drop metadata, rewrite. */
 import type { PdfDocument } from './document';
 import { FPDF_PAGEOBJ_IMAGE } from './text';

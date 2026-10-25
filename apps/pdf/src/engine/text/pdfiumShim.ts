@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Compatibility layer for the Stirling-derived editor core: the handful of
  * helpers it imported from Stirling's `pdfiumService`, implemented on top of

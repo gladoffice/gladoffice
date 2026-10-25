@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Document information dictionary (metadata). */
 import type { PdfDocument } from './document';
 import { readUtf16, readUtf8, withUtf16 } from './memory';

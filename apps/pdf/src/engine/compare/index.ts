@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { PdfDocument } from '../pdfium/document';
 import { renderPage, type RenderedBitmap } from '../pdfium/render';
 import { extractPageText } from '../pdfium/text';

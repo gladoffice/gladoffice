@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Password protection and permissions. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';

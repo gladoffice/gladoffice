@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Compact a full PDFium save after redaction. Only objects reachable from the
  * trailer survive; removed annotations/fields are pruned from dictionaries and

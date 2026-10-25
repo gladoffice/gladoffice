@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Injection points for things the editor core must not know how to obtain
  * itself: the fallback font programs, the font subsetter and the CJK region.

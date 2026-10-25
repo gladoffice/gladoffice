@@ -29,8 +29,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] One Chromium motion regression from the full E2E run; rerun WebKit when the machine is idle (2026-10-24)
 - [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
 - [ ] Release checks: Lighthouse ≥ 95, 21-language layout matrix (the `THIRD-PARTY-NOTICES.txt` review is done, 2026-10-25, branch feat/qa-notices; what it left is the next two items) (2026-10-14) — spec: docs/spec/quality.md
-- [ ] Notices: the PDFium wasm (`@embedpdf/pdfium`) statically bundles FreeType (FTL), libpng, zlib, openjpeg and probably libjpeg-turbo and lcms2, whose licences `THIRD-PARTY-NOTICES.txt` lacks; add them as reviewed supplements in `tools/web-notices/` (2026-10-25)
-- [ ] Notices: 236 `apps/pdf` and 35 `packages/stylepick` source files have no `SPDX-License-Identifier` line; `packages/pptx-engine/src/vendor/mtx` (MPL-2.0) needs the owner's nod that the repository counts as its source offer (2026-10-25)
+- [ ] Notices: the PDFium wasm also links Anti-Grain Geometry 2.3, fast_float, dragonbox and bigint (PDFium `third_party/`) and Abseil; check which are in `pdfium.wasm` and add their licence texts to the `@embedpdf/pdfium@2.15.1` supplements (2026-10-25)
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] Privacy page in the other 18 languages (Sonnet translates after the owner reviews English and Chinese) (2026-10-15) — spec: docs/spec/site-pages.md
 - [ ] TheGallery: translate the page text of the ten websites (2026-10-23) — spec: docs/spec/template-semantics.md
@@ -44,6 +43,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
+- [ ] Decide: `packages/pptx-engine/src/vendor/mtx` is MPL-2.0; does the repository count as its source offer in `THIRD-PARTY-NOTICES.txt` (2026-10-25)
 - [ ] Listen to classical batch 2 (87 previews, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (177 previews, the 35 OMR pieces first) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Near-ground cut-out: sample page ready for the owner, `cutout-sample-20261025/index.html` next to the repository (32 pictures from 30 pages; near-ground cut out 8, skipped 24); the full run (~9 h) waits for the owner's look (2026-10-25) — branch: feat/cutout-near-ground
@@ -75,6 +75,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Notices: the PDFium wasm (`@embedpdf/pdfium` 2.15.1) links FreeType 2.14.1 (FTL, with its credit line), libpng 1.6.43, zlib 1.3.1, OpenJPEG 2.5.4, libjpeg-turbo 3.1.0 and Little CMS 2.15 (Emscripten 3.1.70 runtime); the exact texts are reviewed supplements in `tools/web-notices/` and in `THIRD-PARTY-NOTICES.txt` (2026-10-25) — commit: 49ab8c3d98
+- [x] Notices: `SPDX-License-Identifier: Apache-2.0` first line added to 259 `apps/pdf` and `packages/stylepick` TypeScript sources and 3 `apps/pdf` stylesheets (generated stylepick snapshots and the LibreOffice HTML fixture left alone) (2026-10-25) — commit: ec1a61d2f0
 - [x] QA: post-deploy smoke script `tools/smoke-deploy.mjs` (headers incl. CORP on `/web-present*`, font/template/picture sites, converter, files of each kind, a `.doc`, a template, stale-chunk reload); 15 of 15 pass on the local multi-server build (2026-10-25) — spec: docs/spec/quality.md — commit: fbfc5f6fa6
 - [x] E2E for hover-lift, pane splitters and motion policy: `hover-lift`, `pane-splitters`, `motion-policy` specs, 18 pass on Chromium (2026-10-25) — spec: docs/spec/motion.md — commit: 3844c318a8
 - [x] QA: data safety audit: every editor shares the shell's recovery copies (1.2 s after an edit, every 15 s, at once when hidden); crash E2E for Sheets, Slides, Design, PDF, Code and Music, offline first open for Design and Music; three gaps listed above (2026-10-25) — spec: docs/spec/quality.md — commit: 1ba3f83f13

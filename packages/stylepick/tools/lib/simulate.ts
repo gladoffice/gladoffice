@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Click through a whole taste-test session with a seeded "user" (tests and tools). */
 import { createRng } from '../../src/core/prng'
 import {

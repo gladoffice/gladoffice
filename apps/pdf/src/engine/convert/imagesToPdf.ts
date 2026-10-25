@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Images → PDF: one page per image, JPEG passthrough when possible. */
 import { PdfDocument } from '../pdfium/document';
 import { A4, LETTER, createBlankDocument } from '../pdfium/create';

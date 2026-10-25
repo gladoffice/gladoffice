@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Printing: render the pages to images inside a hidden iframe and call its print(). */
 import { renderPages } from '@/engine/convert';
 import { blocked, readDocument } from './runDocumentOp';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Redaction: mark text/areas with /Redact annotations and apply (true content removal). */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';

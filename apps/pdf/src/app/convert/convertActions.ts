@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Convert tab actions: images ↔ PDF, text, image extraction, Office export, OCR. */
 import { zipSync } from 'fflate';
 import {

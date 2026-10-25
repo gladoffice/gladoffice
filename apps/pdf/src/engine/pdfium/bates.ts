@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Sequential Bates labels in displayed page coordinates, including rotated pages. */
 import type { PdfDocument } from './document';
 import type { PageNumberPosition } from './decorations';

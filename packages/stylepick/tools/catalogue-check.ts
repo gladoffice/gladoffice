@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Check a catalogue scope file (tasks/claude/catalogue/styles-<scope>.json) and the fragments of
  * its ids as if they were already merged into data/styles.json (M7). Also checks the

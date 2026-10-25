@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { compactRedactedPdf } from '@/engine/pdfdoc/compact';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Headless editing session: the glue between `PdfDocument`, the ported
  * `EditorDocument`/`EditorStore` and the save-time repairs. Used by the app's

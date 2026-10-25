@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // A full rewrite by PDFium lists only the objects it wrote: an object dropped
 // by an edit (a replaced content stream) leaves a hole in the numbering, and the
 // cross-reference table skips it ("0 8", then "9 45"). Poppler, and so most Linux

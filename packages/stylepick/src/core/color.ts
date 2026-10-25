@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Colour maths for the design module (design SPEC section 6). Everything is computed in
  * OKLCH and converted to sRGB at the end; out-of-gamut colours lose chroma only.

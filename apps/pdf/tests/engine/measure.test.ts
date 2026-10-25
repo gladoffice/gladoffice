@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { addMeasurement, calibratedRatio, measurementValue } from '@/engine/measure';
 import { PdfDocument } from '@/engine/pdfium/document';

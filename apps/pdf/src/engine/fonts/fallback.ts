@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Font programs for editing, decorations and OCR (docs/spec/fonts.md, PDF editor).
  *

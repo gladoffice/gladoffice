@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Class sources are this app's own files (the build runs from apps/web). */
 @import 'tailwindcss' source('../');
 

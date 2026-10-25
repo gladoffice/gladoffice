@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Design module data checks (design SPEC section 15 "Data checks"): unique ids, existing
  * references, stimulus plan ↔ catalogue, fragment pairs. Fragment content checks

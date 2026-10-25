@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Search keywords for styles and synonyms for the 16 tag poles (DECISIONS B42), stored apart
  * from `styles.json` in `data/keywords/<lang>.json`. English is the master list; every

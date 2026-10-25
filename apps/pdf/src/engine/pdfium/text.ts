@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Text extraction helpers built on FPDFText_*; also used by search (M4). */
 import type { PdfDocument } from './document';
 import { readUtf8, withAlloc } from './memory';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Link annotations: list, add, remove. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';

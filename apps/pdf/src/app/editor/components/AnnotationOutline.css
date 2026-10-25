@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Annotation-backed text: visible on the canvas, outside the editable model. */
 .pdf-editor-annotation-outline {
   border: 1px dashed color-mix(in srgb, var(--c-text-subtle) 55%, transparent);

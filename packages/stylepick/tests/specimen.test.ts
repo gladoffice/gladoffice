@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Design SPEC section 15, control variables: within a round, cards differ only on the round's
  * dimension. Checked over many simulated sessions with the real stimulus manifest, including
