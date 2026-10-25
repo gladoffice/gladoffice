@@ -210,7 +210,12 @@
       "invalidFile": "“{{name}}” אינו קובץ PDF תקין.",
       "unsupportedSecurity": "“{{name}}” משתמש במטפל אבטחה שאינו נתמך.",
       "outOfMemory": "“{{name}}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור כרטיסיות אחרות ונסה שוב.",
-      "unexpected": "לא ניתן היה להשלים את הפעולה. נסה שוב."
+      "unexpected": "לא ניתן היה להשלים את הפעולה. נסה שוב.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "עמודים",

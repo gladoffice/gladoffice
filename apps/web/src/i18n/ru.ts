@@ -117,6 +117,16 @@ export default {
     'Не удалось загрузить редактор. Проверьте подключение и повторите попытку. Чтобы редактор открывался без сети, его нужно хотя бы раз загрузить онлайн.',
   couldNotOpenTitle: 'Не удалось открыть {name}',
   tryAgain: 'Повторить',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: 'Редактор не готов.',
   editorTimeout:
     'Сохранение заняло слишком много времени. Вкладка по-прежнему открыта; повторите попытку.',

@@ -118,6 +118,16 @@ export default {
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',
   couldNotOpenTitle: '{name} kan niet worden geopend',
   tryAgain: 'Opnieuw proberen',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: 'De editor is niet klaar.',
   editorTimeout: 'Het opslaan duurde te lang. Je tabblad is nog open; probeer het opnieuw.',
   tabClosed: 'Het tabblad is gesloten.',

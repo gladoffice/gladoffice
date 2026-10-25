@@ -120,6 +120,16 @@ export default {
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',
   couldNotOpenTitle: 'Impossible d’ouvrir {name}',
   tryAgain: 'Réessayer',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: 'L’éditeur n’est pas prêt.',
   editorTimeout:
     'L’enregistrement a pris trop de temps. Votre onglet est toujours ouvert ; veuillez réessayer.',

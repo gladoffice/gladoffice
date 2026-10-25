@@ -30,6 +30,7 @@ import {
   supportedExtensions,
 } from '../file-kind'
 import { messageForError } from './error-message'
+import { errorDetails } from '@gladoffice/platform/error-report'
 import { fromTemplate, isTemplate } from '../templates'
 import { downloadEditor, prefetchEditor } from '../prefetch'
 import {
@@ -104,6 +105,8 @@ export class Tab {
    * load in time (the panel says so in the current language); otherwise the reason.
    */
   failure = $state<string | true | undefined>()
+  /** the stack of the error behind `failure`, for Copy error details (docs/spec/quality.md) */
+  failureStack?: string | undefined
   /** Mount identity is never saved or restored with a tab. */
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
@@ -752,7 +755,9 @@ export function downloadCaption(tab: Tab): string {
 function armLoading(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
   tab.loadingTimer = window.setTimeout(() => {
-    if (!tab.closed) tab.failure = true
+    if (tab.closed) return
+    tab.failure = true
+    tab.failureStack = undefined
   }, 15_000)
 }
 function stopLoading(tab: Tab): void {
@@ -855,6 +860,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     } else if (data.type === 'failed') {
       // the editor cannot open its file, perhaps after it mounted: the tab saves nothing
       tab.failure = data.message
+      tab.failureStack = data.stack
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)
     }
@@ -1081,7 +1087,8 @@ export async function mountInPage(
     receiveMounted({ type: 'mounted' })
   } catch (error) {
     if (isStaleChunkError(error)) receiveMounted({ type: 'stale-build' })
-    receiveMounted({ type: 'failed', message: messageForError(error) })
+    const { stack } = errorDetails(error)
+    receiveMounted({ type: 'failed', message: messageForError(error), ...(stack ? { stack } : {}) })
   }
 }
 

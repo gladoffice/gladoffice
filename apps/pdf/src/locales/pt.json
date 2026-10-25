@@ -210,7 +210,12 @@
       "invalidFile": "\"{{name}}\" não é um arquivo PDF válido.",
       "unsupportedSecurity": "\"{{name}}\" usa um manipulador de segurança que não é compatível.",
       "outOfMemory": "\"{{name}}\" é grande demais para ser aberto com a memória disponível. Feche outras guias e tente novamente.",
-      "unexpected": "Não foi possível concluir a operação. Tente novamente."
+      "unexpected": "Não foi possível concluir a operação. Tente novamente.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "Páginas",

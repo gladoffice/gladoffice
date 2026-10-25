@@ -117,6 +117,16 @@ export default {
     'โหลดตัวแก้ไขไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง ต้องโหลดตัวแก้ไขขณะออนไลน์อย่างน้อยหนึ่งครั้งก่อนจึงจะเปิดแบบออฟไลน์ได้',
   couldNotOpenTitle: 'เปิด {name} ไม่ได้',
   tryAgain: 'ลองอีกครั้ง',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: 'ตัวแก้ไขยังไม่พร้อม',
   editorTimeout: 'การบันทึกใช้เวลานานเกินไป แท็บยังเปิดอยู่ โปรดลองอีกครั้ง',
   tabClosed: 'แท็บถูกปิดแล้ว',

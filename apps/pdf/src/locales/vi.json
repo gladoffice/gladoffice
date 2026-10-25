@@ -210,7 +210,12 @@
       "invalidFile": "\"{{name}}\" không phải là tệp PDF hợp lệ.",
       "unsupportedSecurity": "\"{{name}}\" dùng trình xử lý bảo mật không được hỗ trợ.",
       "outOfMemory": "\"{{name}}\" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các thẻ khác và thử lại.",
-      "unexpected": "Không thể hoàn tất thao tác. Hãy thử lại."
+      "unexpected": "Không thể hoàn tất thao tác. Hãy thử lại.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "Trang",

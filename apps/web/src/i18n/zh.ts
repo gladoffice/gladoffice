@@ -114,6 +114,16 @@ export default {
     '编辑器无法加载。请检查网络连接后重试。编辑器需要先在联网时加载过一次，才能离线打开。',
   couldNotOpenTitle: '无法打开{name}',
   tryAgain: '重试',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: '编辑器尚未就绪。',
   editorTimeout: '编辑器保存超时。标签页仍然打开着，请重试。',
   tabClosed: '标签页已关闭。',

@@ -5,6 +5,7 @@
   import { pageEditors } from '../page-editors'
   import ImportStrip from './ImportStrip.svelte'
   import EditorChoiceStrip from './EditorChoiceStrip.svelte'
+  import ErrorReport from './ErrorReport.svelte'
   import {
     workspace,
     retryTab,
@@ -40,6 +41,13 @@
       <h2>{t('couldNotOpenTitle', { name: tab.title })}</h2>
       <p dir="auto">{tab.failure === true ? t('editorLoadFailed') : tab.failure}</p>
       <button class="primary-button" onclick={() => retryTab(tab)}>{t('tryAgain')}</button>
+      <ErrorReport
+        error={() => ({
+          editor: tab.kind,
+          message: tab.failure === true ? t('editorLoadFailed') : (tab.failure ?? ''),
+          stack: tab.failureStack,
+        })}
+      />
     </div>
   {:else if !tab.mounted && !tab.openingProgress}
     <div class="editor-loading">

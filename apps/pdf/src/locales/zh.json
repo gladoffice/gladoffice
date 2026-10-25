@@ -210,7 +210,12 @@
       "invalidFile": "“{{name}}”不是有效的PDF文件。",
       "unsupportedSecurity": "“{{name}}”使用了不受支持的安全处理程序。",
       "outOfMemory": "“{{name}}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。",
-      "unexpected": "无法完成此操作，请重试。"
+      "unexpected": "无法完成此操作，请重试。",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "页面",

@@ -210,7 +210,12 @@
       "invalidFile": "“{{name}}” ليس ملف PDF صالحًا.",
       "unsupportedSecurity": "“{{name}}” يستخدم معالج حماية غير مدعوم.",
       "outOfMemory": "“{{name}}” كبير جدًا بحيث لا يمكن فتحه بالذاكرة المتاحة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.",
-      "unexpected": "تعذّر إكمال هذه العملية. حاول مرة أخرى."
+      "unexpected": "تعذّر إكمال هذه العملية. حاول مرة أخرى.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "الصفحات",

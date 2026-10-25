@@ -210,7 +210,12 @@
       "invalidFile": "「{{name}}」は有効なPDFファイルではありません。",
       "unsupportedSecurity": "「{{name}}」はサポートされていないセキュリティ ハンドラーを使用しています。",
       "outOfMemory": "「{{name}}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。",
-      "unexpected": "完了できませんでした。もう一度お試しください。"
+      "unexpected": "完了できませんでした。もう一度お試しください。",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "ページ",

@@ -118,6 +118,16 @@ export default {
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
   tryAgain: '다시 시도',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: '편집기가 아직 준비되지 않았습니다.',
   editorTimeout: '편집기 저장 시간이 너무 오래 걸렸습니다. 탭은 열려 있으니 다시 시도하세요.',
   tabClosed: '탭이 닫혔습니다.',

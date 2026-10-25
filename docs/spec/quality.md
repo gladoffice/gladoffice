@@ -242,6 +242,38 @@ preview worker, within its gzip budget`.
 - **Licence headers and inventory:** `bun run licenses` and
   `tools/gen-web-notices.mjs`.
 
+## Bug reports
+
+GladOffice has no telemetry: nothing about an error leaves the device unless the user
+sends it. Where the user meets an error, a **Copy error details** button puts a plain-text
+report on the clipboard and the screen says where to send it: GitHub Issues
+(`https://github.com/gladoffice/gladoffice/issues`) or `contact@gladoffice.com`. The
+report holds the app version (with its commit), the browser's user agent, the interface
+language, the editor (or "shell"), the time, the error message and, when there is one, its
+stack (at most 4,000 characters). It never holds document content, file bytes or AI keys,
+and copying makes no request. The user pastes it and sees what is sent.
+
+- **Where.** The tab's failure panel ("Could not open …", shell.md › Opening) shows the
+  button and the two addresses under Try again; an error notice (role `alert`) has the
+  button beside Dismiss; a part of the shell that fails to render (Home) is
+  replaced by a crash panel with Try again, the button and the addresses, and the open
+  editors keep running; the PDF editor's error dialog has the button and the addresses
+  next to OK.
+- After a copy the shell says "Error details copied" with an **Open GitHub Issues**
+  action (a link the user follows; no request is made for them). When the clipboard
+  refuses, it says so and still names both addresses.
+- The builder is `formatErrorReport` in `@gladoffice/platform` (shared by the shell and
+  the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
+- Acceptance (unit): `an error report names version, browser, editor and error, and no
+document content` (`packages/platform/tests/error-report.test.ts`), `a long stack is
+cut`, `an error report reads a thrown string or object`, `copying an error report falls
+back to a selected text area`; `the failure panel copies an error report with the
+editor's stack` (`apps/web/tests/components/error-report-ui.test.ts`), `an error notice
+offers Copy error details; a status notice does not`, `a crashed part of the shell
+shows the crash panel and recovers with Try again`; `an editor that fails to start sends
+its stack to the shell` (`apps/web/tests/editor-runtime-failure.test.ts`); `the PDF error
+dialog copies an error report` (`apps/pdf/tests/app/error-dialog-report.test.ts`).
+
 ## Release checks (manual, before each release)
 
 - Real BYOK CORS check with each provider (needs paid keys).
