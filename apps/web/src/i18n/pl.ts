@@ -118,6 +118,16 @@ export default {
     'Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie. Edytor musi zostać raz wczytany online, zanim będzie można go otworzyć offline.',
   couldNotOpenTitle: 'Nie można otworzyć: {name}',
   tryAgain: 'Spróbuj ponownie',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: 'Edytor nie jest gotowy.',
   editorTimeout: 'Zapisywanie trwało zbyt długo. Karta jest nadal otwarta; spróbuj ponownie.',
   tabClosed: 'Karta została zamknięta.',

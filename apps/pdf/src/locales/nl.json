@@ -210,7 +210,12 @@
       "invalidFile": "“{{name}}” is geen geldig PDF-bestand.",
       "unsupportedSecurity": "“{{name}}” gebruikt een beveiligingshandler die niet wordt ondersteund.",
       "outOfMemory": "“{{name}}” is te groot om te openen met het beschikbare geheugen. Sluit andere tabbladen en probeer het opnieuw.",
-      "unexpected": "Dit kon niet worden voltooid. Probeer het opnieuw."
+      "unexpected": "Dit kon niet worden voltooid. Probeer het opnieuw.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "Pagina’s",

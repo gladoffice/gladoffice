@@ -294,6 +294,89 @@ preview worker, within its gzip budget`.
 http://127.0.0.1:4182/,http://127.0.0.1:4183/ --font http://127.0.0.1:4184/`. All 15
    checks passed so on 2026-10-25.
 
+## Bug reports
+
+GladOffice has no telemetry: nothing about an error leaves the device unless the user
+sends it. Where the user meets an error, a **Copy error details** button puts a plain-text
+report on the clipboard and the screen says where to send it: GitHub Issues
+(`https://github.com/gladoffice/gladoffice/issues`) or `contact@gladoffice.com`. The
+report holds the app version (with its commit), the browser's user agent, the interface
+language, the editor (or "shell"), the time, the error message and, when there is one, its
+stack (at most 4,000 characters). It never holds document content, file bytes or AI keys,
+and copying makes no request. The user pastes it and sees what is sent.
+
+- **Where.** The tab's failure panel ("Could not open …", shell.md › Opening) shows the
+  button and the two addresses under Try again; an error notice (role `alert`) has the
+  button beside Dismiss; a part of the shell that fails to render (Home) is
+  replaced by a crash panel with Try again, the button and the addresses, and the open
+  editors keep running; the PDF editor's error dialog has the button and the addresses
+  next to OK.
+- After a copy the shell says "Error details copied" with an **Open GitHub Issues**
+  action (a link the user follows; no request is made for them). When the clipboard
+  refuses, it says so and still names both addresses.
+- The builder is `formatErrorReport` in `@gladoffice/platform` (shared by the shell and
+  the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
+- Acceptance (unit): `an error report names version, browser, editor and error, and no
+document content` (`packages/platform/tests/error-report.test.ts`), `a long stack is
+cut`, `an error report reads a thrown string or object`, `copying an error report falls
+back to a selected text area`; `the failure panel copies an error report with the
+editor's stack` (`apps/web/tests/components/error-report-ui.test.ts`), `an error notice
+offers Copy error details; a status notice does not`, `a crashed part of the shell
+shows the crash panel and recovers with Try again`; `an editor that fails to start sends
+its stack to the shell` (`apps/web/tests/editor-runtime-failure.test.ts`); `the PDF error
+dialog copies an error report` (`apps/pdf/tests/app/error-dialog-report.test.ts`).
+
+## Data safety
+
+What survives when the browser crashes, the tab is discarded or the connection drops
+(audit 2026-10-25). Every editor (Docs, Sheets, Slides, Design, Website & App, PDF, Code
+& Text, Music) uses the shell's one recovery path (shell.md › Recovery); no editor keeps
+drafts of its own.
+
+- **Recovery copies.** An edit reports `dirty`; 1.2 s later the shell asks the editor for
+  a background capture and writes it to IndexedDB (`gladoffice-browser-v1`, store
+  `autosaves`), as the editor would save it. Dirty tabs are captured again every 15 s and
+  whenever the page is hidden (`visibilitychange`), so a tab the browser discards or a
+  phone kills in the background has a copy of everything typed before it was hidden. A
+  new document gets its first copy 1.8 s after it mounts. After the first copy the shell
+  asks once for persistent storage. Docs (body text), Sheets, Slides, Design, PDF, Code
+  and Music report each edit; Docs settings outside the text (page colour, sections)
+  report the change of the dirty state only, and the 15 s capture covers later ones.
+- **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
+  and the copies are already stored. On the next start each tab comes back, unsaved
+  when its copy differs from its saved file; copies no tab claims are offered in one
+  notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
+- **Deferred captures.** A background capture waits while it would interrupt the user:
+  Sheets while a cell is being edited or a pointer is down, Slides while a focused text
+  box is edited or a pointer is down, Docs while a header, footer or text box is edited
+  in place. Leaving the window or the edit lets it run; until then a crash loses that
+  draft.
+- **Failures are shown.** A copy that cannot be written (storage full, blocked) is an
+  error notice once per message, and the tab stays unsaved. Storage that cannot open at
+  all is a notice at start.
+- **Offline.** The service worker keeps the shell and every editor's files once fetched;
+  after the first visit the shell prefetches all editors when idle (not on Save-Data or
+  2G), so each opens offline for the first time. Offline, these need the network unless
+  used before: templates, library pictures and fonts from their sites, the office
+  converter (.doc, .xls, .ppt, .odt…), OCR languages, interface languages never loaded,
+  and the AI provider. Opening an editor that never downloaded shows the failure panel
+  with Try again. Saving works offline (File System Access or a download).
+- **Limits.** Copies live in this browser profile only. Safari removes a site's storage
+  after seven days without a visit unless the app is installed; clearing site data
+  removes them in every browser. A private window keeps them until it closes.
+- Acceptance (unit, `apps/web/tests/workspace-recovery.test.ts`): `an edit gets a
+recovery copy within two seconds`, `a hidden page writes the recovery copy at once`,
+  `edits after the first are still copied every 15 seconds`, `an unsaved new document
+comes back after a crash`, `a recovery copy that cannot be written is reported once
+and the tab stays unsaved`; with the existing Recovery tests in shell.md.
+- Acceptance (E2E, Chromium, `e2e/web/data-safety.spec.ts`): `<kind>: an unsaved edit
+survives a browser crash` for Sheets, Slides, Design, PDF, Code & Text and Music (the
+  page closes without `beforeunload`; a new page in the same profile restores the tab
+  unsaved with the edit); Docs: `docs: unsaved edits survive a reload and still ask to
+save on close` (`e2e/web/corpus.spec.ts`). Offline first opens: `<kind>: prefetched on
+Home, then created for the first time offline` (`e2e/web/offline.spec.ts`) for Docs,
+  Sheets, Slides, Design, Code & Text and Music.
+
 ## Release checks (manual, before each release)
 
 - Real BYOK CORS check with each provider (needs paid keys).

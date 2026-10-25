@@ -115,6 +115,16 @@ export default {
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
   tryAgain: 'إعادة المحاولة',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: 'المحرر ليس جاهزًا.',
   editorTimeout:
     'استغرق الحفظ وقتًا طويلًا. لا تزال علامة التبويب مفتوحة؛ يُرجى المحاولة مرة أخرى.',

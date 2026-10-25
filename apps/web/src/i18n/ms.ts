@@ -118,6 +118,16 @@ export default {
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
   tryAgain: 'Cuba lagi',
+  copyErrorDetails: 'Copy error details',
+  errorReportWhere: 'Send the copied details to',
+  githubIssues: 'GitHub Issues',
+  errorDetailsCopied:
+    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+  errorDetailsCopyFailed:
+    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+  openIssues: 'Open GitHub Issues',
+  crashTitle: 'This part of GladOffice stopped working',
+  crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
   editorNotReady: 'Editor belum sedia.',
   editorTimeout: 'Penyimpanan mengambil masa terlalu lama. Tab anda masih dibuka; sila cuba lagi.',
   tabClosed: 'Tab telah ditutup.',

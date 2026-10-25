@@ -17,6 +17,7 @@
   import { newRoute } from './new-links'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
+  import CrashBoundary from './components/CrashBoundary.svelte'
   import EditorPanel from './components/EditorPanel.svelte'
   import Notices from './components/Notices.svelte'
   import Dialogs from './components/Dialogs.svelte'
@@ -146,7 +147,8 @@
 <Notices />
 <div class="workspace-body">
   <main id="panels">
-    <Home />
+    <!-- docs/spec/quality.md, Bug reports: a broken Home never takes the editors with it -->
+    <CrashBoundary hidden={workspace.active !== 'home'}><Home /></CrashBoundary>
     <!-- in the order tabs were opened: a moved frame would reload its editor -->
     {#each panelOrder() as tab (tab.id)}
       <EditorPanel {tab} />

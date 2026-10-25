@@ -210,7 +210,12 @@
       "invalidFile": "Plik „{{name}}” nie jest prawidłowym plikiem PDF.",
       "unsupportedSecurity": "Plik „{{name}}” używa nieobsługiwanego modułu zabezpieczeń.",
       "outOfMemory": "Plik „{{name}}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.",
-      "unexpected": "Nie udało się tego ukończyć. Spróbuj ponownie."
+      "unexpected": "Nie udało się tego ukończyć. Spróbuj ponownie.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "Strony",

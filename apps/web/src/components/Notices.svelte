@@ -3,6 +3,8 @@
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { notices, dismiss, noticeText } from '../lib/notices.svelte'
+  import { copyErrorDetails } from '../lib/bug-report'
+  import { activeTab } from '../lib/workspace.svelte'
 </script>
 
 <div id="notices" class="notices" aria-live="polite">
@@ -18,6 +20,17 @@
           }}>{noticeText(action.label)}</button
         >
       {/each}
+      {#if notice.error}
+        <!-- docs/spec/quality.md, Bug reports -->
+        <button
+          class="quiet-button"
+          onclick={() =>
+            void copyErrorDetails({
+              editor: activeTab()?.kind,
+              message: noticeText(notice.message),
+            })}>{t('copyErrorDetails')}</button
+        >
+      {/if}
       <button class="icon-button" aria-label={t('dismiss')} onclick={() => dismiss(notice.id)}
         >{@html icon('close')}</button
       >

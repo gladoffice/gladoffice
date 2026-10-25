@@ -210,7 +210,12 @@
       "invalidFile": "„{{name}}“ ist keine gültige PDF-Datei.",
       "unsupportedSecurity": "„{{name}}“ verwendet einen nicht unterstützten Sicherheitshandler.",
       "outOfMemory": "„{{name}}“ ist zu groß, um mit dem verfügbaren Speicher geöffnet zu werden. Schließen Sie andere Tabs und versuchen Sie es erneut.",
-      "unexpected": "Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut."
+      "unexpected": "Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "Seiten",

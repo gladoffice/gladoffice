@@ -25,6 +25,7 @@ import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError } from './stale-build'
+import { errorDetails } from '@gladoffice/platform/error-report'
 import type { DesignService } from '@gladoffice/artboard/style-service'
 import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
@@ -299,7 +300,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   } catch (error) {
     files?.dispose()
     if (isStaleChunkError(error)) send({ type: 'stale-build' })
-    send({ type: 'failed', message: messageForError(error) })
+    const { stack } = errorDetails(error)
+    send({ type: 'failed', message: messageForError(error), ...(stack ? { stack } : {}) })
   }
 })
 

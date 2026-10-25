@@ -210,7 +210,12 @@
       "invalidFile": "\"{{name}}\" bukan fail PDF yang sah.",
       "unsupportedSecurity": "\"{{name}}\" menggunakan pengendali keselamatan yang tidak disokong.",
       "outOfMemory": "\"{{name}}\" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.",
-      "unexpected": "Ini tidak dapat diselesaikan. Cuba lagi."
+      "unexpected": "Ini tidak dapat diselesaikan. Cuba lagi.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "Halaman",

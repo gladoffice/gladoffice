@@ -173,6 +173,9 @@ for (const item of [
   { kind: 'sheets' as const, action: 'New Sheet', ready: '#univer-container canvas' },
   { kind: 'slides' as const, action: 'New Slides', ready: '[data-slide-rail]' },
   { kind: 'code' as const, action: 'New Text', ready: '.cm-content' },
+  // docs/spec/quality.md, Data safety: every editor opens offline after the first visit
+  { kind: 'design' as const, action: 'New Design', ready: '[data-artboard-page]' },
+  { kind: 'music' as const, action: 'New Song', ready: '.music-paper' },
 ]) {
   test(`${item.kind}: prefetched on Home, then created for the first time offline`, async ({
     page,

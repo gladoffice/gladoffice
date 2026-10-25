@@ -210,7 +210,12 @@
       "invalidFile": "„{{name}}“ není platný soubor PDF.",
       "unsupportedSecurity": "„{{name}}“ používá nepodporovaný bezpečnostní modul.",
       "outOfMemory": "Soubor „{{name}}“ je příliš velký pro otevření s dostupnou pamětí. Zavřete ostatní karty a zkuste to znovu.",
-      "unexpected": "Tuto akci se nepodařilo dokončit. Zkuste to znovu."
+      "unexpected": "Tuto akci se nepodařilo dokončit. Zkuste to znovu.",
+      "copyDetails": "Copy error details",
+      "copied": "Error details copied.",
+      "copyFailed": "The error details could not be copied.",
+      "reportWhere": "Send the copied details to",
+      "githubIssues": "GitHub Issues"
     },
     "scope": {
       "title": "Stránky",

@@ -10,7 +10,8 @@
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",
-    "./rulers": "./src/rulers.ts"
+    "./rulers": "./src/rulers.ts",
+    "./error-report": "./src/error-report.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

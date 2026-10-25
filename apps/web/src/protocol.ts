@@ -106,6 +106,8 @@ export type EditorToShell =
       cancelled?: boolean
       /** the editor has not loaded yet; the shell says so in the user's language */
       notReady?: boolean
+      /** an open failure's stack, for Copy error details (docs/spec/quality.md, Bug reports) */
+      stack?: string
     }
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
