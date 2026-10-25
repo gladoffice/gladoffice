@@ -29,7 +29,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
-- [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
 - [ ] Classical: one listening page per batch for the owner (2026-10-25)
 
 ### In progress
@@ -66,6 +65,7 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 
 ### Done
 
+- [x] Re-balance the 1,100 library pieces for the compressed master: one common track gain each to −16.5 dBFS RMS with the compressor; outside the gate 54 → 0, RMS 5–95 % spread 3.1 → 0.8 dB (`packages/music-library/REBALANCE.md`) (2026-10-25) — spec: docs/spec/music-library.md — commit: f2b1253dda, 3c0f0e9aef
 - [x] Dot B07–B10: the 49 placements Dot could not cut out show their cut-outs (41 new pictures, BiRefNet; only `src` changes) (2026-10-25) — commit: 9e5f26bc64
 - [x] Picture subjects for 4,295 manifest pictures (Codex Astra), library rebuilt; stylepick `picker-subjects` passes (2026-10-25)
 - [x] Template panel "apply to every page, keeping content" re-applies the template style through the same code path as AI `apply_template` (owner decision) (2026-10-25) — spec: docs/spec/ai.md — commit: e001d6eba5
