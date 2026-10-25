@@ -52,5 +52,6 @@ describe('mcp http session cap', () => {
     expect(health.sessions).toBe(100)
     // the oldest session was evicted server-side: further calls on it fail
     await expect(first.listTools()).rejects.toThrow()
-  })
+    // 101 connections: about 7 s idle, minutes on a loaded machine
+  }, 300_000)
 })

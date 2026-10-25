@@ -14,6 +14,9 @@ export default defineConfig({
           include: ['tests/**/*.test.ts'],
           exclude: ['tests/components/**'],
           environment: 'node',
+          // the editor-runtime tests import it inside the test, after their globals; on a
+          // loaded machine its first transform alone passes the 5 s default
+          testTimeout: 30_000,
         },
       },
       // Svelte components compile for the client; the shell project imports rune
@@ -33,6 +36,7 @@ export default defineConfig({
           name: 'components',
           include: ['tests/components/**/*.test.ts'],
           environment: 'jsdom',
+          testTimeout: 30_000,
         },
       },
     ],

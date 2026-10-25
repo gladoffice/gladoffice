@@ -69,8 +69,10 @@ describe('taste-test engine', () => {
     expect(next!.candidates.every((c) => c.image)).toBe(true)
   })
 
-  test('many seeds: rounds follow the rules', () => {
-    for (let seed = 0; seed < 40; seed++) {
+  // one test per seed, so each has the whole time limit even on a loaded machine
+  test.each(Array.from({ length: 40 }, (_, seed) => seed))(
+    'many seeds: rounds follow the rules (seed %i)',
+    (seed) => {
       const played = play(simulate(seed * 7919, seed))
       for (const { round } of played.rounds) {
         const values = round.candidates.map((c) => c.value)
@@ -88,8 +90,8 @@ describe('taste-test engine', () => {
       if (scheme === 'from-image' || scheme === 'from-style') expect(ids).not.toContain('5')
       if (played.scores.top('motion') === 'showcase') expect(ids).toContain('10b')
       else expect(ids).not.toContain('10b')
-    }
-  })
+    },
+  )
 
   test('skipping motion leaves it free', () => {
     const played = play(simulate(5, 5, { skipMotion: true }))
