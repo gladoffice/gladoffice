@@ -2379,6 +2379,12 @@
     .gladoffice-artboard .sm\:items-center {
       align-items: center;
     }
+    .gladoffice-artboard .sm\:gap-1\.5 {
+      gap: calc(var(--spacing) * 1.5);
+    }
+    .gladoffice-artboard .sm\:gap-2 {
+      gap: calc(var(--spacing) * 2);
+    }
     .gladoffice-artboard .sm\:rounded-2xl {
       border-radius: var(--radius-2xl);
     }

@@ -51,7 +51,7 @@
 </script>
 
 <header
-  class="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-surface px-2 sm:px-3"
+  class="flex h-12 shrink-0 items-center gap-1 border-b border-ink-100 bg-surface px-2 sm:gap-1.5 sm:px-3"
 >
   {#if config.request}
     {@const request = config.request}
@@ -104,8 +104,8 @@
     <Icon icon={Redo2} size={16} />
   </IconBtn>
 
-  <!-- right cluster -->
-  <div class="ml-auto flex shrink-0 items-center gap-2">
+  <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen -->
+  <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
     {#if preview.offered}
       <!-- a website's preview width (loaded when first shown) -->
       {#await import('../responsive/WidthSwitch.svelte') then { default: WidthSwitch }}
