@@ -61,7 +61,6 @@
 - [ ] 审阅隐私页英文和中文 (2026-10-15)
 - [ ] 手动检查：Chrome/Edge 原生保存、Safari（macOS、iOS）(2026-10-15)
 - [ ] 在 PowerPoint 里看：手绘线、SVG 填充、空相框、新切换和动画 (2026-10-22)
-- [ ] 写信请 TypeSafe 把 `https://gladoffice.com` 加进 CORS 白名单 (2026-10-16)
 - [ ] 有空时听一遍全部合成声音的对照页，标 OK 或重做 (2026-10-24)
 
 ### After launch
