@@ -16,7 +16,7 @@
 - [ ] CLI `music render` FLAC/PDF/PNG and ABC in `convert`/`create_music` (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
-- [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md
+- [ ] Auto layout for the 449 websites without it (Dot B, B07–B10): 251 converted (205 pass at 1280/768/390, 46 need export fixes), 198 need a hand pass (Codex, job prompt ready) (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [ ] Four auto-animate snapshot tests fail on `next` (seen during the B07–B10 import) (2026-10-25)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
