@@ -636,6 +636,31 @@ describe('saving and the unsaved state', () => {
     }
   })
 
+  it('a slide or design text edit is captured as typed and stays open', async () => {
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'note', text: 'Draft' })])
+    editor.startTextEdit('note')
+    editor.setEditedText('note', [{ runs: [{ text: 'A long paragraph typed so far' }] }])
+    flushSync()
+    const file = await handle.save({ background: true })
+    flushSync()
+    const saved = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
+    expect(saved.pages[0]!.elements.find((e) => e.id === 'note')).toMatchObject({
+      text: 'A long paragraph typed so far',
+    })
+    // the capture neither closed the edit nor ended its undo step
+    expect(editor.editingTextId).toBe('note')
+    editor.setEditedText('note', [{ runs: [{ text: 'A long paragraph typed so far, and more' }] }])
+    editor.stopTextEdit()
+    // the whole edit, before and after the capture, is one undo step
+    editor.undo()
+    expect(editor.doc.pages[0]!.elements.find((e) => e.id === 'note')).toMatchObject({
+      text: 'Draft',
+    })
+    handle.dispose()
+  })
+
   it('a background (recovery) capture leaves the design unsaved', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
