@@ -73,6 +73,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Music selection: a chord's notehead selects that note alone (Delete, arrows, drag, copy act on it; the stem selects the chord; Alt+Shift+↑/↓ walks the chord), Esc / an empty click / a second click on a selected bar clear the selection, the loop range is its own state with its own band, a new Marks icon; `delete_note {pitch}` and `move_notes` pitch refs in music-core (2026-10-25) — spec: docs/spec/music.md — branch: feat/music-select — commit: 35adcaebfa
 - [x] QA: post-deploy smoke script `tools/smoke-deploy.mjs` (headers incl. CORP on `/web-present*`, font/template/picture sites, converter, files of each kind, a `.doc`, a template, stale-chunk reload); 15 of 15 pass on the local multi-server build (2026-10-25) — spec: docs/spec/quality.md — commit: fbfc5f6fa6
 - [x] E2E for hover-lift, pane splitters and motion policy: `hover-lift`, `pane-splitters`, `motion-policy` specs, 18 pass on Chromium (2026-10-25) — spec: docs/spec/motion.md — commit: 3844c318a8
 - [x] Classical batch 2 without OMR: 87 pieces with previews, 175 to Beta (needs OMR), 7 without a usable source, 1 import blocked (Ravel, Jeux d'eau) (2026-10-25) — report: music-library/classical/top500/report.md
