@@ -3796,12 +3796,17 @@ Two fields PowerPoint decks need most, both optional and absent by default
   the canvas and every export agree. Cropping the picture in the editor goes back to
   cover-fit.
 - `serializeDoc` writes schema 3 and `parseGladOfficeFile` reads only schema 3 (earlier
-  schemas never shipped). Unknown values are dropped.
+  schemas never shipped). Unknown values are dropped. Groups nest at most 64 deep, the
+  cap PowerPoint import keeps: grouping does not nest deeper, and a deeper file is not a
+  design file, refused before anything recurses into it (it overflowed the stack).
 - PPTX import reads both (no more `text.vertical-align` approximation); export writes
   `anchor` and `show="0"`.
 - **Acceptance:**
   - `gladoffice schema 3 keeps hidden slides and vertical alignment`
   - `rejects an earlier schema`
+  - `opens groups nested 64 deep, as PowerPoint import keeps them`,
+    `rejects groups nested 65 deep as not a design file`,
+    `grouping stops where a group would nest deeper than a design file holds`
   - `a fixed-height text box aligns its text top, middle or bottom`
   - `hidden slides are skipped when presenting`
   - `pptx anchors and hidden slides round-trip`

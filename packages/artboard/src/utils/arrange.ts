@@ -7,6 +7,7 @@
  */
 import type { ArtboardDocument, GroupElement, Page } from '../types'
 import { elementAabb, rectCenter, rotatePoint, unionRects } from './geometry'
+import { groupDepth, MAX_GROUP_DEPTH } from './group-depth'
 import { pageHeight } from './pages'
 import { keepSections } from '../sections/sections'
 
@@ -42,12 +43,14 @@ export function reorderElements(page: Page, ids: string[], op: ReorderOp): void 
 
 /**
  * Group the top-level elements `ids` (at least two) as `groupId`, where the topmost of
- * them was; false when fewer than two of them are top-level elements of the page.
+ * them was; false when fewer than two of them are top-level elements of the page, or
+ * when the new group would nest deeper than a design file may hold.
  */
 export function groupElements(page: Page, ids: string[], groupId: string): boolean {
   const sel = new Set(ids)
   const members = page.elements.filter((e) => sel.has(e.id))
   if (members.length < 2) return false
+  if (members.some((m) => groupDepth(m) >= MAX_GROUP_DEPTH)) return false
   const bbox = unionRects(members.map(elementAabb))
   const topIndex = page.elements.findIndex((e) => e.id === members[members.length - 1]!.id)
   const children = members.map((m) => ({ ...m, x: m.x - bbox.x, y: m.y - bbox.y }))

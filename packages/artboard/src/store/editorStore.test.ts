@@ -103,6 +103,25 @@ describe('elements & history', () => {
 })
 
 describe('grouping', () => {
+  it('grouping stops where a group would nest deeper than a design file holds', () => {
+    // 64 groups deep around a shape, the deepest a .glad file opens
+    let deep: ShapeElement | GroupElement = createShape({ x: 0, y: 0, width: 10, height: 10 })
+    for (let i = 0; i < 64; i++)
+      deep = {
+        ...deep,
+        id: `g${i}`,
+        type: 'group',
+        rotation: 0,
+        opacity: 1,
+        children: [deep],
+      } as GroupElement
+    const other = createShape({ x: 50, y: 50, width: 10, height: 10 })
+    store().addElements([deep, other])
+    store().select([deep.id, other.id])
+    store().groupSelection()
+    expect(store().doc.pages[0].elements.map((e) => e.id)).toEqual([deep.id, other.id])
+  })
+
   it('group keeps page-space positions, ungroup restores them', () => {
     const a = createShape({ x: 100, y: 100, width: 50, height: 50 })
     const b = createShape({ x: 300, y: 200, width: 80, height: 40 })
