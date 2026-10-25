@@ -1812,7 +1812,23 @@ per sample; an unrolled feedback-delay-network reverb instead of the first FFT
 convolution (5 s for the sample); after an edit, only the changed span's reverb
 difference is computed (the reverb is linear), cut 1.5 × the decay after it ends.
 
-Playback latency (2026-10-25, the Canon, Chromium, this machine under load ~20; PLACEHOLDER).
+Playback latency (Progressive playback), measured 2026-10-25 on the library's Canon (4:32,
+six tracks) in headless Chromium, on this shared machine under a load average of 12-32
+(other agents' builds and OMR runs), from the click on Play to the first
+`AudioBufferSourceNode.start`, clicking as soon as the score is drawn:
+
+| What                                           | Before (one full render) | After (progressive) |
+| ---------------------------------------------- | ------------------------ | ------------------- |
+| Open the Canon, press Play, production preview | 29.3-30.5 s              | 159-161 ms          |
+| Piano → violin on a track, press Play, preview | 21.8-25.0 s              | 342-385 ms          |
+| Open the Canon, press Play, dev server         | 36.6 s                   | 139-366 ms          |
+| Piano → violin, press Play, dev server         | 22.4 s                   | 200-492 ms          |
+| Seek to 1:00 right after an instrument change  | (no seeking)             | 147-1,360 ms        |
+
+The four data files the Canon needs take 70-670 ms to fetch the first time (in parallel,
+before Play since they are preloaded); the whole render still takes 18-49 s here (the
+spectral strings), but it now runs behind playback. The e2e test logs the latency
+(`music Canon plays within a second, shows preparing, and seeks to 1:00`).
 
 ## Out of scope for phase 1
 

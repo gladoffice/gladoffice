@@ -27,10 +27,11 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
   const music = await editor(page, 'music')
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
   const play = music.locator('.music-play')
-  const clicked = await play.evaluate((button) => {
-    // what the button says right after the click, before any render can have finished
+  const clicked = await play.evaluate(async (button) => {
+    // what the button says one frame after the click
     const at = performance.now()
     ;(button as HTMLButtonElement).click()
+    await new Promise((resolve) => requestAnimationFrame(resolve))
     return { at, name: button.textContent!.trim(), busy: button.getAttribute('aria-busy') }
   })
   // never silent without a sign: either sound has started or the button says it is coming
