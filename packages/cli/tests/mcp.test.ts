@@ -216,6 +216,7 @@ describe('mcp server', () => {
     sheet_apply: 'sheets',
     slides_apply: 'slides',
     design_apply: 'design',
+    music_apply: 'music',
   }
   const opsParam = async (tool: string): Promise<Schema> => {
     const { tools } = await client.listTools()
@@ -267,8 +268,9 @@ describe('mcp server', () => {
     const bytes = JSON.stringify(list).length
     // The apply tools list their ops by name and the guide tool gives the fields
     // (docs/spec/agent-editors.md, Guides and the token budget): 45 KB, about 11k tokens,
-    // down from 114 KB when every op's schema was advertised (2026-10-17).
-    expect(bytes).toBeLessThanOrEqual(48 * 1024)
+    // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
+    // tools add 7.6 KB (2026-10-25: 55.0 KB).
+    expect(bytes).toBeLessThanOrEqual(56 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 
@@ -405,6 +407,82 @@ describe('mcp server', () => {
     const clean = await call('slides_apply', { file: pptx, ops: [textbox(0, 'seven')] })
     expect(clean.isError).toBe(false)
     expect(clean.content).toHaveLength(1)
+  })
+
+  it('mcp music tools: create, apply, check, render and convert over the protocol', async () => {
+    const instructions = client.getInstructions() ?? ''
+    expect(instructions).toContain(
+      'music_read → guide("music", <group>) → music_apply → music_check → music_render',
+    )
+    const { tools } = await client.listTools()
+    for (const name of [
+      'music_read',
+      'music_apply',
+      'music_check',
+      'create_music',
+      'music_render',
+      'music_harmonize',
+      'music_library_search',
+      'music_library_open',
+    ])
+      expect(tools.map((t) => t.name)).toContain(name)
+    const song = join(dir, 'mcp-song.gladmusic')
+    const created = await call('create_music', {
+      out: song,
+      key: 'G major',
+      bpm: 90,
+      style: 'ballad',
+    })
+    expect(created.isError, created.text).toBe(false)
+    const read = await call('music_read', { file: song })
+    expect(read.json().detail.text).toContain('Tempo 90 BPM, G major, 4/4')
+    const melody = {
+      op: 'paste',
+      section: 'a',
+      bar: 1,
+      clip: {
+        format: 'gladmusic-clip',
+        version: 1,
+        kind: 'notes',
+        events: [67, 67, 74, 74].map((pitch) => ({ pitch, dur: { base: 4 } })),
+      },
+    }
+    const applied = await call('music_apply', {
+      file: song,
+      ops: [melody, { op: 'harmonize', section: 'a', toBar: 1 }],
+    })
+    expect(applied.isError, applied.text).toBe(false)
+    expect(applied.json().detail.check.errors).toBe(0)
+    const rejected = await call('music_apply', { file: song, ops: [{ op: 'set_tempo', bpm: 3 }] })
+    expect(rejected.isError).toBe(true)
+    expect(rejected.json()).toMatchObject({ error: 'unknown_op' })
+    expect(rejected.json().message).toMatch(/^op 0 \(set_tempo\) rejected/)
+    const check = await call('music_check', { file: song })
+    expect(check.json().detail.counts.error).toBe(0)
+    const harmony = await call('music_harmonize', { file: song, section: 'a', to_bar: 1 })
+    expect(harmony.json().detail.chords[0].symbol).toBe('G')
+    const wav = join(dir, 'mcp-song.wav')
+    const rendered = await call('music_render', { file: song, out: wav, end: 2 })
+    expect(rendered.isError, rendered.text).toBe(false)
+    expect(rendered.json().detail.silent).toBe(false)
+    expect(readFileSync(wav).subarray(0, 4).toString()).toBe('RIFF')
+    const xml = await call('convert', { file: song, to: 'musicxml' })
+    expect(xml.isError, xml.text).toBe(false)
+    expect(readFileSync(join(dir, 'mcp-song.musicxml'), 'utf8')).toContain('<score-partwise')
+    const back = await call('convert', {
+      file: join(dir, 'mcp-song.musicxml'),
+      to: 'gladmusic',
+      out: join(dir, 'back.gladmusic'),
+    })
+    expect(back.isError, back.text).toBe(false)
+    const found = await call('music_library_search', { query: 'piano', limit: 2 })
+    const id = found.json().detail.pieces[0].id as string
+    const opened = await call('music_library_open', { id, out: join(dir, 'lib.gladmusic') })
+    expect(opened.isError, opened.text).toBe(false)
+    const guide = await call('guide', { domain: 'music', topic: 'tracks' })
+    expect(guide.text).toContain('freeze_track')
+    const resource = await client.readResource({ uri: 'gladoffice://guide/music' })
+    expect((resource.contents[0] as { text: string }).text).toContain('set_lyrics')
   })
 
   it('serves the guides as plain text tools and as resources', async () => {

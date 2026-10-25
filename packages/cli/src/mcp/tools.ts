@@ -404,8 +404,18 @@ export const TOOLS: ToolSpec[] = [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
       'scale',
-      { key: 'rulers', kind: 'boolean', defaultOn: true, description: 'rulers in points (default true)' },
-      { key: 'ruler_grid', option: 'ruler-grid', kind: 'boolean', description: 'a faint grid on the rulers' },
+      {
+        key: 'rulers',
+        kind: 'boolean',
+        defaultOn: true,
+        description: 'rulers in points (default true)',
+      },
+      {
+        key: 'ruler_grid',
+        option: 'ruler-grid',
+        kind: 'boolean',
+        description: 'a faint grid on the rulers',
+      },
       'grid',
       'cols',
       'tile',
@@ -579,14 +589,145 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'music_read',
+    command: 'music',
+    verb: 'read',
+    readOnly: true,
+    description:
+      "A .gladmusic score: a summary and the score as text (the music editor AI's view): tracks, then each section bar by bar, chords as symbol@beat, notes as pitch/duration (r rest, ~ tie). music_apply targets its section ids and 1-based bars and notes.",
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [{ key: 'section', description: 'only this section id' }],
+  },
+  {
+    name: 'music_apply',
+    command: 'music',
+    verb: 'apply',
+    description:
+      'Edit a .gladmusic score with a batch of ops, advertised by name: read guide("music", <group>) for their fields before the first use. ' +
+      READ_THEN_APPLY +
+      'Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. detail.check counts the checker findings.',
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'music-ops',
+        description: 'JSON array of music ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'music_check',
+    command: 'music',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track.',
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+  },
+  {
+    name: 'create_music',
+    command: 'music',
+    verb: 'create',
+    description:
+      'Create a song (.gladmusic) from the starter: chords with pad, arpeggio, bass and drums playing and an empty melody track to write with music_apply. Ready-made music: music_library_search.',
+    options: [
+      { key: 'out', description: 'output .gladmusic path (required)', required: true },
+      'title',
+      { key: 'key', description: '"D major", "A minor" (default C major)' },
+      { key: 'bpm', kind: 'number', description: 'tempo (default by style)' },
+      { key: 'meter', description: '3/4, 6/8 (default 4/4)' },
+      {
+        key: 'chords',
+        description:
+          '"C G Am F" one bar each, or bars split by | ("C | G | Am F"); default C G Am F twice',
+      },
+      {
+        key: 'style',
+        choices: ['pop', 'ballad', 'ambient', 'piano'],
+        description: 'the band (default pop)',
+      },
+      'force',
+    ],
+  },
+  {
+    name: 'music_render',
+    command: 'music',
+    verb: 'render',
+    readOnly: true,
+    description:
+      "Render a .gladmusic score to WAV or MP3 with the music editor's synthesizer; detail has seconds, peak and RMS dBFS and silent. Ogg, FLAC and PDF/PNG are not available here.",
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      { key: 'out', description: 'output .wav or .mp3 path (required)', required: true },
+      { key: 'format', choices: ['wav', 'mp3'], description: 'default: the out extension' },
+      { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16)' },
+      { key: 'start', kind: 'number', description: 'seconds' },
+      { key: 'end', kind: 'number', description: 'seconds' },
+      'force',
+    ],
+  },
+  {
+    name: 'music_harmonize',
+    command: 'music',
+    verb: 'harmonize',
+    readOnly: true,
+    description:
+      'Chords suggested from the melody of a section: per slot bar, beat, degree, score and alternatives. Changes nothing; the harmonize or set_chord ops apply them.',
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      { key: 'section', description: 'section id', required: true },
+      { key: 'bar', kind: 'integer', description: 'first bar' },
+      { key: 'to_bar', option: 'to-bar', kind: 'integer', description: 'last bar' },
+      { key: 'track', description: 'melody track' },
+      { key: 'voice', kind: 'integer', description: '1-8' },
+    ],
+  },
+  {
+    name: 'music_library_search',
+    command: 'music',
+    verb: 'search',
+    readOnly: true,
+    description:
+      'Search the GladOffice music library (about 1,100 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, instruments) and filters; each filter is a comma-separated list, any value matching. Then music_library_open.',
+    positionals: [{ key: 'query', description: 'words, any language', optional: true }],
+    options: [
+      { key: 'style', description: 'style ids, groups or regions' },
+      { key: 'mood', description: 'calm, happy, epic…' },
+      { key: 'use', description: 'video, podcast, game…' },
+      { key: 'instrument', description: 'piano, guitar…' },
+      { key: 'place', description: 'china, ireland…' },
+      { key: 'tempo', description: 'slow, medium, quick, fast' },
+      { key: 'length', description: 'short, medium, long' },
+      { key: 'loop', description: 'only seamless loops' },
+      'limit',
+      { key: 'lang', description: 'names in this language' },
+    ],
+  },
+  {
+    name: 'music_library_open',
+    command: 'music',
+    verb: 'open',
+    description: 'Copy a music library piece into a new .gladmusic file.',
+    positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
+    options: [
+      { key: 'out', description: 'output .gladmusic path (required)', required: true },
+      'force',
+    ],
+  },
+  {
     name: 'guide',
     command: 'guide',
     readOnly: true,
     plainText: true,
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design") or guide("text") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music' },
       {
         key: 'topic',
         description: 'a group, an op name, or for slides: design | spec',
