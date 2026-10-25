@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { brotliCompressSync, constants } from 'node:zlib'
+import { lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, shelfPool } from './shelf-core.mjs'
 
 /**
@@ -18,16 +20,52 @@ export const CATALOGUE_BUDGETS = {
 
 /**
  * The ceiling of one file below the template files by its path (`catalog/<category>.json`
- * and its names files, `search/<category>.json`, the per-language `search/lexicon.<lang>.json`
+ * and its names files, `search/<category>.json`, the per-language `search/lexicon.<lang>.<n>.json`
  * and `search/looks.<lang>.json`), or undefined for any other file.
  * @param {string} path
  * @returns {number | undefined}
  */
 export function categoryFileBudget(path) {
   if (/^catalog\/[a-z-]+(\.[a-zA-Z-]+)?\.json$/.test(path)) return CATALOGUE_BUDGETS.catalogue
-  if (/^search\/(lexicon|looks)\.[a-zA-Z-]+\.json$/.test(path)) return CATALOGUE_BUDGETS.shard
+  if (/^search\/(lexicon\.[a-zA-Z-]+\.\d+|looks\.[a-zA-Z-]+)\.json$/.test(path))
+    return CATALOGUE_BUDGETS.shard
   if (/^search\/[a-z-]+\.json$/.test(path)) return CATALOGUE_BUDGETS.search
   return undefined
+}
+
+/** @param {Record<string, string[]>} shard */
+function shardBytes(shard) {
+  const data = Buffer.from(JSON.stringify(shard))
+  return brotliCompressSync(data, {
+    params: {
+      [constants.BROTLI_PARAM_QUALITY]: 11,
+      [constants.BROTLI_PARAM_SIZE_HINT]: data.length,
+    },
+  }).length
+}
+
+/**
+ * Stable term hashes, with more buckets whenever growth exceeds the unchanged ceiling.
+ * A concept can span buckets; each bucket holds only its own terms.
+ * @param {Record<string, string[]>} lexicon
+ * @returns {Record<string, string[]>[]}
+ */
+export function splitLexicon(lexicon) {
+  for (const [concept, terms] of Object.entries(lexicon))
+    for (const term of terms) {
+      const entry = { [concept]: [term] }
+      if (
+        Buffer.byteLength(JSON.stringify(entry)) >= CATALOGUE_BUDGETS.shard &&
+        shardBytes(entry) >= CATALOGUE_BUDGETS.shard
+      )
+        throw new Error(`Lexicon term for ${concept} exceeds 128 KiB Brotli; trim it`)
+    }
+  for (let count = 1; ; count *= 2) {
+    const shards = Array.from({ length: count }, () => ({}))
+    for (const [concept, terms] of Object.entries(lexicon))
+      for (const term of terms) (shards[lexiconBucket(term, count)][concept] ??= []).push(term)
+    if (shards.every((shard) => shardBytes(shard) < CATALOGUE_BUDGETS.shard)) return shards
+  }
 }
 
 /** Build tools and the CLI read category metadata without a monolithic catalogue. */
@@ -80,7 +118,7 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
         shelf.get(meta.id).add(lang)
       }
   }
-  // The lexicon, one shard per language for every category (`search/lexicon.<lang>.json`),
+  // The lexicon, numbered hash buckets per language for every category,
   // keeps only concepts whose English words all occur in the catalogue: a concept no
   // template can match (a style nobody uses yet) only costs bytes.
   const text = JSON.stringify([metas, extras])
@@ -98,12 +136,15 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   }
   for (const file of readdirSync(join(root, 'src/search')))
     if (/^lexicon(\..+)?\.json$/.test(file)) rmSync(join(root, 'src/search', file))
-  for (const [lang, shard] of Object.entries(lexicon))
-    write(
-      `search/lexicon.${lang}.json`,
-      Object.fromEntries(Object.entries(shard).filter(([concept]) => matches(concept))),
+  const counts = {}
+  for (const [lang, table] of Object.entries(lexicon)) {
+    const shards = splitLexicon(
+      Object.fromEntries(Object.entries(table).filter(([concept]) => matches(concept))),
     )
-  write('lexicon-langs.json', Object.keys(lexicon).sort())
+    shards.forEach((shard, n) => write(`search/lexicon.${lang}.${n}.json`, shard))
+    counts[lang] = shards.length
+  }
+  writeFileSync(join(root, 'src/lexicon-shards.json'), `${JSON.stringify(counts, null, 2)}\n`)
   write(
     'shelf.json',
     metas.filter((m) => shelf.has(m.id)).map((m) => shelfCard(m, shelf.get(m.id), names)),

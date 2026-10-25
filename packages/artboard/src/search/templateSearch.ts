@@ -3,6 +3,8 @@
 // Modified by GladOffice.
 import MiniSearch from 'minisearch'
 import type { TemplateMeta } from '../types'
+import { CJK_RE, MAX_CJK_WORD, foldDiacritics } from './lexicon-shards.mjs'
+export { foldDiacritics } from './lexicon-shards.mjs'
 
 /**
  * One search engine for everywhere templates are searched (web gallery and the
@@ -19,8 +21,6 @@ import type { TemplateMeta } from '../types'
  *   way, which makes substring-style CJK search behave naturally.
  */
 
-const CJK_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
-
 function cjkTokens(run: string): string[] {
   const tokens: string[] = []
   for (let i = 0; i < run.length; i++) {
@@ -33,11 +33,6 @@ function cjkTokens(run: string): string[] {
 // Thai, Lao, Myanmar and Khmer write without spaces between words
 const SEA_RE = /[฀-໿က-႟ក-៿]/
 const SEA_RUN_RE = /([฀-໿က-႟ក-៿]+)/
-
-/** Strip combining diacritics (U+0300–036F only, so Indic/Thai vowel signs survive) */
-export function foldDiacritics(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC')
-}
 
 const segmenters = new Map<string, Intl.Segmenter | null>()
 function seaWords(run: string): string[] {
@@ -212,8 +207,6 @@ const QUERY_STOPWORDS = new Set(
   ) // tr
     .split(/\s+/),
 )
-
-const MAX_CJK_WORD = 8
 
 /** words in the lexicon's longest term: the phrase window a query is matched with */
 const longestPhrase = (rev: Map<string, string[]>) => {

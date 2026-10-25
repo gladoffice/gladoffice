@@ -21,8 +21,8 @@ const dir = join(here, '..', 'lexicon')
 const concepts = JSON.parse(readFileSync(join(dir, 'concepts.json'), 'utf8'))
 /**
  * language → concept → that language's search terms for it. Languages are the UI's
- * codes (`zh-TW` for the generated Traditional Chinese), one shard each: a reader
- * downloads the shards of the languages they type in (docs/spec/architecture.md).
+ * codes (`zh-TW` for the generated Traditional Chinese). writeCatalog splits these
+ * into numbered hash buckets within the per-file budget (docs/spec/quality.md).
  */
 export function buildLexicon() {
   const MIN_COVERAGE = 0.95

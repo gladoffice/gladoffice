@@ -11,7 +11,7 @@ import type {
 import metas from './index.json'
 import featured from './featured.json'
 import shelf from './shelf.json'
-import lexiconLangs from './lexicon-langs.json'
+import lexiconShards from './lexicon-shards.json'
 import { resolveAssetRefs } from './assets'
 import { filesBase, pictureUrl } from './pictures'
 import {
@@ -150,26 +150,27 @@ export function loadNames(category: string, lang: string): Promise<Record<string
   return pending
 }
 
-/** Languages with a search lexicon shard (`search/lexicon.<lang>.json`). */
-export const LEXICON_LANGS: string[] = lexiconLangs
+/** Language → bucket count for `search/lexicon.<lang>.<n>.json`. */
+export const LEXICON_SHARDS: Record<string, number> = lexiconShards
 
 const lexicons = new Map<string, Promise<Record<string, string[]>>>()
 
 /**
- * One language's search lexicon (concept → its words in that language), shared by
- * every category and fetched once; `{}` for a language without one (English is the
+ * One numbered bucket of a language's lexicon, shared by every category and fetched
+ * once; `{}` for a language without one (English is the
  * concepts themselves).
  */
-export function loadLexicon(lang: string): Promise<Record<string, string[]>> {
-  if (!LEXICON_LANGS.includes(lang)) return Promise.resolve({})
-  let pending = lexicons.get(lang)
+export function loadLexicon(lang: string, shard: number): Promise<Record<string, string[]>> {
+  if (!LEXICON_SHARDS[lang]) return Promise.resolve({})
+  const key = `${lang}.${shard}`
+  let pending = lexicons.get(key)
   if (!pending) {
     pending = import.meta.env.GLADOFFICE_TEMPLATES_URL
-      ? readCategoryFile<Record<string, string[]>>(`search/lexicon.${lang}.json`)
-      : import('./catalog-bundled').then((m) => m.lexicon(lang))
-    lexicons.set(lang, pending)
+      ? readCategoryFile<Record<string, string[]>>(`search/lexicon.${key}.json`)
+      : import('./catalog-bundled').then((m) => m.lexicon(lang, shard))
+    lexicons.set(key, pending)
     // a failed fetch must not stick: the next search tries again
-    void pending.catch(() => lexicons.delete(lang))
+    void pending.catch(() => lexicons.delete(key))
   }
   return pending
 }
@@ -247,7 +248,7 @@ export const templateLibrary: TemplateLibrary = {
   loadSearchResources,
   loadLookNames,
   loadNames,
-  lexiconLangs: LEXICON_LANGS,
+  lexiconShards: LEXICON_SHARDS,
   loadLexicon,
   pictures,
 }

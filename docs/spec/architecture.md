@@ -536,8 +536,11 @@ the build check`), and when a build without the variable has no `dist/templates/
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
     `search/<category>.json`, and the multilingual lexicon, the same for every category,
-    in one shard per language, `search/lexicon.<lang>.json`, each fetched once when a
-    search needs that language (quality.md, Template catalogue); the Looks filter's names
+    in numbered hash buckets, `search/lexicon.<lang>.<n>.json`, with each language's
+    bucket count in `lexicon-shards.json`. Generation splits a language until every
+    bucket fits its unchanged budget; the browser and CLI load only the buckets needed
+    by the query's folded terms, phrases and CJK substrings, reusing each file
+    (quality.md, Template catalogue); the Looks filter's names
     in `search/looks.<lang>.json`, fetched when it first opens (template-semantics.md,
     Styles and looks). All are served alongside templates in either build mode and cached
     by the template service worker on use. Acceptance (`apps/web/tests/template-site.test.ts`):

@@ -89,15 +89,60 @@ it('loads category metadata and search data from the configured template files',
   ])
 })
 
-it('a lexicon shard is fetched once per language, none for English', async () => {
+it('a numbered lexicon shard is fetched once, none for English', async () => {
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
   const { loadLexicon } = await import('./index')
   const fetch = vi.fn(async (_url: URL) => new Response('{"poster":["ポスター"]}'))
   vi.stubGlobal('fetch', fetch)
-  expect(await loadLexicon('ja')).toEqual({ poster: ['ポスター'] })
-  await loadLexicon('ja')
-  expect(await loadLexicon('en')).toEqual({})
-  expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}search/lexicon.ja.json`])
+  expect(await loadLexicon('ja', 0)).toEqual({ poster: ['ポスター'] })
+  await loadLexicon('ja', 0)
+  expect(await loadLexicon('en', 0)).toEqual({})
+  expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}search/lexicon.ja.0.json`])
+})
+
+it('queries load only their numbered lexicon shards and reuse them', async () => {
+  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+  const { readFileSync } = await import('node:fs')
+  const { searchCatalog } = await import('../../artboard/src/gallery/catalogSearch')
+  const { loadLexicon, LEXICON_SHARDS } = await import('./index')
+  const count = LEXICON_SHARDS.th
+  expect(count).toBeGreaterThan(1)
+  const terms = Array.from({ length: count }, (_, n) => {
+    const table = JSON.parse(
+      readFileSync(new URL(`./search/lexicon.th.${n}.json`, import.meta.url), 'utf8'),
+    ) as Record<string, string[]>
+    return Object.entries(table).flatMap(([concept, words]) =>
+      words.filter((word) => /^[฀-๿]+$/.test(word)).map((word) => ({ concept, word })),
+    )[0]!
+  })
+  const metas = terms.map(({ concept }, i) => ({
+    id: `thai-${i}`,
+    name: concept,
+    tags: [concept],
+    category: 'poster',
+    width: 1,
+    height: 1,
+    palette: [],
+  }))
+  const library = {
+    index: metas,
+    loadCategory: async () => metas,
+    lexiconShards: LEXICON_SHARDS,
+    loadLexicon,
+  }
+  const fetch = vi.fn(
+    async (url: URL) =>
+      new Response(readFileSync(new URL(`.${url.pathname}`, import.meta.url), 'utf8')),
+  )
+  vi.stubGlobal('fetch', fetch)
+  for (let n = 0; n < count; n++) {
+    expect(await searchCatalog(library, terms[n].word, 'th')).toContain(`thai-${n}`)
+    expect(fetch.mock.calls.map(([url]) => String(url))).toEqual(
+      Array.from({ length: n + 1 }, (_, i) => `${site}search/lexicon.th.${i}.json`),
+    )
+  }
+  await searchCatalog(library, terms[0].word, 'th')
+  expect(fetch).toHaveBeenCalledTimes(count)
 })
 
 it('look names come in the reader language, English where it has none', async () => {

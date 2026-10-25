@@ -24,13 +24,43 @@ it('CLI category search reads only its category files', async () => {
   // its own category files, and the lexicon shards every category shares
   expect(
     files.every(
-      (path) => path.endsWith('/poster.json') || /\/search\/lexicon\.[\w-]+\.json$/.test(path),
+      (path) => path.endsWith('/poster.json') || /\/search\/lexicon\.[\w-]+\.\d+\.json$/.test(path),
     ),
   ).toBe(true)
 })
 
+it('CLI search reads only numbered lexicon shards needed by its query', async () => {
+  vi.resetModules()
+  vi.mocked(fs.readFileSync).mockClear()
+  const { run: freshRun } = await import('./helpers')
+  const result = await freshRun([
+    'design',
+    'search',
+    'geburtstagsfeier',
+    '--category',
+    'invitation',
+    '--json',
+  ])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.hits.length).toBeGreaterThan(0)
+  const files = vi
+    .mocked(fs.readFileSync)
+    .mock.calls.map(([path]) => String(path).replaceAll('\\', '/'))
+    .filter((path) => /\/search\/lexicon\./.test(path))
+  expect(files.some((path) => /lexicon\.de\.\d+\.json$/.test(path))).toBe(true)
+  expect(files.every((path) => /lexicon\.[\w-]+\.\d+\.json$/.test(path))).toBe(true)
+  expect(files.some((path) => /lexicon\.(th|zh|ja|ko)\./.test(path))).toBe(false)
+})
+
 it('CLI search reads the shared lexicon: a German word finds English-tagged templates', async () => {
-  const result = await run(['design', 'search', 'geburtstag', '--category', 'invitation', '--json'])
+  const result = await run([
+    'design',
+    'search',
+    'geburtstagsfeier',
+    '--category',
+    'invitation',
+    '--json',
+  ])
   expect(result.code, result.stdout).toBe(0)
   expect(result.json().detail.hits.length).toBeGreaterThan(0)
 })
