@@ -5,6 +5,7 @@ export {
   MAX_BARS,
   MAX_FORM,
   MAX_SECTIONS,
+  MAX_TRACKS,
   MusicFileError,
   gladmusicJsonSchema,
   parseMusicFile,
@@ -21,6 +22,7 @@ export {
   applyMusicOps,
   describeDuration,
   musicOpCatalogBody,
+  nudgePitch,
   parseDuration,
   usageOf,
   type MusicOp,
@@ -53,3 +55,36 @@ export type { ImportOptions, ImportResult, InterchangeNote } from './interchange
 export { HARMLESS, explainHarmless, harmlessEntry } from './interchange/report'
 export type { MixNote } from './interchange/import-mix'
 export { programForPreset, presetForProgram } from './interchange/gm'
+export {
+  CLIP_FORMAT,
+  CLIP_MIME,
+  CLIP_VERSION,
+  MUSICXML_CLIP_MIME,
+  clipFromMusicXml,
+  clipScore,
+  clipToMusicXml,
+  copySelection,
+  deleteSelectionOp,
+  parseClip,
+  type BarsClip,
+  type ClipBar,
+  type ClipSelection,
+  type MusicClip,
+  type NotesClip,
+} from './clipboard'
+export { splitLyrics, type LyricStep } from './lyrics'
+export {
+  suggestChords,
+  harmonyCandidates,
+  type ChordChoice,
+  type HarmonizeOptions,
+  type SuggestedChord,
+} from './harmonize'
+export {
+  clickBeats,
+  metronomeClicks,
+  renderMetronome,
+  type Click,
+  type MetronomeOptions,
+} from './metronome'
+export { DRUM_PARTS, TRACK_ROLES, type DrumPart, type TrackRoleName } from './tracks'

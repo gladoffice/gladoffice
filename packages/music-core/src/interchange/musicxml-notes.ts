@@ -6,12 +6,14 @@ import {
   type Ornament,
   type OrnamentType,
   DURATION_BASES,
+  LYRIC_VERSES,
   durationTicks,
   durationFor,
   fillTicks,
   validDuration,
   timeVoice,
   type Duration,
+  type Lyric,
   type NoteEvent,
   type Tuplet,
   type VoiceNo,
@@ -265,7 +267,8 @@ export function readNote(
       'approximated',
       'two-note tremolo without a 2:1 time modification drawn at its sounding value',
     )
-  if (child(node, 'lyric')) report('dropped', 'lyrics')
+  const lyric = readLyrics(node, midi !== null && !grace, report)
+  if (lyric) event.lyric = lyric
   for (const n of node.children)
     if (
       ![
@@ -317,6 +320,48 @@ export function readNote(
   }
 }
 
+/**
+ * A note's `<lyric>` elements as syllables (docs/spec/music.md, MusicXML › Lyrics): verse,
+ * syllabic, text joined over elisions, and a starting extend.
+ */
+function readLyrics(node: Xml, pitched: boolean, report: Report): Lyric[] | undefined {
+  const lyrics = children(node, 'lyric')
+  if (!lyrics.length) return undefined
+  if (!pitched) {
+    report('dropped', 'lyric on a rest or grace note')
+    return undefined
+  }
+  const out: Lyric[] = []
+  lyrics.forEach((l, i) => {
+    const n = Number(l.attrs.number)
+    const verse = Number.isInteger(n) && n >= 1 ? n : i + 1
+    if (verse > LYRIC_VERSES) return report('dropped', `lyric verse above ${LYRIC_VERSES}`)
+    if (out.some((x) => (x.verse ?? 1) === verse))
+      return report('dropped', 'second lyric of a verse')
+    let text = ''
+    for (const c of l.children) {
+      if (c.name === 'text') text += c.text
+      else if (c.name === 'elision') text += c.text || ' '
+    }
+    text = text.trim()
+    const extend = child(l, 'extend')
+    if (!text) return report('dropped', extend ? 'lyric extend stop' : 'lyric without text')
+    if (text.length > 40) {
+      text = text.slice(0, 40)
+      report('approximated', 'lyric text cut to 40 characters')
+    }
+    const syllabic = value(l, 'syllabic')
+    out.push({
+      text,
+      ...(verse !== 1 ? { verse } : {}),
+      ...(syllabic === 'begin' || syllabic === 'middle' || syllabic === 'end' ? { syllabic } : {}),
+      ...(extend && (extend.attrs.type ?? 'start') === 'start' ? { extend: true as const } : {}),
+    })
+  })
+  out.sort((a, b) => (a.verse ?? 1) - (b.verse ?? 1))
+  return out.length ? out : undefined
+}
+
 /** Merge only simultaneous notes explicitly marked chord by the source. */
 export function appendChord(previous: RawNote | undefined, note: RawNote, report: Report): boolean {
   if (
@@ -342,6 +387,12 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
   if (chordVel.some((v) => v !== first)) previous.event.chordVel = chordVel
   else delete previous.event.chordVel
   if (note.event.arp) previous.event.arp ??= note.event.arp
+  // a chord member's lyrics go to the chord when it has none for that verse
+  for (const l of note.event.lyric ?? [])
+    if (!previous.event.lyric?.some((p) => (p.verse ?? 1) === (l.verse ?? 1)))
+      previous.event.lyric = [...(previous.event.lyric ?? []), l].sort(
+        (a, b) => (a.verse ?? 1) - (b.verse ?? 1),
+      )
   previous.tied.push(...note.tied)
   // a tie on every pitch is `true`, on some of them the list of those pitches
   if (previous.tied.length === pitches.length + 1) previous.event.tie = true
@@ -369,6 +420,7 @@ export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {
       delete e.ottava
       delete e.words
       delete e.rehearsal
+      delete e.lyric
       if (e.slur?.start) {
         // the slur starts on the first fragment and ends on the last
         e.slur = e.slur.end ? { end: e.slur.end } : undefined

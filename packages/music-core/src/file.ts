@@ -9,6 +9,7 @@ import {
   BASIC_DYNAMICS,
   DURATION_BASES,
   DYNAMICS,
+  LYRIC_VERSES,
   ORNAMENTS,
   OTTAVAS,
   ornamentNeeds,
@@ -108,6 +109,12 @@ export const ottavaSchema = z.enum(OTTAVAS)
 export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
 export const arpSchema = z.enum(['up', 'down'])
+export const lyricSchema = z.strictObject({
+  text: z.string().min(1).max(40),
+  verse: z.number().int().min(1).max(LYRIC_VERSES).optional(),
+  syllabic: z.enum(['begin', 'middle', 'end']).optional(),
+  extend: z.literal(true).optional(),
+})
 export const rampSchema = z.strictObject({
   bpm: bpmSchema,
   bars: z.number().int().min(1).max(512),
@@ -149,6 +156,8 @@ export const noteEventSchema = z.strictObject({
     .min(1)
     .max(16)
     .optional(),
+  lyric: z.array(lyricSchema).min(1).max(LYRIC_VERSES).optional(),
+  blend: z.literal(true).optional(),
 })
 
 export const patternSchema = z.discriminatedUnion('role', [
@@ -458,7 +467,7 @@ export function schema3Path(doc: MusicDoc): string | undefined {
   return undefined
 }
 
-const EVENT_V4: (keyof NoteEvent)[] = ['arp', 'chordVel', 'pedalAt']
+const EVENT_V4: (keyof NoteEvent)[] = ['arp', 'chordVel', 'pedalAt', 'lyric', 'blend']
 
 /** The JSON path of the first schema 4 field or value the score uses, or undefined. */
 export function schema4Path(doc: MusicDoc): string | undefined {
@@ -646,6 +655,24 @@ export function validateReferences(doc: MusicDoc): void {
             )
           if (event.trem && (event.pitch === null || event.grace))
             throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
+          if (event.lyric) {
+            if (event.pitch === null)
+              throw new MusicFileError('a rest has no lyric', `${here}.lyric`)
+            const verses = event.lyric.map((l) => l.verse ?? 1)
+            if (verses.some((v, i) => i > 0 && v <= verses[i - 1]!))
+              throw new MusicFileError(
+                'a note has one syllable per verse, verses in increasing order',
+                `${here}.lyric`,
+              )
+          }
+          if (
+            event.blend &&
+            (event.pitch === null || event.grace || !event.chord || event.chordVel)
+          )
+            throw new MusicFileError(
+              'only a chord that takes time, without chordVel, can blend',
+              `${here}.blend`,
+            )
         })
         for (const voice of VOICE_NUMBERS) {
           const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
@@ -743,6 +770,17 @@ function canonical(doc: MusicDoc): MusicDoc {
     ...(e.arp ? { arp: e.arp } : {}),
     ...(e.chordVel ? { chordVel: [...e.chordVel] } : {}),
     ...(e.pedalAt ? { pedalAt: e.pedalAt.map((p) => ({ at: p.at, pedal: p.pedal })) } : {}),
+    ...(e.lyric
+      ? {
+          lyric: e.lyric.map((l) => ({
+            text: l.text,
+            ...(l.verse !== undefined && l.verse !== 1 ? { verse: l.verse } : {}),
+            ...(l.syllabic ? { syllabic: l.syllabic } : {}),
+            ...(l.extend ? { extend: true as const } : {}),
+          })),
+        }
+      : {}),
+    ...(e.blend ? { blend: true as const } : {}),
   })
   // voice by voice, each in its order
   const voiced = (events: NoteEvent[]) =>

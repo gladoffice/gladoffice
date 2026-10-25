@@ -56,7 +56,6 @@ export const HARMLESS: readonly {
     what: /^transposing instrument converted to sounding MIDI pitches$/,
     reason: 'written pitches stored at the pitch they sound',
   },
-  { id: 'lyrics', kind: 'dropped', what: /^lyrics$/, reason: 'lyrics are text' },
   { id: 'fingering', kind: 'dropped', what: /^fingering$/, reason: 'fingering is not sound' },
   {
     id: 'midi-meta',

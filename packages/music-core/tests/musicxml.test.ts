@@ -131,7 +131,6 @@ describe('MusicXML', () => {
     for (const what of [
       'fingering',
       'glissando',
-      'lyrics',
       'second ornament turn',
       'second ornament mordent',
     ])
@@ -324,7 +323,7 @@ describe('MusicXML', () => {
         .trim()
         .split('\n')
         .map((s) => JSON.parse(s))
-      expect(explained.find((l) => l.what === 'lyrics').explained).toMatch(
+      expect(explained.find((l) => l.what === 'fingering').explained).toMatch(
         /^harmless by rule: .*owner-delegated rule, 2026-10-24/,
       )
       expect(explained.find((l) => l.what === 'second ornament turn').explained).toBeUndefined()

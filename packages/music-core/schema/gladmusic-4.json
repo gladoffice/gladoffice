@@ -712,6 +712,46 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "lyric": {
+                          "minItems": 1,
+                          "maxItems": 8,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "verse": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 8
+                              },
+                              "syllabic": {
+                                "type": "string",
+                                "enum": [
+                                  "begin",
+                                  "middle",
+                                  "end"
+                                ]
+                              },
+                              "extend": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "blend": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
