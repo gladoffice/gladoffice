@@ -12,7 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Four web stylepick adapter tests fail on main (`stylepick-brief`, `stylepick-picker`: hashed brief bucket `…/brief/en/08.json` 404) — probably stale generated data after the gig-poster remap; also pdf `i18n-keys` and `mount` tests fail on main (2026-10-25)
+- [ ] Load flakes (pass alone, fail only with the whole suite on a busy box): sheets `xlsx-save-edits` "applies 100k inserts and 100k overwrites" (30 s budget), sheets `chrome-a11y` "Insert Icons colours are named" and `formula-descriptions` (dialog/chunk load), artboard `drawnReal` "1000 px line within budget", artboard suite's occasional `EnvironmentTeardownError` loading pptx-render after teardown (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
@@ -65,6 +65,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Tests on main: stylepick `DATA_HASH` regenerated after the screen-print remap (web `stylepick-brief`/`stylepick-picker` 404s); pdf `mount` resets the error dialog a broken-file test left open; pdf, sheets and artboard icon tests get suite-load timeouts (2026-10-25) — commit: c9861e9b93
+- [x] PDF comment margins: anchor rectangles worked out once per annotation change and rescaled for zoom, no longer loading every commented page on each zoom, language or selection change (2026-10-25) — commit: c9861e9b93
 - [x] Music: M4A export (AAC-LC through WebCodecs, MP4 by Mediabunny), shown only where the browser encodes AAC; no CLI M4A (2026-10-25) — spec: docs/spec/music.md — commit: d4fb9296f8
 - [x] pptx-artboard `motion.test` depth parallax: the test now expects written depths to move (spec 7.14; the code was right) (2026-10-25) — spec: docs/spec/motion.md — commit: da720f4925
 - [x] `bun audit` 21 → 2: dompurify 3.4.17, undici 7.30.1, fast-uri 3.1.9, MCP SDK 1.32.2 (hono, body-parser, ip-address follow), zod 4.6.7, vitest 4.1.12; left: `node-forge` 1.4.0 (no fix released; strict RSA verification covers it), `zod` 3.25.76 (dev-only, inside eslint-plugin-react-hooks and lighthouse's chromium-bidi; no 3.x fix) (2026-10-25) — commit: 72c88b2cd2
