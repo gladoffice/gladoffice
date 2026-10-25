@@ -175,7 +175,7 @@ for (const item of [
   { kind: 'code' as const, action: 'New Text', ready: '.cm-content' },
   // docs/spec/quality.md, Data safety: every editor opens offline after the first visit
   { kind: 'design' as const, action: 'New Design', ready: '[data-artboard-page]' },
-  { kind: 'music' as const, action: 'New Song', ready: '.music-paper' },
+  { kind: 'music' as const, action: 'New Score', ready: '.music-paper' },
 ]) {
   test(`${item.kind}: prefetched on Home, then created for the first time offline`, async ({
     page,

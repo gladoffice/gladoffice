@@ -235,7 +235,7 @@ test('music editor makes no third-party requests', async ({ page, baseURL }) => 
   page.on('request', (request) => {
     if (/bravura.*\.woff2/i.test(request.url())) fonts.push(request.url())
   })
-  await page.getByRole('button', { name: 'New Song', exact: true }).click()
+  await page.getByRole('button', { name: 'New Score', exact: true }).click()
   const music = await editor(page, 'music')
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
   await ready(music)

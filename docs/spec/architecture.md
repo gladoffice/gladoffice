@@ -779,7 +779,7 @@ and transitions GladOffice has`.
     (`slide`, `pptx`, `ppt`, `powerpoint`, `presentation`) → Slides; `pdf` → PDF;
     `design` → Design; `site` (`app`, `website`, `web`, `mobile`) → Website & App;
     `text` (`txt`, `md`, `markdown`, `code`; no `html`) → Code & Text; `music`
-    (`sound`, `song`) → Music.
+    (`sound`, `song`, `score`, `scores`) → Music & Scores.
   - A format alias decides the format of the first save: `pptx`, `ppt` and
     `powerpoint` save `.pptx`; `xlsx`, `xls` and `excel` save `.xlsx`; `docx` and
     `word` save `.docx`; `md` and `markdown` start a Markdown file. `/new/slides` and

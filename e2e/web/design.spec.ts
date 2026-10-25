@@ -441,7 +441,7 @@ test('home lists the eight categories in order', async ({ page }) => {
     'Website & App',
     'PDF',
     'Code & Text',
-    'Music',
+    'Music & Scores',
   ])
 })
 

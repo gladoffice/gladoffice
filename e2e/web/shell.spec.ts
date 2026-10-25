@@ -40,7 +40,7 @@ test('each create card names its file types in two bubbles, and the template edi
     '.musicxml',
     '.mxl',
   ])
-  await expect(lines('music', 'exportsOnly')).toHaveText(['.wav', '.ogg'])
+  await expect(lines('music', 'exportsOnly')).toHaveText(['.mp3', '.wav', '.flac', '.m4a', '.pdf'])
   await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(8)
   await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
   // not buttons: the default cursor
@@ -70,7 +70,7 @@ test('home is an immediately useful suite without accounts or external requests'
       name: 'Free Office directly in your browser, no account, no tracking.',
     }),
   ).toBeVisible()
-  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Song'])
+  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Score'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()

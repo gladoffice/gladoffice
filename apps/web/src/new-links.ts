@@ -46,7 +46,7 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['design', [['design']]],
   ['web', [['site'], ['app'], ['website'], ['web'], ['mobile']]],
   ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
-  ['music', [['music'], ['sound'], ['song']]],
+  ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
 ]
 const aliases = new Map<string, NewTarget>(
   table.flatMap(([category, names]) =>

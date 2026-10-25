@@ -2350,7 +2350,7 @@ fits every system in the page`, `music score hides accompaniment when the toggle
 
 ### New song
 
-New Song opens a starter, not an empty page (owner, 2026-10-23): eight bars in C major,
+New Score opens a starter, not an empty page (owner, 2026-10-23): eight bars in C major,
 4/4, chords C – G – Am – F twice, the default pad, arpeggio, bass and drum tracks
 playing, and an empty melody track, so Play makes music at once and only the melody is
 left to write (`apps/music/src/starter.ts`). While no notes track has a note, a banner

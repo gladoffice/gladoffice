@@ -32,7 +32,7 @@ it('new links name a document and its first format', () => {
     ]),
     ...['text', 'txt', 'code'].map((a): [string, string, undefined] => [a, 'code', undefined]),
     ...['md', 'markdown'].map((a): [string, string, string] => [a, 'code', 'md']),
-    ...['music', 'sound', 'song'].map((a): [string, string, undefined] => [a, 'music', undefined]),
+    ...['music', 'sound', 'song', 'score', 'scores'].map((a): [string, string, undefined] => [a, 'music', undefined]),
   ]
   for (const [alias, category, format] of cases)
     expect(route(`#/new/${alias}`), alias).toEqual({
