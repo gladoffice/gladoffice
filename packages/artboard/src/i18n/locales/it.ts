@@ -432,7 +432,7 @@ export default {
   Fit: 'Adatta',
   'Could not load template': 'Impossibile caricare il modello',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'Impossibile scaricare {count} immagini. Controlla la connessione e riapri il modello.',
   '{count} pages': '{count} pagine',
   'No templates available.': 'Nessun modello disponibile.',
   'Search templates': 'Cerca modelli',
@@ -2460,9 +2460,9 @@ export default {
   'Replaced a picture': 'Un’immagine sostituita',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Fai clic sull’immagine nel punto in cui si trova il soggetto, oppure sposta il punto con i tasti freccia e premi Invio',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Copia dettagli dell’errore',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Impossibile aprire questo file: una delle sue parti supera {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Impossibile scaricare alcuni caratteri: {fonts}. Controlla la connessione e riprova, oppure esporta con caratteri sostitutivi.',
 } satisfies Record<MessageKey, string>

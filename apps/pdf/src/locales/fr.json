@@ -211,11 +211,11 @@
       "unsupportedSecurity": "« {{name}} » utilise un gestionnaire de sécurité non pris en charge.",
       "outOfMemory": "« {{name}} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
       "unexpected": "L'opération n'a pas pu être terminée. Réessayez.",
-      "copyDetails": "Copy error details",
-      "copied": "Error details copied.",
-      "copyFailed": "The error details could not be copied.",
-      "reportWhere": "Send the copied details to",
-      "githubIssues": "GitHub Issues"
+      "copyDetails": "Copier les détails de l’erreur",
+      "copied": "Détails de l’erreur copiés.",
+      "copyFailed": "Impossible de copier les détails de l’erreur.",
+      "reportWhere": "Envoyer les détails copiés à",
+      "githubIssues": "Tickets GitHub"
     },
     "scope": {
       "title": "Pages",

@@ -543,10 +543,10 @@ export const pl = {
     'Ten plik programu Word jest uszkodzony lub nie jest plikiem programu Word.',
   appDocsConversionFailed: 'Nie można przekonwertować dokumentu. Szczegóły: {details}',
   appDocsConverterBadOutput: 'Konwerter dokumentów nie zwrócił użytecznego pliku {format}.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Kopiuj szczegóły błędu',
   appExportNoPages: 'Podgląd stron nie zawiera stron do wyeksportowania.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'Plik jest za duży, aby go tu otworzyć (limit: {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Plik jest zbyt złożony, aby go otworzyć: zbyt głębokie zagnieżdżenie, zbyt wiele elementów lub zbyt długi odczyt.',
+  appDocsPartTooLarge: 'Nie można otworzyć pliku: jedna z jego części przekracza {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

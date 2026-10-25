@@ -532,10 +532,10 @@ export const vi = {
   appDocsInvalidPackage: 'Tệp Word này bị hỏng hoặc không phải là tệp Word.',
   appDocsConversionFailed: 'Không thể chuyển đổi tài liệu. Chi tiết: {details}',
   appDocsConverterBadOutput: 'Trình chuyển đổi tài liệu không trả về tệp {format} dùng được.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Sao chép chi tiết lỗi',
   appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'Tệp quá lớn để mở ở đây (giới hạn {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Tệp quá phức tạp để mở: lồng nhau quá sâu, quá nhiều phần tử hoặc đọc quá lâu.',
+  appDocsPartTooLarge: 'Không thể mở tệp: một phần của tệp vượt quá {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

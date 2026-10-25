@@ -424,7 +424,7 @@ export default {
   Fit: '适应',
   'Could not load template': '无法加载模板',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '有{count}张图片无法下载。请检查网络连接并重新打开模板。',
   '{count} pages': '{count}页',
   'No templates available.': '暂无可用模板。',
   'Search templates': '搜索模板',
@@ -2328,9 +2328,9 @@ export default {
   'Replaced a picture': '已替换一张图片',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     '点击图片中主体所在的位置，或用方向键移动焦点后按Enter键',
-  'Copy error details': 'Copy error details',
+  'Copy error details': '复制错误详情',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    '无法打开此文件：其中一个部分超过{limit}MB。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    '部分字体无法下载：{fonts}。请检查网络连接后重试，或使用替代字体导出。',
 } satisfies Record<MessageKey, string>

@@ -432,7 +432,7 @@ export default {
   Fit: '全体表示',
   'Could not load template': 'テンプレートを読み込めませんでした',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '{count}枚の画像をダウンロードできませんでした。接続を確認し、テンプレートを開き直してください。',
   '{count} pages': '{count}ページ',
   'No templates available.': '利用できるテンプレートがありません。',
   'Search templates': 'テンプレートを検索',
@@ -2413,9 +2413,9 @@ export default {
   'Replaced a picture': '画像を置き換えました',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     '画像の被写体をクリックするか、矢印キーで点を移動してEnterキーを押してください',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'エラーの詳細をコピー',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'このファイルを開けません。一部が{limit}MBを超えています。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    '一部のフォントをダウンロードできませんでした：{fonts}。接続を確認して再試行するか、代替フォントで書き出してください。',
 } satisfies Record<MessageKey, string>

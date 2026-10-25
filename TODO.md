@@ -15,7 +15,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
 - [ ] Translation fit of websites and apps: a library-wide `translations.mjs check --fix-sizes` would set 26,859 sizes and leave 2,591 texts overflowing, nearly all "taller than the original text" in auto layout websites and apps; decide whether that rule fits auto layout before shrinking (2026-10-25)
 - [ ] Status bars under the header ground in 260 templates (257 mobile apps): scripted reorder with a render check (2026-10-25) — report: packages/templates/reports/critique-library.md
-- [ ] Translate the artboard string "Pictures that could not be downloaded: {count}. Check your connection and open the template again." (English in every dictionary; `tools/i18n-untranslated.mjs` lists it) (2026-10-25)
+- [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs

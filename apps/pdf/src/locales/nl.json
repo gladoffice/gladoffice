@@ -211,11 +211,11 @@
       "unsupportedSecurity": "“{{name}}” gebruikt een beveiligingshandler die niet wordt ondersteund.",
       "outOfMemory": "“{{name}}” is te groot om te openen met het beschikbare geheugen. Sluit andere tabbladen en probeer het opnieuw.",
       "unexpected": "Dit kon niet worden voltooid. Probeer het opnieuw.",
-      "copyDetails": "Copy error details",
-      "copied": "Error details copied.",
-      "copyFailed": "The error details could not be copied.",
-      "reportWhere": "Send the copied details to",
-      "githubIssues": "GitHub Issues"
+      "copyDetails": "Foutdetails kopiëren",
+      "copied": "Foutdetails gekopieerd.",
+      "copyFailed": "De foutdetails konden niet worden gekopieerd.",
+      "reportWhere": "Gekopieerde details versturen naar",
+      "githubIssues": "GitHub-meldingen"
     },
     "scope": {
       "title": "Pagina’s",

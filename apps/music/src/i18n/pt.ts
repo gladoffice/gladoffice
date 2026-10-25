@@ -493,8 +493,8 @@ export default {
   tupletInTheWay: 'Há uma tercina no caminho. Remova primeiro a tercina (R).',
   tripletTooShort: 'Esta nota é curta demais para uma tercina. Escolha uma nota mais longa.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'O acorde já contém essa nota.',
+  loopBand: 'Repetir: compassos {from} a {to}',
+  copyErrorDetails: 'Copiar detalhes do erro',
+  partTooLarge: 'uma das suas partes excede {limit} MB',
 } satisfies MusicStrings

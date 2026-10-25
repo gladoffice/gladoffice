@@ -481,8 +481,8 @@ export default {
   tupletInTheWay: 'एक ट्रिपलेट रास्ते में है। पहले ट्रिपलेट हटाएँ (R)।',
   tripletTooShort: 'यह नोट ट्रिपलेट के लिए बहुत छोटा है। कोई लंबा नोट चुनें।',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'कॉर्ड में यह नोट पहले से है।',
+  loopBand: 'लूप: बार {from} से {to}',
+  copyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
+  partTooLarge: 'इसका एक हिस्सा {limit} MB से बड़ा है',
 } satisfies MusicStrings

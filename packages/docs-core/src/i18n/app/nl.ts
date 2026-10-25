@@ -548,10 +548,11 @@ export const nl = {
   appDocsConversionFailed: 'Het document kon niet worden geconverteerd. Details: {details}',
   appDocsConverterBadOutput:
     'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Foutdetails kopiëren',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'Dit bestand is te groot om hier te openen (maximaal {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Dit bestand is te complex om te openen: te diep genest, te veel elementen of te lange leestijd.',
+  appDocsPartTooLarge:
+    'Dit bestand kan niet worden geopend: een onderdeel is groter dan {limit} MB.',
 } satisfies Record<keyof typeof zh, string>

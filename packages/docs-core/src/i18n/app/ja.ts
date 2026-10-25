@@ -561,10 +561,10 @@ export const ja = {
   appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',
   appDocsConverterBadOutput:
     'ドキュメントコンバーターが使用可能な{format}ファイルを返しませんでした。',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'エラーの詳細をコピー',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'ファイルが大きすぎて開けません（上限{limit}MB）。',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'ファイルが複雑すぎて開けません。入れ子が深すぎる、要素が多すぎる、または読み込みに時間がかかりすぎています。',
+  appDocsPartTooLarge: 'このファイルを開けません。一部が{limit}MBを超えています。',
 } satisfies Record<keyof typeof zh, string>

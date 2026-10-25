@@ -487,8 +487,8 @@ export default {
   tupletInTheWay: 'Triola stoi na przeszkodzie. Najpierw usuń triolę (R).',
   tripletTooShort: 'Ta nuta jest za krótka na triolę. Wybierz dłuższą nutę.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'Akord zawiera już tę nutę.',
+  loopBand: 'Pętla: takty od {from} do {to}',
+  copyErrorDetails: 'Kopiuj szczegóły błędu',
+  partTooLarge: 'jedna z jego części przekracza {limit} MB',
 } satisfies MusicStrings

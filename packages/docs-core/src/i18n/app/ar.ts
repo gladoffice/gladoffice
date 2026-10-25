@@ -524,10 +524,10 @@ export const ar = {
   appDocsInvalidPackage: 'ملف Word هذا تالف أو ليس ملف Word.',
   appDocsConversionFailed: 'تعذّر تحويل المستند. التفاصيل: {details}',
   appDocsConverterBadOutput: 'لم يُرجع محوّل المستندات ملف {format} قابلًا للاستخدام.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'نسخ تفاصيل الخطأ',
   appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'الملف أكبر من حد الفتح هنا ({limit} م.ب).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'الملف معقّد جدًا لفتحه: تداخل عميق جدًا أو عناصر كثيرة جدًا أو قراءة تستغرق وقتًا طويلًا.',
+  appDocsPartTooLarge: 'لا يمكن فتح الملف: أحد أجزائه أكبر من {limit} م.ب.',
 } satisfies Record<keyof typeof zh, string>

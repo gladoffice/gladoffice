@@ -528,10 +528,10 @@ export const th = {
   appDocsInvalidPackage: 'ไฟล์ Word นี้เสียหายหรือไม่ใช่ไฟล์ Word',
   appDocsConversionFailed: 'ไม่สามารถแปลงเอกสารได้ รายละเอียด: {details}',
   appDocsConverterBadOutput: 'ตัวแปลงเอกสารไม่ได้ส่งคืนไฟล์ {format} ที่ใช้งานได้',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
   appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'ไฟล์นี้ใหญ่เกินกว่าจะเปิดที่นี่ (จำกัด {limit} MB)',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'ไฟล์นี้ซับซ้อนเกินกว่าจะเปิด: ซ้อนกันลึกเกินไป มีองค์ประกอบมากเกินไป หรือใช้เวลาอ่านนานเกินไป',
+  appDocsPartTooLarge: 'เปิดไฟล์นี้ไม่ได้: มีส่วนหนึ่งใหญ่กว่า {limit} MB',
 } satisfies Record<keyof typeof zh, string>

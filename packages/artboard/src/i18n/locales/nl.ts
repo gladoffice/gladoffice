@@ -434,7 +434,7 @@ export default {
   Fit: 'Passend',
   'Could not load template': 'Het sjabloon kon niet worden geladen',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    '{count} afbeeldingen konden niet worden gedownload. Controleer de verbinding en open de sjabloon opnieuw.',
   '{count} pages': '{count} pagina’s',
   'No templates available.': 'Geen sjablonen beschikbaar.',
   'Search templates': 'Sjablonen zoeken',
@@ -2449,9 +2449,9 @@ export default {
   'Replaced a picture': 'Een afbeelding vervangen',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klik op het onderwerp in de afbeelding, of verplaats het punt met de pijltoetsen en druk op Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Foutdetails kopiëren',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Dit bestand kan niet worden geopend: een onderdeel is groter dan {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Sommige lettertypen konden niet worden gedownload: {fonts}. Controleer de verbinding en probeer het opnieuw, of exporteer met vervangende lettertypen.',
 } satisfies Record<MessageKey, string>

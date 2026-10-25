@@ -434,7 +434,7 @@ export default {
   Fit: 'Ajustar',
   'Could not load template': 'No se pudo cargar la plantilla',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'No se pudieron descargar {count} imágenes. Comprueba la conexión y vuelve a abrir la plantilla.',
   '{count} pages': '{count} páginas',
   'No templates available.': 'No hay plantillas disponibles.',
   'Search templates': 'Buscar plantillas',
@@ -2462,9 +2462,9 @@ export default {
   'Replaced a picture': 'Una imagen reemplazada',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Haz clic en el motivo principal de la imagen, o mueve el punto con las teclas de dirección y pulsa Entrar',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Copiar detalles del error',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'No se puede abrir este archivo: una de sus partes supera los {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'No se pudieron descargar algunas fuentes: {fonts}. Comprueba la conexión y reinténtalo, o exporta con fuentes de sustitución.',
 } satisfies Record<MessageKey, string>

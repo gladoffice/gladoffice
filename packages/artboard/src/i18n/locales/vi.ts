@@ -430,7 +430,7 @@ export default {
   Fit: 'Vừa khít',
   'Could not load template': 'Không thể tải mẫu',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'Không tải được {count} ảnh. Kiểm tra kết nối và mở lại mẫu.',
   '{count} pages': '{count} trang',
   'No templates available.': 'Không có mẫu nào.',
   'Search templates': 'Tìm mẫu',
@@ -2415,9 +2415,9 @@ export default {
   'Replaced a picture': 'Đã thay một ảnh',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Nhấp vào chủ thể trong ảnh, hoặc di chuyển điểm bằng các phím mũi tên rồi nhấn Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Sao chép chi tiết lỗi',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Không thể mở tệp: một phần của tệp vượt quá {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Không tải được một số phông chữ: {fonts}. Kiểm tra kết nối và thử lại, hoặc xuất bằng phông thay thế.',
 } satisfies Record<MessageKey, string>

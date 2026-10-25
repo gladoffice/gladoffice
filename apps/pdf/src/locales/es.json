@@ -211,11 +211,11 @@
       "unsupportedSecurity": "\"{{name}}\" usa un controlador de seguridad que no es compatible.",
       "outOfMemory": "\"{{name}}\" es demasiado grande para abrirse con la memoria disponible. Cierra otras pestañas e inténtalo de nuevo.",
       "unexpected": "No se pudo completar la operación. Inténtalo de nuevo.",
-      "copyDetails": "Copy error details",
-      "copied": "Error details copied.",
-      "copyFailed": "The error details could not be copied.",
-      "reportWhere": "Send the copied details to",
-      "githubIssues": "GitHub Issues"
+      "copyDetails": "Copiar detalles del error",
+      "copied": "Detalles del error copiados.",
+      "copyFailed": "No se pudieron copiar los detalles del error.",
+      "reportWhere": "Enviar los detalles copiados a",
+      "githubIssues": "Incidencias de GitHub"
     },
     "scope": {
       "title": "Páginas",

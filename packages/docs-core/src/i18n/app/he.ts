@@ -521,10 +521,10 @@ export const he = {
   appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
   appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',
   appDocsConverterBadOutput: 'ממיר המסמכים לא החזיר קובץ {format} שמיש.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'העתקת פרטי השגיאה',
   appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'הקובץ גדול מדי לפתיחה כאן (המגבלה: {limit} MB).',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'הקובץ מורכב מדי לפתיחה: קינון עמוק מדי, יותר מדי רכיבים או קריאה ממושכת מדי.',
+  appDocsPartTooLarge: 'לא ניתן לפתוח את הקובץ: אחד מחלקיו גדול מ-{limit} MB.',
 } satisfies Record<keyof typeof zh, string>

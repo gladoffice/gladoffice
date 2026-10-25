@@ -428,7 +428,7 @@ export default {
   Fit: 'התאמה',
   'Could not load template': 'לא ניתן לטעון את התבנית',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'לא ניתן להוריד {count} תמונות. יש לבדוק את החיבור ולפתוח שוב את התבנית.',
   '{count} pages': '{count} עמודים',
   'No templates available.': 'אין תבניות זמינות.',
   'Search templates': 'חיפוש תבניות',
@@ -2361,9 +2361,9 @@ export default {
   'Replaced a picture': 'תמונה הוחלפה',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'לחצו בתמונה על הנושא המרכזי שלה, או הזיזו את הנקודה במקשי החצים ולחצו על Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'העתקת פרטי השגיאה',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'לא ניתן לפתוח את הקובץ: אחד מחלקיו גדול מ-{limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'לא ניתן להוריד חלק מהגופנים: {fonts}. יש לבדוק את החיבור ולנסות שוב, או לייצא עם גופנים חלופיים.',
 } satisfies Record<MessageKey, string>

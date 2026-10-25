@@ -1217,6 +1217,6 @@ export const id = {
   appIconColorGreen: 'Hijau',
   appIconColorGold: 'Emas',
   appIconColorDarkRed: 'Merah Tua',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Salin detail kesalahan',
   appRemotePictureNotLoaded: 'Gambar jarak jauh tidak dimuat',
 } satisfies Record<keyof typeof zh, string>

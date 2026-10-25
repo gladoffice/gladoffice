@@ -434,7 +434,7 @@ export default {
   Fit: 'Dopasuj',
   'Could not load template': 'Nie można wczytać szablonu',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'Nie udało się pobrać obrazów: {count}. Sprawdź połączenie i otwórz szablon ponownie.',
   '{count} pages': 'Strony: {count}',
   'No templates available.': 'Brak dostępnych szablonów.',
   'Search templates': 'Szukaj szablonów',
@@ -2451,9 +2451,9 @@ export default {
   'Replaced a picture': 'Zastąpiono obraz',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Kliknij główny obiekt na obrazie lub przesuń punkt klawiszami strzałek i naciśnij Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Kopiuj szczegóły błędu',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Nie można otworzyć pliku: jedna z jego części przekracza {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Nie udało się pobrać niektórych czcionek: {fonts}. Sprawdź połączenie i spróbuj ponownie lub wyeksportuj z czcionkami zastępczymi.',
 } satisfies Record<MessageKey, string>

@@ -211,11 +211,11 @@
       "unsupportedSecurity": "\"{{name}}\" utilizza un gestore di sicurezza non supportato.",
       "outOfMemory": "\"{{name}}\" è troppo grande per essere aperto con la memoria disponibile. Chiudi le altre schede e riprova.",
       "unexpected": "Impossibile completare l'operazione. Riprova.",
-      "copyDetails": "Copy error details",
-      "copied": "Error details copied.",
-      "copyFailed": "The error details could not be copied.",
-      "reportWhere": "Send the copied details to",
-      "githubIssues": "GitHub Issues"
+      "copyDetails": "Copia dettagli dell’errore",
+      "copied": "Dettagli dell’errore copiati.",
+      "copyFailed": "Impossibile copiare i dettagli dell’errore.",
+      "reportWhere": "Invia i dettagli copiati a",
+      "githubIssues": "Segnalazioni GitHub"
     },
     "scope": {
       "title": "Pagine",

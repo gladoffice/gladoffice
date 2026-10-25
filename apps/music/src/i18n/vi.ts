@@ -479,8 +479,8 @@ export default {
   tupletInTheWay: 'Một nốt chùm ba đang cản trở. Hãy xóa nốt chùm ba trước (R).',
   tripletTooShort: 'Nốt này quá ngắn để làm nốt chùm ba. Hãy chọn nốt dài hơn.',
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
-  chordHasPitch: 'The chord already has that note.',
-  loopBand: 'Loop: bars {from} to {to}',
-  copyErrorDetails: 'Copy error details',
-  partTooLarge: 'one of its parts is larger than {limit} MB',
+  chordHasPitch: 'Hợp âm đã có nốt đó.',
+  loopBand: 'Lặp: ô nhịp {from} đến {to}',
+  copyErrorDetails: 'Sao chép chi tiết lỗi',
+  partTooLarge: 'một phần của tệp vượt quá {limit} MB',
 } satisfies MusicStrings

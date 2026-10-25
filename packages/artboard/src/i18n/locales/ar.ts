@@ -429,7 +429,7 @@ export default {
   Fit: 'ملاءمة',
   'Could not load template': 'تعذّر تحميل القالب',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'تعذّر تنزيل {count} من الصور. تحقّق من الاتصال وافتح القالب مجددًا.',
   '{count} pages': '{count} صفحة',
   'No templates available.': 'لا توجد قوالب متاحة.',
   'Search templates': 'البحث في القوالب',
@@ -2374,9 +2374,9 @@ export default {
   'Replaced a picture': 'تم استبدال صورة',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'انقر على موضع العنصر الرئيسي في الصورة، أو حرّك النقطة بمفاتيح الأسهم واضغط على Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'نسخ تفاصيل الخطأ',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'لا يمكن فتح الملف: أحد أجزائه أكبر من {limit} م.ب.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'تعذّر تنزيل بعض الخطوط: {fonts}. تحقّق من الاتصال وحاول مجددًا، أو صدّر بخطوط بديلة.',
 } satisfies Record<MessageKey, string>

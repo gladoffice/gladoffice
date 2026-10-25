@@ -534,10 +534,10 @@ export const hi = {
   appDocsInvalidPackage: 'यह Word फ़ाइल क्षतिग्रस्त है या Word फ़ाइल नहीं है।',
   appDocsConversionFailed: 'दस्तावेज़ परिवर्तित नहीं किया जा सका। विवरण: {details}',
   appDocsConverterBadOutput: 'दस्तावेज़ कन्वर्टर ने उपयोग के योग्य {format} फ़ाइल नहीं लौटाई।',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
   appExportNoPages: 'पेज पूर्वावलोकन में निर्यात करने के लिए कोई पेज नहीं है।',
-  appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
+  appDocsFileTooLarge: 'फ़ाइल यहाँ खोलने के लिए बहुत बड़ी है (सीमा: {limit} MB)।',
   appDocsFileTooComplex:
-    'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
-  appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'फ़ाइल खोलने के लिए बहुत जटिल है: नेस्टिंग बहुत गहरी है, तत्व बहुत अधिक हैं या पढ़ने में बहुत समय लगता है।',
+  appDocsPartTooLarge: 'फ़ाइल नहीं खुल सकती: इसका एक हिस्सा {limit} MB से बड़ा है।',
 } satisfies Record<keyof typeof zh, string>

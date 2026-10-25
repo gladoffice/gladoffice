@@ -211,11 +211,11 @@
       "unsupportedSecurity": "\"{{name}}\" ใช้ตัวจัดการความปลอดภัยที่ไม่รองรับ",
       "outOfMemory": "\"{{name}}\" มีขนาดใหญ่เกินกว่าจะเปิดได้ด้วยหน่วยความจำที่มีอยู่ ปิดแท็บอื่นแล้วลองอีกครั้ง",
       "unexpected": "ไม่สามารถดำเนินการให้เสร็จสมบูรณ์ได้ ลองอีกครั้ง",
-      "copyDetails": "Copy error details",
-      "copied": "Error details copied.",
-      "copyFailed": "The error details could not be copied.",
-      "reportWhere": "Send the copied details to",
-      "githubIssues": "GitHub Issues"
+      "copyDetails": "คัดลอกรายละเอียดข้อผิดพลาด",
+      "copied": "คัดลอกรายละเอียดข้อผิดพลาดแล้ว",
+      "copyFailed": "คัดลอกรายละเอียดข้อผิดพลาดไม่ได้",
+      "reportWhere": "ส่งรายละเอียดที่คัดลอกไปที่",
+      "githubIssues": "ปัญหาใน GitHub"
     },
     "scope": {
       "title": "หน้า",

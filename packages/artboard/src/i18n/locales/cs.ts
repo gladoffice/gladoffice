@@ -431,7 +431,7 @@ export default {
   Fit: 'Přizpůsobit',
   'Could not load template': 'Šablonu se nepodařilo načíst',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+    'Nepodařilo se stáhnout obrázky: {count}. Zkontrolujte připojení a znovu otevřete šablonu.',
   '{count} pages': 'Stránek: {count}',
   'No templates available.': 'Nejsou k dispozici žádné šablony.',
   'Search templates': 'Hledat šablony',
@@ -2426,9 +2426,9 @@ export default {
   'Replaced a picture': 'Obrázek nahrazen',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klikněte v obrázku na hlavní motiv nebo přesuňte bod šipkami a stiskněte Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Kopírovat podrobnosti chyby',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
-    'This file cannot be opened: one of its parts is larger than {limit} MB.',
+    'Soubor nelze otevřít: jedna z jeho částí je větší než {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+    'Některá písma se nepodařilo stáhnout: {fonts}. Zkontrolujte připojení a zkuste to znovu nebo exportujte s náhradními písmy.',
 } satisfies Record<MessageKey, string>
