@@ -4183,7 +4183,9 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   The frames' own CSP (only inline pictures and media, inline styles and our own fonts)
   stays as a second wall. A remote picture shows its alternative text. When anything was
   removed, a line above the preview says "Content from other sites is not loaded in this
-  preview." Finding (2026-10-14): the requests the browser's network panel showed were
+  preview." An `@import` counts however it is escaped (`@\69mport`), read with the same
+  tokenizer, not one in a comment or a string. Acceptance: `an escaped @import is reported
+  as removed too; one in a comment or string is not`. Finding (2026-10-14): the requests the browser's network panel showed were
   ones the CSP refused (Chromium lists them as `blocked:csp`; they never left), but
   without the app's response headers (the dev server, a host that drops `_headers`) the
   meta CSP alone let Firefox fetch `srcset` pictures, WebKit open a preconnect, and a
