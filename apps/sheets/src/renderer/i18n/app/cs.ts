@@ -1221,6 +1221,8 @@ export const cs = {
   appIconColorGreen: 'Zelená',
   appIconColorGold: 'Zlatá',
   appIconColorDarkRed: 'Tmavě červená',
+  appDefaultSheet: 'List{n}',
+  appSheetTabs: 'Karty listů',
   appCopyErrorDetails: 'Kopírovat podrobnosti chyby',
   appRemotePictureNotLoaded: 'Vzdálený obrázek nenačten',
 } satisfies Record<keyof typeof zh, string>

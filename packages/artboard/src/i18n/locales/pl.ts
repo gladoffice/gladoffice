@@ -440,6 +440,7 @@ export default {
   'Search templates': 'Szukaj szablonów',
   Styles: 'Style',
   'Loading styles…': 'Wczytywanie stylów…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Ten rozmiar ({count})',
   'All sizes': 'Wszystkie rozmiary',
   Category: 'Kategoria',

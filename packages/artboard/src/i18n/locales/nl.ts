@@ -440,6 +440,7 @@ export default {
   'Search templates': 'Sjablonen zoeken',
   Styles: 'Stijlen',
   'Loading styles…': 'Stijlen laden…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Dit formaat ({count})',
   'All sizes': 'Alle formaten',
   Category: 'Categorie',

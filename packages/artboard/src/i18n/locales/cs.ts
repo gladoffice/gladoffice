@@ -437,6 +437,7 @@ export default {
   'Search templates': 'Hledat šablony',
   Styles: 'Styly',
   'Loading styles…': 'Načítají se styly…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Tato velikost ({count})',
   'All sizes': 'Všechny velikosti',
   Category: 'Kategorie',

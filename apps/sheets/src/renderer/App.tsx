@@ -438,7 +438,8 @@ export function App({
   /// The Svelte chrome: this controller publishes its snapshot and actions to it.
   chrome: SheetsChrome
 }): React.JSX.Element | null {
-  const adapterRef = useRef(new InMemoryWorkbookAdapter(initialSnapshot))
+  const [initialWorkbook] = useState(() => initialSnapshot(getLang()))
+  const adapterRef = useRef(new InMemoryWorkbookAdapter(initialWorkbook))
   const univerRef = useRef<UniverRuntime | null>(null)
   const lazyWorkbookRef = useRef<LazyWorkbookState | null>(null)
   /// Univer undo/redo stack occupancy (subscribed at mount): drives the QAT button gray states
@@ -898,7 +899,7 @@ export function App({
     // must precede the first render: the filter render module registers at
     // lifecycle Rendered, and Excel draws no outline around a filtered range
     installFilterRangeOutlineSuppression(runtime)
-    loadSnapshotIntoUniver(runtime, initialSnapshot, 'new-workbook', 'Untitled')
+    loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
     univerRef.current = runtime
     // The hidden spare can have a canvas/editor before Univer finishes booting.
     // Expose its lifecycle readiness only to explicitly enabled e2e drivers.
@@ -2363,7 +2364,7 @@ export function App({
       }
       disposeSource()
     }
-  }, [setPendingEdits, chrome])
+  }, [setPendingEdits, chrome, initialWorkbook])
 
   // Canvas render state lives outside React; mirror the toggle into it.
   useEffect(() => {
@@ -2375,7 +2376,7 @@ export function App({
   /// like manual edits (and save with ⌘S).
 
   /// A generated workbook shouldn't keep the pristine default sheet: when an
-  /// AI plan adds its own sheet(s) and never touches Sheet1, drop the empty
+  /// AI plan adds its own sheet(s) and never touches the first sheet, drop the empty
   /// leftover so the first sheet the user sees is the generated one.
   /// Returns the post-prune revision, or null when nothing was pruned.
   function pruneEmptyDefaultSheet(plan: ChangePlan): number | null {
@@ -2384,7 +2385,7 @@ export function App({
     const snapshot = adapterRef.current.getSnapshot()
     if (snapshot.sheets.length < 2) return null
     const defaultSheet = snapshot.sheets.find((sheet) => sheet.id === 'sheet-1')
-    if (!defaultSheet || defaultSheet.name !== 'Sheet1') return null
+    if (!defaultSheet || defaultSheet.name !== initialWorkbook.sheets[0]!.name) return null
     if (Object.keys(defaultSheet.cells).length > 0) return null
     if ((defaultSheet.visuals?.length ?? 0) > 0) return null
     const touched =

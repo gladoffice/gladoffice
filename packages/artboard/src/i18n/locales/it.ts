@@ -438,6 +438,7 @@ export default {
   'Search templates': 'Cerca modelli',
   Styles: 'Stili',
   'Loading styles…': 'Caricamento stili…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Queste dimensioni ({count})',
   'All sizes': 'Tutte le dimensioni',
   Category: 'Categoria',

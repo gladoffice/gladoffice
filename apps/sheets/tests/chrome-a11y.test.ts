@@ -2,13 +2,14 @@
 // @vitest-environment jsdom
 // What assistive tech reads from the Sheets chrome: names, and states that are not
 // shown by colour alone.
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import Chrome from '../src/chrome/Chrome.svelte'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import StatusBar from '../src/chrome/StatusBar.svelte'
 import { EMPTY_SNAPSHOT } from '../src/chrome/types'
 import { click, dialogCard, mountChromePart, type Mounted } from './chrome-harness'
+import { loadLanguage } from '../src/chrome/i18n'
 
 let mounted: Mounted | undefined
 afterEach(() => {
@@ -79,6 +80,29 @@ describe('ribbon toggles', () => {
     expect(checks[0]!.getAttribute('aria-checked')).toBe('true')
     expect(checks[1]!.getAttribute('aria-checked')).toBe('false')
   })
+})
+
+it('sheet tabs follow the language and footer remounts', async () => {
+  await loadLanguage('de')
+  await loadLanguage('fr')
+  mounted = mountChromePart(Chrome, {}, { lang: 'de' })
+  const container = document.querySelector('#univer-container')!
+  const tabs = document.createElement('div')
+  tabs.setAttribute('data-u-comp', 'slide-tab-bar')
+  tabs.setAttribute('role', 'tablist')
+  tabs.setAttribute('aria-label', 'Sheet tabs')
+  container.append(tabs)
+  await tick()
+  expect(tabs.getAttribute('aria-label')).toBe('Blattregister')
+  mounted.chrome.lang = 'fr'
+  flushSync()
+  expect(tabs.getAttribute('aria-label')).toBe('Onglets de feuille')
+  tabs.remove()
+  const replacement = tabs.cloneNode() as HTMLElement
+  replacement.setAttribute('aria-label', 'Sheet tabs')
+  container.append(replacement)
+  await tick()
+  expect(replacement.getAttribute('aria-label')).toBe('Onglets de feuille')
 })
 
 describe('status bar zoom', () => {

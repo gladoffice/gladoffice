@@ -46,7 +46,7 @@
   "*|Times New Roman": "*",
   "*|Word": "*",
   "apps/code/src/i18n|diagram": ["nl", "pl", "cs", "id"],
-  "apps/code/src/i18n|position": ["fr", "pt"],
+  "apps/code/src/i18n|position": ["pt"],
   "apps/code/src/i18n|syntax": ["de"],
   "apps/music/src/i18n|barN": ["ms"],
   "apps/music/src/i18n|bpm": "*",

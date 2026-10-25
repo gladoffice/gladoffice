@@ -1257,6 +1257,8 @@ export const it = {
   appIconColorGreen: 'Verde',
   appIconColorGold: 'Oro',
   appIconColorDarkRed: 'Rosso scuro',
+  appDefaultSheet: 'Foglio{n}',
+  appSheetTabs: 'Schede dei fogli',
   appCopyErrorDetails: 'Copia dettagli dell’errore',
   appRemotePictureNotLoaded: 'Immagine remota non caricata',
 } satisfies Record<keyof typeof zh, string>

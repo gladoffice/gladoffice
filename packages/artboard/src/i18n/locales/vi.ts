@@ -436,6 +436,7 @@ export default {
   'Search templates': 'Tìm mẫu',
   Styles: 'Phong cách',
   'Loading styles…': 'Đang tải phong cách…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Kích thước này ({count})',
   'All sizes': 'Tất cả kích thước',
   Category: 'Danh mục',

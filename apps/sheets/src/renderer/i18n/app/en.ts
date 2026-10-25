@@ -1198,6 +1198,8 @@ export const en = {
   appIconColorGreen: 'Green',
   appIconColorGold: 'Gold',
   appIconColorDarkRed: 'Dark Red',
+  appDefaultSheet: 'Sheet{n}',
+  appSheetTabs: 'Sheet tabs',
   appCopyErrorDetails: 'Copy error details',
   appRemotePictureNotLoaded: 'Remote picture not loaded',
 } satisfies Record<keyof typeof zh, string>

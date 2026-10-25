@@ -433,6 +433,7 @@ export default {
   'Search templates': 'ค้นหาเทมเพลต',
   Styles: 'สไตล์',
   'Loading styles…': 'กำลังโหลดสไตล์…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'ขนาดนี้ ({count})',
   'All sizes': 'ทุกขนาด',
   Category: 'หมวดหมู่',

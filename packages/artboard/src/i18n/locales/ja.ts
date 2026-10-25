@@ -438,6 +438,7 @@ export default {
   'Search templates': 'テンプレートを検索',
   Styles: 'スタイル',
   'Loading styles…': 'スタイルを読み込み中…',
+  '{category} ({count})': '{category}（{count}）',
   'This size ({count})': 'このサイズ（{count}）',
   'All sizes': 'すべてのサイズ',
   Category: 'カテゴリ',

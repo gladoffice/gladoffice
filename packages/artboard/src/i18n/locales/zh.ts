@@ -430,6 +430,7 @@ export default {
   'Search templates': '搜索模板',
   Styles: '风格',
   'Loading styles…': '正在加载风格…',
+  '{category} ({count})': '{category}（{count}）',
   'This size ({count})': '此尺寸（{count}）',
   'All sizes': '全部尺寸',
   Category: '类别',

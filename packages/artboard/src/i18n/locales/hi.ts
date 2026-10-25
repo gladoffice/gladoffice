@@ -437,6 +437,7 @@ export default {
   'Search templates': 'टेम्पलेट खोजें',
   Styles: 'स्टाइल',
   'Loading styles…': 'स्टाइल लोड हो रहे हैं…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'यही आकार ({count})',
   'All sizes': 'सभी आकार',
   Category: 'श्रेणी',

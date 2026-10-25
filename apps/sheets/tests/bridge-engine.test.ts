@@ -11,6 +11,8 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
 import { cellEditRefusal } from '../src/renderer/sheet-edit-guard'
 import { save, saveRequest } from './helpers/browser-save'
+import { loadSheetsStrings } from '../src/renderer/i18n/strings'
+import { setModuleLang } from '../src/renderer/i18n/locale'
 
 const testDirectory = dirname(fileURLToPath(import.meta.url))
 
@@ -89,6 +91,39 @@ it('a chart sheet at a custom package path refuses cell edits and survives savin
   expect(reopened.sheets[0]!.chartSheet).toBe(true)
   await client.close(metadata.sessionId)
   await client.close(reopened.sessionId)
+})
+
+it('new browser workbooks store the creation language in their XLSX sheet name', async () => {
+  await loadSheetsStrings('fr')
+  setModuleLang('fr')
+  try {
+    for (const file of [
+      undefined,
+      {
+        id: 'blank',
+        name: 'Blank.xlsx',
+        bytes: new Uint8Array(),
+        mimeType: '',
+        lastModified: 0,
+      },
+    ]) {
+      const bridge = await createSheetsBridge({
+        ...(file ? { file } : {}),
+        platform: createPlatform(),
+        lang: 'fr',
+        onDirty: () => {},
+        onTitle: () => {},
+        exportFile: async () => false,
+      })
+      bridges.push(bridge)
+      const metadata = (await window.desktopApi.selectWorkbook())!
+      expect(metadata.sheets.map((sheet) => sheet.name)).toEqual(['Feuil1'])
+      bridge.dispose()
+      bridges.pop()
+    }
+  } finally {
+    setModuleLang('en')
+  }
 })
 
 it('editing a large workbook returns recalculated values to the requested sheet', async () => {

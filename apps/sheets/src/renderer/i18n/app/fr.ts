@@ -1278,6 +1278,8 @@ export const fr = {
   appIconColorGreen: 'Vert',
   appIconColorGold: 'Or',
   appIconColorDarkRed: 'Rouge foncé',
+  appDefaultSheet: 'Feuil{n}',
+  appSheetTabs: 'Onglets de feuille',
   appCopyErrorDetails: 'Copier les détails de l’erreur',
   appRemotePictureNotLoaded: 'Image distante non chargée',
 } satisfies Record<keyof typeof zh, string>

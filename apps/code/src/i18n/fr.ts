@@ -7,7 +7,7 @@ export default {
   find: 'Rechercher',
   syntax: 'Syntaxe',
   plainText: 'Texte brut',
-  position: 'Ln {line}, Col {col}',
+  position: 'L {line}, col {col}',
   print: 'Imprimer…',
   exportWord: 'Exporter au format Word…',
   checkSpelling: 'Vérifier l’orthographe',

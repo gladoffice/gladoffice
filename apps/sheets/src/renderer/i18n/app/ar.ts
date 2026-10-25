@@ -1182,6 +1182,8 @@ export const ar = {
   appIconColorGreen: 'أخضر',
   appIconColorGold: 'ذهبي',
   appIconColorDarkRed: 'أحمر داكن',
+  appDefaultSheet: 'ورقة{n}',
+  appSheetTabs: 'علامات تبويب الأوراق',
   appCopyErrorDetails: 'نسخ تفاصيل الخطأ',
   appRemotePictureNotLoaded: 'صورة بعيدة غير محمّلة',
 } satisfies Record<keyof typeof zh, string>

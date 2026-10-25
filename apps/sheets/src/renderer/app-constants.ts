@@ -7,6 +7,8 @@
  */
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { ChartEditData } from './WorkbookVisuals'
+import type { Lang } from '@gladoffice/i18n'
+import { translateSheets } from './i18n/strings'
 
 export const CHART_TYPE_COMMANDS = ['column', 'bar', 'line', 'area', 'pie', 'doughnut'] as const
 /// Demo/session charts bake edits into the visual itself — no pending map.
@@ -34,16 +36,16 @@ export const CHART_PALETTES: Record<string, readonly string[]> = {
   gray: ['#404040', '#7f7f7f', '#a6a6a6', '#bfbfbf', '#d0cece', '#595959'],
 }
 
-export const initialSnapshot: WorkbookSnapshot = {
+export const initialSnapshot = (lang: Lang): WorkbookSnapshot => ({
   revision: 0,
   sheets: [
     {
       id: 'sheet-1',
-      name: 'Sheet1',
+      name: translateSheets(lang, 'appDefaultSheet', { n: 1 }),
       cells: {},
     },
   ],
-}
+})
 
 export const FORMULA_MODE_MAX_CELLS = 50_000
 export const SET_RANGE_VALUES_MUTATION = 'sheet.mutation.set-range-values'

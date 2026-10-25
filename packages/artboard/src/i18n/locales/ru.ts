@@ -439,6 +439,7 @@ export default {
   'Search templates': 'Поиск шаблонов',
   Styles: 'Стили',
   'Loading styles…': 'Загрузка стилей…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Этот размер ({count})',
   'All sizes': 'Все размеры',
   Category: 'Категория',

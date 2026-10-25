@@ -435,6 +435,7 @@ export default {
   'Search templates': 'البحث في القوالب',
   Styles: 'الأنماط',
   'Loading styles…': 'جارٍ تحميل الأنماط…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'هذا الحجم ({count})',
   'All sizes': 'جميع الأحجام',
   Category: 'الفئة',

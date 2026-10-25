@@ -1244,6 +1244,8 @@ export const pl = {
   appIconColorGreen: 'Zielony',
   appIconColorGold: 'Złoty',
   appIconColorDarkRed: 'Ciemnoczerwony',
+  appDefaultSheet: 'Arkusz{n}',
+  appSheetTabs: 'Karty arkuszy',
   appCopyErrorDetails: 'Kopiuj szczegóły błędu',
   appRemotePictureNotLoaded: 'Obraz zdalny niezaładowany',
 } satisfies Record<keyof typeof zh, string>

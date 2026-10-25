@@ -1207,6 +1207,8 @@ export const vi = {
   appIconColorGreen: 'Xanh lục',
   appIconColorGold: 'Vàng kim',
   appIconColorDarkRed: 'Đỏ sẫm',
+  appDefaultSheet: 'Trang tính{n}',
+  appSheetTabs: 'Thẻ trang tính',
   appCopyErrorDetails: 'Sao chép chi tiết lỗi',
   appRemotePictureNotLoaded: 'Ảnh từ xa chưa được tải',
 } satisfies Record<keyof typeof zh, string>

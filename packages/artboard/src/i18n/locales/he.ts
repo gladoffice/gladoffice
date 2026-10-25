@@ -434,6 +434,7 @@ export default {
   'Search templates': 'חיפוש תבניות',
   Styles: 'סגנונות',
   'Loading styles…': 'טוען סגנונות…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'גודל זה ({count})',
   'All sizes': 'כל הגדלים',
   Category: 'קטגוריה',

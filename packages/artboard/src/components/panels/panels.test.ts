@@ -7,7 +7,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
-import { createImage, createShape, createText } from '../../utils/factory'
+import { createDocument, createImage, createShape, createText } from '../../utils/factory'
 import { insertElements } from '../actions'
 import { ui } from '../uiState.svelte'
 import { openCanvasMenu } from '../canvas/contextMenu'
@@ -33,6 +33,10 @@ vi.mock('../../export/rasterize', async (original) => {
 })
 
 beforeAll(() => {
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(new Set<FontFace>(), { ready: Promise.resolve() }),
+  })
   globalThis.IntersectionObserver = class {
     observe() {}
     unobserve() {}
@@ -68,7 +72,7 @@ const stored = new Map<string, unknown>()
 
 let exportFile: ReturnType<typeof vi.fn> | undefined
 
-async function open() {
+async function open(overrides: Partial<ArtboardEditorContext> = {}) {
   const host = document.body.appendChild(document.createElement('div'))
   const context = {
     ...(exportFile ? { exportFile } : {}),
@@ -83,6 +87,7 @@ async function open() {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     request: vi.fn(),
+    ...overrides,
   } as unknown as ArtboardEditorContext & { platform: Platform }
   const handle = await mountEditor(host, context)
   dispose = () => handle.dispose()
@@ -95,7 +100,7 @@ async function open() {
         ? label === name || text === name
         : name.test(label) || name.test(text)
     })
-  return { host, button }
+  return { host, button, handle }
 }
 
 const elements = () => editor.doc.pages[editor.pageIndex]!.elements
@@ -142,6 +147,53 @@ describe('design panels', () => {
     button('Zoom out')!.click()
     flushSync()
     expect(editor.zoom).toBeCloseTo(before)
+  })
+
+  it('preview preset tooltips and pages follow a live language switch', async () => {
+    const { host, handle } = await open({
+      lang: 'fr',
+      blank: { width: 1440, height: 900, kind: 'site' },
+    })
+    editor.loadDoc({ ...createDocument({ width: 1440, height: 900 }), kind: 'site' })
+    flushSync()
+    await vi.waitFor(() =>
+      expect(host.querySelector('[data-width="tablet"]')?.getAttribute('title')).toBe(
+        'Tablette : 768 × 1024 px',
+      ),
+    )
+    expect(host.textContent).toContain('Page 1 / 1')
+    await handle.setLang('de')
+    await vi.waitFor(() => {
+      expect(host.textContent).toContain('Seite 1 / 1')
+      expect(host.querySelector('[data-width="tablet"]')!.getAttribute('title')).toBe(
+        'Tablet: 768 × 1024 px',
+      )
+    })
+  })
+
+  it('website template category counts follow the interface language', async () => {
+    const { host, button } = await open({
+      lang: 'fr',
+      templates: {
+        index: [
+          ...Array.from({ length: 1000 }, (_, i) => ({ id: `site-${i}`, category: 'website' })),
+          { id: 'app', category: 'mobile-app' },
+        ],
+        categoryLabel: (id) => (id === 'website' ? 'Website' : 'Mobile App'),
+        loadCategory: async () => [],
+        load: async () => {
+          throw new Error('No template selected')
+        },
+      },
+    })
+    editor.loadDoc({ ...createDocument({ width: 1440, height: 900 }), kind: 'site' })
+    flushSync()
+    button('Modèles')!.click()
+    flushSync()
+    await tick()
+    const number = new Intl.NumberFormat('fr').format(1000)
+    expect(host.textContent).toContain(`Site web (${number})`)
+    expect(host.textContent).toContain('Appli mobile (1)')
   })
 
   it('the command palette finds and runs a command', async () => {

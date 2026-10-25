@@ -440,6 +440,7 @@ export default {
   'Search templates': 'Pesquisar modelos',
   Styles: 'Estilos',
   'Loading styles…': 'Carregando estilos…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Este tamanho ({count})',
   'All sizes': 'Todos os tamanhos',
   Category: 'Categoria',

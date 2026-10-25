@@ -436,6 +436,7 @@ export default {
   'Search templates': '템플릿 검색',
   Styles: '스타일',
   'Loading styles…': '스타일 불러오는 중…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': '이 크기({count})',
   'All sizes': '모든 크기',
   Category: '카테고리',

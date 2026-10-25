@@ -141,6 +141,27 @@
     ),
   )
   $effect(() => {
+    const label = t('appSheetTabs')
+    const container = document.getElementById('univer-container')!
+    // Univer hard-codes this accessibility label in both footer variants.
+    const localizeTabs = () => {
+      for (const tabs of container.querySelectorAll(
+        '[data-u-comp="slide-tab-bar"], [role="tablist"]:has([aria-controls^="sheet-"])',
+      )) {
+        if (tabs.getAttribute('aria-label') !== label) tabs.setAttribute('aria-label', label)
+      }
+    }
+    localizeTabs()
+    const observer = new MutationObserver(localizeTabs)
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-label'],
+    })
+    return () => observer.disconnect()
+  })
+  $effect(() => {
     // Univer owns the footer with the sheet tabs and statistics; a right-click
     // there outside the tab strip opens the statistics menu. On the grid, the
     // browser menu must give way to Univer's own.

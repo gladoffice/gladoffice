@@ -436,6 +436,7 @@ export default {
   'Search templates': 'Cari template',
   Styles: 'Gaya',
   'Loading styles…': 'Memuat gaya…',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'Ukuran ini ({count})',
   'All sizes': 'Semua ukuran',
   Category: 'Kategori',

@@ -711,6 +711,7 @@ export const en = {
   'Could not load looks': 'Could not load looks',
   'No looks found': 'No looks found',
   'Remove {name}': 'Remove {name}',
+  '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'This size ({count})',
   'All sizes': 'All sizes',
   Formats: 'Formats',

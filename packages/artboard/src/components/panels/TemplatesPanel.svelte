@@ -26,6 +26,11 @@
   const loadTemplate = library?.load
   const categoryLabel = library?.categoryLabel
   const label = (category: string) => (categoryLabel ? t(categoryLabel(category)) : category)
+  const countedLabel = (category: string, count: number) =>
+    t('{category} ({count})', {
+      category,
+      count: new Intl.NumberFormat(locale.current).format(count),
+    })
 
   const kind = $derived(resolveKind(editor.doc))
   const web = $derived(kind === 'site' || kind === 'app')
@@ -179,7 +184,10 @@
             <Segmented
               options={[
                 { value: 'all', label: t('All sizes') },
-                ...sizes.map(({ size, count }) => ({ value: size, label: `${size} (${count})` })),
+                ...sizes.map(({ size, count }) => ({
+                  value: size,
+                  label: countedLabel(size, count),
+                })),
               ]}
               value={deckSize}
               onChange={(m) => (deckSize = m)}
@@ -192,7 +200,7 @@
             <Segmented
               options={webCategories.map(({ value, count }) => ({
                 value,
-                label: `${label(value)} (${count})`,
+                label: countedLabel(label(value), count),
               }))}
               value={webShown}
               onChange={(m) => (webCategory = m)}
@@ -218,7 +226,7 @@
             {/if}
             <option value="all">{t('All sizes')}</option>
             {#each sizes.filter((s) => s.count >= COMMON_SIZE) as s (s.size)}
-              <option value={s.size}>{s.size} ({s.count})</option>
+              <option value={s.size}>{countedLabel(s.size, s.count)}</option>
             {/each}
           </select>
         </div>

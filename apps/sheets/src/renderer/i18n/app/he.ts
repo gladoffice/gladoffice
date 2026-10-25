@@ -1160,6 +1160,8 @@ export const he = {
   appIconColorGreen: 'ירוק',
   appIconColorGold: 'זהב',
   appIconColorDarkRed: 'אדום כהה',
+  appDefaultSheet: 'גיליון{n}',
+  appSheetTabs: 'לשוניות גיליונות',
   appCopyErrorDetails: 'העתקת פרטי השגיאה',
   appRemotePictureNotLoaded: 'תמונה מרוחקת לא נטענה',
 } satisfies Record<keyof typeof zh, string>
