@@ -16,8 +16,9 @@
 - [ ] CLI `music render` FLAC/PDF/PNG and ABC in `convert`/`create_music` (2026-10-25) — spec: docs/spec/music.md#command-line-and-mcp-phase-2
 - [ ] Music: a drum-track click picks a treble pitch (`ScoreView.svelte` `pitchAt`) (2026-10-25)
 - [ ] Music: M4A export (AAC through WebCodecs and MP4) (2026-10-24)
-- [ ] Import Dot's B07–B10 deliveries (2026-10-25) — branch: feat/dot-b07-b10
 - [ ] Auto layout for the 385 websites and apps without it (mostly Dot B; also B07–B10): `to-auto-layout.mjs`, then a hand pass (2026-10-25) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-hand-pass.md
+- [ ] Four auto-animate snapshot tests fail on `next` (seen during the B07–B10 import) (2026-10-25)
+- [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
@@ -125,6 +126,7 @@
 
 ## Done
 
+- [x] Dot B07–B10: 120 templates, 298 pictures on `img1` (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [x] Music note entry as in Flat, one always-editable score, clipboard, phone bottom sheet (2026-10-25) — spec: docs/spec/music.md#note-entry-and-editing
 - [x] `/new/<type>` links with aliases, PWA shortcuts, `_redirects` (2026-10-25) — spec: docs/spec/shell.md
 - [x] ABC notation import and export (2026-10-25) — commit: 3baceab26b
