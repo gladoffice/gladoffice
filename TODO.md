@@ -31,7 +31,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Template translation leftovers: es/ja/ko descriptions and tags, size check of 125 Simplified Chinese templates, the Chinese name of g3245 (2026-10-22) — spec: docs/spec/template-semantics.md
 - [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
-- [ ] Notices: the PDFium wasm also links Anti-Grain Geometry 2.3, fast_float, dragonbox and bigint (PDFium `third_party/`) and Abseil; check which are in `pdfium.wasm` and add their licence texts to the `@embedpdf/pdfium@2.15.1` supplements (2026-10-25)
 
 ### Waiting on the owner
 
@@ -62,6 +61,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Claude quota
 
 ### Done
+
+- [x] Notices: PDFium 2.15.1 includes AGG 2.3, fast_float and Abseil; their exact licence texts are reviewed supplements and in the regenerated notices; dragonbox is unused and bigint is excluded with XFA disabled (2026-10-25) — report: tools/web-notices/README.md — commit: 728152ada9
 
 - [x] Bad networks, stalls: template-site JSON stops after 30 s without bytes, aborts and cancels its reader; Try again opens it once the connection recovers (2026-10-25) — spec: docs/spec/quality.md#bad-networks — commit: cce9ccb0c4
 
