@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** PDF Standard security handler string writes (ISO 32000-1 §7.6 / 32000-2 R6).
  * Existing streams remain byte-identical. A key is authenticated before use.
  * Algorithm references: https://qpdf.readthedocs.io/en/stable/encryption.html

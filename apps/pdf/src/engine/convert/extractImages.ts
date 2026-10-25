@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Pull the images out of a document: JPEGs as they are, everything else as PNG. */
 import type { PdfDocument } from '../pdfium/document';
 import { readBytes, readI32, readU32, readUtf8, withAlloc } from '../pdfium/memory';

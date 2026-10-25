@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Merge catalogue scope files (tasks/claude/catalogue/styles-<scope>.json) into
  * data/styles.json (M7, DECISIONS B29): strips `_covers`/`_mapExisting`, writes the ids

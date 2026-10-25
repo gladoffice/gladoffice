@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Sequential, isolated jobs; failed files never consume Bates numbers or produce partial PDFs. */
 import { zip, strToU8 } from 'fflate';
 import { PdfDocument } from '../pdfium/document';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Stimulus image facts the engine and the cards need (from stimuli/manifest.json): each image's
  * palette and how light its left 40% is. Shared by the site and the tests; no DOM.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Plain-text export. */
 import type { PdfDocument } from '../pdfium/document';
 import { extractPageText } from '../pdfium/text';

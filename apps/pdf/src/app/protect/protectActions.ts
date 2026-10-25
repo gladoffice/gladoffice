@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Protect tab actions: security, redaction, signatures. */
 import { t } from 'i18next';

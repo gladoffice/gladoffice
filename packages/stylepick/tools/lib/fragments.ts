@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Parse and check design fragments (docs/handoff/design/FRAGMENTS.md). Build-time only. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Shared page-object helpers for decorations (header/footer, page numbers,
  * watermarks, backgrounds): text in a base-14 face or a subset of the Unicode

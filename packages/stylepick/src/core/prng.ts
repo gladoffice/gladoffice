@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * The only source of randomness in byeskills (BRIEF section 4; Math.random is banned by lint).
  * mulberry32: small, fast and identical in every JavaScript engine.

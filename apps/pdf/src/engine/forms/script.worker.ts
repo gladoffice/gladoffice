@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Dedicated worker for form scripts: QuickJS only, no document access, no network use. */
 import { newQuickJSWASMModuleFromVariant, newVariant } from 'quickjs-emscripten-core';
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync';

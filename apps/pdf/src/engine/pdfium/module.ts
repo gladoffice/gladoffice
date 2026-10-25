@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Lazy singleton around the PDFium WebAssembly module (`@embedpdf/pdfium`).
  *

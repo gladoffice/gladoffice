@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Page-level operations on an open document (all in place). */
 import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';

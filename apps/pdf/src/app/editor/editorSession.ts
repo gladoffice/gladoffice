@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * App-level glue for edit mode: one `EditorStore` for the app, attached to
  * the viewer's `PdfDocument` on demand, kept in sync with the document store

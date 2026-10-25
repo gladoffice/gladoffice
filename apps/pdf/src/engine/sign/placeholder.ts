@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Raw-revision writer for signature fields: appends a widget (+ appearance),
  * a /Sig dictionary with a zero-filled /Contents placeholder, and updates the

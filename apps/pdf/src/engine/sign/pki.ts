@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** X.509 path validation and RFC 3161 tokens. No ambient/system trust is assumed. */
 import * as asn1 from 'asn1js';
 import * as pki from 'pkijs';

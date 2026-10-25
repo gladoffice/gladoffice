@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import * as pki from 'pkijs';
 import type { PdfDocument } from '../pdfium/document';
 import { verifySignatures, type SignatureReport } from './verify';

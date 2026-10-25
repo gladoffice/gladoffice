@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Turn the colour part of a profile into role colours (design SPEC sections 3.5 and 6),
  * one light and one dark set, plus semantic colours, chart colours and a CVD check.

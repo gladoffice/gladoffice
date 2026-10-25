@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Renders pages to RGBA bitmaps for the on-screen preview and thumbnails. */
 import { PdfError } from '../errors';
 import type { PageInfo, PdfDocument, Rotation } from './document';

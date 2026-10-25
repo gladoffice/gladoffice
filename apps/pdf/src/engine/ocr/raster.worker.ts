@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { PdfDocument, type Rotation } from '../pdfium/document';
 import { configurePdfium, type PdfiumSource } from '../pdfium/module';
 import { rasterizeForOcr } from './raster';

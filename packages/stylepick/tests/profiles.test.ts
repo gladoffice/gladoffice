@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Design SPEC section 15: at least ten typical profiles are locked by snapshots, so the same seed
  * and the same clicks always compile to byte-identical STYLE.md, DESIGN.md and tokens.css.

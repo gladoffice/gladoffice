@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * The profile (design SPEC section 10): the single format for share links, imports and
  * downloads. Built from a played session; the profile page edits it; the compiler reads only it.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Reorder pages by rewriting the page tree in an appended revision. Unlike
  * importing pages into a fresh document this keeps every object's identity,

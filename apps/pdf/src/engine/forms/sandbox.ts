@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Runs one AcroForm field script (calculate / validate) inside QuickJS.
  *

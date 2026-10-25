@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** OCR languages offered in the UI (tessdata_fast codes); each one is served from our own origin. */
 import type { Lang } from '@gladoffice/i18n';
 

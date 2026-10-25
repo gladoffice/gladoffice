@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Prompt fragments (docs/handoff/design/FRAGMENTS.md): data/design/fragments/<lang>/<dimension>/<id>.md,
  * compiled at build time into this shape. The compiler only concatenates fragments; it never

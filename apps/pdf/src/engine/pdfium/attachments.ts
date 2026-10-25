@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Embedded files (document attachments). */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';

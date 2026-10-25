@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import i18next from 'i18next';
 import type { Lang } from '@gladoffice/i18n';
 import en from '@/locales/en.json';

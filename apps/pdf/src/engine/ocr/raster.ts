@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { PdfDocument, Rotation } from '../pdfium/document';
 import { renderPage } from '../pdfium/render';
 import { encodeRgbaAsPng } from '../convert/png';

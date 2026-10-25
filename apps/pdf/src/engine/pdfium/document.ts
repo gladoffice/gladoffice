@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * `PdfDocument` owns one PDFium document handle plus its form-fill
  * environment and a cache of loaded page handles. Every other engine module

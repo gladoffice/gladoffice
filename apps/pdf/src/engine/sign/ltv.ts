@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Document Security Store: embedded certificates and revocation evidence. */
 import * as pki from 'pkijs';
 import { RawPdf, spliceValue } from '../text/pdfdoc/raw';

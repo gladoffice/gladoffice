@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Fixture PDFs generated with PDFium itself, so tests need no binary files. */
 import './pdfium';
 import { getPdfium, type Pdfium } from '@/engine/pdfium/module';

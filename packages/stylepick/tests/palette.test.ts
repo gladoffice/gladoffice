@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
 import color from '../data/color.json'
 import palettes from '../data/palettes.json'

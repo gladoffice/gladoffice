@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import forge from 'node-forge';
 import * as asn1 from 'asn1js';
 import * as pki from 'pkijs';

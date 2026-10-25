@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Invisible text objects placed over recognised words (searchable, selectable, not drawn). */
 import type { PdfDocument } from '../pdfium/document';
 import { displayToPageMatrix } from '../pdfium/coords';

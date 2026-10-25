@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Repair PDF subsets that omit the OS/2 table required by browser sanitizers.
  * Only the browser's copy is changed; glyphs, advances and saved PDF bytes stay intact.
  * Layout: https://learn.microsoft.com/en-us/typography/opentype/spec/os2

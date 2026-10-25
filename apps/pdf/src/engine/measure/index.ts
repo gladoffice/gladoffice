@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Measurements use displayed PDF points, so page rotation never changes a length. */
 import type { PdfDocument } from '../pdfium/document';
 import { ANNOT, createAnnotation, withAnnot, type Point } from '../pdfium/annots';

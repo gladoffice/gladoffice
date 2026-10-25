@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Design module data (data/design/*.json), typed. Pure data; no DOM. */
 import bansJson from '../../data/bans.json'
 import colorJson from '../../data/color.json'

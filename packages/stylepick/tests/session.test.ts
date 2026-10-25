@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
 import { createRng } from '../src/core/prng'
 import { newSession, play, type Session } from '../src/core/session'

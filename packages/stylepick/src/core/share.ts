@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Share codes for the cart (`bc1.`, SPEC section 6) and design profiles (`bd1.`, design SPEC
  * section 10): prefix + base64url(deflate-raw(compact JSON)). Only the decoded value must

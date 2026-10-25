@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { EditorDocument } from '../model/EditorDocument';
 import type { Page } from '../model/Page';
 import { collectMemberPtrs } from '../commands/editTextHelpers';

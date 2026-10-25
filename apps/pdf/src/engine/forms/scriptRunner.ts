@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Where form scripts run. Browsers use a dedicated worker that is terminated
  * (and recreated on the next call) when a script overstays its budget; tests

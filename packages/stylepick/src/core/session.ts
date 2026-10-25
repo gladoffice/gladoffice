@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * The taste-test engine (design SPEC sections 4 and 9). A session stores only the seed, the
  * opening answers and the user's picks; candidates, scores and the profile are recomputed

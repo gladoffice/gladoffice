@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Signature verification: PDFium reads the fields, node-forge checks the CMS. */
 import forge from 'node-forge';
 import type { PdfDocument } from '../pdfium/document';

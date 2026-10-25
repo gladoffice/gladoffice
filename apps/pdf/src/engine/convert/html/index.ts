@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import html2canvas from 'html2canvas';
 import { PdfDocument } from '../../pdfium/document';
 import { createBlankDocument, A4, LETTER } from '../../pdfium/create';

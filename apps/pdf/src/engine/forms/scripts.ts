@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * AcroForm calculation and validation scripts (field /AA /C and /AA /V).
  *

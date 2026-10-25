@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Explicit, local certificate trust. Certificates in a document never enter this store. */
 import { createStore } from 'zustand/vanilla';
 import forge from 'node-forge';
