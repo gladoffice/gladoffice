@@ -2,8 +2,14 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount } from 'svelte'
+  import type { Lang } from '@gladoffice/i18n'
+  import { translate } from '@gladoffice/docs-core/i18n/locale'
   import { setToastEmitter, type ToastData } from '@gladoffice/docs-core/components/toast-bus'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
+  let { lang = 'en' }: { lang?: Lang } = $props()
   let toast = $state.raw<ToastData | null>(null)
+  // docs/spec/quality.md, Bug reports: an error toast offers Copy error details
+  const reportable = $derived(toast?.kind === 'error' && canCopyEditorError())
   let visible = $state(false)
   onMount(() => {
     let hideTimer = 0,
@@ -23,7 +29,9 @@
           visible = true
         })
       })
-      const duration = next.kind === 'success' ? 2000 : 4000
+      // an error with Copy error details stays long enough to reach the button
+      const duration =
+        next.kind === 'success' ? 2000 : next.kind === 'error' && canCopyEditorError() ? 8000 : 4000
       hideTimer = window.setTimeout(() => {
         visible = false
       }, duration)
@@ -56,5 +64,13 @@
         />{/if}
     </svg>
     {toast.text}
+    {#if reportable}
+      <button
+        type="button"
+        class="app-toast-action"
+        onclick={() => copyEditorError(toast?.error ?? toast?.text)}
+        >{translate(lang, 'appCopyErrorDetails')}</button
+      >
+    {/if}
   </div>
 {/if}

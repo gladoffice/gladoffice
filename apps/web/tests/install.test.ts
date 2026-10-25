@@ -2,6 +2,7 @@
 // Installing the web app (docs/spec/shell.md, Install).
 import { describe, expect, it } from 'vitest'
 import {
+  copiesExpire,
   detectPlatform,
   guideFor,
   guideOrder,
@@ -156,6 +157,19 @@ describe('install entry and hint', () => {
     expect(installHintVisible({ ...base, guide: 'firefox' })).toBe(false)
     expect(installHintVisible({ ...base, guide: 'firefox', prompt: true })).toBe(true)
     expect(installHintVisible({ ...base, guide: 'firefoxWindows' })).toBe(true)
+  })
+
+  it('only Safari outside the installed app keeps copies for 7 days', () => {
+    const browser = (userAgent: string) => detectPlatform({ userAgent }).browser
+    const tab = { app: undefined, standalone: false }
+    expect(copiesExpire({ ...tab, browser: browser(ua.safariMac) })).toBe(true)
+    expect(copiesExpire({ ...tab, browser: browser(ua.safariIphone) })).toBe(true)
+    expect(copiesExpire({ ...tab, standalone: true, browser: browser(ua.safariIphone) })).toBe(
+      false,
+    )
+    expect(copiesExpire({ app: 'desktop', standalone: false, browser: 'safari' })).toBe(false)
+    for (const other of [ua.chromeWin, ua.firefoxMac, ua.chromeIphone, ua.chromeAndroid])
+      expect(copiesExpire({ ...tab, browser: browser(other) })).toBe(false)
   })
 
   it('the dismissal survives storage that throws', () => {

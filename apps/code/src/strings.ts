@@ -19,6 +19,7 @@ export const en = {
   remoteNotLoaded: 'Content from other sites is not loaded in this preview.',
   editorLabel: 'Text of {name}',
   notText: '“{name}” is not a text file in UTF-8 or UTF-16, so it cannot be edited here.',
+  copyErrorDetails: 'Copy error details',
 }
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>

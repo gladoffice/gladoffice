@@ -3,15 +3,32 @@ import { describe, expect, it } from 'vitest'
 import { shouldDeferBackgroundCapture } from '../src/capture-state'
 
 describe('non-disruptive local recovery', () => {
-  it('never forces a spreadsheet or presentation edit to commit in the background', () => {
-    for (const kind of ['sheets', 'slides'] as const)
+  it('never forces a spreadsheet cell edit to commit in the background', () => {
+    expect(
+      shouldDeferBackgroundCapture('sheets', {
+        pointerActive: false,
+        focused: true,
+        editableActive: true,
+      }),
+    ).toBe(true)
+  })
+  it('Slides waits only for a pointer gesture, not for a focused text box', () => {
+    for (const kind of ['slides', 'design'] as const)
       expect(
         shouldDeferBackgroundCapture(kind, {
           pointerActive: false,
           focused: true,
           editableActive: true,
+          editing: true,
         }),
-      ).toBe(true)
+      ).toBe(false)
+    expect(
+      shouldDeferBackgroundCapture('slides', {
+        pointerActive: true,
+        focused: true,
+        editableActive: false,
+      }),
+    ).toBe(true)
   })
   it('uses real edit state when a grid retains focus after committing a cell', () => {
     expect(

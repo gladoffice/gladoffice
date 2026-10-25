@@ -154,6 +154,7 @@ export default {
   discardRecovery: 'ลบทิ้ง',
   restored:
     'ไฟล์ที่กู้คืนจากการกู้คืนในเครื่อง: {n} บันทึกสำเนาไว้เพื่อเก็บงานของคุณนอกเบราว์เซอร์นี้',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'กู้คืนแท็บที่เปิดอยู่ไม่ได้: {error}',
   updateReady: 'การอัปเดต GladOffice พร้อมแล้ว',
   newVersionReload: 'มีเวอร์ชันใหม่ โปรดโหลดใหม่เพื่อดำเนินการต่อ',

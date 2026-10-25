@@ -157,6 +157,7 @@ export default {
   discardRecovery: 'Usuń',
   restored:
     'Pliki przywrócone z lokalnego odzyskiwania: {n}. Zapisz kopię, aby zachować swoją pracę poza tą przeglądarką.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
   updateReady: 'Aktualizacja GladOffice jest gotowa.',
   newVersionReload: 'Dostępna jest nowa wersja. Wczytaj ponownie, aby kontynuować.',

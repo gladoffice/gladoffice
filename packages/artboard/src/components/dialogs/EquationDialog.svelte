@@ -5,7 +5,7 @@
   import { t } from '../../i18n'
   import { createImage } from '../../utils/factory'
   import { insertElements } from '../actions'
-  import { toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
   import {
@@ -71,9 +71,9 @@
         ])
       }
       close()
-    } catch {
+    } catch (error) {
       busy = false
-      toast(t('Could not draw the equation'))
+      errorToast(t('Could not draw the equation'), error)
     }
   }
 </script>

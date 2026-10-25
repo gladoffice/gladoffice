@@ -6,6 +6,7 @@ import { parseMusicFile, serialize } from '@gladoffice/music-core'
 import { starterScore } from '../src/starter'
 import { mountEditor } from '../src/mount.svelte'
 import { en } from '../src/strings'
+import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
 
 const converters = vi.hoisted(() => ({
   importMusicXml: vi.fn(),
@@ -236,9 +237,43 @@ it('music import cancellation and failure preserve the current score', async () 
     throw new Error('Invalid MIDI header')
   })
   await app.click('Import…')
-  await vi.waitFor(() => expect(app.context.platform.dialogs.alert).toHaveBeenCalledOnce())
-  expect(vi.mocked(app.context.platform.dialogs.alert).mock.calls[0]![0]).toContain('Try another')
+  await vi.waitFor(() =>
+    expect(app.host.querySelector('.music-message')?.textContent).toContain('Try another'),
+  )
   expect((await app.handle.save()).bytes).toEqual(before.bytes)
+})
+
+it('a failed import shows its error in the status line with Copy error details', async () => {
+  const handler = vi.fn()
+  setEditorErrorHandler(handler)
+  try {
+    const app = await editor()
+    vi.mocked(app.context.platform.files.open).mockResolvedValue([file('broken.mid')])
+    const failure = Object.assign(new Error('Invalid MIDI header'), {
+      stack: 'Error: Invalid MIDI header\n    at importMidi (music.js:1:1)',
+    })
+    converters.importMidi.mockImplementation(() => {
+      throw failure
+    })
+    await app.click('Import…')
+    const copy = await vi.waitFor(() => {
+      const button = [
+        ...app.host.querySelectorAll<HTMLButtonElement>('.music-message button'),
+      ].find((candidate) => candidate.textContent === 'Copy error details')
+      expect(button).toBeDefined()
+      return button!
+    })
+    expect(app.host.querySelector('.music-message')?.textContent).toContain('Invalid MIDI header')
+    copy.click()
+    expect(handler).toHaveBeenCalledWith({
+      message: 'Invalid MIDI header',
+      stack: failure.stack,
+      editor: 'music',
+    })
+    expect(app.context.platform.dialogs.alert).not.toHaveBeenCalled()
+  } finally {
+    setEditorErrorHandler(undefined)
+  }
 })
 
 it('replaces the score when the host cannot open a new tab and displays export reports', async () => {

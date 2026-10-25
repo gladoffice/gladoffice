@@ -60,6 +60,8 @@ import { theme } from './theme.svelte'
 import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 import { openMusicLibrary } from './music-library.svelte'
+import { install } from './install.svelte'
+import { errorDetailsCopied } from './bug-report'
 import { pageBridge } from './page-bridge.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
@@ -113,6 +115,8 @@ export class Tab {
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   generation = 0
+  /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
+  copiedGeneration = -1
   closed = false
   closing = false
   recovery = new RecoveryQueue()
@@ -329,10 +333,12 @@ export function autosave(tab: Tab): Promise<void> {
 
 async function persistRecovery(tab: Tab): Promise<void> {
   try {
+    const generation = tab.generation
     const file = await serialize(tab, true)
     if (tab.closed) return
     await platform.autosave.put(file)
     tab.recoveryFile = file
+    tab.copiedGeneration = generation
     void keepStorage()
     tab.file = file
     tab.lastAutosaveError = undefined
@@ -840,6 +846,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       requests.delete(data.requestId)
       request.reject(new BackgroundCaptureDeferred())
     }
+  } else if (data.type === 'error-details-copied') {
+    errorDetailsCopied(data.copied)
   } else if (data.type === 'capture-ready') {
     if (tab.dirty || !tab.file) {
       clearTimeout(tab.autosaveTimer)
@@ -1342,13 +1350,20 @@ export function startWorkspace(): void {
       event.returnValue = ''
     }
   })
+  // Editors report each edit, so a tab with none since its last copy is not serialized
+  // again (docs/spec/quality.md, Data safety); a hidden page still captures every one.
   window.setInterval(() => {
-    for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)
+    for (const tab of workspace.tabs)
+      if (tab.dirty && tab.generation !== tab.copiedGeneration) void autosave(tab)
   }, 15_000)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)
   })
 }
+
+/** Safari outside the installed app drops the copies after 7 days (docs/spec/quality.md). */
+const withCopiesLimit = (text: string): string =>
+  install.copiesExpire ? `${text} ${t('safariKeepsCopies')}` : text
 
 /**
  * Recovery copies no restored tab claims, offered once in one notice (docs/spec/shell.md,
@@ -1358,9 +1373,11 @@ function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]):
   const [first] = unclaimed
   notify(
     () =>
-      unclaimed.length === 1
-        ? t('recoveryAvailable', { name: first!.recovery.name })
-        : t('recoveryAvailableMany', { n: unclaimed.length }),
+      withCopiesLimit(
+        unclaimed.length === 1
+          ? t('recoveryAvailable', { name: first!.recovery.name })
+          : t('recoveryAvailableMany', { n: unclaimed.length }),
+      ),
     false,
     [
       {
@@ -1428,7 +1445,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,
         false,
       )
-    if (recovered) notify(() => t('restored', { n: recovered }))
+    if (recovered) notify(() => withCopiesLimit(t('restored', { n: recovered })))
   } catch (error) {
     notify(() => t('restoreTabsFailed', { error: messageForError(error) }), true)
   } finally {

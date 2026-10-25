@@ -313,7 +313,10 @@
   {#if installHintShown()}
     <div class="install-hint" id="install-hint">
       {@html icon('install')}
-      <span class="install-hint-text">{t('installHint')}</span>
+      <span class="install-hint-text"
+        >{t('installHint')}{#if install.copiesExpire}
+          {t('safariKeepsCopies')}{/if}</span
+      >
       <button class="quiet-button" id="install-hint-open" onclick={() => (install.open = true)}
         >{t('installHintAction')}</button
       >

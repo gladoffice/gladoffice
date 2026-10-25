@@ -76,8 +76,11 @@ export async function mountEditor(
     bom: decoded.bom,
     lang: context.lang,
     strings,
+    /** a failed export (docs/spec/quality.md, Bug reports): until the next edit or export */
+    failure: null as { message: string; error: unknown } | null,
     onEdit(next: string) {
       text = next
+      props.failure = null
       if (!edited) edited = true
       context.onDirty(true)
       // a new document is named from its first heading until it is saved
@@ -90,6 +93,7 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
     async onExportWord(text: string) {
+      props.failure = null
       try {
         const docx: OfficeFile = {
           id: crypto.randomUUID(),
@@ -107,9 +111,7 @@ export async function mountEditor(
       } catch (error) {
         // closing the save dialog is not a failure
         if (!isPlatformCancellation(error))
-          await context.platform.dialogs.alert(
-            error instanceof Error ? error.message : String(error),
-          )
+          props.failure = { message: error instanceof Error ? error.message : String(error), error }
       }
     },
     onView(next: EditorView) {

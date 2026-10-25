@@ -157,6 +157,7 @@ export default {
   discardRecovery: 'Descartar',
   restored:
     'Arquivos restaurados da recuperação local: {n}. Salve uma cópia para manter seu trabalho fora deste navegador.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Não foi possível restaurar as abas abertas: {error}',
   updateReady: 'Uma atualização do GladOffice está pronta.',
   newVersionReload: 'Há uma nova versão disponível. Recarregue para continuar.',

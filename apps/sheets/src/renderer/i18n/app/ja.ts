@@ -1258,5 +1258,6 @@ export const ja = {
   appIconColorGreen: '緑',
   appIconColorGold: 'ゴールド',
   appIconColorDarkRed: '濃い赤',
+  appCopyErrorDetails: 'Copy error details',
   appRemotePictureNotLoaded: 'リモート画像未読み込み',
 } satisfies Record<keyof typeof zh, string>

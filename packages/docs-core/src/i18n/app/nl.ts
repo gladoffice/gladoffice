@@ -548,5 +548,6 @@ export const nl = {
   appDocsConversionFailed: 'Het document kon niet worden geconverteerd. Details: {details}',
   appDocsConverterBadOutput:
     'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
 } satisfies Record<keyof typeof zh, string>

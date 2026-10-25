@@ -532,5 +532,6 @@ export const vi = {
   appDocsInvalidPackage: 'Tệp Word này bị hỏng hoặc không phải là tệp Word.',
   appDocsConversionFailed: 'Không thể chuyển đổi tài liệu. Chi tiết: {details}',
   appDocsConverterBadOutput: 'Trình chuyển đổi tài liệu không trả về tệp {format} dùng được.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
 } satisfies Record<keyof typeof zh, string>

@@ -158,6 +158,7 @@ export default {
   discardRecovery: 'Zahodit',
   restored:
     'Obnoveno souborů z místních kopií: {n}. Uložte kopii, abyste si práci ponechali i mimo tento prohlížeč.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
   updateReady: 'Je připravena aktualizace GladOffice.',
   newVersionReload: 'Je dostupná nová verze. Pokračujte opětovným načtením.',

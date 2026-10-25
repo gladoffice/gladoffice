@@ -2449,4 +2449,5 @@ export default {
   'Replaced a picture': 'Een afbeelding vervangen',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klik op het onderwerp in de afbeelding, of verplaats het punt met de pijltoetsen en druk op Enter',
+  'Copy error details': 'Copy error details',
 } satisfies Record<MessageKey, string>

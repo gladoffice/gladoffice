@@ -9,7 +9,7 @@
   import { designScale, insertElements } from '../actions'
   import { IMAGE_DRAG_MIME, selectedPlaceholderId } from '../canvas/placeholders'
   import { getEditorConfig } from '../config'
-  import { toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import { DRAG_MIME } from './dragData'
 
@@ -55,8 +55,8 @@
       try {
         const { src, aspect } = await importImageFile(file)
         imported.push({ id: uid(), src, aspect, addedAt: Date.now() })
-      } catch {
-        toast(t('Could not import {name}', { name: file.name }))
+      } catch (error) {
+        errorToast(t('Could not import {name}', { name: file.name }), error)
       }
     }
     if (imported.length) save([...imported.reverse(), ...items].slice(0, MAX_UPLOADS))

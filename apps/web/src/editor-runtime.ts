@@ -25,12 +25,22 @@ import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError } from './stale-build'
-import { errorDetails } from '@gladoffice/platform/error-report'
+import {
+  copyText,
+  errorDetails,
+  formatErrorReport,
+  lastUncaughtError,
+  setEditorErrorHandler,
+  watchUncaughtErrors,
+} from '@gladoffice/platform/error-report'
+import { version } from './brand'
 import type { DesignService } from '@gladoffice/artboard/style-service'
 import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
+// uncaught errors in this frame show nothing; the next report names the last one
+watchUncaughtErrors(window)
 
 interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -144,6 +154,22 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentHost = createAgentHostClient({ sessionId, send })
   const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai)
+  // the editor's Copy error details: the click is in this frame, so the copy is too
+  // (docs/spec/quality.md, Bug reports); the shell says where to send it
+  setEditorErrorHandler(async (error) => {
+    const copied = await copyText(
+      formatErrorReport({
+        version,
+        userAgent: navigator.userAgent,
+        language: currentLang,
+        editor: error.editor ?? message.kind,
+        message: error.message,
+        ...(error.stack ? { stack: error.stack } : {}),
+        lastUncaught: lastUncaughtError(),
+      }),
+    )
+    send({ type: 'error-details-copied', copied })
+  })
   let outsideAi = outsideNames(message.outsideAi)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (

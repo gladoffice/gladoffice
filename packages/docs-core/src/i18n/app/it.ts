@@ -544,5 +544,6 @@ export const it = {
   appDocsConversionFailed: 'Impossibile convertire il documento. Dettagli: {details}',
   appDocsConverterBadOutput:
     'Il convertitore di documenti non ha restituito un file {format} utilizzabile.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'L’anteprima delle pagine non contiene pagine da esportare.',
 } satisfies Record<keyof typeof zh, string>

@@ -534,5 +534,6 @@ export const hi = {
   appDocsInvalidPackage: 'यह Word फ़ाइल क्षतिग्रस्त है या Word फ़ाइल नहीं है।',
   appDocsConversionFailed: 'दस्तावेज़ परिवर्तित नहीं किया जा सका। विवरण: {details}',
   appDocsConverterBadOutput: 'दस्तावेज़ कन्वर्टर ने उपयोग के योग्य {format} फ़ाइल नहीं लौटाई।',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'पेज पूर्वावलोकन में निर्यात करने के लिए कोई पेज नहीं है।',
 } satisfies Record<keyof typeof zh, string>

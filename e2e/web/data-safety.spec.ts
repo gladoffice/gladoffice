@@ -7,7 +7,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
-import { createDocument } from '../../packages/artboard/src/utils/factory'
+import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import {
   dropFile,
   editor,
@@ -230,3 +230,44 @@ for (const item of cases) {
     await item.shows?.(next)
   })
 }
+
+// A long text edit on a slide is never only in memory: the copy holds what is typed while
+// the text box is still open, and the capture leaves it open (docs/spec/quality.md).
+test('slides: a text box still being typed in survives a browser crash', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  const doc = createDocument({ width: 1280, height: 720 })
+  ;(doc as { kind?: string }).kind = 'deck'
+  doc.pages[0]!.elements.push(createText({ id: 'note', text: 'Draft', width: 600 }))
+  await dropFile(
+    page,
+    'crash-typing.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'slides')
+  const box = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type="text"]')
+  await box.first().dblclick()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type(marker)
+  const editing = frame.locator('[contenteditable="true"][role="textbox"]')
+  await expect(editing).toBeFocused()
+  await expect
+    .poll(async () => utf8(await recoveryBytes(page, 'crash-typing.glad')).includes(marker), {
+      timeout: 20_000,
+    })
+    .toBe(true)
+  // the capture did not close the edit: typing goes on in the same box
+  await expect(editing).toBeFocused()
+  await page.keyboard.type(' more')
+  await expect(editing).toContainText(`${marker} more`)
+  await page.waitForTimeout(500)
+  const tabTitle = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
+  const next = await crash(page, context, browserName)
+  const restored = await expectRestored(next, tabTitle.trim(), 'slides')
+  await expect(
+    restored.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type="text"]').first(),
+  ).toContainText(marker)
+})

@@ -10,6 +10,7 @@ import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
 import { currentDocGeneration } from './file-actions'
+import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { parseDocxOffThread } from './parse-off-thread'
 import type { ComparisonFile } from '../web/host'
 import type { DocState } from './doc-state'
@@ -417,6 +418,10 @@ export async function compareWithFile(ctx: ReviewContext): Promise<void> {
     )
     ctx.setCompareResult({ otherName: other.name, entries })
   } catch (err) {
-    if (current()) ctx.setStatus(t('appCompareFailed', { error: String(err) }))
+    if (current()) {
+      const message = t('appCompareFailed', { error: String(err) })
+      ctx.setStatus(message)
+      showToast(message, 'error', err)
+    }
   }
 }

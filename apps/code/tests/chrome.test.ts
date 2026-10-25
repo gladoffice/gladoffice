@@ -6,6 +6,7 @@ import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/index'
+import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
 
 const save = vi.fn(async (file: OfficeFile) => file)
 const alert = vi.fn(async (_message: string) => {})
@@ -202,14 +203,38 @@ describe('Code & Text chrome', () => {
     md.handle.dispose()
   }, 30_000)
 
-  it('File › Export as Word reports a failed export', async () => {
+  it('a failed Word export shows its error with Copy error details', async () => {
     alert.mockClear()
+    const handler = vi.fn()
+    setEditorErrorHandler(handler)
+    const failure = Object.assign(new Error('Disk full'), { stack: 'Error: Disk full\n    at w' })
     exportFile = vi.fn(async (_file: OfficeFile) => {
-      throw new Error('Disk full')
+      throw failure
     })
-    const md = await exportWord()
-    await vi.waitFor(() => expect(alert).toHaveBeenCalledWith('Disk full'), { timeout: 10_000 })
-    md.handle.dispose()
+    try {
+      const md = await exportWord()
+      const status = await vi.waitFor(
+        () => {
+          const shown = md.host.querySelector('.code-status [role="alert"]')
+          expect(shown?.textContent).toContain('Disk full')
+          return shown!
+        },
+        { timeout: 10_000 },
+      )
+      expect(alert).not.toHaveBeenCalled()
+      const copy = [...status.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Copy error details',
+      )!
+      copy.click()
+      expect(handler).toHaveBeenCalledWith({
+        message: 'Disk full',
+        stack: failure.stack,
+        editor: 'code',
+      })
+      md.handle.dispose()
+    } finally {
+      setEditorErrorHandler(undefined)
+    }
   }, 30_000)
 
   it('saving under a new name switches the preview and syntax to match', async () => {

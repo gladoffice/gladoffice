@@ -181,6 +181,7 @@ export const en = {
   discardRecovery: 'Discard',
   restored:
     'Files restored from local recovery: {n}. Save a copy to keep your work outside this browser.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Open tabs could not be restored: {error}',
   updateReady: 'A GladOffice update is ready.',
   newVersionReload: 'A new version is available. Reload to continue.',

@@ -23,6 +23,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import type { TextEncodingName } from '@gladoffice/platform'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
   import { diagramBlocks, diagramDrawer, type Diagrams } from './diagrams'
   import { containsMath, loadMath, type MathSupport } from './math'
@@ -45,6 +46,7 @@
     onSaveAs,
     onExportWord,
     onView,
+    failure = null,
   }: {
     printTarget: HTMLElement
     text: string
@@ -59,6 +61,8 @@
     onSaveAs: () => void
     onExportWord: (text: string) => Promise<void>
     onView: (view: EditorView) => void
+    /** a failed export, shown in the status line with Copy error details */
+    failure?: { message: string; error: unknown } | null
   } = $props()
 
   const t = (key: CodeKey, params?: Params) => translate(strings, key, params)
@@ -420,7 +424,20 @@
     {/if}
   </div>
   <div class="code-status">
-    <span>{t('position', { line, col: column })}</span>
+    {#if failure}
+      <!-- docs/spec/quality.md, Bug reports -->
+      {@const failed = failure}
+      <span class="code-failure" role="alert"
+        >{failed.message}{#if canCopyEditorError()}
+          <button
+            type="button"
+            class="code-failure-copy"
+            onclick={() => copyEditorError(failed.error, 'code')}>{t('copyErrorDetails')}</button
+          >{/if}</span
+      >
+    {:else}
+      <span>{t('position', { line, col: column })}</span>
+    {/if}
     <span class="code-status-end">
       <span>{syntax === 'plain' ? t('plainText') : syntaxNames[syntax]}</span>
       <span>{encodingName}</span>

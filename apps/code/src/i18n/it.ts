@@ -19,4 +19,5 @@ export default {
   editorLabel: 'Testo di {name}',
   notText:
     '«{name}» non è un file di testo in UTF-8 o UTF-16, quindi non può essere modificato qui.',
+  copyErrorDetails: 'Copy error details',
 } satisfies CodeStrings

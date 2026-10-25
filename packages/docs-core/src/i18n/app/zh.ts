@@ -540,5 +540,6 @@ export const zh = {
   appDocsInvalidPackage: '此Word文件已损坏，或不是Word文件。',
   appDocsConversionFailed: '无法转换文档。详细信息：{details}',
   appDocsConverterBadOutput: '文档转换器没有返回可用的{format}文件。',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: '页面预览中没有可导出的页面。',
 }

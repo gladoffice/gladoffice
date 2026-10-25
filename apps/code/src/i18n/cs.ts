@@ -19,4 +19,5 @@ export default {
   editorLabel: 'Text souboru {name}',
   notText:
     '„{name}“ není textový soubor v kódování UTF-8 ani UTF-16, a proto jej zde nelze upravovat.',
+  copyErrorDetails: 'Copy error details',
 } satisfies CodeStrings

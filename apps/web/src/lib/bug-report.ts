@@ -6,6 +6,9 @@ import {
   BUG_REPORT_ISSUES,
   copyText,
   formatErrorReport,
+  lastUncaughtError,
+  setEditorErrorHandler,
+  watchUncaughtErrors,
 } from '@gladoffice/platform/error-report'
 import { version } from '../brand'
 import { currentLang, t } from '../i18n/runtime.svelte'
@@ -28,6 +31,7 @@ export function shellErrorReport(error: ShellError): string {
     ...(error.editor ? { editor: error.editor } : {}),
     message: error.message,
     ...(error.stack ? { stack: error.stack } : {}),
+    lastUncaught: lastUncaughtError(),
   })
 }
 
@@ -36,13 +40,30 @@ const openIssues = {
   run: () => void window.open(BUG_REPORT_ISSUES, '_blank', 'noopener,noreferrer'),
 }
 
-/** Copy the report and say where to send it; when the clipboard refuses, say so. */
-export async function copyErrorDetails(error: ShellError): Promise<boolean> {
-  const copied = await copyText(shellErrorReport(error))
+/** Say where to send a copied report; when the clipboard refused, say so. */
+export function errorDetailsCopied(copied: boolean): void {
   notify(
     () => t(copied ? 'errorDetailsCopied' : 'errorDetailsCopyFailed', { email: BUG_REPORT_EMAIL }),
     false,
     openIssues,
   )
+}
+
+/** Copy the report and say where to send it. */
+export async function copyErrorDetails(error: ShellError): Promise<boolean> {
+  const copied = await copyText(shellErrorReport(error))
+  errorDetailsCopied(copied)
   return copied
+}
+
+/**
+ * The shell page keeps its last uncaught error for the next report, and copies the
+ * reports of the editors it runs itself (Code & Text, Music); editor frames copy their
+ * own (editor-runtime.ts).
+ */
+export function startErrorReports(activeEditor: () => string | undefined): void {
+  watchUncaughtErrors(window)
+  setEditorErrorHandler(
+    ({ editor, ...error }) => void copyErrorDetails({ editor: editor ?? activeEditor(), ...error }),
+  )
 }

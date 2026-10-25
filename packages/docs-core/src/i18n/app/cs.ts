@@ -534,5 +534,6 @@ export const cs = {
   appDocsInvalidPackage: 'Tento soubor Wordu je poškozený nebo to není soubor Wordu.',
   appDocsConversionFailed: 'Dokument se nepodařilo převést. Podrobnosti: {details}',
   appDocsConverterBadOutput: 'Převodník dokumentů nevrátil použitelný soubor {format}.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
 } satisfies Record<keyof typeof zh, string>

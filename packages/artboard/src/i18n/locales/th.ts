@@ -2380,4 +2380,5 @@ export default {
   'Replaced a picture': 'แทนที่ภาพแล้ว',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'คลิกตรงจุดที่เป็นตัวแบบหลักในภาพ หรือเลื่อนจุดด้วยปุ่มลูกศรแล้วกด Enter',
+  'Copy error details': 'Copy error details',
 } satisfies Record<MessageKey, string>

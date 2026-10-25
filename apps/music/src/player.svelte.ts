@@ -196,7 +196,7 @@ export class Player {
 
   private fail(
     error: Error,
-    message: MusicMessage = { key: 'renderFailed', params: { reason: error.message } },
+    message: MusicMessage = { key: 'renderFailed', params: { reason: error.message }, error },
   ): void {
     if (this.disposed) return
     clearTimeout(this.timer)
@@ -586,7 +586,8 @@ export class Player {
     // the list counts in two bars; one bar is its second half
     const barSeconds = -clicks[0]!.seconds / 2
     const seconds = barSeconds * bars
-    for (const c of clicks) if (c.seconds >= -seconds - 1e-9) this.click(c.accent, at + seconds + c.seconds)
+    for (const c of clicks)
+      if (c.seconds >= -seconds - 1e-9) this.click(c.accent, at + seconds + c.seconds)
     return seconds
   }
 

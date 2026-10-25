@@ -2437,4 +2437,5 @@ export default {
   'Replaced a picture': 'Изображение заменено',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Щёлкните по главному объекту на изображении или переместите точку клавишами со стрелками и нажмите Ввод',
+  'Copy error details': 'Copy error details',
 } satisfies Record<MessageKey, string>

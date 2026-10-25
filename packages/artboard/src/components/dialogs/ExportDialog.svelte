@@ -28,7 +28,8 @@
   import { toBase64 } from '../../utils/base64'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
-  import { toast } from '../overlays.svelte'
+  import { errorToast, toast } from '../overlays.svelte'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -70,6 +71,8 @@
   let progress = $state<string | null>(null)
   /** why the last export failed, shown in the dialog until the next try */
   let failure = $state<string | null>(null)
+  /** what the failure's Copy error details reports (docs/spec/quality.md, Bug reports) */
+  let failureError: unknown
   let kind = $state<DocKind>(resolveKind(editor.doc))
 
   const doc = $derived(editor.doc)
@@ -189,10 +192,11 @@
       config.onOpenCode(`${safeFileName(doc.name)}.html`, html)
       close()
     } catch (err) {
-      toast(
+      errorToast(
         t('Could not generate code: {error}', {
           error: err instanceof Error ? err.message : String(err),
         }),
+        err,
       )
     } finally {
       generating = false
@@ -257,7 +261,11 @@
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
         saved = await save(
-          await exportHtml(doc, kind, { onMissingFonts, uiLang: htmlLang(locale.current), exact: exactLayout }),
+          await exportHtml(doc, kind, {
+            onMissingFonts,
+            uiLang: htmlLang(locale.current),
+            exact: exactLayout,
+          }),
           `${name}-html.zip`,
         )
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
@@ -333,6 +341,7 @@
       if (err instanceof DOMException && err.name === 'AbortError') return
       console.error(err)
       // the dialog stays open: the reason stays beside the Export button
+      failureError = err
       failure =
         err instanceof Error && err.name === 'VideoUnsupportedError'
           ? t('This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.')
@@ -359,7 +368,7 @@
       close()
     } catch (err) {
       console.error(err)
-      toast(t('Could not copy the image'))
+      errorToast(t('Could not copy the image'), err)
     } finally {
       exporting = false
     }
@@ -537,7 +546,12 @@
   {#if format === 'html' && (kind === 'site' || kind === 'app') && editor.doc.pages.some((p) => p.autoLayout)}
     <label class="mt-3 flex cursor-pointer select-none items-center justify-between">
       <span class={LABEL}>{t('Exact layout')}</span>
-      <input type="checkbox" class="sr-only" bind:checked={exactLayout} data-testid="export-exact-layout" />
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={exactLayout}
+        data-testid="export-exact-layout"
+      />
       <span
         aria-hidden="true"
         class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {exactLayout
@@ -623,7 +637,16 @@
     </button>
   {/if}
   {#if failure}
-    <p role="alert" class="mt-2 text-xs text-ink-600">{failure}</p>
+    <p role="alert" class="mt-2 text-xs text-ink-600">
+      {failure}
+      {#if canCopyEditorError()}
+        <button
+          type="button"
+          class="ml-1 cursor-pointer underline"
+          onclick={() => copyEditorError(failureError ?? failure)}>{t('Copy error details')}</button
+        >
+      {/if}
+    </p>
   {/if}
   {#if canCopyImage && (format === 'png' || format === 'jpeg')}
     <button

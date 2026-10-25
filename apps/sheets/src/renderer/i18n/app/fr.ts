@@ -1278,5 +1278,6 @@ export const fr = {
   appIconColorGreen: 'Vert',
   appIconColorGold: 'Or',
   appIconColorDarkRed: 'Rouge foncé',
+  appCopyErrorDetails: 'Copy error details',
   appRemotePictureNotLoaded: 'Image distante non chargée',
 } satisfies Record<keyof typeof zh, string>

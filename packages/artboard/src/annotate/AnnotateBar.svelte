@@ -6,7 +6,7 @@
   import { locale } from '../i18n/locale.svelte'
   import { editor } from '../store/editorStore.svelte'
   import { getEditorConfig } from '../components/config'
-  import { toast } from '../components/overlays.svelte'
+  import { errorToast, toast } from '../components/overlays.svelte'
   import Icon from '../components/ui/Icon.svelte'
   import { preview } from '../components/responsive/preview.svelte'
   import { pageHeight } from '../utils/pages'
@@ -148,8 +148,8 @@
         })
       } else if (target) toast(t('Sent. Ask {name} to check your annotations.', { name: target }))
       annotate.markSent({ pageIndex, text, images })
-    } catch {
-      toast(t('The annotated picture could not be made. Try again.'))
+    } catch (error) {
+      errorToast(t('The annotated picture could not be made. Try again.'), error)
     } finally {
       sending = false
     }
@@ -265,7 +265,8 @@
       maxlength={MAX_COMMENT}
       data-annotate-comment
       value={set?.comment ?? ''}
-      oninput={(e) => annotate.setComment(editor.page.id, e.currentTarget.value, view?.width)}></textarea>
+      oninput={(e) => annotate.setComment(editor.page.id, e.currentTarget.value, view?.width)}
+    ></textarea>
     <button
       type="button"
       class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-50"

@@ -434,7 +434,21 @@ and copying makes no request. The user pastes it and sees what is sent.
   button beside Dismiss; a part of the shell that fails to render (Home) is
   replaced by a crash panel with Try again, the button and the addresses, and the open
   editors keep running; the PDF editor's error dialog has the button and the addresses
-  next to OK.
+  next to OK; an editor's own error toast or status error has the button too: Docs and
+  Sheets error toasts (Docs also toasts the failures it writes to its status bar: print,
+  compare, new document, picture export), Slides and Design toasts for a failed action
+  and the Export dialog's failure line, Music's status line for a failed playback, import,
+  export or example song, and Code & Text's status line for a failed Word export (Music
+  and Code & Text showed these in a browser alert before, which cannot hold a button).
+- **One shared action.** Editors call `copyEditorError` in `@gladoffice/platform/error-report`,
+  which hands the error to the host's handler: the shell page's for Code & Text and Music,
+  the editor frame's (`apps/web/src/editor-runtime.ts`) for the others, which builds the
+  report there (the user's click is in the frame), copies it and asks the shell to say so.
+  An editor shows the button only while a handler is set (`canCopyEditorError`).
+- **Uncaught errors.** The shell page and each editor frame listen for `error` and
+  `unhandledrejection` and keep the last one (`watchUncaughtErrors`). Nothing is shown
+  for it; the next report carries it under "Last uncaught error" with its time and
+  stack, unless it is the error being reported.
 - After a copy the shell says "Error details copied" with an **Open GitHub Issues**
   action (a link the user follows; no request is made for them). When the clipboard
   refuses, it says so and still names both addresses.
@@ -449,6 +463,17 @@ offers Copy error details; a status notice does not`, `a crashed part of the she
 shows the crash panel and recovers with Try again`; `an editor that fails to start sends
 its stack to the shell` (`apps/web/tests/editor-runtime-failure.test.ts`); `the PDF error
 dialog copies an error report` (`apps/pdf/tests/app/error-dialog-report.test.ts`).
+- Acceptance, second pass (unit): `an uncaught error or rejection is kept for the next
+report`, `a report names the last uncaught error unless it is the one reported`, `an
+editor's Copy error details goes to the host's handler` (`packages/platform/tests/error-report.test.ts`);
+`an editor frame copies a report with its kind and the last uncaught error and tells the
+shell` (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
+Copy error details` (`apps/docs/tests/web/toast-error-report.test.ts`); `a Sheets error
+toast offers Copy error details` (`apps/sheets/tests/toast-error-report.test.ts`); `a
+failed action's toast offers Copy error details` (`packages/artboard/src/components/overlays.test.ts`);
+`a failed import shows its error in the status line with Copy error details`
+(`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with Copy
+error details` (`apps/code/tests/chrome.test.ts`).
 
 ## Data safety
 
@@ -463,18 +488,22 @@ drafts of its own.
   whenever the page is hidden (`visibilitychange`), so a tab the browser discards or a
   phone kills in the background has a copy of everything typed before it was hidden. A
   new document gets its first copy 1.8 s after it mounts. After the first copy the shell
-  asks once for persistent storage. Docs (body text), Sheets, Slides, Design, PDF, Code
-  and Music report each edit; Docs settings outside the text (page colour, sections)
-  report the change of the dirty state only, and the 15 s capture covers later ones.
+  asks once for persistent storage. Every editor reports each edit (Docs also each change
+  of a setting outside the text: page colour, sections, header and footer, styles…), so
+  the 15 s capture skips a tab with no edit since its last copy: a large PDF or workbook
+  left open unsaved is not serialized again and again. A hidden page still captures
+  every unsaved tab at once.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
   notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
 - **Deferred captures.** A background capture waits while it would interrupt the user:
-  Sheets while a cell is being edited or a pointer is down, Slides while a focused text
-  box is edited or a pointer is down, Docs while a header, footer or text box is edited
-  in place. Leaving the window or the edit lets it run; until then a crash loses that
-  draft.
+  Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
+  down (a drag), Docs while a header, footer or text box is edited in place. Design never
+  waits. A text box being typed in on a slide or a design is captured as typed and stays
+  open (the capture reads `documentNow`, which holds the open edit), so a long text edit is
+  never only in memory. Leaving the window or the edit lets it run; until then a crash
+  loses that draft.
 - **Failures are shown.** A copy that cannot be written (storage full, blocked) is an
   error notice once per message, and the tab stays unsaved. Storage that cannot open at
   all is a notice at start.
@@ -487,12 +516,22 @@ drafts of its own.
   with Try again. Saving works offline (File System Access or a download).
 - **Limits.** Copies live in this browser profile only. Safari removes a site's storage
   after seven days without a visit unless the app is installed; clearing site data
-  removes them in every browser. A private window keeps them until it closes.
+  removes them in every browser. A private window keeps them until it closes. In Safari
+  outside the installed app, the "Restored n tabs" notice, the unclaimed-copies notice and
+  Home's install hint add one line: "Safari keeps unsaved copies for 7 days; install the
+  app to keep them" (the hint's line goes when the hint is hidden).
 - Acceptance (unit, `apps/web/tests/workspace-recovery.test.ts`): `an edit gets a
 recovery copy within two seconds`, `a hidden page writes the recovery copy at once`,
-  `edits after the first are still copied every 15 seconds`, `an unsaved new document
-comes back after a crash`, `a recovery copy that cannot be written is reported once
-and the tab stays unsaved`; with the existing Recovery tests in shell.md.
+  `edits after the first are still copied every 15 seconds`, `a tab with no edit since
+its last copy is not captured again`, `a hidden page captures an unsaved tab even
+without a new edit`, `an unsaved new document comes back after a crash`, `a recovery
+copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
+restore notices say copies last 7 days unless installed`; with the existing Recovery
+tests in shell.md. Elsewhere: `a slide or design text edit is captured as typed and
+stays open` (`packages/artboard/src/mount.test.ts`), `Slides waits only for a pointer
+gesture, not for a focused text box` (`apps/web/tests/capture-state.test.ts`), `every
+Docs setting change is reported as an edit` (`apps/docs/tests/settings-edits.test.ts`),
+`only Safari outside the installed app keeps copies for 7 days` (`apps/web/tests/install.test.ts`).
 - Acceptance (E2E, Chromium, `e2e/web/data-safety.spec.ts`): `<kind>: an unsaved edit
 survives a browser crash` for Sheets, Slides, Design, PDF, Code & Text and Music (the
   page closes without `beforeunload`; a new page in the same profile restores the tab

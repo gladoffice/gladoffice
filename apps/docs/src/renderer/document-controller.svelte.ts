@@ -224,6 +224,7 @@ import {
 import { initialMarkupMode, revisionHiddenIn } from '@gladoffice/docs-core/editor/revision-view'
 import { docHasCjk, docLineFactor, docStyleCss } from './doc-style-css'
 import { isDocDirty } from './doc-dirty'
+import { createSettingsEditReporter } from './settings-edits'
 import {
   EMPTY_HF_VARIANTS,
   restingHfAreaVariant,
@@ -4640,6 +4641,13 @@ export function createDocumentController(options: DocumentControllerOptions) {
   }
 
   $effect(() => host.onDirty(hasUnsavedChanges))
+  // each settings change outside the body text is an edit for the shell's recovery copy
+  const reportSettingsEdit = createSettingsEditReporter(() => host.onDirty(true))
+  $effect(() => {
+    const { owner, values } = captureDocumentSaveSnapshot(fileCtxRef.current)
+    const dirty = hasUnsavedChanges
+    untrack(() => reportSettingsEdit(owner, values, dirty))
+  })
 
   $effect(() => {
     void [editor, doc, docLoading]

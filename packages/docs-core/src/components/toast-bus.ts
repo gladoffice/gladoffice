@@ -8,6 +8,8 @@ export interface ToastData {
   text: string
   /** info: a notice, shown as long as an error */
   kind: 'success' | 'error' | 'info'
+  /** what an error toast's Copy error details reports (its stack); else the text */
+  error?: unknown
 }
 
 let emit: ((toast: ToastData) => void) | null = null
@@ -17,6 +19,10 @@ export function setToastEmitter(fn: ((toast: ToastData) => void) | null): void {
   emit = fn
 }
 
-export function showToast(text: string, kind: ToastData['kind'] = 'success'): void {
-  emit?.({ text, kind })
+export function showToast(
+  text: string,
+  kind: ToastData['kind'] = 'success',
+  error?: unknown,
+): void {
+  emit?.({ text, kind, ...(error === undefined ? {} : { error }) })
 }

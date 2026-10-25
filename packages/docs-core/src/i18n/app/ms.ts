@@ -540,5 +540,6 @@ export const ms = {
   appDocsConversionFailed: 'Dokumen tidak dapat ditukar. Butiran: {details}',
   appDocsConverterBadOutput:
     'Penukar dokumen tidak memulangkan fail {format} yang boleh digunakan.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
 } satisfies Record<keyof typeof zh, string>

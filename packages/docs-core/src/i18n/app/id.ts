@@ -538,5 +538,6 @@ export const id = {
   appDocsConversionFailed: 'Dokumen tidak dapat dikonversi. Detail: {details}',
   appDocsConverterBadOutput:
     'Konverter dokumen tidak mengembalikan file {format} yang dapat digunakan.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
 } satisfies Record<keyof typeof zh, string>

@@ -156,6 +156,7 @@ export default {
   discardRecovery: 'Xóa',
   restored:
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
+  safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
   updateReady: 'Đã có bản cập nhật GladOffice.',
   newVersionReload: 'Đã có phiên bản mới. Hãy tải lại để tiếp tục.',

@@ -9,7 +9,7 @@
   import StylePreview from '../../stylepicker/StylePreview.svelte'
   import type { StyleBrowse } from '../../stylepicker/types'
   import { getEditorConfig } from '../config'
-  import { toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import { restoreDesign } from './templates'
   import { setShapeFill } from '../../utils/fills'
@@ -85,8 +85,8 @@
     busy = true
     try {
       await editor.applyDesign({ [item]: option })
-    } catch {
-      toast(t('The design could not be changed.'))
+    } catch (error) {
+      errorToast(t('The design could not be changed.'), error)
     } finally {
       busy = false
     }
@@ -98,8 +98,8 @@
     busy = true
     try {
       await restoreDesign(library)
-    } catch {
-      toast(t('Could not load template'))
+    } catch (error) {
+      errorToast(t('Could not load template'), error)
     } finally {
       busy = false
     }

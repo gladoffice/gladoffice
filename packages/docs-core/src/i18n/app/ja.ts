@@ -561,5 +561,6 @@ export const ja = {
   appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',
   appDocsConverterBadOutput:
     'ドキュメントコンバーターが使用可能な{format}ファイルを返しませんでした。',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
 } satisfies Record<keyof typeof zh, string>

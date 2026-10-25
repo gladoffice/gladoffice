@@ -481,12 +481,16 @@ export const en = {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'The chord already has that note.',
   loopBand: 'Loop: bars {from} to {to}',
+  // docs/spec/quality.md, Bug reports
+  copyErrorDetails: 'Copy error details',
 }
 export type MusicKey = keyof typeof en
 export type MusicStrings = Record<MusicKey, string>
 export interface MusicMessage {
   key: MusicKey
   params?: Params
+  /** a failure's thrown error: the status line offers Copy error details for it */
+  error?: unknown
 }
 
 const shards = import.meta.glob<{ default: MusicStrings }>('./i18n/*.ts')

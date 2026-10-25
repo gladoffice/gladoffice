@@ -22,6 +22,15 @@ export interface ErrorReport {
   message: string
   stack?: string
   time?: Date
+  /** the last uncaught error of the page or frame, left out when it is the one reported */
+  lastUncaught?: RecordedError | undefined
+}
+
+/** An error kept for the next report. */
+export interface RecordedError {
+  message: string
+  stack?: string
+  time: Date
 }
 
 /** The message and stack of anything thrown: an Error, a string, or a plain object. */
@@ -37,11 +46,17 @@ export function errorDetails(error: unknown): { message: string; stack?: string 
   return { message: error === undefined || error === null ? 'Unknown error' : String(error) }
 }
 
+const cut = (stack: string | undefined) =>
+  stack && stack.length > MAX_STACK ? `${stack.slice(0, MAX_STACK)}…` : stack
+
 export function formatErrorReport(report: ErrorReport): string {
-  const stack =
-    report.stack && report.stack.length > MAX_STACK
-      ? `${report.stack.slice(0, MAX_STACK)}…`
-      : report.stack
+  const stack = cut(report.stack)
+  const last = report.lastUncaught
+  const lastShown =
+    last && !(last.message === report.message && (last.stack ?? '') === (report.stack ?? ''))
+      ? last
+      : undefined
+  const lastStack = cut(lastShown?.stack)
   const lines = [
     'GladOffice error report',
     `Version: ${report.version || 'unknown'}`,
@@ -52,6 +67,13 @@ export function formatErrorReport(report: ErrorReport): string {
     '',
     `Error: ${report.message}`,
     ...(stack ? ['', 'Stack:', stack] : []),
+    ...(lastShown
+      ? [
+          '',
+          `Last uncaught error (${lastShown.time.toISOString()}): ${lastShown.message}`,
+          ...(lastStack ? [lastStack] : []),
+        ]
+      : []),
     '',
     'No document content is included.',
   ]
@@ -109,4 +131,65 @@ export async function copyText(
   } finally {
     area.remove()
   }
+}
+
+let lastUncaught: RecordedError | undefined
+
+/** Keep an uncaught error or rejection for the next report; nothing is shown for it. */
+export function recordUncaughtError(error: unknown, time = new Date()): void {
+  lastUncaught = { ...errorDetails(error), time }
+}
+
+export function lastUncaughtError(): RecordedError | undefined {
+  return lastUncaught
+}
+
+type ErrorTarget = Pick<Window, 'addEventListener' | 'removeEventListener'>
+
+/**
+ * The page's or frame's `error` and `unhandledrejection` listener: the last one is kept
+ * for the next report (docs/spec/quality.md, Bug reports). Returns the removal.
+ */
+export function watchUncaughtErrors(target: ErrorTarget): () => void {
+  const onError = (event: Event) => {
+    const { error, message } = event as ErrorEvent
+    recordUncaughtError(error ?? message)
+  }
+  const onRejection = (event: Event) => recordUncaughtError((event as PromiseRejectionEvent).reason)
+  target.addEventListener('error', onError)
+  target.addEventListener('unhandledrejection', onRejection)
+  return () => {
+    target.removeEventListener('error', onError)
+    target.removeEventListener('unhandledrejection', onRejection)
+  }
+}
+
+/** An editor's error, as its Copy error details hands it to the host. */
+export interface EditorError {
+  message: string
+  stack?: string
+  /** the editor kind, when the host cannot tell (editors in the shell page) */
+  editor?: string
+}
+
+let editorErrorHandler: ((error: EditorError) => void) | undefined
+
+/**
+ * The host's handler for editors' Copy error details: the shell page's, or an editor
+ * frame's, which copies the report and has the shell say so. `undefined` removes it.
+ */
+export function setEditorErrorHandler(handler: ((error: EditorError) => void) | undefined): void {
+  editorErrorHandler = handler
+}
+
+/** Whether an editor may offer Copy error details: a host takes the report. */
+export const canCopyEditorError = (): boolean => !!editorErrorHandler
+
+/**
+ * The one Copy error details action of the editors' own error toasts and status errors
+ * (Docs, Sheets, Slides and Design, Music, Code & Text): the host builds the report,
+ * copies it and says where to send it.
+ */
+export function copyEditorError(error: unknown, editor?: string): void {
+  editorErrorHandler?.({ ...errorDetails(error), ...(editor ? { editor } : {}) })
 }

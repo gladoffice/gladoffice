@@ -2426,4 +2426,5 @@ export default {
   'Replaced a picture': 'Obrázek nahrazen',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Klikněte v obrázku na hlavní motiv nebo přesuňte bod šipkami a stiskněte Enter',
+  'Copy error details': 'Copy error details',
 } satisfies Record<MessageKey, string>
