@@ -316,7 +316,9 @@ be searched again offline`). The shelf still executes only after first paint;
   answers with the network response as its bytes arrive and stores the copy meanwhile,
   so the shell's download progress moves: `answers a build file before its cached
 copy is stored`), and
-  never caches AI traffic. The only cross-origin responses it keeps are the template
+  never caches AI traffic. It redirects a `/new/<type>` navigation to the shell's hash
+  route, offline too (docs/spec/shell.md, New links; `redirects /new links to the shell,
+offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-origin responses it keeps are the template
   site's, the picture sites' and the font site's (Templates, Pictures site and Fonts
   site, below). A new worker keeps the previous release's caches, and a
   window still on that release gets its hashed `assets/` and `pdfjs/` files from them,

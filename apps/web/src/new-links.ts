@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// New links (docs/spec/shell.md, New links): `#/new/<type>` names a kind of new document.
+import { homeCategories } from './file-kind'
+
+/** a Home card id, which names the new document `Home`'s New button makes */
+type CategoryId = (typeof homeCategories)[number]['id']
+
+/**
+ * The format a link starts a document in. `xlsx` and `docx` are Sheets' and Docs' own
+ * defaults, so they need nothing more; `pptx` and `md` start Slides and Code & Text on a
+ * file in that format. `csv` is `xlsx`: Sheets keeps a workbook and has no CSV start.
+ */
+export type NewFormat = 'pptx' | 'xlsx' | 'docx' | 'md'
+
+export interface NewTarget {
+  category: CategoryId
+  format?: NewFormat
+}
+
+const table: [CategoryId, [string, NewFormat?][]][] = [
+  ['docs', [['doc'], ['docs'], ['docx', 'docx'], ['word', 'docx'], ['document']]],
+  [
+    'sheets',
+    [
+      ['sheet'],
+      ['sheets'],
+      ['xlsx', 'xlsx'],
+      ['csv', 'xlsx'],
+      ['xls', 'xlsx'],
+      ['excel', 'xlsx'],
+      ['spreadsheet'],
+    ],
+  ],
+  [
+    'slides',
+    [
+      ['slides'],
+      ['slide'],
+      ['pptx', 'pptx'],
+      ['ppt', 'pptx'],
+      ['powerpoint', 'pptx'],
+      ['presentation'],
+    ],
+  ],
+  ['pdf', [['pdf']]],
+  ['design', [['design']]],
+  ['web', [['site'], ['app'], ['website'], ['web'], ['mobile']]],
+  ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
+  ['music', [['music'], ['sound'], ['song']]],
+]
+const aliases = new Map<string, NewTarget>(
+  table.flatMap(([category, names]) =>
+    names.map(([name, format]) => [name, { category, ...(format ? { format } : {}) }] as const),
+  ),
+)
+
+/**
+ * What a hash route (`readHashRoute`) asks of the new-link feature: `undefined` for a route
+ * that is not a new link, `{}` for `new` or a type nobody knows (Home), else the target.
+ */
+export function newRoute(route: string): { target?: NewTarget } | undefined {
+  const match = /^new(?:\/(.*))?$/i.exec(route)
+  if (!match) return undefined
+  // only `<type>`, a slash and a query may follow `new/`
+  const type = /^([^/?]*)\/?(?:\?.*)?$/.exec(match[1] ?? '')?.[1]
+  const target = type === undefined ? undefined : aliases.get(type.toLowerCase())
+  return target ? { target } : {}
+}

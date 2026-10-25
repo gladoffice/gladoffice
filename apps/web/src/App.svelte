@@ -14,6 +14,7 @@
     panelOrder,
   } from './lib/workspace.svelte'
   import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
+  import { newRoute } from './new-links'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
   import EditorPanel from './components/EditorPanel.svelte'
@@ -103,6 +104,12 @@
     const showcase = showcaseRoute(route)
     if (showcase) {
       void import('./lib/showcase').then((m) => m.openMotionShowcase(showcase.key))
+      return
+    }
+    // a new link makes a document (docs/spec/shell.md, New links)
+    const created = newRoute(route)
+    if (created) {
+      void import('./lib/new-link.svelte').then((m) => m.openNewLink(created.target))
       return
     }
     const link = templateRoute(route)

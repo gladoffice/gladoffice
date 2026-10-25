@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+// New documents: Home's New buttons and the new links (docs/spec/shell.md, New links).
+import type { OfficeFile } from '@gladoffice/platform'
+import { homeCategories } from '../file-kind'
+import { t } from '../i18n/runtime.svelte'
+import type { NewFormat, NewTarget } from '../new-links'
+import { activate, createTab } from './workspace.svelte'
+
+type Category = (typeof homeCategories)[number]
+
+/** A new, unsaved document of a Home card's kind. */
+export function createNew({ id, kind, blank }: Category): void {
+  if (blank)
+    createTab(kind, undefined, undefined, true, undefined, { ...blank, name: t(`untitled_${id}`) })
+  else createTab(kind)
+}
+
+/**
+ * The empty file a format starts from, for the editors that take their save format from
+ * the file they hold; Sheets and Docs start in .xlsx and .docx on their own.
+ */
+async function seed(format: NewFormat, id: Category['id']): Promise<OfficeFile | undefined> {
+  if (format === 'pptx') {
+    const { createBlankPptx } = await import('@gladoffice/pptx-engine')
+    return {
+      id: crypto.randomUUID(),
+      name: `${t('untitled_slides')}.pptx`,
+      bytes: await createBlankPptx(),
+      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      lastModified: Date.now(),
+    }
+  }
+  if (format === 'md' && id === 'code')
+    return {
+      id: crypto.randomUUID(),
+      name: `${t('untitled_code')}.md`,
+      bytes: new Uint8Array(),
+      mimeType: 'text/markdown',
+      lastModified: Date.now(),
+    }
+  return undefined
+}
+
+/**
+ * Open the document a new link names, or Home. The `#/new/…` entry the visitor arrived at
+ * gives way to `#/home` first, so the tab's entry follows it and Back never makes another
+ * document.
+ */
+export async function openNewLink(target: NewTarget | undefined): Promise<void> {
+  history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
+  const category = target && homeCategories.find((card) => card.id === target.category)
+  if (!category) return activate('home', false)
+  const file = target.format && (await seed(target.format, category.id))
+  if (!file) return createNew(category)
+  const tab = createTab(category.kind, file)
+  // still a new document: the first save asks where, and no file was opened
+  tab.named = false
+  tab.fromFile = false
+  tab.openedAs = undefined
+  tab.saveAsFirst = true
+}
