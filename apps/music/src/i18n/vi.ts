@@ -478,4 +478,5 @@ export default {
   tieNeedsSamePitch: 'Dấu nối liên kết hai nốt cùng cao độ. Hãy đổi nốt kế tiếp trước.',
   tupletInTheWay: 'Một nốt chùm ba đang cản trở. Hãy xóa nốt chùm ba trước (R).',
   tripletTooShort: 'Nốt này quá ngắn để làm nốt chùm ba. Hãy chọn nốt dài hơn.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

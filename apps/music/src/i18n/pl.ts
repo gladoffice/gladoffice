@@ -486,4 +486,5 @@ export default {
   tieNeedsSamePitch: 'Łuk łączy dwie nuty o tej samej wysokości. Najpierw zmień następną nutę.',
   tupletInTheWay: 'Triola stoi na przeszkodzie. Najpierw usuń triolę (R).',
   tripletTooShort: 'Ta nuta jest za krótka na triolę. Wybierz dłuższą nutę.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

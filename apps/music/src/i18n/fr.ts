@@ -491,4 +491,5 @@ export default {
     'Une liaison relie deux notes de même hauteur. Modifiez d’abord la note suivante.',
   tupletInTheWay: 'Un triolet gêne. Supprimez d’abord le triolet (R).',
   tripletTooShort: 'Cette note est trop courte pour un triolet. Choisissez une note plus longue.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

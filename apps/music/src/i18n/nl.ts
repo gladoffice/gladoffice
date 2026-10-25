@@ -489,4 +489,5 @@ export default {
     'Een bindboog verbindt twee noten met dezelfde toonhoogte. Wijzig eerst de volgende noot.',
   tupletInTheWay: 'Een triool zit in de weg. Verwijder eerst de triool (R).',
   tripletTooShort: 'Deze noot is te kort voor een triool. Kies een langere noot.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

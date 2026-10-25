@@ -20,7 +20,7 @@
   import { ui } from '../uiState.svelte'
   import { getEditorConfig, type PictureChoice } from '../config'
   import SuggestedPictures from './SuggestedPictures.svelte'
-  import { toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
 
   let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
 
@@ -79,8 +79,8 @@
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const src = await blobToDataUrl(await response.blob())
       editor.setImageSource(ids, src, choice.aspect, choice.name)
-    } catch {
-      toast(t('Suggested pictures could not be loaded.'))
+    } catch (error) {
+      errorToast(t('Suggested pictures could not be loaded.'), error)
     }
   }
 

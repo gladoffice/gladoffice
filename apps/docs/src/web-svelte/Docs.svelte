@@ -7,6 +7,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import type { DocsHost } from '../web/host'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+  import { showToast } from '@gladoffice/docs-core/components/toast-bus'
   import {
     createDocumentController,
     type DocumentController,
@@ -112,6 +113,12 @@
     active: () => active,
   })
   const t: TFunc = (key, values) => translate(lang, key, values)
+  /** a failure in the status bar, and as an error toast with Copy error details */
+  function showStatusError(error: unknown) {
+    const message = error instanceof Error ? error.message : String(error)
+    vm.setStatus(message)
+    showToast(message, 'error', error)
+  }
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
   function setUiReadMode(value: boolean) {
@@ -174,8 +181,7 @@
     void vm
       .pickDocumentImage(() => currentMarkdownRequest(request))
       .catch((error) => {
-        if (currentMarkdownRequest(request))
-          vm.setStatus(error instanceof Error ? error.message : String(error))
+        if (currentMarkdownRequest(request)) showStatusError(error)
       })
   }
   $effect(() => {
@@ -213,7 +219,7 @@
   class={`app ${vm.readMode ? 'read-mode' : ''}${vm.revisionDisplay !== 'all' ? ` rev-display-${vm.revisionDisplay}` : ''}${vm.revisionDisplay === 'all' && vm.viewMode === 'print' ? ' rev-balloon' : ''}`}
 >
   <Pagination context={vm.paginationContext} />
-  <ToastHost />{#if vm.docCss}<svelte:element this={"style"} data-doc-css=""
+  <ToastHost {lang} />{#if vm.docCss}<svelte:element this={"style"} data-doc-css=""
       >{vm.docCss}</svelte:element
     >{/if}{#if vm.liveLineFactor != null}<svelte:element this={"style"} data-doc-css=""
       >{`.doc-page { --doc-line-factor:${vm.liveLineFactor} }`}</svelte:element
@@ -302,7 +308,7 @@
       openNew: async () => (vm.doc ? host.openCopy() : host.requestNew()),
     }}
     {aiAvailable}
-    onError={(error) => vm.setStatus(error instanceof Error ? error.message : String(error))}
+    onError={showStatusError}
     {lang}
   />
   {#if markdown && vm.doc}<MarkdownTools

@@ -5,9 +5,15 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   BUG_REPORT_EMAIL,
   BUG_REPORT_ISSUES,
+  canCopyEditorError,
+  copyEditorError,
   copyText,
   errorDetails,
   formatErrorReport,
+  lastUncaughtError,
+  recordUncaughtError,
+  setEditorErrorHandler,
+  watchUncaughtErrors,
 } from '../src/error-report'
 
 describe('error reports', () => {
@@ -86,5 +92,67 @@ describe('copying', () => {
 
   it('says so when neither way can copy', async () => {
     expect(await copyText('report', {})).toBe(false)
+  })
+})
+
+describe('editor errors and uncaught errors', () => {
+  it('an uncaught error or rejection is kept for the next report', () => {
+    const target = new EventTarget() as unknown as Window
+    const stop = watchUncaughtErrors(target)
+    const thrown = new Error('Layout failed')
+    thrown.stack = 'Error: Layout failed\n    at layout (artboard.js:9:9)'
+    const failed = Object.assign(new Event('error'), { error: thrown, message: 'Uncaught Error' })
+    target.dispatchEvent(failed)
+    expect(lastUncaughtError()).toMatchObject({ message: 'Layout failed', stack: thrown.stack })
+    target.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: 'No worker' }))
+    expect(lastUncaughtError()).toMatchObject({ message: 'No worker' })
+    expect(lastUncaughtError()!.time).toBeInstanceOf(Date)
+    stop()
+    target.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: 'Later' }))
+    expect(lastUncaughtError()!.message).toBe('No worker')
+  })
+
+  it('a report names the last uncaught error unless it is the one reported', () => {
+    recordUncaughtError(
+      Object.assign(new Error('Render crashed'), { stack: 'Error: Render crashed\n    at r' }),
+      new Date('2026-10-25T09:00:00Z'),
+    )
+    const base = { version: '1', userAgent: 'UA', time: new Date('2026-10-25T10:00:00Z') }
+    const text = formatErrorReport({
+      ...base,
+      message: 'Could not export',
+      lastUncaught: lastUncaughtError(),
+    })
+    expect(text).toContain(
+      'Last uncaught error (2026-10-25T09:00:00.000Z): Render crashed\nError: Render crashed\n    at r',
+    )
+    const same = formatErrorReport({
+      ...base,
+      ...lastUncaughtError()!,
+      lastUncaught: lastUncaughtError(),
+    })
+    expect(same).not.toContain('Last uncaught error')
+  })
+
+  it("an editor's Copy error details goes to the host's handler", () => {
+    setEditorErrorHandler(undefined)
+    expect(canCopyEditorError()).toBe(false)
+    // without a host the action does nothing
+    copyEditorError(new Error('Lost'))
+    const handler = vi.fn()
+    setEditorErrorHandler(handler)
+    expect(canCopyEditorError()).toBe(true)
+    const error = Object.assign(new Error('Export failed'), {
+      stack: 'Error: Export failed\n  at x',
+    })
+    copyEditorError(error, 'code')
+    copyEditorError('Plain message')
+    expect(handler).toHaveBeenNthCalledWith(1, {
+      message: 'Export failed',
+      stack: 'Error: Export failed\n  at x',
+      editor: 'code',
+    })
+    expect(handler).toHaveBeenNthCalledWith(2, { message: 'Plain message' })
+    setEditorErrorHandler(undefined)
   })
 })

@@ -31,7 +31,7 @@ import { createMusicAgentSurface } from './agent/surface'
 import { starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
-import { loadStrings, translate } from './strings'
+import { loadStrings, translate, type MusicMessage } from './strings'
 import './music.css'
 
 const SAVE_FORMATS: SaveFormat[] = [
@@ -92,8 +92,7 @@ export async function mountEditor(
     audioExportFormats(),
   ])
   const exportFormats = EXPORT_FORMATS.filter(
-    (format) =>
-      !AUDIO_EXPORTS.has(format.id) || audioFormats.includes(format.id as AudioFormat),
+    (format) => !AUDIO_EXPORTS.has(format.id) || audioFormats.includes(format.id as AudioFormat),
   )
   let initialReport: InterchangeNote[] = []
   let initialMix: MixNote[] = []
@@ -234,6 +233,8 @@ export async function mountEditor(
     // storage blocked: hidden
   }
   const props = $state({
+    /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
+    failure: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
     showTempo: storedTempo,
     onShowTempo(show: boolean) {
@@ -297,12 +298,14 @@ export async function mountEditor(
         await showReport(result.report, result.mix)
       } catch (error) {
         if (!isPlatformCancellation(error))
-          await context.platform.dialogs.alert(
-            translate(props.strings, 'importFailed', {
+          props.failure = {
+            key: 'importFailed',
+            params: {
               name: source?.name ?? '',
               reason: error instanceof Error ? error.message : String(error),
-            }),
-          )
+            },
+            error,
+          }
       }
     },
     async onExport(format: string, bits?: 16 | 24) {
@@ -310,11 +313,11 @@ export async function mountEditor(
         await context.exportFile(await exportAs(format, bits))
       } catch (error) {
         if (!isPlatformCancellation(error))
-          await context.platform.dialogs.alert(
-            translate(props.strings, 'exportFailed', {
-              reason: error instanceof Error ? error.message : String(error),
-            }),
-          )
+          props.failure = {
+            key: 'exportFailed',
+            params: { reason: error instanceof Error ? error.message : String(error) },
+            error,
+          }
       }
     },
     async onOpenExample() {
@@ -322,11 +325,11 @@ export async function mountEditor(
       try {
         example = await exampleScore()
       } catch (error) {
-        await context.platform.dialogs.alert(
-          translate(props.strings, 'exampleFailed', {
-            reason: error instanceof Error ? error.message : String(error),
-          }),
-        )
+        props.failure = {
+          key: 'exampleFailed',
+          params: { reason: error instanceof Error ? error.message : String(error) },
+          error,
+        }
         return
       }
       // the example opens in its own tab, named after the piece and unedited

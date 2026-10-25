@@ -1181,5 +1181,6 @@ export const th = {
   appIconColorGreen: 'สีเขียว',
   appIconColorGold: 'สีทอง',
   appIconColorDarkRed: 'สีแดงเข้ม',
+  appCopyErrorDetails: 'Copy error details',
   appRemotePictureNotLoaded: 'รูปภาพระยะไกลไม่ได้โหลด',
 } satisfies Record<keyof typeof zh, string>

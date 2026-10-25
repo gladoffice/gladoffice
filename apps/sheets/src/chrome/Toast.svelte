@@ -4,8 +4,12 @@
      pill that fades out. The status bar stays the durable log. -->
 <script lang="ts">
   import { setToastEmitter, type ToastData } from '../renderer/toast-bus'
+  import { t } from '../renderer/i18n/locale'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
 
-  let toast: ToastData | null = $state(null)
+  let toast = $state<ToastData | null>(null)
+  // docs/spec/quality.md, Bug reports: an error toast offers Copy error details
+  const reportable = $derived(toast?.kind === 'error' && canCopyEditorError())
   let visible = $state(false)
 
   $effect(() => {
@@ -23,7 +27,8 @@
       frame = window.requestAnimationFrame(() => {
         frame = window.requestAnimationFrame(() => (visible = true))
       })
-      const shownMs = next.kind === 'error' ? 4000 : 2000
+      // an error with Copy error details stays long enough to reach the button
+      const shownMs = next.kind === 'error' ? (canCopyEditorError() ? 8000 : 4000) : 2000
       hideTimer = window.setTimeout(() => (visible = false), shownMs)
       // keep the node through the fade-out
       clearTimer = window.setTimeout(() => (toast = null), shownMs + 200)
@@ -58,5 +63,13 @@
       {/if}
     </svg>
     {toast.text}
+    {#if reportable}
+      <button
+        type="button"
+        class="app-toast-action"
+        onclick={() => copyEditorError(toast?.error ?? toast?.text)}
+        >{t('appCopyErrorDetails')}</button
+      >
+    {/if}
   </div>
 {/if}

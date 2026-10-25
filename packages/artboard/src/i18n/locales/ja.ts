@@ -2411,4 +2411,5 @@ export default {
   'Replaced a picture': '画像を置き換えました',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     '画像の被写体をクリックするか、矢印キーで点を移動してEnterキーを押してください',
+  'Copy error details': 'Copy error details',
 } satisfies Record<MessageKey, string>

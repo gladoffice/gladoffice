@@ -478,12 +478,16 @@ export const en = {
   unit_s: 's',
   unit_Hz: 'Hz',
   unit_cents: 'cents',
+  // docs/spec/quality.md, Bug reports
+  copyErrorDetails: 'Copy error details',
 }
 export type MusicKey = keyof typeof en
 export type MusicStrings = Record<MusicKey, string>
 export interface MusicMessage {
   key: MusicKey
   params?: Params
+  /** a failure's thrown error: the status line offers Copy error details for it */
+  error?: unknown
 }
 
 const shards = import.meta.glob<{ default: MusicStrings }>('./i18n/*.ts')

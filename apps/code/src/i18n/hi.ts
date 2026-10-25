@@ -19,4 +19,5 @@ export default {
   editorLabel: '{name} का टेक्स्ट',
   notText:
     '“{name}” UTF-8 या UTF-16 में कोई टेक्स्ट फ़ाइल नहीं है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।',
+  copyErrorDetails: 'Copy error details',
 } satisfies CodeStrings

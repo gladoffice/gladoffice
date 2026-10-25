@@ -540,5 +540,6 @@ export const ru = {
   appDocsInvalidPackage: 'Этот файл Word повреждён или не является файлом Word.',
   appDocsConversionFailed: 'Не удалось преобразовать документ. Подробности: {details}',
   appDocsConverterBadOutput: 'Конвертер документов не вернул пригодный файл {format}.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
 } satisfies Record<keyof typeof zh, string>

@@ -58,6 +58,7 @@
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
 
   let {
     controller,
@@ -78,6 +79,7 @@
     onMusicLibrary,
     aiAvailable = false,
     onAi,
+    failure = null,
   }: {
     controller: MusicController
     player: Player
@@ -99,6 +101,8 @@
     onMusicLibrary?: () => void
     aiAvailable?: boolean
     onAi?: () => void
+    /** a failed import, export or example from the host: shown in the status line */
+    failure?: MusicMessage | null
   } = $props()
   /** an accompaniment note was clicked: its track ("drums" for the kit) */
   let hint = $state<{ track: string } | null>(null)
@@ -115,6 +119,9 @@
   const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
   let message = $state<MusicMessage | null>(null)
   const statusMessage = $derived(player.error ?? message)
+  $effect(() => {
+    if (failure) message = failure
+  })
   let chord = $state<{
     section: string
     bar: number
@@ -382,7 +389,7 @@
       if (event.type === 'cut') apply([copied.cut])
     } catch (error) {
       console.warn(error)
-      message = { key: 'editRefused' }
+      message = { key: 'editRefused', error }
     }
   }
 
@@ -512,6 +519,7 @@
           message = {
             key: 'renderFailed',
             params: { reason: error instanceof Error ? error.message : String(error) },
+            error,
           }
       })
   }
@@ -960,9 +968,7 @@
         title={t('metronomeTooltip')}
         onclick={() => setMetronome({ ...metronome, on: !metronome.on })}
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true"
-          ><path d="M6 2h4l2.5 12h-9zM8 10.5 12 4" /></svg
-        >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4l2.5 12h-9zM8 10.5 12 4" /></svg>
         <span class="music-tool-label">{t('metronome')}</span>
       </button>
       <select
@@ -1107,7 +1113,9 @@
           onclick={() => (suggestion ? (suggestion = null) : suggest())}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true"
-            ><path d="M3 13V6m0 0h3.5M10 13V3m0 0h3M8 1.5l.6 1.4 1.4.6-1.4.6L8 5.5l-.6-1.4L6 3.5l1.4-.6z" /></svg
+            ><path
+              d="M3 13V6m0 0h3.5M10 13V3m0 0h3M8 1.5l.6 1.4 1.4.6-1.4.6L8 5.5l-.6-1.4L6 3.5l1.4-.6z"
+            /></svg
           >
           <span class="music-tool-label">{t('suggestChords')}</span>
         </button>
@@ -1414,7 +1422,15 @@
         : t('hintSelect')}</span
     >
     {#if statusMessage}<span class="music-message" role="status"
-        >{t(statusMessage.key, statusMessage.params)}</span
+        >{t(
+          statusMessage.key,
+          statusMessage.params,
+        )}{#if statusMessage.error !== undefined && canCopyEditorError()}
+          {@const failed = statusMessage}<button
+            type="button"
+            class="music-tool"
+            onclick={() => copyEditorError(failed.error, 'music')}>{t('copyErrorDetails')}</button
+          >{/if}</span
       >
     {:else if hint}
       {@const h = hint}

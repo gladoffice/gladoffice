@@ -8,7 +8,7 @@
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { getEditorConfig } from '../config'
   import { nearView } from '@gladoffice/ui/in-view'
-  import { toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
   import { chooseAndApply, previewPage } from './templates'
   import { BADGE_CLASS, cardBadges } from '../../gallery/facets'
   import { cachedTemplate, fetchTemplate, templateLang } from '../../gallery/templateCache'
@@ -93,8 +93,8 @@
     let full: Template
     try {
       full = template ?? (await fetchTemplate(meta.id, lang, loadTemplate))
-    } catch {
-      toast(t('Could not load template'))
+    } catch (error) {
+      errorToast(t('Could not load template'), error)
       return
     }
     await chooseAndApply(await inlineTemplateImages(full))

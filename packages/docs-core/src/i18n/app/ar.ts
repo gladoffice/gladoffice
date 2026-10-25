@@ -525,5 +525,6 @@ export const ar = {
   appDocsInvalidPackage: 'ملف Word هذا تالف أو ليس ملف Word.',
   appDocsConversionFailed: 'تعذّر تحويل المستند. التفاصيل: {details}',
   appDocsConverterBadOutput: 'لم يُرجع محوّل المستندات ملف {format} قابلًا للاستخدام.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
 } satisfies Record<keyof typeof zh, string>

@@ -478,4 +478,5 @@ export default {
   tieNeedsSamePitch: 'קשת קשירה מחברת שני תווים באותו גובה. שנו קודם את התו הבא.',
   tupletInTheWay: 'שלשה חוסמת את הדרך. הסירו קודם את השלשה (R).',
   tripletTooShort: 'התו קצר מדי לשלשה. בחרו תו ארוך יותר.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

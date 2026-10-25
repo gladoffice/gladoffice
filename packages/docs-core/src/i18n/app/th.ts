@@ -528,5 +528,6 @@ export const th = {
   appDocsInvalidPackage: 'ไฟล์ Word นี้เสียหายหรือไม่ใช่ไฟล์ Word',
   appDocsConversionFailed: 'ไม่สามารถแปลงเอกสารได้ รายละเอียด: {details}',
   appDocsConverterBadOutput: 'ตัวแปลงเอกสารไม่ได้ส่งคืนไฟล์ {format} ที่ใช้งานได้',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
 } satisfies Record<keyof typeof zh, string>

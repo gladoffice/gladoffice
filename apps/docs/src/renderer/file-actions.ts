@@ -652,7 +652,9 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     return true
   } catch (err) {
     if (ctx.editor.isDestroyed || generation !== lifecycle.openGeneration) return
-    ctx.setStatus(t('appNewFailed', { error: String(err) }))
+    const message = t('appNewFailed', { error: String(err) })
+    ctx.setStatus(message)
+    showToast(message, 'error', err)
     return false
   }
 }
@@ -952,7 +954,11 @@ export async function exportImages(
   const isCurrent = exportOwner(editor)
   ctx.setStatus(t('appExportingImages'))
   const fail = (error: string) => {
-    if (isCurrent()) ctx.setStatus(t('appExportImagesFailed', { error }))
+    if (isCurrent()) {
+      const message = t('appExportImagesFailed', { error })
+      ctx.setStatus(message)
+      showToast(message, 'error')
+    }
     return false
   }
   let pdf: Uint8Array | undefined

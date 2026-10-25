@@ -486,4 +486,5 @@ export default {
   tieNeedsSamePitch: 'Лига соединяет две ноты одной высоты. Сначала измените следующую ноту.',
   tupletInTheWay: 'Триоль мешает. Сначала удалите триоль (R).',
   tripletTooShort: 'Эта нота слишком короткая для триоли. Выберите более длинную ноту.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

@@ -521,5 +521,6 @@ export const he = {
   appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
   appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',
   appDocsConverterBadOutput: 'ממיר המסמכים לא החזיר קובץ {format} שמיש.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
 } satisfies Record<keyof typeof zh, string>

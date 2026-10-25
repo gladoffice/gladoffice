@@ -2326,4 +2326,5 @@ export default {
   'Replaced a picture': '已替换一张图片',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     '点击图片中主体所在的位置，或用方向键移动焦点后按Enter键',
+  'Copy error details': 'Copy error details',
 } satisfies Record<MessageKey, string>

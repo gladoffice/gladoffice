@@ -543,5 +543,6 @@ export const pl = {
     'Ten plik programu Word jest uszkodzony lub nie jest plikiem programu Word.',
   appDocsConversionFailed: 'Nie można przekonwertować dokumentu. Szczegóły: {details}',
   appDocsConverterBadOutput: 'Konwerter dokumentów nie zwrócił użytecznego pliku {format}.',
+  appCopyErrorDetails: 'Copy error details',
   appExportNoPages: 'Podgląd stron nie zawiera stron do wyeksportowania.',
 } satisfies Record<keyof typeof zh, string>

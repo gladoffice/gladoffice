@@ -160,6 +160,6 @@ export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
   } catch (error: unknown) {
     const failed = error instanceof Error ? error.message : t('appCsvExportFailed')
     ctx.setMessage(failed)
-    showToast(failed, 'error')
+    showToast(failed, 'error', error)
   }
 }

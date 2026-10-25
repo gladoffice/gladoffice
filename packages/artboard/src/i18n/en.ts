@@ -2431,6 +2431,7 @@ export const en = {
   'Replaced a picture': 'Replaced a picture',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+  'Copy error details': 'Copy error details',
 }
 
 export type MessageKey = keyof typeof en

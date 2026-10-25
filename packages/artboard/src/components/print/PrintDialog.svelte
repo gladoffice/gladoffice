@@ -20,7 +20,7 @@
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import Switch from '../ui/Switch.svelte'
-  import { toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
   import { ui } from '../uiState.svelte'
   import PrintSheets from './PrintSheets.svelte'
   import { printSheets } from './run'
@@ -80,8 +80,8 @@
       // the dialog closes first, so the editor behind it is what stays on screen
       close()
       await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets)
-    } catch {
-      toast(t('Could not print'))
+    } catch (error) {
+      errorToast(t('Could not print'), error)
     } finally {
       busy = false
     }

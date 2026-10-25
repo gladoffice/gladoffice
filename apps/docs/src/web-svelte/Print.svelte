@@ -5,6 +5,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { parsePrintRange } from '../renderer/print-range'
+  import { showToast } from '@gladoffice/docs-core/components/toast-bus'
   import Dialog from './Dialog.svelte'
 
   let {
@@ -22,6 +23,11 @@
   } = $props()
   const t = (key: StringKey, params?: Record<string, string | number>) =>
     translate(lang, key, params)
+  /** a failed print: the status bar, and an error toast with Copy error details */
+  function failed(message: string, error?: unknown) {
+    setStatus(message)
+    showToast(message, 'error', error)
+  }
   let pageCount = $state(0)
   let page = $state(0)
   let rangeMode = $state<'all' | 'current' | 'custom'>('all')
@@ -115,11 +121,12 @@
       const result = await print()
       if (disposed) return
       if (result.ok) onClose()
-      else if (result.error) setStatus(t('appPrintFailed', { error: result.error }))
+      else if (result.error) failed(t('appPrintFailed', { error: result.error }))
     } catch (error) {
       if (!disposed)
-        setStatus(
+        failed(
           t('appPrintFailed', { error: error instanceof Error ? error.message : String(error) }),
+          error,
         )
     } finally {
       release()

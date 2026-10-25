@@ -61,6 +61,7 @@ import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from 
 import { ui } from './ui.svelte'
 import { openMusicLibrary } from './music-library.svelte'
 import { install } from './install.svelte'
+import { errorDetailsCopied } from './bug-report'
 import { pageBridge } from './page-bridge.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
@@ -828,6 +829,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       requests.delete(data.requestId)
       request.reject(new BackgroundCaptureDeferred())
     }
+  } else if (data.type === 'error-details-copied') {
+    errorDetailsCopied(data.copied)
   } else if (data.type === 'capture-ready') {
     if (tab.dirty || !tab.file) {
       clearTimeout(tab.autosaveTimer)

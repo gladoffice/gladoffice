@@ -18,4 +18,5 @@ export default {
   remoteNotLoaded: 'このプレビューでは、他のサイトのコンテンツは読み込まれません。',
   editorLabel: '{name}のテキスト',
   notText: '「{name}」はUTF-8またはUTF-16のテキストファイルではないため、ここでは編集できません。',
+  copyErrorDetails: 'Copy error details',
 } satisfies CodeStrings

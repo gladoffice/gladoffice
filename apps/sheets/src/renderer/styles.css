@@ -5552,6 +5552,19 @@ textarea:focus {
   background: var(--sheets-toast-error-bg);
 }
 
+/* Copy error details (docs/spec/quality.md, Bug reports): the one clickable part */
+.app-toast-action {
+  flex: none;
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 2px 8px;
+  border: 1px solid currentcolor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
 .app-toast-icon {
   width: 16px;
   height: 16px;

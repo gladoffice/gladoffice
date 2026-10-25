@@ -371,8 +371,11 @@ and copying makes no request. The user pastes it and sees what is sent.
   replaced by a crash panel with Try again, the button and the addresses, and the open
   editors keep running; the PDF editor's error dialog has the button and the addresses
   next to OK; an editor's own error toast or status error has the button too: Docs and
-  Sheets error toasts, Slides and Design toasts for a failed action, Music's status line
-  when an action failed, and Code & Text's status line for a failed export.
+  Sheets error toasts (Docs also toasts the failures it writes to its status bar: print,
+  compare, new document, picture export), Slides and Design toasts for a failed action
+  and the Export dialog's failure line, Music's status line for a failed playback, import,
+  export or example song, and Code & Text's status line for a failed Word export (Music
+  and Code & Text showed these in a browser alert before, which cannot hold a button).
 - **One shared action.** Editors call `copyEditorError` in `@gladoffice/platform/error-report`,
   which hands the error to the host's handler: the shell page's for Code & Text and Music,
   the editor frame's (`apps/web/src/editor-runtime.ts`) for the others, which builds the
@@ -404,8 +407,9 @@ shell` (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toa
 Copy error details` (`apps/docs/tests/web/toast-error-report.test.ts`); `a Sheets error
 toast offers Copy error details` (`apps/sheets/tests/toast-error-report.test.ts`); `a
 failed action's toast offers Copy error details` (`packages/artboard/src/components/overlays.test.ts`);
-`a failed playback offers Copy error details in the status line` (`apps/music/tests/error-report.test.ts`);
-`a failed Word export shows its error with Copy error details` (`apps/code/tests/error-report.test.ts`).
+`a failed import shows its error in the status line with Copy error details`
+(`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with Copy
+error details` (`apps/code/tests/chrome.test.ts`).
 
 ## Data safety
 

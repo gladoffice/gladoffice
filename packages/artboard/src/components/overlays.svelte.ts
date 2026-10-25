@@ -7,6 +7,8 @@
  * State lives here so any code — store actions, keyboard shortcuts, the web
  * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them.
  */
+import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
+import { t } from '../i18n'
 
 export interface ToastAction {
   label: string
@@ -57,6 +59,18 @@ export function toast(message: string, opts: { action?: ToastAction; duration?: 
     },
     opts.duration ?? (opts.action ? 5000 : 2400),
   )
+}
+
+/**
+ * A failed action's toast: with Copy error details while a host takes the report
+ * (docs/spec/quality.md, Bug reports), and shown long enough to reach it.
+ */
+export function errorToast(message: string, error?: unknown) {
+  if (!canCopyEditorError()) return toast(message)
+  toast(message, {
+    action: { label: t('Copy error details'), onClick: () => copyEditorError(error ?? message) },
+    duration: 8000,
+  })
 }
 
 /** Ask the user to pick one of several actions. Resolves null on dismiss. */

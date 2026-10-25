@@ -474,4 +474,5 @@ export default {
   tieNeedsSamePitch: '连音线连接两个音高相同的音符。请先修改下一个音符。',
   tupletInTheWay: '有三连音挡住了。请先移除三连音（R）。',
   tripletTooShort: '这个音符太短，无法做三连音。请选择更长的音符。',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

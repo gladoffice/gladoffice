@@ -11,7 +11,7 @@
     X,
   } from 'lucide'
   import OverlayHost from '../components/OverlayHost.svelte'
-  import { toast } from '../components/overlays.svelte'
+  import { errorToast, toast } from '../components/overlays.svelte'
   import Icon from '../components/ui/Icon.svelte'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
@@ -79,8 +79,8 @@
           purpose: 'user',
           ...(promptKind ? { kind: promptKind } : {}),
         })
-      } catch {
-        toast(t('The prompt could not be loaded. Try again.'))
+      } catch (error) {
+        errorToast(t('The prompt could not be loaded. Try again.'), error)
         return
       }
       try {

@@ -90,6 +90,8 @@ export type EditorToShell =
   | { type: 'capture-deferred'; requestId: string }
   | { type: 'capture-progress'; requestId: string }
   | { type: 'capture-ready' }
+  /** the editor's Copy error details copied a report (or could not): the shell says so */
+  | { type: 'error-details-copied'; copied: boolean }
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */

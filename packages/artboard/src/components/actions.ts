@@ -7,7 +7,7 @@ import { parseCellId } from '../utils/table'
 import { shapeById } from '../data/shapes'
 import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
-import { toast } from './overlays.svelte'
+import { errorToast, toast } from './overlays.svelte'
 import { pickPicture } from './picture'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
@@ -108,7 +108,7 @@ export function pasteStyleAction() {
 
 /** Reset design (docs/spec/editors.md, Changing design items): one undo step */
 export function resetDesignAction() {
-  editor.resetDesign().catch(() => toast(t('The design could not be changed.')))
+  editor.resetDesign().catch((error) => errorToast(t('The design could not be changed.'), error))
 }
 
 export function deletePageWithUndo(index: number) {

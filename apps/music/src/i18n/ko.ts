@@ -478,4 +478,5 @@ export default {
   tieNeedsSamePitch: '붙임줄은 같은 음높이의 두 음표를 잇습니다. 먼저 다음 음표를 바꾸세요.',
   tupletInTheWay: '셋잇단음표가 방해하고 있습니다. 먼저 셋잇단음표를 제거하세요(R).',
   tripletTooShort: '이 음표는 셋잇단음표로 만들기에 너무 짧습니다. 더 긴 음표를 선택하세요.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

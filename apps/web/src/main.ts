@@ -14,7 +14,9 @@ import { notify } from './lib/notices.svelte'
 import { ui } from './lib/ui.svelte'
 import { followMusicLibraryRoute } from './lib/music-library.svelte'
 import { watchInstall } from './lib/install.svelte'
+import { startErrorReports } from './lib/bug-report'
 import {
+  activeTab,
   ai,
   confirmReload,
   hasUnsavedWork,
@@ -37,6 +39,7 @@ import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
+startErrorReports(() => activeTab()?.kind)
 const startupRoute = readHashRoute(location.hash)
 // a template link opens on Home, whatever tab the session had in front
 const startupLink = templateRoute(startupRoute)

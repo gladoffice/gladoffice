@@ -493,4 +493,5 @@ export default {
     'Ein Haltebogen verbindet zwei Noten gleicher Tonhöhe. Ändere zuerst die nächste Note.',
   tupletInTheWay: 'Eine Triole ist im Weg. Entferne zuerst die Triole (R).',
   tripletTooShort: 'Diese Note ist für eine Triole zu kurz. Wähle eine längere Note.',
+  copyErrorDetails: 'Copy error details',
 } satisfies MusicStrings

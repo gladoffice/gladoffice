@@ -2359,4 +2359,5 @@ export default {
   'Replaced a picture': 'תמונה הוחלפה',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'לחצו בתמונה על הנושא המרכזי שלה, או הזיזו את הנקודה במקשי החצים ולחצו על Enter',
+  'Copy error details': 'Copy error details',
 } satisfies Record<MessageKey, string>
