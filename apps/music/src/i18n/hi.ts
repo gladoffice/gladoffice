@@ -12,6 +12,7 @@ export default {
   exportGroup: 'निर्यात',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV (16-बिट)…',
   exportWav24Item: 'WAV (24-बिट)…',
   exportMp3: 'MP3…',

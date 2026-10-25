@@ -12,6 +12,7 @@ export default {
   exportGroup: 'Eksport',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV (16-bitowy)…',
   exportWav24Item: 'WAV (24-bitowy)…',
   exportMp3: 'MP3…',

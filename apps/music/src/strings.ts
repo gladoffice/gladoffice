@@ -13,6 +13,7 @@ export const en = {
   exportGroup: 'Export',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV (16-bit)…',
   exportWav24Item: 'WAV (24-bit)…',
   exportMp3: 'MP3…',

@@ -37,6 +37,7 @@ const mimeTypes: Record<string, string> = {
   mxl: 'application/vnd.recordare.musicxml',
   mid: 'audio/midi',
   midi: 'audio/midi',
+  abc: 'text/vnd.abc',
   mp3: 'audio/mpeg',
   ogg: 'audio/ogg',
   flac: 'audio/flac',

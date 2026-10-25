@@ -12,6 +12,7 @@ export default {
   exportGroup: 'ייצוא',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV (16 סיביות)…',
   exportWav24Item: 'WAV (24 סיביות)…',
   exportMp3: 'MP3…',

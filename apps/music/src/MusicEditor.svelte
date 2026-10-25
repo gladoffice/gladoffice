@@ -564,6 +564,7 @@
           { label: t('exportGroup'), separatorBefore: true, disabled: true, onSelect: () => {} },
           { label: t('exportMusicXml'), onSelect: () => void onExport('musicxml') },
           { label: t('exportMidi'), onSelect: () => void onExport('mid') },
+          { label: t('exportAbc'), onSelect: () => void onExport('abc') },
           { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
           { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
           ...(MP3_EXPORT_ENABLED

@@ -834,3 +834,21 @@ it('music MIME types are available to file dialogs and MusicXML cannot be rename
   ).rejects.toThrow(/\.musicxml/)
   expect(writer.write).not.toHaveBeenCalled()
 })
+
+it('ABC is a music text format that cannot be renamed as text', async () => {
+  expect(pickerTypes(['.abc'])).toEqual([
+    { description: 'Files', accept: { 'text/vnd.abc': ['.abc'] } },
+  ])
+  const { handle, writer } = mockHandle('renamed.txt')
+  const platform = createPlatform({
+    storage: new MemoryStorage(),
+    pickers: () => ({ showSaveFilePicker: async () => handle }),
+  })
+  await expect(
+    platform.files.save(
+      file({ name: 'tune.abc', bytes: new TextEncoder().encode('X:1\nK:C\nC\n') }),
+      { saveAs: true },
+    ),
+  ).rejects.toThrow(/\.abc/)
+  expect(writer.write).not.toHaveBeenCalled()
+})

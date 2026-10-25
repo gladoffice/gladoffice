@@ -12,6 +12,7 @@ export default {
   exportGroup: '書き出し',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV（16ビット）…',
   exportWav24Item: 'WAV（24ビット）…',
   exportMp3: 'MP3…',

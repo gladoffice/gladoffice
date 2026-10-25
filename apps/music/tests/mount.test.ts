@@ -288,6 +288,7 @@ describe('music editor', () => {
     expect(handle.exportFormats!().map((f) => f.id)).toEqual([
       'musicxml',
       'mid',
+      'abc',
       'wav',
       'pdf',
       'svg',

@@ -1152,15 +1152,17 @@ the `.gladmusic` file. Importers and exporters live in `packages/music-core/src/
 everything it could not carry over exactly, by part and measure, so a converted piece
 shows where it deviates. Exporters write auto tracks out as notes (the arranger's events).
 
-| Function                                               | Formats                     |
-| ------------------------------------------------------ | --------------------------- |
-| `importMusicXml(text or bytes, {title?, defaultMix?})` | `.musicxml`, `.xml`, `.mxl` |
-| `exportMusicXml(doc) → {text, report}`                 | `.musicxml`                 |
-| `importMidi(bytes, {title?, defaultMix?})`             | `.mid`, `.midi`             |
-| `exportMidi(doc) → {bytes, report}`                    | `.mid`                      |
-| `encodeAudio(rendered, 'mp3' or 'ogg')`                | `.mp3`, `.ogg` (Opus)       |
-| `encodeAudio(rendered, 'flac')`                        | `.flac` (24-bit, lossless)  |
-| `exportScore(doc, format, { accompaniment })`          | `.pdf`, `.svg`, `.png`      |
+| Function                                                 | Formats                     |
+| -------------------------------------------------------- | --------------------------- |
+| `importMusicXml(text or bytes, {title?, defaultMix?})`   | `.musicxml`, `.xml`, `.mxl` |
+| `exportMusicXml(doc) → {text, report}`                   | `.musicxml`                 |
+| `importMidi(bytes, {title?, defaultMix?})`               | `.mid`, `.midi`             |
+| `exportMidi(doc) → {bytes, report}`                      | `.mid`                      |
+| `importAbc(text or bytes, {title?, defaultMix?, tune?})` | `.abc`                      |
+| `exportAbc(doc) → {text, report}`                        | `.abc`                      |
+| `encodeAudio(rendered, 'mp3' or 'ogg')`                  | `.mp3`, `.ogg` (Opus)       |
+| `encodeAudio(rendered, 'flac')`                          | `.flac` (24-bit, lossless)  |
+| `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`      |
 
 ### Classical and public-domain imports
 
@@ -1174,6 +1176,19 @@ Owner policy (2026-10-24), binding on every agent and contributor:
 - **Sources:** CC0 or public domain only: OpenScore, Mutopia entries marked Public
   Domain, or OMR of public-domain scans such as IMSLP. Never CC-BY or CC-BY-SA, not
   even with credit.
+- **Which pieces** (owner decision, 2026-10-24): the composer died at least 70 years
+  ago and the work was first published at least 95 years ago, that is in 1930 or
+  earlier as of 2026. Both facts, with their evidence, are recorded per piece; the date
+  a work was written does not replace its publication date. A traditional tune is taken
+  from a print of 1930 or earlier, and a named arranger of that print also died at
+  least 70 years ago. A piece with no source that passes both rules is reported as
+  "no safe source", never transcribed by ear or from memory.
+- **Piano versions** (owner decision, 2026-10-25): an orchestral or operatic piece
+  whose full-score OMR is too error-prone may use a public-domain piano version instead:
+  the composer's own arrangement, or one published in the composer's time (1930 or
+  earlier, arranger dead at least 70 years). It is named "piano version (<arranger,
+  edition, year>)" in its title and `meta.source`, passes the same checks, and its
+  notes still come only from programmatic conversion or OMR.
 - **Every imported piece** carries its source in `meta.source`: `url`, `edition`,
   `license` (`'CC0'` or `'public-domain'`) and `deviations`, the importer's report
   (`{kind, part?, measure?, what, explained?}`); `explained` is filled in by a
@@ -1198,7 +1213,8 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   Each correction is a deviation of kind `corrected` (schema 3) whose `what` gives
   the crop's path, the OMR's text before and the print's after, and whose `explained`
   gives both readings and "owner decision 2026-10-24". A spot where the readings
-  disagree, or the print is unclear, stays as imported and goes to the owner. The
+  disagree, or the print is unclear, stays as imported and goes to the owner, who
+  settles it by reading the crops (as for three spots of the Canon, 2026-10-24). The
   correction only restores the print: arranging, writing from memory and choosing
   between editions stay forbidden.
 - **Harmless deviations are explained by rule** (owner-delegated rule, 2026-10-24: the
@@ -1506,7 +1522,8 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   other than CC0 or public domain, is an error.
   `--explain-harmless` applies the harmless-deviation rule to the report (and so to
   `deviations`) before it is written.
-- Batch conversion writes native files beside inputs or to `--out`; `--report`
+- Batch conversion (`packages/music-core/scripts/import-musicxml.ts`, which also
+  takes `.abc` files) writes native files beside inputs or to `--out`; `--report`
   prints JSON lines. File/conversion errors identify the file, continue with the
   others, and exit 1; approximations alone exit 0.
 
@@ -1612,6 +1629,183 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI retains the longer overlap and keeps chord velocities`
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
+
+### ABC
+
+Owner, 2026-10-25 (before launch): ABC notation in and out. The reader and writer are
+our own TypeScript (`packages/music-core/src/interchange/abc*.ts`), written from the
+[ABC 2.1 standard](https://abcnotation.com/wiki/abc:standard:v2.1); no code comes from
+abcjs, abc2xml, EasyABC or any other implementation. `.abc` is a text format (MIME
+`text/vnd.abc`), in `textFormats`, so it is never offered as plain text to rename. As
+everywhere in Interchange, notes come only from the file: nothing is invented, and what
+cannot be kept exactly is reported (`{kind, part, measure, what}`; part is the voice's
+track name, measure the voice's 1-based bar in written order).
+
+**Import** (`importAbc`):
+
+- **Tunes.** A file holds tunes that start at `X:` and end at an empty line; the lines
+  before the first `X:` (the file header) apply to every tune. The first tune is
+  imported, or the one whose `X:` number is `tune` (an unknown number is an error);
+  `abcTunes(text)` lists `{x, title}` so a caller can choose. The others are reported
+  once (`N more tunes in the file`). Text without `X:` but with `K:` is one tune.
+- **Header.** `T:` is the title (later `T:` lines are subtitles: reported), `C:` the
+  composer (several joined with `; `), `M:` the meter (`C` 4/4, `C|` 2/2, `none` free
+  meter: every bar keeps its own length as `partial`; additive meters such as `2+3+2/8`
+  are summed and reported; lower numbers other than 2, 4 and 8 are rewritten exactly
+  when possible, e.g. 6/16 as 3/8, and reported), `L:` the unit length (default 1/16
+  for meters below 3/4, else 1/8), `Q:` the tempo (`1/4=120`, `3/8=60` as 90 quarters,
+  several beat lengths summed, a bare number in unit notes per minute as the standard's
+  legacy form; quoted text becomes `words` on the first note; outside 20–300 BPM it is
+  clamped and reported; 120 when absent), `K:` the key. Information fields (`O:`, `R:`,
+  `N:`, `S:`, `Z:`, `H:`, `B:`, `D:`, `F:`, `G:`, `A:`, `W:`) carry no music and are
+  reported once each as `information field X: (…)`; `I:`, `r:` and formatting
+  directives (`%%…` other than `%%MIDI`) are presentation and ignored without a report.
+- **Keys.** `K:` reads a tonic, a mode (major, minor, ionian, aeolian, mixolydian,
+  dorian, phrygian, lydian, locrian, by their first three letters, and `m`), `none`,
+  `HP`/`Hp` and explicit accidentals (`K:D =c`, `K:D exp ^f`). Pitches follow the
+  signature exactly. Our key is major or minor, so a mode is written as the major key
+  with its signature (mixolydian, lydian) or the minor one (dorian, phrygian,
+  locrian), and explicit accidentals as the tonic's key: both reported. Clef words are
+  presentation; `transpose=` and `octave=` are reported and not applied.
+- **Notes.** Letters with `,` and `'` (C is middle C, MIDI 60), accidentals `^ ^^ _ __ =`
+  that hold for that letter and octave to the bar's end (a quarter-tone accidental is
+  reported and read as a semitone), and a tied note keeps the pitch it is tied from
+  across the bar line when it writes no accidental. Lengths (`2`, `3/2`, `/`, `//`,
+  `/4`) times `L:`; broken rhythm `>`, `>>`, `>>>` and `<` forms; rests `z`, spacers
+  `x` (rests), multi-measure rests `Z4`/`X4` (one full-bar rest per bar). A length that
+  is not a written duration of ours becomes tied notes (or rests) of exactly that
+  length; a length off the 64th grid is rounded and reported.
+- **Chords** `[CEG]2` take the first note's length (others are reported) and are stored
+  lowest pitch first; ties after a chord tie every pitch, inside it (`[c-e]`) only that
+  pitch. **Ties** `-`, **slurs** `( … )` (numbered by nesting, `.(` dotted slurs as
+  slurs), **grace notes** `{g}` (appoggiatura) and `{/g}` (acciaccatura), chords in
+  braces included, at their written length (one that is no note value of ours takes
+  the nearest and is reported).
+- **Tuplets** `(p`, `(p:q`, `(p:q:r` with the standard's default q (3 for 2, 4 and 8,
+  2 for 3 and 6, and 3 in compound meters or else 2 for 5, 7 and 9) become one group
+  `{n, m, unit}` with `n/m = p/q` and the coarsest unit that makes the group's written
+  length a whole number of units; a group that cannot be written so, crosses a bar
+  line or is left unfinished is played at its exact times without a tuplet and
+  reported (`unsupported or incomplete tuplet flattened to notation grid`).
+- **Chord symbols** (`"Am7"`, `"D/F#"`, `"N.C."`) go to the bar's `chords` at the beat
+  of the note they precede (a symbol between beats moves to the nearest whole beat,
+  reported; two symbols on one beat keep the first, reported); parenthesised
+  alternative chords are reported. **Annotations** (`"^text"`, `"_text"`, `"<…"`,
+  `">…"`, `"@…"`, and quoted text that is no chord symbol) become `words`, except
+  `pizz.`/`pizzicato` and `arco`, which are `tech`.
+- **Decorations** `!…!` (and `+…+`): dynamics pppp–ffff, mp, mf, sfz and our accent
+  dynamics; `!<(!`/`!crescendo(!`, `!>(!`/`!diminuendo(!` start a hairpin, and their
+  `)` forms end it on the next note; staccato (`.`), tenuto, accent (`L`, `!>!`,
+  `!emphasis!`), `!wedge!` (staccatissimo), `!marcato!`, fermata (`H`, also inverted);
+  trill (`T`; `!trill(!` sets the wavy line), `!uppermordent!`/`!pralltriller!` (`P`:
+  inverted mordent), `!lowermordent!`/`!mordent!` (`M`: mordent), `!turn!`,
+  `!invertedturn!`, `!turnx!` (a turn, reported) with auxiliaries from the key
+  signature; `!arpeggio!` (`arp: up`); `!ped!`/`!ped-up!` (both: `change`). Navigation
+  marks belong to the bar: `!segno!` (`S`), `!coda!` (`O`), `!D.C.!`, `!D.S.!`,
+  `!fine!`, `!dacoda!`. `U:` redefines shorthand letters. Fingering (`fingering`),
+  rolls (`~`), bowing and other decorations are reported once per voice and bar.
+- **Bars and repeats.** `|`, `||`, `|]`, `[|`, `.|`, `|:`, `:|`, `::`, `:|:`, `:||:`;
+  extra colons (`::|`) repeat once more each. Endings `[1`, `|1`, `:|2`, `|1,3`,
+  `[1-3` mark every bar until a double bar, a final bar, a repeat sign or the next
+  ending. A bar's length is the longest of its voices: a shorter one is padded with
+  rests (`underfull voice padded with rests`), a bar shorter than the meter is a
+  `partial` (pickups and the bars around repeats need no report), and a longer one is a
+  long `partial` (schema 4, reported `overfull measure lengthened to its notes`).
+- **Fields in the body** and inline (`[K:…]`, `[M:…]`, `[L:…]`, `[Q:…]`, `[V:…]`):
+  a key or meter change mid-bar applies to the pitches at once and is written at the
+  next bar (reported); a tempo mid-bar becomes `tempoAt` at its tick.
+- **Voices.** Each `V:` voice is a notes track, in order of first appearance, with id
+  from the voice id and name from `name=`/`nm=` (otherwise `Voice <id>`; music before
+  any `V:` is `Melody`, id `melody`). The preset comes from `%%MIDI program n` (the
+  voice's, else the header's) through `gm.ts`, else program 0 (piano), as ABC players
+  default to it; `%%MIDI channel 10` makes a drum voice that keeps its General MIDI keys
+  as pitches with the preset of its first key (several keys are reported). Other
+  `%%MIDI` directives are reported. Overlays `&` in a bar are voices 2–8 of the track;
+  an overlay of spacers (`x`) only is not a voice (its chord symbols still count). Bar
+  fields (repeats, endings, navigation, keys) come from the first voice that has the
+  bar; a different value in another voice is reported. Each track gets the Default
+  import mix.
+- **Parts.** `P:` in the body starts a section (id the label in lower case, name the
+  label, or a `T:` that follows in the body); the header's `P:` (`AABB`, `A2B`,
+  `(AB)3`, dots and spaces ignored) is the form. Without a header `P:` the sections play
+  once in order. Music before the first part is the section `score` (named after the
+  title), played first. ABC's key, meter and tempo run on across parts, so a section
+  that starts with another key, meter or tempo than the global ones gets it on its
+  first bar.
+- **Lyrics** (`w:`, ABC 2.1 §5.1) align with the notes (not rests or grace notes) of the
+  voice's own line since the previous `w:` block, tied notes included; successive `w:`
+  lines are verses 1–8 (above 8: reported). `-` joins syllables (`syllabic`), a
+  separate `-` or `*` skips a note, `_` holds the previous syllable (`extend`), `~` is
+  a space inside a syllable, `\-` a hyphen, and `|` moves to the next bar. Syllables
+  with no note are reported, longer than 40 characters cut and reported. `+:` continues
+  a `w:` line.
+- Unknown characters, `s:` symbol lines and `m:` macros are reported. The result is
+  validated by `parseMusicFile`, which chooses the schema version.
+
+**Export** (`exportAbc`): one tune, `X:1`, with `T:`, `C:`, `M:`, `L:1/8`, `Q:1/4=bpm`,
+a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
+
+- Every track is a voice, in track order, with `%%MIDI program n` (`programForPreset`;
+  reported when the program reads back as another preset) or, for a drum preset,
+  `%%MIDI channel 10` (reported). Auto tracks are written out as their arranged notes,
+  as MusicXML does (`materialize`), and reported `auto track written out as notes`.
+- Sections are parts: `P:` in the header is the form, each section starts with `P:<label>`
+  (the id upper-cased when it is one letter, else the next free letter; a `T:` line
+  keeps a name that differs from the label). A score of one section `score` played
+  once writes no `P:`. Auto tracks are taken from a section's first pass in the form; a
+  later pass that arranges differently is reported. A key, meter or tempo change is
+  written inline (`[K:…]`, `[M:…]`, `[Q:…]`) in every voice where ABC's running state
+  differs from ours, including at a part's start.
+- Bars are written four to a line, voice by voice, with `|`, `|:`, `:|`, `:|:`, extra
+  colons for more than two passes, endings (`|1`, `:|2`, a `||` after a volta that the
+  next bar does not continue), `||` between parts and `|]` at the end. Internal voices
+  are overlays `&`. Each event is written as it is, so dotted values, tied fragments,
+  rests and tuplet groups (`(3` when n, m and the count are the standard's defaults,
+  else `(n:m:r`) read back to the same events. Accidentals are written where the bar's
+  state (key signature and earlier accidentals) differs, and where the tie rule would
+  otherwise carry another pitch.
+- Chord symbols go on the first track's note at their beat, or else on an overlay of
+  spacers (`x`) that the importer does not keep as a voice. Navigation is written on
+  the first track. Words are annotations `"^…"`; pizz./arco annotations; rehearsal
+  marks annotations (reported). Dynamics (our accent dynamics outside ABC 2.1's list are
+  reported), hairpins, articulations (`!wedge!`, `!marcato!`), ornaments (delayed
+  turns as turns, reported; auxiliaries other than the key signature's and ornament
+  accidentals are reported), `!arpeggio!` (downward: reported), pedal (`!ped!`,
+  `!ped-up!`), slurs that ABC can nest (others are reported), ties, grace groups and
+  lyrics (one `w:` line per verse after each line of a voice that has lyrics, `_`
+  under held notes, `*` under skipped ones) are written.
+- Reported as lost, once per track: note velocities, chord velocities, tremolo, octave
+  lines, `pedalAt`, text crescendos (written as hairpins), lyrics of voices 2–8,
+  blended chords, synthesizer parameters and mix, and (once) the master and seed. Tempo
+  ramps become a tempo change at the ramp's end, mid-bar tempos that fall inside a note
+  move to the next note (both reported).
+- ABC → ours → ABC → ours is deep-equal on feature fixtures; ours → ABC → ours keeps
+  every note of the starter and of the Canon (pitch, chord, length, tie, voice, tuplet,
+  grace); ABC → MusicXML → ours keeps the notes.
+- **Real tunes.** No public-domain or CC0 collection of ABC transcriptions was found
+  (2026-10-25: the O'Neill's Project transcriptions are copyrighted by their
+  contributors, the Village Music Project asks for acknowledgement without naming a
+  licence, and neither Norbeck's collection nor the Nottingham database names a free
+  licence), so the tests use small hand-written fixtures only, as the owner allows for
+  unit tests.
+
+Acceptance (in `packages/music-core/tests/abc.test.ts`):
+
+- `music ABC reads header fields, keys with modes and explicit accidentals`
+- `music ABC reads lengths, broken rhythm, rests, ties, slurs and chords`
+- `music ABC reads triplets and general tuplets and flattens the rest`
+- `music ABC maps chord symbols, annotations and decorations`
+- `music ABC reads repeats, endings, inline fields and partial bars`
+- `music ABC reads voices, overlays, instruments and parts`
+- `music ABC aligns lyrics with verses, hyphens, holds and skips`
+- `music ABC picks a tune by X number and reports the others`
+- `music ABC reports what it cannot keep and never invents notes`
+- `music ABC round-trips feature fixtures deep-equal`
+- `music ABC exports the Canon and reads back every note`
+- `music ABC exports the starter and reads back every note`
+- `music ABC exports chord symbols between notes on spacers`
+- `music ABC reports export losses`
+- `music ABC to MusicXML keeps the notes`
 
 ### Audio
 
@@ -1756,25 +1950,26 @@ loaded only on these exports, draws the systems off screen with the editor's
 ### Editor wiring
 
 - File keeps Open the example song and adds Import… plus an Export group:
-  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, FLAC (lossless)…,
-  PDF score…, Score image (SVG)…, Score image (PNG)…, and the check item Include
-  accompaniment tracks (the shared File menu's `checked` items are `menuitemcheckbox`).
-  A Chromium end-to-end test, `music editor exports FLAC, a PDF score and score images`,
-  checks each of the four downloads is non-empty and of its type.
-  `exportFormats` exposes musicxml, mid, wav and supported compressed formats;
+  MusicXML…, MIDI…, ABC…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, FLAC
+  (lossless)…, PDF score…, Score image (SVG)…, Score image (PNG)…, and the check item
+  Include accompaniment tracks (the shared File menu's `checked` items are
+  `menuitemcheckbox`). A Chromium end-to-end test, `music editor exports FLAC, a PDF
+score and score images`, checks each of the four downloads is non-empty and of its
+  type. `exportFormats` exposes musicxml, mid, abc, wav and supported compressed formats;
   `exportAs` captures bytes, and the menu writes through `context.exportFile`.
-- Import uses `platform.files.open` with MusicXML, XML, MXL, MID and MIDI filters,
+- Import uses `platform.files.open` with MusicXML, XML, MXL, MID, MIDI and ABC filters,
   without recording the source in recents. `context.openNew` receives a new unsaved
   `.gladmusic` file; without it, the converted score replaces the current score.
-  Direct MusicXML/MXL/MIDI opens also convert on mount. Conversions use a fresh
+  Direct MusicXML/MXL/MIDI/ABC opens also convert on mount (an ABC file's first tune). Conversions use a fresh
   file id and the source basename with `.gladmusic`, so saving cannot overwrite
   the source's platform handle. Generic `.xml` stays Code & Text in the shell.
 - Nonempty import or notation-export reports open a dismissible platform dialog:
   kind — part, measure: what, at most 50 entries plus the omitted count. Failures
   explain that the user can try another file or export format.
-- Shell, Home, PWA and desktop register musicxml, mxl, mid and midi as music.
-  MIME mappings include notation formats and MP3/Ogg. MusicXML is protected from
-  extension-only renaming by the platform's text-format rules.
+- Shell, Home, PWA and desktop register musicxml, mxl, mid, midi and abc as music.
+  MIME mappings include notation formats (`text/vnd.abc` for ABC) and MP3/Ogg.
+  MusicXML and ABC are protected from extension-only renaming by the platform's
+  text-format rules.
 
 ## Editor
 
@@ -2260,6 +2455,27 @@ spectral strings), but it now runs behind playback. The e2e test logs the latenc
 Ties across bars in the UI, AI composing beyond the generic ops,
 SoundFont instruments, Firefox and WebKit E2E.
 
+## Later versions
+
+Decided by the owner, not built yet:
+
+- **Singing voice** (after launch; 2026-10-24/25). The choir sings vowels only today;
+  the paused work is on `feat/music-voice`. First a small, licence-clean "retro robot"
+  singer: formant or articulatory synthesis, lyrics turned into phonemes by a dictionary
+  plus rules, no AI. English uses a permissively licensed pronunciation dictionary
+  (CMUdict-style); Chinese uses pinyin rules. Dictionaries under CC-BY-SA, such as
+  CC-CEDICT, are not usable, and neither is anything CC-BY (2026-10-24). A
+  natural-sounding singer needs an AI model or a sung corpus with clean licences, and is
+  built only if such data is found. Imported lyrics are kept already (schema 4);
+  singing them waits for this voice.
+- **MuseScore `.mscz`** (version 2; 2026-10-25). `.mscz` is a zip holding `.mscx` XML,
+  undocumented and different between MuseScore 3.x and 4.x. MuseScore Studio is GPL
+  (version 3 for MuseScore 4) and GladOffice is Apache-2.0: its code is never copied or
+  adapted. The reader and writer are written clean-room, from files MuseScore saves and
+  from public third-party descriptions, never from its source. Import comes first, for
+  the common content (notes, voices, key and time, dynamics, ties, slurs, lyrics), with
+  the rest reported as deviations. Until then users export MusicXML from MuseScore.
+
 ## Acceptance (test names)
 
 - `music ops add_track adds notes and auto tracks with their role's defaults`
@@ -2309,6 +2525,21 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
 - `music MIDI reports format losses and refuses exhausted melodic channels`
+- `music ABC reads header fields, keys with modes and explicit accidentals`
+- `music ABC reads lengths, broken rhythm, rests, ties, slurs and chords`
+- `music ABC reads triplets and general tuplets and flattens the rest`
+- `music ABC maps chord symbols, annotations and decorations`
+- `music ABC reads repeats, endings, inline fields and partial bars`
+- `music ABC reads voices, overlays, instruments and parts`
+- `music ABC aligns lyrics with verses, hyphens, holds and skips`
+- `music ABC picks a tune by X number and reports the others`
+- `music ABC reports what it cannot keep and never invents notes`
+- `music ABC round-trips feature fixtures deep-equal`
+- `music ABC exports the Canon and reads back every note`
+- `music ABC exports the starter and reads back every note`
+- `music ABC exports chord symbols between notes on spacers`
+- `music ABC reports export losses`
+- `music ABC to MusicXML keeps the notes`
 - `music MIDI preserves partial triplet beats and completing bars`
 - `music MIDI handles silent files, collapsed notes and missing offs`
 - `music MIDI retains the longer overlap and keeps chord velocities`

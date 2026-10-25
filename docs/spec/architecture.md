@@ -749,6 +749,29 @@ example opens, and each full example passes the validator`, `the shortest agents
 file opens with the defaults it names`, `agents.md names only fonts, shapes, effects
 and transitions GladOffice has`.
 
+- **New-document links** (owner decision 2026-10-15, aliases 2026-10-25; to build
+  before launch). `gladoffice.com/new/<type>` opens a new document of that type in the
+  app; top-level paths stay free for later introduction pages, and `/new` alone goes to
+  Home.
+  - The static site redirects `/new/<type>` to `/#/new/<type>` with a Cloudflare
+    `_redirects` rule, and the app opens the editor from that route. The service worker
+    answers `/new/…` offline the same way. `manifest.webmanifest` lists `shortcuts`
+    for new documents of the common types.
+  - Types and their aliases: `doc` (`docs`, `docx`, `word`, `document`) → Docs;
+    `sheet` (`sheets`, `xlsx`, `csv`, `xls`, `excel`, `spreadsheet`) → Sheets; `slides`
+    (`slide`, `pptx`, `ppt`, `powerpoint`, `presentation`) → Slides; `pdf` → PDF;
+    `design` → Design; `site` (`app`, `website`, `web`, `mobile`) → Website & App;
+    `text` (`txt`, `md`, `markdown`, `code`; no `html`) → Code & Text; `music`
+    (`sound`, `song`) → Music.
+  - A format alias decides the format of the first save: `pptx`, `ppt` and
+    `powerpoint` save `.pptx`; `xlsx`, `xls` and `excel` save `.xlsx`; `docx` and
+    `word` save `.docx`; `md` and `markdown` start a Markdown file. `/new/slides` and
+    the other type names save the editor's own format (`.glad` for Slides, Design and
+    Website & App). The legacy formats (`.ppt`, `.xls`, `.doc`) are reached only
+    through Save As.
+  - Word, Excel and PowerPoint appear only as URL aliases, to signal compatibility; the
+    interface and page titles never show those names.
+
 - **The `gladoffice` npm package** (`packages/cli`) is one esbuild bundle with the
   workspace engines inside it; its `dependencies` list only what the bundle leaves
   external (`jsdom`), never a workspace package, which is private and not on npm

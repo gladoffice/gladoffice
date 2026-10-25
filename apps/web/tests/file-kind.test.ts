@@ -144,7 +144,7 @@ describe('Home categories', () => {
       pdf: '.pdf',
       design: '.glad',
       web: '.glad',
-      music: '.gladmusic .mid .musicxml .mxl',
+      music: '.gladmusic .mid .musicxml .mxl .abc',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor, or a design
@@ -309,11 +309,12 @@ it('doc, odt and rtf open in Docs', () => {
 })
 
 it('music kinds route notation files and keep generic XML as text', () => {
-  for (const extension of ['musicxml', 'mxl', 'mid', 'midi']) {
+  for (const extension of ['musicxml', 'mxl', 'mid', 'midi', 'abc']) {
     expect(fileKind(`piece.${extension.toUpperCase()}`)).toBe('music')
     expect(supportedExtensions).toContain(`.${extension}`)
   }
   expect(fileKind('score.xml', 'application/xml')).toBe('code')
   expect(fileKind('score', 'application/vnd.recordare.musicxml+xml')).toBe('music')
   expect(fileKind('score', 'audio/midi')).toBe('music')
+  expect(fileKind('score', 'text/vnd.abc')).toBe('music')
 })
