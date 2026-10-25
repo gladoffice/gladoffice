@@ -54,6 +54,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
+- [ ] Bizet, Carmen, Toreador Song: OMR of the 1875 Choudens vocal score with a second PD print, the same method as Spring (owner's pick) (2026-10-25) — prompt: music-library/classical/top200/toreador-omr-prompt.md
 - [ ] Vivaldi, Spring (RV 269/I): OMR of the 1725 parts with a second PD print, corrections per bar, the owner's crops for unresolved bars (owner's pick for the Alpha release; the other OMR pieces wait for Beta) (2026-10-25) — prompt: music-library/classical/top200/spring-omr-prompt.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
