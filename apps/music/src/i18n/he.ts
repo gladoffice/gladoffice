@@ -20,6 +20,7 @@ export default {
   exportPdf: 'פרטיטורה ב־PDF…',
   exportSvg: 'תמונת הפרטיטורה (SVG)…',
   exportPng: 'תמונת הפרטיטורה (PNG)…',
+  exportAccompaniment: 'כלול ערוצי ליווי',
   flacUnavailable: 'דפדפן זה אינו יכול להפעיל את מקודד ה־FLAC. יש לבחור ב־WAV במקום זאת.',
   opusUnavailable: 'דפדפן זה אינו יכול לקודד Ogg Opus. יש לבחור ב־MP3 או ב־WAV במקום זאת.',
   mp3Unavailable: 'דפדפן זה אינו יכול להפעיל את מקודד ה־MP3. יש לבחור ב־WAV במקום זאת.',

@@ -19,6 +19,7 @@ export default {
   exportPdf: 'PDF乐谱…',
   exportSvg: '乐谱图片（SVG）…',
   exportPng: '乐谱图片（PNG）…',
+  exportAccompaniment: '包含伴奏音轨',
   flacUnavailable: '此浏览器无法运行FLAC编码器。请选择WAV。',
   opusUnavailable: '此浏览器无法编码Ogg Opus。请选择MP3或WAV。',
   mp3Unavailable: '此浏览器无法运行MP3编码器。请选择WAV。',

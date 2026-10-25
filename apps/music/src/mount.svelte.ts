@@ -183,9 +183,10 @@ export async function mountEditor(
       await showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
       const { exportScore } = await import('./score-export')
-      bytes = await exportScore($state.snapshot(controller.doc), props.view, format as 'pdf', {
+      bytes = await exportScore($state.snapshot(controller.doc), format as 'pdf', {
         lang: props.lang,
         strings: props.strings,
+        accompaniment: props.exportAccompaniment,
       })
     } else {
       const buffer = await player.current()
@@ -214,6 +215,11 @@ export async function mountEditor(
   }
   const props = $state({
     view: storedView,
+    /** score PDF and images include the auto accompaniment tracks (on by default) */
+    exportAccompaniment: true,
+    onExportAccompaniment() {
+      props.exportAccompaniment = !props.exportAccompaniment
+    },
     onView(view: 'melody' | 'full') {
       props.view = view
       try {

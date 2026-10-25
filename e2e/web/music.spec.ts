@@ -252,7 +252,7 @@ test.describe('music score and lossless exports', () => {
 
   test('music editor exports FLAC, a PDF score and score images', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'Chromium only (docs/spec/music.md)')
-    test.setTimeout(300_000)
+    test.setTimeout(900_000)
     // GLADOFFICE_EXPORT_DEMOS: the restored Canon, with its outputs and screenshots kept there
     const demos = process.env.GLADOFFICE_EXPORT_DEMOS
     const source = demos
@@ -295,33 +295,48 @@ test.describe('music score and lossless exports', () => {
     expect(saved.png!.subarray(0, 8)).toEqual(
       Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     )
-    // the FLAC decodes in the browser to the rendered length; the PNG is white paper at 2x
+    // STREAMINFO: 24-bit stereo at the render's rate, as long as the piece
+    const info = saved.flac!.subarray(18, 26)
+    const rate = (info[0]! << 12) | (info[1]! << 4) | (info[2]! >> 4)
+    const channels = ((info[2]! >> 1) & 7) + 1
+    const bits = (((info[2]! & 1) << 4) | (info[3]! >> 4)) + 1
+    const samples = (info[3]! & 15) * 2 ** 32 + info.readUInt32BE(4)
+    expect([rate, channels, bits]).toEqual([44_100, 2, 24])
+    expect(samples / rate).toBeGreaterThan(10)
+    // the browser decodes the FLAC to that length (the long demo piece is checked by size
+    // only); the PNG is white paper at 2x
     const checked = await page.evaluate(
       async ({ flac, png }) => {
+        const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+        const image = await createImageBitmap(new Blob([bytes(png)], { type: 'image/png' }))
+        const canvas = new OffscreenCanvas(image.width, image.height)
+        const draw = canvas.getContext('2d')!
+        draw.drawImage(image, 0, 0)
+        const corner = [...draw.getImageData(4, 4, 1, 1).data]
+        if (!flac) return { width: image.width, corner, samples: 0, channels: 0 }
         const context = new AudioContext({ sampleRate: 44100 })
         try {
-          const audio = await context.decodeAudioData(Uint8Array.from(flac).buffer)
-          const image = await createImageBitmap(
-            new Blob([Uint8Array.from(png)], { type: 'image/png' }),
-          )
-          const canvas = new OffscreenCanvas(image.width, image.height)
-          const draw = canvas.getContext('2d')!
-          draw.drawImage(image, 0, 0)
+          const audio = await context.decodeAudioData(bytes(flac).buffer)
           return {
-            seconds: audio.duration,
-            channels: audio.numberOfChannels,
             width: image.width,
-            corner: [...draw.getImageData(4, 4, 1, 1).data],
+            corner,
+            samples: audio.length,
+            channels: audio.numberOfChannels,
           }
         } finally {
           await context.close()
         }
       },
-      { flac: [...saved.flac!], png: [...saved.png!] },
+      {
+        flac: saved.flac!.length < 20_000_000 ? saved.flac!.toString('base64') : '',
+        png: saved.png!.toString('base64'),
+      },
     )
-    expect(checked.channels).toBe(2)
-    expect(checked.seconds).toBeGreaterThan(10)
-    expect(checked.width).toBe(1800)
+    if (!demos) expect([checked.samples, checked.channels]).toEqual([samples, 2])
+    // 2x the SVG, or less where a long score would pass 16 megapixels or 32,000 pixels
+    const height = Number(/<svg [^>]*height="(\d+)"/.exec(saved.svg!.toString('utf8'))![1])
+    const scale = Math.min(2, 32_000 / height, Math.sqrt(16_000_000 / (900 * height)))
+    expect(checked.width).toBe(Math.round(900 * scale))
     expect(checked.corner).toEqual([255, 255, 255, 255])
 
     // the PDF opens in GladOffice's own PDF reader

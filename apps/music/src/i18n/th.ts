@@ -20,6 +20,7 @@ export default {
   exportPdf: 'โน้ตเพลง PDF…',
   exportSvg: 'ภาพโน้ตเพลง (SVG)…',
   exportPng: 'ภาพโน้ตเพลง (PNG)…',
+  exportAccompaniment: 'รวมแทร็กดนตรีประกอบ',
   flacUnavailable: 'เบราว์เซอร์นี้ไม่สามารถเรียกใช้ตัวเข้ารหัส FLAC ได้ ให้เลือก WAV แทน',
   opusUnavailable: 'เบราว์เซอร์นี้ไม่สามารถเข้ารหัสเป็น Ogg Opus ได้ ให้เลือก MP3 หรือ WAV แทน',
   mp3Unavailable: 'เบราว์เซอร์นี้ไม่สามารถเรียกใช้ตัวเข้ารหัส MP3 ได้ ให้เลือก WAV แทน',

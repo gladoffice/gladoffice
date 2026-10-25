@@ -20,6 +20,7 @@ export default {
   exportPdf: 'PDF楽譜…',
   exportSvg: '楽譜画像（SVG）…',
   exportPng: '楽譜画像（PNG）…',
+  exportAccompaniment: '伴奏トラックを含める',
   flacUnavailable: 'このブラウザーではFLACエンコーダーを実行できません。WAVを選んでください。',
   opusUnavailable:
     'このブラウザーではOgg Opusをエンコードできません。MP3またはWAVを選んでください。',

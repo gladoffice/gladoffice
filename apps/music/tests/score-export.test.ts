@@ -11,7 +11,7 @@ import { PDFDocument } from 'pdf-lib'
 import { pdfToText } from '@gladoffice/file-parse'
 import { parseMusicFile } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
-import { exportScore, paperFor } from '../src/score-export'
+import { exportScore, paperFor, writtenSystems } from '../src/score-export'
 import { en } from '../src/strings'
 
 vi.mock('../src/notation', async (original) => ({
@@ -79,10 +79,15 @@ const doc = () => {
   score.meta.composer = 'Ada Composer'
   return score
 }
-const options = (locale = 'de-DE') => ({ lang: 'en', strings: en, locale })
+const options = (locale = 'de-DE', accompaniment = true) => ({
+  lang: 'en',
+  strings: en,
+  locale,
+  accompaniment,
+})
 
 it('music score PDF lays the systems out on pages with title and page numbers', async () => {
-  const bytes = await exportScore(doc(), 'full', 'pdf', options())
+  const bytes = await exportScore(doc(), 'pdf', options())
   expect(new TextDecoder().decode(bytes.subarray(0, 5))).toBe('%PDF-')
   const pdf = await PDFDocument.load(bytes)
   const pages = pdf.getPageCount()
@@ -95,13 +100,35 @@ it('music score PDF lays the systems out on pages with title and page numbers', 
   // the title only on page 1; each page carries its number
   for (let i = 1; i < pages; i++) expect(text[i]).not.toContain('Morning Light Étude')
   text.forEach((page, i) => expect(page).toMatch(new RegExp(`(^|\\s)${i + 1}(\\s|$)`)))
-  // the melody score has fewer staves, so fewer pages
-  const melody = await PDFDocument.load(await exportScore(doc(), 'melody', 'pdf', options()))
-  expect(melody.getPageCount()).toBeLessThan(pages)
+  // without the accompaniment tracks: fewer staves, fewer pages
+  const notesOnly = await PDFDocument.load(
+    await exportScore(doc(), 'pdf', options(undefined, false)),
+  )
+  expect(notesOnly.getPageCount()).toBeLessThan(pages)
   // no third-party request: the music font and the text faces come from our own files
   expect(fetched.every((url) => !/^https?:/.test(url) || url.startsWith(location.origin))).toBe(
     true,
   )
+})
+
+it('music score exports lay the score out as written, with or without accompaniment', () => {
+  const score = doc()
+  const written = score.sections.reduce((n, section) => n + section.bars.length, 0)
+  const count = (systems: ReturnType<typeof writtenSystems>) =>
+    systems.reduce((n, system) => n + system.bars.length, 0)
+  const all = writtenSystems(score, true)
+  const notes = writtenSystems(score, false)
+  // every bar once, in its section's order: repeats keep their signs, not written out
+  expect(count(all)).toBe(written)
+  expect(count(notes)).toBe(written)
+  expect(all.flatMap((s) => s.bars.map((b) => `${b.section}:${b.bar}`))).toEqual(
+    score.sections.flatMap((section) => section.bars.map((_, i) => `${section.id}:${i + 1}`)),
+  )
+  // the accompaniment adds the auto tracks' staves and the kit's percussion staff
+  const staves = (systems: ReturnType<typeof writtenSystems>) =>
+    systems[0]!.spec.staves.map((staff) => staff.staff ?? staff.track)
+  expect(staves(notes)).toEqual(['melody', 'low'])
+  expect(staves(all)).toEqual(expect.arrayContaining(['melody', 'low', 'pad', 'bass', 'drums']))
 })
 
 it('music score PDF uses Letter where the locale does and A4 elsewhere', async () => {
@@ -109,7 +136,7 @@ it('music score PDF uses Letter where the locale does and A4 elsewhere', async (
   for (const locale of ['en-GB', 'de', 'fr', 'zh-CN', 'ja', 'not a locale'])
     expect(paperFor(locale)).toBe('a4')
   const size = async (locale: string) =>
-    (await PDFDocument.load(await exportScore(doc(), 'melody', 'pdf', options(locale))))
+    (await PDFDocument.load(await exportScore(doc(), 'pdf', options(locale, false))))
       .getPage(0)
       .getSize()
   const letter = await size('en-US')
@@ -122,13 +149,13 @@ it('music score PDF uses Letter where the locale does and A4 elsewhere', async (
 it('music score PDF opens in pdf.js with its title in the text layer', async () => {
   const score = doc()
   score.meta.title = 'Canon 卡农'
-  const text = await pdfToText(await exportScore(score, 'melody', 'pdf', options()))
+  const text = await pdfToText(await exportScore(score, 'pdf', options(undefined, false)))
   // CJK falls back to the GladOffice CJK face, so the whole title is in the text layer
   expect(text).toContain('Canon 卡农')
 })
 
 it('music score image draws music glyphs as paths on white paper', async () => {
-  const svg = new TextDecoder().decode(await exportScore(doc(), 'full', 'svg', options()))
+  const svg = new TextDecoder().decode(await exportScore(doc(), 'svg', options()))
   expect(svg).toMatch(/^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
   expect(svg).toContain('<rect width="100%" height="100%" fill="#ffffff"/>')
   expect(svg).toContain('Morning Light Étude')
@@ -141,4 +168,32 @@ it('music score image draws music glyphs as paths on white paper', async () => {
     expect(colour).toMatch(/^(#[0-9a-f]{3,8}|black|none)$/i)
   const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml')
   expect(parsed.querySelector('parsererror')).toBeNull()
+})
+
+it('music score PDF turns SVG paths, colours and transforms into PDF geometry', async () => {
+  const { parseColor, parsePath, parseTransform } = await import('../src/score-pdf')
+  expect(parsePath('M1 2 l3 4 H10 v-2 Z')).toEqual([
+    ['M', 1, 2],
+    ['L', 4, 6],
+    ['L', 10, 6],
+    ['L', 10, 4],
+    ['Z'],
+  ])
+  // a quadratic becomes the equivalent cubic
+  expect(parsePath('M0 0Q3 3 6 0')).toEqual([
+    ['M', 0, 0],
+    ['C', 2, 2, 4, 2, 6, 0],
+  ])
+  // VexFlow's full circle: two half arcs, each ending where SVG puts it
+  const circle = parsePath('M10 0 A10 10 0 0 0 -10 0 A10 10 0 0 0 10 0')
+  expect(circle.filter((op) => op[0] === 'C')).toHaveLength(4)
+  const ends = circle.filter((op) => op[0] === 'C').map((op) => op.slice(5) as number[])
+  expect(ends[1]![0]).toBeCloseTo(-10)
+  expect(ends[3]![0]).toBeCloseTo(10)
+  for (const [x, y] of ends) expect(Math.hypot(x!, y!)).toBeCloseTo(10)
+  expect(parseColor('#444')).toEqual([0x44 / 255, 0x44 / 255, 0x44 / 255])
+  expect(parseColor('none')).toBeNull()
+  expect(parseColor('rgb(255, 0, 0)')).toEqual([1, 0, 0])
+  const m = parseTransform('translate(5,5) rotate(90) translate(-5,-5)')
+  expect(m.map((v) => Math.round(v * 1000) / 1000)).toEqual([0, 1, -1, 0, 10, 0])
 })

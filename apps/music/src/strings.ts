@@ -21,6 +21,7 @@ export const en = {
   exportPdf: 'PDF score…',
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',
+  exportAccompaniment: 'Include accompaniment tracks',
   flacUnavailable: 'This browser cannot run the FLAC encoder. Choose WAV instead.',
   opusUnavailable: 'This browser cannot encode Ogg Opus. Choose MP3 or WAV instead.',
   mp3Unavailable: 'This browser cannot run the MP3 encoder. Choose WAV instead.',

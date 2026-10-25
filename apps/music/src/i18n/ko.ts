@@ -20,6 +20,7 @@ export default {
   exportPdf: 'PDF 악보…',
   exportSvg: '악보 이미지(SVG)…',
   exportPng: '악보 이미지(PNG)…',
+  exportAccompaniment: '반주 트랙 포함',
   flacUnavailable: '이 브라우저에서는 FLAC 인코더를 실행할 수 없습니다. WAV를 선택하세요.',
   opusUnavailable: '이 브라우저에서는 Ogg Opus로 인코딩할 수 없습니다. MP3 또는 WAV를 선택하세요.',
   mp3Unavailable: '이 브라우저에서는 MP3 인코더를 실행할 수 없습니다. WAV를 선택하세요.',

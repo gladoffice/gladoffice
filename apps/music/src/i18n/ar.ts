@@ -20,6 +20,7 @@ export default {
   exportPdf: 'مدونة PDF…',
   exportSvg: 'صورة المدونة (SVG)…',
   exportPng: 'صورة المدونة (PNG)…',
+  exportAccompaniment: 'تضمين مسارات المرافقة',
   flacUnavailable: 'لا يمكن لهذا المتصفح تشغيل أداة ترميز FLAC. اختر WAV بدلًا من ذلك.',
   opusUnavailable: 'لا يمكن لهذا المتصفح ترميز Ogg Opus. اختر MP3 أو WAV بدلًا من ذلك.',
   mp3Unavailable: 'لا يمكن لهذا المتصفح تشغيل أداة ترميز MP3. اختر WAV بدلًا من ذلك.',

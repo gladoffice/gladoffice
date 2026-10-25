@@ -20,6 +20,7 @@ export default {
   exportPdf: 'Partitura en PDF…',
   exportSvg: 'Imagen de la partitura (SVG)…',
   exportPng: 'Imagen de la partitura (PNG)…',
+  exportAccompaniment: 'Incluir pistas de acompañamiento',
   flacUnavailable: 'Este navegador no puede ejecutar el codificador FLAC. Elija WAV en su lugar.',
   opusUnavailable: 'Este navegador no puede codificar en Ogg Opus. Elija MP3 o WAV en su lugar.',
   mp3Unavailable: 'Este navegador no puede ejecutar el codificador MP3. Elija WAV en su lugar.',

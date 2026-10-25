@@ -190,14 +190,32 @@ it('music export menu writes every format through the shell', async () => {
   for (const format of ['musicxml', 'mid', 'mp3', 'ogg', 'flac', 'pdf', 'svg', 'png'])
     expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
   expect(audio.encodeAudio).toHaveBeenCalledWith(expect.anything(), 'flac')
-  // the score prints in the view the user is in
+  // the score prints with its accompaniment tracks unless the option is turned off
   for (const format of ['pdf', 'svg', 'png'])
     expect(scoreExport.exportScore).toHaveBeenCalledWith(
       expect.objectContaining({ meta: expect.anything() }),
-      expect.stringMatching(/^(melody|full)$/),
       format,
-      expect.objectContaining({ lang: 'en' }),
+      expect.objectContaining({ lang: 'en', accompaniment: true }),
     )
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  const option = [...app.host.querySelectorAll<HTMLButtonElement>('[role=menuitemcheckbox]')].find(
+    (b) => b.textContent?.includes('Include accompaniment tracks'),
+  )!
+  expect(option.getAttribute('aria-checked')).toBe('true')
+  option.click()
+  flushSync()
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  expect(app.host.querySelector('[role=menuitemcheckbox]')!.getAttribute('aria-checked')).toBe(
+    'false',
+  )
+  await app.handle.exportAs!('pdf')
+  expect(scoreExport.exportScore).toHaveBeenLastCalledWith(
+    expect.anything(),
+    'pdf',
+    expect.objectContaining({ accompaniment: false }),
+  )
 })
 
 it('music import cancellation and failure preserve the current score', async () => {

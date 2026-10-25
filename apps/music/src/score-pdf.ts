@@ -258,6 +258,18 @@ function inherited(element: Element, name: string): string | null {
   return null
 }
 
+/** Hit areas and hidden marks: an element or group at zero opacity, or not shown. */
+function invisible(element: Element): boolean {
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    for (const name of ['opacity', 'fill-opacity'])
+      if (at.getAttribute(name) !== null && parseFloat(at.getAttribute(name)!) === 0) return true
+    if (at.getAttribute('visibility') === 'hidden' || at.getAttribute('display') === 'none')
+      return true
+    if (at.localName === 'svg') break
+  }
+  return false
+}
+
 /** A CSS font size in pixels: points are 4/3 px, numbers and px are pixels. */
 const fontPx = (size: string | null): number => {
   const value = parseFloat(size ?? '')
@@ -373,7 +385,7 @@ function systemWords(placed: Placed): Words[] {
   const out: Words[] = []
   for (const text of placed.system.svg.querySelectorAll('text')) {
     const content = text.textContent ?? ''
-    if (!content.trim()) continue
+    if (!content.trim() || invisible(text)) continue
     const m = multiply(placed.matrix, elementMatrix(text))
     const [x, y] = apply(
       m,
@@ -412,7 +424,7 @@ async function drawShapes(page: PDFPage, placed: Placed): Promise<void> {
   const ops = await import('pdf-lib')
   const list: ReturnType<typeof ops.moveTo>[] = []
   for (const element of placed.system.svg.querySelectorAll('path, rect, line')) {
-    if (element.closest('defs, clipPath, mask')) continue
+    if (element.closest('defs, clipPath, mask') || invisible(element)) continue
     let path: PathOp[]
     if (element.localName === 'path') path = parsePath(element.getAttribute('d') ?? '')
     else if (element.localName === 'line') {

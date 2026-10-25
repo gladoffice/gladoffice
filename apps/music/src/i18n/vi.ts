@@ -20,6 +20,7 @@ export default {
   exportPdf: 'Bản nhạc PDF…',
   exportSvg: 'Ảnh bản nhạc (SVG)…',
   exportPng: 'Ảnh bản nhạc (PNG)…',
+  exportAccompaniment: 'Bao gồm các rãnh đệm',
   flacUnavailable: 'Trình duyệt này không thể chạy bộ mã hóa FLAC. Hãy chọn WAV.',
   opusUnavailable: 'Trình duyệt này không thể mã hóa Ogg Opus. Hãy chọn MP3 hoặc WAV.',
   mp3Unavailable: 'Trình duyệt này không thể chạy bộ mã hóa MP3. Hãy chọn WAV.',

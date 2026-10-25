@@ -48,6 +48,8 @@
     onExport,
     onImport,
     audioFormats,
+    exportAccompaniment = true,
+    onExportAccompaniment,
     onOpenExample,
     view,
     onView,
@@ -65,6 +67,9 @@
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
     onImport: () => Promise<void>
     audioFormats: ('mp3' | 'ogg' | 'flac')[]
+    /** score PDF and images include the accompaniment tracks */
+    exportAccompaniment?: boolean
+    onExportAccompaniment?: () => void
     onOpenExample: () => Promise<void>
     /** the score view: the melody score (editable) or the full score (read-only) */
     view: 'melody' | 'full'
@@ -555,6 +560,15 @@
           { label: t('exportPdf'), onSelect: () => void onExport('pdf') },
           { label: t('exportSvg'), onSelect: () => void onExport('svg') },
           { label: t('exportPng'), onSelect: () => void onExport('png') },
+          ...(onExportAccompaniment
+            ? [
+                {
+                  label: t('exportAccompaniment'),
+                  checked: exportAccompaniment,
+                  onSelect: onExportAccompaniment,
+                },
+              ]
+            : []),
           { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
           ...(onMusicLibrary ? [{ label: t('musicLibrary'), onSelect: onMusicLibrary }] : []),
         ]}

@@ -20,6 +20,7 @@ export default {
   exportPdf: 'Partitura ve formátu PDF…',
   exportSvg: 'Obrázek partitury (SVG)…',
   exportPng: 'Obrázek partitury (PNG)…',
+  exportAccompaniment: 'Zahrnout doprovodné stopy',
   flacUnavailable: 'Tento prohlížeč nemůže spustit kodér FLAC. Zvolte WAV.',
   opusUnavailable: 'Tento prohlížeč nepodporuje kódování Ogg Opus. Zvolte MP3 nebo WAV.',
   mp3Unavailable: 'Tento prohlížeč nemůže spustit kodér MP3. Zvolte WAV.',

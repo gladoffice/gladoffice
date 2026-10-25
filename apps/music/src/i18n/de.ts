@@ -20,6 +20,7 @@ export default {
   exportPdf: 'PDF-Partitur…',
   exportSvg: 'Partiturbild (SVG)…',
   exportPng: 'Partiturbild (PNG)…',
+  exportAccompaniment: 'Begleitspuren einbeziehen',
   flacUnavailable:
     'Dieser Browser kann den FLAC-Encoder nicht ausführen. Wählen Sie stattdessen WAV.',
   opusUnavailable:

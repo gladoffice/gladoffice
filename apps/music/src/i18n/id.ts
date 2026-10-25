@@ -20,6 +20,7 @@ export default {
   exportPdf: 'Partitur PDF…',
   exportSvg: 'Gambar partitur (SVG)…',
   exportPng: 'Gambar partitur (PNG)…',
+  exportAccompaniment: 'Sertakan trek iringan',
   flacUnavailable: 'Browser ini tidak dapat menjalankan enkoder FLAC. Pilih WAV.',
   opusUnavailable: 'Browser ini tidak dapat mengodekan Ogg Opus. Pilih MP3 atau WAV.',
   mp3Unavailable: 'Browser ini tidak dapat menjalankan enkoder MP3. Pilih WAV.',

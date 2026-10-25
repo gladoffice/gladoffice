@@ -1,14 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The score as a PDF or an image (docs/spec/music.md, Score PDF and image): the systems
- * of the view the user is in, drawn off screen with VexFlow as the editor draws them,
+ * The score as a PDF or an image (docs/spec/music.md, Score PDF and image): the score as
+ * written (repeat signs, not written out), with or without the accompaniment tracks,
+ * drawn off screen with VexFlow as the editor draws it,
  * the music glyphs turned into paths, then laid out on pages (PDF) or stacked into one
  * image (SVG, PNG). Loaded only on these exports.
  */
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
-import { TICKS_PER_WHOLE, notesTracks, type MusicDoc } from '@gladoffice/music-core'
-import { layoutFull } from './full-score'
-import { cursorX, layoutScore, type LaidSystem } from './layout'
+import {
+  TICKS_PER_WHOLE,
+  barEvents,
+  fillTicks,
+  notesTracks,
+  type MusicDoc,
+} from '@gladoffice/music-core'
+import { fullScore } from './full-score'
+import {
+  cursorX,
+  flowSystems,
+  layoutScore,
+  sectionNotation,
+  type FlowBar,
+  type LaidSystem,
+} from './layout'
+import { fromNote, type StaffEvent } from './staff-events'
+import type { StaffSpec } from './notation'
 import { trackName } from './names'
 import { paperFor, scorePdf } from './score-pdf'
 import type { DrawnBar } from './notation'
@@ -22,6 +38,8 @@ export interface ScoreExportOptions {
   strings: MusicStrings
   /** the reader's locale for the paper size, default the browser's language */
   locale?: string
+  /** the auto accompaniment tracks (pad, arpeggio, bass, drums) too; default on */
+  accompaniment?: boolean
 }
 
 /** The width the systems are laid out at, in CSS pixels. */
@@ -43,11 +61,10 @@ export interface PrintedSystem {
 
 export async function exportScore(
   doc: MusicDoc,
-  view: 'melody' | 'full',
   format: ScoreFormat,
   options: ScoreExportOptions,
 ): Promise<Uint8Array> {
-  const systems = await drawScore(doc, view, options.strings)
+  const systems = await drawScore(doc, options.accompaniment ?? true, options.strings)
   await outlineMusicGlyphs(systems.map((s) => s.svg))
   const meta = { title: doc.meta.title, composer: doc.meta.composer ?? '' }
   if (format === 'pdf')
@@ -61,17 +78,63 @@ export async function exportScore(
   return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
 }
 
-const laidOut = (doc: MusicDoc, view: 'melody' | 'full'): LaidSystem[] =>
-  view === 'full'
-    ? layoutFull(doc, LAYOUT_WIDTH)
-    : notesTracks(doc).length
-      ? layoutScore(doc, LAYOUT_WIDTH)
-      : []
+/**
+ * The score as written, sections in their order with their repeat signs: the notes
+ * tracks, and with `accompaniment` the auto tracks as the arranger plays each bar the
+ * first time (pad, arpeggio and bass on their staves, the kit on one percussion staff).
+ */
+export function writtenSystems(
+  doc: MusicDoc,
+  accompaniment: boolean,
+  width = LAYOUT_WIDTH,
+): LaidSystem[] {
+  if (!accompaniment) return notesTracks(doc).length ? layoutScore(doc, width) : []
+  const score = fullScore(doc)
+  if (!score.staves.length) return []
+  const first = new Map<string, number>()
+  score.bars.forEach((t, i) => {
+    const key = `${t.section.id}:${t.bar}`
+    if (!first.has(key)) first.set(key, i)
+  })
+  const rest = (ticks: number): StaffEvent[] =>
+    fillTicks(ticks).map((dur) => fromNote({ pitch: null, dur }))
+  const bars: FlowBar[] = doc.sections.flatMap((section) => {
+    const contexts = sectionNotation(doc, section)
+    return section.bars.map((bar, i) => {
+      const at = first.get(`${section.id}:${i + 1}`)
+      const ticks = contexts[i]!.ticks
+      return {
+        ...contexts[i]!,
+        section: section.id,
+        sectionName: section.name,
+        sectionStart: i === 0,
+        bar: i + 1,
+        events: score.staves.map((staff) =>
+          staff.kind === 'notes'
+            ? barEvents(doc, bar, staff.track, ticks).map(fromNote)
+            : at === undefined
+              ? rest(ticks)
+              : staff.bars[at]!,
+        ),
+        chords: bar.chords ?? [],
+      }
+    })
+  })
+  const staves: StaffSpec[] = score.staves.map((s) => ({
+    track: s.track,
+    clef: s.clef,
+    tieIn: false,
+    ...(s.id !== s.track || s.kind === 'drums' ? { staff: s.id } : {}),
+    ...(s.label === null ? { label: false as const } : {}),
+    ...(s.id.endsWith(':low') ? { grandLower: true as const } : {}),
+  }))
+  return flowSystems(bars, staves, width)
+}
 
 /** Draws every system off screen, with the staff names, section names and chord symbols. */
 export async function drawScore(
   doc: MusicDoc,
-  view: 'melody' | 'full',
+  accompaniment: boolean,
   strings: MusicStrings,
 ): Promise<PrintedSystem[]> {
   const notation = await import('./notation')
@@ -81,7 +144,7 @@ export async function drawScore(
   host.style.cssText = `position:fixed;left:-${LAYOUT_WIDTH * 4}px;top:0;width:${LAYOUT_WIDTH}px;visibility:hidden;pointer-events:none`
   document.body.append(host)
   try {
-    return laidOut(doc, view).map((system) => {
+    return writtenSystems(doc, accompaniment).map((system) => {
       const target = host.appendChild(document.createElement('div'))
       const bars = notation.drawSystem(target, system.spec)
       const svg = target.querySelector('svg')!
@@ -249,9 +312,29 @@ export async function outlineMusicGlyphs(svgs: SVGSVGElement[]): Promise<void> {
     let x = parseFloat(text.getAttribute('x') ?? '0')
     const y = parseFloat(text.getAttribute('y') ?? '0')
     let d = ''
+    // characters the music font lacks (a tempo's "= 96", written in the music font's
+    // family) stay text, in the score's serif
+    const words: SVGTextElement[] = []
+    let word: SVGTextElement | null = null
     for (const char of text.textContent ?? '') {
       const cp = char.codePointAt(0)!
-      if (!font.hasGlyphForCodePoint(cp)) continue
+      if (!font.hasGlyphForCodePoint(cp)) {
+        if (!word) {
+          word = document.createElementNS(SVG_NS, 'text')
+          word.setAttribute('x', String(r(x)))
+          word.setAttribute('y', String(r(y)))
+          word.setAttribute('font-family', 'serif')
+          word.setAttribute('font-size', `${r(size)}px`)
+          word.setAttribute('fill', inherited(text, 'fill') ?? INK)
+          word.setAttribute('stroke', 'none')
+          word.textContent = ''
+          words.push(word)
+        }
+        word.textContent += char
+        x += size * (char === ' ' ? 0.25 : 0.5)
+        continue
+      }
+      word = null
       const glyph = font.glyphForCodePoint(cp)
       for (const { command, args } of glyph.path.commands) {
         const p = (i: number) => `${r(x + args[i]! * scale)} ${r(y - args[i + 1]! * scale)}`
@@ -266,10 +349,11 @@ export async function outlineMusicGlyphs(svgs: SVGSVGElement[]): Promise<void> {
     const path = document.createElementNS(SVG_NS, 'path')
     path.setAttribute('d', d)
     path.setAttribute('fill', inherited(text, 'fill') ?? INK)
-    if (text.getAttribute('transform'))
-      path.setAttribute('transform', text.getAttribute('transform')!)
     path.setAttribute('class', 'music-glyph')
-    text.replaceWith(path)
+    path.setAttribute('stroke', 'none')
+    const transform = text.getAttribute('transform')
+    for (const node of [path, ...words]) if (transform) node.setAttribute('transform', transform)
+    text.replaceWith(...(d ? [path] : []), ...words)
   }
 }
 
@@ -279,6 +363,22 @@ export interface ScoreMeta {
   title: string
   composer: string
 }
+
+/**
+ * attributes of VexFlow's <svg> that are not drawing defaults; its font family is the
+ * music font, whose text is outlined by now
+ */
+const ROOT_ONLY = new Set([
+  'width',
+  'height',
+  'viewBox',
+  'xmlns',
+  'style',
+  'pointer-events',
+  'class',
+  'id',
+  'font-family',
+])
 
 const escapeXml = (text: string) =>
   text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -309,7 +409,12 @@ export function scoreSvg(
     const inner = [...system.svg.childNodes]
       .map((node) => serializer.serializeToString(node))
       .join('')
-    parts.push(`<g transform="translate(0 ${r(y - system.top)})">${inner}</g>`)
+    // the drawing's defaults (fill, stroke, font) are on VexFlow's own <svg>
+    const defaults = [...system.svg.attributes]
+      .filter((a) => !ROOT_ONLY.has(a.name))
+      .map((a) => ` ${a.name}="${escapeXml(a.value)}"`)
+      .join('')
+    parts.push(`<g transform="translate(0 ${r(y - system.top)})"${defaults}>${inner}</g>`)
     y += system.height
   }
   const height = Math.ceil(y + 24)

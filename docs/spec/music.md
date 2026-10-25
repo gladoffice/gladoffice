@@ -855,7 +855,7 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `exportMidi(doc) → {bytes, report}`                    | `.mid`                      |
 | `encodeAudio(rendered, 'mp3' or 'ogg')`                | `.mp3`, `.ogg` (Opus)       |
 | `encodeAudio(rendered, 'flac')`                        | `.flac` (24-bit, lossless)  |
-| `exportScore(doc, view, 'pdf', 'svg' or 'png')`        | `.pdf`, `.svg`, `.png`      |
+| `exportScore(doc, format, { accompaniment })`          | `.pdf`, `.svg`, `.png`      |
 
 ### Classical and public-domain imports
 
@@ -1234,16 +1234,21 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 
 ### Score PDF and image
 
-The score prints as the editor draws it: VexFlow systems of the view the user is in
-(Melody or Full score), with the staff names, section names and chord symbols of the
-page. `apps/music/src/score-export.ts`, loaded only on these exports, draws the systems
-off screen at a fixed layout width (900 px) with the same `layoutScore` and `layoutFull`,
-so system breaks follow the bars' natural widths as on screen, and trims each system to
-its drawn height.
+The score prints as written, as the editor's single view shows it (owner, 2026-10-25):
+sections in their order with their repeat signs and voltas, never written out. File ›
+Export › **Include accompaniment tracks** (a check item, on by default; it may follow
+the editor's Show accompaniment tracks toggle once that exists) adds the auto tracks:
+pad, arpeggio and bass as the arranger plays each bar the first time, the drum tracks
+on one percussion staff; off, only the notes tracks print. VexFlow systems carry the
+page's staff names, section names and chord symbols. `apps/music/src/score-export.ts`,
+loaded only on these exports, draws the systems off screen at a fixed layout width
+(900 px) with the editor's `flowSystems`, so system breaks follow the bars' natural
+widths as on screen, and trims each system to its drawn height.
 
 - **Music glyphs as paths.** The Bravura text VexFlow writes is replaced by the glyphs'
   outlines (fontkit reads the Bravura WOFF2 the editor already serves from our origin),
-  so neither file needs the music font. Other text stays text.
+  so neither file needs the music font. Characters Bravura lacks (a tempo's "= 96") and
+  all other text stay text. Invisible hit areas (opacity 0) are not drawn.
 - **PDF** (`pdf-lib`, the repository's PDF writer, with `@gladoffice/pdf-text`'s fontkit):
   vector pages, A4, or Letter where the locale's region uses it (US, Canada, Mexico,
   the Philippines, Chile, Colombia, Venezuela and Puerto Rico; `Intl.Locale` maximised
@@ -1254,18 +1259,23 @@ its drawn height.
   characters it lacks, so the title is searchable and copyable.
 - **Image:** File › Export › Score image (SVG)… and Score image (PNG)… write the whole
   score, as one tall image: the title and composer, then every system. SVG is vector
-  with the music glyphs as paths; PNG is at 2× the layout size. Both have a white paper
+  with the music glyphs as paths; PNG is at 2× the layout size, less for a score so long
+  that the image would pass 16 megapixels or 32,000 pixels in height (the browsers'
+  canvas limits; Safari's area limit is the smallest). Both have a white paper
   background and black ink in either theme: document content never uses chrome tokens.
 - Acceptance: `music score PDF lays the systems out on pages with title and page numbers`,
   `music score PDF uses Letter where the locale does and A4 elsewhere`,
+  `music score exports lay the score out as written, with or without accompaniment`,
   `music score PDF opens in pdf.js with its title in the text layer`,
-  `music score image draws music glyphs as paths on white paper`.
+  `music score image draws music glyphs as paths on white paper`,
+  `music score PDF turns SVG paths, colours and transforms into PDF geometry`.
 
 ### Editor wiring
 
 - File keeps Open the example song and adds Import… plus an Export group:
   MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, FLAC (lossless)…,
-  PDF score…, Score image (SVG)…, Score image (PNG)….
+  PDF score…, Score image (SVG)…, Score image (PNG)…, and the check item Include
+  accompaniment tracks (the shared File menu's `checked` items are `menuitemcheckbox`).
   A Chromium end-to-end test, `music editor exports FLAC, a PDF score and score images`,
   checks each of the four downloads is non-empty and of its type.
   `exportFormats` exposes musicxml, mid, wav and supported compressed formats;
@@ -1666,8 +1676,10 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music flac compresses tonal audio and stays near the PCM size for noise`
 - `music score PDF lays the systems out on pages with title and page numbers`
 - `music score PDF uses Letter where the locale does and A4 elsewhere`
+- `music score exports lay the score out as written, with or without accompaniment`
 - `music score PDF opens in pdf.js with its title in the text layer`
 - `music score image draws music glyphs as paths on white paper`
+- `music score PDF turns SVG paths, colours and transforms into PDF geometry`
 - `music import cancellation and failure preserve the current score`
 - `music kinds route notation files and keep generic XML as text`
 - `music MIME types are available to file dialogs and MusicXML cannot be renamed as text`

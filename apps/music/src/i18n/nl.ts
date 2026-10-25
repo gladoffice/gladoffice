@@ -20,6 +20,7 @@ export default {
   exportPdf: 'PDF-partituur…',
   exportSvg: 'Partituurafbeelding (SVG)…',
   exportPng: 'Partituurafbeelding (PNG)…',
+  exportAccompaniment: 'Begeleidingssporen opnemen',
   flacUnavailable: 'Deze browser kan de FLAC-encoder niet uitvoeren. Kies WAV.',
   opusUnavailable: 'Deze browser kan Ogg Opus niet coderen. Kies MP3 of WAV.',
   mp3Unavailable: 'Deze browser kan de MP3-encoder niet uitvoeren. Kies WAV.',
