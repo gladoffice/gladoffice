@@ -161,6 +161,9 @@ One line each; the details are in the spec named, and the open questions are in
   → Releases and version numbers).
 - 2026-10-25: the template panel's "apply to every page, keeping content" re-applies the
   template's style the same way as AI `apply_template` (one shared code path).
+- 2026-10-25: classical pieces for the Alpha release come only from ready machine-readable
+  encodings under CC0, a Public Domain dedication, MIT or BSD; pieces that would need OMR move
+  to the Beta release.
 
 ### Decided by the agent (change if you disagree)
 

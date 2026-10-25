@@ -59,8 +59,8 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
-- [ ] Classical batch 1: 56 pieces left (mostly orchestral): `music-library/classical/top200/continue2-prompt.md` (2026-10-25)
-- [ ] Classical batch 2, about 270 pieces: no-OMR pieces running (OpenScore, PDMX, Mutopia); OMR pieces wait until the owner has heard batch 1 (2026-10-25) — report: music-library/classical/top500/report.md
+- [ ] Classical batch 1: 47 pieces left; only those with a ready CC0/Public Domain/MIT/BSD encoding are done now, the rest move to Beta (needs OMR): `music-library/classical/top200/continue3-no-omr-prompt.md` (2026-10-25)
+- [ ] Classical batch 2, 270 pieces: only those with a ready CC0/Public Domain/MIT/BSD encoding are done now, the rest move to Beta (needs OMR) (2026-10-25) — report: music-library/classical/top500/report.md
 - [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
 - [ ] Dot 012–019 follow-ups: 4 Japanese templates, 68 translations to shorten, the term list (2026-10-21)
 
@@ -159,6 +159,7 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 
 ### Not started
 
+- [ ] Classical pieces that need OMR (batch 1 and batch 2 rows marked `deferred to Beta (needs OMR)`) (2026-10-25)
 - [ ] MuseScore `.mscz` import and export, clean-room (2026-10-25) — spec: docs/spec/music.md#beta-release
 - [ ] SVG editor (2026-10-21) — branch: feat/svg
 - [ ] Music: zoom, slow practice playback, a lyrics entry UI (`set_lyric` already works for the AI and MCP) (owner, 2026-10-25) — spec: docs/research/music-editor-gaps.md
