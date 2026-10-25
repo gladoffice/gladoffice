@@ -342,6 +342,27 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 - `re-orchestration balances transient-heavy solo piano using only track gains`
 - `the re-orchestrated catalogue matches every score and every track fits its range`
 
+## Re-balance for the compressed master
+
+Owner decision, 2026-10-25: the master's gentle compressor ([music.md](music.md) → Master
+compression) is on by default, so the library pieces, balanced with the old chain to
+−16.5 dBFS RMS, are balanced again with it. `bun scripts/rebalance.ts [--write]
+[--workers 1..3]` renders every library piece except the source-tagged classical imports
+(those keep their own preview gain, [Classical pieces](#classical-pieces)) in full with the
+compressor, as Re-orchestration does, and moves every track's gain by one common amount so
+the piece's stereo RMS is −16.5 dBFS again, with the same gate: peak below −0.5 dBFS, RMS
+−20 to −13 dBFS. A peak that would pass −0.65 dBFS caps the gain, so a transient-heavy
+piece may end below −16.5. When the common gain cannot pass the gate, the piece keeps
+its gains if they pass; otherwise the stem steps of Re-orchestration apply. Only track
+`gainDb` changes; notes, instruments and the master stay. The catalogue's byte sizes are
+regenerated. `packages/music-library/REBALANCE.md` records the RMS and peak spread before
+(the stored gains with the compressor) and after, and every piece's gain change.
+
+Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
+
+- `re-balancing brings a piece to the library level under the compressed master using only track gains`
+- `re-balancing keeps a piece's gains when the common gain cannot pass the gate`
+
 ## Acceptance (test names)
 
 Import (`packages/music-library/tests/import.test.ts`):

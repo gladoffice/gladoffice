@@ -24,7 +24,7 @@ import {
   leadTrack,
   canReuseMix,
 } from '../scripts/reorchestration'
-import { measure, renderAndBalance } from '../scripts/reorchestrate-render'
+import { measure, preferPassing, renderAndBalance } from '../scripts/reorchestrate-render'
 
 const root = join(import.meta.dirname, '..', 'library')
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
@@ -521,6 +521,44 @@ describe('re-orchestration', () => {
       mapped.tracks.map((t) => t.instrument),
     )
   }, 240_000)
+
+  it('re-balancing brings a piece to the library level under the compressed master using only track gains', async () => {
+    const doc = parseMusicFile(readFileSync(join(root, 'pieces/game-jingles-08.gladmusic')))
+    doc.tracks.forEach((track) => (track.mix.gainDb -= 5))
+    expect(doc.master.compression ?? 1).toBe(1)
+    const result = await renderAndBalance(doc, { target: true })
+    expect(result.before.rmsDb).toBeLessThan(result.metrics.rmsDb)
+    expect(result.metrics.peakDb).toBeLessThan(-0.5)
+    // the target, unless the peak cap (−0.65 dBFS) stopped the gain first
+    if (result.metrics.peakDb < -0.8)
+      expect(Math.abs(result.metrics.rmsDb + 16.5)).toBeLessThan(0.3)
+    expect(result.metrics.rmsDb).toBeGreaterThanOrEqual(-20)
+    expect(result.metrics.rmsDb).toBeLessThanOrEqual(-13)
+    const deltas = result.doc.tracks.map((t, i) => t.mix.gainDb - doc.tracks[i]!.mix.gainDb)
+    expect(new Set(deltas.map((d) => d.toFixed(6))).size).toBe(1)
+    expect(result.doc.sections).toEqual(doc.sections)
+    expect(result.doc.master).toEqual(doc.master)
+    expect(result.doc.tracks.map((t) => t.instrument)).toEqual(doc.tracks.map((t) => t.instrument))
+    const direct = measure(renderScore(result.doc))
+    expect(Math.abs(direct.rmsDb - result.metrics.rmsDb)).toBeLessThan(0.002)
+  }, 120_000)
+
+  it("re-balancing keeps a piece's gains when the common gain cannot pass the gate", () => {
+    const at = (rmsDb: number, peakDb: number) => ({
+      finite: true,
+      peakDb,
+      rmsDb,
+      samples: 1,
+      seconds: 1,
+    })
+    const stored = { delta: 0, metrics: at(-18, -3) }
+    expect(preferPassing({ delta: 2, metrics: at(-16.5, -0.4) }, stored)).toBe(stored)
+    const targeted = { delta: 1.5, metrics: at(-16.5, -1) }
+    expect(preferPassing(targeted, stored)).toBe(targeted)
+    expect(
+      preferPassing({ delta: 2, metrics: at(-16.5, -0.4) }, { delta: 0, metrics: at(-21, -6) }),
+    ).toBe(undefined)
+  })
 
   it('the re-orchestrated catalogue matches every score and every track fits its range', () => {
     for (const piece of catalog.pieces) {
