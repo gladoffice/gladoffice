@@ -91,7 +91,7 @@ export const editors: Record<
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
   music: {
-    extensions: ['gladmusic', 'mid', 'musicxml', 'mxl', 'midi'],
+    extensions: ['gladmusic', 'mid', 'musicxml', 'mxl', 'midi', 'abc'],
     typical: 3,
     openOnly: ['midi'],
   },
@@ -233,6 +233,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.recordare.musicxml': 'music',
     'audio/midi': 'music',
     'audio/x-midi': 'music',
+    'text/vnd.abc': 'music',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)

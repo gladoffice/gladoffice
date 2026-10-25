@@ -29,6 +29,7 @@ it('desktop music associations register each notation MIME type', () => {
     ['mxl', 'application/vnd.recordare.musicxml'],
     ['mid', 'audio/midi'],
     ['midi', 'audio/midi'],
+    ['abc', 'text/vnd.abc'],
   ]) {
     expect(associations.find((item) => item.ext.includes(ext!))?.mimeType).toBe(mime)
   }

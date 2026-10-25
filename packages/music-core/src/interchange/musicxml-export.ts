@@ -52,7 +52,7 @@ function keyXml(key: string, report: InterchangeNote[]): string {
 const timeXml = (time: TimeSig) =>
   `<time><beats>${time[0]}</beats><beat-type>${time[1]}</beat-type></time>`
 
-interface ExportBar {
+export interface ExportBar {
   bar: Bar
   key: string
   timeSig: TimeSig
@@ -72,7 +72,7 @@ function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
   })
 }
 /** Materialize one written occurrence at a time so repeats remain written for notes tracks. */
-function materialize(doc: MusicDoc, bars: ExportBar[]): void {
+export function materialize(doc: MusicDoc, bars: ExportBar[]): void {
   const auto = doc.tracks.filter((t) => t.kind === 'auto')
   if (!auto.length) return
   // arrange() on a linear projection keeps section/bar pattern overrides but does not

@@ -282,7 +282,7 @@ describe('music editor', () => {
     const saved = await handle.save()
     const doc = parseMusicFile(saved.bytes)
     expect(doc.sections[0]!.bars).toHaveLength(8)
-    expect(handle.exportFormats!().map((f) => f.id)).toEqual(['musicxml', 'mid', 'wav'])
+    expect(handle.exportFormats!().map((f) => f.id)).toEqual(['musicxml', 'mid', 'abc', 'wav'])
     const wav = await handle.exportAs!('wav')
     expect(wav.name).toBe(`${en.untitledTitle}.wav`)
     expect(new TextDecoder().decode(wav.bytes.subarray(0, 4))).toBe('RIFF')

@@ -8,6 +8,8 @@ import {
   importMidi,
   exportMusicXml,
   exportMidi,
+  importAbc,
+  exportAbc,
   type InterchangeNote,
   type MixNote,
   type ImportResult,
@@ -37,15 +39,17 @@ const SAVE_FORMATS: SaveFormat[] = [
 const EXPORT_FORMATS: SaveFormat[] = [
   { id: 'musicxml', extensions: ['musicxml'], mimeType: 'application/vnd.recordare.musicxml+xml' },
   { id: 'mid', extensions: ['mid'], mimeType: 'audio/midi' },
+  { id: 'abc', extensions: ['abc'], mimeType: 'text/vnd.abc' },
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg' },
   { id: 'ogg', extensions: ['ogg'], mimeType: 'audio/ogg' },
 ]
-const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi']
+const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
 const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
 
 async function importScore(file: OfficeFile): Promise<ImportResult> {
   const options = { title: sourceBase(file.name) }
+  if (/\.abc$/i.test(file.name)) return importAbc(file.bytes, options)
   return /\.midi?$/i.test(file.name)
     ? importMidi(file.bytes, options)
     : importMusicXml(file.bytes, options)
@@ -88,7 +92,7 @@ export async function mountEditor(
   let doc: MusicDoc
   if (original) {
     try {
-      if (/\.(musicxml|mxl|midi?)$/i.test(original.name)) {
+      if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
         const result = await importScore(original)
         doc = result.doc
         initialReport = result.report
@@ -168,6 +172,10 @@ export async function mountEditor(
     let bytes: Uint8Array
     if (format === 'musicxml') {
       const result = exportMusicXml($state.snapshot(controller.doc))
+      bytes = new TextEncoder().encode(result.text)
+      await showReport(result.report)
+    } else if (format === 'abc') {
+      const result = exportAbc($state.snapshot(controller.doc))
       bytes = new TextEncoder().encode(result.text)
       await showReport(result.report)
     } else if (format === 'mid') {

@@ -12,6 +12,7 @@ export default {
   exportGroup: '내보내기',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV(16비트)…',
   exportWav24Item: 'WAV(24비트)…',
   exportMp3: 'MP3…',

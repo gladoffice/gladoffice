@@ -11,6 +11,7 @@ export default {
   exportGroup: '导出',
   exportMusicXml: 'MusicXML…',
   exportMidi: 'MIDI…',
+  exportAbc: 'ABC…',
   exportWav16Item: 'WAV（16位）…',
   exportWav24Item: 'WAV（24位）…',
   exportMp3: 'MP3…',
