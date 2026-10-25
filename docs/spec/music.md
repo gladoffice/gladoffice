@@ -1174,6 +1174,19 @@ Owner policy (2026-10-24), binding on every agent and contributor:
 - **Sources:** CC0 or public domain only: OpenScore, Mutopia entries marked Public
   Domain, or OMR of public-domain scans such as IMSLP. Never CC-BY or CC-BY-SA, not
   even with credit.
+- **Which pieces** (owner decision, 2026-10-24): the composer died at least 70 years
+  ago and the work was first published at least 95 years ago, that is in 1930 or
+  earlier as of 2026. Both facts, with their evidence, are recorded per piece; the date
+  a work was written does not replace its publication date. A traditional tune is taken
+  from a print of 1930 or earlier, and a named arranger of that print also died at
+  least 70 years ago. A piece with no source that passes both rules is reported as
+  "no safe source", never transcribed by ear or from memory.
+- **Piano versions** (owner decision, 2026-10-25): an orchestral or operatic piece
+  whose full-score OMR is too error-prone may use a public-domain piano version instead:
+  the composer's own arrangement, or one published in the composer's time (1930 or
+  earlier, arranger dead at least 70 years). It is named "piano version (<arranger,
+  edition, year>)" in its title and `meta.source`, passes the same checks, and its
+  notes still come only from programmatic conversion or OMR.
 - **Every imported piece** carries its source in `meta.source`: `url`, `edition`,
   `license` (`'CC0'` or `'public-domain'`) and `deviations`, the importer's report
   (`{kind, part?, measure?, what, explained?}`); `explained` is filled in by a
@@ -1198,7 +1211,8 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   Each correction is a deviation of kind `corrected` (schema 3) whose `what` gives
   the crop's path, the OMR's text before and the print's after, and whose `explained`
   gives both readings and "owner decision 2026-10-24". A spot where the readings
-  disagree, or the print is unclear, stays as imported and goes to the owner. The
+  disagree, or the print is unclear, stays as imported and goes to the owner, who
+  settles it by reading the crops (as for three spots of the Canon, 2026-10-24). The
   correction only restores the print: arranging, writing from memory and choosing
   between editions stay forbidden.
 - **Harmless deviations are explained by rule** (owner-delegated rule, 2026-10-24: the
@@ -2472,6 +2486,27 @@ spectral strings), but it now runs behind playback. The e2e test logs the latenc
 
 Ties across bars in the UI, AI composing beyond the generic ops,
 SoundFont instruments, Firefox and WebKit E2E.
+
+## Later versions
+
+Decided by the owner, not built yet:
+
+- **Singing voice** (after launch; 2026-10-24/25). The choir sings vowels only today;
+  the paused work is on `feat/music-voice`. First a small, licence-clean "retro robot"
+  singer: formant or articulatory synthesis, lyrics turned into phonemes by a dictionary
+  plus rules, no AI. English uses a permissively licensed pronunciation dictionary
+  (CMUdict-style); Chinese uses pinyin rules. Dictionaries under CC-BY-SA, such as
+  CC-CEDICT, are not usable, and neither is anything CC-BY (2026-10-24). A
+  natural-sounding singer needs an AI model or a sung corpus with clean licences, and is
+  built only if such data is found. Imported lyrics are kept already (schema 4);
+  singing them waits for this voice.
+- **MuseScore `.mscz`** (version 2; 2026-10-25). `.mscz` is a zip holding `.mscx` XML,
+  undocumented and different between MuseScore 3.x and 4.x. MuseScore Studio is GPL
+  (version 3 for MuseScore 4) and GladOffice is Apache-2.0: its code is never copied or
+  adapted. The reader and writer are written clean-room, from files MuseScore saves and
+  from public third-party descriptions, never from its source. Import comes first, for
+  the common content (notes, voices, key and time, dynamics, ties, slurs, lyrics), with
+  the rest reported as deviations. Until then users export MusicXML from MuseScore.
 
 ## Acceptance (test names)
 

@@ -2,7 +2,7 @@
 
 # GladOffice: handover
 
-Updated 2026-10-11. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
+Updated 2026-10-11; section 1.1 added 2026-10-25. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
 `TODO.md` (open work and owner decisions). This file holds what the code cannot tell
 you: the state, the owner's decisions and the reasons behind the larger subsystems.
 
@@ -34,6 +34,40 @@ Last full verification (2026-10-11): `typecheck:all`, lint, `test:all`, the web 
 (about 65 KiB Brotli initial JavaScript, budget 150 KiB) and the Chromium E2E suite
 pass; the Docs milestone passed in Firefox and WebKit. The commit bodies on `next`
 carry the numbers for each later change.
+
+### 1.1 Where things stand (2026-10-25)
+
+Context that `TODO.md` no longer spells out (its old detailed ledger is in the tag
+`archive/ledger-20261025`):
+
+- **Launch scope.** Version 1 is the web app and PWA only. Since 2026-10-11 it gained a
+  Music editor (`apps/music`, `packages/music-core`, `packages/music-library`), slide
+  sounds, a motion engine with auto-animate, responsive websites and apps, a Svelte PDF
+  editor, the browser bridge and extension, a style engine (`packages/stylepick`) and
+  about 8,700 templates.
+- **Sites and deploy order.** Fonts (`font0`), pictures (`img0`, then `img1`;
+  `GLADOFFICE_IMAGES_URL` lists them in that order), templates (`tmpl0`), then the main
+  site with `GLADOFFICE_CONVERT_DIR` pointing at the converter package
+  (`../convert-release-2026-10-15/convert` until it is
+  a release asset). Details: `docs/spec/architecture.md` → Build and hosting.
+- **First push.** The runbook (mirror backup, `feat/assets-packs`, history rewrite,
+  release `assets-20261018`, re-clone) is in
+  `../scratch-assets/RUNBOOK.md`; the dry run took
+  `main` from about 11 GB to 187 MiB.
+- **Templates.** Dot, the outside producer, has about 1,120 templates left; the launch
+  does not wait for them. Codex template bursts wait for the Codex quota. Handoff and
+  import material lives outside the repository in `../dot-handoff-*`, `../dot-import`,
+  `../b-plan` and `../tr-jobs`.
+- **Music material outside the repository, never to be deleted in clean-ups:**
+  reference recordings in `../samples/` (each folder has `SOURCE.txt`) and comparisons
+  in `../music-library/` (`instrument-demos-v2`, `sfx-demos`, `voice-demos`, the
+  classical jobs in `classical/top200` and `classical/top500`).
+- **Mobile.** The Android build (merged, `docs/spec/mobile.md`) is about 81 MiB per ABI
+  and passed the emulator checks; signing and store work wait until after launch.
+- **Known limitations.** Cross-format Save As loses undo history and the AI
+  conversation; videos and audio in designs are stored as data URLs, so files over about
+  400 MB cannot be inserted; Linux WebKit has no HTML clipboard, no MediaStream and no
+  offline navigation in Playwright; CPU-heavy unit tests can time out under high load.
 
 ## 2. Owner decisions
 
