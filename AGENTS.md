@@ -138,8 +138,9 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   language so a missing key is a type error.
 - **AI:** every AI control is hidden until the user configures a provider. AI
   edits go through the same undoable operations as the user's own edits.
-- Brand: GladOffice. Never show GenOffice, Genspark, GladOffice PDF or Artboard names
-  in the UI; attribution lives in NOTICE and README.
+- Brand: GladOffice. The former name GladOffice never appears in the UI. GenOffice, Genspark,
+  GladOffice PDF and Artboard appear only as attribution: on the Licences & credits page
+  (`/licenses`), in NOTICE and in README; nowhere else in the UI (owner decision, 2026-10-25).
 
 ## Repository map
 
