@@ -60,7 +60,7 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 - [ ] Classical batch 1: 56 pieces left (mostly orchestral): `music-library/classical/top200/continue2-prompt.md` (2026-10-25)
-- [ ] Classical batch 2, about 270 pieces: paused by the owner until they say to resume (2026-10-25)
+- [ ] Classical batch 2, about 270 pieces: no-OMR pieces running (OpenScore, PDMX, Mutopia); OMR pieces wait until the owner has heard batch 1 (2026-10-25) — report: music-library/classical/top500/report.md
 - [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
 - [ ] Dot 012–019 follow-ups: 4 Japanese templates, 68 translations to shorten, the term list (2026-10-21)
 
