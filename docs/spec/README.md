@@ -180,6 +180,11 @@ One line each; the details are in the spec named, and the open questions are in
   shipped or copied, and every correction is read from the public-domain print.
 - 2026-10-25: a translation of an auto-layout website or app may be taller than the original
   text; it fits when the export at 1280, 768 and 390 px shows no overflow or clipping.
+- 2026-10-25: licences for users: templates and code are MIT plus an additional permission that
+  works made with GladOffice's templates, pictures, icons and music may be used for any
+  purpose without attribution; pictures CC0 (55 TheGallery pictures MIT); icons MIT (Phosphor);
+  fonts OFL or Apache; music pieces (original and classical) CC0. A Licences & credits page
+  (`/licenses`) states this and names the upstream projects as attribution.
 
 ### Decided by the agent (change if you disagree)
 
