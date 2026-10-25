@@ -127,7 +127,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await expect(music.locator('.music-loop-band')).toHaveCount(3)
   await expect(music.locator('.music-bar-number.looped')).toHaveCount(3)
   // bars 3-5 play from 0:05 to 0:12.5 at 96 BPM; past the end the clock wraps back
-  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
   const clockSeconds = async () => {
     const [m, s] = (await music.locator('.music-clock').textContent())!.split(' / ')[0]!.split(':')
     return Number(m) * 60 + Number(s)
@@ -140,7 +140,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await page.keyboard.press('Escape')
 
   // play: the cursor appears and the clock moves
-  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(music.locator('.music-cursor')).toHaveCount(1, { timeout: 30_000 })
   await expect(music.locator('.music-clock')).not.toHaveText(/^0:00 \//, { timeout: 30_000 })
   await music.getByRole('button', { name: 'Stop' }).click()
@@ -238,7 +238,7 @@ test('music editor makes no third-party requests', async ({ page, baseURL }) => 
   const music = await editor(page, 'music')
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
   await ready(music)
-  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
   await music.getByRole('button', { name: 'Stop' }).click()
   expect(fonts.length).toBeGreaterThan(0)
   expect(fonts.every((url) => url.startsWith(new URL(baseURL!).origin))).toBe(true)
