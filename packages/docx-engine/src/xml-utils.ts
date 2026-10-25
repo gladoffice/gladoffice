@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { XMLParser } from 'fast-xml-parser'
 
 /** preserveOrder node shape from fast-xml-parser */
@@ -10,6 +12,8 @@ const parserOptions = {
   trimValues: false,
   parseTagValue: false,
   parseAttributeValue: false,
+  // no callback reads the path; building its string for every tag is quadratic in depth
+  jPath: false,
 } as const
 
 export const xmlParser = new XMLParser(parserOptions)
