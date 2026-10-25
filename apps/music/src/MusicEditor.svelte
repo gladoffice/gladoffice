@@ -389,7 +389,7 @@
       transposeBy(
         action.steps !== undefined ? { steps: action.steps } : { semitones: action.semitones },
       )
-    else if (mod) handled = false
+    else if (mod && action?.kind !== 'triplet') handled = false
     else if (action) {
       switch (action.kind) {
         case 'move':
@@ -1007,7 +1007,7 @@
         class="music-tool"
         aria-pressed={!!firstEvent?.tuplet}
         aria-label={t('triplet')}
-        title={`${t('triplet')} (R)`}
+        title={`${t('triplet')} (${shortcut('⌘3')}, R)`}
         disabled={!editable}
         onclick={() => first && run(toggleTriplet(controller.doc, track(), first))}
       >

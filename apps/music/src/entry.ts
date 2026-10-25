@@ -761,6 +761,8 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
         ? { kind: 'pitch', semitones: sign }
         : { kind: 'pitch', steps: sign }
   }
+  // Ctrl/Cmd+3: a triplet, as in MuseScore (a browser may keep it for its tabs: R too)
+  if (mod && !event.altKey && key === '3') return { kind: 'triplet' }
   if (mod || event.altKey) return undefined
   if (key === 'ArrowLeft' || key === 'ArrowRight')
     return { kind: 'move', by: key === 'ArrowLeft' ? -1 : 1, extend: !!event.shiftKey }

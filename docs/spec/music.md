@@ -1622,26 +1622,28 @@ one left).
 - **Keyboard** (the score focused; a key with Ctrl/⌘ or Alt is left to the browser
   unless listed):
 
-  | Key                              | Action                                                                                                                                    |
-  | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-  | 1–7                              | input value, MuseScore's numbers: 1 = 64th, 2 = 32nd, 3 = 16th, 4 = eighth, 5 = quarter, 6 = half, 7 = whole                              |
-  | .                                | dot on / off                                                                                                                              |
-  | A–G                              | write that note at the selection (a rest: the input value; a note: its pitch only), in the octave nearest the previous note, then advance |
-  | Shift+A–G                        | add the letter above the selected note to its chord                                                                                       |
-  | ↑ / ↓                            | move the selected notes a step, diatonic in the key; Ctrl/⌘ an octave; Shift a semitone; the new pitch sounds (play on entry)             |
-  | + (or = or #) / -                | sharpen / flatten by a semitone                                                                                                           |
-  | ← / →                            | select the previous / next note or rest, across bar lines; Shift extends the selection                                                    |
-  | 0, Delete, Backspace             | rests of the same length                                                                                                                  |
-  | T                                | tie to the next note (a rest there takes the pitch; a different pitch is refused); again unties                                           |
-  | R                                | triplet from the selected event; inside a triplet, back to plain notes                                                                    |
-  | V                                | switch the voice (1 / 2)                                                                                                                  |
-  | K                                | add or edit the chord symbol at the selected beat (was C, now a note name)                                                                |
-  | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                               |
-  | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y | undo, redo                                                                                                                                |
-  | Space                            | play / stop                                                                                                                               |
-  | Escape                           | clear the selection                                                                                                                       |
+  | Key                              | Action                                                                                                                                                                                   |
+  | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | 1–7                              | input value, MuseScore's numbers: 1 = 64th, 2 = 32nd, 3 = 16th, 4 = eighth, 5 = quarter, 6 = half, 7 = whole                                                                             |
+  | .                                | dot on / off                                                                                                                                                                             |
+  | A–G                              | write that note at the selection (a rest: the input value; a note: its pitch only), in the octave nearest the previous note, then advance                                                |
+  | Shift+A–G                        | add that letter's pitch to the selected note's chord, the nearest above its top note (MuseScore)                                                                                         |
+  | ↑ / ↓                            | move the selected notes a step, diatonic in the key (owner, 2026-10-25; MuseScore's ↑/↓ move a semitone, here that is Shift+↑/↓); Ctrl/⌘ an octave; the new pitch sounds (play on entry) |
+  | # (or + or =) / -                | sharpen / flatten by a semitone. MuseScore's `b` is not used: B is a note name here, so - flattens                                                                                       |
+  | ← / →                            | select the previous / next note or rest, across bar lines; Shift extends the selection                                                                                                   |
+  | 0, Delete, Backspace             | rests of the same length                                                                                                                                                                 |
+  | T                                | tie to the next note (a rest there takes the pitch; a different pitch is refused); again unties                                                                                          |
+  | Ctrl/⌘+3, R                      | triplet from the selected event, as in MuseScore; inside a triplet, back to plain notes. Browsers may keep Ctrl+3 for their tabs, so R does the same                                     |
+  | V                                | switch the voice (1 / 2)                                                                                                                                                                 |
+  | K                                | add or edit the chord symbol at the selected beat (MuseScore: Ctrl/⌘+K, which browsers keep; C, the app's old key, is now a note name)                                                   |
+  | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                                                                              |
+  | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y | undo, redo                                                                                                                                                                               |
+  | Space                            | play / stop                                                                                                                                                                              |
+  | Escape                           | clear the selection                                                                                                                                                                      |
 
-  With nothing selected, → and A–G start at the first event of the track.
+  The keys follow MuseScore's conventions without an input mode (owner, 2026-10-25);
+  mouse and touch stay Flat-style and modeless. With nothing selected, → and A–G start
+  at the first event of the track.
   N (insert a copy) is retired: auto-advance and A–G cover it.
 
 - **Selection**: click a note, Shift-click to extend, or drag a box over the staff
