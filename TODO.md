@@ -12,7 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] QA: a post-deploy smoke script for every deploy: CORP header on `/web-present*`, the font/template/picture sites load, stale-chunk recovery after a new version, converter download, one file of each kind opens (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: a user-driven bug report path (no telemetry): on an error, a "Copy error details" button and where to send it (GitHub Issues, `contact@gladoffice.com`) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: audit data safety: what recovers after a browser crash, a discarded tab and going offline (autosave, recovery prompt); write the missing tests, fix gaps (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: check what malformed-file handling exists (zip-gate limits, parser timeouts); a short fuzz smoke run of the docx/xlsx/pptx/pdf openers for hangs and memory blow-ups (2026-10-25) — spec: docs/spec/quality.md
@@ -24,8 +23,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
 - [ ] One Chromium motion regression from the full E2E run; rerun WebKit when the machine is idle (2026-10-24)
-- [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor` (2026-10-25)
-- [ ] Write the missing E2E: hover-lift, pane splitters, motion policy (2026-10-22) — spec: docs/spec/motion.md
+- [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
 - [ ] Release checks: Lighthouse ≥ 95, 21-language layout matrix, `THIRD-PARTY-NOTICES.txt` review (2026-10-14) — spec: docs/spec/quality.md
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] Privacy page in the other 18 languages (Sonnet translates after the owner reviews English and Chinese) (2026-10-15) — spec: docs/spec/site-pages.md
@@ -72,6 +70,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] QA: post-deploy smoke script `tools/smoke-deploy.mjs` (headers incl. CORP on `/web-present*`, font/template/picture sites, converter, files of each kind, a `.doc`, a template, stale-chunk reload); 15 of 15 pass on the local multi-server build (2026-10-25) — spec: docs/spec/quality.md — commit: fbfc5f6fa6
+- [x] E2E for hover-lift, pane splitters and motion policy: `hover-lift`, `pane-splitters`, `motion-policy` specs, 18 pass on Chromium (2026-10-25) — spec: docs/spec/motion.md — commit: 3844c318a8
 - [x] Classical batch 2 without OMR: 87 pieces with previews, 175 to Beta (needs OMR), 7 without a usable source, 1 import blocked (Ravel, Jeux d'eau) (2026-10-25) — report: music-library/classical/top500/report.md
 - [x] Classical batch 1 without OMR: 11 more pieces (177 with previews), 35 to Beta (needs OMR), 21 without a usable source (2026-10-25) — report: music-library/classical/top200/report.md
 - [x] Picture subjects for 4,295 manifest pictures (Codex Astra), library rebuilt; stylepick `picker-subjects` passes (2026-10-25)
