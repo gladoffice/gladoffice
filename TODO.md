@@ -14,7 +14,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Home's template strip shows English for a moment before the artboard language pack loads (from the language matrix) (2026-10-25)
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
-- [ ] Translation fit of websites and apps: a library-wide `translations.mjs check --fix-sizes` would set 26,859 sizes and leave 2,591 texts overflowing, nearly all "taller than the original text" in auto layout websites and apps; decide whether that rule fits auto layout before shrinking (2026-10-25)
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine (the native-speaker check of music terms was dropped by the owner, 2026-10-25) (2026-10-25)
@@ -28,6 +27,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
+- [ ] Translation fit of auto-layout websites and apps: owner decision, no 'taller than the original' rule; fit = no overflow or clipping at 1280/768/390 (Codex running) (2026-10-25)
 - [ ] Status bars under the header ground in 260 templates (257 mobile apps): scripted reorder with a render check (Codex running) (2026-10-25) — report: packages/templates/reports/critique-library.md
 - [ ] Lighthouse performance ≥ 95: measure `tools/lighthouse-pages.mjs` on an idle machine first (shared-machine runs swing 30–99); then the editors' start-up blocking time on mobile (Sheets 4.3 s of script), the Home strip's 480 ms mount and its late first thumbnail (desktop largest paint), PDF's 0.12–0.20 layout shift on first open (Codex running) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (about 139 of 244 done, Codex running) (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md

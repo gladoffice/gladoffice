@@ -178,6 +178,8 @@ One line each; the details are in the spec named, and the open questions are in
 - 2026-10-25: an OMR'd classical piece is checked bar by bar against an independent typeset
   encoding, which may be CC BY or CC BY-SA because it is only a local reference: it is never
   shipped or copied, and every correction is read from the public-domain print.
+- 2026-10-25: a translation of an auto-layout website or app may be taller than the original
+  text; it fits when the export at 1280, 768 and 390 px shows no overflow or clipping.
 
 ### Decided by the agent (change if you disagree)
 
