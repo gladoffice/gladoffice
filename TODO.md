@@ -12,6 +12,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] QA: network cut mid-download (editor chunks, fonts, templates, pictures, converter): no stuck half-state or broken cache; recovers when back online (E2E with `setOffline` / aborted routes) (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: very slow and flapping networks (a few KB/s, intermittent): nothing spins forever; a clear timeout message and retry (E2E with CDP network throttling) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: a user-driven bug report path (no telemetry): on an error, a "Copy error details" button and where to send it (GitHub Issues, `contact@gladoffice.com`) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: audit data safety: what recovers after a browser crash, a discarded tab and going offline (autosave, recovery prompt); write the missing tests, fix gaps (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: check what malformed-file handling exists (zip-gate limits, parser timeouts); a short fuzz smoke run of the docx/xlsx/pptx/pdf openers for hangs and memory blow-ups (2026-10-25) — spec: docs/spec/quality.md
@@ -170,6 +172,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] QA: AI while offline or the provider unreachable: a clear "no network" message, never a hang (2026-10-25) — spec: docs/spec/ai.md
 - [ ] QA: accessibility beyond Lighthouse: axe-core scans of every editor, a keyboard-only pass of the main flows, VoiceOver/NVDA spot checks (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: a full fuzzing campaign for the file parsers (structure-aware docx/xlsx/pptx/pdf mutations) in CI (2026-10-25) — spec: docs/spec/quality.md
 - [ ] QA: performance with large files and long sessions: 300-page document, 100k-row workbook, an hour of editing; memory must not keep growing (2026-10-25) — spec: docs/spec/quality.md
