@@ -856,6 +856,9 @@
 .gladoffice-artboard .flex-1 {
     flex: 1;
   }
+.gladoffice-artboard .flex-auto {
+    flex: auto;
+  }
 .gladoffice-artboard .shrink {
     flex-shrink: 1;
   }
@@ -1688,6 +1691,13 @@
 .gladoffice-artboard .text-wrap {
     text-wrap: wrap;
   }
+.gladoffice-artboard .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+.gladoffice-artboard .hyphens-auto {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
 .gladoffice-artboard .whitespace-nowrap {
     white-space: nowrap;
   }
@@ -2368,6 +2378,12 @@
     }
     .gladoffice-artboard .sm\:items-center {
       align-items: center;
+    }
+    .gladoffice-artboard .sm\:gap-1\.5 {
+      gap: calc(var(--spacing) * 1.5);
+    }
+    .gladoffice-artboard .sm\:gap-2 {
+      gap: calc(var(--spacing) * 2);
     }
     .gladoffice-artboard .sm\:rounded-2xl {
       border-radius: var(--radius-2xl);

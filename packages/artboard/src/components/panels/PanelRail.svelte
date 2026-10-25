@@ -22,7 +22,7 @@
         title={t(tab.label)}
         aria-pressed={active}
         onclick={() => (editor.activePanel = active ? null : tab.id)}
-        class="flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold transition-colors {active
+        class="flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-center text-[10px] leading-tight font-semibold transition-colors {active
           ? 'bg-brand-50 text-brand-600'
           : 'text-ink-500 hover:bg-ink-50'}"
       >
@@ -37,7 +37,8 @@
             >
           {/if}
         </span>
-        {t(tab.label)}
+        <!-- a long word (Kommentare, Animationen) breaks rather than running out of the rail -->
+        <span class="max-w-full wrap-anywhere hyphens-auto">{t(tab.label)}</span>
       </button>
     {/each}
   </div>

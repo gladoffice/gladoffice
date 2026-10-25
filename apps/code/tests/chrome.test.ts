@@ -5,8 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { mountEditor } from '../src/index'
 import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
+import { en, searchPhrases } from '../src/strings'
 
 const save = vi.fn(async (file: OfficeFile) => file)
 const alert = vi.fn(async (_message: string) => {})
@@ -88,6 +91,26 @@ describe('Code & Text chrome', () => {
     button('Find').click()
     flushSync()
     expect(host.querySelector('.cm-search')).not.toBeNull()
+    handle.dispose()
+  })
+
+  it('the search panel speaks the interface language', async () => {
+    const { host, view, button, handle } = await open(file('a.txt', 'x'))
+    button('Find').click()
+    flushSync()
+    const panel = host.querySelector('.cm-search')!
+    // the dictionary's words, not CodeMirror's built-in lower-case English
+    expect(panel.textContent).toContain('Match case')
+    expect(panel.textContent).toContain('Replace all')
+    expect(view.state.phrase('replaced $ matches', 3)).toBe('Replaced 3 matches')
+    // every word CodeMirror's search and go-to-line panels ask for has a dictionary entry
+    const source = readFileSync(
+      fileURLToPath(import.meta.resolve('@codemirror/search')).replace(/[^/\\]+$/, 'index.js'),
+      'utf8',
+    )
+    const asked = [...source.matchAll(/phrase\((?:view, )?"([^"]+)"/g)].map((m) => m[1])
+    expect(asked.length).toBeGreaterThan(10)
+    expect(asked.filter((p) => !(p! in searchPhrases(en)))).toEqual([])
     handle.dispose()
   })
 

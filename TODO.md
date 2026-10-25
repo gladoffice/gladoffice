@@ -23,7 +23,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
 - [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
-- [ ] Release checks: 21-language layout matrix (the `THIRD-PARTY-NOTICES.txt` review is done, 2026-10-25, branch feat/qa-notices; what it left is the next two items; Lighthouse is done except performance, next item) (2026-10-14) — spec: docs/spec/quality.md
 - [ ] Lighthouse performance ≥ 95: measure `tools/lighthouse-pages.mjs` on an idle machine first (shared-machine runs swing 30–99); then the editors' start-up blocking time on mobile (Sheets 4.3 s of script), the Home strip's 480 ms mount and its late first thumbnail (desktop largest paint), PDF's 0.12–0.20 layout shift on first open (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Notices: the PDFium wasm also links Anti-Grain Geometry 2.3, fast_float, dragonbox and bigint (PDFium `third_party/`) and Abseil; check which are in `pdfium.wasm` and add their licence texts to the `@embedpdf/pdfium@2.15.1` supplements (2026-10-25)
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
@@ -57,6 +56,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Codex quota
 
 - [ ] Classical OMR cross-check: the 35 kept OMR pieces plus Vivaldi's Spring and the Toreador Song, bar by bar against an independent typeset encoding (CC BY allowed as a local reference only), corrections only from the PD print (3 Codex jobs) (2026-10-25) — prompt: music-library/classical/top200/crosscheck-prompt.md
+- [ ] Language matrix follow-ups: layout fixes per `../i18n-matrix-20261025/codex-fix-prompt.md` (artboard shortcuts dialog scrolls sideways in es/pt/it/ru; Docs style cards and a Music label ellipsised without a tooltip); translations: the 17 new Code & Text search-panel keys (`apps/code/src/i18n`, `search*`, `goToLine*`) in every language, too-long `ribbonStyleNoSpacing` (fr, es, pt, it, ru, id, vi, nl, pl) and `register` (music, fr, ru); hard-coded English to key: Sheets `Sheet tabs` label and default `Sheet1` name, website preview widths (`Desktop/Laptop/Tablet: … px`) and template category counts, File menu shortcuts shown as `Ctrl+O/S/P` in languages whose Office says otherwise (de `Strg`); the Home template strip briefly shows English before the artboard language pack loads (2026-10-25) — report: ../i18n-matrix-20261025/summary.json — branch: feat/i18n-matrix
 - [ ] Translate the bug-report strings (English in every dictionary for now): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
@@ -67,6 +67,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] 21-language layout matrix (`tools/i18n-matrix.mjs`, 924 screens): layout fixes in Music, the side rail, the phone top bar, the File menu in RTL, Code & Text search panels translated; follow-ups for Codex (2026-10-25) — spec: docs/spec/quality.md
 - [x] Classical: Offenbach's Can-can (anonymous 1862 piano version, Noctave CC0) and Verdi's Brindisi (Mutopia 1215, Toledo's piano transcription) imported with previews; the owner listened and approved both (2026-10-25)
 - [x] The owner reviewed the 446 model cut-outs in their pages and kept all of them (2026-10-25)
 - [x] MPL-2.0 MTX decoder (`packages/pptx-engine/src/vendor/mtx`): the NOTICE pointer to its path in the public repository is its source offer (owner, 2026-10-25)

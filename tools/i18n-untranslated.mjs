@@ -302,6 +302,29 @@ export function scan() {
   return { untranslated, problems }
 }
 
+/**
+ * Every dictionary set, parsed: `{ dir, english, langs }` with `english` key → value and
+ * `langs` language → (key → value), zh-TW included; and `allowed(dir, key, english, lang)`,
+ * true when ALLOW_FILE says the English text is right there (tools/i18n-matrix.mjs).
+ */
+export function dictionaries() {
+  const allow = readAllow()
+  const sets = SETS.map((set) => {
+    const values = (path) => new Map([...parse(path)].map(([key, { value }]) => [key, value]))
+    const langs = new Map()
+    for (const lang of [...TARGETS, 'zh-TW']) {
+      const file = join(ROOT, fileOf(set, lang))
+      if (existsSync(file)) langs.set(lang, values(file))
+    }
+    return { dir: set.dir, english: values(join(ROOT, set.en)), langs }
+  })
+  return {
+    sets,
+    allowed: (dir, key, english, lang) =>
+      allowed(allow, dir, key, english, lang === 'zh-TW' ? 'zh' : lang),
+  }
+}
+
 let sources
 /** Up to three places outside the dictionaries and tests that use a key. */
 function usedIn(key) {

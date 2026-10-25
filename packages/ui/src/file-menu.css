@@ -12,7 +12,7 @@
   border: 0;
   border-radius: 4px;
   padding: 5px 14px;
-  margin-right: 6px;
+  margin-inline-end: 6px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -30,7 +30,7 @@
 .gladoffice-file-menu-panel {
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 1000;
   min-width: 230px;
   padding: 4px;
@@ -53,7 +53,7 @@
   color: inherit;
   font: inherit;
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .gladoffice-file-menu-panel [role='menuitem']:hover:not(:disabled),

@@ -43,7 +43,7 @@
     textPrintDocument,
   } from './preview'
   import { codeHighlight, codeTheme } from './theme'
-  import { translate, type CodeKey, type CodeStrings } from './strings'
+  import { searchPhrases, translate, type CodeKey, type CodeStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
 
   let {
@@ -115,7 +115,12 @@
   let view: EditorView | undefined
   const wrapping = new Compartment()
   const language = new Compartment()
+  // the editor's label and CodeMirror's panel words, in the interface language
   const labels = new Compartment()
+  const interfaceText = () => [
+    EditorView.contentAttributes.of({ 'aria-label': t('editorLabel', { name }) }),
+    EditorState.phrases.of(searchPhrases(strings)),
+  ]
   const spellcheck = new Compartment()
 
   /** Markdown headings (not inside code fences), for the outline */
@@ -237,7 +242,7 @@
           /\r\n/.test(initialText) ? EditorState.lineSeparator.of('\r\n') : [],
           wrapping.of([]),
           language.of([]),
-          labels.of(EditorView.contentAttributes.of({ 'aria-label': t('editorLabel', { name }) })),
+          labels.of(interfaceText()),
           spellcheck.of(EditorView.contentAttributes.of({ spellcheck: 'false' })),
           EditorView.updateListener.of((update) => {
             if (update.selectionSet || update.docChanged) {
@@ -343,10 +348,8 @@
     }
   })
   $effect(() => {
-    const label = t('editorLabel', { name })
-    view?.dispatch({
-      effects: labels.reconfigure(EditorView.contentAttributes.of({ 'aria-label': label })),
-    })
+    const text = interfaceText()
+    view?.dispatch({ effects: labels.reconfigure(text) })
   })
 </script>
 
