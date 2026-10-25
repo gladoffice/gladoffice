@@ -590,7 +590,8 @@ groups included`). `texts` holds every text a reader reads: every text element
   `{{placeholders}}` stay verbatim. When the translator keeps every text as it is (a
   template whose words are a brand, figures and names), `texts` is empty: the file
   records that the template stays in its own text in that language (with its `name` in
-  that language, if any), so it is not extracted or counted as untranslated again.
+  that language, if any), so it is not extracted or counted as untranslated again
+  (owner decision, 2026-10-25; the French and Spanish runwell thumbnail is one).
   Acceptance: `a job whose texts all stay is recorded with empty texts and its name`.
   `fonts` and `sizes` are optional and follow the
   rules below; `fonts` and `sizes` are written by the tool, never by a translator.
