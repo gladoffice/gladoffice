@@ -25,6 +25,8 @@ export interface ScoreExportOptions {
   locale?: string
   /** the auto accompaniment tracks (pad, arpeggio, bass, drums) too; default on */
   accompaniment?: boolean
+  /** the opening tempo mark, as the editor's Show tempo on the score; default off */
+  tempo?: boolean
   /**
    * Hosts without the app's files (the CLI): the Bravura bytes, and the PDF's text in
    * the standard Times faces instead of the GladOffice fonts
@@ -62,7 +64,13 @@ export async function exportScore(
   options: ScoreExportOptions,
 ): Promise<Uint8Array> {
   const width = format === 'pdf' ? PRINT_WIDTH : LAYOUT_WIDTH
-  const systems = await drawScore(doc, options.accompaniment ?? true, options.strings, width)
+  const systems = await drawScore(
+    doc,
+    options.accompaniment ?? true,
+    options.strings,
+    width,
+    options.tempo === true,
+  )
   await outlineMusicGlyphs(
     systems.map((s) => s.svg),
     options.musicFont,
@@ -89,8 +97,9 @@ export function writtenSystems(
   doc: MusicDoc,
   accompaniment: boolean,
   width = LAYOUT_WIDTH,
+  tempo = false,
 ): LaidSystem[] {
-  return layoutScore(doc, width, accompaniment)
+  return layoutScore(doc, width, accompaniment, tempo)
 }
 
 /** Draws every system off screen, with the staff names, section names and chord symbols. */
@@ -99,6 +108,7 @@ export async function drawScore(
   accompaniment: boolean,
   strings: MusicStrings,
   width = LAYOUT_WIDTH,
+  tempo = false,
 ): Promise<PrintedSystem[]> {
   const notation = await import('./notation')
   await notation.loadNotationFont()
@@ -109,7 +119,7 @@ export async function drawScore(
   try {
     // labels drawn wider stay as large on paper as the editor's are on screen, up to 1.6x
     const labelScale = Math.min(1.6, width / LAYOUT_WIDTH)
-    return writtenSystems(doc, accompaniment, width).map((system) => {
+    return writtenSystems(doc, accompaniment, width, tempo).map((system) => {
       const target = host.appendChild(document.createElement('div'))
       // drawn once with the editor's roomy staves, then again with print spacing
       const first = notation.drawSystem(target, system.spec)

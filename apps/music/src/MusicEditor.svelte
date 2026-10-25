@@ -4,6 +4,7 @@
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { onDestroy, untrack } from 'svelte'
   import {
+    BPM_RANGE,
     TICKS_PER_WHOLE,
     barEvents,
     durationTicks,
@@ -37,7 +38,11 @@
   import { MP3_EXPORT_ENABLED } from './audio-encode'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
+  import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
+  import Transpose from './Transpose.svelte'
+  import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
+  import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
   import { fitOverlay } from './overlay'
@@ -68,6 +73,8 @@
     onOpenExample,
     accompaniment,
     onAccompaniment,
+    showTempo = false,
+    onShowTempo = () => {},
     onMusicLibrary,
     aiAvailable = false,
     onAi,
@@ -86,6 +93,9 @@
     /** whether the score shows the accompaniment (auto tracks), and its toggle */
     accompaniment: boolean
     onAccompaniment: (show: boolean) => void
+    /** whether the score shows the opening tempo mark, and its toggle (off by default) */
+    showTempo?: boolean
+    onShowTempo?: (show: boolean) => void
     onMusicLibrary?: () => void
     aiAvailable?: boolean
     onAi?: () => void
@@ -684,6 +694,98 @@
     return first ? controller.event(first) : undefined
   })
   const editable = $derived(notesTracks(controller.doc).length > 0)
+
+  /** The metronome and count-in: this browser's preferences (Metronome in the transport). */
+  let metronome = $state<MetronomeSettings>(readMetronome())
+  // svelte-ignore state_referenced_locally
+  player.setMetronome(metronome)
+  function setMetronome(next: MetronomeSettings): void {
+    metronome = next
+    writeMetronome(next)
+    player.setMetronome(next)
+  }
+
+  /** The selected bars as spans per section: bars clicked, else the bars of the selected notes. */
+  function selectedSpans(): BarSpan[] | null {
+    const range = selectedBars()
+    if (!range) return null
+    const spans: BarSpan[] = []
+    for (const b of displayBars(controller.doc).slice(range.from, range.to + 1)) {
+      const last = spans.at(-1)
+      if (last?.section === b.section && b.bar === last.toBar + 1) last.toBar = b.bar
+      else spans.push({ section: b.section, bar: b.bar, toBar: b.bar })
+    }
+    return spans.length ? spans : null
+  }
+
+  /** Suggest chords (rule-based): a preview in colour, then Accept (one step) or Cancel. */
+  let suggestion = $state.raw<ChordPreview | null>(null)
+  const canSuggest = $derived(editable && controller.doc.tracks.some((t) => t.kind === 'auto'))
+  function suggest(): void {
+    suggestion = previewChords(
+      controller.doc,
+      suggestOps(controller.doc, controller.track, selectedSpans()),
+    )
+    if (!suggestion) message = { key: 'noSuggestion' }
+  }
+  function acceptSuggestion(): void {
+    if (suggestion) apply(suggestion.ops)
+    suggestion = null
+  }
+  // an edit outdates a preview
+  $effect(() => {
+    void controller.revision
+    untrack(() => (suggestion = null))
+  })
+
+  /** Transpose: the whole song (`transpose_piece`) or the selection, as one step. */
+  let transposeAt = $state<{ x: number; y: number } | null>(null)
+  function transpose(scope: 'piece' | 'selection', semitones: number): void {
+    transposeAt = null
+    if (scope === 'piece') apply([{ op: 'transpose_piece', semitones }])
+    else if (selected.length) transposeBy({ semitones })
+    else {
+      const spans = selectedSpans() ?? []
+      apply(
+        spans.flatMap((span) =>
+          notesTracks(controller.doc).map((t) => ({
+            op: 'transpose',
+            ...span,
+            track: t.id,
+            semitones,
+          })),
+        ),
+      )
+    }
+  }
+
+  /** The on-screen piano: a key writes its note at the cursor; Shift adds it to the chord. */
+  const PIANO_KEY = 'gladoffice-music-piano'
+  let piano = $state(
+    (() => {
+      try {
+        return localStorage.getItem(PIANO_KEY) === 'on'
+      } catch {
+        return false
+      }
+    })(),
+  )
+  function togglePiano(): void {
+    piano = !piano
+    try {
+      localStorage.setItem(PIANO_KEY, piano ? 'on' : 'off')
+    } catch {
+      // storage blocked: the choice lasts while the tab is open
+    }
+  }
+  function pianoKey(pitch: number, chord: boolean): void {
+    const at = cursor()
+    if (!at) return
+    const event = controller.event(at)
+    if (chord && event?.pitch != null) run(addChordNote(controller.doc, track(), at, pitch))
+    else write(at, pitch)
+  }
+  const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
 {#snippet noteIcon(base: Duration['base'])}
@@ -762,6 +864,20 @@
         ]}
       />
     </div>
+    {#if onMusicLibrary}
+      <button
+        type="button"
+        class="music-tool music-library-button"
+        aria-label={t('libraryTooltip')}
+        title={t('libraryTooltip')}
+        onclick={onMusicLibrary}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M2.5 2.5v11M5.5 2.5v11M8.5 3.2l3.2 10.3M13.5 13.5h-11" /></svg
+        >
+        <span class="music-tool-label">{t('libraryShort')}</span>
+      </button>
+    {/if}
     <div class="music-group" role="group" aria-label={t('scoreView')}>
       <button
         type="button"
@@ -832,12 +948,41 @@
       <span class="music-clock" aria-label={t('position')}
         >{clock(now)} / {clock(player.duration)}</span
       >
-      <label class="music-tempo">
-        <span>{t('tempo')}</span>
+      <button
+        type="button"
+        class="music-tool music-metronome"
+        aria-pressed={metronome.on}
+        aria-label={t('metronome')}
+        title={t('metronomeTooltip')}
+        onclick={() => setMetronome({ ...metronome, on: !metronome.on })}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M6 2h4l2.5 12h-9zM8 10.5 12 4" /></svg
+        >
+        <span class="music-tool-label">{t('metronome')}</span>
+      </button>
+      <select
+        class="music-count-in"
+        aria-label={t('countIn')}
+        title={t('countIn')}
+        value={String(metronome.countIn)}
+        onchange={(event) =>
+          setMetronome({
+            ...metronome,
+            countIn: Number((event.currentTarget as HTMLSelectElement).value) as 0 | 1 | 2,
+          })}
+      >
+        <option value="0">{t('countInOff')}</option>
+        <option value="1">{t('countInOne')}</option>
+        <option value="2">{t('countInTwo')}</option>
+      </select>
+      <label class="music-tempo" title={t('tempo')}>
+        <span>{t('bpm')}</span>
         <input
           type="number"
-          min="20"
-          max="300"
+          min={BPM_RANGE.min}
+          max={BPM_RANGE.max}
+          aria-label={t('tempo')}
           value={controller.doc.global.bpm}
           onchange={(event) =>
             apply([
@@ -947,6 +1092,38 @@
           /></svg
         >
         <span class="music-tool-label">{t('delete')}</span>
+      </button>
+      {#if canSuggest}
+        <button
+          type="button"
+          class="music-tool music-suggest"
+          aria-pressed={!!suggestion}
+          aria-label={t('suggestChords')}
+          title={t('suggestChordsTooltip')}
+          onclick={() => (suggestion ? (suggestion = null) : suggest())}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><path d="M3 13V6m0 0h3.5M10 13V3m0 0h3M8 1.5l.6 1.4 1.4.6-1.4.6L8 5.5l-.6-1.4L6 3.5l1.4-.6z" /></svg
+          >
+          <span class="music-tool-label">{t('suggestChords')}</span>
+        </button>
+      {/if}
+      <button
+        type="button"
+        class="music-tool music-transpose-button"
+        aria-expanded={!!transposeAt}
+        aria-label={t('transpose')}
+        title={t('transposeTooltip')}
+        disabled={!editable}
+        onclick={(event) => {
+          const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+          transposeAt = transposeAt ? null : { x: box.left, y: box.bottom }
+        }}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M4 13V3m0 0L1.5 5.5M4 3l2.5 2.5M12 3v10m0 0-2.5-2.5M12 13l2.5-2.5" /></svg
+        >
+        <span class="music-tool-label">{t('transpose')}</span>
       </button>
     </div>
     {#if aiAvailable}
@@ -1136,6 +1313,20 @@
             />{:else}<path d="M11 6l3.5 4M14.5 6 11 10" />{/if}
         </svg>
       </button>
+      <button
+        type="button"
+        class="music-tool music-piano-toggle"
+        aria-expanded={piano}
+        aria-label={t('pianoKeyboard')}
+        title={t('pianoKeyboardTooltip')}
+        onclick={togglePiano}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><rect x="1.5" y="3" width="13" height="10" rx="1" /><path
+            d="M5.5 3v10M10.5 3v10M4.5 3v5M6.5 3v5M9.5 3v5M11.5 3v5"
+          /></svg
+        >
+      </button>
     </div>
   </div>
 
@@ -1145,7 +1336,20 @@
       <button type="button" class="music-tool" onclick={() => void onOpenExample()}
         >{t('openExample')}</button
       >
-      <!-- TODO(music): "Music library…" here once feat/music-library's entry is on this branch -->
+      {#if onMusicLibrary}
+        <button type="button" class="music-tool" onclick={onMusicLibrary}
+          >{t('musicLibrary')}</button
+        >
+      {/if}
+    </div>
+  {/if}
+  {#if suggestion}
+    <div class="music-banner music-suggestion" role="status">
+      <span>{t('suggestPreview')}</span>
+      <button type="button" class="music-primary" onclick={acceptSuggestion}>{t('accept')}</button>
+      <button type="button" class="music-tool" onclick={() => (suggestion = null)}
+        >{t('cancel')}</button
+      >
     </div>
   {/if}
   <div class="music-body">
@@ -1163,6 +1367,8 @@
       {inputDur}
       onFailure={(key) => (message = { key })}
       {accompaniment}
+      {showTempo}
+      previewChords={suggestion?.chords ?? null}
       bars={barsOf(barSelection)}
       {loopBars}
       onBar={selectBars}
@@ -1179,8 +1385,20 @@
       bind:sheet={panelSheet}
       {markTarget}
       {runMarks}
+      {currentBar}
+      {showTempo}
+      {onShowTempo}
+      say={(next) => (message = next)}
     />
   </div>
+  {#if piano}
+    <PianoKeyboard
+      keyInfo={pianoKeyInfo}
+      label={t('pianoKeyboard')}
+      disabled={!editable}
+      onKey={pianoKey}
+    />
+  {/if}
 
   <div class="music-status">
     <span
@@ -1234,6 +1452,16 @@
         return 'failure' in result ? explain(result.failure) : null
       }}
       onClose={closeChord}
+    />
+  {/if}
+
+  {#if transposeAt}
+    <Transpose
+      {strings}
+      hasSelection={selected.length > 0 || !!selectedSpans()}
+      at={transposeAt}
+      onApply={transpose}
+      onClose={() => (transposeAt = null)}
     />
   {/if}
 

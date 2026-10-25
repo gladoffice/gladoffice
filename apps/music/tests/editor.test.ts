@@ -83,6 +83,7 @@ async function open(doc = score(), suppliedPlayer?: Player) {
       play,
       stop: vi.fn(),
       setLoop: vi.fn(),
+      setMetronome: vi.fn(),
     } as unknown as Player)
   const component = createClassComponent({
     component: MusicEditor,
@@ -291,7 +292,7 @@ describe('music editor interaction fixes', () => {
     input.value = 'Dm'
     input.dispatchEvent(new Event('input', { bubbles: true }))
     host
-      .querySelector('form')!
+      .querySelector('.music-popover form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     flushSync()
     expect(controller.doc.sections[0]!.bars[0]!.chords).toEqual([{ beat: 2, symbol: 'Dm' }])
@@ -312,7 +313,7 @@ describe('music editor interaction fixes', () => {
     empty.value = 'F'
     empty.dispatchEvent(new Event('input', { bubbles: true }))
     host
-      .querySelector('form')!
+      .querySelector('.music-popover form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     flushSync()
     expect(controller.doc.sections[0]!.bars[1]!.chords).toEqual([{ beat: 1, symbol: 'F' }])
@@ -463,7 +464,7 @@ describe('music editor interaction fixes', () => {
     input.value = 'Zz'
     input.dispatchEvent(new Event('input', { bubbles: true }))
     host
-      .querySelector('form')!
+      .querySelector('.music-popover form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     flushSync()
     expect(host.querySelector('.music-error')?.textContent).toContain('Zz')

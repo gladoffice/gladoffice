@@ -62,7 +62,8 @@ export interface LaidSystem {
 }
 
 /** Source notation, independent of repeat expansion. Each section resets its context. */
-export function sectionNotation(doc: MusicDoc, section: Section) {
+/** `tempo`: the opening tempo mark at each section's start (Tempo in the transport). */
+export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) {
   const contexts = sectionContexts(doc, section)
   const ramps: (RampSpan | undefined)[] = []
   let bpm = doc.global.bpm
@@ -101,7 +102,7 @@ export function sectionNotation(doc: MusicDoc, section: Section) {
       partial,
       ...marks
     } = bar
-    if (i === 0 && !marks.tempo) marks.tempo = doc.global.bpm
+    if (tempo && i === 0 && !marks.tempo) marks.tempo = doc.global.bpm
     const sameEnding = (other?: Bar) => JSON.stringify(other?.ending) === JSON.stringify(bar.ending)
     return {
       ...contexts[i]!,
