@@ -305,6 +305,8 @@
     shift: boolean
     head?: NonNullable<ReturnType<typeof headAt>>
     slot?: Slot
+    /** a press above the staff: the chord editor at this beat on a click */
+    chord?: { beat: number; at: { x: number; y: number } }
     mode: 'click' | 'drag' | 'band' | 'done'
     timer?: ReturnType<typeof setTimeout>
   }
@@ -383,12 +385,24 @@
     if (!hit) return
     const { bar, x, y } = hit
     const place = offsets[index]! + drawn[index]!.indexOf(bar)
+    const staff = staffAt(bar, y)
     if (y < chordTop(bar) + 22) {
+      // above the staff: a click opens the chord editor, a drag draws a rubber band
       const beat = 1 + Math.floor(tickAt(bar, x) / (TICKS_PER_WHOLE / bar.timeSig[1]))
-      onChord(bar.section, bar.bar, beat, { x: event.clientX, y: event.clientY })
+      press = {
+        index,
+        bar,
+        staff,
+        x0: x,
+        y0: y,
+        touch: event.pointerType === 'touch',
+        shift: event.shiftKey,
+        chord: { beat, at: { x: event.clientX, y: event.clientY } },
+        mode: 'click',
+      }
+      ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
       return
     }
-    const staff = staffAt(bar, y)
     // away from every staff (between or below them): the bar itself
     const reach = (s: DrawnStaff) =>
       Math.abs(y - (s.top + s.bottom) / 2) <= (s.bottom - s.top) / 2 + 30
@@ -520,6 +534,10 @@
     if (p.mode === 'band') {
       if (band) selectBand(p, band)
       band = null
+      return
+    }
+    if (p.chord) {
+      onChord(p.bar.section, p.bar.bar, p.chord.beat, p.chord.at)
       return
     }
     const target = targets[p.index]

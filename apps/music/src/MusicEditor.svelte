@@ -445,7 +445,7 @@
   /** the bars the loop covers, while it is on */
   let loopBars = $state<BarRange | null>(null)
 
-  /** The selected bars: bars clicked, else (melody score) the bars of the selected notes. */
+  /** The selected bars: bars clicked, else the bars of the selected notes. */
   function selectedBars(): BarRange | null {
     const bars = barsOf(barSelection)
     if (bars) return bars
