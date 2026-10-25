@@ -165,7 +165,7 @@ describe('Home categories', () => {
       web: '.html .png .pdf',
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
-      music: '.wav .mp3 .ogg',
+      music: '.mp3 .wav .flac .m4a .pdf',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
       expect(exports.length).toBeLessThanOrEqual(5)

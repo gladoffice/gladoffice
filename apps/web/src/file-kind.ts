@@ -145,12 +145,11 @@ export const homeCategories: {
     exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
   },
   { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
-  // MP3 stays out while its export is hidden (docs/spec/music.md, Audio export)
   {
     id: 'music',
     kind: 'music',
     opensAndSaves: opensAndSaves('music'),
-    exports: ['.wav', '.mp3', '.ogg'],
+    exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
   },
 ]
 
