@@ -172,6 +172,9 @@ One line each; the details are in the spec named, and the open questions are in
   transcriber's death date is unverified; protection would need him alive after 1955).
 - 2026-10-25: the MPL-2.0 MTX decoder's source offer is the NOTICE pointer to its path in the
   public repository.
+- 2026-10-25: no cut-outs from complex grounds; free-standing pictures are generated on a
+  transparent or plain ground; the near-ground bulk run is cancelled (only g20995, g3032 and
+  g5131 take its cut-outs) ([IMAGES.md](../../packages/templates/IMAGES.md) → Cut-outs).
 
 ### Decided by the agent (change if you disagree)
 

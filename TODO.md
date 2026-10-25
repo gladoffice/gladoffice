@@ -12,6 +12,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Owner review page of the ~446 model cut-outs in their pages (`cutout-review-20261025/index.html` next to the repository); revert the ones marked bad (2026-10-25)
+- [ ] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25) — spec: packages/templates/IMAGES.md#13-cut-outs
 - [ ] Data safety: Slides waits with its recovery copy while any text field in it has focus (a rule kept from the replaced GenOffice Slides), Design does not; recommendation: check that the artboard capture (`documentNow`) leaves a text edit open, then defer Slides only during a pointer gesture as Design, so a long text edit is never only in memory (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Data safety: Safari deletes a site's storage, recovery copies included, after seven days without a visit unless the app is installed; recommendation: on Safari, add one line to the "Restored n tabs"/recovery notices and the install hint ("Safari keeps unsaved copies for 7 days; install to keep them") (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Data safety: every 15 s each unsaved tab is serialized again even without a new edit (a 100 MB PDF or a large workbook every 15 s); recommendation: make Docs report every settings change, then skip tabs with no edit since their last copy (2026-10-25) — spec: docs/spec/quality.md
@@ -46,7 +48,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Listen to classical batch 2 (87 previews, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (177 previews, the 35 OMR pieces first) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
-- [ ] Near-ground cut-out: sample page ready for the owner, `cutout-sample-20261025/index.html` next to the repository (32 pictures from 30 pages; near-ground cut out 8, skipped 24); the full run (~9 h) waits for the owner's look (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
 - [ ] Create the empty public repository `gladoffice/gladoffice`, check `gh auth status`, then ask for the push (2026-10-18)
 - [ ] Cloudflare Pages: `font0`, `img0`, `img1`, `tmpl0`, the main site; deploy in this order (2026-10-24) — spec: docs/spec/architecture.md#build-and-hosting

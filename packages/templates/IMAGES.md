@@ -373,6 +373,13 @@ library record`.
 
 ## 13. Cut-outs
 
+**Owner rules (2026-10-25).** Never cut an object out of a complex or scenic ground (a sea,
+a cloth, a wooden board, a desk scene, background props): the model drops content or leaves
+holes. A picture meant to stand free on the page is *generated* on a transparent ground, or,
+when that is not possible, on a plain white, green or red ground, and then cut out. A picture
+whose ground already blends with the page stays as it is. The near-ground bulk run is
+cancelled; of its 32-picture sample only g20995, g3032 and g5131 were accepted.
+
 A picture of an object on a plain or near-plain ground often looks better as a **cut-out**:
 the object alone on a transparent ground, standing directly on the page. Two cases call for
 it (TASTE.md, Cut-outs and crops):
