@@ -65,7 +65,8 @@
   let stylePicker = $state.raw<StylePickerService>()
   void stylePickerService().then((service) => (stylePicker = service))
 
-  $effect(() => void setLang(currentLang()))
+  // Keep Home's reserved space until the strip can render in the shell's language.
+  const language = $derived(setLang(currentLang()))
   $effect(() => setTheme(theme.effective))
 
   // A template link: its preview, the gallery, or a notice when it names nothing.
@@ -262,19 +263,23 @@
 
 <svelte:window onhashchange={hashChanged} />
 
-<section class="templates-section gladoffice-artboard" aria-label={t('templates')}>
-  <TemplateStrip
-    title={t('templates')}
-    {items}
-    library={templateLibrary}
-    onPreview={showPreview}
-    total={templateLibrary.index.length}
-    onSeeAll={() => seeAll()}
-    chips={categories}
-    onCategory={seeAll}
-    headingTools={searchBox}
-  />
-</section>
+{#await language}
+  <div class="templates-placeholder" aria-hidden="true"></div>
+{:then}
+  <section class="templates-section gladoffice-artboard" aria-label={t('templates')}>
+    <TemplateStrip
+      title={t('templates')}
+      {items}
+      library={templateLibrary}
+      onPreview={showPreview}
+      total={templateLibrary.index.length}
+      onSeeAll={() => seeAll()}
+      chips={categories}
+      onCategory={seeAll}
+      headingTools={searchBox}
+    />
+  </section>
+{/await}
 
 <!-- over the gallery, inside its modal dialog: outside it would be inert -->
 {#if linked && !galleryOpen}{@render templatePreview(linked)}{/if}

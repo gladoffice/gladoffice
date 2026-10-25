@@ -292,6 +292,14 @@ what a card needs` (`packages/templates/src/catalog.test.ts`). The strip is its 
     lands (Lighthouse's layout shift, quality.md, Release checks). E2E
     (`e2e/web/shell-basics.spec.ts`): `the template strip arrives without moving the
 recent files`.
+    The strip waits for the current interface language's artboard dictionary before
+    rendering any labels, keeping the same empty placeholder while it loads. Home
+    and the shell paint independently; the dictionary stays in the deferred shelf
+    load. A live language switch also keeps the strip empty until its dictionary is
+    ready. Acceptance: `the Home template strip waits for its interface language
+before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
+    `a delayed template dictionary leaves Home usable and never flashes English`
+    (`e2e/web/home-template-language.spec.ts`).
   - **Cards.** A card in the strip or the gallery is one control, named after the
     template and marked as opening a dialog; it has no hover caption and no separate
     preview button. Clicking it, or Enter or Space on it, opens the template's preview
