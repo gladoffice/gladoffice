@@ -12,6 +12,11 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] QA: a post-deploy smoke script for every deploy: CORP header on `/web-present*`, the font/template/picture sites load, stale-chunk recovery after a new version, converter download, one file of each kind opens (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: a user-driven bug report path (no telemetry): on an error, a "Copy error details" button and where to send it (GitHub Issues, `contact@gladoffice.com`) (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: audit data safety: what recovers after a browser crash, a discarded tab and going offline (autosave, recovery prompt); write the missing tests, fix gaps (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: check what malformed-file handling exists (zip-gate limits, parser timeouts); a short fuzz smoke run of the docx/xlsx/pptx/pdf openers for hangs and memory blow-ups (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Load flakes (pass alone, fail only with the whole suite on a busy box): sheets `xlsx-save-edits` "applies 100k inserts and 100k overwrites" (30 s budget), sheets `chrome-a11y` "Insert Icons colours are named" and `formula-descriptions` (dialog/chunk load), artboard `drawnReal` "1000 px line within budget", artboard suite's occasional `EnvironmentTeardownError` loading pptx-render after teardown (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
 - [ ] Dot B07–B10 follow-ups: 49 cut-outs Dot skipped, 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
@@ -162,6 +167,10 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] QA: accessibility beyond Lighthouse: axe-core scans of every editor, a keyboard-only pass of the main flows, VoiceOver/NVDA spot checks (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: a full fuzzing campaign for the file parsers (structure-aware docx/xlsx/pptx/pdf mutations) in CI (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: performance with large files and long sessions: 300-page document, 100k-row workbook, an hour of editing; memory must not keep growing (2026-10-25) — spec: docs/spec/quality.md
+- [ ] QA: screenshot baselines of the key editor screens (check what exists first) (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Classical pieces that need OMR (batch 1 and batch 2 rows marked `deferred to Beta (needs OMR)`) (2026-10-25)
 - [ ] MuseScore `.mscz` import and export, clean-room (2026-10-25) — spec: docs/spec/music.md#beta-release
 - [ ] SVG editor (2026-10-21) — branch: feat/svg
