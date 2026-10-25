@@ -18,6 +18,7 @@ import {
   type RenderFormat,
 } from '../formats/music'
 import {
+  importAbc,
   scoreText,
   serialize,
   suggestChords,
@@ -37,7 +38,7 @@ export const musicCommand: CommandDef = {
   summary:
     'Read, edit, check, create and render GladOffice music (.gladmusic): the score as text, every op of the music editor, the checker, a new song from the starter, WAV and MP3 audio, chord suggestions, and the music library (search, open a copy).',
   usage:
-    'music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3] [--bits 16|24] [--start s] [--end s] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
+    'music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3] [--bits 16|24] [--start s] [--end s] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
   options: [
     {
       name: 'section',
@@ -80,6 +81,11 @@ export const musicCommand: CommandDef = {
       name: 'style',
       value: 'style',
       description: `create: the band, ${MUSIC_STYLES.join(', ')} (default pop); search: style ids, groups or regions, comma-separated`,
+    },
+    {
+      name: 'abc',
+      value: 'file',
+      description: 'create: the song from an ABC notation file instead of the starter',
     },
     {
       name: 'format',
@@ -298,7 +304,12 @@ function check(file: string | undefined, ctx: CommandContext): CommandResult {
   return checkResult(path, musicIssueDrafts(doc), MUSIC_CHECKS)
 }
 
+/** the starter's options, which a song from ABC notation does not take */
+const STARTER_FLAGS = ['key', 'bpm', 'meter', 'chords', 'style'] as const
+
 function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
+  const abc = flagString(args, 'abc')
+  if (abc !== undefined) return createFromAbc(abc, args, ctx)
   const bpmRaw = flagString(args, 'bpm')
   const bpm = bpmRaw === undefined ? undefined : Number(bpmRaw)
   const doc = newSong({
@@ -322,6 +333,49 @@ function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
       ...s,
       next: 'the melody track is empty: `gladoffice guide music notes` for its ops, then `gladoffice music apply`',
     },
+  }
+}
+
+/** `music create --abc`: the first tune of an ABC file as a new song (music.md, ABC). */
+function createFromAbc(abc: string, args: ParsedArgs, ctx: CommandContext): CommandResult {
+  const mixed = STARTER_FLAGS.filter((name) => flagString(args, name) !== undefined)
+  if (mixed.length)
+    throw new CliError(
+      EXIT.usage,
+      `--abc takes the song from the ABC notation; it does not mix with ${mixed.map((n) => `--${n}`).join(', ')}`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: 'set key, tempo and meter in the ABC header' },
+    )
+  const input = resolveInput(abc, ctx)
+  let result: ReturnType<typeof importAbc>
+  try {
+    result = importAbc(readInput(input), { title: basename(input, extname(input)) })
+  } catch (err) {
+    throw new CliError(
+      EXIT.conversion,
+      `cannot read ${basename(input)} as ABC notation: ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  }
+  const { doc, report } = result
+  const title = flagString(args, 'title')
+  if (title !== undefined) doc.meta.title = title
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    force: flagBool(args, 'force'),
+    fresh: true,
+  })
+  writeOutput(output, serialize(doc))
+  if (report.length)
+    ctx.warn({
+      code: 'music_deviations',
+      message: `${report.length} thing(s) were dropped or approximated (detail.report)`,
+    })
+  const s = musicSummary(doc)
+  return {
+    summary: `created ${basename(output)} from ABC notation (${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.bars} bar(s), ${s.tracks} track(s))`,
+    outputPath: output,
+    detail: { ...s, report: report.slice(0, 200), deviations: report.length },
   }
 }
 

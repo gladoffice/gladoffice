@@ -14,7 +14,14 @@ import type { TypedKey, TypedSchemas } from './op-schemas'
  * filesystem can still send ops, specs and Markdown.
  */
 export type ParamKind =
-  'string' | 'boolean' | 'integer' | 'number' | 'inline-json' | 'inline-md' | 'inline-html'
+  | 'string'
+  | 'boolean'
+  | 'integer'
+  | 'number'
+  | 'inline-json'
+  | 'inline-md'
+  | 'inline-html'
+  | 'inline-abc'
 
 export interface ParamSpec {
   /** parameter name in the tool schema */
@@ -634,7 +641,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'create',
     description:
-      'Create a song (.gladmusic) from the starter: chords with pad, arpeggio, bass and drums playing and an empty melody track to write with music_apply. Ready-made music: music_library_search.',
+      'Create a song (.gladmusic) from the starter: chords with pad, arpeggio, bass and drums playing and an empty melody track to write with music_apply; or from ABC notation (abc). Ready-made music: music_library_search.',
     options: [
       { key: 'out', description: 'output .gladmusic path (required)', required: true },
       'title',
@@ -650,6 +657,12 @@ export const TOOLS: ToolSpec[] = [
         key: 'style',
         choices: ['pop', 'ballad', 'ambient', 'piano'],
         description: 'the band (default pop)',
+      },
+      {
+        key: 'abc',
+        kind: 'inline-abc',
+        description:
+          'the song as ABC notation (its first tune) instead of the starter; then only title applies',
       },
       'force',
     ],
@@ -846,6 +859,8 @@ function inlineJsonSchema(schema: JsonSchema): z.ZodTypeAny {
   return z.union([z.array(z.unknown()), z.record(z.string(), z.unknown())]).meta(schema)
 }
 
+const INLINE_EXT = { 'inline-md': '.md', 'inline-html': '.html', 'inline-abc': '.abc' } as const
+
 export interface InlineFile {
   option: string
   ext: string
@@ -885,12 +900,8 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       inline.push({ option: p.option, ext: '.json', text: JSON.stringify(v) })
       continue
     }
-    if (p.kind === 'inline-md' || p.kind === 'inline-html') {
-      inline.push({
-        option: p.option,
-        ext: p.kind === 'inline-md' ? '.md' : '.html',
-        text: String(v),
-      })
+    if (p.kind === 'inline-md' || p.kind === 'inline-html' || p.kind === 'inline-abc') {
+      inline.push({ option: p.option, ext: INLINE_EXT[p.kind], text: String(v) })
       continue
     }
     argv.push(`--${p.option}`, String(v))

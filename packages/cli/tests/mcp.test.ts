@@ -434,6 +434,12 @@ describe('mcp server', () => {
       style: 'ballad',
     })
     expect(created.isError, created.text).toBe(false)
+    const fromAbc = await call('create_music', {
+      out: join(dir, 'mcp-abc.gladmusic'),
+      abc: 'X:1\nT:Scale\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |\n',
+    })
+    expect(fromAbc.isError, fromAbc.text).toBe(false)
+    expect(fromAbc.json().detail.bars).toBe(2)
     const read = await call('music_read', { file: song })
     expect(read.json().detail.text).toContain('Tempo 90 BPM, G major, 4/4')
     const melody = {

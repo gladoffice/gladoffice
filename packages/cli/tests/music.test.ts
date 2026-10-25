@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { exportMusicXml, parseMusicFile } from '../../music-core/src/index'
+import { exportAbc, exportMusicXml, parseMusicFile } from '../../music-core/src/index'
 import { scoreText } from '../../music-core/src/score-text'
 import { run, tempDir } from './helpers'
 
@@ -18,6 +18,9 @@ const TWINKLE = {
   kind: 'notes',
   events: [60, 60, 67, 67, 69, 69].map(q).concat([{ pitch: 67, dur: { base: 2 } }]),
 }
+
+/** Twinkle's first two bars as ABC notation */
+const TWINKLE_ABC = 'X:1\nT:Twinkle\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\nC C G G | A A G2 |\n'
 
 async function song(dir: string, name = 'song.gladmusic', extra: string[] = []) {
   const r = await cli(['music', 'create', '--out', name, ...extra], dir)
@@ -300,11 +303,60 @@ describe('music command', () => {
     )
     expect(fromMid.code, fromMid.stdout).toBe(0)
     expect(parseMusicFile(readFileSync(join(dir, 'mid.gladmusic'))).global.bpm).toBe(100)
-    const abc = await cli(['convert', path, '--to', 'abc'], dir)
-    expect(abc.json()).toMatchObject({ error: 'unsupported' })
-    expect(abc.json().message).toMatch(/ABC notation is not available yet/)
     const wrong = await cli(['convert', path, '--to', 'docx'], dir)
     expect(wrong.json().error).toBe('unsupported')
+  })
+
+  it('convert takes ABC notation both ways', async () => {
+    const dir = tempDir()
+    writeFileSync(join(dir, 'tune.abc'), TWINKLE_ABC)
+    const imported = await cli(['convert', join(dir, 'tune.abc'), '--to', 'gladmusic'], dir)
+    expect(imported.code, imported.stdout).toBe(0)
+    const doc = parseMusicFile(readFileSync(join(dir, 'tune.gladmusic')))
+    expect(doc.meta.title).toBe('Twinkle')
+    const melody = doc.tracks.find((t) => t.kind === 'notes')!
+    expect(doc.sections[0]!.bars[0]!.notes[melody.id]!.map((e) => e.pitch)).toEqual([
+      60, 60, 67, 67,
+    ])
+    const exported = await cli(
+      ['convert', join(dir, 'tune.gladmusic'), '--to', 'abc', '--out', 'again.abc'],
+      dir,
+    )
+    expect(exported.code, exported.stdout).toBe(0)
+    expect(readFileSync(join(dir, 'again.abc'), 'utf8')).toBe(exportAbc(doc).text)
+  })
+
+  it('music create builds a song from ABC notation', async () => {
+    const dir = tempDir()
+    writeFileSync(join(dir, 'tune.abc'), TWINKLE_ABC)
+    const path = await song(dir, 'abc.gladmusic', ['--abc', join(dir, 'tune.abc')])
+    const doc = parseMusicFile(readFileSync(path))
+    expect([doc.meta.title, doc.global.bpm]).toEqual(['Twinkle', 100])
+    const melody = doc.tracks.find((t) => t.kind === 'notes')!
+    expect(doc.sections[0]!.bars[1]!.notes[melody.id]!.map((e) => e.pitch)).toEqual([69, 69, 67])
+    const titled = await song(dir, 'titled.gladmusic', [
+      '--abc',
+      join(dir, 'tune.abc'),
+      '--title',
+      'Little star',
+    ])
+    expect(parseMusicFile(readFileSync(titled)).meta.title).toBe('Little star')
+    // the starter's options do not mix with a song from ABC
+    const both = await cli(
+      [
+        'music',
+        'create',
+        '--out',
+        'both.gladmusic',
+        '--abc',
+        join(dir, 'tune.abc'),
+        '--chords',
+        'C G',
+      ],
+      dir,
+    )
+    expect(both.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(existsSync(join(dir, 'both.gladmusic'))).toBe(false)
   })
 
   it('music harmonize suggests chords with alternatives and writes nothing', async () => {

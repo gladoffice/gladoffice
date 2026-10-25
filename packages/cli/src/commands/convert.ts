@@ -10,8 +10,10 @@ import { htmlToMarkdown, markdownToDocx, markdownToHtml } from '../formats/markd
 import { closeDocument, documentHtml, openDocument } from '../formats/docx'
 import { parseMusic } from '../formats/music'
 import {
+  exportAbc,
   exportMidi,
   exportMusicXml,
+  importAbc,
   importMidi,
   importMusicXml,
   serialize,
@@ -39,7 +41,8 @@ const ROUTES: Record<string, readonly string[]> = {
   xlsx: ['csv'],
   xlsm: ['csv'],
   // music (docs/spec/music.md, Command line and MCP)
-  gladmusic: ['musicxml', 'mid'],
+  gladmusic: ['musicxml', 'mid', 'abc'],
+  abc: ['gladmusic'],
   musicxml: ['gladmusic'],
   mxl: ['gladmusic'],
   xml: ['gladmusic'],
@@ -70,14 +73,6 @@ export const convertCommand: CommandDef = {
       throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
         reason: 'missing_argument',
       })
-    // TODO(music): ABC notation in and out once feat/music-abc lands on next (TODO.md)
-    if ((from === 'abc' && to === 'gladmusic') || (from === 'gladmusic' && to === 'abc'))
-      throw new CliError(
-        EXIT.usage,
-        'ABC notation is not available yet; convert MusicXML or MIDI instead',
-        { supported: describeRoutes() },
-        { reason: 'unsupported', suggestion: 'pick a route from detail.supported' },
-      )
     const targets = ROUTES[from]
     if (!targets?.includes(to)) {
       throw new CliError(
@@ -225,8 +220,8 @@ async function convertMusic(
   try {
     if (from === 'gladmusic') {
       const doc = parseMusic(bytes, input)
-      if (to === 'musicxml') {
-        const r = exportMusicXml(doc)
+      if (to === 'musicxml' || to === 'abc') {
+        const r = to === 'abc' ? exportAbc(doc) : exportMusicXml(doc)
         out = Buffer.from(r.text, 'utf-8')
         report = r.report
       } else {
@@ -239,7 +234,9 @@ async function convertMusic(
       const r =
         from === 'mid' || from === 'midi'
           ? importMidi(bytes, { title })
-          : await importMusicXml(bytes, { title })
+          : from === 'abc'
+            ? importAbc(bytes, { title })
+            : await importMusicXml(bytes, { title })
       out = serialize(r.doc)
       report = r.report
       extra.tracks = r.doc.tracks.length

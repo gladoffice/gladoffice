@@ -69,6 +69,7 @@ gladoffice design write deck.glad --content slides.json [--template <id>]       
 GLADOFFICE_DECISIONS=jev TYPESAFE_API_KEY=… gladoffice design write deck.glad --content slides.json --template <id>   # page roles decided by Jev
 
 gladoffice music create --out song.gladmusic [--title Dawn] [--key "D major"] [--bpm 84] [--meter 3/4] [--chords "D | A7 | Bm G | D"] [--style ballad]
+gladoffice music create --abc tune.abc --out tune.gladmusic [--title Dawn]   # a song from ABC notation
 gladoffice music read song.gladmusic [--section a] --json    # summary + the score text the in-app AI reads
 gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--out copy.gladmusic]   # every op of the editor (`gladoffice guide music`)
 gladoffice music check song.gladmusic --json
@@ -76,7 +77,7 @@ gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3] [--bits
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
-gladoffice convert song.gladmusic --to musicxml|mid          # and score.musicxml|.mxl|.mid --to gladmusic
+gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -113,8 +114,8 @@ instruments, a mix and a master. `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
 one atomic batch; `music render` writes WAV or MP3 with the editor's
-synthesizer. Ogg (WebCodecs), FLAC, PDF and PNG, and ABC notation are not
-available in the CLI yet. The library (`music search`, `music open`) is read
+synthesizer. Ogg (WebCodecs), FLAC, PDF and PNG are not available in the CLI
+yet. `convert` and `music create --abc` take ABC notation. The library (`music search`, `music open`) is read
 from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`.
 
 #### Music with Claude Code or Codex
