@@ -12,29 +12,29 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25) — spec: packages/templates/IMAGES.md#13-cut-outs
-- [ ] Bad networks, fonts: a font file cut mid-download stays failed in that document (CSS never retries a face in error) and nothing says so; a PDF/PNG export made then silently embeds the fallback. Recommendation: before an export, check `document.fonts` for faces in error among the used families, declare them again and warn ("Some fonts could not be downloaded…") when they still fail (2026-10-25) — spec: docs/spec/quality.md#bad-networks
-- [ ] Bad networks, stalls: after an editor starts, nothing limits a request that stays open with no bytes (a template JSON, a lazy chunk); cuts fail fast and are covered, a silent stall spins until the browser gives up. Recommendation: a no-progress watchdog (e.g. 30 s) on template loading in `openDesign` that rejects into the failure panel (2026-10-25) — spec: docs/spec/quality.md#bad-networks
 - [ ] Translate the artboard string "Pictures that could not be downloaded: {count}. Check your connection and open the template again." (English in every dictionary; `tools/i18n-untranslated.mjs` lists it) (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine; native-speaker check of pickup/interval/count-in in hi, th, vi, he, ar (2026-10-25)
-- [ ] Dot B07–B10 follow-ups: 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
 - [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
 - [ ] Lighthouse performance ≥ 95: measure `tools/lighthouse-pages.mjs` on an idle machine first (shared-machine runs swing 30–99); then the editors' start-up blocking time on mobile (Sheets 4.3 s of script), the Home strip's 480 ms mount and its late first thumbnail (desktop largest paint), PDF's 0.12–0.20 layout shift on first open (2026-10-25) — spec: docs/spec/quality.md
-- [ ] Notices: the PDFium wasm also links Anti-Grain Geometry 2.3, fast_float, dragonbox and bigint (PDFium `third_party/`) and Abseil; check which are in `pdfium.wasm` and add their licence texts to the `@embedpdf/pdfium@2.15.1` supplements (2026-10-25)
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] Privacy page in the other 18 languages (Sonnet translates after the owner reviews English and Chinese) (2026-10-15) — spec: docs/spec/site-pages.md
-- [ ] TheGallery: translate the page text of the ten websites (2026-10-23) — spec: docs/spec/template-semantics.md
-- [ ] Template translation leftovers: es/ja/ko descriptions and tags, size check of 125 Simplified Chinese templates, the Chinese name of g3245 (2026-10-22) — spec: docs/spec/template-semantics.md
-- [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
-- [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
 
 ### In progress
 
+- [ ] Dot B07–B10 follow-ups: 36 held translation files (2026-10-25) — report: packages/templates/reports/dot-b07-b10-import.md
+- [ ] TheGallery: translate the page text of the ten websites (2026-10-23) — spec: docs/spec/template-semantics.md
+- [ ] Template translation leftovers: es/ja/ko descriptions and tags, size check of 125 Simplified Chinese templates, the Chinese name of g3245 (2026-10-22) — spec: docs/spec/template-semantics.md
+- [ ] Design critic: hand-fix the 10 noisiest templates, run `critique.mjs` over the whole library (2026-10-23) — spec: docs/spec/agent-editors.md
+- [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
+- [ ] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25) — spec: packages/templates/IMAGES.md#13-cut-outs
+- [ ] Bad networks, fonts: a font file cut mid-download stays failed in that document (CSS never retries a face in error) and nothing says so; a PDF/PNG export made then silently embeds the fallback. Recommendation: before an export, check `document.fonts` for faces in error among the used families, declare them again and warn ("Some fonts could not be downloaded…") when they still fail (2026-10-25) — spec: docs/spec/quality.md#bad-networks
+- [ ] Bad networks, stalls: after an editor starts, nothing limits a request that stays open with no bytes (a template JSON, a lazy chunk); cuts fail fast and are covered, a silent stall spins until the browser gives up. Recommendation: a no-progress watchdog (e.g. 30 s) on template loading in `openDesign` that rejects into the failure panel (2026-10-25) — spec: docs/spec/quality.md#bad-networks
+- [ ] Notices: the PDFium wasm also links Anti-Grain Geometry 2.3, fast_float, dragonbox and bigint (PDFium `third_party/`) and Abseil; check which are in `pdfium.wasm` and add their licence texts to the `@embedpdf/pdfium@2.15.1` supplements (2026-10-25)
 
 ### Waiting on the owner
 
