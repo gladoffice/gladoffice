@@ -19,6 +19,24 @@ export const en = {
   remoteNotLoaded: 'Content from other sites is not loaded in this preview.',
   editorLabel: 'Text of {name}',
   notText: '“{name}” is not a text file in UTF-8 or UTF-16, so it cannot be edited here.',
+  // CodeMirror's search and go-to-line panels (searchPhrases)
+  searchFind: 'Find',
+  searchReplace: 'Replace',
+  searchNext: 'Next',
+  searchPrevious: 'Previous',
+  searchAll: 'All',
+  searchMatchCase: 'Match case',
+  searchRegexp: 'Regular expression',
+  searchByWord: 'Whole word',
+  searchReplaceOne: 'Replace',
+  searchReplaceAll: 'Replace all',
+  searchClose: 'Close',
+  searchCurrentMatch: 'current match',
+  searchOnLine: 'on line',
+  searchReplacedMatches: 'Replaced {count} matches',
+  searchReplacedOnLine: 'Replaced the match on line {line}',
+  goToLine: 'Go to line',
+  goToLineGo: 'Go',
 }
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>
@@ -38,4 +56,31 @@ export async function loadStrings(lang: string): Promise<CodeStrings> {
 
 export function translate(strings: CodeStrings, key: CodeKey, params?: Params): string {
   return format(strings[key] ?? en[key], params)
+}
+
+/**
+ * CodeMirror's own words in the search and go-to-line panels (`EditorState.phrases`), in
+ * the interface language. CodeMirror writes `$` where a number goes.
+ */
+export function searchPhrases(strings: CodeStrings): Record<string, string> {
+  const t = (key: CodeKey, params?: Params) => translate(strings, key, params)
+  return {
+    Find: t('searchFind'),
+    Replace: t('searchReplace'),
+    next: t('searchNext'),
+    previous: t('searchPrevious'),
+    all: t('searchAll'),
+    'match case': t('searchMatchCase'),
+    regexp: t('searchRegexp'),
+    'by word': t('searchByWord'),
+    replace: t('searchReplaceOne'),
+    'replace all': t('searchReplaceAll'),
+    close: t('searchClose'),
+    'current match': t('searchCurrentMatch'),
+    'on line': t('searchOnLine'),
+    'replaced $ matches': t('searchReplacedMatches', { count: '$' }),
+    'replaced match on line $': t('searchReplacedOnLine', { line: '$' }),
+    'Go to line': t('goToLine'),
+    go: t('goToLineGo'),
+  }
 }
