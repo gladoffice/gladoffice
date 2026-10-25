@@ -1961,8 +1961,21 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
   Pitch spelling follows the bar's key.
   The prompt describes 32/64, double dots, voices and the new op groups; the catalog
   remains the single source for op fields.
-- `music_apply {ops}`: one batch of `applyMusicOps`, one undo step.
+- `music_apply {ops}`: one batch of `applyMusicOps`, one undo step. Every op of the
+  catalog: notes, expression marks, lyrics, clipboard (`paste`, `delete_notes`,
+  `clear_bars`), harmony, structure, tracks (add, delete, copy, move, freeze), sound
+  (instruments, mix, patterns, master) and song.
+- `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
+  note, track, message), the same list `music_check` gives outside agents.
+- `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the
+  melody with their degree, score and alternatives, without changing the score; the
+  `harmonize` or `set_chord` ops apply them.
 - `guide {topic}`: the op groups' fields and rules.
+- The workspace control's `music_library_search` and `music_library_open` are in the same
+  dock (music-library.md › Agent tools); the prompt names them for "find a piece" requests.
+- `scoreText` lives in `music-core` (`score-text.ts`), so the CLI's `music_read` gives the
+  same text. Acceptance: `music surface checks the score and suggests chords without
+editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
   `not-latest` after a later edit, as Code & Text does.
 
@@ -1973,6 +1986,78 @@ the in-page loader, `editorSources`, prefetch, the tile glyph, the AI instructio
 the PWA `file_handlers`, the desktop `fileAssociations`, the MIME table and the kind
 colours (decided by the agent, change if you disagree: a magenta, base `#C2185B`, accent
 `#AD1457` / hover `#880E4F` light, `#F06292` / `#F48FB1` dark).
+
+## Command line and MCP (phase 2)
+
+Outside agents (Claude Code, Codex, any MCP client) get music the way they get documents
+and designs: a `music` command in `packages/cli` and one MCP tool per verb, every one
+running in the CLI process on the same `music-core` the editor uses. Nothing is sent
+anywhere. The loop is the other domains' loop: read → guide → apply → check → render.
+
+| MCP tool               | Command                                                                                                                                       | What                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                         |
+| `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                             |
+| `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                    |
+| `create_music`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s]`                                   | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter |
+| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM, stereo CBR 192 kbit/s). `detail` has seconds, sample rate, peak and RMS in dBFS                                                                                                                                                              |
+| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                 |
+| `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                    |
+| `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                           |
+| `convert`              | `convert <file> --to musicxml\|mid\|gladmusic`                                                                                                | `.gladmusic` → MusicXML (`.musicxml`) or MIDI (`.mid`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                     |
+| `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                  |
+
+- `music_apply` advertises its ops by name only (`opNamesArray`), as `design_apply` does; the
+  fields are in `guide music <group>` and the resource `gladoffice://guide/music`.
+  `GuideDomain` lists `music`.
+- The MCP server's instructions name music and its loop: `music_read`, `guide("music",
+<group>)`, `music_apply`, `music_check`, `music_render`; a new song is `create_music`
+  or `music_library_search` + `music_library_open`.
+- **Render formats.** Ogg Opus needs WebCodecs `AudioEncoder`, which Node does not
+  have: `--format ogg` answers `unsupported` with the reason and points to MP3 or WAV.
+  FLAC, PDF and PNG (score pictures) are not exports of the editor yet; they answer
+  `unsupported` ("not available yet") until their exports land on `next`, and are listed
+  in `TODO.md`. The format comes from `--format`, else from the output's extension.
+- **Data files.** The synthesizer's data files (`packages/music-core/models/`) are read
+  from the checkout, or from `dist/music-models/` beside the npm bundle, which
+  `build.mjs` copies with `rusty_mp3.wasm`. The library (57 MB) is not in the npm
+  package: it is read from the checkout (`packages/music-library/library`) or from
+  `GLADOFFICE_MUSIC_LIBRARY`; without either, the library tools answer `file_not_found`
+  with that suggestion. The bundle replaces Vite's `import.meta.glob` and
+  `import.meta.env` so the library's labels fall back to English there.
+- **ABC notation** (`feat/music-abc`, `interchange/abc.ts`) is not on `next` yet:
+  `convert --to abc` and `.abc` input answer `unsupported` ("not available yet") until it
+  lands; then `convert` takes `.abc` both ways (a handy way for agents to write melodies).
+  Listed in `TODO.md`.
+- LilyPond is an external GPL program that only the import tool runs; the CLI does not
+  convert `.ly`.
+- **Live mode** needs no music code: `live_connect` mirrors the workspace control, so an
+  outside agent already has `live_music_library_search`, `live_music_library_open`,
+  `live_document_new {kind: "music"}`, and `live_tab_inspect` / `live_tab_execute` with the
+  music editor's own tools (`music_read`, `music_apply`, `music_check`,
+  `music_harmonize`, `guide`). Each `music_apply` there is one undoable step of the open
+  editor, as the in-app AI's.
+
+Acceptance (`packages/cli/tests/music.test.ts` unless named):
+
+- `music create writes the starter song, which renders to sound`
+- `music create takes key, tempo, meter, chords and style`
+- `music create refuses an unknown key, chord, meter or style`
+- `music read gives the summary and the score text the in-app AI reads`
+- `music apply runs every op group in one atomic batch`
+- `music apply rejects an op with its index, reason and usage and writes nothing`
+- `music check lists the checker findings`
+- `music render writes a non-silent WAV and an MP3`
+- `music render refuses ogg, flac, pdf and png with the reason`
+- `convert turns gladmusic into MusicXML and MIDI and back` (and refuses ABC until it lands)
+- `music harmonize suggests chords with alternatives and writes nothing`
+- `music search finds library pieces by words and facets`
+- `music open copies a library piece into a new file`
+- `guide music lists the op groups and one group's fields`
+- `mcp music tools: create, apply, check, render and convert over the protocol`
+  (`packages/cli/tests/mcp.test.ts`)
+- `the MCP server lists the same tools as the in-app catalog`
+  (`packages/cli/tests/agent-catalog-parity.test.ts`, now with music)
 
 ## Performance (measured)
 
@@ -2009,7 +2094,7 @@ difference is computed (the reverb is linear), cut 1.5 × the decay after it end
 
 ## Out of scope for phase 1
 
-Ties across bars in the UI, the MCP/CLI `music` domain, AI composing beyond the generic ops,
+Ties across bars in the UI, AI composing beyond the generic ops,
 SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
