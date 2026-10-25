@@ -610,13 +610,13 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
 
 ## Tracks
 
-| Op                | Fields                                              | What                                                                    |
-| ----------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `add_track`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                            |
-| `delete_track`    | `track`                                             | remove it with its notes and pattern overrides                          |
-| `duplicate_track` | `track`, `name?`                                    | copy it right after itself: notes, overrides, instrument and mix        |
-| `move_track`      | `track`, `to`                                       | move it to 1-based place `to` in the track list                         |
-| `freeze_track`    | `track`                                             | turn an auto track into a notes track that sounds the same              |
+| Op                | Fields                                                      | What                                                             |
+| ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| `add_track`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                     |
+| `delete_track`    | `track`                                                     | remove it with its notes and pattern overrides                   |
+| `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument and mix |
+| `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
+| `freeze_track`    | `track`                                                     | turn an auto track into a notes track that sounds the same       |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
   or `drums`; `drum` picks a kit part, `kick` (default), `snare` or `hat`. A new track
@@ -727,7 +727,8 @@ deterministic, no AI, no randomness. `harmonize` applies its first choices as on
 - **Candidates**, from each bar's own key: in major I, IV, V, vi, ii, iii, V7 and the
   secondary dominants V/V, V/vi and V/ii (II, III and VI major); in minor i, iv, V (major),
   VI, III, VII, V7 and V/iv (I7). A chord's fit in a slot is the share of the slot's
-  weight on its tones.
+  weight on its tones, a seventh counting half (a melody note on it is a dissonance the
+  chord tolerates, not one it explains).
 - **Slots.** One chord per bar, or one per half bar when the bar's beats split in two
   (2/4, 4/4, 6/8, 12/8, not a pickup), both halves hold melody and the best chords of
   the halves cover the bar's weight more than 0.3 better than the best single chord.
@@ -738,14 +739,16 @@ deterministic, no AI, no randomness. `harmonize` applies its first choices as on
   (V→I +0.3, V7→I +0.35, ii→V +0.25, IV→V +0.2, I→IV +0.15, vi→ii and vi→IV +0.15, a
   secondary dominant to its target +0.3, V→IV −0.15, the same chord again −0.05, and
   their minor counterparts), the tonic on the first slot +0.4, a cadence at the end (the
-  tonic on the last slot +0.6, a dominant there −0.3, a dominant on the slot before
-  +0.4, IV there +0.1) and, in ranges of 8 bars or more, phrase ends: a dominant at the
+  tonic on the last slot +0.6, or V there +0.2 for a half cadence when the melody ends
+  off the tonic; a dominant on the slot before +0.4, IV there +0.1) and, in ranges of 8
+  bars or more, phrase ends: a dominant at the
   end of every 4th bar +0.2 and the tonic at the end of every 8th +0.3. Ties go to the
   earlier candidate in the list above.
+- **Examples** (the tests): Twinkle, Twinkle in C gets C | F C | F C | G C; the Ode to
+  Joy theme C | G7 | C | C G | C | G7 | C | G C; a tune in A minor Am | Dm | E | Am.
 - **Result.** Per slot `{bar, beat, symbol, degree, score, alternatives}`: `score` is the
   chosen chord's fit (0 to 1), `alternatives` the next three by fit, so the editor can
   preview, swap and accept. Bars without melody get the progression's choice.
-
 
 ## Check
 
@@ -1208,7 +1211,8 @@ Owner policy (2026-10-24), binding on every agent and contributor:
     an underfull voice or fill a gap between its notes;
   - `transposing instrument converted to sounding MIDI pitches`: written pitches of a
     transposing instrument stored at the pitch they sound;
-  - `lyrics`, `fingering`: text and fingering numbers that are not kept;
+  - `fingering`: fingering numbers, which are not kept (lyrics were on this list until
+    2026-10-25, when the importer began to keep them);
   - `MIDI meta event 0x… is not represented` for the meta events with no sound: text,
     copyright, track and instrument names, lyrics, markers, cue points and the other
     text types (0x01–0x0F), channel prefix (0x20), port (0x21) and sequencer-specific
@@ -1952,7 +1956,7 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
   Notes use `C4/8 t3:2`, `C4+E4+G4/4`, `v2`, `(D5)/8 acciaccatura`, duration dots
   (`4..`), ties and named expression marks (schema 3: `slur=(1`, `slur=1)`,
   `trem=3`, `orn=trill:D5`, `tech=pizz`, `ottava=8va`, `words="dolce"`, `rehearsal=A`,
-  and `hairpinText="cresc."`; schema 4: `lyric=Twin-` per verse, `lyric2=…` for verse 2,
+  and `hairpinText="cresc."`; schema 4: `lyric="Twin"-` per verse, `lyric2=…` for verse 2,
   `-` after a syllable that a hyphen follows and `_` after a melisma, and `blend`).
   Pitch spelling follows the bar's key.
   The prompt describes 32/64, double dots, voices and the new op groups; the catalog
