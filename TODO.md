@@ -26,9 +26,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
-- [ ] One Chromium motion regression from the full E2E run; rerun WebKit when the machine is idle (2026-10-24)
 - [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
-- [ ] Release checks: Lighthouse ≥ 95, 21-language layout matrix (the `THIRD-PARTY-NOTICES.txt` review is done, 2026-10-25, branch feat/qa-notices; what it left is the next two items) (2026-10-14) — spec: docs/spec/quality.md
+- [ ] Release checks: 21-language layout matrix (the `THIRD-PARTY-NOTICES.txt` review is done, 2026-10-25, branch feat/qa-notices; what it left is the next two items; Lighthouse is done except performance, next item) (2026-10-14) — spec: docs/spec/quality.md
+- [ ] Lighthouse performance ≥ 95: measure `tools/lighthouse-pages.mjs` on an idle machine first (shared-machine runs swing 30–99); then the editors' start-up blocking time on mobile (Sheets 4.3 s of script), the Home strip's 480 ms mount and its late first thumbnail (desktop largest paint), PDF's 0.12–0.20 layout shift on first open (2026-10-25) — spec: docs/spec/quality.md
 - [ ] Notices: the PDFium wasm (`@embedpdf/pdfium`) statically bundles FreeType (FTL), libpng, zlib, openjpeg and probably libjpeg-turbo and lcms2, whose licences `THIRD-PARTY-NOTICES.txt` lacks; add them as reviewed supplements in `tools/web-notices/` (2026-10-25)
 - [ ] Notices: 236 `apps/pdf` and 35 `packages/stylepick` source files have no `SPDX-License-Identifier` line; `packages/pptx-engine/src/vendor/mtx` (MPL-2.0) needs the owner's nod that the repository counts as its source offer (2026-10-25)
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
@@ -76,6 +76,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Motion regression on Chromium: `motion-b1b` counted 11–13 layouts for 6, one per text entrance start since entrances wait hidden (opacity 0 → 1 lays the element out again in Chromium); the hidden class uses visibility; the 60 fps comparison takes medians of three rounds; all `motion*` specs pass on Chromium (WebKit stays in the Firefox/WebKit queue) (2026-10-25) — spec: docs/spec/motion.md — commit: e033a907e4
+- [x] Release checks: Lighthouse on Home and the eight editors' first opens, mobile and desktop: accessibility, best practices and SEO 100 everywhere (contrast on Home and Music, Home strip layout shift, zod's CSP probe, Music tab list and headings); `tools/lighthouse-pages.mjs`; performance left as its own item (2026-10-25) — spec: docs/spec/quality.md — commit: e6dde08c06
 - [x] QA: post-deploy smoke script `tools/smoke-deploy.mjs` (headers incl. CORP on `/web-present*`, font/template/picture sites, converter, files of each kind, a `.doc`, a template, stale-chunk reload); 15 of 15 pass on the local multi-server build (2026-10-25) — spec: docs/spec/quality.md — commit: fbfc5f6fa6
 - [x] E2E for hover-lift, pane splitters and motion policy: `hover-lift`, `pane-splitters`, `motion-policy` specs, 18 pass on Chromium (2026-10-25) — spec: docs/spec/motion.md — commit: 3844c318a8
 - [x] QA: data safety audit: every editor shares the shell's recovery copies (1.2 s after an edit, every 15 s, at once when hidden); crash E2E for Sheets, Slides, Design, PDF, Code and Music, offline first open for Design and Music; three gaps listed above (2026-10-25) — spec: docs/spec/quality.md — commit: 1ba3f83f13
