@@ -751,14 +751,31 @@ export function downloadCaption(tab: Tab): string {
 /**
  * An editor not loaded in 15 s gets the failure panel. Each download progress report
  * restarts the limit (docs/spec/shell.md, Opening); it ends when the editor starts.
+ * Any file the page finishes downloading restarts it too: on a slow connection the
+ * editor's files can wait behind the page's own (docs/spec/quality.md, Bad networks).
  */
 function armLoading(tab: Tab): void {
+  watchPageDownloads()
   clearTimeout(tab.loadingTimer)
   tab.loadingTimer = window.setTimeout(() => {
     if (tab.closed) return
     tab.failure = true
     tab.failureStack = undefined
   }, 15_000)
+}
+let pageDownloads: PerformanceObserver | undefined
+function watchPageDownloads(): void {
+  if (pageDownloads || typeof PerformanceObserver === 'undefined') return
+  try {
+    pageDownloads = new PerformanceObserver(() => {
+      for (const tab of workspace.tabs)
+        if (tab.loadingTimer !== undefined && !tab.closed && tab.failure === undefined)
+          armLoading(tab)
+    })
+    pageDownloads.observe({ type: 'resource' })
+  } catch {
+    /* without resource timing only the download's own progress restarts the limit */
+  }
 }
 function stopLoading(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
@@ -858,8 +875,9 @@ function receive(tab: Tab, data: EditorToShell): void {
         else request.reject(captureFailureError(data))
       }
     } else if (data.type === 'failed') {
-      // the editor cannot open its file, perhaps after it mounted: the tab saves nothing
-      tab.failure = data.message
+      // the editor cannot open its file, perhaps after it mounted: the tab saves nothing.
+      // Code that did not arrive gets the panel's own connection text, not the browser's.
+      tab.failure = isStaleChunkError(data.message) ? true : data.message
       tab.failureStack = data.stack
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)

@@ -43,6 +43,8 @@ function visit(els: CanvasElement[], fn: (el: CanvasElement & { type: 'image' })
 export async function inlineTemplateImages<T extends { pages: Page[] }>(
   t: T,
   fetchImpl: typeof fetch = fetch,
+  /** told once, with every source that could not be fetched, when there are some */
+  missing?: (urls: string[]) => void,
 ): Promise<T> {
   const copy = JSON.parse(JSON.stringify(t)) as T
   const urls = new Set<string>()
@@ -67,6 +69,8 @@ export async function inlineTemplateImages<T extends { pages: Page[] }>(
       }
     }),
   )
+  const failed = [...urls].filter((url) => !resolved.get(url)?.startsWith('data:'))
+  if (failed.length) missing?.(failed)
   for (const p of copy.pages)
     visit(p.elements, (el) => {
       if (el.src && !el.src.startsWith('data:')) el.src = resolved.get(el.src) ?? ''

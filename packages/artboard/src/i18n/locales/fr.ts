@@ -431,6 +431,8 @@ export default {
   'Fit page to screen': 'Ajuster la page à l’écran',
   Fit: 'Ajuster',
   'Could not load template': 'Impossible de charger le modèle',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} pages',
   'No templates available.': 'Aucun modèle disponible.',
   'Search templates': 'Rechercher des modèles',

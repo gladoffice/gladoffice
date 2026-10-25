@@ -431,6 +431,8 @@ export default {
   'Fit page to screen': 'ページを画面に合わせる',
   Fit: '全体表示',
   'Could not load template': 'テンプレートを読み込めませんでした',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count}ページ',
   'No templates available.': '利用できるテンプレートがありません。',
   'Search templates': 'テンプレートを検索',

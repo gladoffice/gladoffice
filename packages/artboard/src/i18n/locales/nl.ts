@@ -433,6 +433,8 @@ export default {
   'Fit page to screen': 'Pagina aanpassen aan scherm',
   Fit: 'Passend',
   'Could not load template': 'Het sjabloon kon niet worden geladen',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} pagina’s',
   'No templates available.': 'Geen sjablonen beschikbaar.',
   'Search templates': 'Sjablonen zoeken',

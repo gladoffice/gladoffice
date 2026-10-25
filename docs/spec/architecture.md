@@ -315,7 +315,8 @@ be searched again offline`). The shelf still executes only after first paint;
   template documents and images remain cached on use. It caches editor chunks after first use (it
   answers with the network response as its bytes arrive and stores the copy meanwhile,
   so the shell's download progress moves: `answers a build file before its cached
-copy is stored`), and
+copy is stored`; a response cut mid-body is not stored and is not reported as a cache
+  failure: `a response cut mid-body is not stored and raises no cache warning`), and
   never caches AI traffic. It redirects a `/new/<type>` navigation to the shell's hash
   route, offline too (docs/spec/shell.md, New links; `redirects /new links to the shell,
 offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-origin responses it keeps are the template
@@ -389,7 +390,12 @@ opens offline after the converter was used once`.
     shell, so a plain reload would bring back the old page. A reload is claimed in
     `sessionStorage` per build (the version and the shell's entry script): the same
     build never reloads twice in a tab's session, so a chunk that is really missing
-    never loops. Offline, nothing reloads (the editor shows its own error).
+    never loops. Offline, nothing reloads (the editor shows its own error), and neither
+    does it when the host cannot be reached although the browser says it is online: the
+    shell first asks the host for `sw.js?reachable=…` (past the worker, which leaves a
+    URL with a query to the network) and treats a failed request as a lost connection,
+    not a release (quality.md, Bad networks; `a failed chunk while the host cannot be
+reached neither reloads nor offers a reload`).
     (`apps/web/src/stale-build.ts`; `apps/web/tests/stale-build.test.ts`:
     `a failed chunk reloads once per build and session`, `unsaved work or a reload
 already used shows the notice instead`, `offline nothing reloads and nothing is

@@ -530,8 +530,11 @@ open shows a download bar that advances and is gone at mount`, `the tab's own
 download line advances while Home is shown`, `an editor opened from a warm cache
 never shows a download bar`.
   - A download that keeps moving never trips the 15 s limit: each progress report
-    restarts it, as the office converter's do (docs/spec/architecture.md); a download
-    that stops moving for 15 s does. Tests: `a download that keeps moving outlives the
+    restarts it, as the office converter's do (docs/spec/architecture.md), and so does
+    any file the page finishes downloading meanwhile (on a slow connection the editor's
+    files can wait behind the page's own; quality.md, Bad networks); a download that
+    stops moving for 15 s does. An editor whose code did not arrive shows the panel's
+    own connection text, never the browser's error. Tests: `a download that keeps moving outlives the
 15 s limit`, `a download that stops moving trips the 15 s limit`.
 - **Picked sources are not recent files.** A file an editor picks to use, not to open
   in a tab (a picture to insert, an AI attachment, a workbook to merge, a document to

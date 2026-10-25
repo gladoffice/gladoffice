@@ -428,6 +428,8 @@ export default {
   'Fit page to screen': 'Muatkan halaman pada skrin',
   Fit: 'Muat',
   'Could not load template': 'Tidak dapat memuatkan templat',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} halaman',
   'No templates available.': 'Tiada templat tersedia.',
   'Search templates': 'Cari templat',

@@ -698,6 +698,8 @@ export const en = {
   'Fit page to screen': 'Fit page to screen',
   Fit: 'Fit',
   'Could not load template': 'Could not load template',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} pages',
   'No templates available.': 'No templates available.',
   'Search templates': 'Search templates',

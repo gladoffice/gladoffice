@@ -64,10 +64,15 @@ function worker(
       return undefined
     },
   }
+  /** what the worker posts to its windows */
+  const messages: unknown[] = []
   const self = {
     registration: { scope: SCOPE },
     location: { href: new URL(script, SCOPE).href },
-    clients: { claim: async () => {}, matchAll: async () => [] },
+    clients: {
+      claim: async () => {},
+      matchAll: async () => [{ postMessage: (message: unknown) => messages.push(message) }],
+    },
     addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
     skipWaiting: vi.fn(),
   }
@@ -120,7 +125,28 @@ function worker(
     listeners.get('install')!({ waitUntil: (p: Promise<unknown>) => (done = p) })
     await done
   }
-  return { get, respond, navigate, activate, install, network, self }
+  return { get, respond, navigate, activate, install, network, self, messages }
+}
+
+/** a response whose connection drops after its first bytes */
+function cutResponse(type: 'basic' | 'cors'): Response {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('the first half'))
+      controller.error(new TypeError('network error'))
+    },
+  })
+  return Object.defineProperty(new Response(body), 'type', { value: type })
+}
+
+/** a cache that reads the whole body before it stores it, as a browser's does */
+function readingCache(): MemoryCache {
+  const cache = new MemoryCache()
+  cache.put = async (request: Request | string, response: Response) => {
+    const bytes = await response.arrayBuffer()
+    cache.entries.set(typeof request === 'string' ? request : request.url, new Response(bytes))
+  }
+  return cache
 }
 
 describe('service worker across a release', () => {
@@ -286,6 +312,34 @@ describe('service worker across a release', () => {
     expect(stores.get('gladoffice-assets-v2')?.entries.has(url)).toBeFalsy()
   })
 
+  it('a response cut mid-body is not stored and raises no cache warning', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const assets = readingCache()
+    const fonts = readingCache()
+    stores.set('gladoffice-assets-v2', assets)
+    stores.set('gladoffice-fonts', fonts)
+    const site = 'https://font0.gladoffice.test/'
+    const next = worker('v2', ['assets/sheets-NEW2.js'], stores, '', site)
+    for (const [path, type] of [
+      ['assets/sheets-NEW2.js', 'basic'],
+      [`${site}inter/0123456789abcdef.woff2`, 'cors'],
+    ] as const) {
+      next.network.mockImplementationOnce(async () => cutResponse(type))
+      const answer = await next.respond(path)
+      // the page sees the cut too
+      await expect(answer!.text()).rejects.toThrow()
+    }
+    expect(assets.entries.size).toBe(0)
+    expect(fonts.entries.size).toBe(0)
+    expect(next.messages).toEqual([])
+    // a cache that is full still says so
+    assets.put = async () => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+    }
+    await next.get('assets/sheets-NEW2.js')
+    expect(next.messages).toEqual([{ type: 'OFFLINE_CACHE_UNAVAILABLE' }])
+  })
+
   it('answers a build file before its cached copy is stored', async () => {
     const stores = new Map<string, MemoryCache>()
     // a cache write that never ends must not hold the answer back
@@ -422,11 +476,9 @@ describe('service worker across a release', () => {
       expect(await next.get(`${ocr}eng.traineddata.gz`)).toBe(`network ${eng}`)
       await next.get(`${writer}wasm.0.aaaaaaaaaaaa.gz`)
       next.network.mockImplementationOnce(async () =>
-        Object.defineProperty(
-          new Response(JSON.stringify({ modules: { writer } })),
-          'type',
-          { value: 'basic' },
-        ),
+        Object.defineProperty(new Response(JSON.stringify({ modules: { writer } })), 'type', {
+          value: 'basic',
+        }),
       )
       await next.get('convert/manifest.json')
       expect(stores.get('gladoffice-ocr')?.entries.has(eng)).toBe(true)
@@ -468,13 +520,19 @@ describe('service worker across a release', () => {
           'type',
           { value: 'basic' },
         )
-      const frame = '<!doctype html><title>GladOffice converter</title><script src="runner.js"></script>'
+      const frame =
+        '<!doctype html><title>GladOffice converter</title><script src="runner.js"></script>'
       next.network.mockImplementation(html(frame))
       expect(await next.get(`${writer}runner.html`)).toBe(frame)
       // the module is gone from the host: its fallback page answers with 200
       next.network.mockImplementation(html('<!doctype html><title>GladOffice</title>'))
       expect(await next.get(`${writer}runner.html`)).toBe(frame)
-      expect(await stores.get('gladoffice-convert')!.match(`${SCOPE}${writer}runner.html`)?.then((r) => r?.text())).toBe(frame)
+      expect(
+        await stores
+          .get('gladoffice-convert')!
+          .match(`${SCOPE}${writer}runner.html`)
+          ?.then((r) => r?.text()),
+      ).toBe(frame)
       const other = 'convert/calc.0123456789ab/'
       expect((await next.respond(`${other}runner.html`))?.status).toBe(404)
     })

@@ -426,6 +426,8 @@ export default {
   'Fit page to screen': 'ปรับหน้าให้พอดีหน้าจอ',
   Fit: 'พอดี',
   'Could not load template': 'ไม่สามารถโหลดเทมเพลตได้',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} หน้า',
   'No templates available.': 'ไม่มีเทมเพลตให้ใช้',
   'Search templates': 'ค้นหาเทมเพลต',
