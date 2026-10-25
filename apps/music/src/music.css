@@ -154,6 +154,30 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+.music-scrubber {
+  width: 140px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.music-scrubber:disabled {
+  cursor: default;
+}
+.music-spinner {
+  animation: music-spin 0.9s linear infinite;
+}
+.music-play svg.music-spinner path {
+  fill: none;
+}
+@keyframes music-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-spinner {
+    animation: none;
+  }
+}
 .music-clock {
   min-width: 88px;
   padding: 0 var(--space-2);
@@ -379,6 +403,16 @@
   background: var(--music-cursor);
   pointer-events: none;
 }
+.music-cursor-handle {
+  position: absolute;
+  width: 13px;
+  margin-left: -6px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.music-cursor-handle.grabbed {
+  cursor: grabbing;
+}
 .music-loading {
   padding: var(--space-6);
   text-align: center;
@@ -395,6 +429,29 @@
 .music-tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
+}
+/* the bottom sheet's handle, on narrow screens only */
+.music-sheet-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+}
+.music-sheet-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sheet-open .music-sheet-toggle svg {
+  transform: rotate(180deg);
 }
 .music-tab {
   flex: 1;
@@ -705,11 +762,22 @@
   .music-body {
     flex-direction: column;
   }
+  /* the panel is a bottom sheet: collapsed to its tabs, the score gets the screen */
   .music-panel {
     width: auto;
-    max-height: 40%;
+    max-height: 60%;
     border-inline-start: none;
     border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-menu);
+  }
+  .music-panel:not(.sheet-open) .music-panel-body {
+    display: none;
+  }
+  .music-panel:not(.sheet-open) .music-tab[aria-selected='true'] {
+    border-bottom-color: transparent;
+  }
+  .music-sheet-toggle {
+    display: inline-flex;
   }
   .music-score {
     padding: var(--space-2);
@@ -723,5 +791,8 @@
   }
   .music-palette .music-group {
     padding-inline-start: var(--space-2);
+  }
+  .music-scrubber {
+    width: 96px;
   }
 }

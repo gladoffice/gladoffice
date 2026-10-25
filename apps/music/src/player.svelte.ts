@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Playback (docs/spec/music.md, Transport): renders in a same-origin module Worker and
- * plays the whole score through one `AudioBufferSourceNode`. A new render replaces the
- * buffer; playing continues from the same place.
+ * plays through `AudioBufferSourceNode`s. A render that arrives in chunks plays as soon
+ * as the first seconds from the play position are there, one node per chunk scheduled
+ * back to back; a finished render plays from one buffer. A new render takes over at the
+ * same place once it has audio there; until then the old audio plays on, and with none,
+ * the player waits (`waiting`) and starts by itself.
  */
-import { checkScore, MusicRenderer, type MusicDoc } from '@gladoffice/music-core'
+import { checkScore, MusicRenderer, SAMPLE_RATE, type MusicDoc } from '@gladoffice/music-core'
 import { wrapPosition } from './loop'
-import type { RenderReply, RenderRequest } from './render-worker'
+import type { RenderReply, WorkerRequest } from './render-worker'
 import type { MusicMessage } from './strings'
 
 export interface LoopRange {
@@ -14,8 +17,41 @@ export interface LoopRange {
   end: number
 }
 
+/** seconds of audio that must be ready ahead of the play position before sound starts */
+const LEAD = 0.5
+/** seconds between scheduling a node and its start, so it starts on its sample */
+const SCHEDULE_AHEAD = 0.03
+
+/** The samples of one render, filled chunk by chunk. */
+interface Track {
+  id: number
+  left: Float32Array
+  right: Float32Array
+  sampleRate: number
+  /** sample ranges filled so far, sorted and merged */
+  filled: [number, number][]
+  /** every sample is there, exactly */
+  complete: boolean
+}
+
+/** What is playing: nodes scheduled back to back from `track`. */
+interface Playback {
+  track: Track
+  nodes: AudioBufferSourceNode[]
+  /** the sample the first node starts at, and when (context time) */
+  from: number
+  at: number
+  /** the sample the scheduled audio ends at */
+  end: number
+  /** one looped node over the loop */
+  looped: boolean
+}
+
 export class Player {
+  /** Play is on: sounding, or waiting for audio to sound */
   playing = $state(false)
+  /** Play is on but there is no audio at the play position yet: preparing sound */
+  waiting = $state(false)
   rendering = $state(false)
   error = $state<MusicMessage | null>(null)
   /** seconds of the latest render */
@@ -23,19 +59,20 @@ export class Player {
   /** what the latest render took, in ms, and whether it rebuilt everything */
   lastRender = $state<{ ms: number; rendered: number; full: boolean } | null>(null)
   loop = $state<LoopRange | null>(null)
+  /** seconds: where playback is while nothing sounds (stopped, waiting, or after a seek) */
+  at = $state(0)
   private worker: Worker | null = null
   private fallback: MusicRenderer | null = null
   private context: AudioContext | null = null
-  private source: AudioBufferSourceNode | null = null
-  private buffer: AudioBuffer | null = null
-  private samples: { left: Float32Array; right: Float32Array; sampleRate: number } | null = null
+  private buffer: { track: Track; buffer: AudioBuffer } | null = null
+  private track: Track | null = null
+  private playback: Playback | null = null
   private requested = 0
-  private received = 0
   private playRequest = 0
   private failure: Error | null = null
-  private startedAt = 0
-  private offset = 0
   private waiters: { resolve: () => void; reject: (error: Error) => void }[] = []
+  private starters: { request: number; resolve: () => void; reject: (error: Error) => void }[] = []
+  private preloaded = ''
   private timer: ReturnType<typeof setTimeout> | undefined
   private disposed = false
 
@@ -59,9 +96,26 @@ export class Player {
     }
   }
 
+  private post(request: WorkerRequest): void {
+    this.worker?.postMessage(request)
+  }
+
+  /**
+   * Fetch the data files the score's instruments need now (on open, after an instrument
+   * changes), without waiting for the render's debounce.
+   */
+  preload(doc: MusicDoc): void {
+    const tracks = doc.tracks.map((t) => ({ instrument: { preset: t.instrument.preset } }))
+    const key = JSON.stringify(tracks)
+    if (key === this.preloaded || this.disposed) return
+    this.preloaded = key
+    this.post({ type: 'preload', tracks })
+  }
+
   /** Render the score soon; a quick series of edits renders once. */
   render(doc: MusicDoc, delay = 60): void {
     if (this.disposed) return
+    this.preload(doc)
     const id = ++this.requested
     this.failure = null
     this.error = null
@@ -76,7 +130,8 @@ export class Player {
         return
       }
       try {
-        if (this.worker) this.worker.postMessage({ id, doc: plain } satisfies RenderRequest)
+        if (this.worker)
+          this.post({ id, doc: plain, from: this.loop ? this.loop.start : this.position() })
         else {
           this.fallback ??= new MusicRenderer()
           const result = this.fallback.update(plain)
@@ -94,13 +149,14 @@ export class Player {
     }, delay)
   }
 
-  /** The stereo samples of the latest render of the current score. */
+  /** The stereo samples of the latest render of the current score, once complete. */
   async current(): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }> {
     if (this.disposed) throw new Error('The music player is closed.')
     if (this.failure) throw this.failure
-    if (this.received < this.requested || !this.samples)
+    if (!this.track?.complete || this.track.id !== this.requested)
       await new Promise<void>((resolve, reject) => this.waiters.push({ resolve, reject }))
-    return this.samples!
+    const { left, right, sampleRate } = this.track!
+    return { left, right, sampleRate }
   }
 
   private workerFailed(reason: string): void {
@@ -118,10 +174,14 @@ export class Player {
     this.failure = error
     this.error = message
     this.rendering = false
-    this.samples = null
+    this.track = null
     this.buffer = null
     this.duration = 0
     this.lastRender = null
+    // a Play waiting for audio fails with the render, before stopping would let it go
+    const starters = this.starters
+    this.starters = []
+    starters.forEach(({ reject }) => reject(error))
     this.stop()
     const waiters = this.waiters
     this.waiters = []
@@ -134,35 +194,125 @@ export class Player {
       this.fail(new Error(reply.error))
       return
     }
-    this.received = reply.id
-    this.samples = { left: reply.left, right: reply.right, sampleRate: reply.sampleRate }
-    this.duration = reply.left.length / reply.sampleRate
-    this.lastRender = { ms: Math.round(reply.ms), rendered: reply.rendered, full: reply.full }
-    this.buffer = null
-    if (reply.id === this.requested) {
-      this.rendering = false
-      const waiters = this.waiters
-      this.waiters = []
-      waiters.forEach(({ resolve }) => resolve())
+    if (reply.kind === 'begin') {
+      this.track = {
+        id: reply.id,
+        left: new Float32Array(reply.length),
+        right: new Float32Array(reply.length),
+        sampleRate: reply.sampleRate,
+        filled: [],
+        complete: false,
+      }
+      this.duration = reply.length / reply.sampleRate
+    } else if (reply.kind === 'chunk') {
+      const track = this.track
+      if (!track || track.id !== reply.id) return
+      track.left.set(reply.left, reply.from)
+      track.right.set(reply.right, reply.from)
+      track.filled = fill(track.filled, reply.from, reply.from + reply.left.length)
+    } else if (reply.kind === 'done') {
+      const track = this.track
+      if (!track || track.id !== reply.id) return
+      track.complete = true
+      track.filled = [[0, track.left.length]]
+      this.finished({ ms: reply.ms, rendered: reply.rendered, full: true })
+    } else {
+      this.track = {
+        id: reply.id,
+        left: reply.left,
+        right: reply.right,
+        sampleRate: reply.sampleRate,
+        filled: [[0, reply.left.length]],
+        complete: true,
+      }
+      this.duration = reply.left.length / reply.sampleRate
+      this.finished({ ms: reply.ms, rendered: reply.rendered, full: reply.full })
     }
-    // playing on: the new buffer takes over at the same place
-    if (this.playing && this.source) this.start(this.position())
+    this.advance()
   }
 
-  private audioBuffer(): AudioBuffer | null {
-    if (this.buffer || !this.samples || !this.context) return this.buffer
-    const { left, right, sampleRate } = this.samples
-    const buffer = this.context.createBuffer(2, Math.max(1, left.length), sampleRate)
-    buffer.copyToChannel(left as Float32Array<ArrayBuffer>, 0)
-    buffer.copyToChannel(right as Float32Array<ArrayBuffer>, 1)
-    this.buffer = buffer
+  private finished(stats: { ms: number; rendered: number; full: boolean }): void {
+    this.lastRender = { ...stats, ms: Math.round(stats.ms) }
+    this.rendering = false
+    const waiters = this.waiters
+    this.waiters = []
+    waiters.forEach(({ resolve }) => resolve())
+  }
+
+  /** Samples ready at `seconds` onward in the latest render: the end of that run, or -1. */
+  private readyEnd(seconds: number): number {
+    const track = this.track
+    if (!track) return -1
+    const at = Math.round(seconds * track.sampleRate)
+    const run = track.filled.find(([a, b]) => a <= at && at < b)
+    if (run) return run[1]
+    return at >= track.left.length && track.complete ? track.left.length : -1
+  }
+
+  /** Whether the latest render can play from `seconds`: enough ahead, or the whole loop. */
+  private canPlay(seconds: number): boolean {
+    const track = this.track
+    if (!track) return false
+    if (track.complete) return true
+    const total = track.left.length
+    const end = this.readyEnd(seconds)
+    if (end < 0) return false
+    const need = this.loop
+      ? Math.min(total, Math.round(this.loop.end * track.sampleRate))
+      : Math.min(total, Math.round((seconds + LEAD) * track.sampleRate))
+    if (this.loop && this.readyEnd(this.loop.start) !== end) return false
+    return end >= need
+  }
+
+  /** Take what the latest render has: start, schedule the next chunk, or wait on. */
+  private advance(): void {
+    if (!this.playing || !this.context) return
+    const playback = this.playback
+    const track = this.track
+    if (!track) return
+    if (playback?.track === track) {
+      if (playback.looped || playback.end >= track.left.length) return
+      // schedule the audio that arrived after the scheduled end
+      const end = this.readyEnd(playback.end / track.sampleRate)
+      if (end > playback.end) this.extend(playback, end)
+      return
+    }
+    // nothing of the latest render plays yet: start where playback is, once it can
+    const where = this.position()
+    if (this.canPlay(where)) this.start(where, !!playback)
+    else if (!playback) {
+      this.waiting = true
+      this.prioritize(where)
+    }
+  }
+
+  /** Ask the Worker to render from `seconds` first. */
+  private prioritize(seconds: number): void {
+    const track = this.track
+    if (this.worker && (!track || !track.complete))
+      this.post({ type: 'seek', id: this.requested, from: this.loop ? this.loop.start : seconds })
+  }
+
+  private audioBuffer(track: Track, from: number, to: number): AudioBuffer {
+    // a finished render's whole buffer is kept; a filling one changes with every chunk
+    const whole = from === 0 && to === track.left.length && track.complete
+    if (whole && this.buffer?.track === track) return this.buffer.buffer
+    const buffer = this.context!.createBuffer(2, Math.max(1, to - from), track.sampleRate)
+    buffer.copyToChannel(track.left.subarray(from, to) as Float32Array<ArrayBuffer>, 0)
+    buffer.copyToChannel(track.right.subarray(from, to) as Float32Array<ArrayBuffer>, 1)
+    if (whole) this.buffer = { track, buffer }
     return buffer
   }
 
   /** Seconds into the score. */
   position(): number {
-    if (!this.playing || !this.context) return this.offset
-    return wrapPosition(this.offset + this.context.currentTime - this.startedAt, this.loop)
+    const playback = this.playback
+    if (!this.playing || !this.context || !playback) return this.at
+    const sr = playback.track.sampleRate
+    const elapsed = Math.max(0, this.context.currentTime - playback.at)
+    const at = playback.from / sr + elapsed
+    if (playback.looped) return wrapPosition(at, this.loop)
+    return Math.min(at, playback.end / sr)
   }
 
   async play(from?: number): Promise<void> {
@@ -170,55 +320,159 @@ export class Player {
     const request = ++this.playRequest
     this.playing = true
     try {
-      this.context ??= new AudioContext()
+      this.context ??= createContext()
       if (this.context.state === 'suspended') await this.context.resume()
       if (request !== this.playRequest) return
-      await this.current()
-      if (request !== this.playRequest) return
-      this.start(from ?? (this.loop ? this.loop.start : this.offset))
+      let where = from ?? this.at
+      if (this.loop && (where < this.loop.start || where >= this.loop.end)) where = this.loop.start
+      this.at = where
+      if (this.failure) throw this.failure
+      if (this.canPlay(where)) {
+        this.start(where)
+        return
+      }
+      this.waiting = true
+      this.prioritize(where)
+      await new Promise<void>((resolve, reject) => this.starters.push({ request, resolve, reject }))
     } catch (error) {
       if (request === this.playRequest) this.stop()
       if (!this.disposed) throw error
     }
   }
 
-  private start(at: number): void {
-    const buffer = this.audioBuffer()
-    if (!buffer || !this.context) return
-    this.source?.stop()
-    this.source?.disconnect()
-    const source = this.context.createBufferSource()
-    source.buffer = buffer
-    source.connect(this.context.destination)
-    if (this.loop) {
-      source.loop = true
-      source.loopStart = this.loop.start
-      source.loopEnd = Math.min(this.loop.end, buffer.duration)
+  /** Stop what plays, now or at the context time `when`. */
+  private silence(when?: number): void {
+    const playback = this.playback
+    this.playback = null
+    for (const node of playback?.nodes ?? []) {
+      node.onended = null
+      node.stop(when)
+      if (when === undefined) node.disconnect()
+      else node.onended = () => node.disconnect()
     }
+  }
+
+  private node(buffer: AudioBuffer): AudioBufferSourceNode {
+    const node = this.context!.createBufferSource()
+    node.buffer = buffer
+    node.connect(this.context!.destination)
+    return node
+  }
+
+  /**
+   * Play the latest render from `seconds` (inside the loop when one is on). With
+   * `handover`, what plays now goes on until the new audio joins at the same place.
+   */
+  private start(seconds: number, handover = false): void {
+    const track = this.track
+    const context = this.context
+    if (!track || !context) return
+    // on a sample boundary of the context's clock, a little ahead, so later chunks join on it
+    const at =
+      Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
+    if (handover) {
+      seconds = wrapPosition(seconds + (at - context.currentTime), this.loop)
+      this.silence(at)
+    } else this.silence()
+    const sr = track.sampleRate
+    const total = track.left.length
+    const loop = this.loop
     // a start outside the loop starts the loop
-    const inside = !this.loop || (at >= this.loop.start && at < this.loop.end)
-    const offset = Math.max(0, Math.min(inside ? at : this.loop!.start, buffer.duration))
-    source.onended = () => {
-      if (this.source === source) {
-        this.playing = false
-        this.offset = 0
-        this.source = null
-      }
+    const inside = !loop || (seconds >= loop.start && seconds < loop.end)
+    const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * sr), total))
+    let node: AudioBufferSourceNode
+    let end: number
+    if (loop) {
+      const buffer = this.audioBuffer(track, 0, total)
+      node = this.node(buffer)
+      node.loop = true
+      node.loopStart = loop.start
+      node.loopEnd = Math.min(loop.end, buffer.duration)
+      node.start(at, from / sr)
+      end = total
+    } else {
+      end = track.complete ? total : Math.max(from, this.readyEnd(from / sr))
+      node = this.node(
+        track.complete ? this.audioBuffer(track, 0, total) : this.audioBuffer(track, from, end),
+      )
+      node.start(at, track.complete ? from / sr : 0)
     }
-    source.start(0, offset)
-    this.source = source
-    this.offset = offset
-    this.startedAt = this.context.currentTime
+    const playback: Playback = { track, nodes: [node], from, at, end, looped: !!loop }
+    this.playback = playback
+    this.watch(playback, node)
+    this.at = from / sr
+    this.waiting = false
+    const starters = this.starters
+    this.starters = []
+    starters.forEach(({ resolve }) => resolve())
+  }
+
+  /** Schedule the samples from the playback's end to `end` right after it. */
+  private extend(playback: Playback, end: number): void {
+    const context = this.context!
+    const sr = playback.track.sampleRate
+    const when = playback.at + (playback.end - playback.from) / sr
+    if (when < context.currentTime + 0.005) {
+      // too late to join on: start again from where the audio ran out
+      this.start(playback.end / sr)
+      return
+    }
+    const node = this.node(this.audioBuffer(playback.track, playback.end, end))
+    node.start(when)
+    playback.nodes.push(node)
+    playback.end = end
+    this.watch(playback, node)
+    // nodes that have played are dropped
+    while (playback.nodes.length > 4) playback.nodes.shift()
+  }
+
+  private watch(playback: Playback, node: AudioBufferSourceNode): void {
+    node.onended = () => {
+      if (this.playback !== playback || playback.nodes.at(-1) !== node) return
+      const total = playback.track.left.length
+      if (playback.end >= total) {
+        // the piece ended
+        this.playing = false
+        this.waiting = false
+        this.playback = null
+        this.at = 0
+        return
+      }
+      // the audio ran out before the render: wait there, and go on when it arrives
+      this.playback = null
+      this.at = playback.end / playback.track.sampleRate
+      this.waiting = true
+      this.prioritize(this.at)
+      this.advance()
+    }
+  }
+
+  /**
+   * Move playback to `seconds`: playing on from there, or, stopped, where Play starts.
+   * Inside an active loop it stays in the loop.
+   */
+  seek(seconds: number): void {
+    let where = Math.max(0, Math.min(seconds, this.duration))
+    if (this.loop) where = Math.max(this.loop.start, Math.min(where, this.loop.end - 1e-3))
+    this.at = where
+    if (!this.playing || !this.context) return
+    if (this.canPlay(where)) this.start(where)
+    else {
+      this.silence()
+      this.waiting = true
+      this.prioritize(where)
+    }
   }
 
   stop(): void {
     this.playRequest++
-    this.offset = this.loop ? this.loop.start : 0
+    this.at = this.loop ? this.loop.start : 0
     this.playing = false
-    const source = this.source
-    this.source = null
-    source?.stop()
-    source?.disconnect()
+    this.waiting = false
+    this.silence()
+    const starters = this.starters
+    this.starters = []
+    starters.forEach(({ resolve }) => resolve())
   }
 
   /**
@@ -228,7 +482,18 @@ export class Player {
   setLoop(range: LoopRange | null, keepPosition = false): void {
     const at = this.position()
     this.loop = range
-    if (this.playing && this.source) this.start(keepPosition || !range ? at : range.start)
+    if (!this.playing) {
+      if (range && (this.at < range.start || this.at >= range.end)) this.at = range.start
+      return
+    }
+    const where = keepPosition || !range ? at : range.start
+    if (this.playback && this.canPlay(where)) this.start(where)
+    else if (this.playback || this.waiting) {
+      this.silence()
+      this.at = where
+      this.waiting = true
+      this.prioritize(where)
+    }
   }
 
   dispose(): void {
@@ -242,4 +507,34 @@ export class Player {
     this.worker?.terminate()
     void this.context?.close()
   }
+}
+
+/** At the render's rate, so chunks join sample for sample; the default rate otherwise. */
+function createContext(): AudioContext {
+  try {
+    return new AudioContext({ sampleRate: SAMPLE_RATE })
+  } catch {
+    return new AudioContext()
+  }
+}
+
+/** Add [from, to) to sorted, merged ranges. */
+export function fill(ranges: [number, number][], from: number, to: number): [number, number][] {
+  const out: [number, number][] = []
+  let a = from
+  let b = to
+  let placed = false
+  for (const [x, y] of ranges) {
+    if (y < a) out.push([x, y])
+    else if (x > b) {
+      if (!placed) out.push([a, b])
+      placed = true
+      out.push([x, y])
+    } else {
+      a = Math.min(a, x)
+      b = Math.max(b, y)
+    }
+  }
+  if (!placed) out.push([a, b])
+  return out
 }

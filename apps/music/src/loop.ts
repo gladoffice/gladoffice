@@ -114,6 +114,36 @@ export function barsAt(doc: MusicDoc, range: TimeRange): BarRange | null {
   return indexes.length ? { from: Math.min(...indexes), to: Math.max(...indexes) } : null
 }
 
+/** Seconds at `tick` into the timeline's bar `index`: the inverse of `playbackAt`. */
+export function secondsAtTick(arrangement: Arrangement, index: number, tick: number): number {
+  const bar = arrangement.bars[index]
+  if (!bar) return 0
+  return secondsAt(
+    arrangement,
+    bar.start + Math.max(0, Math.min(tick / TICKS_PER_QUARTER, bar.beats)),
+  )
+}
+
+/**
+ * Where a melody-score bar plays nearest to `near` seconds, `tick` into it: the form may
+ * play it more than once (or not at all: null).
+ */
+export function secondsAtBar(
+  arrangement: Arrangement,
+  section: string,
+  bar: number,
+  tick: number,
+  near: number,
+): number | null {
+  let best: number | null = null
+  arrangement.bars.forEach((b, i) => {
+    if (b.section.id !== section || b.bar !== bar) return
+    const at = secondsAtTick(arrangement, i, tick)
+    if (best === null || Math.abs(at - near) < Math.abs(best - near)) best = at
+  })
+  return best
+}
+
 /**
  * Locate the playback cursor in the expanded timeline, from the player's seconds; its
  * `bar` names the written bar of the current pass.

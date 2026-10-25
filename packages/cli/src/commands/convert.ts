@@ -8,6 +8,15 @@ import { convertPdf, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import { htmlToMarkdown, markdownToDocx, markdownToHtml } from '../formats/markdown'
 import { closeDocument, documentHtml, openDocument } from '../formats/docx'
+import { parseMusic } from '../formats/music'
+import {
+  exportMidi,
+  exportMusicXml,
+  importMidi,
+  importMusicXml,
+  serialize,
+  type InterchangeNote,
+} from '../../../music-core/src/index'
 import { extension, readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
@@ -29,6 +38,13 @@ const ROUTES: Record<string, readonly string[]> = {
   docx: ['md', 'html'],
   xlsx: ['csv'],
   xlsm: ['csv'],
+  // music (docs/spec/music.md, Command line and MCP)
+  gladmusic: ['musicxml', 'mid'],
+  musicxml: ['gladmusic'],
+  mxl: ['gladmusic'],
+  xml: ['gladmusic'],
+  mid: ['gladmusic'],
+  midi: ['gladmusic'],
 }
 
 export const convertCommand: CommandDef = {
@@ -54,6 +70,14 @@ export const convertCommand: CommandDef = {
       throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
         reason: 'missing_argument',
       })
+    // TODO(music): ABC notation in and out once feat/music-abc lands on next (TODO.md)
+    if ((from === 'abc' && to === 'gladmusic') || (from === 'gladmusic' && to === 'abc'))
+      throw new CliError(
+        EXIT.usage,
+        'ABC notation is not available yet; convert MusicXML or MIDI instead',
+        { supported: describeRoutes() },
+        { reason: 'unsupported', suggestion: 'pick a route from detail.supported' },
+      )
     const targets = ROUTES[from]
     if (!targets?.includes(to)) {
       throw new CliError(
@@ -101,6 +125,7 @@ async function run(
   ctx: CommandContext,
 ): Promise<Produced> {
   const password = flagString(args, 'password')
+  if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
   if (from === 'pdf') {
     try {
       const r = await convertPdf(readInput(input), to as PdfTarget, {
@@ -184,6 +209,60 @@ async function run(
   }
   const r = await convertLegacyWorkbook(input, output)
   return { detail: { sheets: r.sheets } }
+}
+
+/** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */
+async function convertMusic(
+  input: string,
+  from: string,
+  to: string,
+  ctx: CommandContext,
+): Promise<Produced> {
+  const bytes = readInput(input)
+  let out: Uint8Array
+  let report: InterchangeNote[]
+  const extra: Record<string, unknown> = {}
+  try {
+    if (from === 'gladmusic') {
+      const doc = parseMusic(bytes, input)
+      if (to === 'musicxml') {
+        const r = exportMusicXml(doc)
+        out = Buffer.from(r.text, 'utf-8')
+        report = r.report
+      } else {
+        const r = exportMidi(doc)
+        out = r.bytes
+        report = r.report
+      }
+    } else {
+      const title = basename(input, extname(input))
+      const r =
+        from === 'mid' || from === 'midi'
+          ? importMidi(bytes, { title })
+          : await importMusicXml(bytes, { title })
+      out = serialize(r.doc)
+      report = r.report
+      extra.tracks = r.doc.tracks.length
+      extra.bars = r.doc.sections.reduce((n, s) => n + s.bars.length, 0)
+    }
+  } catch (err) {
+    if (err instanceof CliError) throw err
+    throw new CliError(
+      EXIT.conversion,
+      `cannot convert ${basename(input)}: ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  }
+  if (report.length)
+    ctx.warn({
+      code: 'music_deviations',
+      message: `${report.length} thing(s) were dropped or approximated (detail.report)`,
+    })
+  return {
+    bytes: out,
+    detail: { ...extra, report: report.slice(0, 200), deviations: report.length },
+  }
 }
 
 function describeRoutes(): string {

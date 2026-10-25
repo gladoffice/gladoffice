@@ -566,7 +566,7 @@ export function addChordNote(
   }
 }
 
-/** Move the note at `address` by diatonic steps in the key (a dragged note). */
+/** Move the note at `address` by diatonic steps in the key (a dragged note): `move_notes`. */
 export function movePitch(
   doc: MusicDoc,
   track: string,
@@ -581,14 +581,16 @@ export function movePitch(
   return {
     ops: [
       {
-        op: 'transpose',
+        op: 'move_notes',
         section: address.section,
-        bar: address.bar,
-        note: address.note,
-        toBar: address.bar,
-        toNote: address.note,
+        notes: [
+          {
+            bar: address.bar,
+            note: address.note,
+            ...(address.voice && address.voice !== 1 ? { voice: address.voice } : {}),
+          },
+        ],
         track,
-        voice: address.voice ?? 1,
         steps,
       },
     ],

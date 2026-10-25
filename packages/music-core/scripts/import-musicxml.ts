@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Batch MusicXML → .gladmusic; no third-party requests or score alterations.
+ * Batch MusicXML (and ABC, by its `.abc` extension: the first tune) → .gladmusic; no
+ * third-party requests or score alterations.
  * `--manifest sources.json` ({"<file name>": {url, edition?, license}}) records each
  * piece's source and the importer's deviations in `meta.source`
  * (docs/spec/music.md, Classical and public-domain imports). `--explain-harmless` marks
@@ -9,6 +10,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
 import { importMusicXml } from '../src/interchange/musicxml'
+import { importAbc } from '../src/interchange/abc'
 import { serialize } from '../src/file'
 import { explainHarmless } from '../src/interchange/report'
 import type { ScoreSource } from '../src/model'
@@ -35,7 +37,7 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!inputs.length) {
   console.error(
-    'Usage: bun packages/music-core/scripts/import-musicxml.ts [--report] [--explain-harmless] [--manifest sources.json] <in.musicxml|mxl> … [--out dir]',
+    'Usage: bun packages/music-core/scripts/import-musicxml.ts [--report] [--explain-harmless] [--manifest sources.json] <in.musicxml|mxl|abc> … [--out dir]',
   )
   process.exitCode = 1
 }
@@ -46,7 +48,10 @@ for (const file of inputs) {
     if (manifest && !source) throw new Error('not in the manifest: every piece needs its source')
     if (source && !['CC0', 'public-domain'].includes(source.license))
       throw new Error(`licence ${source.license} is not CC0 or public domain`)
-    const result = await importMusicXml(new Uint8Array(await readFile(file)), { title: name })
+    const bytes = new Uint8Array(await readFile(file))
+    const result = /\.abc$/i.test(file)
+      ? importAbc(bytes, { title: name })
+      : await importMusicXml(bytes, { title: name })
     if (explain) result.report = explainHarmless(result.report)
     if (source) result.doc.meta.source = { ...source, deviations: result.report }
     const dir = out ?? dirname(file)

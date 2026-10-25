@@ -80,6 +80,37 @@ export function templatesDir(): string | null {
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
 }
 
+/** The music synthesizer's data files: `dist/music-models/` beside the bundle, or `packages/music-core/models`. */
+export function musicModelsDir(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'music-models'),
+    root ? join(root, 'packages', 'music-core', 'models') : null,
+  ])
+}
+
+/** The music editor's MP3 encoder (rusty_mp3 WASM), beside the bundle or in the checkout. */
+export function mp3WasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'rusty_mp3.wasm'),
+    root ? join(root, 'apps', 'music', 'src', 'rusty_mp3.wasm') : null,
+  ])
+}
+
+/**
+ * The music library's served files (catalog.json, search.json, i18n/, pieces/): not in the
+ * npm package (57 MB); GLADOFFICE_MUSIC_LIBRARY, else the checkout's.
+ */
+export function musicLibraryDir(env: NodeJS.ProcessEnv): string | null {
+  if (env.GLADOFFICE_MUSIC_LIBRARY)
+    return existsSync(join(env.GLADOFFICE_MUSIC_LIBRARY, 'catalog.json'))
+      ? env.GLADOFFICE_MUSIC_LIBRARY
+      : null
+  const root = workspaceRoot()
+  return firstExisting([root ? join(root, 'packages', 'music-library', 'library') : null])
+}
+
 /** stylepick's static data (`packages/stylepick/dist/static`, written by the web build), in a checkout. */
 export function stylepickDataDir(): string | null {
   const root = workspaceRoot()

@@ -273,8 +273,8 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
   })
 }
 
-/** The bar's time grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
-function timeGrid(bar: DrawnBar, barTicks: number): [number, number][] {
+/** Cursor grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
+function cursorGrid(bar: DrawnBar, barTicks: number): [number, number][] {
   const at = new Map<number, number>()
   for (const staff of bar.staves)
     for (const e of staff.events) {
@@ -286,9 +286,9 @@ function timeGrid(bar: DrawnBar, barTicks: number): [number, number][] {
   return [...at.entries()].sort((a, b) => a[0] - b[0])
 }
 
-/** The x of a tick on the bar's time grid. */
+/** The cursor's x at `tick` into the bar. */
 export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
-  const grid = timeGrid(bar, barTicks)
+  const grid = cursorGrid(bar, barTicks)
   for (let i = 0; i < grid.length - 1; i++) {
     const [t0, x0] = grid[i]!,
       [t1, x1] = grid[i + 1]!
@@ -297,13 +297,14 @@ export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
   return bar.x + bar.width
 }
 
-/** The tick at an x on the bar's time grid (the inverse of `cursorX`). */
+/** The tick the cursor stands at for `x` in the bar: the inverse of `cursorX`. */
 export function tickAtX(bar: DrawnBar, x: number, barTicks: number): number {
-  const grid = timeGrid(bar, barTicks)
+  const grid = cursorGrid(bar, barTicks)
+  if (x <= grid[0]![1]) return 0
   for (let i = 0; i < grid.length - 1; i++) {
     const [t0, x0] = grid[i]!,
       [t1, x1] = grid[i + 1]!
-    if (x < x1) return x1 > x0 ? t0 + (Math.max(0, x - x0) / (x1 - x0)) * (t1 - t0) : t0
+    if (x < x1) return x1 > x0 ? t0 + ((x - x0) / (x1 - x0)) * (t1 - t0) : t0
   }
   return barTicks
 }

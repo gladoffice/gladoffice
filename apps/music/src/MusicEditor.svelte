@@ -13,8 +13,8 @@
     sectionContexts,
     timeVoice,
     voiceEvents,
-    MUSIC_OP_NAMES,
     type Duration,
+    type MusicClip,
     type VoiceNo,
   } from '@gladoffice/music-core'
   import {
@@ -30,6 +30,7 @@
     writeNote,
     type EditResult,
   } from './entry'
+  import { clipSelection, copyClip, pasteOp, readClip, writeClip } from './clipboard'
   import { clefFor } from './layout'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
@@ -70,7 +71,6 @@
     onMusicLibrary,
     aiAvailable = false,
     onAi,
-    clipboard,
   }: {
     controller: MusicController
     player: Player
@@ -89,19 +89,10 @@
     onMusicLibrary?: () => void
     aiAvailable?: boolean
     onAi?: () => void
-    /**
-     * Copy and paste of the selected notes: the hook for the core clipboard ops
-     * (feat/music-core-editing); Ctrl/⌘+C, X and V are left to the browser without it.
-     */
-    clipboard?: {
-      copy: (selection: Address[], cut: boolean) => void
-      paste: (at: Address) => void
-    }
   } = $props()
   /** an accompaniment note was clicked: its track ("drums" for the kit) */
   let hint = $state<{ track: string } | null>(null)
-  /** Convert to notes runs the core `freeze_track` op once the catalog has it. */
-  const canFreeze = (MUSIC_OP_NAMES as readonly string[]).includes('freeze_track')
+  /** Convert to notes: the core `freeze_track` op (a drum kit freezes every drum track). */
   function freeze(trackId: string): void {
     const tracks =
       trackId === 'drums'
@@ -343,11 +334,55 @@
       ...(next !== 1 ? { voice: next } : {}),
     })
   }
+  /** The last clip copied here: pasting works even where the system clipboard is blocked. */
+  let lastClip: MusicClip | undefined
+  /** The selected bars, inside the first one's section, for a bars copy. */
+  function barRange(): { section: string; bar: number; toBar: number } | null {
+    const range = barsOf(barSelection)
+    if (!range) return null
+    const list = displayBars(controller.doc)
+    const from = list[range.from]
+    if (!from) return null
+    let to = from.bar
+    for (let i = range.from; i <= range.to; i++)
+      if (list[i]?.section === from.section) to = list[i]!.bar
+    return { section: from.section, bar: from.bar, toBar: to }
+  }
+  /** Copy, cut and paste (docs/spec/music.md, Clipboard): the system clipboard's events. */
+  function clipboardEvent(event: ClipboardEvent): void {
+    const target = event.target as HTMLElement
+    if (target.closest('input, textarea, select, [contenteditable], .music-panel, .music-popover'))
+      return
+    if (!editable) return
+    if (event.type === 'paste') {
+      const clip = readClip(event.clipboardData) ?? lastClip
+      const at = first ?? (currentBar && { ...currentBar, note: 1 })
+      if (!clip || !at) return
+      event.preventDefault()
+      apply([pasteOp(clip, track(), at)])
+      return
+    }
+    const selection = clipSelection(track(), selected, selected.length ? null : barRange())
+    if (!selection) return
+    event.preventDefault()
+    try {
+      const copied = copyClip(controller.doc, selection)
+      lastClip = copied.clip
+      if (event.clipboardData) writeClip(event.clipboardData, copied)
+      if (event.type === 'cut') apply([copied.cut])
+    } catch (error) {
+      console.warn(error)
+      message = { key: 'editRefused' }
+    }
+  }
+
   function setPlayOnEntry(on: boolean): void {
     playOnEntry = on
     writePlayOnEntry(on)
   }
 
+  /** narrow screens: the panel's bottom sheet starts collapsed, so the score gets the room */
+  let panelSheet = $state(false)
   let panelTab = $state<'tracks' | 'master' | 'song' | 'marks'>('tracks')
   /** What the Marks tools edit: the selected notes, else the first event of the selected bar. */
   const markTarget = $derived.by<MarkTarget | null>(() => {
@@ -380,12 +415,8 @@
     } else if (mod && key.toLowerCase() === 'y') controller.redo()
     else if (event.altKey && !mod && (key === 'ArrowUp' || key === 'ArrowDown'))
       switchTrack(key === 'ArrowUp' ? -1 : 1)
-    else if (mod && clipboard && ['c', 'x', 'v'].includes(key.toLowerCase())) {
-      const lower = key.toLowerCase()
-      if (lower === 'v') {
-        if (first) clipboard.paste(first)
-      } else if (selected.length) clipboard.copy(selected, lower === 'x')
-    } else if (action?.kind === 'pitch')
+    // Ctrl/⌘+C, X and V: the browser fires copy, cut and paste (clipboardEvent below)
+    else if (action?.kind === 'pitch')
       transposeBy(
         action.steps !== undefined ? { steps: action.steps } : { semitones: action.semitones },
       )
@@ -473,6 +504,33 @@
             params: { reason: error instanceof Error ? error.message : String(error) },
           }
       })
+  }
+  /** Move playback (docs/spec/music.md, Seeking): playing on there, or where Play starts. */
+  function seek(seconds: number): void {
+    player.seek(seconds)
+    now = player.position()
+  }
+  const SCRUB_KEYS: Record<string, number> = {
+    ArrowLeft: -1,
+    ArrowDown: -1,
+    ArrowRight: 1,
+    ArrowUp: 1,
+    PageDown: -10,
+    PageUp: 10,
+  }
+  function scrubKey(event: KeyboardEvent): void {
+    const step = SCRUB_KEYS[event.key]
+    const to =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? player.duration
+          : step === undefined
+            ? null
+            : player.position() + step
+    if (to === null) return
+    event.preventDefault()
+    seek(to)
   }
   function toggleLoop(): void {
     if (looping) {
@@ -576,7 +634,8 @@
     `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
   let now = $state(0)
   $effect(() => {
-    if (!player.playing) {
+    void player.at
+    if (!player.playing || player.waiting) {
       now = player.position()
       return
     }
@@ -639,7 +698,14 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="gladoffice-music" bind:this={editor} onkeydown={keydown}>
+<div
+  class="gladoffice-music"
+  bind:this={editor}
+  onkeydown={keydown}
+  oncopy={clipboardEvent}
+  oncut={clipboardEvent}
+  onpaste={clipboardEvent}
+>
   <div class="music-toolbar">
     <div
       title={[
@@ -659,6 +725,7 @@
           { label: t('exportGroup'), separatorBefore: true, disabled: true, onSelect: () => {} },
           { label: t('exportMusicXml'), onSelect: () => void onExport('musicxml') },
           { label: t('exportMidi'), onSelect: () => void onExport('mid') },
+          { label: t('exportAbc'), onSelect: () => void onExport('abc') },
           { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
           { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
           ...(MP3_EXPORT_ENABLED
@@ -702,17 +769,23 @@
       <button
         type="button"
         class="music-tool music-play"
+        class:busy={player.waiting}
         aria-pressed={player.playing}
-        title={`${player.playing ? t('stop') : t('play')} (${t('spaceKey')})`}
+        aria-busy={player.waiting}
+        title={`${player.waiting ? t('preparingSound') : player.playing ? t('stop') : t('play')} (${t('spaceKey')})`}
         onclick={togglePlay}
       >
-        {#if player.playing}
+        {#if player.waiting}
+          <svg class="music-spinner" viewBox="0 0 16 16" aria-hidden="true"
+            ><path d="M8 2.5a5.5 5.5 0 1 1-5.5 5.5" /></svg
+          >
+        {:else if player.playing}
           <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" /></svg
           >
         {:else}
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
         {/if}
-        <span>{player.playing ? t('stop') : t('play')}</span>
+        <span>{player.waiting ? t('preparingSound') : player.playing ? t('stop') : t('play')}</span>
       </button>
       <button
         type="button"
@@ -728,6 +801,19 @@
         >
         <span class="music-tool-label">{t('loop')}</span>
       </button>
+      <input
+        class="music-scrubber"
+        type="range"
+        min="0"
+        max={Math.max(0, player.duration)}
+        step="any"
+        value={Math.min(now, player.duration)}
+        aria-label={t('seekPosition')}
+        aria-valuetext={t('positionOf', { at: clock(now), total: clock(player.duration) })}
+        disabled={!player.duration}
+        oninput={(event) => seek(Number((event.currentTarget as HTMLInputElement).value))}
+        onkeydown={scrubKey}
+      />
       <span class="music-clock" aria-label={t('position')}
         >{clock(now)} / {clock(player.duration)}</span
       >
@@ -776,7 +862,10 @@
         aria-pressed={panelTab === 'marks'}
         aria-label={t('marks')}
         title={t('marksTooltip')}
-        onclick={() => (panelTab = panelTab === 'marks' ? 'tracks' : 'marks')}
+        onclick={() => {
+          panelTab = panelTab === 'marks' ? 'tracks' : 'marks'
+          panelSheet = panelTab === 'marks'
+        }}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 10.5c3-5 8-5 11 0" /></svg>
         <span class="music-tool-label">{t('marks')}</span>
@@ -1067,7 +1156,15 @@
         hint = { track }
       }}
     />
-    <Panel {controller} {strings} {apply} bind:tab={panelTab} {markTarget} {runMarks} />
+    <Panel
+      {controller}
+      {strings}
+      {apply}
+      bind:tab={panelTab}
+      bind:sheet={panelSheet}
+      {markTarget}
+      {runMarks}
+    />
   </div>
 
   <div class="music-status">
@@ -1086,11 +1183,9 @@
       {@const h = hint}
       <span class="music-hint" role="status"
         >{hintText}
-        {#if canFreeze}
-          <button type="button" class="music-tool" onclick={() => freeze(h.track)}
-            >{t('convertToNotes')}</button
-          >
-        {/if}
+        <button type="button" class="music-tool" onclick={() => freeze(h.track)}
+          >{t('convertToNotes')}</button
+        >
       </span>
     {/if}
     <span class="music-status-end">

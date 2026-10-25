@@ -224,6 +224,8 @@ interface Played {
   ratio: number
   /** the highest pitch of its event: an ornament plays on it */
   top: boolean
+  /** schema 4: a blended chord's pitches, played as one event */
+  blended?: number[]
 }
 /** A mark at a time: an event's dynamic, hairpin, pedal or fermata. */
 interface Mark {
@@ -250,6 +252,23 @@ function voiceNotes(
   const play = (event: NoteEvent, start: number, dur: number, ratio = 1) => {
     const tied = tiedPitches(event)
     const pitches = eventPitches(event)
+    if (event.blend && pitches.length > 1) {
+      // schema 4: one event of every pitch, tied when every pitch is
+      out.push({
+        start,
+        dur,
+        pitch: pitches[0]!,
+        blended: pitches,
+        vel: event.vel ?? 1,
+        bar: index,
+        event,
+        voice,
+        ratio,
+        top: true,
+        tie: tied.length === pitches.length,
+      })
+      return
+    }
     const top = Math.max(...pitches)
     for (const [i, pitch] of pitches.entries())
       out.push({
@@ -461,7 +480,7 @@ function notesEvents(
           continue
         }
         // a tie joins the voice's next note of the same pitch when it follows at once
-        const key = `${voice}:${note.pitch}`
+        const key = `${voice}:${note.blended ? `blend:${note.blended.join('+')}` : note.pitch}`
         const previous = tied.get(key)
         tied.delete(key)
         if (previous && Math.abs(previous.start + previous.dur - note.start) < EPS) {
@@ -524,7 +543,7 @@ function notesEvents(
       return {
         start: n.start,
         dur,
-        pitches: [n.pitch],
+        pitches: n.blended ? [...n.blended] : [n.pitch],
         vel: n.vel * level * accent * boost,
         bar: n.bar,
         ...(recover !== undefined ? { recover } : {}),
@@ -571,7 +590,8 @@ type Piece = [number, number, number]
 
 function ornamentPieces(n: Pending, s: number): Piece[] | undefined {
   const orn = n.note.event.orn
-  if (!orn || !n.note.top) return undefined
+  // a blended chord is not ornamented
+  if (!orn || !n.note.top || n.note.blended) return undefined
   const main = n.note.pitch
   const up = orn.upper ?? main
   const low = orn.lower ?? main
@@ -660,7 +680,8 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
       ...rest,
       start: n.start + offset,
       dur: length,
-      pitches: [pitch],
+      // a tremolo repeats a blended chord whole
+      pitches: n.note.blended && pitch === n.note.pitch ? [...n.note.blended] : [pitch],
       ...(first && recover !== undefined ? { recover } : {}),
       ...(first && from !== undefined ? { from } : {}),
     }

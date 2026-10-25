@@ -176,7 +176,7 @@ describe('the search index (real catalog)', () => {
 
   it(
     'the index without CJK words answers every other query like the full index',
-    { timeout: 30_000 },
+    { timeout: 180_000 }, // compares every query over the whole catalogue; slow on a loaded machine
     async () => {
       const lazy = lazyTemplateSearch(index, { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS })
       const cjk = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/

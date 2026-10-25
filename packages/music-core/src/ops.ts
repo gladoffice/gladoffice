@@ -17,6 +17,7 @@ import {
   MAX_BARS,
   MAX_FORM,
   MAX_SECTIONS,
+  MAX_TRACKS,
   durationSchema,
   dynamicSchema,
   graceSchema,
@@ -63,6 +64,7 @@ import {
   validDuration,
   voiceEvents,
   voicesIn,
+  notesTracks,
   type AutoPattern,
   type Bar,
   type BarContext,
@@ -74,6 +76,18 @@ import {
   type Track,
   type VoiceNo,
 } from './model'
+import { units, cutToBar, overwrite, takeTicks, startOf } from './voice-edit'
+import { clipSchema, type BarsClip, type NotesClip } from './clipboard'
+import { splitLyrics, withLyric } from './lyrics'
+import { suggestChords } from './harmonize'
+import {
+  DRUM_PARTS,
+  FreezeError,
+  TRACK_ROLES,
+  dropOverrides,
+  freezeTrack,
+  newTrack,
+} from './tracks'
 import {
   diatonicStep,
   ornamentNeighbor,
@@ -132,6 +146,10 @@ const OP_SCHEMAS = {
       dur: dur.optional(),
       vel: z.number().min(0).max(1).optional(),
       tie: z.boolean().optional(),
+      blend: z
+        .boolean()
+        .optional()
+        .describe("sound the chord as one voice, as an auto pad's chord does"),
     })
     .describe('Change an event: pitch (null = rest), duration (keeps the bar full), velocity, tie'),
   insert_note: z
@@ -482,6 +500,177 @@ const OP_SCHEMAS = {
       composer: z.string().max(200).optional(),
     })
     .describe('Title and composer'),
+  add_track: z
+    .strictObject({
+      op: z.literal('add_track'),
+      kind: z.enum(['notes', 'auto']).optional().describe('default notes'),
+      role: z
+        .enum(TRACK_ROLES)
+        .optional()
+        .describe(
+          "melody (notes tracks only, the default), pad, arp, bass or drums: the instrument, mix and (auto) pattern of the new score's track of that role",
+        ),
+      drum: z.enum(DRUM_PARTS).optional().describe('the kit part of a drums track (default kick)'),
+      preset: z
+        .enum(PRESET_NAMES as [string, ...string[]])
+        .optional()
+        .describe("instrument (default: the role's)"),
+      name: z.string().min(1).max(80).optional().describe("default: the role's track name"),
+      id: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,40}$/)
+        .optional()
+        .describe('default: made from the name'),
+      at: z
+        .number()
+        .int()
+        .min(1)
+        .optional()
+        .describe('1-based place in the track list (default: last)'),
+    })
+    .describe('Add a notes track, or an auto track that plays from the chord symbols'),
+  delete_track: z
+    .strictObject({ op: z.literal('delete_track'), track: z.string().min(1) })
+    .describe('Delete a track with its notes and pattern overrides; a score keeps one track'),
+  duplicate_track: z
+    .strictObject({
+      op: z.literal('duplicate_track'),
+      track: z.string().min(1),
+      name: z.string().min(1).max(80).optional().describe("the copy's name (default: the same)"),
+    })
+    .describe('Copy a track right after itself: notes, pattern overrides, instrument and mix'),
+  move_track: z
+    .strictObject({
+      op: z.literal('move_track'),
+      track: z.string().min(1),
+      to: z.number().int().min(1).describe('1-based place in the track list'),
+    })
+    .describe('Move a track to another place in the track list'),
+  freeze_track: z
+    .strictObject({ op: z.literal('freeze_track'), track: z.string().min(1) })
+    .describe(
+      'Turn an auto track into a notes track holding exactly the notes it played, so it sounds the same and can be edited',
+    ),
+  move_notes: z
+    .strictObject({
+      op: z.literal('move_notes'),
+      section: sectionRef,
+      notes: z
+        .array(z.strictObject({ bar: barNo, note: noteNo, voice: voiceNo.optional() }))
+        .min(1)
+        .max(256)
+        .describe('the selected notes'),
+      track: trackRef.optional(),
+      steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
+      semitones: z.number().int().min(-48).max(48).optional(),
+      ticks: z
+        .number()
+        .int()
+        .min(-3072)
+        .max(3072)
+        .optional()
+        .describe('move the onset of one note in its bar (192 a whole; on the 64th grid)'),
+    })
+    .describe('Move selected notes by steps or semitones, and one note in time inside its bar'),
+  delete_notes: z
+    .strictObject({
+      op: z.literal('delete_notes'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo.optional().describe('first event of the first bar (default 1)'),
+      toBar: barNo.optional().describe('last bar (default: bar)'),
+      toNote: noteNo.optional().describe('last event of the last bar (default: its last)'),
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+    })
+    .describe('Turn a range of one voice into rests (grace notes are removed); cut = copy + this'),
+  clear_bars: z
+    .strictObject({
+      op: z.literal('clear_bars'),
+      section: sectionRef,
+      bar: barNo,
+      toBar: barNo.optional().describe('last bar (default: bar)'),
+      tracks: z
+        .array(z.string().min(1))
+        .min(1)
+        .max(64)
+        .optional()
+        .describe('default: every notes track'),
+      chords: z.boolean().optional().describe('remove the chord symbols too (default false)'),
+    })
+    .describe('Empty whole bars of notes tracks (full-bar rests)'),
+  paste: z
+    .strictObject({
+      op: z.literal('paste'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo.optional().describe('a notes clip goes in at this event (default 1)'),
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+      tracks: z
+        .array(z.string().min(1))
+        .min(1)
+        .max(64)
+        .optional()
+        .describe(
+          "a bars clip's destination tracks, in order (default: the notes tracks from track on)",
+        ),
+      mode: z
+        .enum(['overwrite', 'insert'])
+        .optional()
+        .describe(
+          'overwrite (default) writes over what is there; insert pushes it right (notes) or adds bars',
+        ),
+      clip: clipSchema.describe(
+        'the clipboard payload {format: "gladmusic-clip", version: 1, kind, …}',
+      ),
+    })
+    .describe('Paste a clipboard payload: notes into one voice, or whole bars into tracks'),
+  set_lyric: z
+    .strictObject({
+      op: z.literal('set_lyric'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo,
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+      verse: z.number().int().min(1).max(8).optional().describe('default 1'),
+      text: z.string().min(1).max(40).nullable().describe('the syllable; null removes it'),
+      syllabic: z
+        .enum(['single', 'begin', 'middle', 'end'])
+        .optional()
+        .describe('its place in the word (default single)'),
+      extend: z.boolean().optional().describe('a melisma line over the following notes'),
+    })
+    .describe("Set or remove one note's syllable of a verse"),
+  set_lyrics: z
+    .strictObject({
+      op: z.literal('set_lyrics'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo.optional().describe('the first note (default 1)'),
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+      verse: z.number().int().min(1).max(8).optional().describe('default 1'),
+      text: z
+        .string()
+        .min(1)
+        .max(4000)
+        .describe(
+          'spaces end words, hyphens split syllables, "_" holds a syllable over one more note',
+        ),
+    })
+    .describe('Write a phrase of lyrics over successive notes, skipping rests and tied notes'),
+  harmonize: z
+    .strictObject({
+      op: z.literal('harmonize'),
+      section: sectionRef,
+      bar: barNo.optional().describe('first bar (default 1)'),
+      toBar: barNo.optional().describe('last bar (default: the last)'),
+      track: trackRef.optional().describe('the melody (default: the first notes track)'),
+      voice: voiceNo.optional(),
+    })
+    .describe("Replace the bars' chord symbols with chords suggested from the melody (rule-based)"),
 } as const
 
 export type MusicOpName = keyof typeof OP_SCHEMAS
@@ -491,12 +680,14 @@ export type MusicOp = { [K in MusicOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[Mu
 const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   {
     name: 'notes',
-    summary: 'pitches, durations, rests, transposing, tuplets, grace notes, voices; bars stay full',
+    summary:
+      'pitches, durations, rests, transposing, moving notes, tuplets, grace notes, voices; bars stay full',
     ops: [
       'set_note',
       'insert_note',
       'delete_note',
       'transpose',
+      'move_notes',
       'add_tuplet',
       'remove_tuplet',
       'insert_grace',
@@ -508,7 +699,21 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
     summary: 'dynamics, hairpins, sustain pedal, articulations',
     ops: ['set_expression'],
   },
-  { name: 'harmony', summary: 'chord symbols per beat', ops: ['set_chord'] },
+  {
+    name: 'lyrics',
+    summary: 'sung syllables per note and verse',
+    ops: ['set_lyric', 'set_lyrics'],
+  },
+  {
+    name: 'clipboard',
+    summary: 'pasting clipboard payloads, deleting ranges and bars (cut = copy + delete)',
+    ops: ['paste', 'delete_notes', 'clear_bars'],
+  },
+  {
+    name: 'harmony',
+    summary: 'chord symbols per beat, chords suggested from the melody',
+    ops: ['set_chord', 'harmonize'],
+  },
   {
     name: 'structure',
     summary: 'key, time and tempo changes, repeats, bars, sections and the form',
@@ -523,6 +728,11 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'duplicate_section',
       'set_form',
     ],
+  },
+  {
+    name: 'tracks',
+    summary: 'adding, deleting, copying, ordering tracks; freezing an auto track into notes',
+    ops: ['add_track', 'delete_track', 'duplicate_track', 'move_track', 'freeze_track'],
   },
   {
     name: 'sound',
@@ -545,6 +755,19 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   ],
   set_chord: ['{"op":"set_chord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
   set_track_pattern: ['{"op":"set_track_pattern","track":"kick","section":"intro","pattern":null}'],
+  add_track: [
+    '{"op":"add_track","role":"bass","name":"Bass line"}',
+    '{"op":"add_track","kind":"auto","role":"drums","drum":"snare"}',
+  ],
+  freeze_track: ['{"op":"freeze_track","track":"arp"}'],
+  move_notes: [
+    '{"op":"move_notes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
+  ],
+  paste: [
+    '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":74,"dur":{"base":4}},{"pitch":76,"dur":{"base":2}}]}}',
+  ],
+  set_lyrics: ['{"op":"set_lyrics","section":"a","bar":1,"text":"Twin-kle twin-kle lit-tle star"}'],
+  harmonize: ['{"op":"harmonize","section":"a"}'],
 }
 
 const opSchemaJson = (name: MusicOpName) =>
@@ -555,8 +778,7 @@ let cached: OpCatalogBody | undefined
 /** The music catalog: one entry per op with its JSON schema (the agent's tool schema, the guide). */
 export function musicOpCatalogBody(): OpCatalogBody {
   cached ??= {
-    // GuideDomain does not list music yet: the CLI domain is phase 2
-    domain: 'music' as OpCatalogBody['domain'],
+    domain: 'music',
     groups: GROUPS.map((g) => ({ name: g.name, summary: g.summary, ops: [...g.ops] })),
     ops: GROUPS.flatMap((g) =>
       g.ops.map((op) => {
@@ -697,29 +919,6 @@ function checkNote(events: NoteEvent[], note: number): void {
     })
 }
 
-/**
- * A voice's units: a plain event or a whole tuplet group, each with the grace notes
- * before it (`from` to `to`, exclusive); trailing grace notes are a unit of no ticks.
- */
-function units(events: NoteEvent[]): { from: number; to: number; ticks: number }[] {
-  const out: { from: number; to: number; ticks: number }[] = []
-  let from = 0
-  for (let i = 0; i < events.length;) {
-    const event = events[i]!
-    if (event.grace) {
-      i++
-      continue
-    }
-    const group = event.tuplet ? tupletGroupAt(events, i) : undefined
-    const ticks = group ? tupletTicks(group.tuplet) : durationTicks(event.dur)
-    i = group ? group.last + 1 : i + 1
-    out.push({ from, to: i, ticks })
-    from = i
-  }
-  if (from < events.length) out.push({ from, to: events.length, ticks: 0 })
-  return out
-}
-
 /** Ticks from the voice's start to event `index` (tuplet groups count m × unit). */
 const start = (events: NoteEvent[], index: number) => timeVoice(events)[index]?.start ?? 0
 
@@ -789,38 +988,6 @@ export function setDuration(
   }
 }
 
-/**
- * Cut a voice at the bar line: a crossing note keeps the part that fits, a crossing
- * tuplet group becomes rests; a short voice is padded with rests.
- */
-export function cutToBar(events: NoteEvent[], barLength: number): NoteEvent[] {
-  const out: NoteEvent[] = []
-  let at = 0
-  for (const unit of units(events)) {
-    if (at >= barLength) break
-    const part = events.slice(unit.from, unit.to)
-    if (at + unit.ticks <= barLength) {
-      out.push(...part)
-      at += unit.ticks
-      continue
-    }
-    const event = part.find((e) => !e.grace)!
-    const [first, ...others] = fillTicks(barLength - at)
-    if (event.tuplet) out.push(...rests(barLength - at))
-    else {
-      const { tie: _tie, ...rest } = event
-      out.push(
-        ...part.filter((e) => e.grace),
-        { ...rest, dur: first! },
-        ...others.map((d) => ({ pitch: null, dur: d })),
-      )
-    }
-    at = barLength
-  }
-  if (at < barLength) out.push(...rests(barLength - at))
-  return out
-}
-
 /** Insert an event before `index`, cutting at the bar (or the tuplet group's) end. */
 function insertEvent(events: NoteEvent[], index: number, event: NoteEvent, length: number) {
   if (
@@ -870,16 +1037,128 @@ function checkMidi(value: number, op: MusicOpName): void {
     })
 }
 
-function uniqueId(base: string, taken: string[]): string {
+function uniqueId(base: string, taken: string[], fallback = 'section'): string {
   const slug =
     base
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
-      .slice(0, 32) || 'section'
+      .slice(0, 32) || fallback
   let id = slug
   for (let n = 2; taken.includes(id); n++) id = `${slug}-${n}`
   return id
+}
+
+/** A note becomes a rest of the same length: what only a note can carry goes. */
+function toRest(event: NoteEvent): void {
+  event.pitch = null
+  for (const key of [
+    'tie',
+    'vel',
+    'chord',
+    'chordVel',
+    'blend',
+    'lyric',
+    'orn',
+    'trem',
+    'arp',
+  ] as const)
+    delete event[key]
+}
+
+function setLyric(event: NoteEvent, lyric: NoteEvent['lyric']): void {
+  if (lyric) event.lyric = lyric
+  else delete event.lyric
+}
+
+/**
+ * A pitch moved by diatonic steps in the key (the letter moves, the key signature's
+ * accidental applies, a chromatic note keeps its offset) or by semitones
+ * (docs/spec/music.md, Op catalog › move_notes). Spelling follows the key wherever the
+ * pitch is shown.
+ */
+export function nudgePitch(
+  pitch: number,
+  by: { steps?: number; semitones?: number },
+  key: KeyInfo,
+): number {
+  if (by.steps !== undefined) return diatonicStep(pitch, by.steps, key)
+  return pitch + (by.semitones ?? 0)
+}
+
+/** `paste` (docs/spec/music.md, Clipboard). */
+function paste(doc: MusicDoc, op: Extract<MusicOp, { op: 'paste' }>): string {
+  const section = findSection(doc, op.section)
+  findBar(section, op.bar)
+  if (op.clip.kind === 'notes') {
+    const clip = op.clip as NotesClip
+    const track = findTrack(doc, op.track, 'notes')
+    const note = op.note ?? 1
+    const events = clone(clip.events)
+    const target = voiceList(doc, section, op.bar, track, op.voice)
+    checkNote(target.events, note)
+    const group = tupletGroupAt(target.events, note - 1)
+    if (group && group.first !== note - 1)
+      throw rejected('paste at a note outside a tuplet group (or its first note)', op.op)
+    if (op.mode === 'insert') {
+      target.events.splice(note - 1, 0, ...events)
+      target.save(cutToBar(target.events, target.ticks))
+      return `${section.name} bar ${op.bar}: ${events.length} events inserted before note ${note}`
+    }
+    let rest = events
+    let lost = 0
+    let b = op.bar
+    for (; rest.length && b <= section.bars.length; b++) {
+      const list = b === op.bar ? target : voiceList(doc, section, b, track, op.voice)
+      const at = b === op.bar ? startOf(list.events, note - 1) : 0
+      const taken = takeTicks(rest, list.ticks - at)
+      lost += taken.lost
+      list.save(overwrite(list.events, at, taken.chunk, list.ticks))
+      rest = taken.rest
+    }
+    const cut = rest.some((e) => !e.grace)
+    return `${section.name} bars ${op.bar}-${b - 1}: ${events.length} events pasted${cut ? ", the rest cut at the section's end" : ''}${lost ? `, ${lost} tuplet groups across a bar line became rests` : ''}`
+  }
+  const clip = op.clip as BarsClip
+  const notes = notesTracks(doc)
+  const tracks = op.tracks
+    ? op.tracks.map((id) => findTrack(doc, id, 'notes'))
+    : notes.slice(op.track ? notes.indexOf(findTrack(doc, op.track, 'notes')) : 0)
+  if (op.mode === 'insert') {
+    if (section.bars.length + clip.bars.length > MAX_BARS)
+      throw rejected(`a section keeps at most ${MAX_BARS} bars; delete bars first`, op.op)
+    section.bars.splice(op.bar - 1, 0, ...clip.bars.map(emptyBar))
+  }
+  let written = 0
+  clip.bars.forEach((source, k) => {
+    const b = op.bar + k
+    if (b > section.bars.length) return
+    const bar = section.bars[b - 1]!
+    const context = contextOf(doc, section, b)
+    tracks.forEach((t, i) => {
+      const events = source.notes[i]
+      if (!events) return
+      const filled = voicesIn(events).flatMap((v) =>
+        cutToBar(clone(voiceEvents(events, v)), context.ticks).map((e) => {
+          if (v === 1) delete e.voice
+          else e.voice = v
+          return e
+        }),
+      )
+      // a bar of plain rests is an empty bar
+      const empty = filled.every((e) => e.pitch === null && Object.keys(e).length === 2)
+      if (empty) delete bar.notes[t.id]
+      else bar.notes[t.id] = filled
+    })
+    if (source.chords) {
+      const chords = source.chords.filter((c) => c.beat <= context.timeSig[0])
+      if (chords.length) bar.chords = clone(chords).sort((x, y) => x.beat - y.beat)
+      else delete bar.chords
+    }
+    written++
+  })
+  const left = clip.tracks.length - tracks.length
+  return `${section.name} bar ${op.bar}: ${written} bars ${op.mode === 'insert' ? 'inserted' : 'pasted'}${left > 0 ? `, ${left} clip tracks left out (no notes track for them)` : ''}`
 }
 
 function emptyBar(): Bar {
@@ -959,6 +1238,16 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
         else delete event.chord
       }
       if (event.pitch === null) delete event.chord
+      if (!event.chord) delete event.blend
+      if (op.blend !== undefined) {
+        if (op.blend && (!event.chord || event.grace))
+          throw rejected('only a chord can blend: give the note more pitches with chord', op.op)
+        if (op.blend) {
+          event.blend = true
+          // a blended chord sounds at one velocity
+          delete event.chordVel
+        } else delete event.blend
+      }
       if (op.vel !== undefined) event.vel = op.vel
       if (op.tie !== undefined) {
         if (op.tie && event.pitch === null) throw rejected('a rest cannot be tied', op.op)
@@ -1006,9 +1295,7 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
         list.save()
         return `${section.name} bar ${op.bar}: grace note ${op.note} removed`
       }
-      event.pitch = null
-      delete event.tie
-      delete event.vel
+      toRest(event)
       list.save()
       return `${section.name} bar ${op.bar} note ${op.note}: rest`
     }
@@ -1464,6 +1751,298 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
         else delete doc.meta.composer
       }
       return 'title and composer'
+    }
+    case 'add_track': {
+      if (doc.tracks.length >= MAX_TRACKS)
+        throw rejected(`a score keeps at most ${MAX_TRACKS} tracks; delete a track first`, op.op)
+      const taken = doc.tracks.map((t) => t.id)
+      if (op.id && taken.includes(op.id)) throw rejected(`track id "${op.id}" is taken`, op.op)
+      let track: Track
+      try {
+        track = newTrack(doc, {
+          kind: op.kind ?? 'notes',
+          ...(op.role ? { role: op.role } : {}),
+          ...(op.drum ? { drum: op.drum } : {}),
+          ...(op.preset ? { preset: op.preset as InstrumentPreset } : {}),
+          ...(op.name ? { name: op.name } : {}),
+          id: '',
+        })
+      } catch (error) {
+        throw rejected((error as Error).message, op.op)
+      }
+      track.id = op.id ?? uniqueId(track.name, taken, 'track')
+      const at = op.at ?? doc.tracks.length + 1
+      if (at > doc.tracks.length + 1)
+        throw new OpError(`at ${at} out of range (1-${doc.tracks.length + 1})`, 'out_of_range', {
+          valid_range: [1, doc.tracks.length + 1],
+        })
+      doc.tracks.splice(at - 1, 0, track)
+      return `track "${track.name}" (${track.id}) added`
+    }
+    case 'delete_track': {
+      const track = findTrack(doc, op.track)
+      if (doc.tracks.length === 1) throw rejected('a score keeps at least one track', op.op)
+      doc.tracks.splice(doc.tracks.indexOf(track), 1)
+      for (const section of doc.sections) for (const bar of section.bars) delete bar.notes[track.id]
+      dropOverrides(doc, track.id)
+      return `track "${track.name}" deleted`
+    }
+    case 'duplicate_track': {
+      const track = findTrack(doc, op.track)
+      if (doc.tracks.length >= MAX_TRACKS)
+        throw rejected(`a score keeps at most ${MAX_TRACKS} tracks; delete a track first`, op.op)
+      const id = uniqueId(
+        track.id,
+        doc.tracks.map((t) => t.id),
+        'track',
+      )
+      doc.tracks.splice(doc.tracks.indexOf(track) + 1, 0, {
+        ...clone(track),
+        id,
+        name: op.name ?? track.name,
+      })
+      const copy = (owner: { patterns?: Record<string, AutoPattern | null> }) => {
+        if (owner.patterns && track.id in owner.patterns)
+          owner.patterns[id] = clone(owner.patterns[track.id]!)
+      }
+      for (const section of doc.sections) {
+        copy(section)
+        for (const bar of section.bars) {
+          copy(bar)
+          if (bar.notes[track.id]) bar.notes[id] = clone(bar.notes[track.id]!)
+        }
+      }
+      return `track "${track.name}" duplicated as ${id}`
+    }
+    case 'move_track': {
+      const track = findTrack(doc, op.track)
+      if (op.to > doc.tracks.length)
+        throw new OpError(`to ${op.to} out of range (1-${doc.tracks.length})`, 'out_of_range', {
+          valid_range: [1, doc.tracks.length],
+        })
+      doc.tracks.splice(doc.tracks.indexOf(track), 1)
+      doc.tracks.splice(op.to - 1, 0, track)
+      return `track "${track.name}" moved to ${op.to}`
+    }
+    case 'freeze_track': {
+      const track = findTrack(doc, op.track)
+      try {
+        const count = freezeTrack(doc, track.id)
+        return `track "${track.name}" frozen into ${count} notes`
+      } catch (error) {
+        if (error instanceof FreezeError) throw rejected(error.message, op.op)
+        throw error
+      }
+    }
+    case 'move_notes': {
+      const pitchMove = op.steps !== undefined || op.semitones !== undefined
+      if (!pitchMove && op.ticks === undefined)
+        throw rejected('give steps, semitones or ticks', op.op)
+      if (op.steps !== undefined && op.semitones !== undefined)
+        throw rejected('give steps or semitones, not both', op.op)
+      if (op.ticks !== undefined && op.notes.length !== 1)
+        throw rejected('ticks moves one note at a time', op.op)
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const refs = [
+        ...new Map(op.notes.map((r) => [`${r.bar}:${r.voice ?? 1}:${r.note}`, r])).values(),
+      ]
+      let moved = 0
+      if (pitchMove)
+        for (const ref of refs) {
+          const list = voiceList(doc, section, ref.bar, track, ref.voice)
+          checkNote(list.events, ref.note)
+          const event = list.events[ref.note - 1]!
+          if (event.pitch === null) continue
+          const key = barKey(list.context)
+          const move = (p: number) => {
+            const q = nudgePitch(p, op, key)
+            if (q < 0 || q > 127)
+              throw new OpError(
+                `bar ${ref.bar} note ${ref.note} would move to ${q}, outside MIDI 0-127`,
+                'out_of_range',
+              )
+            return q
+          }
+          event.pitch = move(event.pitch)
+          if (event.chord) event.chord = event.chord.map(move)
+          if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
+          if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
+          if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
+          list.save()
+          moved++
+        }
+      if (op.ticks !== undefined && op.ticks !== 0) {
+        const ref = refs[0]!
+        const list = voiceList(doc, section, ref.bar, track, ref.voice)
+        const { events } = list
+        checkNote(events, ref.note)
+        const index = ref.note - 1
+        const event = events[index]!
+        if (event.pitch === null) throw rejected('a rest does not move in time', op.op)
+        if (event.grace || tupletGroupAt(events, index))
+          throw rejected('only a plain note outside a tuplet moves in time', op.op)
+        const from = startOf(events, index)
+        const length = durationTicks(event.dur)
+        const to = from + op.ticks
+        if (to < 0 || to + length > list.ticks)
+          throw rejected(
+            `the note would leave its bar (it can move from ${-from} to ${list.ticks - length - from} ticks)`,
+            op.op,
+          )
+        if (to % 3)
+          throw rejected('the onset stays on the 64th grid: ticks in multiples of 3', op.op)
+        let first = index
+        while (first > 0 && events[first - 1]!.grace) first--
+        const note = events.slice(first, index + 1)
+        events.splice(first, index + 1 - first, ...rests(length))
+        list.save(overwrite(events, to, note, list.ticks))
+        moved = Math.max(moved, 1)
+      }
+      const by = [
+        op.steps !== undefined ? `${op.steps} steps` : '',
+        op.semitones !== undefined ? `${op.semitones} semitones` : '',
+        op.ticks ? `${op.ticks} ticks` : '',
+      ].filter(Boolean)
+      return `${section.name}: ${moved} notes moved ${by.join(', ')}`
+    }
+    case 'delete_notes': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const first = op.bar
+      const last = op.toBar ?? first
+      findBar(section, first)
+      findBar(section, last)
+      if (last < first) throw rejected(`toBar ${last} is before bar ${first}`, op.op)
+      let count = 0
+      for (let b = first; b <= last; b++) {
+        const list = voiceList(doc, section, b, track, op.voice)
+        const { events } = list
+        if (b === first && op.note) checkNote(events, op.note)
+        if (b === last && op.toNote) checkNote(events, op.toNote)
+        const from = b === first && op.note ? op.note : 1
+        const to = b === last && op.toNote ? op.toNote : events.length
+        const kept = events.filter((event, i) => {
+          if (i + 1 < from || i + 1 > to) return true
+          if (event.grace) return false
+          if (event.pitch !== null) count++
+          toRest(event)
+          return true
+        })
+        list.save(kept)
+      }
+      return `${section.name}: ${count} notes deleted`
+    }
+    case 'clear_bars': {
+      const section = findSection(doc, op.section)
+      const first = op.bar
+      const last = op.toBar ?? first
+      findBar(section, first)
+      findBar(section, last)
+      if (last < first) throw rejected(`toBar ${last} is before bar ${first}`, op.op)
+      const tracks = op.tracks?.map((id) => findTrack(doc, id, 'notes')) ?? notesTracks(doc)
+      for (let b = first; b <= last; b++) {
+        const bar = section.bars[b - 1]!
+        for (const t of tracks) delete bar.notes[t.id]
+        if (op.chords) delete bar.chords
+      }
+      return `${section.name} bars ${first}-${last}: cleared`
+    }
+    case 'paste':
+      try {
+        return paste(doc, op)
+      } catch (error) {
+        if (error instanceof OpError) throw error
+        throw rejected((error as Error).message, op.op)
+      }
+    case 'set_lyric': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      checkNote(list.events, op.note)
+      const event = list.events[op.note - 1]!
+      const verse = op.verse ?? 1
+      if (op.text === null) setLyric(event, withLyric(event.lyric, verse, undefined))
+      else {
+        if (event.pitch === null) throw rejected('a rest has no lyric', op.op)
+        const syllabic = op.syllabic && op.syllabic !== 'single' ? op.syllabic : undefined
+        setLyric(
+          event,
+          withLyric(event.lyric, verse, {
+            text: op.text,
+            ...(verse !== 1 ? { verse } : {}),
+            ...(syllabic ? { syllabic } : {}),
+            ...(op.extend ? { extend: true as const } : {}),
+          }),
+        )
+      }
+      list.save()
+      return `${section.name} bar ${op.bar} note ${op.note}: verse ${verse} ${op.text === null ? 'removed' : `"${op.text}"`}`
+    }
+    case 'set_lyrics': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      findBar(section, op.bar)
+      const steps = splitLyrics(op.text)
+      if (!steps.length) throw rejected('the text has no syllables', op.op)
+      const verse = op.verse ?? 1
+      let i = 0
+      let tiedIn = false
+      for (let b = op.bar; b <= section.bars.length && i < steps.length; b++) {
+        const list = voiceList(doc, section, b, track, op.voice)
+        if (b === op.bar && op.note) checkNote(list.events, op.note)
+        const start = b === op.bar && op.note ? op.note - 1 : 0
+        for (let k = start; k < list.events.length && i < steps.length; k++) {
+          const event = list.events[k]!
+          if (event.grace) continue
+          if (event.pitch === null) {
+            tiedIn = false
+            continue
+          }
+          const continues = tiedIn
+          tiedIn = !!event.tie
+          if (continues) continue
+          const step = steps[i++]!
+          setLyric(
+            event,
+            withLyric(
+              event.lyric,
+              verse,
+              'hold' in step ? undefined : { ...step, ...(verse !== 1 ? { verse } : {}) },
+            ),
+          )
+        }
+        list.save()
+      }
+      const left = steps.slice(i).filter((s) => !('hold' in s)).length
+      if (left)
+        throw rejected(
+          `${left} syllable${left === 1 ? ' has' : 's have'} no note left in the section`,
+          op.op,
+        )
+      return `${section.name} bar ${op.bar}: verse ${verse}, ${steps.filter((s) => !('hold' in s)).length} syllables`
+    }
+    case 'harmonize': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const first = op.bar ?? 1
+      const last = op.toBar ?? section.bars.length
+      findBar(section, first)
+      findBar(section, last)
+      if (last < first) throw rejected(`toBar ${last} is before bar ${first}`, op.op)
+      const chords = suggestChords(doc, {
+        section: section.id,
+        bar: first,
+        toBar: last,
+        track: track.id,
+        ...(op.voice ? { voice: op.voice } : {}),
+      })
+      for (let b = first; b <= last; b++) delete section.bars[b - 1]!.chords
+      for (const c of chords) {
+        const bar = section.bars[c.bar - 1]!
+        bar.chords = [...(bar.chords ?? []), { beat: c.beat, symbol: c.symbol }]
+      }
+      return `${section.name} bars ${first}-${last}: ${chords.map((c) => c.symbol).join(' ')}`
     }
   }
 }

@@ -18,6 +18,11 @@ export interface CheckIssue {
   part?: string
   /** an op for `apply` that fixes the finding */
   suggest?: Record<string, unknown>
+  /** music: the section id, 1-based bar and note, and the track of the finding */
+  section?: string
+  bar?: number
+  note?: number
+  track?: string
   /** design critic: the number of its box in the overlay, the elements, the box (page px) and a fix */
   mark?: number
   ids?: string[]

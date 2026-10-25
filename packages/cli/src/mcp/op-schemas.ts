@@ -74,6 +74,7 @@ export type TypedKey =
   | 'slides-ops'
   | 'design-ops'
   | 'text-ops'
+  | 'music-ops'
   | 'cells'
   | 'xlsx-data'
   | 'content-pages'
@@ -83,8 +84,8 @@ export type TypedSchemas = Record<TypedKey, JsonSchema>
 
 /** Every typed parameter schema the tool table refers to; the catalogs load once per process. */
 export async function loadTypedSchemas(): Promise<TypedSchemas> {
-  const [docs, sheets, slides, design, text] = await Promise.all(
-    (['docs', 'sheets', 'slides', 'design', 'text'] as const).map(loadCatalog),
+  const [docs, sheets, slides, design, text, music] = await Promise.all(
+    (['docs', 'sheets', 'slides', 'design', 'text', 'music'] as const).map(loadCatalog),
   )
   return {
     'docs-ops': opNamesArray(docs!),
@@ -92,6 +93,7 @@ export async function loadTypedSchemas(): Promise<TypedSchemas> {
     'slides-ops': opNamesArray(slides!),
     'design-ops': opNamesArray(design!),
     'text-ops': schemaOpsArray(text!),
+    'music-ops': opNamesArray(music!),
     cells: cellsSchema(),
     'xlsx-data': xlsxDataSchema(),
     'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,

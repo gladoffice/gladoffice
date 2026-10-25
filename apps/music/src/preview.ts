@@ -80,7 +80,9 @@ export class NotePreview {
   }
 
   private sound(reply: RenderReply): void {
-    if (reply.id !== this.latest || 'error' in reply || !this.context) return
+    // a one-beat score always comes back whole (never in progressive chunks)
+    if (reply.id !== this.latest || !this.context) return
+    if (!('left' in reply) || !('sampleRate' in reply)) return
     const context = this.context
     const frames = Math.min(reply.left.length, Math.round(LENGTH * reply.sampleRate))
     if (frames <= 0) return

@@ -12,6 +12,8 @@ const converters = vi.hoisted(() => ({
   importMidi: vi.fn(),
   exportMusicXml: vi.fn(),
   exportMidi: vi.fn(),
+  importAbc: vi.fn(),
+  exportAbc: vi.fn(),
 }))
 vi.mock('@gladoffice/music-core', async (original) => ({
   ...(await original<typeof import('@gladoffice/music-core')>()),
@@ -101,7 +103,7 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   await app.click('Import…')
   await vi.waitFor(() => expect(app.context.openNew).toHaveBeenCalledOnce())
   expect(app.context.platform.files.open).toHaveBeenCalledWith({
-    accept: ['.musicxml', '.xml', '.mxl', '.mid', '.midi'],
+    accept: ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc'],
     record: false,
   })
   expect(converters.importMusicXml).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), {
@@ -121,11 +123,12 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   expect(text).toContain('Piano 2: pan -0.10, level 0.0 dB, reverb 0.30')
 })
 
-it.each(['musicxml', 'mxl', 'mid', 'midi'])(
+it.each(['musicxml', 'mxl', 'mid', 'midi', 'abc'])(
   'music direct imports save gladmusic under the source basename with a fresh id',
   async (extension) => {
     converters.importMusicXml.mockResolvedValue({ doc: score(), report: [], mix: [] })
     converters.importMidi.mockReturnValue({ doc: score(), report: [], mix: [] })
+    converters.importAbc.mockReturnValue({ doc: score(), report: [], mix: [] })
     const { context, handle } = await editor(file(`Piece.${extension}`))
     const saved = await handle.save()
     expect(saved.name).toBe('Piece.gladmusic')
@@ -139,10 +142,12 @@ it.each(['musicxml', 'mxl', 'mid', 'midi'])(
 it('music export menu writes every format through the shell', async () => {
   converters.exportMusicXml.mockReturnValue({ text: '<score-partwise/>', report: [] })
   converters.exportMidi.mockReturnValue({ bytes: new Uint8Array([77, 84, 104, 100]), report: [] })
+  converters.exportAbc.mockReturnValue({ text: 'X:1\nK:C\n', report: [] })
   const app = await editor()
   expect(app.handle.exportFormats!().map((f) => f.id)).toEqual([
     'musicxml',
     'mid',
+    'abc',
     'wav',
     'mp3',
     'ogg',
@@ -157,6 +162,7 @@ it('music export menu writes every format through the shell', async () => {
   for (const [label, ext, mime] of [
     ['MusicXML…', 'musicxml', 'application/vnd.recordare.musicxml+xml'],
     ['MIDI…', 'mid', 'audio/midi'],
+    ['ABC…', 'abc', 'text/vnd.abc'],
     ['WAV (16-bit)…', 'wav', 'audio/wav'],
     ['WAV (24-bit)…', 'wav', 'audio/wav'],
     ['MP3…', 'mp3', 'audio/mpeg'],
@@ -174,8 +180,9 @@ it('music export menu writes every format through the shell', async () => {
         label!.includes('24') ? 24 : 16,
       )
     if (ext === 'musicxml') expect(new TextDecoder().decode(output.bytes)).toBe('<score-partwise/>')
+    if (ext === 'abc') expect(new TextDecoder().decode(output.bytes)).toBe('X:1\nK:C\n')
   }
-  for (const format of ['musicxml', 'mid', 'mp3', 'ogg'])
+  for (const format of ['musicxml', 'mid', 'abc', 'mp3', 'ogg'])
     expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
 })
 

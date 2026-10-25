@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The music editor's render Worker (docs/spec/music.md, Transport): keeps a
- * `MusicRenderer`, so an edit renders only the track × bar segments it changed.
+ * `MusicRenderer`, so an edit renders only the track × bar segments it changed. A render
+ * that has to build much (a score just opened, an instrument changed) runs progressively:
+ * chunks in time order from where playback wants to be, so sound can start after the
+ * first one, then the exact render from the start.
  */
 // the engine alone, without the op and file schemas (zod)
-import { MusicRenderer } from '@gladoffice/music-core/engine'
+import { MusicRenderer, type ProgressiveRender } from '@gladoffice/music-core/engine'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
-import type { MusicDoc } from '@gladoffice/music-core'
+import type { MusicDoc, Track } from '@gladoffice/music-core'
 
 // the data files voices need (spectral models, body responses): hashed static assets,
 // fetched only when a score uses them
@@ -23,13 +26,31 @@ setDataSource(async (file) => {
 })
 
 export interface RenderRequest {
+  type?: 'render'
   id: number
   doc: MusicDoc
+  /** seconds: where playback wants sound first (default the start) */
+  from?: number
 }
+/** Fetch the data files of these tracks' presets now, before any render needs them. */
+export interface PreloadRequest {
+  type: 'preload'
+  tracks: { instrument: Pick<Track['instrument'], 'preset'> }[]
+}
+/** Render `id` from `from` seconds next (playback moved there). */
+export interface SeekRequest {
+  type: 'seek'
+  id: number
+  from: number
+}
+export type WorkerRequest = RenderRequest | PreloadRequest | SeekRequest
+
 export type RenderReply =
   | { id: number; error: string }
+  /** the whole render at once (an edit patched the last one) */
   | {
       id: number
+      kind?: 'full'
       left: Float32Array
       right: Float32Array
       sampleRate: number
@@ -37,45 +58,175 @@ export type RenderReply =
       rendered: number
       full: boolean
     }
+  /** a progressive render starts: `length` samples; chunks follow */
+  | { id: number; kind: 'begin'; length: number; sampleRate: number }
+  /** samples from `from`; `exact` ones equal the full render, the others match it to −90 dB */
+  | {
+      id: number
+      kind: 'chunk'
+      from: number
+      left: Float32Array
+      right: Float32Array
+      exact: boolean
+    }
+  /** every sample has been sent exactly */
+  | { id: number; kind: 'done'; ms: number; rendered: number }
+
+/** Seconds of segments (or of a short piece) rendered at once; more goes progressive. */
+const QUICK_BUDGET_SECONDS = 20
+/** The first chunk's length, doubling up to the longest. */
+const FIRST_CHUNK_SECONDS = 1
+const LONGEST_CHUNK_SECONDS = 8
 
 const renderer = new MusicRenderer()
 let latest = 0
-let pending: RenderRequest | null = null
-let busy = false
 
-async function run(): Promise<void> {
-  if (busy || !pending) return
-  const request = pending
-  pending = null
-  busy = true
+interface Job {
+  id: number
+  doc: MusicDoc
+  began: number
+  pass: ProgressiveRender
+  chunk: number
+  rendered: number
+  /** a seek waiting to be taken up before the next chunk, in samples */
+  seek: number | null
+}
+let job: Job | null = null
+let pumping = false
+
+const fail = (id: number, error: unknown) =>
+  postMessage({
+    id,
+    error: error instanceof Error ? error.message : String(error),
+  } satisfies RenderReply)
+
+/** Restart the job's progressive render at `from` samples, unless it already covers it. */
+function seekJob(current: Job, from: number): void {
+  const pass = current.pass
+  const covered = pass.start <= from && from <= pass.position
+  if (covered) return
+  current.rendered += pass.rendered
+  current.pass = renderer.progressive(current.doc, from)
+  current.chunk = FIRST_CHUNK_SECONDS * renderer.sampleRate
+}
+
+async function pump(): Promise<void> {
+  if (pumping) return
+  pumping = true
   try {
-    await loadDataFor(request.doc)
-    const result = renderer.update(request.doc)
-    const reply: RenderReply = {
-      id: request.id,
-      left: result.left,
-      right: result.right,
-      sampleRate: result.sampleRate,
-      ms: result.stats.ms,
-      rendered: result.stats.rendered,
-      full: result.stats.full,
+    while (job) {
+      const current = job
+      try {
+        if (current.seek !== null) {
+          seekJob(current, current.seek)
+          current.seek = null
+        }
+        const pass = current.pass
+        const chunk = pass.next(current.chunk)
+        if (chunk) {
+          current.chunk = Math.min(current.chunk * 2, LONGEST_CHUNK_SECONDS * renderer.sampleRate)
+          postMessage(
+            {
+              id: current.id,
+              kind: 'chunk',
+              from: chunk.from,
+              left: chunk.left,
+              right: chunk.right,
+              exact: pass.exact,
+            } satisfies RenderReply,
+            { transfer: [chunk.left.buffer, chunk.right.buffer] },
+          )
+        } else if (!pass.exact) {
+          // the rest, exactly, from the start (the segments are cached by now)
+          current.rendered += pass.rendered
+          current.pass = renderer.progressive(current.doc, 0)
+          current.chunk = LONGEST_CHUNK_SECONDS * renderer.sampleRate
+        } else {
+          job = null
+          postMessage({
+            id: current.id,
+            kind: 'done',
+            ms: performance.now() - current.began,
+            rendered: current.rendered + pass.rendered,
+          } satisfies RenderReply)
+        }
+      } catch (error) {
+        if (job === current) {
+          job = null
+          fail(current.id, error)
+        }
+      }
+      // let newer requests in between chunks
+      await new Promise((resolve) => setTimeout(resolve, 0))
     }
-    postMessage(reply, { transfer: [result.left.buffer, result.right.buffer] })
-  } catch (error) {
-    postMessage({
-      id: request.id,
-      error: error instanceof Error ? error.message : String(error),
-    } satisfies RenderReply)
   } finally {
-    busy = false
-    // only the latest request matters: older ones are dropped
-    setTimeout(() => void run(), 0)
+    pumping = false
   }
 }
 
-addEventListener('message', (event: MessageEvent<RenderRequest>) => {
-  if (event.data.id < latest) return
-  latest = event.data.id
-  pending = event.data
-  void run()
+async function render(request: RenderRequest): Promise<void> {
+  const began = performance.now()
+  try {
+    await loadDataFor(request.doc)
+    if (request.id !== latest) return
+    const sr = renderer.sampleRate
+    if (renderer.quickUpdate(request.doc, QUICK_BUDGET_SECONDS * sr)) {
+      job = null
+      const result = renderer.update(request.doc)
+      postMessage(
+        {
+          id: request.id,
+          kind: 'full',
+          left: result.left,
+          right: result.right,
+          sampleRate: result.sampleRate,
+          ms: performance.now() - began,
+          rendered: result.stats.rendered,
+          full: result.stats.full,
+        } satisfies RenderReply,
+        { transfer: [result.left.buffer, result.right.buffer] },
+      )
+      return
+    }
+    const pass = renderer.progressive(request.doc, Math.round((request.from ?? 0) * sr))
+    postMessage({
+      id: request.id,
+      kind: 'begin',
+      length: pass.length,
+      sampleRate: sr,
+    } satisfies RenderReply)
+    job = {
+      id: request.id,
+      doc: request.doc,
+      began,
+      pass,
+      chunk: FIRST_CHUNK_SECONDS * sr,
+      rendered: 0,
+      seek: null,
+    }
+    void pump()
+  } catch (error) {
+    if (request.id === latest) {
+      job = null
+      fail(request.id, error)
+    }
+  }
+}
+
+addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
+  const request = event.data
+  if (request.type === 'preload') {
+    // a failed preload is reported by the render that needs the file
+    loadDataFor({ tracks: request.tracks as Track[] }).catch(() => {})
+    return
+  }
+  if (request.type === 'seek') {
+    if (job?.id === request.id) job.seek = Math.round(request.from * renderer.sampleRate)
+    return
+  }
+  // only the latest render matters: older ones are dropped
+  if (request.id < latest) return
+  latest = request.id
+  job = null
+  void render(request)
 })

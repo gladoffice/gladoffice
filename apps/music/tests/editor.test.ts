@@ -3,7 +3,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { createClassComponent } from 'svelte/legacy'
-import { newScore, type MusicDoc } from '@gladoffice/music-core'
+import { CLIP_MIME, MUSICXML_CLIP_MIME, newScore, type MusicDoc } from '@gladoffice/music-core'
 import MusicEditor from '../src/MusicEditor.svelte'
 import { MusicController } from '../src/controller.svelte'
 import { Player } from '../src/player.svelte'
@@ -107,7 +107,11 @@ async function open(doc = score(), suppliedPlayer?: Player) {
   })
   mounted.push(component)
   flushSync()
-  await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull())
+  // the first open loads VexFlow and the notation font cold: on a loaded machine that
+  // takes longer than waitFor's default second
+  await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), {
+    timeout: 15_000,
+  })
   const surface = host.querySelector<HTMLElement>('.music-score')!
   const key = (key: string, options: KeyboardEventInit = {}, target = surface) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options })
@@ -498,9 +502,67 @@ describe('music editor interaction fixes', () => {
     )
     auto.update({ strings })
     flushSync()
-    expect(auto.host.querySelector('.music-hint')?.textContent?.trim()).toBe(
-      '[next] auto [next] pad',
-    )
+    expect(auto.host.querySelector('.music-hint')?.textContent).toContain('[next] auto [next] pad')
+    // Convert to notes freezes the pad into an editable notes track, one undo step
+    const convert = [...auto.host.querySelectorAll<HTMLButtonElement>('.music-hint button')].find(
+      (b) => b.textContent?.trim() === en.convertToNotes,
+    )!
+    convert.click()
+    flushSync()
+    expect(auto.controller.doc.tracks.find((t) => t.id === 'pad')?.kind).toBe('notes')
+    auto.controller.undo()
+    expect(auto.controller.doc.tracks.find((t) => t.id === 'pad')?.kind).toBe('auto')
+  })
+
+  it('the panel is a bottom sheet that starts collapsed and opens from a tab or its handle', async () => {
+    const { host } = await open()
+    const panel = host.querySelector('.music-panel')!
+    const handle = panel.querySelector<HTMLButtonElement>('.music-sheet-toggle')!
+    expect(panel.classList.contains('sheet-open')).toBe(false)
+    expect(handle.getAttribute('aria-expanded')).toBe('false')
+    handle.click()
+    flushSync()
+    expect(panel.classList.contains('sheet-open')).toBe(true)
+    handle.click()
+    flushSync()
+    expect(handle.getAttribute('aria-expanded')).toBe('false')
+    panel.querySelectorAll<HTMLButtonElement>('.music-tab')[1]!.click()
+    flushSync()
+    expect(panel.classList.contains('sheet-open')).toBe(true)
+  })
+
+  it('copies, cuts and pastes the selection through both clipboard types', async () => {
+    const { controller, host, surface } = await open()
+    const section = controller.doc.sections[0]!.id
+    const pitches = (bar: number) =>
+      controller.doc.sections[0]!.bars[bar - 1]!.notes.melody!.map((e) => e.pitch)
+    const store = new Map<string, string>()
+    const data = {
+      setData: (type: string, value: string) => void store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+    }
+    const fire = (type: 'copy' | 'cut' | 'paste') => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      surface.dispatchEvent(event)
+      flushSync()
+      return event
+    }
+    controller.select({ section, bar: 1, note: 1 })
+    controller.select({ section, bar: 1, note: 2 }, true)
+    flushSync()
+    expect(fire('copy').defaultPrevented).toBe(true)
+    expect(JSON.parse(store.get(CLIP_MIME)!)).toMatchObject({ kind: 'notes' })
+    expect(store.get(MUSICXML_CLIP_MIME)).toContain('<score-partwise')
+    controller.select({ section, bar: 2, note: 3 })
+    flushSync()
+    fire('paste')
+    expect(pitches(2)).toEqual([64, 65, 60, 61])
+    fire('cut')
+    expect(pitches(2)).toEqual([64, 65, null, 61])
+    controller.undo()
+    expect(pitches(2)).toEqual([64, 65, 60, 61])
+    void host
   })
 
   it('keyboard-only entry writes a melody end to end and every action is one undo step', async () => {

@@ -1,0 +1,314 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The clipboard (docs/spec/music.md, Clipboard): a selection copied into a portable,
+ * versioned JSON payload, pasted back by the `paste` op, and the same content as a
+ * MusicXML document for other applications. Copying is pure; cut is a copy and the
+ * matching delete op in one batch.
+ */
+import { z } from 'zod'
+import { exportMusicXml } from './interchange/musicxml'
+import { importScore } from './interchange/musicxml-import'
+import { readXml } from './interchange/musicxml-xml'
+import {
+  barEvents,
+  defaultMaster,
+  defaultMix,
+  defaultParams,
+  sectionContexts,
+  rests,
+  tupletGroupAt,
+  voiceEvents,
+  voiceTicks,
+  type ChordSlot,
+  type InstrumentPreset,
+  type MusicDoc,
+  type NoteEvent,
+  type TimeSig,
+  type VoiceNo,
+} from './model'
+import { noteEventSchema } from './file'
+import { takeTicks } from './voice-edit'
+import { PRESET_NAMES, barTicks } from './model'
+
+export const CLIP_FORMAT = 'gladmusic-clip'
+export const CLIP_VERSION = 1
+/** The system clipboard type of the JSON payload. */
+export const CLIP_MIME = 'application/vnd.gladoffice.music-clip+json'
+/** The system clipboard type of the MusicXML copy, as MusicXML 4.0 registers it. */
+export const MUSICXML_CLIP_MIME = 'application/vnd.recordare.musicxml+xml'
+
+/** A range of one voice: its events in order, across bar lines (no `voice` field). */
+export interface NotesClip {
+  format: typeof CLIP_FORMAT
+  version: typeof CLIP_VERSION
+  kind: 'notes'
+  events: NoteEvent[]
+}
+export interface ClipBar {
+  /** the bar's length in ticks where it was copied */
+  ticks: number
+  timeSig: TimeSig
+  key: string
+  /** present when chords were copied (an empty list clears them on paste) */
+  chords?: ChordSlot[]
+  /** per clip track, every voice */
+  notes: NoteEvent[][]
+}
+/** Whole bars of chosen notes tracks. */
+export interface BarsClip {
+  format: typeof CLIP_FORMAT
+  version: typeof CLIP_VERSION
+  kind: 'bars'
+  tracks: { name: string; preset: InstrumentPreset }[]
+  bars: ClipBar[]
+}
+export type MusicClip = NotesClip | BarsClip
+
+const events = z.array(noteEventSchema).max(4096)
+export const clipSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    format: z.literal(CLIP_FORMAT),
+    version: z.literal(CLIP_VERSION),
+    kind: z.literal('notes'),
+    events: events.min(1),
+  }),
+  z.strictObject({
+    format: z.literal(CLIP_FORMAT),
+    version: z.literal(CLIP_VERSION),
+    kind: z.literal('bars'),
+    tracks: z
+      .array(
+        z.strictObject({
+          name: z.string().max(80),
+          preset: z.enum(PRESET_NAMES as [string, ...string[]]),
+        }),
+      )
+      .min(1)
+      .max(64),
+    bars: z
+      .array(
+        z.strictObject({
+          ticks: z
+            .number()
+            .int()
+            .min(1)
+            .max(16 * 192),
+          timeSig: z.tuple([
+            z.number().int().min(1).max(16),
+            z.union([z.literal(2), z.literal(4), z.literal(8)]),
+          ]),
+          key: z.string().max(20),
+          chords: z
+            .array(
+              z.strictObject({ beat: z.number().int().min(1).max(32), symbol: z.string().max(32) }),
+            )
+            .optional(),
+          notes: z.array(z.array(noteEventSchema).max(256)),
+        }),
+      )
+      .min(1)
+      .max(512),
+  }),
+])
+
+/** What a copy takes: a range of one voice, or whole bars of chosen tracks. */
+export type ClipSelection =
+  | {
+      kind: 'notes'
+      section: string
+      bar: number
+      /** first event of the first bar (default 1) */
+      note?: number
+      toBar?: number
+      /** last event of the last bar (default: its last) */
+      toNote?: number
+      track?: string
+      voice?: VoiceNo
+    }
+  | {
+      kind: 'bars'
+      section: string
+      bar: number
+      toBar?: number
+      /** notes tracks (default: every notes track) */
+      tracks?: string[]
+      /** copy the chord symbols too (default true) */
+      chords?: boolean
+    }
+
+const strip = (e: NoteEvent): NoteEvent => {
+  const { voice: _voice, ...rest } = structuredClone(e)
+  return rest
+}
+
+/** Copy a selection into a clip (docs/spec/music.md, Clipboard). Throws on a bad address. */
+export function copySelection(doc: MusicDoc, selection: ClipSelection): MusicClip {
+  const section = doc.sections.find((s) => s.id === selection.section)
+  if (!section) throw new Error(`unknown section "${selection.section}"`)
+  const first = selection.bar
+  const last = selection.toBar ?? first
+  if (first < 1 || last > section.bars.length || last < first)
+    throw new Error(`bars ${first}-${last} are outside the section (1-${section.bars.length})`)
+  const contexts = sectionContexts(doc, section)
+  if (selection.kind === 'bars') {
+    const tracks = (
+      selection.tracks ?? doc.tracks.filter((t) => t.kind === 'notes').map((t) => t.id)
+    ).map((id) => {
+      const track = doc.tracks.find((t) => t.id === id)
+      if (!track || track.kind !== 'notes') throw new Error(`"${id}" is not a notes track`)
+      return track
+    })
+    return {
+      format: CLIP_FORMAT,
+      version: CLIP_VERSION,
+      kind: 'bars',
+      tracks: tracks.map((t) => ({ name: t.name, preset: t.instrument.preset })),
+      bars: section.bars.slice(first - 1, last).map((bar, k) => {
+        const context = contexts[first - 1 + k]!
+        return {
+          ticks: context.ticks,
+          timeSig: [context.timeSig[0], context.timeSig[1]],
+          key: context.key,
+          ...(selection.chords !== false ? { chords: structuredClone(bar.chords ?? []) } : {}),
+          notes: tracks.map((t) => structuredClone(barEvents(doc, bar, t.id, context.ticks))),
+        }
+      }),
+    }
+  }
+  const track =
+    selection.track === undefined
+      ? doc.tracks.find((t) => t.kind === 'notes')
+      : doc.tracks.find((t) => t.id === selection.track)
+  if (!track || track.kind !== 'notes') throw new Error('copy needs a notes track')
+  const voice = selection.voice ?? 1
+  const out: NoteEvent[] = []
+  for (let b = first; b <= last; b++) {
+    const list = voiceEvents(
+      barEvents(doc, section.bars[b - 1]!, track.id, contexts[b - 1]!.ticks),
+      voice,
+    )
+    if (!list.length) continue
+    let from = b === first && selection.note ? selection.note - 1 : 0
+    let to = b === last && selection.toNote ? selection.toNote - 1 : list.length - 1
+    if (from >= list.length || to >= list.length || to < from)
+      throw new Error(`notes out of range in bar ${b} (1-${list.length})`)
+    // a range takes whole tuplet groups, and the grace notes before its first note
+    from = tupletGroupAt(list, from)?.first ?? from
+    to = tupletGroupAt(list, to)?.last ?? to
+    while (from > 0 && list[from - 1]!.grace) from--
+    while (to > from && list[to]!.grace) to--
+    out.push(...list.slice(from, to + 1).map(strip))
+  }
+  if (!out.length) throw new Error('nothing to copy')
+  const tail = out.at(-1)!
+  delete tail.tie
+  return { format: CLIP_FORMAT, version: CLIP_VERSION, kind: 'notes', events: out }
+}
+
+/** The delete op that, after the copy, makes a cut. */
+export function deleteSelectionOp(selection: ClipSelection): Record<string, unknown> {
+  if (selection.kind === 'bars')
+    return {
+      op: 'clear_bars',
+      section: selection.section,
+      bar: selection.bar,
+      ...(selection.toBar !== undefined ? { toBar: selection.toBar } : {}),
+      ...(selection.tracks ? { tracks: selection.tracks } : {}),
+      ...(selection.chords !== false ? { chords: true } : {}),
+    }
+  const { kind: _kind, ...rest } = selection
+  return { op: 'delete_notes', ...rest }
+}
+
+/** Parse a payload read from the clipboard: the clip, or undefined when it is not one. */
+export function parseClip(text: string): MusicClip | undefined {
+  try {
+    const parsed = clipSchema.safeParse(JSON.parse(text))
+    return parsed.success ? (parsed.data as MusicClip) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * The clip as a small score: one section, a notes track per clip track, bars of the
+ * clip's lengths (a notes clip flows over bars of `timeSig`, cut at their lines).
+ */
+export function clipScore(
+  clip: MusicClip,
+  { key = 'C major', timeSig = [4, 4] as TimeSig, bpm = 100 } = {},
+): MusicDoc {
+  const doc: MusicDoc = {
+    format: 'gladmusic',
+    schema: 4,
+    meta: { title: 'Clipboard' },
+    global: { bpm, key, timeSig: [timeSig[0], timeSig[1]] },
+    seed: 1,
+    sections: [{ id: 'clip', name: 'Clip', bars: [] }],
+    form: ['clip'],
+    tracks: [],
+    master: defaultMaster(),
+  }
+  const track = (name: string, preset: InstrumentPreset, i: number) => ({
+    id: `t${i + 1}`,
+    name,
+    kind: 'notes' as const,
+    instrument: { preset, params: defaultParams(preset) },
+    mix: defaultMix(),
+  })
+  const section = doc.sections[0]!
+  if (clip.kind === 'bars') {
+    doc.global.key = clip.bars[0]!.key
+    doc.global.timeSig = [clip.bars[0]!.timeSig[0], clip.bars[0]!.timeSig[1]]
+    doc.tracks = clip.tracks.map((t, i) => track(t.name, t.preset, i))
+    let key = doc.global.key
+    let sig = doc.global.timeSig
+    for (const b of clip.bars) {
+      section.bars.push({
+        notes: Object.fromEntries(
+          b.notes.map((events, i) => [`t${i + 1}`, structuredClone(events)]),
+        ),
+        ...(b.chords?.length ? { chords: structuredClone(b.chords) } : {}),
+        ...(b.key !== key ? { key: b.key } : {}),
+        ...(b.timeSig[0] !== sig[0] || b.timeSig[1] !== sig[1] ? { timeSig: b.timeSig } : {}),
+        ...(b.ticks !== barTicks(b.timeSig) ? { partial: b.ticks } : {}),
+      })
+      key = b.key
+      sig = b.timeSig
+    }
+    return doc
+  }
+  doc.tracks = [track('Clip', 'piano', 0)]
+  let rest = structuredClone(clip.events)
+  const length = barTicks(doc.global.timeSig)
+  while (rest.length) {
+    const { chunk, rest: next } = takeTicks(rest, length)
+    // the last bar is padded with rests
+    section.bars.push({ notes: { t1: [...chunk, ...rests(length - voiceTicks(chunk))] } })
+    rest = next
+  }
+  return doc
+}
+
+/** The clip as a MusicXML 4.0 document for other applications' clipboards. */
+export function clipToMusicXml(
+  clip: MusicClip,
+  context: { key?: string; timeSig?: TimeSig; bpm?: number } = {},
+): string {
+  return exportMusicXml(clipScore(clip, context)).text
+}
+
+/**
+ * MusicXML from another application's clipboard as a bars clip: every part and staff a
+ * clip track, every measure a bar, chord symbols kept.
+ */
+export function clipFromMusicXml(text: string): BarsClip {
+  const { doc } = importScore(readXml(text), { defaultMix: false })
+  const copied = copySelection(doc, {
+    kind: 'bars',
+    section: doc.sections[0]!.id,
+    bar: 1,
+    toBar: doc.sections[0]!.bars.length,
+  })
+  return copied as BarsClip
+}

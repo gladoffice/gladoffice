@@ -209,6 +209,12 @@
         "name": "MIDI sequence",
         "mimeType": "audio/midi",
         "role": "Editor"
+      },
+      {
+        "ext": ["abc"],
+        "name": "ABC notation tune",
+        "mimeType": "text/vnd.abc",
+        "role": "Editor"
       }
     ],
     "linux": {

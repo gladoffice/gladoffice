@@ -219,6 +219,27 @@ function run(
   state.prePosition = prePosition
 }
 
+/** A network at rest, for `reverberateFrom`. */
+export const reverbState = (plan: ReverbPlan): ReverbState => freshState(plan)
+
+/**
+ * Run the network on from `state` over `count` samples of the send bus from its sample
+ * `from`, adding `gain × ` its output into the out arrays at the same index minus
+ * `outFrom`. Successive calls over consecutive spans equal one call over them all.
+ */
+export const reverberateFrom = (
+  plan: ReverbPlan,
+  state: ReverbState,
+  sendL: ArrayLike<number>,
+  sendR: ArrayLike<number>,
+  from: number,
+  count: number,
+  outL: Float32Array | Float64Array,
+  outR: Float32Array | Float64Array,
+  outFrom: number,
+  gain: number,
+): void => run(plan, state, sendL, sendR, from, count, outL, outR, outFrom, gain)
+
 const plans = new Map<string, ReverbPlan>()
 
 /** The network for a reverb setting at a sample rate, with its unit-energy scale. */
