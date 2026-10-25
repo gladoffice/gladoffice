@@ -492,3 +492,100 @@ it('Clear history keeps starred files', async () => {
   expect(workspace.recent.starred).toEqual([])
   expect(await platform.settings.get('shell.starred', ['?'])).toEqual([])
 })
+
+// Data safety (docs/spec/quality.md): what a crash, a discarded tab or a killed browser
+// leaves behind is the last recovery copy, so the copies must keep up with the edits.
+it('an edit gets a recovery copy within two seconds', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    let content = 'v0'
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+    content = 'typed'
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await platform.autosave.get('report')).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(text(await platform.autosave.get('report'))).toBe('typed')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('a hidden page writes the recovery copy at once', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
+  try {
+    workspace.startWorkspace()
+    let content = 'v0'
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+    content = 'typed just before switching away'
+    context.onDirty(true)
+    // the browser may discard a hidden tab, or a phone kill it, before any timer runs
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(text(await platform.autosave.get('report'))).toBe('typed just before switching away')
+  } finally {
+    delete (document as { hidden?: boolean }).hidden
+    if (hidden) Object.defineProperty(Document.prototype, 'hidden', hidden)
+    vi.useRealTimers()
+  }
+})
+
+it('edits after the first are still copied every 15 seconds', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  try {
+    workspace.startWorkspace()
+    let content = 'v0'
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+    content = 'first'
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(text(await platform.autosave.get('report'))).toBe('first')
+    // an editor that reports only the change of its dirty state (Docs page settings)
+    content = 'second, unreported'
+    await vi.advanceTimersByTimeAsync(13_500)
+    expect(text(await platform.autosave.get('report'))).toBe('second, unreported')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('an unsaved new document comes back after a crash', async () => {
+  await workspace.restoreSession('home')
+  let content = 'first line'
+  const tab = workspace.createTab('code')
+  const context = await mount(tab, () => officeFile('new-note', 'Untitled.md', content))
+  content = 'first line\nsecond line'
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  // the tab list follows the copy shortly after
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  // a crash: no unload handler, no last capture; the next start reads what is stored
+  vi.resetModules()
+  workspace = await import('../src/lib/workspace.svelte')
+  await workspace.restoreSession('home')
+  const restored = workspace.workspace.tabs[0]!
+  expect(restored.kind).toBe('code')
+  expect(text(restored.file)).toBe('first line\nsecond line')
+  expect(restored.dirty).toBe(true)
+})
+
+it('a recovery copy that cannot be written is reported once and the tab stays unsaved', async () => {
+  let content = 'v0'
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+  vi.spyOn(platform.autosave, 'put').mockRejectedValue(new Error('The disk is full'))
+  content = 'v1'
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  content = 'v2'
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(notified().filter((message) => message === 'recoveryFailed')).toHaveLength(1)
+  expect(f.notify.mock.calls[0]![1]).toBe(true)
+  expect(tab.dirty).toBe(true)
+})
