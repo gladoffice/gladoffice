@@ -31,13 +31,14 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Give the 4 romanised Japanese templates Japanese text (Sonnet translates) (2026-10-25)
 - [ ] Near-ground cut-out: run a sample for the owner first (2026-10-25) — branch: feat/cutout-near-ground
 - [ ] Re-balance the 1,100 library pieces for the compressed master (2026-10-25)
-- [ ] Classical: one listening page per batch for the owner; batch 1 includes 35 OMR pieces the owner keeps if they pass listening (2026-10-25)
+- [ ] Classical: one listening page per batch for the owner; batch 2 after its run (2026-10-25)
 
 ### In progress
 
 
 ### Waiting on the owner
 
+- [ ] Listen to classical batch 1 (177 previews, the 35 OMR pieces first) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
 - [ ] Create the empty public repository `gladoffice/gladoffice`, check `gh auth status`, then ask for the push (2026-10-18)
 - [ ] Cloudflare Pages: `font0`, `img0`, `img1`, `tmpl0`, the main site; deploy in this order (2026-10-24) — spec: docs/spec/architecture.md#build-and-hosting
@@ -57,7 +58,6 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Re-translate changed keys (English source reworded): `ribbonProtectDocTip`, `ribbonChartTip`, `ribbonChartBar` (docs-core ribbon), `appNewDocCreated` (docs-core app), `appPivotOverlapSource` (sheets app) (2026-10-25) — commit: 0b87c24c6a
-- [ ] Classical batch 1: 47 pieces left; only those with a ready CC0/Public Domain/MIT/BSD encoding are done now, the rest move to Beta (needs OMR): `music-library/classical/top200/continue3-no-omr-prompt.md` (2026-10-25)
 - [ ] Classical batch 2, 270 pieces: only those with a ready CC0/Public Domain/MIT/BSD encoding are done now, the rest move to Beta (needs OMR) (2026-10-25) — report: music-library/classical/top500/report.md
 - [ ] Dot B follow-ups: 17 overflowing translations (2026-10-25)
 - [ ] Dot 012–019 follow-ups: 4 Japanese templates, 68 translations to shorten, the term list (2026-10-21)
@@ -66,6 +66,7 @@ Codex quota reset on 2026-10-25 (afternoon); the queue below starts after the ow
 
 ### Done
 
+- [x] Classical batch 1 without OMR: 11 more pieces (177 with previews), 35 to Beta (needs OMR), 21 without a usable source (2026-10-25) — report: music-library/classical/top200/report.md
 - [x] Picture subjects for 4,295 manifest pictures (Codex Astra), library rebuilt; stylepick `picker-subjects` passes (2026-10-25)
 - [x] Template panel "apply to every page, keeping content" re-applies the template style through the same code path as AI `apply_template` (owner decision) (2026-10-25) — spec: docs/spec/ai.md — commit: e001d6eba5
 - [x] Tests on main: stylepick `DATA_HASH` regenerated after the screen-print remap (web `stylepick-brief`/`stylepick-picker` 404s); pdf `mount` resets the error dialog a broken-file test left open; pdf, sheets and artboard icon tests get suite-load timeouts (2026-10-25) — commit: c9861e9b93
