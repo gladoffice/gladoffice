@@ -122,7 +122,10 @@ function childDecls(
       }
     } else if (w === 'fixed') {
       d.width = px(el.width)
-      d['max-width'] = '100%'
+      // in a column, never wider than the parent's line less its own side margins: a fixed box
+      // set in from the edge shrinks below the design width instead of overflowing
+      const inset = Math.max(0, l.margin?.l ?? 0) + Math.max(0, l.margin?.r ?? 0)
+      d['max-width'] = inset && !row ? `calc(100% - ${sp(inset)})` : '100%'
       // a text in a row too narrow for it gives way down to its longest word
       if (row && el.type === 'text') Object.assign(d, { flex: '0 1 auto', 'min-width': 'min-content' })
     } else d.width = 'auto'
