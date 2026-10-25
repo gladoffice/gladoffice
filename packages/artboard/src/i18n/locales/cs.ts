@@ -430,6 +430,8 @@ export default {
   'Fit page to screen': 'Přizpůsobit stránku obrazovce',
   Fit: 'Přizpůsobit',
   'Could not load template': 'Šablonu se nepodařilo načíst',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': 'Stránek: {count}',
   'No templates available.': 'Nejsou k dispozici žádné šablony.',
   'Search templates': 'Hledat šablony',

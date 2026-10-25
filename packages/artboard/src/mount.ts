@@ -14,7 +14,7 @@ import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
-import { closeOverlays, toast } from './components/overlays.svelte'
+import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { annotate } from './annotate/state.svelte'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'
@@ -273,7 +273,7 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
       context.template,
       context.templateLang ?? context.lang,
     )
-    return docFromTemplate(await inlineTemplateImages(template))
+    return docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures))
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)

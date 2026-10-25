@@ -75,6 +75,50 @@ describe('inlineTemplateImages', () => {
     expect((t.pages[0].elements[0] as unknown as El).src).toBe('/assets/x.webp') // input untouched
   })
 
+  it('reports the pictures it could not inline', async () => {
+    // a picture whose download was cut, one the host lacks, and one that arrived
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (url.includes('cut')) throw new TypeError('Failed to fetch')
+      if (url.includes('gone')) return new Response('nope', { status: 404 })
+      return new Response(new Blob([new Uint8Array([1])], { type: 'image/webp' }))
+    })
+    const missing = vi.fn()
+    await inlineTemplateImages(
+      doc([
+        {
+          id: 'p',
+          background: '#fff',
+          elements: [
+            image('a', '/assets/cut.webp'),
+            image('b', 'https://img0.gladoffice.test/gone.webp'),
+            image('c', '/assets/fine.webp'),
+          ] as Page['elements'],
+        },
+      ]),
+      fetchImpl as unknown as typeof fetch,
+      missing,
+    )
+    expect(missing).toHaveBeenCalledOnce()
+    expect(missing).toHaveBeenCalledWith([
+      '/assets/cut.webp',
+      'https://img0.gladoffice.test/gone.webp',
+    ])
+    // nothing to report: not called
+    missing.mockClear()
+    await inlineTemplateImages(
+      doc([
+        {
+          id: 'p',
+          background: '#fff',
+          elements: [image('c', '/assets/fine.webp')] as Page['elements'],
+        },
+      ]),
+      fetchImpl as unknown as typeof fetch,
+      missing,
+    )
+    expect(missing).not.toHaveBeenCalled()
+  })
+
   it('falls back to an empty placeholder when a fetch fails', async () => {
     const fetchImpl = vi.fn(async () => new Response('nope', { status: 404 }))
     const out = await inlineTemplateImages(

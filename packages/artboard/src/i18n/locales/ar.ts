@@ -428,6 +428,8 @@ export default {
   'Fit page to screen': 'ملاءمة الصفحة للشاشة',
   Fit: 'ملاءمة',
   'Could not load template': 'تعذّر تحميل القالب',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} صفحة',
   'No templates available.': 'لا توجد قوالب متاحة.',
   'Search templates': 'البحث في القوالب',

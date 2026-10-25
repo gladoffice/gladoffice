@@ -70,6 +70,70 @@ from another origin`, `an opened workbook requests nothing from another origin`,
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
 
+## Bad networks
+
+What the app does when a download is cut half-way, crawls at a few KB/s or keeps
+dropping (decided 2026-10-25). Every file GladOffice downloads after the shell is
+covered: an editor's code, a template, its pictures, a font and the converter.
+
+- **Nothing half-done is kept.** A response cut mid-body is never stored by the service
+  worker, in any of its caches; the next use downloads it again. A cut is a network
+  failure, not a cache failure: it never shows "Offline caching is unavailable", which
+  stays for a cache that is full or cannot be opened.
+- **The user is told, in the current language.** An editor whose code did not arrive
+  shows the failure panel with "The editor could not load. Check your connection and
+  try again." and Try again, never the browser's own error text; a template that did not
+  arrive shows the same panel with its reason. A template that opened without some of
+  its pictures says so in the editor ("Pictures that could not be downloaded: {count}.
+  Check your connection and open the template again."), and so does one applied from a
+  template panel; the missing pictures are empty frames
+  (or keep their address, from a picture site, and show once the connection is back).
+  A font that did not arrive draws in a fallback face, as CSS does, and loads in the
+  next document opened once the connection is back. The converter's failure shows the
+  failure panel with Try again.
+- **A connection failure is not a new release.** A chunk that fails to load reloads the
+  page for a new release (architecture.md, A release removes the previous release's lazy
+  chunks) only when the host answers: the shell first asks it for a small file past the
+  service worker; when that fails too, nothing reloads and no "new version" notice shows,
+  so the tab and its failure panel stay.
+- **Nothing spins forever.** An opening editor gets the failure panel after 15 s without
+  progress (shell.md, Opening). On a connection of a few KB/s its files can wait behind
+  the page's own downloads: any file the page finishes downloading also restarts the
+  limit, so a slow but working connection shows the moving download bar, not a failure.
+  A download that keeps dropping ends in the editor or in the failure panel. The
+  converter gives up after 3 minutes without a progress report and shows Cancel
+  meanwhile (architecture.md, Heavy files on use).
+- **Try again recovers.** Once the connection is back, Try again in the failure panel
+  opens the editor, the template or the converted file; a reopened document loads its
+  fonts.
+- **How it is tested.** `e2e/web/bad-networks.spec.ts` plays the host
+  (`e2e/web/net-host.ts`): it serves the production build, and the template, picture and
+  font sites on the origins the build was made for, and can make chosen files trickle in,
+  cut every open response mid-body and refuse connections until the network is back,
+  the service worker's requests included, in every engine. The slow and flapping tests
+  use Chromium's network emulation (DevTools protocol), with the service worker blocked
+  because its own requests are not throttled with the page's; they run in Chromium only.
+  Run it against a build with the site variables and the converter, the main site on a
+  port of its own (`GLADOFFICE_TEST_NET_PORT`, default 4194), with `GLADOFFICE_TEST_URL`
+  pointing there and the `GLADOFFICE_TEST_*_URL` variables naming the sites' origins.
+- Acceptance (`e2e/web/bad-networks.spec.ts`):
+  `an editor download cut mid-way keeps no partial file, says it could not open, and Try
+again opens it`, `an editor download cut by going offline says to check the
+connection, and Try again opens it online`, `a template download cut mid-way says it
+could not open, and Try again opens it`, `a font cut mid-download draws in a fallback,
+keeps no partial file, and loads once the network is back`, `the converter cut
+mid-download says the file could not open, keeps no partial piece, and Try again
+converts it`, `a picture cut mid-download leaves an empty frame and says so; the
+template opens whole again`, `at a few KB/s the editor download keeps moving past the
+15 s limit, then opens`, `a flapping connection ends in the editor or in Try again,
+never an endless spinner`. Unit: `a response cut mid-body is not stored and raises no
+cache warning` (`apps/web/tests/service-worker-cache.test.ts`), `a failed chunk while
+the host cannot be reached neither reloads nor offers a reload`
+  (`apps/web/tests/stale-build.test.ts`), `an editor whose code failed to load shows the
+connection text` and `a finished page download restarts the 15 s limit`
+  (`apps/web/tests/workspace-opening-progress.test.ts`), `reports the pictures it could not inline`
+  (`packages/artboard/src/utils/inlineImages.test.ts`).
+
 ## CI (`.github/workflows`)
 
 - Linux: unit tests, typecheck, lint, licence and theme checks, the build, and E2E on

@@ -287,3 +287,41 @@ it('a download that stops moving trips the 15 s limit', async () => {
   expect(tab.failure).toBe(true)
   download.finish()
 })
+
+it('a finished page download restarts the 15 s limit', async () => {
+  // a slow connection: the editor's files wait behind the page's own, which still finish
+  let finished!: (list: { getEntries(): unknown[] }) => void
+  vi.stubGlobal(
+    'PerformanceObserver',
+    class {
+      constructor(callback: typeof finished) {
+        finished = callback
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const download = controlledDownload()
+  const tab = workspace.createTab('code', file)
+  vi.advanceTimersByTime(10_000)
+  finished({ getEntries: () => [{ name: 'https://gladoffice.test/assets/home.js' }] })
+  vi.advanceTimersByTime(10_000)
+  expect(tab.failure).toBeUndefined()
+  vi.advanceTimersByTime(5_000)
+  vi.useRealTimers()
+  expect(tab.failure).toBe(true)
+  download.finish()
+})
+
+it('an editor whose code failed to load shows the connection text', async () => {
+  const tab = workspace.createTab('code', file)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => {
+    throw new TypeError(
+      'Failed to fetch dynamically imported module: https://gladoffice.test/assets/code-A.js',
+    )
+  })
+  // the panel's own "check your connection" text, not the browser's
+  expect(tab.failure).toBe(true)
+  expect(tab.mounted).toBe(false)
+})

@@ -82,6 +82,12 @@ async function warnCacheUnavailable() {
     for (const client of clients) client.postMessage({ type: 'OFFLINE_CACHE_UNAVAILABLE' });
   } catch { /* Reporting cannot break an otherwise usable online editor. */ }
 }
+// A response cut mid-body fails its cache write too, and nothing is stored: that is the
+// network, not the cache, and the page reports it (docs/spec/quality.md, Bad networks).
+function cacheWriteFailed(error) {
+  if (error && ['TypeError', 'NetworkError', 'AbortError'].includes(error.name)) return;
+  return warnCacheUnavailable();
+}
 // Templates: stale-while-revalidate, a cached copy answers at once (offline too) and the
 // network refreshes it. Fonts: a WOFF2 file is named by its content hash and never
 // changes, so a cached one answers without a request; other font files (face lists) come
@@ -100,7 +106,7 @@ function fromFileSite(event, name, strategy) {
     const response = url.origin === SCOPE.origin ? await withoutFallbackFrame(url, withoutFallbackPage(url, answer)) : answer;
     if (response.ok && (response.type === 'cors' || response.type === 'basic')) {
       const copy = response.clone();
-      stored = cache.then(open => open && open.put(request, copy)).catch(() => warnCacheUnavailable());
+      stored = cache.then(open => open && open.put(request, copy)).catch(cacheWriteFailed);
     }
     return response;
   });
@@ -232,7 +238,7 @@ self.addEventListener('fetch', event => {
     // Answer at once and store the copy meanwhile: the page sees the bytes as they
     // arrive (the shell's download progress), not only once the whole file is stored.
     if (response.ok && response.type === 'basic' && assets)
-      event.waitUntil(assets.put(request, response.clone()).catch(() => warnCacheUnavailable()));
+      event.waitUntil(assets.put(request, response.clone()).catch(cacheWriteFailed));
     return response;
   })());
 });

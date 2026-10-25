@@ -432,6 +432,8 @@ export default {
   'Fit page to screen': 'Seite an Bildschirm anpassen',
   Fit: 'Anpassen',
   'Could not load template': 'Die Vorlage konnte nicht geladen werden',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} Seiten',
   'No templates available.': 'Keine Vorlagen verfügbar.',
   'Search templates': 'Vorlagen durchsuchen',

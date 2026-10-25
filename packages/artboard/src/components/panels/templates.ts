@@ -5,7 +5,7 @@ import { editor } from '../../store/editorStore.svelte'
 import { locale, t } from '../../i18n'
 import { inlineTemplateImages } from '../../utils/inlineImages'
 import type { TemplateLibrary } from '../config'
-import { choiceDialog, toast } from '../overlays.svelte'
+import { choiceDialog, missingPictures, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
@@ -76,7 +76,11 @@ export async function restoreDesign(library: TemplateLibrary | undefined): Promi
   editor.stopTextEdit()
   editor.stopCrop()
   editor.stopEditPoints()
-  const template = await inlineTemplateImages(await library.load(id, locale.current))
+  const template = await inlineTemplateImages(
+    await library.load(id, locale.current),
+    fetch,
+    missingPictures,
+  )
   return !!(await keepContent(template))
 }
 

@@ -429,6 +429,8 @@ export default {
   'Fit page to screen': 'Sesuaikan halaman dengan layar',
   Fit: 'Pas',
   'Could not load template': 'Tidak dapat memuat template',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} halaman',
   'No templates available.': 'Tidak ada template yang tersedia.',
   'Search templates': 'Cari template',

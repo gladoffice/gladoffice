@@ -432,6 +432,8 @@ export default {
   'Fit page to screen': 'Вписать страницу в экран',
   Fit: 'Вписать',
   'Could not load template': 'Не удалось загрузить шаблон',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': 'Страниц: {count}',
   'No templates available.': 'Нет доступных шаблонов.',
   'Search templates': 'Поиск шаблонов',

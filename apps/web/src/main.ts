@@ -91,6 +91,15 @@ const onStaleChunk = staleChunkHandler({
   storage: sessionStore(),
   dirty: hasUnsavedWork,
   online: () => navigator.onLine,
+  // past the service worker (it leaves a URL with a query to the network) and any cache
+  reachable: () =>
+    fetch(new URL(`sw.js?reachable=${Date.now()}`, document.baseURI), {
+      method: 'HEAD',
+      cache: 'no-store',
+    }).then(
+      () => true,
+      () => false,
+    ),
   reload: reloadForNewRelease,
   offer: () =>
     notify(() => t('newVersionReload'), false, {

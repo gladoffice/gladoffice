@@ -429,6 +429,8 @@ export default {
   'Fit page to screen': '페이지를 화면에 맞추기',
   Fit: '맞춤',
   'Could not load template': '템플릿을 불러올 수 없습니다',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '페이지 {count}개',
   'No templates available.': '사용할 수 있는 템플릿이 없습니다.',
   'Search templates': '템플릿 검색',

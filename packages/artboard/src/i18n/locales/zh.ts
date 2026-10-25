@@ -423,6 +423,8 @@ export default {
   'Fit page to screen': '适应屏幕',
   Fit: '适应',
   'Could not load template': '无法加载模板',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count}页',
   'No templates available.': '暂无可用模板。',
   'Search templates': '搜索模板',

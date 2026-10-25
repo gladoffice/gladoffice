@@ -7,6 +7,7 @@
  * State lives here so any code — store actions, keyboard shortcuts, the web
  * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them.
  */
+import { t } from '../i18n'
 
 export interface ToastAction {
   label: string
@@ -56,6 +57,20 @@ export function toast(message: string, opts: { action?: ToastAction; duration?: 
       if (overlays.toast?.id === id) overlays.toast = null
     },
     opts.duration ?? (opts.action ? 5000 : 2400),
+  )
+}
+
+/**
+ * A template opened or applied without some of its pictures, which did not download:
+ * they are empty frames now (docs/spec/quality.md, Bad networks).
+ */
+export function missingPictures(urls: string[]): void {
+  toast(
+    t(
+      'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+      { count: urls.length },
+    ),
+    { duration: 8000 },
   )
 }
 

@@ -13,7 +13,14 @@ function memoryStorage() {
   }
 }
 
-function setup(options: { dirty?: boolean; online?: boolean; storage?: Storage | null } = {}) {
+function setup(
+  options: {
+    dirty?: boolean
+    online?: boolean
+    storage?: Storage | null
+    reachable?: () => Promise<boolean>
+  } = {},
+) {
   const reload = vi.fn()
   const offer = vi.fn()
   const storage = options.storage === undefined ? memoryStorage() : options.storage
@@ -23,6 +30,7 @@ function setup(options: { dirty?: boolean; online?: boolean; storage?: Storage |
       storage: storage ?? undefined,
       dirty: () => options.dirty ?? false,
       online: () => options.online ?? true,
+      ...(options.reachable ? { reachable: options.reachable } : {}),
       reload,
       offer,
     })
@@ -30,6 +38,21 @@ function setup(options: { dirty?: boolean; online?: boolean; storage?: Storage |
 }
 
 describe('stale chunks', () => {
+  it('a failed chunk while the host cannot be reached neither reloads nor offers a reload', async () => {
+    // the browser says online, but the connection is down: not a new release
+    let up = false
+    const { reload, offer, storage, page } = setup({ reachable: async () => up })
+    const handle = page('build')
+    await handle()
+    expect(reload).not.toHaveBeenCalled()
+    expect(offer).not.toHaveBeenCalled()
+    expect(storage!.getItem('gladoffice-stale-build-reload')).toBeNull()
+    // once the host answers, a chunk that still fails is a release
+    up = true
+    await handle()
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
   it('a failed chunk reloads once per build and session', () => {
     const { reload, offer, page } = setup()
     const first = page('1.0.0 (abc) /assets/index-A.js')

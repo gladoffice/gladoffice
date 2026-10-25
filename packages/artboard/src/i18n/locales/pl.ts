@@ -433,6 +433,8 @@ export default {
   'Fit page to screen': 'Dopasuj stronę do ekranu',
   Fit: 'Dopasuj',
   'Could not load template': 'Nie można wczytać szablonu',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': 'Strony: {count}',
   'No templates available.': 'Brak dostępnych szablonów.',
   'Search templates': 'Szukaj szablonów',

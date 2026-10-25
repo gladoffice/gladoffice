@@ -430,6 +430,8 @@ export default {
   'Fit page to screen': 'पेज को स्क्रीन में फ़िट करें',
   Fit: 'फ़िट',
   'Could not load template': 'टेम्पलेट लोड नहीं हो सका',
+  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} पेज',
   'No templates available.': 'कोई टेम्पलेट उपलब्ध नहीं।',
   'Search templates': 'टेम्पलेट खोजें',

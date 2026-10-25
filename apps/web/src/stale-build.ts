@@ -52,19 +52,35 @@ export interface StaleChunkOptions {
   /** whether any open file has unsaved changes */
   dirty(): boolean
   online(): boolean
+  /**
+   * Whether the host answers at all. A browser that says it is online can still have
+   * lost its connection: then a failed chunk is a network failure, not a release.
+   */
+  reachable?(): Promise<boolean>
   reload(): void
   /** show the notice with Reload */
   offer(): void
 }
 
-/** What the shell does on a failed chunk; it acts once per page, however many fail. */
-export function staleChunkHandler(options: StaleChunkOptions): () => void {
+/**
+ * What the shell does on a failed chunk; it acts once per page, however many fail. Offline
+ * or with the host out of reach it does nothing: the editor shows its own error, and a
+ * later failure, once the host answers, is handled then.
+ */
+export function staleChunkHandler(options: StaleChunkOptions): () => void | Promise<void> {
   let handled = false
+  const act = () => {
+    if (!options.dirty() && claimReload(options.storage, options.build)) options.reload()
+    else options.offer()
+  }
   return () => {
     // Offline the chunk is simply not cached; a reload would not bring it.
     if (handled || !options.online()) return
     handled = true
-    if (!options.dirty() && claimReload(options.storage, options.build)) options.reload()
-    else options.offer()
+    if (!options.reachable) return act()
+    return options.reachable().then(
+      (answered) => (answered ? act() : void (handled = false)),
+      () => void (handled = false),
+    )
   }
 }
