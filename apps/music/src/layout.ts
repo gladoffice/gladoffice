@@ -5,7 +5,6 @@ import {
   TICKS_PER_QUARTER,
   parseKey,
   sectionContexts,
-  notesTracks,
   type Bar,
   type ChordSlot,
   type MusicDoc,
@@ -274,30 +273,8 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
   })
 }
 
-export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
-  const tracks = notesTracks(doc)
-  if (!tracks.length) return []
-  const bars: FlowBar[] = doc.sections.flatMap((section) => {
-    const contexts = sectionNotation(doc, section)
-    return section.bars.map((bar, i) => ({
-      ...contexts[i]!,
-      section: section.id,
-      sectionName: section.name,
-      sectionStart: i === 0,
-      bar: i + 1,
-      events: tracks.map((t) => trackBarEvents(doc, bar, t.id, contexts[i]!.ticks)),
-      chords: bar.chords ?? [],
-    }))
-  })
-  return flowSystems(
-    bars,
-    tracks.map((t) => ({ track: t.id, clef: clefFor(doc, t.id), tieIn: false })),
-    width,
-  )
-}
-
-/** Cursor grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
-export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
+/** The bar's time grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
+function timeGrid(bar: DrawnBar, barTicks: number): [number, number][] {
   const at = new Map<number, number>()
   for (const staff of bar.staves)
     for (const e of staff.events) {
@@ -306,11 +283,27 @@ export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
     }
   if (!at.has(0)) at.set(0, bar.notesX)
   at.set(barTicks, bar.x + bar.width)
-  const grid = [...at.entries()].sort((a, b) => a[0] - b[0])
+  return [...at.entries()].sort((a, b) => a[0] - b[0])
+}
+
+/** The x of a tick on the bar's time grid. */
+export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
+  const grid = timeGrid(bar, barTicks)
   for (let i = 0; i < grid.length - 1; i++) {
     const [t0, x0] = grid[i]!,
       [t1, x1] = grid[i + 1]!
     if (tick < t1) return x0 + ((Math.max(tick, t0) - t0) / (t1 - t0)) * (x1 - x0)
   }
   return bar.x + bar.width
+}
+
+/** The tick at an x on the bar's time grid (the inverse of `cursorX`). */
+export function tickAtX(bar: DrawnBar, x: number, barTicks: number): number {
+  const grid = timeGrid(bar, barTicks)
+  for (let i = 0; i < grid.length - 1; i++) {
+    const [t0, x0] = grid[i]!,
+      [t1, x1] = grid[i + 1]!
+    if (x < x1) return x1 > x0 ? t0 + (Math.max(0, x - x0) / (x1 - x0)) * (t1 - t0) : t0
+  }
+  return barTicks
 }

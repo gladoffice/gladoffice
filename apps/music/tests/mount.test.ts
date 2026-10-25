@@ -130,11 +130,6 @@ describe('music editor', () => {
     })
     try {
       flushSync()
-      const melody = [...host.querySelectorAll<HTMLButtonElement>('.music-views button')].find(
-        (button) => button.textContent?.trim() === en.viewMelody,
-      )!
-      melody.click()
-      flushSync()
       const score = host.querySelector<HTMLElement>('.music-score')!
       score.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
       flushSync()
@@ -292,30 +287,30 @@ describe('music editor', () => {
 })
 
 describe('music score view', () => {
-  it('music editor opens in the full score and remembers the view per document', async () => {
+  it('music editor shows accompaniment by default and remembers the toggle per document', async () => {
     localStorage.clear()
     const open = async (id: string) => {
       const host = document.body.appendChild(document.createElement('div'))
       const handle = await mountEditor(host, context({ ...musicFile(sampleBytes), id }))
-      const button = (name: string) =>
-        [...host.querySelectorAll<HTMLButtonElement>('.music-views button')].find(
-          (b) => b.textContent?.trim() === name,
-        )!
-      return { handle, button }
+      const toggle = () => host.querySelector<HTMLButtonElement>('.music-accompaniment')!
+      return { handle: handle as typeof handle & { showAccompaniment: () => boolean }, toggle }
     }
-    // no stored choice: the full score
+    // no stored choice: shown
     const first = await open('song-1')
-    expect(first.button(en.viewFull).getAttribute('aria-pressed')).toBe('true')
-    first.button(en.viewMelody).click()
+    expect(first.toggle().getAttribute('aria-pressed')).toBe('true')
+    expect(first.handle.showAccompaniment()).toBe(true)
+    first.toggle().click()
     flushSync()
-    expect(first.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
+    expect(first.toggle().getAttribute('aria-pressed')).toBe('false')
+    expect(first.handle.showAccompaniment()).toBe(false)
+    expect(localStorage.getItem('gladoffice-music-accompaniment:song-1')).toBe('off')
     first.handle.dispose()
-    // the same document opens in the melody score again; another one in the full score
+    // the same document opens with it hidden again; another one shows it
     const again = await open('song-1')
-    expect(again.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
+    expect(again.toggle().getAttribute('aria-pressed')).toBe('false')
     again.handle.dispose()
     const other = await open('song-2')
-    expect(other.button(en.viewFull).getAttribute('aria-pressed')).toBe('true')
+    expect(other.toggle().getAttribute('aria-pressed')).toBe('true')
     other.handle.dispose()
   })
 })

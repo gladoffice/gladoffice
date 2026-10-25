@@ -34,7 +34,6 @@
     apply,
     tab = $bindable('tracks'),
     markTarget,
-    marksReadOnly,
     runMarks,
   }: {
     controller: MusicController
@@ -44,7 +43,6 @@
     tab?: 'tracks' | 'master' | 'song' | 'marks'
     /** what the Marks tab edits: the shown track and the selection */
     markTarget: MarkTarget | null
-    marksReadOnly: boolean
     runMarks: (ops: MarkOp[] | null, refused: MusicKey) => void
   } = $props()
 
@@ -319,7 +317,7 @@
       {/if}
     </div>
   {:else if tab === 'marks'}
-    <MarksPanel {strings} target={markTarget} readOnly={marksReadOnly} run={runMarks} />
+    <MarksPanel {strings} target={markTarget} run={runMarks} />
   {:else}
     <div class="music-panel-body" role="tabpanel">
       <label class="music-field wide">

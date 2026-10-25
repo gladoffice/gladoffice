@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The full score (docs/spec/music.md, Full score): every track on a staff, the
-// accompaniment from the arranger, the drums on one percussion staff.
+// The one score (docs/spec/music.md, One score): every track on a staff, the
+// accompaniment from the arranger, the drums on one percussion staff, the form written once.
 import { describe, expect, it } from 'vitest'
 import {
   applyMusicOps,
@@ -10,7 +10,7 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
-import { fullScore, layoutFull } from '../src/full-score'
+import { fullScore, layoutScore } from '../src/full-score'
 import { MARGIN } from '../src/layout'
 import type { StaffEvent } from '../src/staff-events'
 
@@ -128,7 +128,7 @@ describe('music full score', () => {
     expect(score.bars[10]).toMatchObject({ section: { id: 'a' }, bar: 1, pass: 1 })
   })
 
-  it('music full score splits auto tracks at changing bar lengths', () => {
+  it('music score splits auto tracks at changing bar lengths', () => {
     const doc = newScore()
     doc.schema = 2
     doc.sections[0]!.bars = [
@@ -144,15 +144,40 @@ describe('music full score', () => {
       ).toEqual([48, 144, 192])
     expect(score.staves.find((s) => s.id === 'pad')!.bars[0]![0]!.tie).toBe(true)
     expect(
-      layoutFull(doc, 900)
+      layoutScore(doc, 900)
         .flatMap((s) => s.spec.bars)
         .map((b) => b.ticks),
     ).toEqual([48, 144, 192])
   })
 
-  it('music full score fits every system in the page', () => {
+  it("music score draws auto tracks with the arranger's pitches at each written bar's first pass", () => {
+    const repeated = applyMusicOps(doc(), [{ op: 'set_form', form: ['intro', 'a', 'a', 'b'] }]) as {
+      doc: MusicDoc
+    }
+    const timeline = fullScore(repeated.doc)
+    const systems = layoutScore(repeated.doc, 1100)
+    const bars = systems.flatMap((s) => s.spec.bars)
+    // the form is written once: every section's bars, A' included though the form skips it
+    expect(bars).toHaveLength(27)
+    const pad = systems[0]!.spec.staves.findIndex((st) => st.track === 'pad')
+    expect(systems[0]!.spec.staves[pad]!.light).toBe(true)
+    // A's first bar shows what its first pass (timeline bar 2) plays
+    const a1 = bars.findIndex((b) => b.section === 'a' && b.bar === 1)
+    expect(bar(bars[a1]!.events[pad]!)).toEqual(bar(staff(timeline, 'pad').bars[2]!))
+    // A' is never played: rests
+    const skipped = bars.find((b) => b.section === bars.at(-1)!.section)!
+    expect(skipped.events[pad]!.every((e) => e.pitches === null)).toBe(true)
+  })
+
+  it('music score hides accompaniment when the toggle is off', () => {
+    const systems = layoutScore(doc(), 1100, false)
+    expect(systems[0]!.spec.staves.map((st) => st.track)).toEqual(['melody', 'low'])
+    expect(systems[0]!.spec.staves.some((st) => st.light)).toBe(false)
+  })
+
+  it('music score fits every system in the page', () => {
     for (const width of [1100, 900, 640]) {
-      const systems = layoutFull(doc(), width)
+      const systems = layoutScore(doc(), width)
       expect(systems.reduce((n, s) => n + s.bars.length, 0)).toBe(27)
       for (const s of systems) {
         expect(s.spec.width).toBeLessThanOrEqual(width)

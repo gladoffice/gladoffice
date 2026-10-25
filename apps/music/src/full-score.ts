@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The full score (docs/spec/music.md, Full score): every track on a staff, bar by bar
- * along the form. Notes tracks as written; pad, arpeggio and bass from the arranger's
- * events; the drum tracks merged onto one percussion staff. Read-only.
+ * The one score (docs/spec/music.md, One score). `fullScore` puts every track on a staff
+ * along the played timeline: notes tracks as written; pad, arpeggio and bass from the
+ * arranger's events; the drum tracks merged onto one percussion staff. `layoutScore`
+ * draws the form as written, each bar with its first pass's accompaniment.
  */
 import {
   arrange,
   fillTicks,
+  notesTracks,
   TICKS_PER_QUARTER,
   type ArrangedEvent,
   type MusicDoc,
@@ -239,39 +241,71 @@ export function fullScore(doc: MusicDoc): FullScore {
   return { bars, staves }
 }
 
-/** The full score in systems `width` pixels wide (the page's content box). */
-export function layoutFull(doc: MusicDoc, width: number): LaidSystem[] {
-  const score = fullScore(doc)
-  const contexts = new Map(doc.sections.map((s) => [s.id, sectionNotation(doc, s)]))
-  const flow: FlowBar[] = score.bars.map((t, i) => ({
-    ...contexts.get(t.section.id)![t.bar - 1]!,
-    key: t.key,
-    timeSig: t.timeSig,
-    ticks: t.beats * TICKS_PER_QUARTER,
-    marks: (({ tempo, tempoAt }) => ({ tempo, ...(tempoAt ? { tempoAt } : {}) }))(
-      contexts.get(t.section.id)![t.bar - 1]!.marks,
+/** The rests of a bar the form never plays. */
+const restBar = (ticks: number): StaffEvent[] =>
+  fillTicks(ticks).map((dur) => ({ pitches: null, dur }))
+
+/**
+ * The score in systems `width` pixels wide (docs/spec/music.md, One score): the form as
+ * written, each bar once; notes tracks as written and, with `accompaniment`, the auto
+ * tracks from the arranger's events of the bar's first pass, in a lighter ink.
+ */
+export function layoutScore(doc: MusicDoc, width: number, accompaniment = true): LaidSystem[] {
+  const hasAuto = accompaniment && doc.tracks.some((t) => t.kind === 'auto')
+  const score = hasAuto ? fullScore(doc) : null
+  const staves: FullStaff[] = score
+    ? score.staves
+    : notesTracks(doc).map((track) => ({
+        id: track.id,
+        track: track.id,
+        kind: 'notes' as const,
+        clef: clefFor(doc, track.id),
+        label: { track: track.id },
+        bars: [],
+      }))
+  if (!staves.length) return []
+  /** each written bar's first pass in the timeline, -1 when the form never plays it */
+  const passes = doc.sections.flatMap((section) =>
+    section.bars.map(
+      (_, i) => score?.bars.findIndex((t) => t.section.id === section.id && t.bar === i + 1) ?? -1,
     ),
-    endingStart: false,
-    endingEnd: false,
-    repeatPass: Math.max(t.repeatPass, t.pass + 1),
-    section: t.section.id,
-    sectionName: t.section.name,
-    sectionStart:
-      i === 0 ||
-      t.section.id !== score.bars[i - 1]!.section.id ||
-      t.pass !== score.bars[i - 1]!.pass ||
-      t.repeatPass !== score.bars[i - 1]!.repeatPass,
-    bar: t.bar,
-    events: score.staves.map((s) => s.bars[i]!),
-    chords: t.section.bars[t.bar - 1]!.chords ?? [],
-  }))
-  const staves: StaffSpec[] = score.staves.map((s) => ({
+  )
+  let index = 0
+  const flow: FlowBar[] = doc.sections.flatMap((section) => {
+    const contexts = sectionNotation(doc, section)
+    return section.bars.map((bar, i) => {
+      const at = index++
+      const pass = passes[at]!
+      // a tie into the next pass is kept only when that is the next written bar
+      const tiesOn = passes[at + 1] === pass + 1 && pass >= 0
+      const ticks = contexts[i]!.ticks
+      return {
+        ...contexts[i]!,
+        section: section.id,
+        sectionName: section.name,
+        sectionStart: i === 0,
+        bar: i + 1,
+        events: staves.map((staff) => {
+          if (staff.kind === 'notes') return trackBarEvents(doc, bar, staff.track, ticks)
+          if (pass < 0) return restBar(ticks)
+          const events = staff.bars[pass]!
+          const last = events.at(-1)
+          if (tiesOn || !last?.tie) return events
+          const { tie: _tie, ...untied } = last
+          return [...events.slice(0, -1), untied]
+        }),
+        chords: bar.chords ?? [],
+      }
+    })
+  })
+  const specs: StaffSpec[] = staves.map((s) => ({
     track: s.track,
     clef: s.clef,
     tieIn: false,
     ...(s.id !== s.track || s.kind === 'drums' ? { staff: s.id } : {}),
     ...(s.label === null ? { label: false } : {}),
     ...(s.id.endsWith(':low') ? { grandLower: true } : {}),
+    ...(s.kind !== 'notes' ? { light: true } : {}),
   }))
-  return flowSystems(flow, staves, width)
+  return flowSystems(flow, specs, width)
 }

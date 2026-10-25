@@ -8,8 +8,7 @@ import {
   type InstrumentPreset,
   type NoteEvent,
 } from '@gladoffice/music-core'
-import { fullScore, layoutFull } from '../src/full-score'
-import { layoutScore } from '../src/layout'
+import { fullScore, layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
 import { staffVoices, fromNote } from '../src/staff-events'
 
@@ -45,7 +44,7 @@ function score(bars: Bar[], preset?: InstrumentPreset) {
   return doc
 }
 function render(doc: ReturnType<typeof score>, full = false, width = 2000) {
-  const systems = (full ? layoutFull : layoutScore)(doc, width)
+  const systems = layoutScore(doc, width, full)
   const results = systems.map((s) => {
     const target = document.createElement('div')
     document.body.append(target)
@@ -159,7 +158,7 @@ describe('music schema 4 notation', () => {
   it('music notation draws a drum-voice notes track on a percussion staff', () => {
     const doc = score([bar([n(49, 4), n(49, 4, { chord: [57] }), n(null, 4), n(49, 4)])], 'crash')
     doc.global.key = 'D major'
-    for (const systems of [layoutScore(doc, 2000), layoutFull(doc, 2000)]) {
+    for (const systems of [layoutScore(doc, 2000, false), layoutScore(doc, 2000)]) {
       const s = systems[0]!.spec
       const k = s.staves.findIndex((st) => st.track === 'melody')
       expect(s.staves[k]!.clef).toBe('percussion')

@@ -25,21 +25,18 @@
   let {
     strings,
     target,
-    readOnly,
     run,
   }: {
     strings: MusicStrings
     /** the shown track and the selected events; null without a selection */
     target: MarkTarget | null
-    /** the full score: marks are edited in the melody score */
-    readOnly: boolean
     /** apply the ops as one undoable step, or explain why there are none */
     run: (ops: MarkOp[] | null, refused: MusicKey) => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const current = $derived(target ? currentMarks(target) : null)
-  const off = $derived(readOnly || !target)
+  const off = $derived(!target)
   let word = $state('')
   let rehearsal = $state('')
   const nextMark = $derived(target ? nextRehearsal(target.doc, target.track) : 'A')
@@ -80,7 +77,7 @@
 
 <div class="music-panel-body music-marks" role="tabpanel">
   <p class="music-marks-hint">
-    {readOnly ? t('fullReadOnly') : target ? t('marksHelp') : t('marksHint')}
+    {target ? t('marksHelp') : t('marksHint')}
   </p>
 
   <h3>{t('marksOnNotes')}</h3>

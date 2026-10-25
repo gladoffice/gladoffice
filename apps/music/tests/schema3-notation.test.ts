@@ -3,8 +3,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { newScore, type Bar, type NoteEvent } from '@gladoffice/music-core'
 import { scoreText } from '../src/agent/surface'
-import { layoutFull } from '../src/full-score'
-import { layoutScore } from '../src/layout'
+import { layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
 
 beforeAll(() => {
@@ -38,7 +37,7 @@ function score(bars: Bar[]) {
   return doc
 }
 function render(doc: ReturnType<typeof score>, full = false, width = 2000) {
-  const systems = (full ? layoutFull : layoutScore)(doc, width)
+  const systems = layoutScore(doc, width, full)
   const results = systems.map((s) => {
     const target = document.createElement('div')
     document.body.append(target)

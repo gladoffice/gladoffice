@@ -10,8 +10,8 @@ import {
   type Bar,
   type NoteEvent,
 } from '@gladoffice/music-core'
-import { layoutFull, fullScore } from '../src/full-score'
-import { cursorX, layoutScore } from '../src/layout'
+import { fullScore, layoutScore } from '../src/full-score'
+import { cursorX } from '../src/layout'
 import { barsAt, loopRange, playbackAt } from '../src/loop'
 import { drawSystem, staveNotes } from '../src/notation'
 import { fromNote } from '../src/staff-events'
@@ -48,7 +48,7 @@ function score(bars: Bar[]) {
   return doc
 }
 function render(doc: ReturnType<typeof score>, full = false, width = 2000) {
-  const systems = (full ? layoutFull : layoutScore)(doc, width)
+  const systems = layoutScore(doc, width, full)
   const results = systems.map((s) => {
     const target = document.createElement('div')
     document.body.append(target)
@@ -200,28 +200,25 @@ describe('schema 2 notation', () => {
       expect(bars[0]!.staves[0]!.events[0]!.ticks).toBe(48)
     })
   })
-  it('music notation draws voltas and repeat barlines only in the melody score', () => {
+  it('music notation draws voltas and repeat barlines', () => {
     const doc = score([
       bar([n(60, 1)], { repeatStart: true, segno: true }),
       bar([n(62, 1)], { repeatEnd: 2, ending: [1], jump: 'ds', fine: true }),
       bar([n(64, 1)], { ending: [2], coda: true, toCoda: true }),
     ])
-    const written = render(doc)
-    for (const text of ['1.', '2.', 'D.S.', 'Fine', 'To Coda'])
-      expect(written.target.textContent).toContain(text)
-    expect(
-      [...written.target.querySelectorAll('.vf-stavebarline path')].filter((p) =>
-        p.getAttribute('d')?.includes('A'),
-      ).length,
-    ).toBeGreaterThanOrEqual(4)
-    const full = render(doc, true)
-    expect(full.target.textContent).not.toContain('D.S.')
-    expect(
-      [...full.target.querySelectorAll('.vf-stavebarline path')].filter((p) =>
-        p.getAttribute('d')?.includes('A'),
-      ),
-    ).toHaveLength(0)
-    expect(full.bars.length).toBe(arrange(doc).bars.length)
+    // with or without the accompaniment, the form is written once with its signs
+    for (const full of [false, true]) {
+      const written = render(doc, full)
+      for (const text of ['1.', '2.', 'D.S.', 'Fine', 'To Coda'])
+        expect(written.target.textContent).toContain(text)
+      expect(
+        [...written.target.querySelectorAll('.vf-stavebarline path')].filter((p) =>
+          p.getAttribute('d')?.includes('A'),
+        ).length,
+      ).toBeGreaterThanOrEqual(4)
+      expect(written.bars.length).toBe(3)
+    }
+    expect(arrange(doc).bars.length).toBeGreaterThan(3)
   })
   it('music notation draws dynamics, hairpins, articulations and pedal marks', () => {
     both(
@@ -271,7 +268,7 @@ describe('schema 2 notation', () => {
       expect(results[0]!.target.textContent).toContain('rit.')
     }
   })
-  it('music full score keeps schema 2 notation in expanded bars', () => {
+  it('music score keeps schema 2 notation in a repeated bar written once', () => {
     const doc = score([
       bar(
         [
@@ -286,11 +283,11 @@ describe('schema 2 notation', () => {
     ])
     const reopened = parseMusicFile(serialize(doc))
     const { target, bars } = render(reopened, true)
-    expect(bars).toHaveLength(2)
-    expect(target.querySelectorAll('[data-track="melody"] .vf-tuplet')).toHaveLength(2)
+    expect(bars).toHaveLength(1)
+    expect(target.querySelectorAll('[data-track="melody"] .vf-tuplet')).toHaveLength(1)
     expect(
       target.querySelectorAll('[data-track="melody"] .vf-stavenote .vf-stavenote'),
-    ).toHaveLength(2)
+    ).toHaveLength(1)
     expect(fullScore(reopened).staves[0]!.bars[1]![1]).toMatchObject({
       pitches: [60, 64, 67],
       tuplet: { n: 3 },
@@ -313,9 +310,9 @@ describe('schema 2 notation', () => {
       expect(cursorX(bars[at.index]!, at.tick, 144)).toBeGreaterThan(
         bars[1]!.staves[0]!.events[0]!.x,
       )
-      const loop = loopRange(doc, full ? 'full' : 'melody', { from: 1, to: 1 })
+      const loop = loopRange(doc, { from: 1, to: 1 })
       expect(loop).toEqual({ start: 2, end: 5 })
-      expect(barsAt(doc, full ? 'full' : 'melody', loop)).toEqual({ from: 1, to: 1 })
+      expect(barsAt(doc, loop)).toEqual({ from: 1, to: 1 })
     }
   })
   it('music surface reads schema 2 notes, voices and bar changes', () => {

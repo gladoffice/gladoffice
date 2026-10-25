@@ -4,7 +4,8 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { newScore, parseKey, parseMusicFile, type NoteEvent } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
-import { layoutScore, MARGIN } from '../src/layout'
+import { MARGIN } from '../src/layout'
+import { layoutScore } from '../src/full-score'
 import { drawSystem, STAVE_Y, staveNotes, type SystemSpec } from '../src/notation'
 import { fromNote } from '../src/staff-events'
 
@@ -65,7 +66,7 @@ function draw(spec: SystemSpec) {
 }
 
 describe('music layout', () => {
-  it('auto-only scores have a finite empty melody layout', () => {
+  it('auto-only scores show their accompaniment staves', () => {
     const score = newScore()
     score.tracks = score.tracks.filter((track) => track.kind === 'auto')
     const systems = layoutScore(parseMusicFile(JSON.stringify(score)), 800)
@@ -76,12 +77,14 @@ describe('music layout', () => {
         expect(Number.isFinite(bar.width)).toBe(true)
       }
     }
-    expect(systems).toEqual([])
+    expect(systems.length).toBeGreaterThan(0)
+    expect(systems[0]!.spec.staves.every((st) => st.light)).toBe(true)
+    expect(layoutScore(parseMusicFile(JSON.stringify(score)), 800, false)).toEqual([])
   })
 
   it('lays every system out within the page and gives every notes track a staff', () => {
     for (const width of [1100, 900, 640, 400]) {
-      const systems = layoutScore(doc(), width)
+      const systems = layoutScore(doc(), width, false)
       for (const s of systems) {
         expect(s.spec.width).toBeLessThanOrEqual(width)
         const last = s.spec.bars.at(-1)!
@@ -161,7 +164,7 @@ describe('music notation', () => {
   })
 
   it('draws one staff per notes track, the beats lined up', () => {
-    const systems = layoutScore(doc(), 1100)
+    const systems = layoutScore(doc(), 1100, false)
     const { svg, bars } = draw(systems[0]!.spec)
     expect(svg.querySelectorAll('[data-track="melody"]').length).toBe(bars.length)
     expect(svg.querySelectorAll('[data-track="low"]').length).toBe(bars.length)
@@ -174,10 +177,9 @@ describe('music notation', () => {
 })
 
 describe('music playback cursor', () => {
-  it('at beat 1 of every bar the cursor is at the bar first note, in both views', async () => {
-    const { layoutFull } = await import('../src/full-score')
+  it('at beat 1 of every bar the cursor is at the bar first note', async () => {
     const { cursorX } = await import('../src/layout')
-    for (const systems of [layoutScore(doc(), 1100), layoutFull(doc(), 1100)]) {
+    for (const systems of [layoutScore(doc(), 1100, false), layoutScore(doc(), 1100)]) {
       let checked = 0
       for (const system of systems) {
         const { bars } = draw(system.spec)

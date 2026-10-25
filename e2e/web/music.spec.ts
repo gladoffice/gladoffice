@@ -91,8 +91,8 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
     expect(box.x + box.width).toBeLessThanOrEqual(page_.x + page_.width + 1)
   }
 
-  // the full score (the default): every track on a staff, the drums on one percussion staff
-  await expect(music.getByRole('button', { name: 'Full score' })).toHaveAttribute(
+  // one score: every track on a staff, the drums on one percussion staff
+  await expect(music.getByRole('button', { name: 'Accompaniment' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -116,7 +116,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
     }
   })
   await page.mouse.click(bass.x, bass.y)
-  await expect(music.locator('.music-hint')).toContainText('chord symbols')
+  await expect(music.locator('.music-hint')).toContainText('generated from the chords and pattern')
 
   // bars: a click on a bar number selects it, Shift-click a range; Loop loops them
   const numbers = music.locator('.music-bar-number')
@@ -138,7 +138,6 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await music.getByRole('button', { name: /^Loop/ }).click()
   await expect(music.locator('.music-loop-band')).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await music.getByRole('button', { name: 'Melody score' }).click()
 
   // play: the cursor appears and the clock moves
   await music.getByRole('button', { name: 'Play' }).click()
