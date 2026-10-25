@@ -1784,10 +1784,10 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
   composer, tempo, key, time signature); the Marks tab (Editing marks).
-- **Transport**: play, stop, loop, tempo. Playback renders in a module Worker (same
-  origin, `worker-src 'self'`) and plays through one `AudioBufferSourceNode`. After an
-  edit the next render replaces the buffer; playing continues from the same place, in the
-  loop too. Render and Worker failures stop playback, clear the busy state, reject pending
+- **Transport**: play, stop, loop, a position scrubber, tempo. Playback renders in a
+  module Worker (same origin, `worker-src 'self'`) and plays through
+  `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
+  replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
   sample requests and WAV exports, and show a message explaining how to retry; out-of-range
   numeric settings block synthesis while the score stays open for correction.
   Stop and disposal cancel Play even while it awaits audio activation or the first render.
@@ -1822,6 +1822,66 @@ playback inside the loop`.
   light/dark tokens; the paper, notation ink and paper edge stay fixed.
 - **AI**: the toolbar entry opens the shell's shared agent dock through the music
   agent surface (see Agent surface).
+
+### Progressive playback
+
+Opening a long piece (the library's Canon: 4.5 minutes, six tracks) or changing a
+track's instrument used to mean seconds of silence after Play: the Worker rendered the
+whole piece before the first sample played. Now:
+
+- **Preloading.** The player asks the Worker for the data files of the score's presets
+  (`loadDataFor`) as soon as the score opens and as soon as a preset changes, before the
+  render's debounce and before Play.
+- **Quick or progressive.** The Worker renders at once (`MusicRenderer.update`) when
+  that is little work: at most 20 s of new segments, and a patch of the last render or a
+  piece of at most 20 s. Anything bigger renders progressively
+  (`MusicRenderer.progressive`): chunks in time order, the first one 1 s long, doubling
+  up to 8 s, each posted as soon as it is ready. The Worker takes up newer requests
+  between chunks, so an edit or a seek does not wait for a whole render.
+- **Exact chunks.** A progressive render from the start adds the segments in the same
+  order as the full rebuild (by start, then track order), runs the reverb on from its
+  state and the compressor on from its detector state, so every chunk equals the same
+  slice of `update`'s output to the bit. After its last chunk the renderer holds the
+  same state as after `update`, so later edits patch it (Incremental rendering).
+- **From the play position.** When playback wants sound later in the piece (Play after
+  a seek, an edit while playing), the Worker first renders from there: the reverb and
+  the compressor start at rest 1.5 × the reverb's tail plus 1 s earlier, which matches
+  the full render to below −90 dB, like an incremental edit. It then renders the whole
+  piece exactly from the start, which replaces those samples; WAV and the other exports
+  always wait for the exact render. Within that warm-up of the start, it renders from the
+  start.
+- **Playing chunks.** The player plays as soon as the render covers 0.5 s from the play
+  position (with a loop: the whole loop), one node per chunk, scheduled back to back on
+  the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
+  join sample for sample). A finished render plays from one buffer. A new render takes
+  over from the old audio at the same place once it covers the playhead; until then the
+  old audio plays on.
+- **Feedback.** While Play is on and there is no audio at the play position yet (the
+  first render, an instrument change, a seek far ahead, a render that falls behind),
+  the Play button shows a busy state: a spinner, `aria-busy`, and the label and name
+  “Preparing sound…”. Sound starts by itself when it is ready; pressing the button
+  again stops. Play is never silent without this indication.
+- **Targets.** From Play to sound under 300 ms with the data files cached, and under
+  about 1 s on first use (Performance).
+
+### Seeking
+
+- **Scrubber.** The transport has a position slider (`role=slider`, name “Playback
+  position”, `aria-valuetext` “m:ss of m:ss”) next to the clock, which shows the elapsed
+  and the total time. Clicking or dragging it seeks; Left and Right (or Down and Up)
+  step 1 s, Page Down and Page Up 10 s, Home and End go to the start and the end.
+- **Dragging the cursor.** In both views the playback cursor line has a grab handle a
+  few pixels wide; dragging it along a system moves the position to the bar and beat
+  under the pointer (the inverse of the cursor's grid, `tickAtX`), and the seek happens
+  on release. The bar-number strip, where a click selects bars, is above the staves and
+  keeps its rules. In the melody score a bar the form plays more than once seeks to the
+  time it plays nearest to the current position.
+- **Seeking while playing** continues from the new place; **seeking while stopped** sets
+  where Play starts, and the cursor shows there. Stop still returns to the start (or
+  the loop's start). Inside an active loop a seek is clamped to the loop.
+- **Rendering.** A seek to a place the render does not cover yet asks the Worker to
+  render from there first (Progressive playback), so sound starts there about as fast as
+  from the start.
 
 ### Full score
 
@@ -2007,6 +2067,24 @@ per sample; an unrolled feedback-delay-network reverb instead of the first FFT
 convolution (5 s for the sample); after an edit, only the changed span's reverb
 difference is computed (the reverb is linear), cut 1.5 × the decay after it ends.
 
+Playback latency (Progressive playback), measured 2026-10-25 on the library's Canon (4:32,
+six tracks) in headless Chromium, on this shared machine under a load average of 12-32
+(other agents' builds and OMR runs), from the click on Play to the first
+`AudioBufferSourceNode.start`, clicking as soon as the score is drawn:
+
+| What                                           | Before (one full render) | After (progressive) |
+| ---------------------------------------------- | ------------------------ | ------------------- |
+| Open the Canon, press Play, production preview | 29.3-30.5 s              | 159-161 ms          |
+| Piano → violin on a track, press Play, preview | 21.8-25.0 s              | 342-385 ms          |
+| Open the Canon, press Play, dev server         | 36.6 s                   | 139-366 ms          |
+| Piano → violin, press Play, dev server         | 22.4 s                   | 200-492 ms          |
+| Seek to 1:00 right after an instrument change  | (no seeking)             | 147-1,360 ms        |
+
+The four data files the Canon needs take 70-670 ms to fetch the first time (in parallel,
+before Play since they are preloaded); the whole render still takes 18-49 s here (the
+spectral strings), but it now runs behind playback. The e2e test logs the latency
+(`music Canon plays within a second, shows preparing, and seeks to 1:00`).
+
 ## Out of scope for phase 1
 
 Ties across bars in the UI, the MCP/CLI `music` domain, AI composing beyond the generic ops,
@@ -2143,6 +2221,20 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music export menu writes every format through the shell`
 - `music import cancellation and failure preserve the current score`
 - `music kinds route notation files and keep generic XML as text`
+
+- `music progressive render chunks equal the full render to the bit`
+- `music progressive render from the start leaves the renderer ready to patch an edit`
+- `music progressive render from a later place matches the full render below -90 dB`
+- `music progressive render with the compressor off equals the full render`
+- `music player preloads data files on open and on a preset change`
+- `music player plays the first chunk and schedules later chunks back to back`
+- `music player shows preparing until audio arrives and then plays by itself`
+- `music player seeks while playing and sets the start while stopped`
+- `music player clamps a seek to the active loop`
+- `music player asks the worker to render from a seek first`
+- `music render worker streams chunks for a long score and patches a small edit`
+- `music layout maps a cursor x back to its tick`
+- `music Canon plays within a second, shows preparing, and seeks to 1:00`
 - `music MIME types are available to file dialogs and MusicXML cannot be renamed as text`
 - `desktop music associations register each notation MIME type`
 

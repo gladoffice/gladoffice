@@ -37,6 +37,7 @@ it('the real render worker reports a zero-tempo failure and renders the correcte
   const reply = post.mock.calls[1]![0] as RenderReply
   expect(reply.id).toBe(2)
   if ('error' in reply) throw new Error(reply.error)
+  if (!('left' in reply)) throw new Error('expected the whole render at once')
   expect(reply.left.length).toBeGreaterThan(0)
   expect(reply.left.every(Number.isFinite)).toBe(true)
   expect(reply.right.every(Number.isFinite)).toBe(true)
