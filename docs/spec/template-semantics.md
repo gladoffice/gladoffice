@@ -760,7 +760,13 @@ its letters`.
 
 - **Sizes:** `sizes` is set where the translation does not fit at the original size:
   PowerPoint's shrink steps (`text/autofit.ts`), 92.5%, 85%, 77.5% and 70% of the
-  original, never smaller. Text that still does not fit at 70% is shortened by the
+  original, never smaller. On website and app pages with `autoLayout`, fit means the
+  actual HTML export at 1280, 768 and 390 px has no horizontal overflow, text past the
+  viewport or text clipped by a box (owner decision, 2026-10-25). Text may grow taller
+  than its stored box or the source: flow grows with its content. Shorten a failing
+  translation first, keeping meaning, house style and placeholders; only then change
+  its size. Absolute-layout pages keep the height and word-width checks below.
+  Text that still does not fit at 70% is shortened by the
   translator; a text that cannot be shortened enough (a name kept in Latin letters) is
   left out of the translation, in every language, so that box shows the original.
 - **Opening a template** in a language with a translation applies it: the texts
@@ -839,12 +845,20 @@ script fallbacks`.
   - `apply <dir>` checks each job (the checks above) and writes the translation files with
     their `fonts`; a job whose texts all stay writes one with empty `texts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW` renders every translated page
-    with the editor's renderer and reports each text that overflows: taller than its
-    box (and than the original text) or with a word wider than the box. `--fix-sizes`
+    with the editor's renderer. Absolute-layout pages report text taller than its
+    box (and than the original text) or with a word wider than the box. Website and app
+    pages with `autoLayout` instead measure the actual export at all three widths,
+    using the flow checks above, including unchanged text displaced by a translation.
+    Horizontal swipe rows are allowed, as in the auto-layout done-check.
+    `--fix-sizes` never shrinks flow text merely for growing taller. It
     gives overflowing texts `sizes` in the steps above (for zh-TW, its own sizes) and
     reports what still overflows; `--shots <dir>` keeps the renders. It measures every
     text the translation changes: its text, family or size. It runs one browser for all
     the ids it is given.
+    Acceptance (`src/translation-fit.test.ts`): `auto-layout translations grow without
+shrinking in website and app exports`, `translation fit checks every export width and
+reports clipped or offscreen text`, `fix-sizes repairs horizontal overflow in auto-layout
+exports`, `absolute-layout translations keep the original height limit`.
 - Acceptance: `a template opens in the reader's language`, `a template without a
 translation opens in its own language`, `a Chinese translation of a Latin-font
 template uses a CJK font`, `translated thumbnails`, `zh-TW is generated from the zh
