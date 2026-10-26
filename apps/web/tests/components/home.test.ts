@@ -28,7 +28,7 @@ import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
-import { createTab } from '../../src/lib/workspace.svelte'
+import { createTab, recent } from '../../src/lib/workspace.svelte'
 import { install } from '../../src/lib/install.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
@@ -39,6 +39,8 @@ let idle: IdleRequestCallback | undefined
 beforeEach(() => {
   localStorage.clear()
   vi.clearAllMocks()
+  recent.files = []
+  recent.loaded = false
   install.open = false
   vi.stubGlobal(
     'ResizeObserver',
@@ -349,4 +351,31 @@ it('Home uses its default layout when stored choices are invalid', async () => {
     component = undefined
     target.remove()
   }
+})
+
+it('Home recent search filters as typed with a plain inset magnifier', () => {
+  recent.loaded = true
+  recent.files = ['budget.txt', 'meeting.txt'].map((name) => ({
+    id: name,
+    name,
+    mimeType: 'text/plain',
+    bytes: new TextEncoder().encode(name),
+    lastModified: 0,
+  }))
+  const target = showHome()
+  const input = within(target).getByRole('searchbox', { name: 'Find a recent file' })
+  expect(target.querySelectorAll('.recent-file')).toHaveLength(2)
+  fireEvent.input(input, { target: { value: 'budget' } })
+  flushSync()
+  expect(target.querySelectorAll('.recent-file')).toHaveLength(1)
+  expect(target.querySelector('.recent-file-name')?.textContent).toBe('budget.txt')
+  const field = input.closest('label')!
+  expect(field.lastElementChild?.getAttribute('data-icon')).toBe('search')
+  expect(field.querySelector('button')).toBeNull()
+  fireEvent.input(input, { target: { value: 'missing' } })
+  flushSync()
+  expect(within(target).getByText('No matching files')).toBeTruthy()
+  fireEvent.input(input, { target: { value: '' } })
+  flushSync()
+  expect(target.querySelectorAll('.recent-file')).toHaveLength(2)
 })

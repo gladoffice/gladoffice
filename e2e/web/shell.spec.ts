@@ -401,15 +401,12 @@ test('the Design sizes menu opens on hover, survives the pointer gap and closes 
   await button.click()
   await expect(menu).toBeVisible()
   // Cross the actual visual gap, without an actionability wait consuming its close delay.
-  const pointer = await menu.evaluate((element) => {
-    const card = element.closest('.create-surface')!.getBoundingClientRect()
-    const box = element.getBoundingClientRect()
-    const item = element.querySelectorAll('button')[1].getBoundingClientRect()
-    return { x: box.x + 20, gap: (card.bottom + box.top) / 2, item: item.y + item.height / 2 }
-  })
-  await page.mouse.move(pointer.x, pointer.gap)
+  const anchor = (await button.boundingBox())!
+  const box = (await menu.boundingBox())!
+  const item = (await menu.getByRole('menuitem').nth(1).boundingBox())!
+  await page.mouse.move(anchor.x + anchor.width / 2, (anchor.y + anchor.height + box.y) / 2)
   await page.waitForTimeout(80)
-  await page.mouse.move(pointer.x, pointer.item)
+  await page.mouse.move(item.x + 20, item.y + item.height / 2, { steps: 12 })
   await page.waitForTimeout(250)
   await expect(menu).toBeVisible()
   await outside.hover()

@@ -42,7 +42,7 @@
     if (pointer === 'mouse') show()
   }
   function leave(event: PointerEvent): void {
-    if (event.pointerType === 'mouse') closeTimer = window.setTimeout(() => hide(false), 200)
+    if (event.pointerType === 'mouse') closeTimer = window.setTimeout(() => hide(false), 250)
   }
   function press(event: MouseEvent): void {
     if (event.detail === 0) show(true)

@@ -265,6 +265,35 @@ input:focus-visible {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
 }
+.home-open {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+.home-open:is(:hover, :focus-visible) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+.home-open .folder-front {
+  transform-origin: 3px 19px;
+}
+.home-open:is(:hover, :focus-visible) .folder-front {
+  animation: home-folder-open 250ms ease-in-out;
+}
+@keyframes home-folder-open {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-2px) rotate(-8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-open:is(:hover, :focus-visible) .folder-front {
+    animation: none;
+  }
+}
 .keyboard-hint {
   font-weight: 450;
   font-size: 12.5px;
@@ -406,6 +435,8 @@ h2 {
 .create-slot {
   position: relative;
   display: grid;
+  padding-bottom: var(--bubble-reach);
+  margin-bottom: calc(-1 * var(--bubble-reach));
 }
 .create-surface {
   position: relative;
@@ -434,6 +465,10 @@ h2 {
 .create-slot:focus-within .create-card {
   border-color: var(--file-color);
   box-shadow: var(--shadow-menu);
+}
+.create-slot:hover .card-formats,
+.create-slot:focus-within .card-formats {
+  border-color: var(--file-color);
 }
 .create-slot.has-card-tools .create-card {
   padding-inline-end: 36px;
@@ -468,10 +503,10 @@ h2 {
   width: 16px;
   height: 16px;
 }
-/* Hangs from the card's start edge: on a phone the Design card is in the first column. */
+/* Keep the menu beside the top-edge button, aligned with the card on phones. */
 .design-size-list {
   position: absolute;
-  top: calc(100% + 6px);
+  top: 40px;
   inset-inline-start: 0;
   z-index: 40;
   display: grid;
@@ -483,6 +518,13 @@ h2 {
   border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow-menu);
+}
+.design-size-list::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  inset-inline: 0;
+  height: 5px;
 }
 .design-size-list button {
   display: flex;
@@ -579,11 +621,10 @@ h2 {
 .design-tile-dot-4 {
   fill: var(--kind-design-dot-4);
 }
-/* Long compound words (Dutch, German…) hyphenate in the page's language, and
-   break anywhere as a last resort, instead of overflowing a narrow card. */
+/* Wrap long words only as a last resort, without inserting automatic hyphens. */
 .card-title,
 .card-description {
-  hyphens: auto;
+  hyphens: manual;
   overflow-wrap: anywhere;
 }
 /* A narrow card puts its icon above the name, so no name breaks inside a word. */
@@ -639,6 +680,7 @@ h2 {
   font-size: 11px;
   line-height: 1.3;
   cursor: pointer;
+  transition: border-color 140ms ease;
 }
 .card-formats[data-formats='exportsOnly'] {
   inset-inline-start: auto;
@@ -1517,17 +1559,24 @@ h2 {
 .template-search {
   min-width: 0;
 }
-.template-search .search-field {
+.home-panel .search-field {
   position: relative;
   border-bottom: 1px solid var(--border);
 }
-.template-search .search-field:focus-within {
+.home-panel .search-field:focus-within {
   border-color: var(--accent);
+}
+.home-panel .search-field input {
+  min-width: 0;
+  padding-inline-end: 34px;
 }
 .template-search .search-field input {
   width: 200px;
-  min-width: 0;
-  padding-inline-end: 34px;
+}
+.recent-tools .search-field > .icon {
+  position: absolute;
+  inset-inline-end: 8px;
+  pointer-events: none;
 }
 .template-search .search-field button {
   position: absolute;
@@ -1558,7 +1607,7 @@ h2 {
 .hidden-items-dropdown {
   position: absolute;
   inset-inline-end: 0;
-  top: 100%;
+  top: calc(100% + 4px);
   width: min(380px, calc(100vw - 38px));
   max-height: min(500px, 65dvh);
   overflow-y: auto;

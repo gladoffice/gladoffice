@@ -160,6 +160,10 @@ window` (`e2e/web/layout.spec.ts`).
     no tracking."
   - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open or drop a file** button (localized, including the owner-specified Simplified Chinese wording) with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
+    Hover or keyboard focus plays one 250 ms folder-opening animation and transitions
+    the background colour over 180 ms. Reduced motion keeps the colour transition
+    without icon movement. Acceptance (`e2e/web/home-layout.spec.ts`): `Home Open
+animates its folder once on hover and focus and keeps only colour under reduced motion`.
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text, Music ([music.md](music.md)). Cards wrap into fewer columns as the
@@ -227,7 +231,8 @@ changes` (`apps/web/tests/components/home.test.ts`).
     button sits immediately to the inline-start side of the library button and uses
     an outward-arrow resize icon with the same size and stroke as the card's library
     icons. Desktop mouse hover opens its menu immediately without moving focus;
-    a 200 ms close delay lets the pointer cross the gap into the menu. Leaving the
+    the menu sits 4 px below the button, with a hover bridge and a 250 ms close delay
+    cancelled on re-entry, so diagonal pointer travel keeps it open. Leaving the
     menu closes it. Touch taps toggle it; an outside press, Escape or focus leaving
     the control closes it. Enter, Space, ArrowDown and ArrowUp on the button open it
     and focus the first item. Arrow keys, Home and End navigate the items; Escape
@@ -492,15 +497,28 @@ layout when stored choices are invalid`.
 from one persistent dropdown`, `Home sections reorder by drag and keyboard and retain their
 order after reload`, `Home hiding works by keyboard and touch`, `Home keeps file picking
 and whole-page drops without the old drop box`.
+  - The hidden-items dropdown sits 4 px below its button and keeps a 250 ms close
+    delay, cancelled when the pointer enters the menu. Browser acceptance:
+    `Home hover menus stay beside their buttons during diagonal pointer travel`
+    (`e2e/web/home-layout.spec.ts`).
 - **Template search.** The Home search field has a faint bottom border. A magnifier
   button inside its inline-end edge submits the same search as Enter; it is keyboard
   reachable and has a pointer cursor. Acceptance (`e2e/web/home-layout.spec.ts`):
   `Home template search submits from its inset button and Enter`.
+  The Recent files field shares this border and inset magnifier placement, but its
+  magnifier is a plain icon: typing filters the files immediately. Acceptance:
+  `Home recent search filters as typed with a plain inset magnifier`
+  (`apps/web/tests/components/home.test.ts`, `e2e/web/home-layout.spec.ts`).
 - **Card hover.** The create slot never moves. Its visible inner card and tools lift
-  together by 3 px on fine-pointer hover or keyboard focus. A pointer resting on the
-  bottom edge keeps the hover. Reduced motion uses shadow only, without translation.
+  together by 3 px on fine-pointer hover or keyboard focus. The stationary slot
+  includes the bubbles' full overhang below the card, so a pointer at a bubble's
+  bottom edge keeps the lift for at least 2 s without flicker. Bubbles take the same
+  hover border colour as their card. Reduced motion uses shadow only, without translation.
   Acceptance (`e2e/web/home-layout.spec.ts`): `Home card hover keeps a stable bottom edge
-and respects reduced motion`.
+and respects reduced motion`, `Home card hover stays stable at format bubble bottom edges
+for two seconds`, `Home format bubbles share their hovered card border colour`.
+  Card titles and descriptions use manual hyphenation, never browser-inserted hyphens.
+  Acceptance (`e2e/web/home-layout.spec.ts`): `Home card text never uses automatic hyphenation`.
 - No footer (user decision, 2026-10-14): the licences and notices still ship with the
   site under `licenses/`.
 - Dropping files anywhere opens them. Supported types and the editor that opens each:

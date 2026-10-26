@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import { t } from '../i18n/runtime.svelte'
   import type { HomeItem } from '../home-layout'
 
@@ -16,6 +17,8 @@
   let root: HTMLDivElement
   let trigger: HTMLButtonElement
   let wasOpen = false
+  let closeTimer: number | undefined
+  onDestroy(() => clearTimeout(closeTimer))
 
   function outside(event: PointerEvent): void {
     if (!root?.contains(event.target as Node)) open = false
@@ -34,10 +37,12 @@
   class="hidden-home-items"
   bind:this={root}
   onpointerenter={(event) => {
+    clearTimeout(closeTimer)
     if (event.pointerType === 'mouse') open = true
   }}
   onpointerleave={() => {
-    if (!root.contains(document.activeElement)) open = false
+    if (!root.contains(document.activeElement))
+      closeTimer = window.setTimeout(() => (open = false), 250)
   }}
   onfocusout={(event) => {
     if (!root.contains(event.relatedTarget as Node)) open = false
@@ -51,7 +56,10 @@
     title={t('hiddenHomeItems')}
     aria-expanded={open}
     aria-controls="home-hidden-items"
-    onfocus={() => (open = true)}
+    onfocus={() => {
+      clearTimeout(closeTimer)
+      open = true
+    }}
     onpointerdown={() => (wasOpen = open)}
     onclick={(event) => (open = event.detail === 0 || !wasOpen)}
     ><svg
