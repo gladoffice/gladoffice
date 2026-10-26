@@ -28,6 +28,70 @@ test('each create card names its file types in two bubbles, and the template edi
   await expect(page.locator('.create-card:not(.music) .card-templates')).toHaveCount(3)
 })
 
+/** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */
+function bubbleProblems(page: Page) {
+  return page.evaluate(() => {
+    const found: string[] = []
+    const panel = document.querySelector('.home-panel')!
+    const panelBox = panel.getBoundingClientRect()
+    if (panel.scrollWidth > panel.clientWidth || document.documentElement.scrollWidth > innerWidth)
+      found.push('Home scrolls horizontally')
+    const bubbles = [...document.querySelectorAll<HTMLElement>('.card-formats')]
+    const obstacles = [...document.querySelectorAll('.create-card, .templates-section'), ...bubbles]
+    for (const bubble of bubbles) {
+      const card = bubble.closest('.create-slot')!.querySelector('.create-card')!
+      const cardBox = card.getBoundingClientRect()
+      const box = bubble.getBoundingClientRect()
+      const label = bubble.getAttribute('aria-label')
+      const border = cardBox.bottom - parseFloat(getComputedStyle(card).borderBottomWidth) / 2
+      if (Math.abs((box.top + box.bottom) / 2 - border) > 1)
+        found.push(`${label}: centre is off the bottom border`)
+      if (box.left < panelBox.left || box.right > panelBox.right)
+        found.push(`${label}: bubble is clipped horizontally`)
+      const grid = bubble.closest('.create-grid')!.getBoundingClientRect()
+      if (box.bottom > grid.bottom)
+        found.push(`${label}: bubble extends past the space reserved below the cards`)
+      const line = bubble.querySelector('.card-format-lines')!
+      const lineBox = line.getBoundingClientRect()
+      const items = [...line.querySelector('.card-format-list')!.children].filter(
+        (item) => item.getBoundingClientRect().top < lineBox.bottom,
+      )
+      if (!items.length) found.push(`${label}: no extension fits`)
+      // the dots follow the last visible extension at the normal gap, with no empty space
+      const dots = bubble.querySelector('.card-format-more')!.getBoundingClientRect()
+      const last = items.at(-1)?.getBoundingClientRect()
+      const gap = parseFloat(getComputedStyle(bubble).columnGap)
+      const space =
+        getComputedStyle(bubble).direction === 'rtl'
+          ? lineBox.left - dots.right
+          : dots.left - lineBox.right
+      if (!last || Math.abs(lineBox.right - last.right) > 1 || Math.abs(space - gap) > 1)
+        found.push(`${label}: empty space before the dots`)
+      for (const item of items) {
+        const r = item.getBoundingClientRect()
+        if (Math.abs(r.top - items[0].getBoundingClientRect().top) > 1)
+          found.push(`${label}: extensions wrap`)
+        if (
+          r.left < lineBox.left - 1 ||
+          r.right > lineBox.right + 1 ||
+          r.bottom > lineBox.bottom + 1
+        )
+          found.push(`${label}: extension is cut off`)
+      }
+      if (!bubble.querySelector('.card-format-more svg')) found.push(`${label}: dots missing`)
+      if (bubble.querySelector('svg') !== bubble.querySelector('.card-format-more svg'))
+        found.push(`${label}: leading icon present`)
+      for (const other of obstacles) {
+        if (other === card || other === bubble) continue
+        const b = other.getBoundingClientRect()
+        if (box.left < b.right && b.left < box.right && box.top < b.bottom && b.top < box.bottom)
+          found.push(`${label}: bubble overlaps ${other.className}`)
+      }
+    }
+    return found
+  })
+}
+
 for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 1920, 2560]) {
   test(`format bubbles stay centred on card borders in one line at ${width} px`, async ({
     page,
@@ -37,65 +101,31 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
     await expect(page.locator('.card-formats')).toHaveCount(16)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    const problems = await page.evaluate(() => {
-      const found: string[] = []
-      const panel = document.querySelector('.home-panel')!
-      const panelBox = panel.getBoundingClientRect()
-      if (
-        panel.scrollWidth > panel.clientWidth ||
-        document.documentElement.scrollWidth > innerWidth
-      )
-        found.push('Home scrolls horizontally')
-      const bubbles = [...document.querySelectorAll<HTMLElement>('.card-formats')]
-      const obstacles = [
-        ...document.querySelectorAll('.create-card, .templates-section'),
-        ...bubbles,
-      ]
-      for (const bubble of bubbles) {
-        const card = bubble.closest('.create-slot')!.querySelector('.create-card')!
-        const cardBox = card.getBoundingClientRect()
-        const box = bubble.getBoundingClientRect()
-        const label = bubble.getAttribute('aria-label')
-        const border = cardBox.bottom - parseFloat(getComputedStyle(card).borderBottomWidth) / 2
-        if (Math.abs((box.top + box.bottom) / 2 - border) > 1)
-          found.push(`${label}: centre is off the bottom border`)
-        if (box.left < panelBox.left || box.right > panelBox.right)
-          found.push(`${label}: bubble is clipped horizontally`)
-        const grid = bubble.closest('.create-grid')!.getBoundingClientRect()
-        if (box.bottom > grid.bottom)
-          found.push(`${label}: bubble extends past the space reserved below the cards`)
-        const line = bubble.querySelector('.card-format-lines')!
-        const lineBox = line.getBoundingClientRect()
-        const items = [...line.children].filter(
-          (item) => item.getBoundingClientRect().top < lineBox.bottom,
-        )
-        if (!items.length) found.push(`${label}: no extension fits`)
-        for (const item of items) {
-          const r = item.getBoundingClientRect()
-          if (Math.abs(r.top - items[0].getBoundingClientRect().top) > 1)
-            found.push(`${label}: extensions wrap`)
-          if (
-            r.left < lineBox.left - 1 ||
-            r.right > lineBox.right + 1 ||
-            r.bottom > lineBox.bottom + 1
-          )
-            found.push(`${label}: extension is cut off`)
-        }
-        if (!bubble.querySelector('.card-format-more svg')) found.push(`${label}: dots missing`)
-        if (bubble.querySelector('svg') !== bubble.querySelector('.card-format-more svg'))
-          found.push(`${label}: leading icon present`)
-        for (const other of obstacles) {
-          if (other === card || other === bubble) continue
-          const b = other.getBoundingClientRect()
-          if (box.left < b.right && b.left < box.right && box.top < b.bottom && b.top < box.bottom)
-            found.push(`${label}: bubble overlaps ${other.className}`)
-        }
-      }
-      return found
-    })
+    const problems = await bubbleProblems(page)
     expect(problems).toEqual([])
   })
 }
+
+test('format bubble dots follow the last visible extension after resizing and in right-to-left', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 844 })
+  await page.goto('/')
+  await expect(page.locator('.card-formats')).toHaveCount(16)
+  await page.evaluate(() => document.fonts.ready)
+  expect(await bubbleProblems(page)).toEqual([])
+  for (const width of [700, 1920, 420]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect.poll(() => bubbleProblems(page)).toEqual([])
+  }
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('.card-formats')).toHaveCount(16)
+  await expect.poll(() => bubbleProblems(page)).toEqual([])
+  await page.setViewportSize({ width: 1100, height: 844 })
+  await expect.poll(() => bubbleProblems(page)).toEqual([])
+})
 
 test('format bubbles show full lists on hover without leading icons', async ({ page }) => {
   await page.goto('/')
