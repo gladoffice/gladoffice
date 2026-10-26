@@ -11,6 +11,15 @@ function record(page: Page): string[] {
   return requests
 }
 
+async function waitForLanguageMenu(page: Page): Promise<void> {
+  const list = page.locator('.language-list')
+  await expect(list).toBeVisible()
+  // Let the real entrance finish before native-link clicks with scripts disabled.
+  await list.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  )
+}
+
 const pages = [
   { path: 'about', lang: 'en-US', heading: 'About GladOffice' },
   { path: 'privacy', lang: 'en-US', heading: 'Privacy' },
@@ -186,11 +195,12 @@ test('the site language dropdown navigates the same page with and without JavaSc
       if (!javaScriptEnabled) await expect(page.locator('#theme-button')).toBeHidden()
       await expect(page.locator('.language-list')).toBeHidden()
       await page.locator('.language-button').click()
-      await expect(page.locator('.language-list')).toBeVisible()
+      await waitForLanguageMenu(page)
       await page.locator('.language-list').getByRole('link', { name: '简体中文' }).click()
       await expect(page).toHaveURL(new RegExp(`/zh/${name}(?:\\.html)?$`))
       await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
       await page.locator('.language-button').press('Enter')
+      await waitForLanguageMenu(page)
       await page.locator('.language-list').getByRole('link', { name: 'English' }).click()
       await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
     }
@@ -201,6 +211,7 @@ test('the site language dropdown navigates the same page with and without JavaSc
       : ['about', 'privacy', 'licenses']) {
       await page.goto(pathToFileURL(resolve(__dirname, `../../dist/zh/${name}.html`)).href)
       await page.locator('.language-button').click()
+      await waitForLanguageMenu(page)
       await page.locator('.language-list').getByRole('link', { name: 'English' }).click()
       await expect(page).toHaveURL(
         pathToFileURL(resolve(__dirname, `../../dist/${name}.html`)).href,

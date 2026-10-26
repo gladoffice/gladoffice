@@ -166,8 +166,8 @@ function languageMenu(
     return `<a href="${href}"${local} hreflang="${hreflang(other)}" lang="${htmlLang(other)}" dir="${htmlDir(other)}"${other === lang ? ' aria-current="true"' : ''}>${escape(nativeLanguageNames[other])}</a>`
   })
   return `<details class="language-menu">
-<summary class="icon-button language-button" aria-label="${escape(strings.otherLanguages)}" title="${escape(strings.otherLanguages)}">${icon('language')}</summary>
-<nav class="language-list" aria-label="${escape(strings.otherLanguages)}">${links.join('')}</nav>
+<summary class="icon-button language-button" aria-controls="language-list" aria-label="${escape(strings.otherLanguages)}" title="${escape(strings.otherLanguages)}">${icon('language')}</summary>
+<nav class="language-list" id="language-list" aria-label="${escape(strings.otherLanguages)}">${links.join('')}</nav>
 </details>`
 }
 

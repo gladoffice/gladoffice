@@ -100,22 +100,29 @@
     id="language-button"
     aria-haspopup="menu"
     aria-expanded={open}
+    aria-controls="language-list"
     aria-label={t('language')}
     title={t('language')}
     onfocus={focused}
     onclick={press}>{@html icon('language')}</button
   >
-  {#if open}
-    <div class="language-list" role="menu" aria-label={t('language')} bind:this={list}>
-      {#each LANGS as code (code)}
-        <button
-          role="menuitemradio"
-          aria-checked={code === currentLang()}
-          lang={htmlLang(code)}
-          tabindex="-1"
-          onclick={() => choose(code)}>{nativeLanguageNames[code]}</button
-        >
-      {/each}
-    </div>
-  {/if}
+  <div
+    class="language-list"
+    id="language-list"
+    role="menu"
+    aria-label={t('language')}
+    hidden={!open}
+    inert={!open}
+    bind:this={list}
+  >
+    {#each LANGS as code (code)}
+      <button
+        role="menuitemradio"
+        aria-checked={code === currentLang()}
+        lang={htmlLang(code)}
+        tabindex="-1"
+        onclick={() => choose(code)}>{nativeLanguageNames[code]}</button
+      >
+    {/each}
+  </div>
 </div>
