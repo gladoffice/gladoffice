@@ -320,11 +320,14 @@ const TOOLS: ToolSpec[] = [
     properties: {
       query: { type: 'string', maxLength: 256, description: 'Words to look for.' },
       style: words(
-        'Style ids (lofi, celtic, k-pop…), groups (background, other, game, world) or regions (east-asia, europe, latin-america, africa…).',
+        'Style ids (classical:baroque-classical, lofi, celtic, k-pop…), groups (classical, background, other, game, world) or regions (east-asia, europe, latin-america, africa…).',
       ),
       collection: words(
         'Collections: classical (Classical masterpieces: classical works restored from public-domain scores, with their composer).',
         ['classical'],
+      ),
+      author: words(
+        'not-ai for human composers, or exact model names from piece authors (GPT 6.1 Sol xhigh…).',
       ),
       mood: words('Moods: warm, calm, playful, nostalgic, epic, tense…'),
       use: words(
@@ -828,7 +831,7 @@ export function createWorkspaceControl(
       return host.musicLibrary({
         ...(typeof input.query === 'string' ? { query: input.query.trim() } : {}),
         ...Object.fromEntries(
-          ['style', 'collection', 'mood', 'use', 'instrument', 'place', 'tempo', 'length']
+          ['style', 'collection', 'author', 'mood', 'use', 'instrument', 'place', 'tempo', 'length']
             .filter((name) => list(name)?.length)
             .map((name) => [name, list(name)]),
         ),

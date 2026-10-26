@@ -2163,6 +2163,7 @@
     "vi",
     "id"
   ],
+  "packages/music-library/src/i18n|stylePath": "*",
   "packages/music-library/src/i18n|styles": ["fr"],
   "packages/music-library/src/i18n|use_animation": ["fr", "de"],
   "packages/music-library/src/i18n|use_game": ["nl", "id"],

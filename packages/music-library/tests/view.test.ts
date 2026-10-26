@@ -61,7 +61,9 @@ describe('library view', () => {
     expect(rows().length).toBe(60)
     const row = rows()[0]!
     expect(row.querySelector('.ml-name-text')!.textContent).toBe(first.name)
-    expect(row.querySelector('.ml-col-style')!.textContent).toBe('Baroque and classical')
+    expect(row.querySelector('.ml-col-style')!.textContent).toBe(
+      'Classical masterpieces › Baroque and classical',
+    )
     expect([...row.querySelectorAll('.ml-tag')].map((t) => t.textContent?.toLowerCase())).toEqual(
       first.moods.slice(0, 3),
     )
@@ -129,7 +131,7 @@ describe('library view', () => {
     )
   })
 
-  it('Classical masterpieces on the left lists the Canon with its composer and source line', async () => {
+  it('Classical masterpieces lists the Canon without a source line and keeps its source tooltip', async () => {
     await mount()
     const nav = document.querySelector('nav')!
     const entries = [...nav.querySelectorAll('button')]
@@ -143,7 +145,9 @@ describe('library view', () => {
     const canon = rows().find((row) => row.textContent?.includes("Pachelbel's Canon"))!
     expect(canon.querySelector('.ml-col-style')!.textContent).toBe('Baroque and classical')
     expect(canon.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
-    expect(canon.querySelector('.ml-source')!.textContent).toBe(
+    expect(canon.querySelector('.ml-source')).toBeNull()
+    expect(canon.textContent).not.toContain('public-domain')
+    expect(canon.querySelector('.ml-name-text')!.getAttribute('title')).toBe(
       'Johann Pachelbel · from a public-domain score',
     )
     // a baroque-style piece composed for the library is not listed
@@ -156,6 +160,74 @@ describe('library view', () => {
       (row) => row.querySelector('.ml-name-text')!.textContent === baroque.name,
     )!
     expect(original.querySelector('.ml-source')).toBeNull()
+  })
+
+  it('classical and original styles have separate navigation and unambiguous paths', async () => {
+    await mount()
+    const nav = document.querySelector('nav')!
+    const periods = [...nav.querySelectorAll('button')].filter((b) =>
+      b.textContent?.startsWith('Baroque and classical'),
+    )
+    expect(periods).toHaveLength(2)
+    await fireEvent.click(periods[0]!)
+    await waitFor(() => expect(rows()).toHaveLength(1))
+    expect(rows()[0]!.textContent).toContain("Pachelbel's Canon")
+    await fireEvent.click(periods[1]!)
+    await waitFor(() => expect(rows().length).toBeGreaterThan(1))
+    expect(rows().some((row) => row.textContent?.includes("Pachelbel's Canon"))).toBe(false)
+    await fireEvent.click(button('All music'))
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
+    await fireEvent.input(search, { target: { value: 'baroque' } })
+    await waitFor(() =>
+      expect(rows()[0]!.querySelector('.ml-col-style')!.textContent).toContain(' › '),
+    )
+    const paths = rows().map((row) => row.querySelector('.ml-col-style')!.textContent)
+    expect(paths).toContain('Classical masterpieces › Baroque and classical')
+    expect(paths).toContain('Background › Baroque and classical')
+  })
+
+  it('Author filters human and model pieces together with search and other filters', async () => {
+    const view = await mount()
+    await fireEvent.click(button('Author'))
+    const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.ml-popover .ml-chip')]
+    const models = [
+      ...new Set(
+        catalog.pieces.filter((p) => !p.collection).map((p) => catalog.authors[p.author]!),
+      ),
+    ]
+    for (const model of models)
+      expect(choices().some((b) => b.textContent?.startsWith(model))).toBe(true)
+    expect(choices().some((b) => b.textContent?.includes('Johann Pachelbel'))).toBe(false)
+    await fireEvent.click(button(/^Not AI 1$/))
+    await waitFor(() => expect(rows()).toHaveLength(1))
+    expect(rows()[0]!.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
+    await fireEvent.click(button('Done'))
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
+    await fireEvent.input(search, { target: { value: 'Pachelbel' } })
+    await fireEvent.click(button('Medium'))
+    await waitFor(() => expect(rows()).toHaveLength(1))
+    await fireEvent.input(search, { target: { value: 'Irish' } })
+    await waitFor(() => expect(rows()).toHaveLength(0))
+    await fireEvent.click(document.querySelector('[aria-label="Remove filter: Not AI"]')!)
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0))
+    await fireEvent.click(button('Clear filters'))
+    await fireEvent.input(search, { target: { value: '' } })
+    await fireEvent.click(button('Author'))
+    const model = models[0]!
+    await fireEvent.click(choices().find((b) => b.textContent?.startsWith(model))!)
+    await waitFor(() =>
+      expect(
+        rows().every((row) => row.querySelector('.ml-col-author')!.textContent === model),
+      ).toBe(true),
+    )
+    await view.rerender({ lang: 'zh' })
+    await waitFor(() =>
+      expect(document.querySelector('[data-facet-button="author"]')!.textContent).toContain('作者'),
+    )
+    await fireEvent.click(button('清除筛选'))
+    await waitFor(() =>
+      expect(choices().some((b) => b.textContent?.startsWith('非 AI'))).toBe(true),
+    )
   })
 
   it('▶ previews a row and another row switches the preview', async () => {

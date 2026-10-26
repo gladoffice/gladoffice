@@ -21,6 +21,53 @@ test.beforeEach(async ({ page }) => {
 const starts = (page: Page) =>
   page.evaluate(() => (window as unknown as { __previewStarts: number[] }).__previewStarts)
 
+test('the music library aligns every duration, BPM and author cell with its header in LTR and RTL', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  const library = page.locator('dialog.music-library')
+  const rows = library.locator('.ml-rows > li')
+  await expect(rows.first()).toBeVisible()
+  await library.locator('.ml-list').hover()
+  await page.mouse.wheel(0, 3000)
+  await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(120)
+  for (const direction of ['ltr', 'rtl']) {
+    await page.locator('html').evaluate((html, dir) => {
+      html.setAttribute('dir', dir)
+    }, direction)
+    const geometry = await library.evaluate((dialog) => {
+      const cells = (row: Element) =>
+        [...row.querySelectorAll('.ml-col-num, .ml-col-author')].map((cell) => {
+          const rect = cell.getBoundingClientRect()
+          return { x: rect.x, width: rect.width }
+        })
+      const style = dialog.querySelector('.ml-rows > li .ml-col-style')!
+      const text = document.createRange()
+      text.selectNodeContents(style)
+      return {
+        header: cells(dialog.querySelector('.ml-head')!),
+        rows: [...dialog.querySelectorAll('.ml-rows > li')].map(cells),
+        pathWidth: text.getBoundingClientRect().width,
+        styleWidth: style.getBoundingClientRect().width,
+      }
+    })
+    expect(geometry.pathWidth).toBeLessThanOrEqual(geometry.styleWidth + 1)
+    expect(geometry.header).toHaveLength(3)
+    expect(geometry.header[0]!.x < geometry.header[1]!.x).toBe(direction === 'ltr')
+    expect(geometry.header[1]!.x < geometry.header[2]!.x).toBe(direction === 'ltr')
+    for (const [index, row] of geometry.rows.entries()) {
+      for (const [column, cell] of row.entries()) {
+        expect(
+          Math.abs(cell.x - geometry.header[column]!.x),
+          `${direction} row ${index}, column ${column}`,
+        ).toBeLessThan(1)
+        expect(Math.abs(cell.width - geometry.header[column]!.width)).toBeLessThan(1)
+      }
+    }
+  }
+})
+
 test('the music library searches, filters, previews and opens a piece', async ({ page }) => {
   test.setTimeout(180_000)
   const fetched: string[] = []

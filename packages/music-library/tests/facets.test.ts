@@ -2,7 +2,7 @@
 // Facets and filters (docs/spec/music-library.md, Facets and Library view).
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { LibraryCatalog, LibraryPiece } from '../src/catalog'
+import { styleLabelKey, type LibraryCatalog, type LibraryPiece } from '../src/catalog'
 import {
   facetCounts,
   filterPieces,
@@ -136,6 +136,35 @@ describe('facets', () => {
     })
   })
 
+  it('Author discovers model names and groups human composers with counts following other filters', () => {
+    const data: LibraryCatalog = {
+      ...catalog,
+      authors: ['New Model xhigh', 'A Human', 'Another Model', 'Another Human'],
+      pieces: [
+        piece('a', { author: 0, moods: ['calm'] }),
+        piece('b', { author: 1, collection: 'classical', moods: ['calm'] }),
+        piece('c', { author: 2, moods: ['bright'] }),
+        piece('d', { author: 3, collection: 'classical', moods: ['bright'] }),
+      ],
+    }
+    expect(Object.fromEntries(facetCounts(data, {}, 'author'))).toEqual({
+      'New Model xhigh': 1,
+      'not-ai': 2,
+      'Another Model': 1,
+    })
+    const selected = { author: ['not-ai', 'New Model xhigh'], mood: ['calm'] }
+    expect(ids(filterPieces(data, selected))).toEqual(['a', 'b'])
+    expect(Object.fromEntries(facetCounts(data, selected, 'author'))).toEqual({
+      'New Model xhigh': 1,
+      'not-ai': 1,
+    })
+    expect(ids(filterPieces(data, selected, data.pieces.slice(1)))).toEqual(['b'])
+    expect(Object.fromEntries(facetCounts(data, {}, 'author', data.pieces.slice(2)))).toEqual({
+      'Another Model': 1,
+      'not-ai': 1,
+    })
+  })
+
   it('every world style names its places', () => {
     for (const style of real.styles.filter((s) => s.group === 'world' && s.id !== 'tropical-house'))
       expect(style.places.length, style.id).toBeGreaterThan(0)
@@ -143,14 +172,29 @@ describe('facets', () => {
     expect(new Set(real.styles.map((s) => s.region)).size).toBeGreaterThan(8)
   })
 
-  it('the Classical masterpieces hold the public-domain imports, not baroque-style originals', () => {
+  it('Classical masterpieces have exclusive styles and never appear in original-music categories', () => {
     const classical = filterPieces(real, { collection: ['classical'] })
     expect(classical.map((p) => p.id)).toContain('classical-pachelbel-canon')
-    // every piece of the collection is a classical import, and keeps its period style
+    // Every classical import belongs to a style in its own category.
     expect(classical.every((p) => p.id.startsWith('classical-'))).toBe(true)
-    expect(classical.find((p) => p.id === 'classical-pachelbel-canon')!.style).toBe('baroque')
-    // a baroque-style piece composed for the library is not in it
-    const composed = real.pieces.filter((p) => p.style === 'baroque' && !p.id.startsWith('classical-'))
+    expect(classical.find((p) => p.id === 'classical-pachelbel-canon')!.style).toBe(
+      'classical:baroque-classical',
+    )
+    expect(filterPieces(real, { style: resolveStyles(real, ['classical']) })).toEqual(classical)
+    for (const group of ['background', 'other', 'game', 'world']) {
+      const found = filterPieces(real, { style: resolveStyles(real, [group]) })
+      expect(
+        found.some((p) => p.collection === 'classical'),
+        group,
+      ).toBe(false)
+    }
+    const original = real.styles.find((s) => s.id === 'baroque')!
+    const period = real.styles.find((s) => s.id === 'classical:baroque-classical')!
+    expect(period).toMatchObject({ name: original.name, group: 'classical' })
+    // A baroque-style piece composed for the library is not in it.
+    const composed = real.pieces.filter(
+      (p) => p.style === 'baroque' && !p.id.startsWith('classical-'),
+    )
     expect(composed.length).toBeGreaterThan(0)
     for (const p of composed) expect(p.collection).toBeUndefined()
     expect(facetCounts(real, {}, 'collection').get('classical')).toBe(classical.length)
@@ -163,8 +207,8 @@ describe('facets', () => {
       if (!(key in en)) missing.push(key)
     }
     for (const style of real.styles) {
-      need(`style_${style.id}`)
-      need(`group_${style.group}`)
+      need(styleLabelKey(style))
+      need(style.group === 'classical' ? 'collection_classical' : `group_${style.group}`)
       if (style.region) {
         need(`region_${style.region}`)
         need(`regionPeople_${style.region}`)

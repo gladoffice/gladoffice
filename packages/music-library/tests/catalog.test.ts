@@ -45,6 +45,9 @@ describe('library files', () => {
     const found = await queryLibrary(files, 'en', { limit: expected.length })
     expect(found.total).toBe(expected.length)
     expect(found.pieces.map((piece) => piece.id)).toEqual(expected.map((piece) => piece.id))
+    expect(found.pieces[0]!.styleName).toBe('Classical masterpieces › Baroque and classical')
+    const human = await queryLibrary(files, 'en', { author: ['not-ai'], query: 'Pachelbel' })
+    expect(human.pieces.map((piece) => piece.id)).toEqual(['classical-pachelbel-canon'])
     const filtered = await queryLibrary(files, 'en', { style: ['other'], limit: expected.length })
     expect(filtered.pieces.map((piece) => piece.id)).toEqual(
       expected

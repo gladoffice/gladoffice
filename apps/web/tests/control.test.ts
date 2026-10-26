@@ -210,6 +210,10 @@ describe('workspace control', () => {
       loop: true,
       limit: 50,
     })
+    const human = value(
+      await dock.call('music_library_search', { author: ['not-ai'], query: 'Pachelbel' }),
+    ) as Found
+    expect(human.pieces.map((piece) => piece.id)).toEqual(['classical-pachelbel-canon'])
     // inputs are checked against the schema
     expect(await dock.call('music_library_search', { tempo: ['quick'] })).toMatchObject({
       ok: false,

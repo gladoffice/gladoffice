@@ -101,31 +101,42 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
 
 ### Classical masterpieces
 
-A collection of its own (owner, 2026-10-25): every piece whose `meta.source` is a
+A top-level category of its own (owner, 2026-10-26): every piece whose `meta.source` is a
 classical import with CC0 or public-domain licences only (the Classical pieces gate)
 is in it; the import writes `collection: "classical"` on its catalogue entry. Pieces
 composed by models in a classical or baroque style are not. A piece of the collection
-keeps its period style (`baroque`, …) as its style; the collection is one more facet,
-`collection`, not a style.
+uses a style belonging only to the `classical` group, with its own id
+(`classical:baroque-classical`, `classical:romantic`, …). The classical import creates
+these styles from its metadata's period styles. Original styles keep their ids and
+names; a classical piece never belongs to Background, Genres, Games or World.
+`collection: "classical"` remains available to agent searches. Mood, tempo, instrument,
+Author and the other cross-cutting filters apply to every category.
+Styles with the same name share their translated label, but remain distinct values.
+Outside the nested desktop navigation, style labels include the parent category when
+both styles share a label (for example, "Classical masterpieces › Baroque and classical"
+and "Background › Baroque and classical"). This includes All music, search results
+and the phone's category chips. Desktop style paths wrap so both category and style
+remain visible in LTR and RTL. The full path is also available in the style tooltip.
 
 Computed at import into the catalogue, or from catalogue fields with the same functions
 the browser uses:
 
-| Facet            | Values                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| style            | the style id (86 at launch)                                                                                  |
-| group            | `background`, `other`, `game`, `world` (from the style)                                                      |
-| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                          |
-| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                       |
-| mood             | the meta's moods, lower case                                                                                 |
-| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study` |
-| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                          |
-| loop             | the meta's `loopable`                                                                                        |
-| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                        |
-| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                    |
-| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                    |
-| seconds          | the form's length at the score's tempo (no reverb tail), to 0.1 s                                            |
-| collection       | `classical` for the Classical masterpieces, else none                                                        |
+| Facet            | Values                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| style            | the style id (86 at launch)                                                                                             |
+| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                    |
+| author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model name, discovered from the data |
+| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                     |
+| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                  |
+| mood             | the meta's moods, lower case                                                                                            |
+| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`            |
+| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                     |
+| loop             | the meta's `loopable`                                                                                                   |
+| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                   |
+| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                               |
+| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                               |
+| seconds          | the form's length at the score's tempo (no reverb tail), to 0.1 s                                                       |
+| collection       | `classical` for the Classical masterpieces, else none                                                                   |
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
 music (owner). Every world style names its places, each with a name and the word for its
@@ -144,7 +155,8 @@ Korea).
 - `pieces/<id>.gladmusic`, one per piece;
 - `catalog.json`: for the list and the filters, every piece's id, name, style, author
   (an index into `authors`), moods, uses, instruments, loop, BPM, seconds, key, meter and
-  file size, and the styles (id, English name, group, region, places) in display order.
+  file size, and the styles (id, English name, group, region, places, optional `labelId`
+  sharing another style's dictionary label) in display order.
   Pieces follow the category display order: Classical masterpieces first, then
   Background, Genres, Games and World; within each category, style display order,
   then English name (id breaks ties). All music and searches without a query keep
@@ -183,19 +195,25 @@ score) and from the music editor's **File › Music library…**. The view's cod
 of its own, loaded on first open; nothing of it is in the initial shell.
 
 - **Top:** the title with the number of pieces shown, a search box, and under it the
-  filters: Mood, Use, Instrument and Country buttons, each opening a list of chips with
+  filters: Mood, Use, Instrument, Country and Author buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
 - **Left:** All music, then **Classical masterpieces** (when the catalogue has any),
-  then the styles grouped by group (Background, Genres, Games, World) and, inside
+  with its own period subcategories, then the styles grouped by group (Background, Genres, Games, World) and, inside
   World, by region, each with its count. Choosing the collection, a group, a region
   or a style limits the list to it. On phones (below 720 px) the column becomes a
   horizontal row of chips above the list.
 - **Rows:** ▶ preview, the name (a loop badge on loopable pieces), the style, up to three
   mood tags, the length (m:ss), BPM, the author and **Open**. A piece of the Classical
-  masterpieces names its composer as its author and shows "From a public-domain
-  score" under its name; its style column keeps its period style. Rows are added 60 at a
-  time as the list scrolls.
+  masterpieces names its composer in the author column only; its name's native tooltip
+  keeps the public-domain source summary (owner, 2026-10-26). Rows are added 60 at a
+  time as the list scrolls. Header and rows share one desktop column template, including
+  fixed widths for length, BPM, author and Open. Numbers align to the inline end with
+  tabular numerals; RTL mirrors the columns. The phone's `ml-phone-meta` layout stays.
+- **Author:** the localized title and **Not AI** label, plus one untranslated option
+  per model name found among piece authors, each with its count. No model allowlist:
+  a newly imported author appears automatically. Counts follow search and the other
+  filters; multiple authors combine with OR, and this facet combines with others with AND.
 - **Filters** combine with AND across facets and OR within one; the style column is one
   more facet. A value's count is the number of pieces it would show with the other
   facets as they are.
@@ -245,7 +263,7 @@ Two workspace control tools (agent-rpc.md, Workspace control), so the in-app doc
 outside harnesses (MCP `live_music_library_search`, `live_music_library_open`) use the
 same library:
 
-- `music_library_search { query?, style?, collection?, mood?, use?, instrument?, place?, tempo?,
+- `music_library_search { query?, style?, collection?, author?, mood?, use?, instrument?, place?, tempo?,
 length?, loop?, limit? }` (read): the view's search and filters (each facet a list of
   values, OR within it); results `{ total, pieces: [{ id, name, description, style,
 styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }`,
@@ -405,7 +423,8 @@ Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.t
 - `a value's count follows the other facets`
 - `every world style names its places`
 - `every facet value in the catalogue has an English label`
-- `the Classical masterpieces hold the public-domain imports, not baroque-style originals`
+- `Classical masterpieces have exclusive styles and never appear in original-music categories`
+- `Author discovers model names and groups human composers with counts following other filters`
 - `search matches names, descriptions, tags and places`
 - `search finds Chinese, Japanese, Korean, Irish and Brazilian music`
 - `search needs every word and ranks names first`
@@ -435,7 +454,9 @@ View (`packages/music-library/tests/view.test.ts`, jsdom):
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
 - `a style on the left limits the list`
-- `Classical masterpieces on the left lists the Canon with its composer and source line`
+- `Classical masterpieces lists the Canon without a source line and keeps its source tooltip`
+- `classical and original styles have separate navigation and unambiguous paths`
+- `Author filters human and model pieces together with search and other filters`
 - `▶ previews a row and another row switches the preview`
 - `Open hands a copy of the piece to the host`
 
@@ -465,3 +486,4 @@ End to end (`e2e/web/music-library.spec.ts`, Chromium):
 - `the music library searches, filters, previews and opens a piece`
 - `the music library opens from the music editor's File menu`
 - `the music library filters, previews and opens re-orchestrated regional instruments`
+- `the music library aligns every duration, BPM and author cell with its header in LTR and RTL`

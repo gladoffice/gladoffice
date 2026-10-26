@@ -4,7 +4,7 @@
   // filters, styles on the left, previews and Open.
   import { onDestroy, onMount, untrack } from 'svelte'
   import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
-  import { COLLECTIONS, STYLE_GROUPS } from './catalog'
+  import { STYLE_GROUPS } from './catalog'
   import {
     LENGTH_BANDS,
     TEMPO_BANDS,
@@ -20,9 +20,11 @@
   import { buildSearchIndex, searchPieces } from './search'
   import {
     en,
+    groupName,
     label,
     loadStrings,
     translate,
+    styleName as shownStyle,
     type LibraryKey,
     type LibraryStrings,
   } from './strings'
@@ -45,7 +47,7 @@
 
   const PAGE = 60
   /** facets chosen from a list in a popover; tempo, length and loops are inline chips */
-  const LISTED = ['mood', 'use', 'instrument', 'place'] as const
+  const LISTED = ['mood', 'use', 'instrument', 'place', 'author'] as const
   type Listed = (typeof LISTED)[number]
 
   let dialog = $state<HTMLDialogElement>()
@@ -63,11 +65,9 @@
     tempo: [],
     length: [],
     loop: [],
+    author: [],
   })
-  /**
-   * the left column: a group, a region or a style id, or `collection:<id>` for a
-   * collection (Classical masterpieces); null is All music
-   */
+  /** The left column: a group, region or style id; null is All music. */
   let scope = $state<string | null>(null)
   let openFacet = $state<Listed | null>(null)
   let visible = $state(PAGE)
@@ -134,11 +134,13 @@
   }
   const nameOf = (piece: LibraryPiece) => names?.[piece.id]?.[0] ?? piece.name
   const styles = $derived(new Map((catalog?.styles ?? []).map((style) => [style.id, style])))
-  const styleName = (style: LibraryStyle | undefined) =>
-    style ? label(strings, `style_${style.id}`, style.name) : ''
-  const COLLECTION = 'collection:'
+  const styleName = (style: LibraryStyle | undefined, qualified = true) =>
+    style ? shownStyle(strings, style, qualified ? (catalog?.styles ?? []) : []) : ''
+  const rowStyleName = (piece: LibraryPiece) =>
+    styleName(styles.get(piece.style), !scope || !!query.trim())
   const valueLabel = (facet: Exclude<Facet, 'style' | 'collection'>, value: string): string => {
     if (facet === 'loop') return t('loopsOnly')
+    if (facet === 'author') return value === 'not-ai' ? t('author_not-ai') : value
     return label(strings, `${facet}_${value}`, value)
   }
 
@@ -159,11 +161,7 @@
   })
   const chosen = $derived<Selection>({
     ...selection,
-    ...(scope?.startsWith(COLLECTION)
-      ? { collection: [scope.slice(COLLECTION.length)] }
-      : scope && catalog
-        ? { style: resolveStyles(catalog, [scope]) }
-        : {}),
+    ...(scope && catalog ? { style: resolveStyles(catalog, [scope]) } : {}),
   })
   const shown = $derived(catalog ? filterPieces(catalog, chosen, searched) : [])
   // the left column's counts follow the search and filters, not its own choice
@@ -171,32 +169,25 @@
   const styleCounts = $derived(
     catalog ? facetCounts(catalog, unscoped, 'style', searched) : new Map(),
   )
-  const collectionCounts = $derived(
-    catalog ? facetCounts(catalog, unscoped, 'collection', searched) : new Map(),
-  )
   const sum = (ids: string[]) => ids.reduce((total, id) => total + (styleCounts.get(id) ?? 0), 0)
   const filtered = $derived(Object.values(selection).some((values) => values.length))
 
   /** the left column's entries: All music, groups, regions inside World, styles */
   const nav = $derived.by(() => {
     if (!catalog) return []
-    const entries: { id: string | null; label: string; level: number; count: number }[] = [
-      { id: null, label: t('allMusic'), level: 0, count: sum([...styles.keys()]) },
-    ]
-    for (const collection of COLLECTIONS)
-      if (catalog.pieces.some((piece) => piece.collection === collection))
-        entries.push({
-          id: `${COLLECTION}${collection}`,
-          label: t(`collection_${collection}`),
-          level: 0,
-          count: collectionCounts.get(collection) ?? 0,
-        })
+    const entries: {
+      id: string | null
+      label: string
+      path?: string
+      level: number
+      count: number
+    }[] = [{ id: null, label: t('allMusic'), level: 0, count: sum([...styles.keys()]) }]
     for (const group of STYLE_GROUPS) {
       const inGroup = catalog.styles.filter((style) => style.group === group)
       if (!inGroup.length) continue
       entries.push({
         id: group,
-        label: t(`group_${group}`),
+        label: groupName(strings, group),
         level: 0,
         count: sum(inGroup.map((s) => s.id)),
       })
@@ -214,7 +205,8 @@
         }
         entries.push({
           id: style.id,
-          label: styleName(style),
+          label: styleName(style, false),
+          path: styleName(style),
           level: style.region ? 2 : 1,
           count: styleCounts.get(style.id) ?? 0,
         })
@@ -490,10 +482,13 @@
             class="ml-style level-{entry.level}"
             class:is-group={entry.level === 0}
             aria-pressed={scope === entry.id}
+            title={entry.path}
             onclick={() => (scope = entry.id)}
-            ><span class="ml-style-name">{entry.label}</span><span class="ml-n"
-              >{number.format(entry.count)}</span
-            ></button
+            ><span class="ml-style-name"
+              >{#if entry.path}<span class="ml-nav-label">{entry.label}</span><span
+                  class="ml-nav-path">{entry.path}</span
+                >{:else}{entry.label}{/if}</span
+            ><span class="ml-n">{number.format(entry.count)}</span></button
           >
         {/each}
       </nav>
@@ -513,6 +508,7 @@
           <ul class="ml-rows">
             {#each shown.slice(0, visible) as piece (piece.id)}
               {@const name = nameOf(piece)}
+              {@const styleText = rowStyleName(piece)}
               {@const active = player.current === piece.id}
               {@const state = active
                 ? player.status === 'loading'
@@ -538,21 +534,24 @@
                   onclick={() => preview(piece)}>{@render playIcon(state)}</button
                 >
                 <span class="ml-name"
-                  ><span class="ml-name-text">{name}</span>{#if piece.loop}<span
-                      class="ml-loop"
-                      title={t('loopTitle')}>{t('loopBadge')}</span
-                    >{/if}{#if piece.collection === 'classical'}<span class="ml-source"
-                      >{t('fromPublicDomain', {
-                        composer: catalog.authors[piece.author] ?? '',
-                      })}</span
+                  ><span
+                    class="ml-name-text"
+                    title={piece.collection === 'classical'
+                      ? t('fromPublicDomain', { composer: catalog.authors[piece.author] ?? '' })
+                      : name}>{name}</span
+                  >{#if piece.loop}<span class="ml-loop" title={t('loopTitle')}
+                      >{t('loopBadge')}</span
                     >{/if}</span
                 >
-                <span class="ml-col-style">{styleName(styles.get(piece.style))}</span>
-                <span class="ml-phone-meta"
-                  >{styleName(styles.get(piece.style))} · {formatLength(piece.seconds)} · {t(
-                    'bpmValue',
-                    { n: number.format(piece.bpm) },
-                  )}</span
+                <span
+                  class="ml-col-style"
+                  class:ml-style-path={styleText !== styleName(styles.get(piece.style), false)}
+                  title={styleName(styles.get(piece.style))}>{styleText}</span
+                >
+                <span class="ml-phone-meta" title={styleName(styles.get(piece.style))}
+                  >{styleText} · {formatLength(piece.seconds)} · {t('bpmValue', {
+                    n: number.format(piece.bpm),
+                  })}</span
                 >
                 <span class="ml-col-moods"
                   >{#each piece.moods.slice(0, 3) as mood (mood)}<span class="ml-tag"
@@ -563,7 +562,9 @@
                 <span class="ml-col-num" title={t('bpmValue', { n: number.format(piece.bpm) })}
                   >{number.format(piece.bpm)}</span
                 >
-                <span class="ml-col-author">{catalog.authors[piece.author] ?? ''}</span>
+                <span class="ml-col-author" title={catalog.authors[piece.author]}
+                  >{catalog.authors[piece.author] ?? ''}</span
+                >
                 <button
                   type="button"
                   class="ml-open"
@@ -863,7 +864,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .ml-nav-path {
+    display: none;
+  }
   .ml-list {
+    --ml-columns: 36px minmax(130px, 2fr) minmax(100px, 1.3fr) minmax(60px, 1.6fr) 52px 48px 130px
+      64px;
     flex: 1;
     min-width: 0;
     overflow-y: auto;
@@ -875,9 +881,7 @@
   }
   .ml-row {
     display: grid;
-    grid-template-columns:
-      36px minmax(150px, 2fr) minmax(110px, 1.3fr) minmax(120px, 1.6fr) 52px 48px
-      minmax(110px, 1fr) auto;
+    grid-template-columns: var(--ml-columns);
     align-items: center;
     gap: 12px;
     padding: 6px 16px;
@@ -939,20 +943,6 @@
     min-width: 0;
     font-weight: 600;
   }
-  .ml-name:has(.ml-source) {
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-  .ml-source {
-    flex-basis: 100%;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 400;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .ml-name-text {
     min-width: 0;
     overflow: hidden;
@@ -981,6 +971,12 @@
     gap: 4px;
     min-width: 0;
     overflow: hidden;
+  }
+  .ml-col-style.ml-style-path {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.35;
   }
   .ml-tag {
     flex: none;
@@ -1017,8 +1013,8 @@
   }
 
   @media (max-width: 1040px) {
-    .ml-row {
-      grid-template-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) 52px 48px auto;
+    .ml-list {
+      --ml-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) 52px 48px 64px;
     }
     .ml-col-moods,
     .ml-col-author {
@@ -1078,6 +1074,12 @@
       padding: 4px 10px;
       border: 1px solid var(--border);
       border-radius: 999px;
+    }
+    .ml-nav-label {
+      display: none;
+    }
+    .ml-nav-path {
+      display: inline;
     }
     .ml-head {
       display: none;

@@ -7,7 +7,7 @@ import type { LibraryPiece } from './catalog'
 import { filterPieces, resolveStyles, type Selection } from './facets'
 import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
-import { en, label, loadStrings, type LibraryKey } from './strings'
+import { en, label, loadStrings, styleName, type LibraryKey } from './strings'
 
 export interface LibraryQuery {
   query?: string
@@ -15,6 +15,8 @@ export interface LibraryQuery {
   style?: string[]
   /** `classical`: the Classical masterpieces */
   collection?: string[]
+  /** `not-ai` for human composers, or model names from catalogue authors. */
+  author?: string[]
   mood?: string[]
   use?: string[]
   instrument?: string[]
@@ -73,6 +75,7 @@ export async function queryLibrary(
   const selection: Selection = {
     ...(request.style?.length ? { style: resolveStyles(catalog, request.style) } : {}),
     ...(request.collection ? { collection: request.collection } : {}),
+    ...(request.author ? { author: request.author } : {}),
     ...(request.mood ? { mood: request.mood.map((v) => v.toLowerCase()) } : {}),
     ...(request.use ? { use: request.use } : {}),
     ...(request.instrument ? { instrument: request.instrument } : {}),
@@ -95,7 +98,7 @@ export async function queryLibrary(
         name: own?.[0] ?? piece.name,
         description: own?.[1] ?? search.descriptions[piece.id] ?? '',
         style: piece.style,
-        styleName: label(strings, `style_${piece.style}`, style?.name ?? piece.style),
+        styleName: style ? styleName(strings, style, catalog.styles) : piece.style,
         places: (style?.places ?? []).map((place) => label(strings, `place_${place}`, place)),
         moods: piece.moods,
         uses: piece.uses,

@@ -57,6 +57,10 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Music library: classical rows show the composer once and keep the public-domain source summary in the name tooltip (2026-10-26) — spec: docs/spec/music-library.md
+- [x] Music library: the Author facet discovers model names, groups human composers under Not AI, and combines counted selections with search and other filters; labels in all 21 languages (2026-10-26) — spec: docs/spec/music-library.md
+- [x] Music library: Classical masterpieces is an exclusive top-level category with separate period style ids, unchanged original style names and parent paths wherever names could be confused (2026-10-26) — spec: docs/spec/music-library.md
+- [x] Music library: header and rows share desktop column widths, numeric cells align with tabular numerals, RTL mirrors the columns and the phone layout stays (2026-10-26) — spec: docs/spec/music-library.md
 - [x] All music follows the category display order: Classical masterpieces first, then Background, Genres, Games and World, with style and name order within each category; agent searches without a query share the catalogue order (2026-10-26) — spec: docs/spec/music-library.md
 - [x] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"`; About, Privacy, Licences and 404 add theme-aware external-link icons and localized accessible new-tab hints, with app-source and built-page guards (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
 - [x] Home and static About, Privacy, Licences and 404 pages use one Svelte top bar, server-rendered at build time; static pages omit AI, place current-page site navigation before language with a compact phone menu, and share Home's 520 ms circular theme reveal and reduced-motion fallback; local-file and RTL navigation work without a client framework (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md

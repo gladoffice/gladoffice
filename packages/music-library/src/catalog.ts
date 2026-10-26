@@ -4,16 +4,18 @@
  * import tool writes into `library/` and the browser, the agent tools and the tests read.
  */
 
-export const STYLE_GROUPS = ['background', 'other', 'game', 'world'] as const
+export const STYLE_GROUPS = ['classical', 'background', 'other', 'game', 'world'] as const
 export type StyleGroup = (typeof STYLE_GROUPS)[number]
-/** Collections across styles: `classical` is the Classical masterpieces */
+/** `classical` also identifies the public-domain imports for agent searches and Author. */
 export const COLLECTIONS = ['classical'] as const
 export type Collection = (typeof COLLECTIONS)[number]
 
 export interface LibraryStyle {
   id: string
-  /** English; the shown name is the dictionary's `style_<id>` */
+  /** English; the shown name uses the dictionary's `style_<labelId ?? id>`. */
   name: string
+  /** Another style's dictionary label when categories share a style name. */
+  labelId?: string
   group: StyleGroup
   /** a region slug (`east-asia`), world styles only */
   region: string | null
@@ -76,3 +78,8 @@ export interface LibraryNames {
 export const NAME_LANGS = ['fr', 'zh', 'zh-TW', 'es', 'ja', 'ko'] as const
 
 export const pieceFile = (id: string) => `pieces/${id}.gladmusic`
+
+export const styleLabelKey = (style: LibraryStyle) => `style_${style.labelId ?? style.id}`
+
+export const classicalStyleId = (period: string) =>
+  `classical:${period === 'baroque' ? 'baroque-classical' : period}`
