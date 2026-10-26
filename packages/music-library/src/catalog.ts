@@ -55,7 +55,7 @@ export interface LibraryCatalog {
   nameLangs: string[]
   /** in display order: by group, then region, then name */
   styles: LibraryStyle[]
-  /** in display order: by style, then name */
+  /** category display order: collections first, then style display order and English name */
   pieces: LibraryPiece[]
 }
 

@@ -115,7 +115,6 @@ function main(): void {
   const styles = sortStyles(
     [...new Set(kept.map(({ meta }) => meta.style))].map((id) => styleEntry(definitions.get(id)!)),
   )
-  const styleOrder = new Map(styles.map((style, i) => [style.id, i]))
   const pieces: LibraryPiece[] = []
   const descriptions: Record<string, string> = {}
   let pieceBytes = 0
@@ -135,13 +134,6 @@ function main(): void {
     pieces.push(entry)
     descriptions[meta.id] = meta.description.trim()
   }
-  pieces.sort(
-    (a, b) =>
-      styleOrder.get(a.style)! - styleOrder.get(b.style)! ||
-      a.name.localeCompare(b.name, 'en') ||
-      a.id.localeCompare(b.id),
-  )
-
   writeIndex({ authors, styles, pieces }, descriptions, library)
   // the restored public-domain pieces (Classical pieces)
   const classical = addClassical()

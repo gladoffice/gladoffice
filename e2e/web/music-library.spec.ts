@@ -42,10 +42,24 @@ test('the music library searches, filters, previews and opens a piece', async ({
   expect(fetched.some((path) => path.endsWith('/music/catalog.json'))).toBe(true)
   expect(fetched.some((path) => path.endsWith('/music/search.json'))).toBe(false)
 
+  const rows = library.locator('.ml-rows > li')
+  await expect(rows.first().locator('.ml-name-text')).toHaveText("Pachelbel's Canon")
+  await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Ambient')
+  await library
+    .locator('nav')
+    .getByRole('button', { name: /^Classical masterpieces/ })
+    .click()
+  await expect(rows).toHaveCount(1)
+  await library
+    .locator('nav')
+    .getByRole('button', { name: /^All music/ })
+    .click()
+  await expect(rows.first().locator('.ml-name-text')).toHaveText("Pachelbel's Canon")
+  await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Ambient')
+
   // a country word finds the music of that place
   await library.getByRole('searchbox', { name: 'Search music' }).fill('Irish')
   await expect(count).not.toHaveText(new RegExp(`^${total} of`))
-  const rows = library.locator('.ml-rows > li')
   // the 20 pieces of Irish styles first, before any that only mention the word
   const styles = await rows.locator('.ml-col-style').allTextContents()
   expect(styles.length).toBeGreaterThanOrEqual(20)

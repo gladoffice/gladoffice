@@ -144,7 +144,11 @@ Korea).
 - `pieces/<id>.gladmusic`, one per piece;
 - `catalog.json`: for the list and the filters, every piece's id, name, style, author
   (an index into `authors`), moods, uses, instruments, loop, BPM, seconds, key, meter and
-  file size, and the styles (id, English name, group, region, places) in display order;
+  file size, and the styles (id, English name, group, region, places) in display order.
+  Pieces follow the category display order: Classical masterpieces first, then
+  Background, Genres, Games and World; within each category, style display order,
+  then English name (id breaks ties). All music and searches without a query keep
+  this order, including filtered lists and agent tools;
 - `search.json`: the descriptions, which only a search needs;
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
@@ -246,7 +250,8 @@ length?, loop?, limit? }` (read): the view's search and filters (each facet a li
   values, OR within it); results `{ total, pieces: [{ id, name, description, style,
 styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }`,
   names and descriptions in the interface language where translated. Without a query and
-  filters, the first pieces of the catalogue.
+  filters, the first pieces in category display order, starting with Classical
+  masterpieces.
 - `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
   tab and waits until the editor has started, `{ tabId, kind, title }`; then
   `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
@@ -408,6 +413,7 @@ Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.t
 
 Files (`packages/music-library/tests/catalog.test.ts`):
 
+- `All music and agent searches without a query follow the category display order`
 - `the catalogue lists every piece file and nothing else`
 - `library scores carry the full CC0 dedication and code remains MIT`
 - `library files stay within their Brotli budgets`
@@ -425,6 +431,7 @@ Preview (`packages/music-library/tests/preview.test.ts`):
 
 View (`packages/music-library/tests/view.test.ts`, jsdom):
 
+- `choosing All music shows Classical masterpieces before Background pieces`
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
 - `a style on the left limits the list`

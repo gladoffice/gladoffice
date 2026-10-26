@@ -58,6 +58,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] All music follows the category display order: Classical masterpieces first, then Background, Genres, Games and World, with style and name order within each category; agent searches without a query share the catalogue order (2026-10-26) — spec: docs/spec/music-library.md
 - [x] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"`; About, Privacy, Licences and 404 add theme-aware external-link icons and localized accessible new-tab hints, with app-source and built-page guards (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
 - [x] All eight Home create cards reorder with localized Move left / Move right icon buttons beside Hide, on hover/focus and always on phones; browser storage keeps card order and hidden positions, Restore returns each card to its saved place, and RTL mirrors the arrows (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] Home See all uses a decorative inline SVG arrow mirrored in RTL; Home/shell navigation has no text arrows; create-card descriptions span the full content width below the title row (owner, 2026-10-26) — spec: docs/spec/shell.md
