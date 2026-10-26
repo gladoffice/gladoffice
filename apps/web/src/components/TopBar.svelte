@@ -12,10 +12,10 @@
     languages,
     effectiveTheme = 'light',
     staticPage = false,
+    siteLinks,
     homeHref,
     homeFileHref,
     aiHref,
-    aiFileHref,
     aboutHref,
     aboutFileHref,
     homeActive,
@@ -53,6 +53,36 @@
   </div>
   <div class="shell-tools">
     {@render status?.()}
+    {#if siteLinks}
+      <details class="site-navigation">
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <summary
+          class="icon-button site-navigation-button"
+          role="button"
+          aria-controls="site-navigation-list"
+          aria-label={siteLinks.map((link) => link.label).join(', ')}
+        >
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg
+          >
+        </summary>
+        <nav class="site-nav" id="site-navigation-list">
+          {#each siteLinks as link (link.href)}
+            <a
+              href={link.href}
+              data-file-href={link.fileHref}
+              aria-current={link.current ? 'page' : undefined}>{link.label}</a
+            >
+          {/each}
+        </nav>
+      </details>
+    {/if}
     <LanguageMenu {lang} {languages} label={labels.language} onChoose={onLanguage} />
     <button
       class="icon-button"
@@ -68,22 +98,23 @@
       onclick={onTheme}>{@html icon('sun')}{@html icon('moon')}</button
     >
     {@render agent?.()}
-    <a
-      class="icon-button"
-      id="ai-button"
-      role="button"
-      onkeydown={(event) => {
-        if (event.key === ' ') {
-          event.preventDefault()
-          event.currentTarget.click()
-        }
-      }}
-      href={aiHref}
-      data-file-href={aiFileHref}
-      aria-label={labels.aiSettings}
-      title={labels.aiSettingsTip}
-      onclick={onAiSettings}>{@html icon('ai')}</a
-    >
+    {#if !staticPage}
+      <a
+        class="icon-button"
+        id="ai-button"
+        role="button"
+        onkeydown={(event) => {
+          if (event.key === ' ') {
+            event.preventDefault()
+            event.currentTarget.click()
+          }
+        }}
+        href={aiHref}
+        aria-label={labels.aiSettings}
+        title={labels.aiSettingsTip}
+        onclick={onAiSettings}>{@html icon('ai')}</a
+      >
+    {/if}
     <a
       class="icon-button"
       id="about-button"

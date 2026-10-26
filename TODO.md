@@ -58,7 +58,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
-- [x] Home and static About, Privacy, Licences and 404 pages use one Svelte top bar, server-rendered at build time with every Home control; AI/About open in the app, site links move to the footer, themes and local-file/phone/RTL navigation work without a client framework (2026-10-26) — spec: docs/spec/site-pages.md
+- [x] Home and static About, Privacy, Licences and 404 pages use one Svelte top bar, server-rendered at build time; static pages omit AI, place current-page site navigation before language with a compact phone menu, and share Home's 520 ms circular theme reveal and reduced-motion fallback; local-file and RTL navigation work without a client framework (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
 - [x] App and static-site language dropdowns share FontPixel's 200 ms scale-and-opacity opening and closing transition, including native disclosure without JavaScript; reduced motion opens and closes immediately (2026-10-26) — spec: docs/spec/shell.md
 - [x] Home layout: hideable cards and sections, one persistent hidden-items menu, reorder by drag or keyboard, install-hint dismissal, whole-page file drops and localized "Open or drop a file"; Open animates its folder once on hover/focus over 250 ms and transitions colour over 180 ms, with colour only under reduced motion (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] Home searches share a faint bottom border and inset magnifier at the inline end: template search keeps its keyboard-reachable submit button; recent search filters while typing and uses a plain icon; theme tokens only (owner, 2026-10-26) — spec: docs/spec/shell.md

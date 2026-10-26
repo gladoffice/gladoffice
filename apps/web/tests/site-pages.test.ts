@@ -106,8 +106,6 @@ describe('site pages', () => {
           version: options.version,
           homeHref: page === '404' ? '/' : './',
           homeFileHref: 'index.html',
-          aiHref: `${page === '404' ? '/' : './'}#/ai-settings`,
-          aiFileHref: 'index.html#/ai-settings',
           aboutHref: `${page === '404' ? '/' : './'}#/about`,
           aboutFileHref: 'index.html#/about',
           lang: 'en',
@@ -117,6 +115,22 @@ describe('site pages', () => {
             fileHref: page === '404' ? `${code === 'en' ? '' : `${code}/`}${page}.html` : undefined,
           })),
           staticPage: true,
+          siteLinks: [
+            ...SITE_PAGES.map((target) => ({
+              label:
+                en[
+                  target === 'about'
+                    ? 'navAbout'
+                    : target === 'privacy'
+                      ? 'navPrivacy'
+                      : 'navLicenses'
+                ],
+              href: `${page === '404' ? '/' : ''}${target}`,
+              fileHref: `${target}.html`,
+              current: target === page,
+            })),
+            { label: en.openApp, href: page === '404' ? '/' : './', fileHref: 'index.html' },
+          ],
         },
       })
       expect(dom.window.document.querySelector('header')!.outerHTML).toBe(
@@ -126,15 +140,38 @@ describe('site pages', () => {
     }
   })
 
-  it('static pages put site navigation in a footer after the content', () => {
-    for (const html of Object.values({ ...files, ...notFound })) {
-      const dom = new JSDOM(html)
+  it('static pages put current-page navigation before the language button without an AI control or footer', () => {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
+      const dom = new JSDOM(html, { url: `https://gladoffice.com/${file}` })
       const doc = dom.window.document
-      const footer = doc.querySelector('footer.site-footer')!
-      expect(footer).not.toBeNull()
-      expect(footer.querySelectorAll('a')).toHaveLength(4)
-      expect(doc.querySelector('header')!.nextElementSibling?.tagName).toBe('MAIN')
-      expect(doc.querySelector('main')!.nextElementSibling).toBe(footer)
+      const bar = doc.querySelector('header')!
+      const nav = bar.querySelector('.site-nav')!
+      expect(nav, file).not.toBeNull()
+      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')]
+      const lang = file.startsWith('zh/') ? 'zh' : file.startsWith('zh-TW/') ? 'zh-TW' : 'en'
+      const strings = SITE_DICTIONARIES[lang]!
+      expect(links.map((a) => a.textContent)).toEqual([
+        strings.navAbout,
+        strings.navPrivacy,
+        strings.navLicenses,
+        strings.openApp,
+      ])
+      expect(links.map((a) => new URL(a.href).pathname)).toEqual([
+        ...SITE_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
+        '/',
+      ])
+      const current = nav.querySelector('[aria-current="page"]')
+      if (file.endsWith('404.html')) expect(current).toBeNull()
+      else
+        expect(new URL((current as HTMLAnchorElement).href).pathname).toBe(
+          `/${file.replace(/\.html$/, '')}`,
+        )
+      expect(bar.querySelector('.site-navigation')!.nextElementSibling).toBe(
+        bar.querySelector('.language-menu'),
+      )
+      expect(bar.querySelector('#ai-button')).toBeNull()
+      expect(doc.querySelector('footer')).toBeNull()
+      expect(bar.nextElementSibling?.tagName).toBe('MAIN')
       dom.window.close()
     }
   })
@@ -196,7 +233,8 @@ describe('site pages', () => {
       expect(bar.querySelector('#github-link')!.getAttribute('aria-label'), file).toBe(
         strings.github,
       )
-      expect(bar.querySelectorAll('#ai-button, #about-button'), file).toHaveLength(2)
+      expect(bar.querySelector('#about-button'), file).not.toBeNull()
+      expect(bar.querySelector('#ai-button'), file).toBeNull()
       dom.window.close()
     }
   })
@@ -504,7 +542,7 @@ describe('site pages', () => {
         expect(links[index]!.dir, file).toBe(htmlDir(other))
       }
       expect(menu.querySelectorAll('[aria-current="true"]'), file).toHaveLength(1)
-      expect(document.querySelector('.site-footer'), file).not.toBeNull()
+      expect(document.querySelector('header .site-nav'), file).not.toBeNull()
       dom.window.close()
     }
   })
@@ -674,7 +712,7 @@ describe('site pages', () => {
     for (const lang of siteLangs()) {
       for (const page of SITE_PAGES) {
         const html = files[`${sitePagePath(page, lang, siteLangs())}.html`]!
-        const nav = html.match(/<nav class="site-nav">(.*?)<\/nav>/)![1]!
+        const nav = new JSDOM(html).window.document.querySelector('.site-nav')!.outerHTML
         for (const target of ['about', 'privacy', 'licenses'] as const)
           expect(nav).toContain(
             `href="${lang === 'en' ? '' : '../'}${sitePagePath(target, lang, siteLangs())}"`,

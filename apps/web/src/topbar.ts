@@ -25,6 +25,12 @@ export interface LanguageLink {
   href: string
   fileHref?: string
 }
+export interface SiteLink {
+  label: string
+  href: string
+  fileHref: string
+  current?: boolean
+}
 export interface TopBarProps {
   labels: TopBarLabels
   version: string
@@ -32,10 +38,10 @@ export interface TopBarProps {
   languages: LanguageLink[]
   effectiveTheme?: 'light' | 'dark'
   staticPage?: boolean
+  siteLinks?: SiteLink[]
   homeHref: string
   homeFileHref?: string
-  aiHref: string
-  aiFileHref?: string
+  aiHref?: string
   aboutHref: string
   aboutFileHref?: string
   homeActive?: boolean

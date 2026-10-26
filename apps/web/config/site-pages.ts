@@ -10,7 +10,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
 import { format, htmlDir, htmlLang, LANGS, type Lang } from '../../../packages/i18n/src/index'
-import type { Plugin } from 'vite'
+import { transformWithEsbuild, type Plugin } from 'vite'
 import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
 import { render } from 'svelte/server'
 import { loadTopBar } from './topbar-renderer'
@@ -45,8 +45,27 @@ const style = () =>
     readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
   ].join('\n')
-const inlineScript = (name: 'theme' | 'language-menu') =>
-  `<script>\n${readFileSync(resolve(appRoot, `site/${name}.js`), 'utf8')}\n</script>`
+const inlineScript = (source: string) => `<script>\n${source}\n</script>`
+const languageScript = () =>
+  inlineScript(readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8'))
+
+/** Inline the same reveal function Home imports, without loading an app runtime. */
+async function themeScript(): Promise<string> {
+  const reveal = readFileSync(resolve(appRoot, 'src/lib/theme-reveal.ts'), 'utf8').replace(
+    /^export /gm,
+    '',
+  )
+  const toggle = readFileSync(resolve(appRoot, 'site/theme.js'), 'utf8')
+  const { code } = await transformWithEsbuild(
+    `(() => {\n${reveal}\n${toggle}\n})()`,
+    'site-theme.ts',
+    {
+      loader: 'ts',
+      target: 'es2022',
+    },
+  )
+  return inlineScript(code)
+}
 
 export interface SiteOptions {
   /** the build's version with its commit, as the shell shows it */
@@ -159,6 +178,7 @@ function topbar(
   lang: Lang,
   langs: Lang[],
   version: string,
+  strings: SiteStrings,
 ): string {
   const labels =
     { en: shellEn, zh: shellZh, 'zh-TW': shellZhTW }[lang as 'en' | 'zh' | 'zh-TW'] ?? shellEn
@@ -172,10 +192,27 @@ function topbar(
       staticPage: true,
       homeHref: home,
       homeFileHref: `${root}index.html`,
-      aiHref: `${home}#/ai-settings`,
-      aiFileHref: `${root}index.html#/ai-settings`,
       aboutHref: `${home}#/about`,
       aboutFileHref: `${root}index.html#/about`,
+      siteLinks: [
+        ...SITE_PAGES.map((target) => {
+          const path = sitePagePath(target, lang, langs)
+          return {
+            label:
+              strings[
+                target === 'about'
+                  ? 'navAbout'
+                  : target === 'privacy'
+                    ? 'navPrivacy'
+                    : 'navLicenses'
+              ],
+            href: `${page === '404' ? '/' : root}${path}`,
+            fileHref: `${root}${path}.html`,
+            current: target === page,
+          }
+        }),
+        { label: strings.openApp, href: home, fileHref: `${root}index.html` },
+      ],
       languages: langs.map((code) => {
         const target = `${code === 'en' ? '' : `${code}/`}${page}.html`
         return {
@@ -196,6 +233,7 @@ function renderPage(
   options: SiteOptions,
   css: string,
   component: Component<TopBarProps>,
+  theme: string,
 ): string {
   const path = sitePagePath(page, lang, langs)
   const root = path.includes('/') ? '../' : ''
@@ -338,14 +376,12 @@ function renderPage(
           ]
   const title = page === 'about' ? strings.aboutTitle : `${strings[`${page}Title`]} · GladOffice`
   const description = strings[`${page}Description`]
-  const nav = (target: SitePage, key: SiteKey) =>
-    `<a href="${here(target)}"${fileHref(`${here(target)}.html`)}${target === page ? ' aria-current="page"' : ''}>${text(key)}</a>`
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
 <head>
 <meta charset="utf-8">
-${inlineScript('theme')}
+${theme}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${escape(title)}</title>
@@ -364,12 +400,11 @@ ${css}
 </style>
 </head>
 <body>
-${topbar(component, page, lang, langs, options.version)}
+${topbar(component, page, lang, langs, options.version, strings)}
 <main>
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
-<footer class="site-footer"><nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}"${fileHref(`${root}index.html`)}>${text('openApp')}</a></nav></footer>
-${inlineScript('language-menu')}
+${languageScript()}
 </body>
 </html>
 `
@@ -386,17 +421,16 @@ function renderNotFound(
   css: string,
   component: Component<TopBarProps>,
   version: string,
+  theme: string,
 ): string {
   const root = lang === 'en' ? '' : '../'
   const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(strings.openApp)}</a>`
-  const nav = (page: SitePage, key: SiteKey) =>
-    `<a href="/${sitePagePath(page, lang, langs)}"${fileHref(`${root}${sitePagePath(page, lang, langs)}.html`)}>${escape(strings[key])}</a>`
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
 <head>
 <meta charset="utf-8">
-${inlineScript('theme')}
+${theme}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
@@ -407,14 +441,13 @@ ${css}
 </style>
 </head>
 <body>
-${topbar(component, '404', lang, langs, version)}
+${topbar(component, '404', lang, langs, version, strings)}
 <main>
 <h1>${escape(strings.notFoundTitle)}</h1>
 <p class="site-lead">${escape(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
-<footer class="site-footer"><nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}${home}</nav></footer>
-${inlineScript('language-menu')}
+${languageScript()}
 </body>
 </html>
 `
@@ -426,10 +459,11 @@ export async function notFoundFiles(options: SiteOptions): Promise<Record<string
   const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
   const langs = siteLangs(dictionaries)
   const css = style()
+  const theme = await themeScript()
   return Object.fromEntries(
     langs.map((lang) => [
       lang === 'en' ? '404.html' : `${lang}/404.html`,
-      renderNotFound(lang, langs, dictionaries[lang]!, css, component, options.version),
+      renderNotFound(lang, langs, dictionaries[lang]!, css, component, options.version, theme),
     ]),
   )
 }
@@ -440,6 +474,7 @@ export async function sitePageFiles(options: SiteOptions): Promise<Record<string
   const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
   const langs = siteLangs(dictionaries)
   const css = style()
+  const theme = await themeScript()
   const files: Record<string, string> = {}
   for (const lang of langs)
     for (const page of SITE_PAGES)
@@ -451,6 +486,7 @@ export async function sitePageFiles(options: SiteOptions): Promise<Record<string
         options,
         css,
         component,
+        theme,
       )
   return files
 }

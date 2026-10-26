@@ -10,7 +10,7 @@ test.describe('with a dark system theme', () => {
     await page.goto('/')
     const button = page.locator('#theme-button')
     await expect(button).toHaveAccessibleName('Theme: dark')
-    await expect(button.locator('svg')).toHaveAttribute('data-icon', 'moon')
+    await expect(button.locator('svg:visible')).toHaveAttribute('data-icon', 'moon')
     // Nothing chosen yet: the page keeps following the system setting.
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./)
   })
@@ -20,10 +20,10 @@ test.describe('with a dark system theme', () => {
     await page.locator('#theme-button').click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: light')
-    await expect(page.locator('#theme-button svg')).toHaveAttribute('data-icon', 'sun')
+    await expect(page.locator('#theme-button svg:visible')).toHaveAttribute('data-icon', 'sun')
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    await expect(page.locator('#theme-button svg')).toHaveAttribute('data-icon', 'sun')
+    await expect(page.locator('#theme-button svg:visible')).toHaveAttribute('data-icon', 'sun')
   })
 })
 
@@ -50,7 +50,13 @@ test('the open shortcut hint names Command on macOS', async ({ page }) => {
 async function recordReveals(page: import('@playwright/test').Page) {
   await page.addInitScript(() => {
     if (window !== window.top || typeof document.startViewTransition !== 'function') return
-    const log: { circle?: string; frames?: (string | undefined)[] }[] = []
+    const log: {
+      circle?: string
+      endCircle?: string
+      duration?: number
+      easing?: string
+      frames?: (string | undefined)[]
+    }[] = []
     Object.assign(window, { __reveals: log })
     const start = document.startViewTransition.bind(document)
     document.startViewTransition = ((update: () => Promise<void> | void) => {
@@ -66,8 +72,16 @@ async function recordReveals(page: import('@playwright/test').Page) {
     const animate = Element.prototype.animate
     Element.prototype.animate = function (keyframes, options) {
       const pseudo = typeof options === 'object' ? options.pseudoElement : undefined
-      if (pseudo === '::view-transition-new(root)')
-        log.at(-1)!.circle = String((keyframes as { clipPath: string[] }).clipPath[0])
+      if (pseudo === '::view-transition-new(root)') {
+        const entry = log.at(-1)!
+        const clips = (keyframes as { clipPath: string[] }).clipPath
+        entry.circle = clips[0]
+        entry.endCircle = clips[1]
+        if (typeof options === 'object') {
+          entry.duration = Number(options.duration)
+          entry.easing = options.easing
+        }
+      }
       return animate.call(this, keyframes, options)
     }
   })
@@ -107,4 +121,77 @@ test('with reduced motion the theme switches without a transition', async ({ pag
   expect(
     await page.evaluate(() => (window as unknown as { __reveals: unknown[] }).__reveals),
   ).toEqual([])
+})
+
+test('static page themes spread from the toggle with Home timing', async ({ page }) => {
+  await recordReveals(page)
+  await page.addInitScript(() => localStorage.removeItem('gladoffice-theme'))
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
+      for (const path of ['/', '/about', '/privacy', '/licenses', '/404.html']) {
+        await page.goto(path)
+        const button = page.locator('#theme-button')
+        const box = (await button.boundingBox())!
+        await button.click()
+        const next = colorScheme === 'light' ? 'dark' : 'light'
+        await expect(page.locator('html')).toHaveAttribute('data-theme', next)
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () =>
+                (window as unknown as { __reveals: { circle?: string }[] }).__reveals[0]?.circle,
+            ),
+          )
+          .toMatch(/^circle\(0% at /)
+        const reveal = await page.evaluate(
+          () =>
+            (
+              window as unknown as {
+                __reveals: { circle: string; endCircle: string; duration: number; easing: string }[]
+              }
+            ).__reveals[0]!,
+        )
+        expect(reveal.duration).toBe(520)
+        expect(reveal.easing).toBe('cubic-bezier(0.4, 0, 0.2, 1)')
+        const [, x, y] = /^circle\(0% at ([\d.]+)% ([\d.]+)%\)$/.exec(reveal.circle)!
+        // View Transition group positions round the half-pixel button centre.
+        expect(Math.abs((Number(x) * width) / 100 - (box.x + box.width / 2))).toBeLessThanOrEqual(1)
+        expect(Math.abs((Number(y) * 844) / 100 - (box.y + box.height / 2))).toBeLessThanOrEqual(1)
+        expect(parseFloat(reveal.endCircle.slice(7))).toBeGreaterThan(90)
+        await expect(page.locator('html')).not.toHaveClass(/theme-reveal/)
+        await expect(page.locator('.theme-reveal-origin')).toHaveCount(0)
+        expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBe(next)
+      }
+    }
+  }
+})
+
+test('static page themes switch immediately with reduced motion or without View Transitions', async ({
+  page,
+}) => {
+  await recordReveals(page)
+  await page.addInitScript(() => {
+    localStorage.removeItem('gladoffice-theme')
+    if (new URLSearchParams(location.search).has('no-transition'))
+      Object.defineProperty(document, 'startViewTransition', { value: undefined })
+  })
+  for (const reduced of [true, false]) {
+    await page.emulateMedia({
+      reducedMotion: reduced ? 'reduce' : 'no-preference',
+      colorScheme: 'light',
+    })
+    for (const path of ['/about', '/privacy', '/licenses', '/404.html']) {
+      await page.goto(`${path}${reduced ? '' : '?no-transition'}`)
+      await page.locator('#theme-button').click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+      expect(
+        await page.evaluate(() => (window as unknown as { __reveals: unknown[] }).__reveals),
+      ).toEqual([])
+      await expect(page.locator('.theme-reveal-origin')).toHaveCount(0)
+      await page.locator('#theme-button').click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    }
+  }
 })

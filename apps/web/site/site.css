@@ -31,31 +31,10 @@ button:focus-visible {
   outline-offset: 2px;
   border-radius: 2px;
 }
-.site-nav,
 main {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 16px;
-}
-.site-footer {
-  margin-top: auto;
-  padding-block: 8px 20px;
-  font-size: 14px;
-}
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-  padding-block: 20px;
-}
-.site-nav a {
-  text-decoration: none;
-  white-space: nowrap;
-}
-.site-nav a:hover,
-.site-nav a[aria-current='page'] {
-  text-decoration: underline;
 }
 [hidden] {
   display: none;

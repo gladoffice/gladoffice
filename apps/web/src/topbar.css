@@ -84,6 +84,66 @@
   align-items: center;
   flex-shrink: 0;
 }
+.site-navigation > .site-navigation-button {
+  display: none;
+  list-style: none;
+}
+.site-navigation-button::-webkit-details-marker {
+  display: none;
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-inline-end: 12px;
+  font-size: 14px;
+}
+.site-nav a {
+  padding: 6px 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--brand-wordmark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 1051px) {
+  .site-navigation::details-content {
+    content-visibility: visible;
+  }
+}
+@media (max-width: 1050px) {
+  .site-navigation > .site-navigation-button {
+    display: inline-grid;
+  }
+  .site-nav {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline-end: 12px;
+    z-index: 40;
+    display: grid;
+    min-width: 220px;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
+    gap: 2px;
+  }
+  .site-nav a {
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+  .site-nav a:hover,
+  .site-nav a:focus-visible {
+    background: var(--hover);
+  }
+}
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -271,4 +331,28 @@ summary.language-button::-webkit-details-marker {
   :root:not([data-theme]) #theme-button [data-icon='moon'] {
     display: block;
   }
+}
+
+/* Theme toggle: the new theme spreads from the button (docs/spec/shell.md); the
+   clip-path is animated from script, which knows where the button is. */
+:root.theme-reveal::view-transition-old(root),
+:root.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.theme-reveal::view-transition-new(root) {
+  z-index: 1;
+}
+/* Tells the script where the button is among the transition's pseudo-elements; it
+   takes no part in the picture. */
+.theme-reveal-origin {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  view-transition-name: theme-origin;
+}
+:root.theme-reveal::view-transition-group(theme-origin) {
+  animation: none;
+  opacity: 0;
 }

@@ -16,6 +16,49 @@
   let returning = false
   let closeTimer
 
+  const navigation = document.querySelector('.site-navigation')
+  const navigationButton = navigation.querySelector('summary')
+  const navigationLinks = [...navigation.querySelectorAll('a')]
+  navigationButton.setAttribute('aria-expanded', 'false')
+  navigation.addEventListener('toggle', () => {
+    navigationButton.setAttribute('aria-expanded', String(navigation.open))
+    if (navigation.open) menu.open = false
+  })
+  menu.addEventListener('toggle', () => {
+    if (menu.open) navigation.open = false
+  })
+  navigation.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && navigation.open) {
+      event.preventDefault()
+      navigation.open = false
+      navigationButton.focus()
+      return
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    navigation.open = true
+    const index = navigationLinks.indexOf(document.activeElement)
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? navigationLinks.length - 1
+          : index === -1
+            ? Math.max(
+                0,
+                navigationLinks.findIndex((link) => link.hasAttribute('aria-current')),
+              )
+            : (index + (event.key === 'ArrowDown' ? 1 : -1) + navigationLinks.length) %
+              navigationLinks.length
+    navigationLinks[next].focus()
+  })
+  navigation.addEventListener('focusout', (event) => {
+    if (!navigation.contains(event.relatedTarget)) navigation.open = false
+  })
+  document.addEventListener('pointerdown', (event) => {
+    if (!navigation.contains(event.target)) navigation.open = false
+  })
+
   // A deployed 404 can be served at any depth; local files have a known parent.
   if (window.location.protocol === 'file:') {
     for (const link of document.querySelectorAll('[data-file-href]')) {
