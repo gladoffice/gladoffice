@@ -1,0 +1,395 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+const hiddenKey = 'gladoffice-home-layout'
+
+test('hidden Home items open and restore from one persistent dropdown', async ({ page }) => {
+  const menu = page.locator('#home-hidden-items')
+  const trigger = page.getByRole('button', { name: 'Hidden items', exact: true })
+  await expect(trigger).toHaveCount(0)
+  for (const id of ['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music']) {
+    const slot = page.locator(`.create-card.${id}`).locator('../..')
+    await slot.hover()
+    await slot.getByRole('button', { name: /^Hide / }).click()
+  }
+  await page.locator('#install-hint-dismiss').click()
+  await page.reload()
+  await expect(page.locator('.create-card')).toHaveCount(0)
+  await trigger.hover()
+  await expect(menu.getByRole('group')).toHaveCount(9)
+  const code = menu.getByRole('group', { name: 'Code & Text', exact: true })
+  await code.getByRole('button', { name: 'Open', exact: true }).click()
+  await editor(page, 'code')
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await trigger.hover()
+  await menu
+    .getByRole('group', { name: 'Install app', exact: true })
+    .getByRole('button', { name: 'Open', exact: true })
+    .click()
+  const guide = page.getByRole('dialog', { name: 'Install GladOffice' })
+  await expect(guide).toBeVisible()
+  await guide.getByRole('button', { name: 'Close', exact: true }).click()
+  await trigger.hover()
+  while (await menu.getByRole('group').count())
+    await menu
+      .getByRole('group')
+      .first()
+      .getByRole('button', { name: 'Restore', exact: true })
+      .click()
+  await expect(trigger).toHaveCount(0)
+  await expect(page.locator('.create-card')).toHaveCount(8)
+  await expect(page.locator('#install-hint')).toBeVisible()
+})
+
+test('Home sections reorder by drag and keyboard and retain their order after reload', async ({
+  page,
+}) => {
+  const sections = page.locator('[data-home-section]')
+  await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
+  const handle = page.getByRole('button', { name: 'Reorder Recent files' })
+  await handle.scrollIntoViewIfNeeded()
+  const source = (await handle.boundingBox())!
+  const target = (await page.locator('.templates-section [data-strip-row]').boundingBox())!
+  await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(source.x + source.width / 2 + 10, source.y + source.height / 2, {
+    steps: 3,
+  })
+  await page.mouse.move(target.x + 20, target.y + target.height / 2, { steps: 12 })
+  await page.mouse.move(target.x + 21, target.y + target.height / 2)
+  await page.mouse.up()
+  await expect(sections.first()).toHaveAttribute('data-home-section', 'recent')
+  await page.reload()
+  await expect(sections.first()).toHaveAttribute('data-home-section', 'recent')
+  const down = page.getByRole('button', { name: 'Move Recent files down' })
+  await down.focus()
+  await page.keyboard.press('Enter')
+  await expect(sections.first()).toHaveAttribute('data-home-section', 'templates')
+  await page.getByRole('button', { name: 'Hide Templates', exact: true }).click()
+  await page.getByRole('button', { name: 'Hide Recent files', exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Recent files' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Hidden items', exact: true }).hover()
+  const menu = page.locator('#home-hidden-items')
+  await menu
+    .getByRole('group', { name: 'Templates', exact: true })
+    .getByRole('button', { name: 'Open', exact: true })
+    .click()
+  await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
+  expect(
+    await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).hidden, hiddenKey),
+  ).toContain('templates')
+  await page.getByRole('button', { name: 'Hidden items', exact: true }).hover()
+  await menu
+    .getByRole('group', { name: 'Recent files', exact: true })
+    .getByRole('button', { name: 'Restore', exact: true })
+    .click()
+  await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()
+})
+
+test('Home hiding works by keyboard and touch', async ({ page, browser }) => {
+  const hide = page.getByRole('button', { name: 'Hide Document', exact: true })
+  await hide.focus()
+  await expect(hide).toBeVisible()
+  await page.keyboard.press('Enter')
+  const trigger = page.getByRole('button', { name: 'Hidden items', exact: true })
+  await trigger.focus()
+  await expect(page.locator('#home-hidden-items')).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#home-hidden-items')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#home-hidden-items')).toBeHidden()
+  await expect(trigger).toBeFocused()
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  })
+  const phone = await context.newPage()
+  await phone.goto(page.url())
+  await expect(phone.getByRole('button', { name: 'Hide Document', exact: true })).toHaveCSS(
+    'opacity',
+    '1',
+  )
+  await phone.getByRole('button', { name: 'Hide Document', exact: true }).tap()
+  await phone.getByRole('button', { name: 'Hidden items', exact: true }).tap()
+  await expect(phone.locator('#home-hidden-items')).toBeVisible()
+  await phone.getByRole('button', { name: 'Restore', exact: true }).tap()
+  await expect(phone.locator('.create-card.docs')).toBeVisible()
+  await context.close()
+})
+
+test('Home keeps file picking and whole-page drops without the old drop box', async ({ page }) => {
+  await expect(page.locator('.drop-hint')).toHaveCount(0)
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: /^Open or drop a file/ }).click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'picked.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('picked from Home'),
+  })
+  await expect((await editor(page, 'code')).locator('.cm-content')).toContainText(
+    'picked from Home',
+  )
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await dropFile(page, 'dropped.txt', Buffer.from('dropped anywhere on Home'), 'text/plain')
+  await expect((await editor(page, 'code')).locator('.cm-content')).toContainText(
+    'dropped anywhere on Home',
+  )
+})
+
+test('Home template search submits from its inset button and Enter', async ({ page }) => {
+  const input = page.locator('#template-search')
+  await input.fill('resume')
+  const search = page
+    .locator('.template-search')
+    .getByRole('button', { name: 'Search templates', exact: true })
+  await expect(search).toHaveCSS('cursor', 'pointer')
+  const bounds = await input.locator('../..').boundingBox()
+  const button = await search.boundingBox()
+  expect(button!.x).toBeGreaterThan(bounds!.x)
+  expect(button!.x + button!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width)
+  await input.focus()
+  await page.keyboard.press('Tab')
+  await expect(search).toBeFocused()
+  await search.click()
+  const gallery = page.locator('#template-gallery')
+  await expect(gallery).toBeVisible()
+  await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue('resume')
+  await gallery.getByRole('button', { name: 'Close', exact: true }).click()
+  await input.fill('poster')
+  await input.press('Enter')
+  await expect(gallery).toBeVisible()
+  await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue('poster')
+})
+
+test('Home card hover keeps a stable bottom edge and respects reduced motion', async ({ page }) => {
+  const slot = page.locator('.create-slot').first()
+  const card = slot.locator('.create-surface')
+  await page.evaluate(() => document.fonts.ready)
+  const shadow = await slot
+    .locator('.create-card')
+    .evaluate((element) => getComputedStyle(element).boxShadow)
+  const before = await slot.boundingBox()
+  await page.mouse.move(before!.x + before!.width / 2, before!.y + before!.height - 1)
+  await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -3)')
+  expect(await slot.boundingBox()).toEqual(before)
+  await page.waitForTimeout(450)
+  await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -3)')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(card).toHaveCSS('transform', 'none')
+  await expect(slot.locator('.create-card')).not.toHaveCSS('box-shadow', shadow)
+})
+
+test('Home card hover stays stable at format bubble bottom edges for two seconds', async ({
+  page,
+}) => {
+  await page.evaluate(() => document.fonts.ready)
+  const slot = page.locator('.create-slot').first()
+  for (const bubble of await slot.locator('.card-formats').all()) {
+    await page.mouse.move(1, 1)
+    await expect(slot.locator('.create-surface')).toHaveCSS('transform', 'none')
+    const bounds = (await bubble.boundingBox())!
+    const before = (await slot.boundingBox())!
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height - 1)
+    const samples = await slot.evaluate(async (element) => {
+      const surface = element.querySelector('.create-surface')!
+      const started = performance.now()
+      const values: { hovered: boolean; lift: number }[] = []
+      await new Promise<void>((resolve) => {
+        const sample = () => {
+          const elapsed = performance.now() - started
+          if (elapsed >= 200)
+            values.push({
+              hovered: element.matches(':hover'),
+              lift: new DOMMatrixReadOnly(getComputedStyle(surface).transform).m42,
+            })
+          if (elapsed < 2200) requestAnimationFrame(sample)
+          else resolve()
+        }
+        requestAnimationFrame(sample)
+      })
+      return values
+    })
+    expect(samples.length).toBeGreaterThan(20)
+    expect(samples.every(({ hovered, lift }) => hovered && lift === -3)).toBe(true)
+    expect(before.y + before.height).toBeGreaterThanOrEqual(bounds.y + bounds.height)
+    expect(await slot.boundingBox()).toEqual(before)
+  }
+})
+
+test('Home format bubbles share their hovered card border colour', async ({ page }) => {
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(
+      (value) => document.documentElement.setAttribute('data-theme', value),
+      theme,
+    )
+    for (const slot of await page.locator('.create-slot').all()) {
+      await page.mouse.move(1, 1)
+      const card = slot.locator('.create-card')
+      const normal = await card.evaluate((element) => getComputedStyle(element).borderTopColor)
+      await card.hover()
+      await card.evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished)),
+      )
+      await expect(card).not.toHaveCSS('border-top-color', normal)
+      const colour = await card.evaluate((element) => getComputedStyle(element).borderTopColor)
+      for (const bubble of await slot.locator('.card-formats').all())
+        await expect(bubble).toHaveCSS('border-top-color', colour)
+    }
+  }
+})
+
+async function crossMenuGap(page: Page, button: Locator, menu: Locator): Promise<void> {
+  await button.hover()
+  await expect(menu).toBeVisible()
+  // Finish the card's lift before measuring the gap, then use real pointer movement.
+  await page.waitForTimeout(180)
+  const start = (await button.boundingBox())!
+  const end = (await menu.boundingBox())!
+  expect(end.y - start.y - start.height).toBeGreaterThanOrEqual(0)
+  expect(end.y - start.y - start.height).toBeLessThanOrEqual(8)
+  expect(end.x).toBeGreaterThanOrEqual(0)
+  expect(end.x + end.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  const from = { x: start.x + start.width / 2, y: start.y + start.height - 1 }
+  const to = { x: end.x + 24, y: end.y + 24 }
+  await page.mouse.move(from.x, from.y)
+  for (let step = 1; step <= 8; step++) {
+    await page.mouse.move(
+      from.x + ((to.x - from.x) * step) / 8,
+      from.y + ((to.y - from.y) * step) / 8,
+    )
+    await page.waitForTimeout(35)
+    expect(await menu.isVisible()).toBe(true)
+  }
+  await page.waitForTimeout(300)
+  await expect(menu).toBeVisible()
+  await page.mouse.move(1, 1)
+  await expect(menu).toBeHidden()
+}
+
+test('Home hover menus stay beside their buttons during diagonal pointer travel', async ({
+  page,
+}) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await crossMenuGap(
+      page,
+      page.getByRole('button', { name: 'More design sizes' }),
+      page.getByRole('menu', { name: 'More design sizes' }),
+    )
+    await page.getByRole('button', { name: 'Hide Document', exact: true }).click()
+    // Pointer opening must work independently of focus opening.
+    await page.getByRole('button', { name: /^Open or drop a file/ }).focus()
+    await crossMenuGap(
+      page,
+      page.getByRole('button', { name: 'Hidden items', exact: true }),
+      page.locator('#home-hidden-items'),
+    )
+    await page.getByRole('button', { name: 'Hidden items', exact: true }).hover()
+    await page.getByRole('button', { name: 'Restore', exact: true }).click()
+  }
+})
+
+test('Home card text never uses automatic hyphenation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const text of await page.locator('.card-title, .card-description').all())
+    await expect(text).toHaveCSS('hyphens', 'manual')
+})
+
+test('Home Open animates its folder once on hover and focus and keeps only colour under reduced motion', async ({
+  page,
+}) => {
+  const button = page.getByRole('button', { name: /^Open or drop a file/ })
+  const flap = button.locator('.folder-front')
+  await flap.evaluate((element) => {
+    element.addEventListener('animationstart', () => {
+      element.setAttribute('data-plays', String(Number(element.getAttribute('data-plays')) + 1))
+      const sample = () => {
+        const transform = getComputedStyle(element).transform
+        if (transform !== 'none' && new DOMMatrixReadOnly(transform).m42 !== 0)
+          element.setAttribute('data-moved', 'true')
+        if (element.getAnimations().length) requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+  })
+  const initial = await button.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await button.hover()
+  await expect(flap).toHaveCSS('animation-duration', '0.25s')
+  await expect(flap).toHaveCSS('animation-iteration-count', '1')
+  await expect(button).not.toHaveCSS('background-color', initial)
+  expect(
+    await button.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        property: style.transitionProperty,
+        duration: style.transitionDuration.split(',').map((value) => parseFloat(value)),
+      }
+    }),
+  ).toEqual({ property: 'background-color, border-color', duration: [0.18, 0.18] })
+  await page.waitForTimeout(300)
+  await expect(flap).toHaveCSS('transform', 'none')
+  await expect(flap).toHaveAttribute('data-plays', '1')
+  await expect(flap).toHaveAttribute('data-moved', 'true')
+  expect(await button.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(
+    0,
+  )
+  await button.evaluate((element) => {
+    element.focus()
+    element.blur()
+  })
+  await page.mouse.move(1, 1)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(flap).toHaveCSS('animation-duration', '0.25s')
+  await expect(button).not.toHaveCSS('background-color', initial)
+  await page.waitForTimeout(300)
+  await expect(flap).toHaveCSS('transform', 'none')
+  await expect(flap).toHaveAttribute('data-plays', '2')
+  await button.evaluate((element) => element.blur())
+  await expect(button).toHaveCSS('background-color', initial)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await button.hover()
+  await expect(flap).toHaveCSS('animation-name', 'none')
+  await expect(flap).toHaveCSS('transform', 'none')
+  await expect(button).not.toHaveCSS('background-color', initial)
+  await page.waitForTimeout(300)
+  await expect(flap).toHaveAttribute('data-plays', '2')
+})
+
+test('Home recent search filters as typed with a plain inset magnifier', async ({ page }) => {
+  for (const name of ['budget.txt', 'meeting.txt']) {
+    await dropFile(page, name, Buffer.from(name), 'text/plain')
+    await editor(page, 'code')
+    await page.getByRole('button', { name: 'GladOffice home' }).click()
+  }
+  const input = page.locator('#recent-search')
+  await input.fill('budget')
+  await expect(page.locator('.recent-file-name')).toHaveText(['budget.txt'])
+  const field = input.locator('..')
+  const template = page.locator('.template-search .search-field')
+  await expect(field).toHaveCSS('border-bottom-width', '1px')
+  const border = await template.evaluate((element) => getComputedStyle(element).borderBottomColor)
+  await input.blur()
+  await expect(field).toHaveCSS('border-bottom-color', border)
+  await expect(field.locator('button')).toHaveCount(0)
+  const bounds = (await field.boundingBox())!
+  const magnifier = (await field.locator('[data-icon="search"]').boundingBox())!
+  expect(magnifier.x).toBeGreaterThan(bounds.x + bounds.width / 2)
+  expect(magnifier.x + magnifier.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+  await input.fill('missing')
+  await expect(page.locator('.recent-file-name')).toHaveCount(0)
+  await input.clear()
+  await expect(page.locator('.recent-file-name')).toHaveText(['meeting.txt', 'budget.txt'])
+})

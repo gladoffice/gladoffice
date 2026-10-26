@@ -28,6 +28,8 @@ import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
+import { createTab, recent } from '../../src/lib/workspace.svelte'
+import { install } from '../../src/lib/install.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
 const pieceCount = JSON.parse(catalogue).pieces.length as number
@@ -35,6 +37,11 @@ let component: ReturnType<typeof mount> | undefined
 let idle: IdleRequestCallback | undefined
 
 beforeEach(() => {
+  localStorage.clear()
+  vi.clearAllMocks()
+  recent.files = []
+  recent.loaded = false
+  install.open = false
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -150,8 +157,8 @@ it('Home template library labels follow live language changes', async () => {
     await setLanguage(lang)
     flushSync()
     for (const [index, id] of ['slides', 'design', 'web'].entries()) {
-      const slot = target.querySelector(`.create-card[data-kind="${id}"]`)!.parentElement!
-      const button = within(slot).getByRole('button', { name: names[index] })
+      const slot = target.querySelector(`.create-card[data-kind="${id}"]`)!.closest('.create-slot')!
+      const button = within(slot as HTMLElement).getByRole('button', { name: names[index] })
       expect(button.title).toBe(names[index])
     }
   }
@@ -229,4 +236,146 @@ it('format bubbles show their tooltip on focus or tap and dismiss on blur, leave
   fireEvent.pointerDown(target)
   flushSync()
   expect(tip()).toBeNull()
+})
+
+it('Home hides every card in one menu and restores the saved layout after remount', async () => {
+  let target = showHome()
+  expect(within(target).queryByRole('button', { name: 'Hidden items' })).toBeNull()
+  for (const card of homeCategories) {
+    const slot = target.querySelector(`.create-card.${card.id}`)!.closest('.create-slot')!
+    fireEvent.click(within(slot as HTMLElement).getByRole('button', { name: /^Hide / }))
+    flushSync()
+  }
+  expect(target.querySelectorAll('.create-card')).toHaveLength(0)
+  within(target).getByRole('button', { name: 'Hidden items' }).focus()
+  flushSync()
+  expect(within(target).getAllByRole('group')).toHaveLength(8)
+  fireEvent.click(
+    within(within(target).getByRole('group', { name: 'Document' })).getByRole('button', {
+      name: 'Restore',
+    }),
+  )
+  flushSync()
+  expect(target.querySelectorAll('.create-card')).toHaveLength(1)
+  await unmount(component!)
+  component = undefined
+  target.remove()
+  target = showHome()
+  expect(target.querySelectorAll('.create-card')).toHaveLength(1)
+  expect(target.querySelector('.create-card.docs')).not.toBeNull()
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).version).toBe(1)
+})
+
+it('hidden Home items open without losing their saved hidden choice', () => {
+  const target = showHome()
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Code & Text' }))
+  fireEvent.click(target.querySelector('#install-hint-dismiss')!)
+  flushSync()
+  fireEvent.click(within(target).getByRole('button', { name: 'Hidden items' }))
+  flushSync()
+  fireEvent.click(
+    within(within(target).getByRole('group', { name: 'Code & Text' })).getByRole('button', {
+      name: 'Open',
+    }),
+  )
+  flushSync()
+  expect(createTab).toHaveBeenCalledWith('code')
+  fireEvent.click(within(target).getByRole('button', { name: 'Hidden items' }))
+  flushSync()
+  fireEvent.click(
+    within(within(target).getByRole('group', { name: 'Install app' })).getByRole('button', {
+      name: 'Open',
+    }),
+  )
+  expect(install.open).toBe(true)
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([
+    'code',
+    'install',
+  ])
+})
+
+it('Home sections move and hide with keyboard controls', () => {
+  const target = showHome()
+  fireEvent.click(within(target).getByRole('button', { name: 'Move Recent files up' }))
+  flushSync()
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).sections).toEqual([
+    'recent',
+    'templates',
+  ])
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Recent files' }))
+  flushSync()
+  expect(within(target).queryByRole('heading', { name: 'Recent files' })).toBeNull()
+  fireEvent.click(within(target).getByRole('button', { name: 'Hidden items' }))
+  flushSync()
+  fireEvent.click(
+    within(within(target).getByRole('group', { name: 'Recent files' })).getByRole('button', {
+      name: 'Open',
+    }),
+  )
+  flushSync()
+  expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toContain('recent')
+})
+
+it('Home choices remain usable when browser storage is blocked', () => {
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  const target = showHome()
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Document' }))
+  flushSync()
+  within(target).getByRole('button', { name: 'Hidden items' }).focus()
+  flushSync()
+  fireEvent.click(within(target).getByRole('button', { name: 'Restore' }))
+  flushSync()
+  expect(target.querySelector('.create-card.docs')).not.toBeNull()
+  expect(within(target).queryByRole('button', { name: 'Hidden items' })).toBeNull()
+  vi.restoreAllMocks()
+})
+
+it('Home uses its default layout when stored choices are invalid', async () => {
+  for (const saved of [
+    '{unfinished',
+    JSON.stringify({ version: 2, hidden: ['docs'], sections: ['recent', 'templates'] }),
+    JSON.stringify({ version: 1, hidden: ['docs'], sections: [] }),
+  ]) {
+    localStorage.setItem('gladoffice-home-layout', saved)
+    const target = showHome()
+    expect(target.querySelectorAll('.create-card')).toHaveLength(8)
+    expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
+    expect(within(target).queryByRole('button', { name: 'Hidden items' })).toBeNull()
+    await unmount(component!)
+    component = undefined
+    target.remove()
+  }
+})
+
+it('Home recent search filters as typed with a plain inset magnifier', () => {
+  recent.loaded = true
+  recent.files = ['budget.txt', 'meeting.txt'].map((name) => ({
+    id: name,
+    name,
+    mimeType: 'text/plain',
+    bytes: new TextEncoder().encode(name),
+    lastModified: 0,
+  }))
+  const target = showHome()
+  const input = within(target).getByRole('searchbox', { name: 'Find a recent file' })
+  expect(target.querySelectorAll('.recent-file')).toHaveLength(2)
+  fireEvent.input(input, { target: { value: 'budget' } })
+  flushSync()
+  expect(target.querySelectorAll('.recent-file')).toHaveLength(1)
+  expect(target.querySelector('.recent-file-name')?.textContent).toBe('budget.txt')
+  const field = input.closest('label')!
+  expect(field.lastElementChild?.getAttribute('data-icon')).toBe('search')
+  expect(field.querySelector('button')).toBeNull()
+  fireEvent.input(input, { target: { value: 'missing' } })
+  flushSync()
+  expect(within(target).getByText('No matching files')).toBeTruthy()
+  fireEvent.input(input, { target: { value: '' } })
+  flushSync()
+  expect(target.querySelectorAll('.recent-file')).toHaveLength(2)
 })

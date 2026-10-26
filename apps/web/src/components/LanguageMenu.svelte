@@ -114,6 +114,7 @@
     role="button"
     aria-haspopup="menu"
     aria-expanded={onChoose ? open : undefined}
+    aria-controls="language-list"
     aria-label={label}
     title={label}
     onfocus={focused}
@@ -124,6 +125,9 @@
   >
   <div
     class="language-list"
+    id="language-list"
+    hidden={onChoose ? !open : undefined}
+    inert={onChoose ? !open : undefined}
     role={onChoose && open ? 'menu' : undefined}
     aria-label={label}
     bind:this={list}

@@ -8,11 +8,8 @@ import {
   guideOrder,
   guides,
   installEntryVisible,
-  installHintKey,
   installHintVisible,
   isStandalone,
-  readHintDismissed,
-  writeHintDismissed,
 } from '../src/install'
 
 const ua = {
@@ -170,23 +167,5 @@ describe('install entry and hint', () => {
     expect(copiesExpire({ app: 'desktop', standalone: false, browser: 'safari' })).toBe(false)
     for (const other of [ua.chromeWin, ua.firefoxMac, ua.chromeIphone, ua.chromeAndroid])
       expect(copiesExpire({ ...tab, browser: browser(other) })).toBe(false)
-  })
-
-  it('the dismissal survives storage that throws', () => {
-    const values = new Map<string, string>()
-    const storage = {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => void values.set(key, value),
-    } as Storage
-    expect(readHintDismissed(() => storage)).toBe(false)
-    writeHintDismissed(() => storage)
-    expect(values.get(installHintKey)).toBe('dismissed')
-    expect(readHintDismissed(() => storage)).toBe(true)
-
-    const blocked = (): Storage => {
-      throw new DOMException('denied', 'SecurityError')
-    }
-    expect(readHintDismissed(blocked)).toBe(false)
-    expect(() => writeHintDismissed(blocked)).not.toThrow()
   })
 })

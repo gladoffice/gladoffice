@@ -202,7 +202,9 @@ test('home is an immediately useful suite without accounts or external requests'
   ).toBeVisible()
   for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Score'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Open or drop a file', exact: false }),
+  ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()
   await expect(page.locator('iframe')).toHaveCount(0)
   expect(external).toEqual([])
@@ -356,13 +358,20 @@ test('Home card library buttons open their template categories and return with B
     await expect(button).toHaveAttribute('title', name)
     await button.focus()
     expect(await button.evaluate(appearance)).toEqual(expected)
-    const box = (await button.boundingBox())!
-    const card = (await slot.locator('.create-card').boundingBox())!
-    expect(card.x + card.width - box.x - box.width).toBeCloseTo(8, 0)
-    expect(box.y - card.y).toBeCloseTo(8, 0)
+    // Measure together while focus lifts the card and its tools in one surface.
+    const offset = await button.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const card = element
+        .closest('.create-slot')!
+        .querySelector('.create-card')!
+        .getBoundingClientRect()
+      return { end: card.right - box.right, top: box.top - card.top, start: box.x }
+    })
+    expect(offset.end).toBeCloseTo(8, 0)
+    expect(offset.top).toBeCloseTo(8, 0)
     if (id === 'design') {
       const sizes = (await slot.getByRole('button', { name: 'More design sizes' }).boundingBox())!
-      expect(sizes.x + sizes.width).toBeLessThan(box.x)
+      expect(sizes.x + sizes.width).toBeLessThan(offset.start)
     }
     await button.press('Enter')
     const gallery = page.locator('#template-gallery')
@@ -384,20 +393,20 @@ test('the Design sizes menu opens on hover, survives the pointer gap and closes 
   await page.goto('/')
   const button = page.getByRole('button', { name: 'More design sizes' })
   const menu = page.getByRole('menu', { name: 'More design sizes' })
-  const outside = page.getByRole('button', { name: /Open file/ })
+  const outside = page.getByRole('button', { name: /Open or drop a file/ })
   await outside.focus()
   await button.hover()
   await expect(menu).toBeVisible()
   await expect(outside).toBeFocused()
   await button.click()
   await expect(menu).toBeVisible()
-  const card = (await button
-    .locator('xpath=ancestor::div[contains(@class,"create-slot")]')
-    .boundingBox())!
+  // Cross the actual visual gap, without an actionability wait consuming its close delay.
+  const anchor = (await button.boundingBox())!
   const box = (await menu.boundingBox())!
-  await page.mouse.move(box.x + 20, (card.y + card.height + box.y) / 2)
+  const item = (await menu.getByRole('menuitem').nth(1).boundingBox())!
+  await page.mouse.move(anchor.x + anchor.width / 2, (anchor.y + anchor.height + box.y) / 2)
   await page.waitForTimeout(80)
-  await page.getByRole('menuitem', { name: /^Instagram story/ }).hover()
+  await page.mouse.move(item.x + 20, item.y + item.height / 2, { steps: 12 })
   await page.waitForTimeout(250)
   await expect(menu).toBeVisible()
   await outside.hover()
@@ -708,7 +717,7 @@ test('a recent file can be starred, sorted by name and removed on its own', asyn
     const chooser = page.waitForEvent('filechooser')
     if (await page.locator('.tab').count())
       await page.getByRole('button', { name: 'GladOffice home' }).click()
-    await page.getByRole('button', { name: 'Open file', exact: false }).click()
+    await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
     await (await chooser).setFiles(path)
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
       path.split(/[\\/]/).pop()!,

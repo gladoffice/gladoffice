@@ -43,6 +43,22 @@ function enter(element: HTMLElement) {
 }
 const expanded = () => button.getAttribute('aria-expanded')
 
+it('the closed language popup stays mounted and inert for its exit transition', () => {
+  const popup = document.querySelector<HTMLElement>('.language-list')!
+  expect(popup).not.toBeNull()
+  expect(popup.hidden).toBe(true)
+  expect(popup.inert).toBe(true)
+  enter(button)
+  expect(popup.hidden).toBe(false)
+  expect(popup.inert).toBe(false)
+  fireEvent.keyDown(button, { key: 'Escape' })
+  flushSync()
+  expect(document.querySelector('.language-list')).toBe(popup)
+  expect(popup.hidden).toBe(true)
+  expect(popup.inert).toBe(true)
+  expect(expanded()).toBe('false')
+})
+
 it('the language menu opens on keyboard focus and Enter toggles it closed and open', () => {
   outside.focus()
   fireEvent.keyDown(outside, { key: 'Tab' })

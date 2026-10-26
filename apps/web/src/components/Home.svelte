@@ -1,9 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte'
+  import { readHomeLayout, writeHomeLayout, type HomeItem, type HomeSection } from '../home-layout'
+  import HiddenHomeItems from './HiddenHomeItems.svelte'
+  import HomeSectionTools from './HomeSectionTools.svelte'
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
   import {
-    dropFormats,
     homeCategories,
     kindForFile,
     formatBytes,
@@ -34,7 +37,7 @@
   import FormatBubble from './FormatBubble.svelte'
   import { openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew } from '../lib/new-link.svelte'
-  import { dismissInstallHint, install, installHintShown } from '../lib/install.svelte'
+  import { install, installHintShown } from '../lib/install.svelte'
   import { ui } from '../lib/ui.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
@@ -122,7 +125,102 @@
     const pending = setTimeout(load, 200)
     return () => clearTimeout(pending)
   })
+
+  let layout = $state(readHomeLayout())
+  let opened = $state<HomeItem[]>([])
+  let dragged = $state<HomeSection>()
+  const shown = (id: HomeItem) => !layout.hidden.includes(id) || opened.includes(id)
+  const itemName = (id: HomeItem) =>
+    t(
+      id === 'recent'
+        ? 'recentFiles'
+        : id === 'templates'
+          ? 'templates'
+          : id === 'install'
+            ? 'installApp'
+            : `label_${id}`,
+    )
+  const hiddenItems = $derived(
+    layout.hidden
+      .filter((id) => id !== 'install' || installHintShown())
+      .map((id) => ({ id, label: itemName(id) })),
+  )
+
+  function hideItem(id: HomeItem, keyboard = false): void {
+    if (!layout.hidden.includes(id)) layout.hidden.push(id)
+    opened = opened.filter((item) => item !== id)
+    writeHomeLayout(layout)
+    if (keyboard)
+      void tick().then(() =>
+        document.querySelector<HTMLButtonElement>('.hidden-items-trigger')?.focus(),
+      )
+  }
+  function restoreItem(id: HomeItem): void {
+    layout.hidden = layout.hidden.filter((item) => item !== id)
+    opened = opened.filter((item) => item !== id)
+    writeHomeLayout(layout)
+    if (!hiddenItems.length)
+      void tick().then(() => {
+        const target =
+          id === 'install'
+            ? '#install-hint-open'
+            : id === 'recent' || id === 'templates'
+              ? `[data-home-section="${id}"] button`
+              : `.create-card.${id}`
+        document.querySelector<HTMLButtonElement>(target)?.focus({ preventScroll: true })
+      })
+  }
+  function openHidden(id: HomeItem): void {
+    const card = homeCategories.find((category) => category.id === id)
+    if (card) void createNew(card)
+    else if (id === 'install') install.open = true
+    else {
+      opened.push(id)
+      void tick().then(() => {
+        const section = document.querySelector<HTMLElement>(`[data-home-section="${id}"]`)
+        section?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+        section?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+      })
+    }
+  }
+  function moveSection(id: HomeSection, direction: -1 | 1): void {
+    const index = layout.sections.indexOf(id)
+    const next = index + direction
+    if (next < 0 || next >= layout.sections.length) return
+    layout.sections = [layout.sections[1], layout.sections[0]]
+    writeHomeLayout(layout)
+  }
+  function dragOver(event: DragEvent): void {
+    if (dragged && (event.target as Element).closest('[data-home-section]')) event.preventDefault()
+  }
+  function dropSection(event: DragEvent): void {
+    if (!dragged) return
+    event.preventDefault()
+    const target = (event.target as Element).closest<HTMLElement>('[data-home-section]')?.dataset
+      .homeSection
+    if (target && target !== dragged)
+      moveSection(dragged, layout.sections.indexOf(dragged) === 0 ? 1 : -1)
+    dragged = undefined
+  }
 </script>
+
+<svelte:window ondragover={dragOver} ondrop={dropSection} ondragend={() => (dragged = undefined)} />
+
+{#snippet sectionTools(id: HomeSection)}
+  <HomeSectionTools
+    name={itemName(id)}
+    first={layout.sections[0] === id}
+    last={layout.sections[1] === id}
+    onMove={(direction) => moveSection(id, direction)}
+    onHide={(keyboard) => hideItem(id, keyboard)}
+    onDrag={(event) => {
+      dragged = id
+      event.dataTransfer!.effectAllowed = 'move'
+      event.dataTransfer!.setData('text/plain', id)
+    }}
+  />
+{/snippet}
+{#snippet templateTools()}{@render sectionTools('templates')}{/snippet}
 
 <section
   id="home-panel"
@@ -135,15 +233,33 @@
       <h1>{t('slogan')}</h1>
       <p class="subtitle">{t('sloganNote')}</p>
     </div>
-    <button class="primary-button" onclick={() => openFiles()}
-      >{@html icon('open')}{t('openFile')}<span class="keyboard-hint" aria-hidden="true"
-        >{openShortcut}</span
+    <button class="primary-button home-open" onclick={() => openFiles()}
+      ><svg
+        class="icon"
+        data-icon="open"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        ><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h6a2 2 0 0 1 2 2v2" /><path
+          class="folder-front"
+          d="m3 19 3-9h15l-3 9H3Z"
+        /></svg
+      >{t('openOrDropFile')}<span class="keyboard-hint" aria-hidden="true">{openShortcut}</span
       ></button
     >
   </div>
   <section class="create-section" aria-label={t('startNew')}>
+    {#if hiddenItems.length}
+      <div class="home-layout-bar">
+        <HiddenHomeItems items={hiddenItems} onOpen={openHidden} onRestore={restoreItem} />
+      </div>
+    {/if}
     <div class="create-grid">
-      {#each homeCategories as category (category.id)}
+      {#each homeCategories.filter(({ id }) => !layout.hidden.includes(id)) as category (category.id)}
         {@const { id, kind } = category}
         <div
           class="create-slot"
@@ -151,211 +267,228 @@
           class:has-design-tools={id === 'design'}
           class:menu-open={id === 'design' && sizesOpen}
         >
-          <button
-            class="create-card {id}"
-            data-kind={id}
-            aria-label={t(`action_${id}`)}
-            onclick={() => createNew(category)}
-            onpointerenter={() => prefetchEditor(kind, true)}
-            onfocus={() => prefetchEditor(kind, true)}
-            ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
-              >{t(`label_${id}`)}</span
-            ><span class="card-description">{t(`description_${id}`)}</span>{#if counts[id]}<span
-                class="card-templates">{t('templateCount', { n: number.format(counts[id]) })}</span
-              >{:else if id === 'music' && pieceCount !== undefined}<span class="card-templates"
-                >{t('pieceCount', { n: number.format(pieceCount) })}</span
-              >{/if}</button
-          >
-          {#if id === 'design'}
-            <DesignSizes
-              bind:open={sizesOpen}
-              onCreate={(blank) =>
-                createTab('design', undefined, undefined, true, undefined, blank)}
-            />
-          {/if}
-          {#if id === 'slides' || id === 'design' || id === 'web'}
-            {@const label = t(
-              id === 'slides'
-                ? 'presentationTemplates'
-                : id === 'web'
-                  ? 'websiteTemplates'
-                  : 'templateGallery',
-            )}
+          <div class="create-surface">
             <button
-              class="design-size-button template-library-button {id}"
-              aria-label={label}
-              title={label}
-              onclick={() =>
-                (ui.templateLink = {
-                  category: id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined,
-                })}
-              ><svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                ><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 9v12" /></svg
-              ></button
+              class="create-card {id}"
+              data-kind={id}
+              aria-label={t(`action_${id}`)}
+              onclick={() => createNew(category)}
+              onpointerenter={() => prefetchEditor(kind, true)}
+              onfocus={() => prefetchEditor(kind, true)}
+              ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
+                >{t(`label_${id}`)}</span
+              ><span class="card-description">{t(`description_${id}`)}</span>{#if counts[id]}<span
+                  class="card-templates"
+                  >{t('templateCount', { n: number.format(counts[id]) })}</span
+                >{:else if id === 'music' && pieceCount !== undefined}<span class="card-templates"
+                  >{t('pieceCount', { n: number.format(pieceCount) })}</span
+                >{/if}</button
             >
-          {:else if id === 'music'}
-            <!-- the library of ready-made pieces (docs/spec/music-library.md, Shell) -->
+            {#if id === 'design'}
+              <DesignSizes
+                bind:open={sizesOpen}
+                onCreate={(blank) =>
+                  createTab('design', undefined, undefined, true, undefined, blank)}
+              />
+            {/if}
+            {#if id === 'slides' || id === 'design' || id === 'web'}
+              {@const label = t(
+                id === 'slides'
+                  ? 'presentationTemplates'
+                  : id === 'web'
+                    ? 'websiteTemplates'
+                    : 'templateGallery',
+              )}
+              <button
+                class="design-size-button template-library-button {id}"
+                aria-label={label}
+                title={label}
+                onclick={() =>
+                  (ui.templateLink = {
+                    category:
+                      id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined,
+                  })}
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  ><rect x="3" y="3" width="18" height="18" rx="2" /><path
+                    d="M3 9h18M9 9v12"
+                  /></svg
+                ></button
+              >
+            {:else if id === 'music'}
+              <!-- the library of ready-made pieces (docs/spec/music-library.md, Shell) -->
+              <button
+                class="design-size-button music-library-button"
+                aria-label={t('musicLibrary')}
+                title={t('musicLibrary')}
+                onclick={openMusicLibrary}
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  ><path d="M4 6h10M4 11h10M4 16h6" /><path d="M19 15.5V5l-3 1" /><circle
+                    cx="17"
+                    cy="16"
+                    r="2"
+                  /></svg
+                ></button
+              >
+            {/if}
+            {#each bubbles(category) as bubble (bubble.id)}
+              <FormatBubble
+                category={id}
+                type={bubble.id}
+                formats={bubble.formats}
+                label={t(bubble.label, { formats: bubble.formats.join(' ') })}
+                active={workspace.active === 'home'}
+              />
+            {/each}
             <button
-              class="design-size-button music-library-button"
-              aria-label={t('musicLibrary')}
-              title={t('musicLibrary')}
-              onclick={openMusicLibrary}
-              ><svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                ><path d="M4 6h10M4 11h10M4 16h6" /><path d="M19 15.5V5l-3 1" /><circle
-                  cx="17"
-                  cy="16"
-                  r="2"
-                /></svg
-              ></button
+              class="icon-button card-hide"
+              aria-label={t('hideHomeItem', { name: t(`label_${id}`) })}
+              title={t('hideHomeItem', { name: t(`label_${id}`) })}
+              onclick={(event) => hideItem(id, event.detail === 0)}>{@html icon('close')}</button
             >
-          {/if}
-          {#each bubbles(category) as bubble (bubble.id)}
-            <FormatBubble
-              category={id}
-              type={bubble.id}
-              formats={bubble.formats}
-              label={t(bubble.label, { formats: bubble.formats.join(' ') })}
-              active={workspace.active === 'home'}
-            />
-          {/each}
+          </div>
         </div>
       {/each}
     </div>
   </section>
-  <!-- the strip's place is kept while its chunk loads: the recent files below stay put -->
-  {#await shelf}
-    <div class="templates-placeholder" aria-hidden="true"></div>
-  {:then module}
-    {#if module}<module.default />{:else}<div
-        class="templates-placeholder"
-        aria-hidden="true"
-      ></div>{/if}
-  {/await}
-  <section class="recent-section" aria-labelledby="recent-heading">
-    <div class="section-heading">
-      <h2 id="recent-heading">
-        {t('recentFiles')}
-        <span id="recent-count" class="count">{recent.files.length || ''}</span>
-      </h2>
-      <div class="recent-tools">
-        <label class="search-field"
-          >{@html icon('search')}<input
-            id="recent-search"
-            type="search"
-            placeholder={t('findRecent')}
-            aria-label={t('findRecent')}
-            bind:value={query}
-          /></label
-        >
-        <select
-          class="recent-sort"
-          aria-label={t('sortRecent')}
-          title={t('sortRecent')}
-          value={recent.sort}
-          onchange={(event) =>
-            setRecentSort(event.currentTarget.value === 'name' ? 'name' : 'date')}
-        >
-          <option value="date">{t('sortByDate')}</option>
-          <option value="name">{t('sortByName')}</option>
-        </select>
-        {#if clearable}
-          <button class="quiet-button" onclick={() => void clearRecent()}
-            >{t('clearHistory')}</button
-          >
-        {/if}
-      </div>
-    </div>
-    <div id="recent-list" aria-live="polite">
-      {#if !recent.loaded}
-        <p class="loading-recents">{t('loadingFiles')}</p>
-      {:else if recent.unavailable}
-        {t('recentUnavailable')}
-      {:else if !filtered.length}
-        <div class="empty-recents">
-          {@html icon(query ? 'search' : 'docs')}<strong
-            >{t(query ? 'noMatches' : 'emptyTitle')}</strong
-          ><span>{t(query ? 'tryAnotherName' : 'emptyText')}</span>
-        </div>
-      {:else}
-        <ul class="recent-files">
-          {#each filtered as file (file.id)}
-            {@const starred = recent.starred.includes(file.id)}
-            <li class:is-starred={starred}>
-              <button
-                class="recent-file {kindOf(file)}"
-                onclick={() => openFile(file)}
-                onpointerenter={() => prefetchEditor(kindOf(file), true)}
-                >{#if thumbs[file.id]}<img
-                    class="recent-thumbnail"
-                    src={thumbs[file.id]}
-                    alt=""
-                    draggable="false"
-                  />{:else}{@html fileTile(tileOf(file))}{/if}<span class="recent-file-name"
-                  >{file.name}</span
-                ><span class="recent-file-meta"
-                  >{t(`label_${kindOf(file)}`)} · {formatBytes(
-                    file.bytes.byteLength,
-                    htmlLang(currentLang()),
-                  )}</span
-                ><span class="recent-file-date">{dates.format(file.lastModified)}</span></button
+  {#each layout.sections as section (section)}
+    {#if section === 'templates'}
+      {#await shelf}
+        <div
+          class="templates-placeholder"
+          data-home-section="templates"
+          hidden={!shown('templates')}
+          aria-hidden="true"
+        ></div>
+      {:then module}
+        {#if module}<module.default
+            visible={shown('templates')}
+            sectionTools={templateTools}
+          />{:else}<div
+            class="templates-placeholder"
+            data-home-section="templates"
+            hidden={!shown('templates')}
+            aria-hidden="true"
+          ></div>{/if}
+      {/await}
+    {:else}
+      <section
+        class="recent-section"
+        data-home-section="recent"
+        hidden={!shown('recent')}
+        aria-labelledby="recent-heading"
+      >
+        <div class="section-heading">
+          <div class="home-section-title">
+            <h2 id="recent-heading">
+              {t('recentFiles')}
+              <span id="recent-count" class="count">{recent.files.length || ''}</span>
+            </h2>
+            {@render sectionTools('recent')}
+          </div>
+          <div class="recent-tools">
+            <label class="search-field"
+              ><input
+                id="recent-search"
+                type="search"
+                placeholder={t('findRecent')}
+                aria-label={t('findRecent')}
+                bind:value={query}
+              />{@html icon('search')}</label
+            >
+            <select
+              class="recent-sort"
+              aria-label={t('sortRecent')}
+              title={t('sortRecent')}
+              value={recent.sort}
+              onchange={(event) =>
+                setRecentSort(event.currentTarget.value === 'name' ? 'name' : 'date')}
+            >
+              <option value="date">{t('sortByDate')}</option>
+              <option value="name">{t('sortByName')}</option>
+            </select>
+            {#if clearable}
+              <button class="quiet-button" onclick={() => void clearRecent()}
+                >{t('clearHistory')}</button
               >
-              <span class="recent-actions">
-                <button
-                  class="icon-button recent-star"
-                  aria-pressed={starred}
-                  aria-label={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
-                  title={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
-                  onclick={() => void toggleStar(file)}>{@html starIcon}</button
-                >
-                {#if !isOpen(file)}
+            {/if}
+          </div>
+        </div>
+        <div id="recent-list" aria-live="polite">
+          {#if !recent.loaded}
+            <p class="loading-recents">{t('loadingFiles')}</p>
+          {:else if recent.unavailable}
+            {t('recentUnavailable')}
+          {:else if !filtered.length}
+            <div class="empty-recents">
+              {@html icon(query ? 'search' : 'docs')}<strong
+                >{t(query ? 'noMatches' : 'emptyTitle')}</strong
+              ><span>{t(query ? 'tryAnotherName' : 'emptyText')}</span>
+            </div>
+          {:else}
+            <ul class="recent-files">
+              {#each filtered as file (file.id)}
+                {@const starred = recent.starred.includes(file.id)}
+                <li class:is-starred={starred}>
                   <button
-                    class="icon-button recent-remove"
-                    aria-label={t('removeRecent', { name: file.name })}
-                    title={t('removeRecent', { name: file.name })}
-                    onclick={() => void forgetRecent(file)}>{@html icon('close')}</button
+                    class="recent-file {kindOf(file)}"
+                    onclick={() => openFile(file)}
+                    onpointerenter={() => prefetchEditor(kindOf(file), true)}
+                    >{#if thumbs[file.id]}<img
+                        class="recent-thumbnail"
+                        src={thumbs[file.id]}
+                        alt=""
+                        draggable="false"
+                      />{:else}{@html fileTile(tileOf(file))}{/if}<span class="recent-file-name"
+                      >{file.name}</span
+                    ><span class="recent-file-meta"
+                      >{t(`label_${kindOf(file)}`)} · {formatBytes(
+                        file.bytes.byteLength,
+                        htmlLang(currentLang()),
+                      )}</span
+                    ><span class="recent-file-date">{dates.format(file.lastModified)}</span></button
                   >
-                {/if}
-              </span>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    </div>
-  </section>
-  <!-- The whole hint browses for files, not only its button-like label. -->
-  <button
-    class="drop-hint"
-    aria-label={t('browseFiles')}
-    aria-describedby="drop-hint-text"
-    onclick={() => openFiles()}
-  >
-    {@html icon('open')}
-    <span id="drop-hint-text" class="drop-hint-text"
-      ><strong>{t('dropTitle')}</strong><span
-        >{t('dropText', {
-          formats: new Intl.ListFormat(currentLang(), { type: 'conjunction' }).format(dropFormats),
-        })}</span
-      ></span
-    >
-    <span class="drop-hint-action quiet-button">{t('browseFiles')}</span>
-  </button>
-  {#if installHintShown()}
+                  <span class="recent-actions">
+                    <button
+                      class="icon-button recent-star"
+                      aria-pressed={starred}
+                      aria-label={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
+                      title={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
+                      onclick={() => void toggleStar(file)}>{@html starIcon}</button
+                    >
+                    {#if !isOpen(file)}
+                      <button
+                        class="icon-button recent-remove"
+                        aria-label={t('removeRecent', { name: file.name })}
+                        title={t('removeRecent', { name: file.name })}
+                        onclick={() => void forgetRecent(file)}>{@html icon('close')}</button
+                      >
+                    {/if}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      </section>
+    {/if}
+  {/each}
+  {#if installHintShown() && shown('install')}
     <div class="install-hint" id="install-hint">
       {@html icon('install')}
       <span class="install-hint-text"
@@ -370,7 +503,7 @@
         id="install-hint-dismiss"
         aria-label={t('installHintDismiss')}
         title={t('installHintDismiss')}
-        onclick={dismissInstallHint}>{@html icon('close')}</button
+        onclick={(event) => hideItem('install', event.detail === 0)}>{@html icon('close')}</button
       >
     </div>
   {/if}
@@ -379,19 +512,19 @@
       id="home-about-link"
       href={sitePagePath('about', currentLang())}
       target="_blank"
-      rel="noopener">{t('aboutGladOffice')}</a
+      rel="noopener noreferrer">{t('aboutGladOffice')}</a
     >
     <a
       id="home-privacy-link"
       href={sitePagePath('privacy', currentLang())}
       target="_blank"
-      rel="noopener">{t('privacyLink')}</a
+      rel="noopener noreferrer">{t('privacyLink')}</a
     >
     <a
       id="home-licenses-link"
       href={sitePagePath('licenses', currentLang())}
       target="_blank"
-      rel="noopener">{t('licensesLink')}</a
+      rel="noopener noreferrer">{t('licensesLink')}</a
     >
   </footer>
 </section>

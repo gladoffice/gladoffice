@@ -247,6 +247,35 @@ input:focus-visible {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
 }
+.home-open {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+.home-open:is(:hover, :focus-visible) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+.home-open .folder-front {
+  transform-origin: 3px 19px;
+}
+.home-open:is(:hover, :focus-visible) .folder-front {
+  animation: home-folder-open 250ms ease-in-out;
+}
+@keyframes home-folder-open {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-2px) rotate(-8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-open:is(:hover, :focus-visible) .folder-front {
+    animation: none;
+  }
+}
 .keyboard-hint {
   font-weight: 450;
   font-size: 12.5px;
@@ -384,21 +413,43 @@ h2 {
   transition: border-color 140ms ease;
   position: relative;
 }
-/* A slot holds a card and its corner tools; they lift together on hover. */
+/* The hit area stays still while the card and its tools lift together. */
 .create-slot {
+  position: relative;
+  display: grid;
+  padding-bottom: var(--bubble-reach);
+  margin-bottom: calc(-1 * var(--bubble-reach));
+}
+.create-surface {
   position: relative;
   display: grid;
   transition: transform 140ms ease;
 }
-.create-slot:hover {
+@media (pointer: fine) {
+  .create-slot:hover .create-surface {
+    transform: translateY(-3px);
+  }
+}
+.create-slot:focus-within .create-surface {
   transform: translateY(-3px);
 }
-/* the slot's lift makes it a stacking context: an open size menu lifts it above the
-   template strip */
+@media (prefers-reduced-motion: reduce) {
+  .create-slot:hover .create-surface,
+  .create-slot:focus-within .create-surface {
+    transform: none;
+  }
+}
+/* An open size menu stays above the template strip. */
 .create-slot.menu-open {
   z-index: 50;
 }
-.create-card:hover {
+.create-slot:hover .create-card,
+.create-slot:focus-within .create-card {
+  border-color: var(--file-color);
+  box-shadow: var(--shadow-menu);
+}
+.create-slot:hover .card-formats,
+.create-slot:focus-within .card-formats {
   border-color: var(--file-color);
 }
 .create-slot.has-card-tools .create-card {
@@ -434,10 +485,10 @@ h2 {
   width: 16px;
   height: 16px;
 }
-/* Hangs from the card's start edge: on a phone the Design card is in the first column. */
+/* Keep the menu beside the top-edge button, aligned with the card on phones. */
 .design-size-list {
   position: absolute;
-  top: calc(100% + 6px);
+  top: 40px;
   inset-inline-start: 0;
   z-index: 40;
   display: grid;
@@ -449,6 +500,13 @@ h2 {
   border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow-menu);
+}
+.design-size-list::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  inset-inline: 0;
+  height: 5px;
 }
 .design-size-list button {
   display: flex;
@@ -545,11 +603,10 @@ h2 {
 .design-tile-dot-4 {
   fill: var(--kind-design-dot-4);
 }
-/* Long compound words (Dutch, German…) hyphenate in the page's language, and
-   break anywhere as a last resort, instead of overflowing a narrow card. */
+/* Wrap long words only as a last resort, without inserting automatic hyphens. */
 .card-title,
 .card-description {
-  hyphens: auto;
+  hyphens: manual;
   overflow-wrap: anywhere;
 }
 /* A narrow card puts its icon above the name, so no name breaks inside a word. */
@@ -605,6 +662,7 @@ h2 {
   font-size: 11px;
   line-height: 1.3;
   cursor: pointer;
+  transition: border-color 140ms ease;
 }
 .card-formats[data-formats='exportsOnly'] {
   inset-inline-start: auto;
@@ -824,19 +882,6 @@ h2 {
 .recent-file-date {
   text-align: end;
 }
-.drop-hint {
-  display: flex;
-  gap: 17px;
-  align-items: center;
-  width: 100%;
-  margin-top: 24px;
-  padding: 22px 24px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 11px;
-  background: transparent;
-  color: var(--text-secondary);
-  text-align: start;
-}
 .home-footer {
   display: flex;
   justify-content: center;
@@ -851,33 +896,6 @@ h2 {
 .home-footer a:hover {
   color: var(--text);
   text-decoration: underline;
-}
-.drop-hint:hover {
-  border-color: var(--accent);
-}
-.drop-hint:hover .drop-hint-action {
-  background: var(--hover);
-  border-color: var(--border-hover);
-}
-.drop-hint > .icon {
-  width: 29px;
-  height: 29px;
-  color: var(--text-tertiary);
-}
-.drop-hint-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-}
-.drop-hint strong {
-  font-size: 14px;
-  font-weight: 550;
-}
-.drop-hint-text > span {
-  font-size: 13px;
-  color: var(--text-tertiary);
-  line-height: 1.6;
 }
 .editor-panel,
 .editor-frame,
@@ -1255,13 +1273,6 @@ h2 {
     width: 116px;
     font-size: 13px;
   }
-  .drop-hint {
-    padding: 19px 15px;
-    gap: 12px;
-  }
-  .drop-hint-action {
-    display: none;
-  }
   .recent-file {
     grid-template-columns: 34px 1fr 52px;
     gap: 10px;
@@ -1530,9 +1541,31 @@ h2 {
 .template-search {
   min-width: 0;
 }
+.home-panel .search-field {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+.home-panel .search-field:focus-within {
+  border-color: var(--accent);
+}
+.home-panel .search-field input {
+  min-width: 0;
+  padding-inline-end: 34px;
+}
 .template-search .search-field input {
   width: 200px;
-  min-width: 0;
+}
+.recent-tools .search-field > .icon {
+  position: absolute;
+  inset-inline-end: 8px;
+  pointer-events: none;
+}
+.template-search .search-field button {
+  position: absolute;
+  inset-inline-end: 0;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
 }
 .template-link-button {
   padding: 7px 12px;
@@ -1540,4 +1573,92 @@ h2 {
 .template-link-button .icon {
   width: 15px;
   height: 15px;
+}
+
+/* Home layout controls share the shell's theme and focus treatment. */
+.home-layout-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -18px;
+  margin-bottom: 8px;
+}
+.hidden-home-items {
+  position: relative;
+  z-index: 60;
+}
+.hidden-items-dropdown {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  width: min(380px, calc(100vw - 38px));
+  max-height: min(500px, 65dvh);
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
+}
+.hidden-items-title {
+  display: block;
+  padding: 4px 6px 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.hidden-home-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  font-size: 13px;
+}
+.hidden-home-item > span {
+  overflow-wrap: anywhere;
+}
+.hidden-home-item .quiet-button {
+  padding: 6px 8px;
+}
+.card-hide {
+  position: absolute;
+  top: -12px;
+  inset-inline-start: -6px;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.create-slot:hover .card-hide,
+.create-slot:focus-within .card-hide {
+  opacity: 1;
+}
+.home-section-title,
+.home-section-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-section-tools {
+  gap: 0;
+}
+.home-section-tools .icon-button {
+  width: 27px;
+  height: 30px;
+  color: var(--text-tertiary);
+}
+.home-section-tools .icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.home-section-tools .section-drag {
+  cursor: grab;
+}
+.home-section-tools .section-drag:active {
+  cursor: grabbing;
+}
+@media (max-width: 650px), (pointer: coarse) {
+  .card-hide {
+    opacity: 1;
+  }
 }
