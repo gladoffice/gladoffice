@@ -231,6 +231,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] TheGallery: make the imported motion easy to edit, then import the other 39 sites (owner, 2026-10-26) — spec: docs/spec/template-semantics.md
 - [ ] codex-308 translations: 12 files rejected by the merge checks (missing Spanish ¿/¡, ja/ko lines left in English, one template's text missing); list in ../tr-jobs/checks/apply-codex-308-*.log; then the fit check under the new auto-layout rule (2026-10-26)
 - [ ] QA: the Slides .pptx import still runs on the page thread (only the XML part limit guards it); move `importPptx` into a worker (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: AI while offline or the provider unreachable: a clear "no network" message, never a hang (2026-10-25) — spec: docs/spec/ai.md

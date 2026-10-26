@@ -914,9 +914,10 @@ picture can be changed and translated. The pilot is `betonbrut` and `nordlys`
 (2026-10-22); the study behind these rules is in `gallery-study/` next to the repository
 (`our-side.md`, one note per site).
 
-Owner decision, 2026-10-26: the import stops at the eleven sites already built (aeropost,
-benthica, betonbrut, cinnabar, coldcase, glyphaus, grafik, jacquard, kessler, kiln, nordlys);
-the other 39 sites are not imported.
+Owner decision, 2026-10-26: Alpha ships the eleven sites already built (aeropost,
+benthica, betonbrut, cinnabar, coldcase, glyphaus, grafik, jacquard, kessler, kiln, nordlys).
+The other 39 wait for Beta, because the imported motion is hard to edit; that has to improve
+before more sites are imported.
 
 **Approach.** Each site is rebuilt with our own elements (text, shape, line, image, group)
 and our motion effects (docs/spec/motion.md). Nothing runs the site's code: there is no
