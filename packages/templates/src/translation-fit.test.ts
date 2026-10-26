@@ -139,4 +139,21 @@ describe('translation fit in real exports', () => {
     expect(result.remaining.length).toBeGreaterThan(0)
     expect(result.remaining.every((r: { key: string }) => r.key === 'p1/title')).toBe(true)
   }, 60_000)
+
+  it('auto-layout fit checks pages with unchanged text', async () => {
+    const template = fixture()
+    Object.assign(template.pages[0]!.elements[0]!, {
+      text: 'WWWWWWWWWWWWW',
+      width: 342,
+      height: 60,
+      fontSize: 40,
+      wrap: false,
+    })
+    const opts = store(template, 'unused')
+    writeFileSync(opts.path, JSON.stringify({ texts: {}, name: 'Nom traduit' }))
+    const [result] = await check(opts)
+    expect(result.remaining).toEqual([
+      expect.objectContaining({ key: 'p1/title', problem: expect.stringContaining('390px') }),
+    ])
+  }, 60_000)
 })

@@ -548,13 +548,13 @@ export async function checkTemplate(
   for (let index = 0; index < template.pages.length; index++) {
     const pageId = template.pages[index].id
     const keys = changedKeys(translation).filter((k) => byKey.get(k)?.page.id === pageId)
-    if (!keys.length) continue
-    const elementIds = keys.map((k) => byKey.get(k).el.id)
-    const keyOf = new Map(keys.map((k) => [byKey.get(k).el.id, k]))
-    let original = null
     const flow =
       !!template.pages[index].autoLayout &&
       (template.category === 'website' || template.category === 'mobile-app')
+    if (!keys.length && !flow) continue
+    const elementIds = keys.map((k) => byKey.get(k).el.id)
+    const keyOf = new Map(keys.map((k) => [byKey.get(k).el.id, k]))
+    let original = null
     const render = async () =>
       renderAndMeasure(
         page,

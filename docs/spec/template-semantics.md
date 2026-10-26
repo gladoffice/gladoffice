@@ -861,6 +861,9 @@ reports clipped or offscreen text`, `fix-sizes repairs horizontal overflow in au
 exports`, `absolute-layout translations keep the original height limit`.
     Exported CTA copies report their original element's key too. Acceptance:
     `exported CTA copies report their source text`.
+    Every auto-layout page is checked, including pages whose text stays unchanged
+    (the export's language belongs to the whole document). Acceptance:
+    `auto-layout fit checks pages with unchanged text`.
 - Acceptance: `a template opens in the reader's language`, `a template without a
 translation opens in its own language`, `a Chinese translation of a Latin-font
 template uses a CJK font`, `translated thumbnails`, `zh-TW is generated from the zh
