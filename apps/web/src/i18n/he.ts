@@ -178,6 +178,7 @@ export default {
   untitled_web: 'אתר ללא שם',
   templates: 'תבניות',
   templateCount: '{n} תבניות',
+  pieceCount: '{n} קטעים',
   formatsOpenSave: 'פותח ושומר בפורמטים הבאים: {formats}',
   formatsExportOnly: 'מייצא לפורמטים הבאים: {formats}',
   templateGallery: 'כל התבניות',

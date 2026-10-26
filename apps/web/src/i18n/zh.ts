@@ -171,6 +171,7 @@ export default {
   untitled_web: '未命名网站',
   templates: '模板',
   templateCount: '{n}个模板',
+  pieceCount: '{n}首乐曲',
   formatsOpenSave: '可打开和保存以下格式：{formats}',
   formatsExportOnly: '可导出为以下格式：{formats}',
   templateGallery: '全部模板',

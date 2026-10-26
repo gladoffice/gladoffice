@@ -186,6 +186,7 @@ export default {
   untitled_web: 'Сайт без названия',
   templates: 'Шаблоны',
   templateCount: 'Шаблонов: {n}',
+  pieceCount: 'Композиций: {n}',
   formatsOpenSave: 'Открывает и сохраняет в этих форматах: {formats}',
   formatsExportOnly: 'Экспортирует в эти форматы: {formats}',
   templateGallery: 'Все шаблоны',

@@ -186,6 +186,7 @@ export default {
   untitled_web: 'Laman web tanpa tajuk',
   templates: 'Templat',
   templateCount: '{n} templat',
+  pieceCount: '{n} lagu',
   formatsOpenSave: 'Membuka dan menyimpan dalam format berikut: {formats}',
   formatsExportOnly: 'Mengeksport ke format berikut: {formats}',
   templateGallery: 'Semua templat',

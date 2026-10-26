@@ -27,6 +27,9 @@ test('the music library searches, filters, previews and opens a piece', async ({
   page.on('request', (request) => {
     if (request.url().includes('/music/')) fetched.push(new URL(request.url()).pathname)
   })
+  const badge = page.locator('.create-card.music .card-templates')
+  await expect(badge).toHaveText(/^[\d,]+ pieces$/)
+  const homeTotal = (await badge.textContent())!.replace(/ pieces$/, '')
   await page.getByRole('button', { name: 'Music library', exact: true }).click()
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
@@ -34,6 +37,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
   const count = library.locator('.ml-count')
   await expect(count).toHaveText(/^1,\d{3} of 1,\d{3} pieces$/)
   const total = (await count.textContent())!.split(' of ')[0]
+  expect(homeTotal).toBe(total)
   // the catalogue only, until a search
   expect(fetched.some((path) => path.endsWith('/music/catalog.json'))).toBe(true)
   expect(fetched.some((path) => path.endsWith('/music/search.json'))).toBe(false)

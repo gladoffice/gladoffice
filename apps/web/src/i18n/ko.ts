@@ -184,6 +184,7 @@ export default {
   untitled_web: '제목 없는 웹사이트',
   templates: '템플릿',
   templateCount: '템플릿 {n}개',
+  pieceCount: '{n}곡',
   formatsOpenSave: '다음 형식으로 열고 저장할 수 있습니다: {formats}',
   formatsExportOnly: '다음 형식으로 내보낼 수 있습니다: {formats}',
   templateGallery: '모든 템플릿',

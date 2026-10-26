@@ -183,6 +183,7 @@ export default {
   untitled_web: 'Trang web chưa đặt tên',
   templates: 'Mẫu',
   templateCount: '{n} mẫu',
+  pieceCount: '{n} bản nhạc',
   formatsOpenSave: 'Mở và lưu ở các định dạng sau: {formats}',
   formatsExportOnly: 'Xuất sang các định dạng sau: {formats}',
   templateGallery: 'Tất cả mẫu',

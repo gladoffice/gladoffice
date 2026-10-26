@@ -181,6 +181,7 @@ export default {
   untitled_web: 'बिना शीर्षक की वेबसाइट',
   templates: 'टेम्पलेट',
   templateCount: '{n} टेम्पलेट',
+  pieceCount: '{n} धुनें',
   formatsOpenSave: 'इन स्वरूपों में खोलता और सहेजता है: {formats}',
   formatsExportOnly: 'इन स्वरूपों में निर्यात करता है: {formats}',
   templateGallery: 'सभी टेम्पलेट',

@@ -186,6 +186,7 @@ export default {
   untitled_web: 'Strona internetowa bez tytułu',
   templates: 'Szablony',
   templateCount: 'Szablony: {n}',
+  pieceCount: 'Utwory: {n}',
   formatsOpenSave: 'Otwiera i zapisuje pliki w tych formatach: {formats}',
   formatsExportOnly: 'Eksportuje do tych formatów: {formats}',
   templateGallery: 'Wszystkie szablony',
