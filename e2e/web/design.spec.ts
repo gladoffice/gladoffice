@@ -467,11 +467,18 @@ test('the Website & App Templates panel switches between websites and app screen
   const frame = await designReady(page)
   await openTemplates(frame)
   await expect(frame.getByRole('combobox')).toHaveCount(0)
-  await expect(frame.getByRole('button', { name: /^Website \(\d+\)$/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await expect(frame.getByRole('button', { name: /^Mobile App \(\d+\)$/ })).toBeVisible()
+  const websites = frame.getByRole('button', { name: /^Website \([\d,]+\)$/ })
+  const apps = frame.getByRole('button', { name: /^Mobile App \([\d,]+\)$/ })
+  await expect(websites).toHaveAttribute('aria-pressed', 'true')
+  await apps.click()
+  await expect(apps).toHaveAttribute('aria-pressed', 'true')
+  await expect(websites).toHaveAttribute('aria-pressed', 'false')
+  const templates = JSON.parse(
+    await readFile(resolve(repoRoot, 'packages/templates/src/catalog/mobile-app.json'), 'utf8'),
+  ) as { name: string; description?: string }[]
+  await expect(
+    frame.getByTitle(templates[0].description ?? templates[0].name, { exact: true }),
+  ).toBeVisible()
 })
 
 test('web design exports a zip with index.html and assets', async ({ page }, testInfo) => {

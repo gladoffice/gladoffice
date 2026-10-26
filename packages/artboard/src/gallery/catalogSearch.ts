@@ -8,8 +8,14 @@ import {
   type TemplateSearch,
 } from '../search/templateSearch'
 
-export function catalogCategories(library: TemplateCatalog): string[] {
-  return library.categories ?? [...new Set(library.index.map((m) => m.category))]
+/** Catalogue counts set display order; stable sorting keeps the previous order for ties. */
+export function catalogCategories(
+  library: Pick<TemplateCatalog, 'index' | 'categories'>,
+): string[] {
+  const counts = new Map<string, number>()
+  for (const { category } of library.index) counts.set(category, (counts.get(category) ?? 0) + 1)
+  const categories = library.categories ?? [...counts.keys()]
+  return [...categories].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0))
 }
 
 /** Load only the requested scope; All is an explicit request for every category. */

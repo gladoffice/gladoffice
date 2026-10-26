@@ -218,6 +218,24 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
   newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
+  - **Category order** (owner decision, 2026-10-26). Lists of template categories
+    use the full catalogue summary's template counts, largest first, computed when
+    the catalogue loads. Equal counts keep the list's previous order: the canonical
+    category order in the gallery, the twelve-category order below for Home's chips,
+    and first appearance in the editor's summary for its category menu. Search,
+    language, size and other filters do not reorder categories. All templates / All
+    categories stays first. This applies to the gallery's sidebar and phone chips,
+    Home's category chips and the editors' category controls. The Home strip's cards
+    retain the deliberate order below; these cards are recommendations, not a category
+    list. Acceptance: `orders catalogue categories by count and keeps ties in their
+previous order` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `the gallery
+category lists follow catalogue counts and still filter templates`
+    (`packages/artboard/src/gallery/filters.test.ts`), `the template library orders
+categories by catalogue counts, keeping canonical ties`
+    (`packages/templates/src/categories.test.ts`), `Home category chips follow catalogue
+counts while recommendation cards keep their order`
+    (`apps/web/tests/components/template-shelf.test.ts`), `category lists follow catalogue
+counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec.ts`).
   - **Gallery filters: size, Style and Looks** (owner decisions, 2026-10-20;
     template-semantics.md, Styles and looks). The gallery never restyles: every card shows
     its template as designed. These filters start at "all" each time the gallery opens,

@@ -19,6 +19,7 @@
     SHELF_POOL,
   } from '@gladoffice/templates'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
+  import { catalogCategories } from '@gladoffice/artboard/template-search'
   import { galleryRoute, readHashRoute, templateLinkRoute, templateRoute } from '../file-kind'
   import { stylePickerService } from '../style-service'
   import { icon } from '../icons'
@@ -28,11 +29,12 @@
   import { ui } from '../lib/ui.svelte'
   import { activate, createTab } from '../lib/workspace.svelte'
 
-  // One template from each of the most used categories, one scrolling row, taking turns
+  // One template from each of the featured categories, one scrolling row, taking turns
   // by the local date (docs/spec/shell.md, Home › Templates › Home strip); the same
-  // categories are chips that open the gallery there. The date is the day Home loaded.
+  // categories are chips, ordered by catalogue counts. The date is the day Home loaded.
   const today = new Date()
   const curated = Object.values(FEATURED).flat()
+  const chips = catalogCategories({ index: templateLibrary.index, categories })
   const items = $derived(
     pickOnePerCategory(SHELF_CANDIDATES, {
       categories,
@@ -274,7 +276,7 @@
       onPreview={showPreview}
       total={templateLibrary.index.length}
       onSeeAll={() => seeAll()}
-      chips={categories}
+      {chips}
       onCategory={seeAll}
       headingTools={searchBox}
     />

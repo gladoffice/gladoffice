@@ -4,7 +4,7 @@
   import type { TemplateMeta } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
-  import { loadCatalog, searchCatalog } from '../../gallery/catalogSearch'
+  import { catalogCategories, loadCatalog, searchCatalog } from '../../gallery/catalogSearch'
   import { sameAspect } from '../../utils/lang'
   import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
@@ -111,10 +111,9 @@
   // 'this' with nothing of this size in the loaded scope shows all sizes
   const sizeShown = $derived(size === 'this' && !sizeMatches ? 'all' : size)
   const sizes = $derived(templateSizes(templates))
-  const categories = $derived([...new Set(summaries.map((m) => m.category))])
-  // websites first, then app screens
+  const categories = $derived(catalogCategories({ index: summaries }))
   const webCategories = $derived(
-    ['website', 'mobile-app']
+    catalogCategories({ index: summaries, categories: ['website', 'mobile-app'] })
       .map((value) => ({ value, count: summaries.filter((m) => m.category === value).length }))
       .filter(({ count }) => count > 0),
   )

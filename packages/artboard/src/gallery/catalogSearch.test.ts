@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { TemplateMeta } from '../types'
-import { getCatalogSearch, loadCatalog, searchCatalog } from './catalogSearch'
+import { catalogCategories, getCatalogSearch, loadCatalog, searchCatalog } from './catalogSearch'
 import { lexiconBucket } from '../search/lexicon-shards.mjs'
 const meta: TemplateMeta = {
   id: 'a',
@@ -13,6 +13,20 @@ const meta: TemplateMeta = {
   height: 1,
   palette: [],
 }
+
+it('orders catalogue categories by count and keeps ties in their previous order', () => {
+  const index = ['poster', 'resume', 'flyer', 'poster', 'flyer'].map((category, i) => ({
+    id: String(i),
+    category,
+  }))
+  const categories = ['resume', 'flyer', 'poster', 'logo']
+  expect(catalogCategories({ index, categories })).toEqual(['flyer', 'poster', 'resume', 'logo'])
+  expect(categories).toEqual(['resume', 'flyer', 'poster', 'logo'])
+  expect(catalogCategories({ index })).toEqual(['poster', 'flyer', 'resume'])
+  // New catalogue entries change the order without changing the category definitions.
+  index.push({ id: '5', category: 'resume' }, { id: '6', category: 'resume' })
+  expect(catalogCategories({ index, categories })).toEqual(['resume', 'flyer', 'poster', 'logo'])
+})
 
 describe('getCatalogSearch', () => {
   it('reports failed search data and retries next time', async () => {

@@ -10,8 +10,19 @@ describe('template categories', () => {
     expect(TEMPLATE_CATEGORIES.map((c) => c.label).filter((l) => !(l in en))).toEqual([])
   })
 
-  it('the library lists the categories in display order and covers every template', () => {
-    expect(templateLibrary.categories).toEqual(TEMPLATE_CATEGORIES.map((c) => c.id))
+  it('the template library orders categories by catalogue counts, keeping canonical ties', () => {
+    const counts = new Map<string, number>()
+    for (const meta of templateLibrary.index)
+      counts.set(meta.category, (counts.get(meta.category) ?? 0) + 1)
+    const canonical: string[] = TEMPLATE_CATEGORIES.map((category) => category.id)
+    const ordered = templateLibrary.categories!
+    expect(new Set(ordered)).toEqual(new Set(canonical))
+    for (let i = 1; i < ordered.length; i++) {
+      const [a, b] = [ordered[i - 1], ordered[i]]
+      expect(counts.get(a) ?? 0).toBeGreaterThanOrEqual(counts.get(b) ?? 0)
+      if (counts.get(a) === counts.get(b))
+        expect(canonical.indexOf(a)).toBeLessThan(canonical.indexOf(b))
+    }
     const ids = new Set(templateLibrary.categories)
     expect(TEMPLATE_INDEX.filter((t) => !ids.has(t.category))).toEqual([])
     expect(categoryLabel('poster')).toBe('Poster')
