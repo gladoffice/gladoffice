@@ -13,20 +13,13 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Not started
 
 - [ ] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
-- [ ] Flow export: drop the `.al-pin` scroll spacer and sticking under `prefers-reduced-motion: reduce` (blank bands on desktop in pin-scrub sites, e.g. website-kiln-tg27) (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md
-- [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
-- [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
-- [ ] 142 auto-layout templates overflow in their website/app export even in the original language (5,703 of the 5,806 remaining fit findings): layout fixes, not translation; list in packages/templates/reports/translation-fit.md (2026-10-26)
-- [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine (the native-speaker check of music terms was dropped by the owner, 2026-10-25) (2026-10-25)
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
-- [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
-- [ ] Privacy page in the other 18 languages (Sonnet translates after the owner reviews English and Chinese) (2026-10-15) — spec: docs/spec/site-pages.md
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
