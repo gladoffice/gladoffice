@@ -296,6 +296,13 @@ package's folders, licences and convert script and installs the repository's fra
 
 ## Build and hosting
 
+- **Development watcher.** Template documents, pictures, translation sources and generated
+  shards are served on demand without hot reload. Vite ignores those data directories,
+  generated distributions and the music library, while watching application source and
+  the imported template catalogue. Translation shards are rebuilt when the dev server
+  starts; restart it after changing template translation data. Acceptance:
+  `bulk library changes leave the dev server responsive and source HMR active`.
+
 - **Vite 7 builds one static site.** The shell's initial JavaScript stays under
   150 KB Brotli, measured by `tools/check-web-build.mjs`. Every editor, engine, WASM
   file, font and template loads lazily. `gladoffice-build.json` records, per editor, the

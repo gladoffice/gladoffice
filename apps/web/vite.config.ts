@@ -787,6 +787,20 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-  server: { host: '127.0.0.1', port: 4173, strictPort: true, fs: { allow: [repoRoot] } },
+  server: {
+    host: '127.0.0.1',
+    port: 4173,
+    strictPort: true,
+    fs: { allow: [repoRoot] },
+    watch: {
+      // Library data stays available to imports and /@fs/ requests without HMR.
+      ignored: [
+        '**/packages/templates/{templates,assets,translations,generated}/**',
+        '**/packages/music-library/{library,classical,translations}/**',
+        '**/packages/fonts/hosted/**',
+        '**/dist{,-*}/**',
+      ],
+    },
+  },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
 }))
