@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Teks tanpa tajuk',
   label_music: 'Muzik & skor',
   action_music: 'Skor baharu',
-  description_music: 'Skor untuk dimainkan, dengan kord dan alat muzik',
+  description_music: 'Skor untuk disunting dan dimainkan, dengan kord dan alat muzik',
   untitled_music: 'Skor tanpa tajuk',
   musicLibrary: 'Pustaka muzik',
   musicLibraryLoadFailed: 'Pustaka muzik tidak dapat dimuatkan: {error}',

@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Текст без названия',
   label_music: 'Музыка и ноты',
   action_music: 'Новая партитура',
-  description_music: 'Партитуры для воспроизведения с аккордами и инструментами',
+  description_music: 'Партитуры для редактирования и воспроизведения с аккордами и инструментами',
   untitled_music: 'Партитура без названия',
   musicLibrary: 'Музыкальная библиотека',
   musicLibraryLoadFailed: 'Не удалось загрузить музыкальную библиотеку: {error}',

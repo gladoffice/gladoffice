@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Naamloze tekst',
   label_music: 'Muziek en partituren',
   action_music: 'Nieuwe partituur',
-  description_music: 'Speelbare partituren met akkoorden en instrumenten',
+  description_music: 'Partituren bewerken en afspelen, met akkoorden en instrumenten',
   untitled_music: 'Naamloze partituur',
   musicLibrary: 'Muziekbibliotheek',
   musicLibraryLoadFailed: 'De muziekbibliotheek kan niet worden geladen: {error}',

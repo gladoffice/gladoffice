@@ -40,7 +40,7 @@ export default {
   untitled_code: 'Text bez názvu',
   label_music: 'Hudba a noty',
   action_music: 'Nová partitura',
-  description_music: 'Notové zápisy k přehrávání s akordy a nástroji',
+  description_music: 'Notové zápisy k úpravám a přehrávání s akordy a nástroji',
   untitled_music: 'Partitura bez názvu',
   musicLibrary: 'Hudební knihovna',
   musicLibraryLoadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',

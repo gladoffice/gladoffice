@@ -39,7 +39,7 @@ export default {
   untitled_code: 'טקסט ללא שם',
   label_music: 'מוזיקה ותווים',
   action_music: 'פרטיטורה חדשה',
-  description_music: 'פרטיטורות לנגינה, עם אקורדים וכלי נגינה',
+  description_music: 'פרטיטורות לעריכה ולנגינה, עם אקורדים וכלי נגינה',
   untitled_music: 'פרטיטורה ללא שם',
   musicLibrary: 'ספריית מוזיקה',
   musicLibraryLoadFailed: 'לא ניתן לטעון את ספריית המוזיקה: {error}',

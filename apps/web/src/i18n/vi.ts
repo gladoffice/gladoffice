@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Văn bản chưa đặt tên',
   label_music: 'Âm nhạc và bản nhạc',
   action_music: 'Bản nhạc mới',
-  description_music: 'Bản nhạc có hợp âm và nhạc cụ để phát',
+  description_music: 'Bản nhạc để chỉnh sửa và phát, có hợp âm và nhạc cụ',
   untitled_music: 'Bản nhạc chưa đặt tên',
   musicLibrary: 'Thư viện nhạc',
   musicLibraryLoadFailed: 'Không tải được thư viện nhạc: {error}',

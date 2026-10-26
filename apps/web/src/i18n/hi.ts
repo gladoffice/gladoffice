@@ -39,7 +39,7 @@ export default {
   untitled_code: 'बिना शीर्षक का टेक्स्ट',
   label_music: 'संगीत और स्वरलिपि',
   action_music: 'नई स्वरलिपि',
-  description_music: 'कॉर्ड और वाद्यों के साथ बजाने के लिए स्वरलिपियाँ',
+  description_music: 'कॉर्ड और वाद्यों के साथ संपादित करने और बजाने के लिए स्वरलिपियाँ',
   untitled_music: 'बिना शीर्षक की स्वरलिपि',
   musicLibrary: 'संगीत लाइब्रेरी',
   musicLibraryLoadFailed: 'संगीत लाइब्रेरी लोड नहीं हो सकी: {error}',

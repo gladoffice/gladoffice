@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Unbenannter Text',
   label_music: 'Musik & Noten',
   action_music: 'Neue Partitur',
-  description_music: 'Partituren zum Abspielen, mit Akkorden und Instrumenten',
+  description_music: 'Partituren zum Bearbeiten und Abspielen, mit Akkorden und Instrumenten',
   untitled_music: 'Unbenannte Partitur',
   musicLibrary: 'Musikbibliothek',
   musicLibraryLoadFailed: 'Die Musikbibliothek konnte nicht geladen werden: {error}',

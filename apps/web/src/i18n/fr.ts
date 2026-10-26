@@ -40,7 +40,7 @@ export default {
   untitled_code: 'Texte sans titre',
   label_music: 'Musique et partitions',
   action_music: 'Nouvelle partition',
-  description_music: 'Partitions à jouer, avec accords et instruments',
+  description_music: 'Partitions à modifier et à jouer, avec accords et instruments',
   untitled_music: 'Partition sans titre',
   musicLibrary: 'Bibliothèque musicale',
   musicLibraryLoadFailed: 'Impossible de charger la bibliothèque musicale : {error}',

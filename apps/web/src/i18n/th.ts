@@ -39,7 +39,7 @@ export default {
   untitled_code: 'ข้อความไม่มีชื่อ',
   label_music: 'ดนตรีและโน้ตเพลง',
   action_music: 'โน้ตเพลงใหม่',
-  description_music: 'โน้ตเพลงสำหรับเล่น พร้อมคอร์ดและเครื่องดนตรี',
+  description_music: 'โน้ตเพลงสำหรับแก้ไขและเล่น พร้อมคอร์ดและเครื่องดนตรี',
   untitled_music: 'โน้ตเพลงไม่มีชื่อ',
   musicLibrary: 'คลังเพลง',
   musicLibraryLoadFailed: 'ไม่สามารถโหลดคลังเพลงได้: {error}',

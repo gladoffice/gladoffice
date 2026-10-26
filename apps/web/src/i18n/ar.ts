@@ -39,7 +39,7 @@ export default {
   untitled_code: 'نص بلا عنوان',
   label_music: 'موسيقى ومدونات موسيقية',
   action_music: 'مدونة جديدة',
-  description_music: 'مدونات موسيقية للعزف، مع تآلفات وآلات',
+  description_music: 'مدونات موسيقية للتعديل والعزف، مع تآلفات وآلات',
   untitled_music: 'مدونة بلا عنوان',
   musicLibrary: 'مكتبة الموسيقى',
   musicLibraryLoadFailed: 'تعذر تحميل مكتبة الموسيقى: {error}',

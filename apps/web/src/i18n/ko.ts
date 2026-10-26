@@ -39,7 +39,7 @@ export default {
   untitled_code: '제목 없는 텍스트',
   label_music: '음악 및 악보',
   action_music: '새 악보',
-  description_music: '코드와 악기가 포함된 연주용 악보',
+  description_music: '코드와 악기가 포함된 편집·연주용 악보',
   untitled_music: '제목 없는 악보',
   musicLibrary: '음악 라이브러리',
   musicLibraryLoadFailed: '음악 라이브러리를 불러올 수 없습니다: {error}',

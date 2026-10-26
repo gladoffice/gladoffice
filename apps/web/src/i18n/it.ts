@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Testo senza titolo',
   label_music: 'Musica e spartiti',
   action_music: 'Nuovo spartito',
-  description_music: 'Spartiti da suonare, con accordi e strumenti',
+  description_music: 'Spartiti da modificare e suonare, con accordi e strumenti',
   untitled_music: 'Spartito senza titolo',
   musicLibrary: 'Libreria musicale',
   musicLibraryLoadFailed: 'Impossibile caricare la libreria musicale: {error}',

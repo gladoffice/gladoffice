@@ -39,7 +39,7 @@ export default {
   untitled_code: '無題のテキスト',
   label_music: '音楽と楽譜',
   action_music: '新しい楽譜',
-  description_music: 'コードと楽器の音色で楽譜を演奏',
+  description_music: '編集・演奏できる楽譜、コードと楽器に対応',
   untitled_music: '無題の楽譜',
   musicLibrary: '音楽ライブラリ',
   musicLibraryLoadFailed: '音楽ライブラリを読み込めませんでした：{error}',

@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Teks tanpa judul',
   label_music: 'Musik & partitur',
   action_music: 'Partitur baru',
-  description_music: 'Partitur siap dimainkan, dengan akor dan instrumen',
+  description_music: 'Partitur untuk diedit dan dimainkan, dengan akor dan instrumen',
   untitled_music: 'Partitur tanpa judul',
   musicLibrary: 'Pustaka musik',
   musicLibraryLoadFailed: 'Pustaka musik gagal dimuat: {error}',

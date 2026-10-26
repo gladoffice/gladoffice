@@ -39,7 +39,7 @@ export default {
   untitled_code: '未命名文本',
   label_music: '音乐与乐谱',
   action_music: '新建乐谱',
-  description_music: '可播放的乐谱，支持和弦与乐器',
+  description_music: '可编辑和播放的乐谱，支持和弦与乐器',
   untitled_music: '无标题乐谱',
   musicLibrary: '音乐库',
   musicLibraryLoadFailed: '音乐库加载失败：{error}',

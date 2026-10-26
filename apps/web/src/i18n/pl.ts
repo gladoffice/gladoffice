@@ -40,7 +40,7 @@ export default {
   untitled_code: 'Tekst bez tytułu',
   label_music: 'Muzyka i nuty',
   action_music: 'Nowa partytura',
-  description_music: 'Partytury do odtwarzania z akordami i instrumentami',
+  description_music: 'Partytury do edycji i odtwarzania z akordami i instrumentami',
   untitled_music: 'Partytura bez tytułu',
   musicLibrary: 'Biblioteka muzyki',
   musicLibraryLoadFailed: 'Nie udało się wczytać biblioteki muzyki: {error}',

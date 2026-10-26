@@ -39,7 +39,7 @@ export default {
   untitled_code: 'Texto sem título',
   label_music: 'Música e partituras',
   action_music: 'Nova partitura',
-  description_music: 'Partituras para tocar, com acordes e instrumentos',
+  description_music: 'Partituras para editar e tocar, com acordes e instrumentos',
   untitled_music: 'Partitura sem título',
   musicLibrary: 'Biblioteca musical',
   musicLibraryLoadFailed: 'Não foi possível carregar a biblioteca musical: {error}',
