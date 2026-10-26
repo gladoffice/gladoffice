@@ -46,9 +46,9 @@ export const en = {
     'GladOffice is open source under the MIT licence: {license}. Source code: {github}. Third-party components keep their own licences.',
   ownershipHeading: 'Your files are yours',
   ownershipText: 'The documents and other works you make are your own. We claim no rights in them.',
-  permissionHeading: 'Additional permission',
+  permissionHeading: 'Additional permission alongside the Apache-2.0 licence',
   permissionText:
-    'In addition to the MIT licence, documents, slides, sites, videos, music and other works you make with GladOffice’s templates, pictures, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice.',
+    'Beyond the MIT licence, documents, slides, sites, videos, music and other works you make with GladOffice’s templates, pictures, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice.',
   permissionScope:
     'This permission is about your works. Fonts and third-party components keep their own licences.',
   templatesHeading: 'Templates',

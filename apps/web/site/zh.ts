@@ -44,9 +44,9 @@ export default {
     'GladOffice采用Apache-2.0许可证开源：{license}。源代码：{github}。第三方组件保留各自的许可证。',
   ownershipHeading: '你的文件属于你',
   ownershipText: '你创作的文档和其他作品都属于你。我们不主张其中的任何权利。',
-  permissionHeading: '额外授权',
+  permissionHeading: 'Apache-2.0许可证附带的额外授权',
   permissionText:
-    '除MIT许可证授予的权利外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、幻灯片、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
+    '在MIT许可证之外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、幻灯片、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
   permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
   templatesHeading: '模板',
   templatesText:
