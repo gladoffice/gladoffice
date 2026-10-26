@@ -467,8 +467,8 @@ h2 {
   margin: 0;
 }
 .create-grid {
-  /* room for half a bubble: its icon, padding and two rows of extensions */
-  --bubble-reach: 26px;
+  /* room for half a single-line format bubble */
+  --bubble-reach: 12px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
   /* rows leave room for the format bubbles below a card and the template count above
@@ -732,19 +732,17 @@ h2 {
 [dir='rtl'] .card-templates {
   translate: 50% -50%;
 }
-/* Format bubbles (docs/spec/shell.md, Format bubbles): centred on the card's bottom
-   border, half above and half below. Text, not buttons: the default
-   cursor and nothing of their own on hover. */
+/* Format bubbles stay centred on the card's bottom border. */
 .card-formats {
   position: absolute;
   top: calc(100% - 0.5px);
   translate: 0 -50%;
   inset-inline-start: 10px;
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  min-width: 46px;
-  padding: 3px 7px 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(50% - 15px);
+  padding: 3px 7px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -752,33 +750,55 @@ h2 {
   font-family: ui-monospace, monospace;
   font-size: 11px;
   line-height: 1.3;
-  cursor: default;
+  cursor: pointer;
 }
 .card-formats[data-formats='exportsOnly'] {
   inset-inline-start: auto;
   inset-inline-end: 10px;
 }
-.card-formats .icon {
-  width: 12px;
-  height: 12px;
-  color: var(--file-color);
-}
-/* the outgoing arrow points to the inline end */
-[dir='rtl'] .card-formats[data-formats='exportsOnly'] .icon {
-  scale: -1 1;
-}
-/* an extension reads left to right, its dot first, in every language */
+/* Extensions always read left to right, with their dots first. */
 .card-format-lines {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  column-gap: 8px;
-  justify-items: start;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
   direction: ltr;
   unicode-bidi: isolate;
   white-space: nowrap;
 }
+.card-format-lines > span {
+  flex-shrink: 0;
+}
+.card-format-lines > [hidden] {
+  display: none;
+}
 .card-format-more {
-  color: var(--text-tertiary);
+  display: flex;
+  flex-shrink: 0;
+  color: var(--file-color);
+}
+.card-format-more svg {
+  width: 12px;
+  height: 12px;
+}
+.card-format-tooltip {
+  position: fixed;
+  z-index: 1000;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--gladoffice-shadow);
+  font-size: 12px;
+  line-height: 1.5;
+  unicode-bidi: plaintext;
+  overflow-wrap: anywhere;
+  pointer-events: none;
 }
 .recent-section {
   margin-top: 30px;

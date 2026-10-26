@@ -3,7 +3,6 @@
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
   import {
-    bubbleLines,
     dropFormats,
     homeCategories,
     kindForFile,
@@ -32,6 +31,7 @@
     openFiles,
   } from '../lib/workspace.svelte'
   import DesignSizes from './DesignSizes.svelte'
+  import FormatBubble from './FormatBubble.svelte'
   import { openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { dismissInstallHint, install, installHintShown } from '../lib/install.svelte'
@@ -90,15 +90,12 @@
   let counts = $state<Partial<Record<string, number>>>({})
   let pieceCount = $state<number>()
   const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
-  const formatList = $derived(
-    new Intl.ListFormat(htmlLang(currentLang()), { type: 'unit', style: 'short' }),
-  )
   /** a card's format bubbles (docs/spec/shell.md, Format bubbles); an empty one is left out */
   const bubbles = ({ opensAndSaves, exports }: (typeof homeCategories)[number]) =>
     (
       [
-        { id: 'opensAndSaves', label: 'formatsOpenSave', formats: opensAndSaves },
-        { id: 'exportsOnly', label: 'formatsExportOnly', formats: exports },
+        { id: 'opensAndSaves', label: 'formatsOpenSaveTooltip', formats: opensAndSaves },
+        { id: 'exportsOnly', label: 'formatsExportTooltip', formats: exports },
       ] as const
     ).filter((bubble) => bubble.formats.length)
   $effect(() => {
@@ -199,17 +196,13 @@
             />
           {/if}
           {#each bubbles(category) as bubble (bubble.id)}
-            {@const { shown, more } = bubbleLines(bubble.formats)}
-            {@const label = t(bubble.label, { formats: formatList.format(bubble.formats) })}
-            <div class="card-formats {id}" data-formats={bubble.id} title={label}>
-              {@html icon(bubble.id)}<span class="visually-hidden">{label}</span><span
-                class="card-format-lines"
-                aria-hidden="true"
-                >{#each shown as format (format)}<span>{format}</span>{/each}{#if more}<span
-                    class="card-format-more">+{number.format(more)}</span
-                  >{/if}</span
-              >
-            </div>
+            <FormatBubble
+              category={id}
+              type={bubble.id}
+              formats={bubble.formats}
+              label={t(bubble.label, { formats: bubble.formats.join(' ') })}
+              active={workspace.active === 'home'}
+            />
           {/each}
         </div>
       {/each}
