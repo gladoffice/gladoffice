@@ -12,7 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Lighthouse mobile performance ≥ 95: split shared UI and editor startup; current three-run medians Home 93, Docs 81, Sheets 70, Slides 92, PDF 94, Design 94, Website 90, Code 92, Music 92; desktop meets 95 (2026-10-26) — spec: docs/spec/quality.md
 - [ ] Repair 28 template export layouts with 1,108 remaining findings across 171 language variants: 25 also fail in the source and 3 depend on translated reading direction; 141 of the previous 142 layout cases no longer fail (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
@@ -238,6 +237,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Lighthouse mobile performance ≥ 95: split shared UI and editor startup; current three-run medians Home 93, Docs 81, Sheets 70, Slides 92, PDF 94, Design 94, Website 90, Code 92, Music 92; desktop meets 95 (moved to Beta by the owner, 2026-10-26) — spec: docs/spec/quality.md
 - [ ] Site pages (About, Privacy, Licences, 404) in the other 13 languages: pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he (owner, 2026-10-26) — spec: docs/spec/site-pages.md
 - [ ] TheGallery: make the imported motion easy to edit, then import the other 39 sites (owner, 2026-10-26) — spec: docs/spec/template-semantics.md
 - [ ] QA: the Slides .pptx import still runs on the page thread (only the XML part limit guards it); move `importPptx` into a worker (2026-10-25) — spec: docs/spec/quality.md#malformed-files
