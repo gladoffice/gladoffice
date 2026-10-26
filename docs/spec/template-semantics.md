@@ -915,6 +915,12 @@ navigation and footer placement must work in either reading direction. Acceptanc
 (`src/translation-fit.test.ts`): `repaired websites keep source and translated text
 inside every export width`.
 
+Layout repairs preserve copy and type sizes: reading groups fill their available
+width, rows wrap or distribute space, and text grows with its content. Absolute
+decoration must not determine a reading group's minimum width or placement in a
+different writing direction. Acceptance (`src/translation-fit.test.ts`): `shipped
+layout repairs keep source and translated exports readable at every width`.
+
 ## Imported website templates (TheGallery)
 
 Benthica (`website-benthica-tg06`, 2026-10-26) keeps all seventeen descent entries in

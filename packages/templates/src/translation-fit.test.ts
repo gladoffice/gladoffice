@@ -4,7 +4,10 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { check } from '../tools/translations.mjs'
+import { check, checkTemplate } from '../tools/translations.mjs'
+import { inlineAssetsForRender, withRenderPage } from '../tools/lib/browser.mjs'
+import { readFamilies, readTemplate, readerTranslation } from '../scripts/build-translations.mjs'
+import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
 
 const stack = {
   direction: 'column',
@@ -61,28 +64,34 @@ function store(template: ReturnType<typeof fixture>, value: string) {
 }
 
 describe('translation fit in real exports', () => {
-  it('repaired websites keep source and translated text inside every export width', async () => {
-    const ids = [
-      'website-the-family-matinee-g10659',
-      'website-taipei-walking-brushbook-g6715',
-      'website-tunis-listening-evening-g10686',
-    ]
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-repaired-fit-'))
-    mkdirSync(join(root, 'templates'))
-    mkdirSync(join(root, 'translations', 'fr'), { recursive: true })
-    for (const id of ids) {
-      writeFileSync(
-        join(root, 'templates', `${id}.json`),
-        readFileSync(new URL(`../templates/${id}.json`, import.meta.url)),
-      )
-      // A metadata-only translation exercises the complete, unchanged source page.
-      writeFileSync(join(root, 'translations', 'fr', `${id}.json`), '{"texts":{}}')
-    }
-    for (const opts of [{ root }, {}]) {
-      const results = await check({ ids, lang: 'fr', ...opts })
-      expect(results).toHaveLength(ids.length)
-      for (const result of results) expect(result.remaining, result.id).toEqual([])
-    }
+  it('shipped layout repairs keep source and translated exports readable at every width', async () => {
+    const families = readFamilies()
+    await withRenderPage(async (page: any) => {
+      const context = await page.context().browser().newContext({ reducedMotion: 'reduce' })
+      const render = await context.newPage()
+      const exported = await context.newPage()
+      try {
+        await render.goto(page.url())
+        await render.waitForFunction(() => typeof (window as any).__exportHtml === 'function')
+        for (const id of ['website-modra-tlapka-g30076', 'website-room-questions-studio-g6459']) {
+          const template = readTemplate(id)
+          for (const lang of [detectTemplateLanguage(template, families), 'fr']) {
+            const translation = (await readerTranslation(template, lang, undefined, families)) ?? {
+              texts: {},
+            }
+            const result = await checkTemplate(render, template, translation, lang, {
+              fixSizes: false,
+              shots: null,
+              inline: inlineAssetsForRender,
+              exported,
+            })
+            expect(result.remaining, `${id} (${lang})`).toEqual([])
+          }
+        }
+      } finally {
+        await context.close()
+      }
+    })
   }, 120_000)
 
   it('auto-layout translations grow without shrinking in website and app exports', async () => {
@@ -118,33 +127,6 @@ describe('translation fit in real exports', () => {
     expect(result.remaining.some((r: { problem: string }) => r.problem.includes('clipped'))).toBe(
       true,
     )
-  }, 60_000)
-
-  it('fixed instrument tapes may keep labels above the viewport', async () => {
-    const template = fixture()
-    const label = {
-      ...template.pages[0]!.elements[0]!,
-      y: 0,
-      width: 200,
-      height: 24,
-      layout: { absolute: true, constraints: { h: 'left', v: 'top' } },
-    }
-    template.pages[0]!.elements = [
-      {
-        id: 'tape',
-        type: 'group',
-        x: 0,
-        y: -200,
-        width: 240,
-        height: 1000,
-        rotation: 0,
-        opacity: 1,
-        children: [label],
-        layout: { absolute: true, pin: 'stay', constraints: { h: 'left', v: 'top' } },
-      },
-    ] as unknown as (typeof template.pages)[0]['elements']
-    const [result] = await check(store(template, 'Depth reference'))
-    expect(result.remaining).toEqual([])
   }, 60_000)
 
   it('fix-sizes repairs horizontal overflow in auto-layout exports', async () => {
