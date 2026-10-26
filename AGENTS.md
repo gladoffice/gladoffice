@@ -136,6 +136,8 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   English is in the initial bundle; other languages load on demand. Every UI
   string has a key; dictionaries are checked with `satisfies` against the source
   language so a missing key is a type error.
+- **External links:** every link to another site (app UI, site pages, exported help text)
+  opens in a new tab with `target="_blank" rel="noopener noreferrer"` (owner decision, 2026-10-26).
 - **AI:** every AI control is hidden until the user configures a provider. AI
   edits go through the same undoable operations as the user's own edits.
 - Brand: GladOffice. The former name GladOffice and the internal names GladOffice PDF,

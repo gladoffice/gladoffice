@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"` (app UI and site pages; audit every external `<a>`, add a test) — after the site-lang and site-links branches merge (2026-10-26)
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
