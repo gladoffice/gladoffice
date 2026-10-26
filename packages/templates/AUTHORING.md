@@ -128,6 +128,14 @@ elements render ON TOP.** Backgrounds/decor first, text last. Elements may bleed
 Optional text extras: `textTransform` ("uppercase"…), `listStyle` ("bullet"|"number"),
 `shadow` `{x,y,blur,color}`, `backgroundColor` (highlight), `strokeColor`+`strokeWidth` (outline text).
 
+Template runs may override only `fontFamily`, `fontWeight` and `fontStretch`;
+paragraphs may set only `align` and `rtl` besides `runs`. Put other formatting on
+the text element, or use separate text elements when parts need different styles.
+Translations replace the whole text and discard its paragraphs, so keep each
+translation key attached to the complete phrase. Acceptance:
+`template runs set only fonts, weights and widths, paragraphs only alignment and direction`
+(`src/runs-validate.test.ts`).
+
 **TEXT OVERFLOW — the #1 validator failure.** Text wraps inside its box (paragraphs
 should: a translation changes where lines break, so a `\n` per line would not survive it).
 The validator estimates widths as

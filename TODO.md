@@ -12,7 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine (the native-speaker check of music terms was dropped by the owner, 2026-10-25) (2026-10-25)
@@ -52,6 +51,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
 - [x] Owner reviewed and approved the English and Chinese Privacy and Licences & credits pages (2026-10-26)
 - [x] French hour markers in `website-la-ligne-lente-quebec-g31170` use 15 U+00A0 no-break spaces; all three pages fit at 1280/768/390 px without font-size changes (2026-10-26)
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
