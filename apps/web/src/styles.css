@@ -353,7 +353,7 @@ h2 {
   /* room for half a single-line format bubble */
   --bubble-reach: 12px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(212px, 100%), 1fr));
   /* rows leave room for the format bubbles below a card and the template count above
      the next one */
   gap: calc(var(--bubble-reach) + 20px) 12px;
