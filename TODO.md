@@ -25,8 +25,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Rerun translation fit over the whole library and fix the 12 held codex-308 translation files (Codex Sol, fix/translation-fit-rerun) (2026-10-26)
 - [ ] Site pages (About, Privacy, Licences, 404) in fr, de, es, ja, ko (Codex Sol, feat/site-pages-i18n) (2026-10-26)
-- [ ] Package C from the end: 58 templates made by local Codex (57 valid, 1 being fixed), batch checks then commit (feat/codex-c); Dot skips these 58 (2026-10-26)
 - [ ] Firefox and WebKit E2E queue on the current main (2026-10-26)
+- [ ] Two library pieces composed by Claude Opus 5.5 xhigh: rock / indie pop and a playful children's tune, as new styles (feat/claude-music) (2026-10-26)
+- [ ] Benthica fidelity: depth gauge, depth ruler, text under the header, sonar line, plus a fresh section-by-section comparison (Codex, fix/benthica-fidelity) (2026-10-26)
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 ### Waiting on the owner
@@ -51,6 +52,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Package C from the end: 58 templates made by local Codex Sol 6.1 xhigh (14 + 44 resumed after the 07:10 stop), batch-checked and fixed (validate and critique clean; batch looks/parallax quotas short); Dot skips these 58 (2026-10-26) — branch: feat/codex-c
 - [x] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
 - [x] Owner reviewed and approved the English and Chinese Privacy and Licences & credits pages (2026-10-26)
 - [x] French hour markers in `website-la-ligne-lente-quebec-g31170` use 15 U+00A0 no-break spaces; all three pages fit at 1280/768/390 px without font-size changes (2026-10-26)
