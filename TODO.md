@@ -58,6 +58,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Done
 
 - [x] Home's Music & Scores card shows the music catalogue's piece count, loaded lazily with localized labels and numbers in all 21 interface languages (2026-10-26) — spec: docs/spec/music-library.md — commit: 289bfaa8ef
+- [x] Static site pages use Home's language icon and dropdown, with native links, keyboard navigation, local files, phone themes and RTL (2026-10-26) — spec: docs/spec/site-pages.md — commit: 9d15dee57b
 - [x] Home's template strip waits for its artboard language pack before showing labels, keeping an empty placeholder without delaying Home or the shell (2026-10-25) — spec: docs/spec/shell.md — commit: 6189edb6e4
 - [x] Translation fit of websites and apps: auto-layout exports checked at 1280/768/390 px with height growth; 315 copy fields revised and 207 size overrides fitted; all absolute-layout translations pass, with 142 export-layout cases tracked for repair above (2026-10-26) — spec: docs/spec/template-semantics.md — report: packages/templates/reports/translation-fit.md — commit: fe085bfc2c, 2e231086fc
 - [x] Language matrix follow-ups: 47 new UI keys translated in all 19 languages, 16 long labels shortened; Sheets tab labels and new-file sheet names, template category counts and French cursor text localized; existing preview/status/shortcut keys verified. Five-language desktop rerun: 110 screens, no layout findings (2026-10-25)

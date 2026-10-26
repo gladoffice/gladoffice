@@ -32,8 +32,10 @@
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@types/jsdom": "^30.0.0",
     "ajv": "8.20.0",
     "cjk-regex": "^3.4.0",
+    "jsdom": "^28.1.0",
     "svelte-check": "^4.7.6",
     "typescript": "^5.9.3",
     "vite": "^7.3.1",

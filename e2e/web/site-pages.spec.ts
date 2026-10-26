@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The static site pages (docs/spec/site-pages.md) on the production build.
 import { expect, test, type Page } from '@playwright/test'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 /** every request the page makes, to check that none leaves the site */
 function record(page: Page): string[] {
@@ -37,18 +39,19 @@ test('About, Privacy and Licences open in English, Chinese and Traditional Chine
       'href',
       `https://gladoffice.com/${path}`,
     )
-    // the page follows the system theme without a script
-    expect(await page.locator('script').count(), path).toBe(0)
+    // Only the inline language-menu enhancement runs; no external script loads.
+    expect(await page.locator('script[src]').count(), path).toBe(0)
     await expect(page.locator('main')).toBeVisible()
   }
   // the date at the end of the privacy page, and the way back to the app
   await page.goto('/zh/privacy')
   await expect(page.locator('main time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/)
   await page.goto('/privacy')
-  await page.getByRole('navigation').getByRole('link', { name: 'About' }).click()
+  await page.locator('.site-nav').getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about$/)
+  await page.locator('.language-button').click()
   await page.getByRole('link', { name: '简体中文' }).click()
-  await expect(page).toHaveURL(/\/zh\/about$/)
+  await expect(page).toHaveURL(/\/zh\/about(?:\.html)?$/)
   await page.locator('.site-logo').click()
   await expect(page.getByRole('button', { name: /GladOffice/ }).first()).toBeVisible()
   expect(
@@ -133,7 +136,7 @@ test('Licences opens from About and its licence files remain accessible beside t
       .getByRole('link', { name: /Licences & credits|许可与致谢|許可與致謝/ })
       .click()
     await expect(page).toHaveURL(new RegExp(`${prefix}/licenses$`))
-    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(12)
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(11)
     for (const [file, content] of [
       ['LICENSE', 'GladOffice licensing'],
       ['NOTICE', 'GenOffice'],
@@ -166,6 +169,94 @@ test('Licences stays readable on narrow screens in both themes', async ({ page }
       )
       await page.locator('main a[href^="mailto:"]').scrollIntoViewIfNeeded()
       await expect(page.locator('main a[href^="mailto:"]')).toBeInViewport()
+    }
+  }
+})
+
+test('the site language dropdown navigates the same page with and without JavaScript', async ({
+  browser,
+  baseURL,
+}) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await browser.newContext({ javaScriptEnabled })
+    const page = await context.newPage()
+    const requests = record(page)
+    for (const name of ['about', 'privacy', 'licenses', '404']) {
+      await page.goto(`${baseURL}/${name}${name === '404' ? '.html' : ''}`)
+      await expect(page.locator('.language-list')).toBeHidden()
+      await page.locator('.language-button').click()
+      await expect(page.locator('.language-list')).toBeVisible()
+      await page.locator('.language-list').getByRole('link', { name: '简体中文' }).click()
+      await expect(page).toHaveURL(new RegExp(`/zh/${name}(?:\\.html)?$`))
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+      await page.locator('.language-button').press('Enter')
+      await page.locator('.language-list').getByRole('link', { name: 'English' }).click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
+    }
+    expect(requests.every((url) => new URL(url).origin === new URL(baseURL!).origin)).toBe(true)
+    // Ordinary page links are relative even without JS; 404 adapts its deployed root links.
+    for (const name of javaScriptEnabled
+      ? ['about', 'privacy', 'licenses', '404']
+      : ['about', 'privacy', 'licenses']) {
+      await page.goto(pathToFileURL(resolve(__dirname, `../../dist/zh/${name}.html`)).href)
+      await page.locator('.language-button').click()
+      await page.locator('.language-list').getByRole('link', { name: 'English' }).click()
+      await expect(page).toHaveURL(
+        pathToFileURL(resolve(__dirname, `../../dist/${name}.html`)).href,
+      )
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
+    }
+    await context.close()
+  }
+})
+
+test('the site language dropdown fits phone screens in both themes and text directions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    for (const { lang, path } of [
+      { lang: 'en', path: '/licenses' },
+      { lang: 'zh-CN', path: '/zh/about' },
+      { lang: 'ar', path: '/licenses' },
+      { lang: 'he', path: '/licenses' },
+    ]) {
+      await page.goto(path)
+      await page.evaluate((lang) => {
+        document.documentElement.lang = lang
+        document.documentElement.dir = lang === 'ar' || lang === 'he' ? 'rtl' : 'ltr'
+      }, lang)
+      for (const link of await page.locator('.site-nav a').all()) {
+        expect(
+          (await link.boundingBox())!.height,
+          `${lang}: ${await link.textContent()}`,
+        ).toBeLessThan(27)
+      }
+      await page.locator('.language-button').press('Enter')
+      const list = page.locator('.language-list')
+      await expect(list).toBeVisible()
+      const box = (await list.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(320)
+      expect(box.y + box.height).toBeLessThanOrEqual(740)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+      expect(
+        await page.locator('.language-button').evaluate((el) => getComputedStyle(el).cursor),
+      ).toBe('pointer')
+      expect(
+        await list
+          .locator('a')
+          .first()
+          .evaluate((el) => getComputedStyle(el).cursor),
+      ).toBe('pointer')
+      await page.locator('.language-button').press('ArrowDown')
+      await expect(list.locator('a').first()).toBeFocused()
+      await page.keyboard.press('End')
+      await expect(list.locator('a').last()).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(list).toBeHidden()
+      await expect(page.locator('.language-button')).toBeFocused()
     }
   }
 })

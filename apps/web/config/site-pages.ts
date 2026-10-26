@@ -3,7 +3,7 @@
  * The static site pages (docs/spec/site-pages.md): plain HTML per page language,
  * emitted into the build (`about.html`, `zh/privacy.html`, …) and served by the dev
  * server at the same clean URLs, plus the not-found page (`404.html`) for the deploy.
- * No script; the style and the logo are inline.
+ * The style, logo and optional language-menu enhancement are inline.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -13,6 +13,7 @@ import { format, htmlDir, htmlLang, LANGS, type Lang } from '../../../packages/i
 import type { Plugin } from 'vite'
 import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
 import { nativeLanguageNames } from '../src/language-names'
+import { icon } from '../src/icons'
 import { gladofficeLogo } from '../src/logo'
 import { sitePagePath, type SitePage } from '../src/site-links'
 
@@ -39,6 +40,8 @@ const style = () =>
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
   ].join('\n')
+const languageScript = () =>
+  `<script>\n${readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8')}\n</script>`
 
 export interface SiteOptions {
   /** the build's version with its commit, as the shell shows it */
@@ -136,6 +139,25 @@ function linkCredits(html: string): string {
 
 // hreflang: the region-neutral code, except the two Chinese scripts
 export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
+
+function languageMenu(
+  page: SitePage | '404',
+  lang: Lang,
+  langs: Lang[],
+  strings: SiteStrings,
+): string {
+  const root = lang === 'en' ? '' : '../'
+  const links = langs.map((other) => {
+    const target = `${other === 'en' ? '' : `${other}/`}${page}.html`
+    const href = page === '404' ? `/${target}` : root + target
+    const local = page === '404' ? ` data-file-href="${root}${target}"` : ''
+    return `<a href="${href}"${local} hreflang="${hreflang(other)}" lang="${htmlLang(other)}" dir="${htmlDir(other)}"${other === lang ? ' aria-current="true"' : ''}>${escape(nativeLanguageNames[other])}</a>`
+  })
+  return `<details class="language-menu">
+<summary class="language-button" aria-label="${escape(strings.otherLanguages)}" title="${escape(strings.otherLanguages)}">${icon('language')}</summary>
+<nav class="language-list" aria-label="${escape(strings.otherLanguages)}">${links.join('')}</nav>
+</details>`
+}
 
 function renderPage(
   page: SitePage,
@@ -286,7 +308,6 @@ function renderPage(
           ]
   const title = page === 'about' ? strings.aboutTitle : `${strings[`${page}Title`]} · GladOffice`
   const description = strings[`${page}Description`]
-  const others = langs.filter((other) => other !== lang)
   const nav = (target: SitePage, key: SiteKey) =>
     `<a href="${here(target)}"${target === page ? ' aria-current="page"' : ''}>${text(key)}</a>`
   return `<!doctype html>
@@ -314,23 +335,15 @@ ${css}
 <body>
 <header class="site-header">
 <a class="site-logo" href="${root || './'}" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
+<div class="site-controls">
 <nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}">${text('openApp')}</a></nav>
+${languageMenu(page, lang, langs, strings)}
+</div>
 </header>
 <main>
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
-<footer class="site-footer">
-${
-  others.length
-    ? `<nav aria-label="${escape(strings.otherLanguages)}"><ul>${others
-        .map(
-          (other) =>
-            `<li><a href="${here(page, other)}" hreflang="${hreflang(other)}" lang="${htmlLang(other)}">${escape(nativeLanguageNames[other])}</a></li>`,
-        )
-        .join('')}</ul></nav>`
-    : ''
-}
-</footer>
+${languageScript()}
 </body>
 </html>
 `
@@ -361,13 +374,17 @@ ${css}
 <body>
 <header class="site-header">
 <a class="site-logo" href="/" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
+<div class="site-controls">
 <nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}</nav>
+${languageMenu('404', lang, langs, strings)}
+</div>
 </header>
 <main>
 <h1>${escape(strings.notFoundTitle)}</h1>
 <p class="site-lead">${escape(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
+${languageScript()}
 </body>
 </html>
 `
