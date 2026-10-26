@@ -53,16 +53,16 @@ export const en = {
     'This permission is about your works. Fonts and third-party components keep their own licences.',
   templatesHeading: 'Templates',
   templatesText:
-    'GladOffice’s templates are made by the GladOffice project with the help of AI models. Ten website templates, the TheGallery collection, are adapted from TheGallery by Kyle Provost (MIT licence, copyright 2026 Kyle Provost), also made with the help of AI. All templates are MIT licensed, with the additional permission above for the works you make with them.',
+    'GladOffice’s templates are made by the GladOffice project with the help of AI models. The website templates of the TheGallery collection are adapted from TheGallery by Kyle Provost (MIT licence, copyright 2026 Kyle Provost), also made with the help of AI. All templates are MIT licensed, with the additional permission above for the works you make with them.',
   picturesHeading: 'Pictures',
   picturesText:
-    'Most pictures were made with the help of AI; 17,833 of them are CC0 1.0 Universal. The 55 pictures of the TheGallery website templates are drawn from the sites’ own code and are MIT licensed: TheGallery, copyright 2026 Kyle Provost. Thank you. The full credit and licence are in {notice}.',
+    'GladOffice’s pictures are made by its contributors with the help of AI and are dedicated to the public domain under CC0 1.0 Universal. The pictures of the TheGallery website templates are drawn from the sites’ own code and are MIT licensed: TheGallery, copyright 2026 Kyle Provost. Thank you. The full credit and licence are in {notice}.',
   iconsHeading: 'Icons',
   iconsText:
     'Phosphor Icons is a third-party icon library under the MIT licence. Its full licence is in {notices}.',
   fontsHeading: 'Fonts',
   fontsText:
-    'The 409 font families are licensed under the SIL Open Font License (OFL) or Apache 2.0. Embedding them in documents is allowed. Reserved Font Names and any local renaming are documented in {notice} and the font licences in {notices}. OFL font files may not be sold on their own.',
+    'The font families are licensed under the SIL Open Font License (OFL) or Apache 2.0. Embedding them in documents is allowed. Reserved Font Names and any local renaming are documented in {notice} and the font licences in {notices}. OFL font files may not be sold on their own.',
   musicHeading: 'Music and sounds',
   musicScores:
     'The music library ships scores, not recordings. A .gladmusic file is note data: notes, rhythm and instrument choice. The score files of both the original library pieces and the classical pieces are CC0 1.0 Universal; see {scoreLicense}.',
@@ -71,7 +71,7 @@ export const en = {
   musicSynth:
     'No recordings ship. Sound is generated in your browser by GladOffice’s synthesizer (Apache-2.0 code). Instrument sounds are parameter files of that synthesizer, part of the Apache-2.0 software, fitted to CC0 or public-domain recordings that do not ship. Sources are in {notice} and {assets}.',
   musicEffects:
-    'The 22 slide sound effects ship no audio files: each is synthesized from a recipe (Apache-2.0 code). Of these, five recipes were analysed from reference recordings that do not ship; see “Sound effects analysed from recordings” in {assets}.',
+    'The slide sound effects ship no audio files: each is synthesized from a recipe (Apache-2.0 code). Some recipes were analysed from reference recordings that do not ship; see “Sound effects analysed from recordings” in {assets}.',
   musicExports:
     'Music and sounds you export or put in your decks are your works under the additional permission above. This includes MP3, WAV, FLAC, M4A, PDF/PNG/SVG scores and videos.',
   builtOnHeading: 'Built on',
