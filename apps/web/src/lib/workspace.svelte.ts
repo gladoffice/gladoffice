@@ -261,7 +261,8 @@ export function broadcast(message: ShellToEditor): void {
 }
 
 export function activate(id: string, updateRoute = true): void {
-  if (updateRoute) navigationVersion += 1
+  // A hash navigation already changed the address, but still takes priority over recovery.
+  navigationVersion += 1
   if (id !== 'home' && !findTab(id)) id = 'home'
   if (workspace.active !== id) {
     const previous = activeTab()

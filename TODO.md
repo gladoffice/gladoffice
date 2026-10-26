@@ -19,7 +19,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
 - [ ] Translate the new UI key `playingAudio` ("Playing audio", the tab's speaker) in all 19 translated languages, then regenerate zh-TW (2026-10-26) — spec: docs/spec/shell.md
-- [ ] Session recovery: preserve an early address-bar hash navigation to Home instead of restoring the saved active tab over it (2026-10-26) — spec: docs/spec/shell.md
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
@@ -49,6 +48,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [x] A tab whose document makes sound shows a speaker after its title: Music playback, Slides/Design clips (editing and Present) and effect sounds report through `EditorContext.onPlaying` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] The Music editor's toolbar library button draws Home's Music library icon from one shared source, `@gladoffice/music-library/icon` (owner, 2026-10-26) — spec: docs/spec/music.md
+- [x] Session recovery: early Home hash navigation stays selected while tabs restore; 485 web unit tests, 1 Chromium recovery E2E and web typecheck pass (2026-10-26) — spec: docs/spec/shell.md
 - [x] Idle-machine Lighthouse release measurement: three runs per page/preset with converter; desktop performance 95–100, mobile 70–94, accessibility/best practices/SEO at least 96; removed format-bubble layout reads and closed-palette DOM; remaining mobile startup work listed separately (2026-10-26) — spec: docs/spec/quality.md
 - [x] Music idle-machine synth speed re-run: 82 speed checks pass unchanged limits, 71.18 s full render median 592 ms, one-bar edit median 37 ms, Canon Play median 33 ms; no regression (2026-10-26) — spec: docs/spec/music.md
 - [x] Package C from the end: 58 templates made by local Codex Sol 6.1 xhigh (14 + 44 resumed after the 07:10 stop), batch-checked and fixed (validate and critique clean; batch looks/parallax quotas short); Dot skips these 58 (2026-10-26) — branch: feat/codex-c
