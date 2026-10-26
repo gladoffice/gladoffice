@@ -245,8 +245,10 @@ export function scrubPlan(
         if (!count) continue
         s.count = count
         if (pin !== undefined) Object.assign(s, { pin, w: [0, 0, 1, 0] })
-        else if (p.over === 'page') s.w = [0, 0, ctx.height, -1]
-        else s.w = [...passage(band, 0), ...passage(band, 1)] as Step['w']
+        else if (p.over === 'page') {
+          s.w = [0, 0, ctx.height, -1]
+          s.count.over = 'page'
+        } else s.w = [...passage(band, 0), ...passage(band, 1)] as Step['w']
         break
       }
       default:

@@ -15,10 +15,13 @@ import type { Step, Timeline } from './timeline'
 export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline: Timeline): void {
   const page = inner.querySelector('.al-page') as HTMLElement | null
   if (!page) return
-  const below = (w: number) => typeof matchMedia === 'function' && matchMedia('(max-width:' + w + 'px)').matches
+  const below = (w: number) =>
+    typeof matchMedia === 'function' && matchMedia('(max-width:' + w + 'px)').matches
   const fine = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches
-  const View = (globalThis as unknown as { ViewTimeline?: new (o: object) => AnimationTimeline }).ViewTimeline
-  const node = (id: string) => inner.querySelector('[data-el-id="' + id + '"]') as HTMLElement | null
+  const View = (globalThis as unknown as { ViewTimeline?: new (o: object) => AnimationTimeline })
+    .ViewTimeline
+  const node = (id: string) =>
+    inner.querySelector('[data-el-id="' + id + '"]') as HTMLElement | null
   /** the top-level section (or pin wrapper) an element is in */
   const band = (n: HTMLElement | null): HTMLElement | null => {
     let b = n
@@ -27,7 +30,9 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
   }
   const clamp = (n: number) => (n > 0 ? (n < 1 ? n : 1) : 0)
   const pins = timeline.pins || []
-  const wraps = pins.map((_, j) => inner.querySelector('.al-pin[data-pin="' + j + '"]') as HTMLElement | null)
+  const wraps = pins.map(
+    (_, j) => inner.querySelector('.al-pin[data-pin="' + j + '"]') as HTMLElement | null,
+  )
   // below the desktop width pins and scrubs rest at their end, h-scroll at its start (a swipe
   // row there), read again on every resize; the page's colour follows at every width;
   // below the tablet width parallax is off
@@ -37,8 +42,34 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
     const n = node(s.id)
     const anims = s.kf || s.parts ? player.animations(s) : []
     const b = band(n)
-    return { s, n, b, anims, y: b ? +(b.getAttribute('data-al-y') || 0) : 0 }
+    let text: Text | null = null
+    if (s.count && n) {
+      const walker = document.createTreeWalker(n, 4)
+      for (let part = walker.nextNode(); part && !text; part = walker.nextNode())
+        if ((part as Text).data.includes(s.count.number)) text = part as Text
+    }
+    return {
+      s,
+      n,
+      b,
+      anims,
+      text,
+      was: text?.data ?? '',
+      fixed: !!b && getComputedStyle(b).position === 'fixed',
+      y: b ? +(b.getAttribute('data-al-y') || 0) : 0,
+    }
   })
+  const pageWindow = items.some((it) => it?.fixed || it?.s.count?.over === 'page')
+  const count = (it: NonNullable<(typeof items)[number]>, progress: number) => {
+    const c = it.s.count
+    if (!it.text || !c) return
+    const at = it.was.indexOf(c.number)
+    const next =
+      it.was.slice(0, at) +
+      c.frames[Math.round(progress * (c.frames.length - 1))] +
+      it.was.slice(at + c.number.length)
+    if (it.text.data !== next) it.text.data = next
+  }
   const parallax = below(639.98)
     ? []
     : (timeline.scroll || []).map((s: Step) => {
@@ -60,17 +91,22 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
     queued = 0
     const vh = innerHeight
     const still = below(1023.98)
+    const pageBox = pageWindow ? page.getBoundingClientRect() : null
+    const pageScroll = pageBox ? -pageBox.top : 0
     for (const it of items) {
       if (!it) continue
       const s = it.s
       if (still && !s.color) {
         for (const a of it.anims) a.currentTime = s.effect === 'h-scroll' ? 0 : s.duration
+        count(it, 1)
         continue
       }
       if (!it.b) continue
       const w = s.w
       let p = 0
-      if (s.pin != null && wraps[s.pin]) {
+      if (s.count?.over === 'page' && pageBox) {
+        p = clamp(pageScroll / Math.max(1, pageBox.height - vh))
+      } else if (s.pin != null && wraps[s.pin]) {
         // a pin's slice: how far the wrapper has scrolled past its sticky section
         const wrap = wraps[s.pin]!.getBoundingClientRect()
         const first = wraps[s.pin]!.firstElementChild as HTMLElement
@@ -85,7 +121,7 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
         p = z > a ? clamp((q - a) / (z - a)) : q >= a ? 1 : 0
       } else if (w) {
         // a window over the page, as designed, moved with its section
-        const v = -it.b.getBoundingClientRect().top + it.y
+        const v = it.fixed ? pageScroll : -it.b.getBoundingClientRect().top + it.y
         const a = w[0] + w[1] * vh
         const z = w[2] + w[3] * vh
         p = z > a ? clamp((v - a) / (z - a)) : v >= a ? 1 : 0
@@ -95,6 +131,7 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
         continue
       }
       for (const a of it.anims) a.currentTime = p * s.duration
+      count(it, p)
     }
     for (const it of parallax) {
       if (!it || !it.b) continue
