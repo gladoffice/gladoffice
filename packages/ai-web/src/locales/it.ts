@@ -48,15 +48,6 @@ export default {
   error_https: 'Gli endpoint personalizzati devono usare HTTPS (o HTTP su localhost).',
   error_endpointParts:
     'L’endpoint non può contenere credenziali, parametri di query o un frammento.',
-  decisionsTitle: 'Decisioni',
-  decisionsNote:
-    'Alcuni passaggi richiedono di scegliere anziché scrivere, ad esempio quale layout è adatto. Se ne occupa il tuo modello di chat, a meno che tu non scelga Jev, un modello decisionale, tramite OpenRouter.',
-  decisionsChatModel: 'Usa il modello di chat',
-  decisionsJev: 'Jev tramite OpenRouter',
-  openRouterKey: 'Chiave API di OpenRouter',
-  help_jev:
-    'Le richieste di decisione vengono quindi inviate a openrouter.ai con questa chiave, solo quando un passaggio ne ha bisogno. L’opzione per ricordare la chiave indicata sopra vale anche per questa chiave.',
-  error_decisionsKey: 'Inserisci la tua chiave API di OpenRouter per Jev.',
   instructionsTitle: 'Istruzioni',
   instructionsNote:
     'Istruzioni permanenti che l’AI segue in un editor, come formati dei numeri o regole del marchio. Sono salvate in questo browser e inviate con ogni richiesta da quell’editor.',
@@ -73,8 +64,6 @@ export default {
   editor_design: 'Design, siti web e app',
   editor_code: 'Codice e testo',
   editor_music: 'Musica',
-  error_decisionsKeyRejected:
-    'OpenRouter ha rifiutato la chiave per le decisioni di Jev. Controlla la chiave nelle impostazioni di AI.',
   rememberDesktop: 'Ricorda le mie chiavi nel portachiavi di sistema',
   rememberNoteDesktop:
     'Non selezionato: solo in memoria, cancellata alla chiusura di GladOffice o al ricaricamento di questa finestra. Selezionato: salvata nel portachiavi di sistema (Keychain su macOS, Gestione credenziali su Windows, Secret Service su Linux) finché non la dimentichi. Non usare mai una chiave condivisa.',
@@ -90,15 +79,6 @@ export default {
     'Impossibile cancellare il portachiavi di sistema. Elimina la voce di GladOffice nell’app del portachiavi.',
   help_customDesktop:
     'Usa un endpoint di cui ti fidi. Deve supportare POST /chat/completions. L’app desktop invia le richieste da sé, quindi CORS non si applica. HTTP è consentito solo per localhost o 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Alcuni passaggi richiedono di scegliere anziché scrivere, ad esempio quale layout è adatto. Se ne occupa il tuo modello di chat, a meno che tu non scelga Jev, un modello decisionale, tramite OpenRouter o TypeSafe.',
-  decisionsJevTypeSafe: 'Jev tramite TypeSafe',
-  typeSafeKey: 'Chiave API di TypeSafe',
-  help_jevTypeSafe:
-    'Le richieste di decisione vengono quindi inviate a api.typesafe.ai con questa chiave, solo quando un passaggio ne ha bisogno. L’opzione per ricordare la chiave indicata sopra vale anche per questa chiave.',
-  error_decisionsKeyTypeSafe: 'Inserisci la tua chiave API di TypeSafe per Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe ha rifiutato la chiave per le decisioni di Jev. Controlla la chiave nelle impostazioni di AI.',
   instructionsNoteApp:
     'Istruzioni permanenti che l’AI segue in un editor, come formati dei numeri o regole del marchio. Sono salvate in GladOffice su questo dispositivo e inviate con ogni richiesta da quell’editor.',
   instructionsSavedApp: 'Salvate su questo dispositivo.',

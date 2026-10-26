@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decide } from '../src/decide'
-import { JEV_OPENROUTER_URL, JEV_TYPESAFE_URL, JevError, callJev } from '../src/jev'
 import { ProviderError } from '../src/client'
-import { AiConfigurationError, forgetConfiguration, validateConfiguration } from '../src/settings'
-import { en } from '../src/locales/en'
+import { forgetConfiguration } from '../src/settings'
 import type { AiConfiguration } from '../src/types'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
@@ -19,10 +17,6 @@ const chat: AiConfiguration = {
   apiKey: 'chat-key-value',
   model: 'claude-test',
   remember: false,
-}
-const withJev: AiConfiguration = {
-  ...chat,
-  decisions: { via: 'jev-openrouter', apiKey: 'or-key-value' },
 }
 const questions = {
   team: {
@@ -41,33 +35,9 @@ const state = { ticket: 'The checkout page is blank after I click Pay.' }
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
 type Init = RequestInit & { headers: Record<string, string> }
-const jevAnswers = {
-  team: {
-    type: 'choice',
-    choice: 'payments',
-    probabilities: { frontend: 0.1, payments: 0.85, account: 0.05 },
-    confidence: 0.8,
-  },
-  is_bug: { type: 'noul', noul: 0.97 },
-  urgency: {
-    type: 'score',
-    score: 1.8,
-    legend: { '0': 'Can wait', '1': 'This week', '2': 'Right now' },
-    probabilities: { '0': 0.05, '1': 0.1, '2': 0.85 },
-    confidence: 0.7,
-  },
-}
-const jevResponse = {
-  id: 'gen-dec-1',
-  model: 'typesafe/jev-1.13-20260917',
-  provider: 'TypeSafe',
-  answers: jevAnswers,
-  usage: { input_tokens: 275, output_tokens: 20, cost: 0.00003 },
-}
-const noDelay = vi.fn(async () => undefined)
 
-describe("decisions answer with the user's model without a Jev key", () => {
-  it('asks every question in one forced tool call and returns Jev-shaped answers', async () => {
+describe("decisions answer with the user's model", () => {
+  it('asks every question in one forced tool call and returns typed answers', async () => {
     const fetch = vi.fn(async (_url: string, _init: Init) =>
       json({
         content: [
@@ -188,123 +158,6 @@ describe("decisions answer with the user's model without a Jev key", () => {
       decide(state, questions, { configuration: chat, fetch: fetch as typeof globalThis.fetch }),
     ).rejects.toBeInstanceOf(ProviderError)
   })
-})
-
-describe('decisions call Jev through OpenRouter in the browser', () => {
-  it('posts the state and questions to OpenRouter with the OpenRouter key', async () => {
-    const fetch = vi.fn(async (_url: string, _init: Init) => json(jevResponse))
-    const result = await decide(state, questions, {
-      configuration: withJev,
-      fetch: fetch as typeof globalThis.fetch,
-    })
-    expect(fetch).toHaveBeenCalledTimes(1)
-    const [url, init] = fetch.mock.calls[0]!
-    expect(url).toBe('https://openrouter.ai/api/v1/systemone')
-    expect(url).toBe(JEV_OPENROUTER_URL)
-    expect(init.method).toBe('POST')
-    expect(init.headers).toEqual({
-      'content-type': 'application/json',
-      authorization: 'Bearer or-key-value',
-    })
-    expect(init.credentials).toBe('omit')
-    expect(init.redirect).toBe('error')
-    expect(JSON.parse(init.body as string)).toEqual({ model: 'jev-latest', state, questions })
-    expect(JSON.stringify(init.body)).not.toContain('chat-key-value')
-    expect(result).toEqual({
-      model: 'typesafe/jev-1.13-20260917',
-      answers: jevAnswers,
-      usage: { input_tokens: 275, output_tokens: 20, cost: 0.00003 },
-    })
-  })
-
-  it('retries 429 and 529 with exponential backoff', async () => {
-    const statuses = [429, 529, 200]
-    const fetch = vi.fn(async () => {
-      const status = statuses.shift()!
-      return status === 200 ? json(jevResponse) : json({ error: { code: status } }, status)
-    })
-    const delay = vi.fn(async () => undefined)
-    const result = await decide(state, questions, {
-      configuration: withJev,
-      fetch: fetch as typeof globalThis.fetch,
-      delay,
-    })
-    expect(fetch).toHaveBeenCalledTimes(3)
-    expect(delay.mock.calls.map((call) => (call as unknown[])[0])).toEqual([500, 1000])
-    expect(result.answers.is_bug.noul).toBe(0.97)
-  })
-
-  it('gives up after four attempts with a rate-limit error', async () => {
-    const fetch = vi.fn(async () => json({}, 529))
-    const error = await decide(state, questions, {
-      configuration: withJev,
-      fetch: fetch as typeof globalThis.fetch,
-      delay: noDelay,
-    }).catch((e: unknown) => e)
-    expect(fetch).toHaveBeenCalledTimes(4)
-    expect(error).toBeInstanceOf(ProviderError)
-    expect((error as ProviderError).kind).toBe('rate-limit')
-  })
-
-  it('reports a rejected OpenRouter key as a translated configuration error', async () => {
-    const fetch = vi.fn(async () => json({ error: { message: 'or-key-value is invalid' } }, 401))
-    const error = await decide(state, questions, {
-      configuration: withJev,
-      fetch: fetch as typeof globalThis.fetch,
-      delay: noDelay,
-    }).catch((e: unknown) => e)
-    expect(fetch).toHaveBeenCalledTimes(1)
-    expect(error).toBeInstanceOf(AiConfigurationError)
-    expect((error as AiConfigurationError).problem).toBe('decisionsKeyRejected')
-    expect((error as Error).message).toBe(en.error_decisionsKeyRejected)
-    expect((error as Error).message).not.toContain('or-key-value')
-  })
-
-  it('never passes on a response that is not a complete answer', async () => {
-    const fetch = vi.fn(async () =>
-      json({ ...jevResponse, answers: { team: jevAnswers.team, is_bug: jevAnswers.is_bug } }),
-    )
-    const error = await decide(state, questions, {
-      configuration: withJev,
-      fetch: fetch as typeof globalThis.fetch,
-    }).catch((e: unknown) => e)
-    expect(error).toBeInstanceOf(ProviderError)
-    expect((error as ProviderError).kind).toBe('endpoint')
-  })
-})
-
-describe('Jev from Node', () => {
-  it('calls TypeSafe directly with the same body', async () => {
-    const fetch = vi.fn(async (_url: string, _init: Init) => json(jevResponse))
-    await callJev({
-      url: JEV_TYPESAFE_URL,
-      apiKey: 'ts-key',
-      state,
-      questions,
-      fetch: fetch as typeof globalThis.fetch,
-    })
-    expect(fetch.mock.calls[0]![0]).toBe('https://api.typesafe.ai/v1/systemone')
-    expect(fetch.mock.calls[0]![1].headers.authorization).toBe('Bearer ts-key')
-  })
-
-  it('maps statuses to error kinds without the response body', async () => {
-    for (const [status, kind] of [
-      [422, 'invalid'],
-      [403, 'unauthorized'],
-      [500, 'endpoint'],
-    ] as const) {
-      const error = await callJev({
-        url: JEV_TYPESAFE_URL,
-        apiKey: 'ts-key',
-        state,
-        questions,
-        fetch: (async () => json({ detail: 'secret detail' }, status)) as typeof fetch,
-      }).catch((e: unknown) => e)
-      expect(error).toBeInstanceOf(JevError)
-      expect((error as JevError).kind).toBe(kind)
-      expect((error as Error).message).not.toContain('secret detail')
-    }
-  })
 
   it('refuses malformed questions before any request', async () => {
     const fetch = vi.fn()
@@ -314,33 +167,11 @@ describe('Jev from Node', () => {
       { c: { type: 'choice', instructions: 'x', criteria: {} } },
     ])
       await expect(
-        callJev({
-          url: JEV_TYPESAFE_URL,
-          apiKey: 'k',
-          state,
-          questions: bad as never,
+        decide(state, bad as never, {
+          configuration: chat,
           fetch: fetch as typeof globalThis.fetch,
         }),
-      ).rejects.toMatchObject({ kind: 'invalid' })
+      ).rejects.toBeInstanceOf(ProviderError)
     expect(fetch).not.toHaveBeenCalled()
-  })
-})
-
-describe('decision settings', () => {
-  it('keeps the OpenRouter key with the configuration and requires it for Jev', () => {
-    expect(
-      validateConfiguration({ ...chat, decisions: { via: 'jev-openrouter', apiKey: ' k ' } })
-        .decisions,
-    ).toEqual({ via: 'jev-openrouter', apiKey: 'k' })
-    expect(validateConfiguration(chat)).not.toHaveProperty('decisions')
-    expect(() =>
-      validateConfiguration({ ...chat, decisions: { via: 'jev-openrouter', apiKey: ' ' } }),
-    ).toThrow(en.error_decisionsKey)
-  })
-
-  it("refuses TypeSafe's own API in a browser, which it refuses by CORS", () => {
-    expect(() =>
-      validateConfiguration({ ...chat, decisions: { via: 'jev-typesafe', apiKey: 'k' } }),
-    ).toThrow(en.error_provider)
   })
 })

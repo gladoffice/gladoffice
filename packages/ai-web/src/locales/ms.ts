@@ -48,15 +48,6 @@ export default {
   error_https: 'Titik akhir tersuai mesti menggunakan HTTPS (atau HTTP pada localhost).',
   error_endpointParts:
     'Titik akhir tidak boleh mengandungi bukti kelayakan, parameter pertanyaan atau serpihan.',
-  decisionsTitle: 'Keputusan',
-  decisionsNote:
-    'Sesetengah langkah membuat pilihan dan bukannya menulis, seperti memilih susun atur yang sesuai. Model sembang anda mengendalikannya melainkan anda memilih Jev, model pembuat keputusan, melalui OpenRouter.',
-  decisionsChatModel: 'Gunakan model sembang',
-  decisionsJev: 'Jev melalui OpenRouter',
-  openRouterKey: 'Kunci API OpenRouter',
-  help_jev:
-    'Permintaan keputusan kemudian dihantar ke openrouter.ai dengan kunci ini, hanya apabila sesuatu langkah memerlukannya. Kunci mengikut tetapan Ingat di atas.',
-  error_decisionsKey: 'Masukkan kunci API OpenRouter anda untuk Jev.',
   instructionsTitle: 'Arahan',
   instructionsNote:
     'Arahan tetap yang diikuti AI dalam satu editor, seperti format nombor atau peraturan jenama. Arahan disimpan dalam pelayar ini dan dihantar bersama setiap permintaan daripada editor itu.',
@@ -73,8 +64,6 @@ export default {
   editor_design: 'Reka bentuk, tapak web dan apl',
   editor_code: 'Kod dan teks',
   editor_music: 'Muzik',
-  error_decisionsKeyRejected:
-    'OpenRouter menolak kunci untuk keputusan Jev. Semak kunci dalam tetapan AI.',
   rememberDesktop: 'Ingat kunci saya dalam keychain sistem',
   rememberNoteDesktop:
     'Tidak ditanda: dalam memori sahaja, dipadam apabila GladOffice ditutup atau tetingkap ini dimuat semula. Ditanda: disimpan dalam keychain sistem (Keychain pada macOS, Credential Manager pada Windows, Secret Service pada Linux) sehingga anda melupakannya. Jangan sekali-kali gunakan kunci yang dikongsi.',
@@ -89,15 +78,6 @@ export default {
     'Keychain sistem tidak dapat dikosongkan. Padam entri GladOffice dalam apl keychain anda.',
   help_customDesktop:
     'Gunakan titik akhir yang anda percayai. Ia mesti menyokong POST /chat/completions. Apl desktop menghantar permintaan sendiri, jadi CORS tidak terpakai. HTTP hanya dibenarkan untuk localhost atau 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Sesetengah langkah membuat pilihan dan bukannya menulis, seperti memilih susun atur yang sesuai. Model sembang anda mengendalikannya melainkan anda memilih Jev, model pembuat keputusan, melalui OpenRouter atau TypeSafe.',
-  decisionsJevTypeSafe: 'Jev melalui TypeSafe',
-  typeSafeKey: 'Kunci API TypeSafe',
-  help_jevTypeSafe:
-    'Permintaan keputusan kemudian dihantar ke api.typesafe.ai dengan kunci ini, hanya apabila sesuatu langkah memerlukannya. Kunci mengikut tetapan Ingat di atas.',
-  error_decisionsKeyTypeSafe: 'Masukkan kunci API TypeSafe anda untuk Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe menolak kunci untuk keputusan Jev. Semak kunci dalam tetapan AI.',
   instructionsNoteApp:
     'Arahan tetap yang diikuti AI dalam satu editor, seperti format nombor atau peraturan jenama. Arahan disimpan dalam GladOffice pada peranti ini dan dihantar bersama setiap permintaan daripada editor itu.',
   instructionsSavedApp: 'Disimpan pada peranti ini.',

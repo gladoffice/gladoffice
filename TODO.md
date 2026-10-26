@@ -45,6 +45,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Jev (TypeSafe's decision model) removed completely: `packages/ai-web/src/jev.ts`, the settings dialog's Decisions section with its keys (14 UI keys in every language), the desktop's TypeSafe choice, the CLI and MCP opt-in (`packages/cli/src/decide.ts`), `packages/templates/tools/decide-roles.mjs`, the privacy-page sentences and their tests; decisions use the user's own chat model only, the CLI the rules; the phone AI-settings E2E (`narrow-shell-dialogs.spec.ts`) is updated and runs with the final E2E (owner, 2026-10-26) — spec: docs/spec/ai.md
 - [x] A tab whose document makes sound shows a speaker after its title: Music playback, Slides/Design clips (editing and Present) and effect sounds report through `EditorContext.onPlaying` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] The Music editor's toolbar library button draws Home's Music library icon from one shared source, `@gladoffice/music-library/icon` (owner, 2026-10-26) — spec: docs/spec/music.md
 - [x] Session recovery: early Home hash navigation stays selected while tabs restore; 485 web unit tests, 1 Chromium recovery E2E and web typecheck pass (2026-10-26) — spec: docs/spec/shell.md

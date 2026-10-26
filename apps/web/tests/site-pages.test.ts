@@ -427,8 +427,6 @@ describe('site pages', () => {
       'Cloudflare',
       'Web Analytics',
       'IndexedDB',
-      'Jev',
-      'OpenRouter',
       'Kyle Provost',
       'CC0 1.0 Universal',
       'Mozilla Public License 2.0',
@@ -876,6 +874,14 @@ describe('site pages', () => {
       )
     }
     expect(files['about.html']).not.toContain('<time')
+  })
+
+  it('the privacy page names no decision service in any page language', () => {
+    expect(files['privacy.html']).not.toMatch(/decision service/i)
+    for (const lang of approvedLangs)
+      expect(files[`${sitePagePath('privacy', lang, approvedLangs)}.html`], lang).not.toContain(
+        'OpenRouter',
+      )
   })
 
   it('the app links a page in the interface language or else in English', () => {

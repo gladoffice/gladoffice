@@ -47,15 +47,6 @@ export default {
     'Gebruik voor lokale HTTP-endpoints http://localhost of http://127.0.0.1. HTTP via IPv6 wordt geblokkeerd door het beveiligingsbeleid van de browser.',
   error_https: 'Aangepaste endpoints moeten HTTPS gebruiken (of HTTP op localhost).',
   error_endpointParts: 'Het endpoint mag geen inloggegevens, queryparameters of fragment bevatten.',
-  decisionsTitle: 'Beslissingen',
-  decisionsNote:
-    'Sommige stappen vragen om een keuze in plaats van tekst, bijvoorbeeld welke indeling past. Je chatmodel handelt deze af, tenzij je Jev, een beslismodel, via OpenRouter kiest.',
-  decisionsChatModel: 'Het chatmodel gebruiken',
-  decisionsJev: 'Jev via OpenRouter',
-  openRouterKey: 'OpenRouter-API-sleutel',
-  help_jev:
-    'Verzoeken om een beslissing gaan dan met deze sleutel naar openrouter.ai, alleen wanneer een stap een beslissing nodig heeft. De bovenstaande instelling voor het onthouden van sleutels geldt ook voor deze sleutel.',
-  error_decisionsKey: 'Voer je OpenRouter-API-sleutel voor Jev in.',
   instructionsTitle: 'Instructies',
   instructionsNote:
     'Vaste instructies die de AI volgt in één editor, zoals getalnotaties of merkregels. Ze worden in deze browser opgeslagen en met elk verzoek vanuit die editor meegestuurd.',
@@ -72,8 +63,6 @@ export default {
   editor_design: 'Ontwerpen, websites en apps',
   editor_code: 'Code en tekst',
   editor_music: 'Muziek',
-  error_decisionsKeyRejected:
-    'OpenRouter heeft de sleutel voor Jev-beslissingen geweigerd. Controleer de sleutel in de AI-instellingen.',
   rememberDesktop: 'Mijn sleutels onthouden in de sleutelhanger van het systeem',
   rememberNoteDesktop:
     'Uit: alleen in het geheugen, gewist zodra GladOffice sluit of dit venster opnieuw laadt. Aan: opgeslagen in de sleutelhanger van het systeem (Keychain op macOS, Referentiebeheer op Windows, Secret Service op Linux) totdat je hem vergeet. Gebruik nooit een gedeelde sleutel.',
@@ -89,15 +78,6 @@ export default {
     'De sleutelhanger van het systeem kon niet worden gewist. Verwijder het GladOffice-item in je sleutelhanger-app.',
   help_customDesktop:
     'Gebruik een endpoint dat je vertrouwt. Het moet POST /chat/completions ondersteunen. De desktop-app verstuurt verzoeken zelf, dus CORS is niet van toepassing. HTTP is alleen toegestaan voor localhost of 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Sommige stappen vragen om een keuze in plaats van tekst, bijvoorbeeld welke indeling past. Je chatmodel handelt deze af, tenzij je Jev, een beslismodel, via OpenRouter of TypeSafe kiest.',
-  decisionsJevTypeSafe: 'Jev via TypeSafe',
-  typeSafeKey: 'TypeSafe-API-sleutel',
-  help_jevTypeSafe:
-    'Verzoeken om een beslissing gaan dan met deze sleutel naar api.typesafe.ai, alleen wanneer een stap een beslissing nodig heeft. De bovenstaande instelling voor het onthouden van sleutels geldt ook voor deze sleutel.',
-  error_decisionsKeyTypeSafe: 'Voer je TypeSafe-API-sleutel voor Jev in.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe heeft de sleutel voor Jev-beslissingen geweigerd. Controleer de sleutel in de AI-instellingen.',
   instructionsNoteApp:
     'Vaste instructies die de AI volgt in één editor, zoals getalnotaties of merkregels. Ze worden in GladOffice op dit apparaat opgeslagen en met elk verzoek vanuit die editor meegestuurd.',
   instructionsSavedApp: 'Opgeslagen op dit apparaat.',

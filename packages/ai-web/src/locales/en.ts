@@ -45,15 +45,6 @@ export const en = {
     'For local HTTP endpoints, use http://localhost or http://127.0.0.1. IPv6 HTTP is blocked by the browser security policy.',
   error_https: 'Custom endpoints must use HTTPS (or HTTP on localhost).',
   error_endpointParts: 'The endpoint cannot contain credentials, query parameters, or a fragment.',
-  decisionsTitle: 'Decisions',
-  decisionsNote:
-    'Some steps choose rather than write, such as which layout fits. Your chat model answers them unless you choose Jev, a decision model, through OpenRouter.',
-  decisionsChatModel: 'Use the chat model',
-  decisionsJev: 'Jev through OpenRouter',
-  openRouterKey: 'OpenRouter API key',
-  help_jev:
-    'Decisions then go to openrouter.ai with this key, only when a step needs one. The key follows the Remember setting above.',
-  error_decisionsKey: 'Enter your OpenRouter API key for Jev.',
   instructionsTitle: 'Instructions',
   instructionsNote:
     'Standing instructions the AI follows in one editor, such as number formats or brand rules. They are stored in this browser and sent with every request from that editor.',
@@ -70,10 +61,7 @@ export const en = {
   editor_design: 'Designs, websites and apps',
   editor_code: 'Code and text',
   editor_music: 'Music',
-  error_decisionsKeyRejected:
-    'OpenRouter rejected the key for Jev decisions. Check the key in AI settings.',
-  // The desktop app: keys in the system keychain, requests sent by the app (no CORS),
-  // and Jev through TypeSafe's own API.
+  // The desktop app: keys in the system keychain, requests sent by the app (no CORS).
   rememberDesktop: 'Remember my keys in the system keychain',
   rememberNoteDesktop:
     'Unchecked: memory only, cleared when GladOffice closes or this window reloads. Checked: stored in your system keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux) until forgotten. Never use a shared key.',
@@ -88,15 +76,6 @@ export const en = {
     'The system keychain could not be cleared. Remove the GladOffice entry in your keychain app.',
   help_customDesktop:
     'Use an endpoint you trust. It must support POST /chat/completions. The desktop app sends requests itself, so CORS does not apply. HTTP is allowed only for localhost or 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Some steps choose rather than write, such as which layout fits. Your chat model answers them unless you choose Jev, a decision model, through OpenRouter or TypeSafe.',
-  decisionsJevTypeSafe: 'Jev through TypeSafe',
-  typeSafeKey: 'TypeSafe API key',
-  help_jevTypeSafe:
-    'Decisions then go to api.typesafe.ai with this key, only when a step needs one. The key follows the Remember setting above.',
-  error_decisionsKeyTypeSafe: 'Enter your TypeSafe API key for Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe rejected the key for Jev decisions. Check the key in AI settings.',
   // The desktop and mobile apps keep the Instructions in the app, not in a browser.
   instructionsNoteApp:
     'Standing instructions the AI follows in one editor, such as number formats or brand rules. They are stored in GladOffice on this device and sent with every request from that editor.',

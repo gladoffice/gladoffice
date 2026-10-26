@@ -226,7 +226,6 @@ mod tests {
     #[test]
     fn requests_go_only_to_https_or_local_http_without_credentials() {
         assert!(check_url("https://api.anthropic.com/v1/messages").is_ok());
-        assert!(check_url("https://api.typesafe.ai/v1/systemone").is_ok());
         assert!(check_url("http://localhost:11434/v1/chat/completions").is_ok());
         assert!(check_url("http://127.0.0.1:8080/v1").is_ok());
         for refused in [

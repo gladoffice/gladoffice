@@ -130,7 +130,7 @@ export default {
     'Die Dokumente, die Sie öffnen, erstellen und bearbeiten, verlassen Ihr Gerät nie. Die Liste der zuletzt verwendeten Dateien und die Wiederherstellungskopien zum Schutz nicht gespeicherter Arbeit liegen im Browserspeicher (IndexedDB). Der Offline-Cache enthält nur die App, Vorlagen und Schriftarten, niemals Ihre Dokumente.',
   aiHeading: 'KI',
   aiText:
-    'KI ist standardmäßig deaktiviert. Erst wenn Sie Ihren eigenen KI-Anbieter einrichten und auf Senden klicken, werden Inhalte direkt aus Ihrem Browser an diesen Anbieter gesendet; dabei gilt dessen Datenschutzerklärung. Dasselbe gilt für den Entscheidungsdienst (Jev über OpenRouter), wenn Sie ihn in den KI-Einstellungen auswählen. Keiner unserer Server ist zwischengeschaltet, und Ihre Schlüssel bleiben auf Ihrem Gerät.',
+    'KI ist standardmäßig deaktiviert. Erst wenn Sie Ihren eigenen KI-Anbieter einrichten und auf Senden klicken, werden Inhalte direkt aus Ihrem Browser an diesen Anbieter gesendet; dabei gilt dessen Datenschutzerklärung. Keiner unserer Server ist zwischengeschaltet, und Ihre Schlüssel bleiben auf Ihrem Gerät.',
   externalHeading: 'Externe Inhalte in Dokumenten',
   externalText:
     'Bilder, die ein Dokument von anderen Websites verlinkt, werden nicht geladen: GladOffice zeigt stattdessen einen Platzhalter oder Link an. Beim Öffnen eines Dokuments wird daher nie eine andere Website kontaktiert.',
@@ -145,7 +145,7 @@ export default {
     'Die GladOffice-Browsererweiterung ist optional. Sie läuft nur auf gladoffice.com, verlangt nur eine Berechtigung (mit einem Programm auf Ihrem Computer zu kommunizieren), erfasst nichts und sendet nichts ins Internet. Sie übermittelt lediglich Nachrichten zwischen der GladOffice-Seite und dem GladOffice-Kommandozeilentool auf Ihrem Computer. Darüber kann ein KI-Tool, das Sie selbst ausführen, die auf der Seite geöffneten Dokumente lesen und bearbeiten. Ohne Ihre Erlaubnis auf der Seite wird keine Verbindung hergestellt; solange ein Tool verbunden ist, zeigt die Seite dies an, und Sie können die Verbindung jederzeit trennen. Die Desktop-App akzeptiert dieselben Verbindungen, ausschließlich von Ihrem eigenen Computer. Was ein solches Tool an seinen KI-Anbieter weitergibt, hängt von diesem Tool und diesem Anbieter ab.',
   desktopHeading: 'Desktop- und mobile Apps, Kommandozeile',
   desktopText:
-    'Die Desktop- und mobilen Apps sowie das Kommandozeilentool erfassen nichts. In den Apps funktioniert KI wie oben beschrieben; die Anfragen gehen jedoch von der App statt vom Browser aus, und Schlüssel, die Sie speichern möchten, werden im sicheren Speicher des Systems abgelegt. Das Kommandozeilentool stellt selbst keine Netzwerkanfragen. Die einzige Ausnahme ist der optionale KI-Entscheidungsdienst, den es erst nutzt, wenn Sie einen Schlüssel angeben.',
+    'Die Desktop- und mobilen Apps sowie das Kommandozeilentool erfassen nichts. In den Apps funktioniert KI wie oben beschrieben; die Anfragen gehen jedoch von der App statt vom Browser aus, und Schlüssel, die Sie speichern möchten, werden im sicheren Speicher des Systems abgelegt. Das Kommandozeilentool stellt selbst keine Netzwerkanfragen.',
   changesHeading: 'Änderungen',
   changesText: 'Wenn sich diese Seite ändert, aktualisieren wir das Datum am Ende.',
   questionsHeading: 'Anregungen und Fragen',

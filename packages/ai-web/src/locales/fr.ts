@@ -49,15 +49,6 @@ export default {
     'Les points de terminaison personnalisés doivent utiliser HTTPS (ou HTTP sur localhost).',
   error_endpointParts:
     'Le point de terminaison ne peut pas contenir d’identifiants, de paramètres de requête ni de fragment.',
-  decisionsTitle: 'Décisions',
-  decisionsNote:
-    'Certaines étapes consistent à choisir plutôt qu’à rédiger, par exemple la mise en page adaptée. Votre modèle de conversation s’en charge, sauf si vous choisissez Jev, un modèle de décision, via OpenRouter.',
-  decisionsChatModel: 'Utiliser le modèle de conversation',
-  decisionsJev: 'Jev via OpenRouter',
-  openRouterKey: 'Clé d’API OpenRouter',
-  help_jev:
-    'Les demandes de décision sont alors envoyées à openrouter.ai avec cette clé, uniquement lorsqu’une étape en a besoin. L’option de mémorisation ci-dessus s’applique aussi à cette clé.',
-  error_decisionsKey: 'Saisissez votre clé d’API OpenRouter pour Jev.',
   instructionsTitle: 'Instructions',
   instructionsNote:
     'Instructions permanentes que l’IA suit dans un éditeur, comme les formats de nombres ou les règles de marque. Elles sont conservées dans ce navigateur et envoyées avec chaque demande de cet éditeur.',
@@ -74,8 +65,6 @@ export default {
   editor_design: 'Designs, sites web et applications',
   editor_code: 'Code et texte',
   editor_music: 'Musique',
-  error_decisionsKeyRejected:
-    'OpenRouter a refusé la clé pour les décisions de Jev. Vérifiez la clé dans les paramètres d’IA.',
   rememberDesktop: 'Mémoriser mes clés dans le trousseau du système',
   rememberNoteDesktop:
     'Décoché : en mémoire uniquement, effacée à la fermeture de GladOffice ou au rechargement de cette fenêtre. Coché : stockée dans le trousseau du système (Keychain sur macOS, Gestionnaire d’informations d’identification sous Windows, Secret Service sous Linux) jusqu’à ce que vous l’oubliiez. N’utilisez jamais une clé partagée.',
@@ -91,15 +80,6 @@ export default {
     'Le trousseau du système n’a pas pu être effacé. Supprimez l’entrée GladOffice dans votre application de trousseau.',
   help_customDesktop:
     'Utilisez un point de terminaison de confiance. Il doit prendre en charge POST /chat/completions. L’application de bureau envoie elle-même les requêtes, donc CORS ne s’applique pas. HTTP n’est autorisé que pour localhost ou 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Certaines étapes consistent à choisir plutôt qu’à rédiger, par exemple la mise en page adaptée. Votre modèle de conversation s’en charge, sauf si vous choisissez Jev, un modèle de décision, via OpenRouter ou TypeSafe.',
-  decisionsJevTypeSafe: 'Jev via TypeSafe',
-  typeSafeKey: 'Clé d’API TypeSafe',
-  help_jevTypeSafe:
-    'Les demandes de décision sont alors envoyées à api.typesafe.ai avec cette clé, uniquement lorsqu’une étape en a besoin. L’option de mémorisation ci-dessus s’applique aussi à cette clé.',
-  error_decisionsKeyTypeSafe: 'Saisissez votre clé d’API TypeSafe pour Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe a refusé la clé pour les décisions de Jev. Vérifiez la clé dans les paramètres d’IA.',
   instructionsNoteApp:
     'Instructions permanentes que l’IA suit dans un éditeur, comme les formats de nombres ou les règles de marque. Elles sont conservées dans GladOffice sur cet appareil et envoyées avec chaque demande de cet éditeur.',
   instructionsSavedApp: 'Enregistré sur cet appareil.',

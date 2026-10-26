@@ -144,6 +144,8 @@ The app's own routes are hash routes, so they never reach it.
   owner's text, naming `tmpl0.gladoffice.com`, `font0.gladoffice.com` and the converter
   files); the browser extension and AI tools on the user's computer (the bridge,
   `docs/spec/browser-bridge.md`); desktop and mobile apps and command line; changes; suggestions and questions; the date.
+  AI requests go only to the user's own provider; no separate decision service is
+  named (owner, 2026-10-26).
 
 ## Licences page
 
@@ -227,6 +229,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `static page external text links have a decorative icon and all external links have a localized new-tab hint`
 - `external-link decoration preserves same-origin and mailto navigation`
 - `the privacy page ends with its date in the page language`
+- `the privacy page names no decision service in any page language`
 - `the app links a page in the interface language or else in English`
 - `each page language has a 404 page with root-absolute links home and noindex`
 

@@ -48,15 +48,6 @@ export default {
   error_https: 'Los puntos de conexión personalizados deben usar HTTPS (o HTTP en localhost).',
   error_endpointParts:
     'El punto de conexión no puede contener credenciales, parámetros de consulta ni un fragmento.',
-  decisionsTitle: 'Decisiones',
-  decisionsNote:
-    'Algunos pasos consisten en elegir en vez de escribir, por ejemplo, qué diseño encaja mejor. Tu modelo de chat se encarga de ellos, salvo que elijas Jev, un modelo de decisiones, a través de OpenRouter.',
-  decisionsChatModel: 'Usar el modelo de chat',
-  decisionsJev: 'Jev a través de OpenRouter',
-  openRouterKey: 'Clave de API de OpenRouter',
-  help_jev:
-    'Las solicitudes de decisión se envían entonces a openrouter.ai con esta clave, solo cuando un paso necesita una decisión. La opción de recordar la clave indicada arriba también se aplica a esta clave.',
-  error_decisionsKey: 'Introduce tu clave de API de OpenRouter para Jev.',
   instructionsTitle: 'Instrucciones',
   instructionsNote:
     'Instrucciones permanentes que la IA sigue en un editor, como formatos de número o reglas de marca. Se guardan en este navegador y se envían con cada solicitud de ese editor.',
@@ -73,8 +64,6 @@ export default {
   editor_design: 'Diseños, sitios web y apps',
   editor_code: 'Código y texto',
   editor_music: 'Música',
-  error_decisionsKeyRejected:
-    'OpenRouter rechazó la clave para las decisiones de Jev. Revisa la clave en los ajustes de IA.',
   rememberDesktop: 'Recordar mis claves en el llavero del sistema',
   rememberNoteDesktop:
     'Sin marcar: solo en memoria; se borra al cerrar GladOffice o recargar esta ventana. Marcada: se guarda en el llavero del sistema (Keychain en macOS, Administrador de credenciales en Windows, Secret Service en Linux) hasta que la olvides. Nunca uses una clave compartida.',
@@ -90,15 +79,6 @@ export default {
     'No se pudo borrar el llavero del sistema. Elimina la entrada de GladOffice en la app de llaveros.',
   help_customDesktop:
     'Usa un punto de conexión de confianza. Debe admitir POST /chat/completions. La app de escritorio envía las solicitudes por sí misma, así que CORS no se aplica. HTTP solo se permite para localhost o 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Algunos pasos consisten en elegir en vez de escribir, por ejemplo, qué diseño encaja mejor. Tu modelo de chat se encarga de ellos, salvo que elijas Jev, un modelo de decisiones, a través de OpenRouter o TypeSafe.',
-  decisionsJevTypeSafe: 'Jev a través de TypeSafe',
-  typeSafeKey: 'Clave de API de TypeSafe',
-  help_jevTypeSafe:
-    'Las solicitudes de decisión se envían entonces a api.typesafe.ai con esta clave, solo cuando un paso necesita una decisión. La opción de recordar la clave indicada arriba también se aplica a esta clave.',
-  error_decisionsKeyTypeSafe: 'Introduce tu clave de API de TypeSafe para Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe rechazó la clave para las decisiones de Jev. Revisa la clave en los ajustes de IA.',
   instructionsNoteApp:
     'Instrucciones permanentes que la IA sigue en un editor, como formatos de número o reglas de marca. Se guardan en GladOffice en este dispositivo y se envían con cada solicitud de ese editor.',
   instructionsSavedApp: 'Guardado en este dispositivo.',

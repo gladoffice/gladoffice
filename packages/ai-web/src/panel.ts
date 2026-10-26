@@ -16,7 +16,7 @@ import {
   type AiInstructions,
   type InstructionEditor,
 } from './settings'
-import { PROVIDERS, type DecisionProvider, type Provider } from './types'
+import { PROVIDERS, type Provider } from './types'
 import { en, type AiPanelKey, type AiPanelStrings } from './locales/en'
 
 type Wording = Partial<Record<AiPanelKey, AiPanelKey>>
@@ -32,7 +32,6 @@ const DESKTOP: Wording = {
   forgetPartial: 'forgetPartialDesktop',
   forgetFailed: 'forgetFailedDesktop',
   help_custom: 'help_customDesktop',
-  decisionsNote: 'decisionsNoteDesktop',
 }
 /** The mobile app's: the desktop's, with keys in the device's secure storage (docs/spec/mobile.md). */
 const MOBILE: Wording = {
@@ -72,8 +71,7 @@ export async function mountAiPanel(
   options: AiPanelOptions = {},
 ): Promise<{ dispose(): void }> {
   const strings = await panelStrings(options.lang)
-  const desktop = isDesktopAi()
-  const wording: Wording = isMobileAi() ? MOBILE : desktop ? DESKTOP : {}
+  const wording: Wording = isMobileAi() ? MOBILE : isDesktopAi() ? DESKTOP : {}
   const t = (key: AiPanelKey, params?: Record<string, string>) => {
     const own = wording[key] ?? key
     return format(strings[own] ?? en[own], params)
@@ -103,13 +101,6 @@ export async function mountAiPanel(
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
     <p class="muted">${h('rememberNote')}</p>
     <p id="provider-help" class="muted"></p>
-    <fieldset id="decisions" hidden><legend>${h('decisionsTitle')}</legend>
-      <p class="muted">${h('decisionsNote')}</p>
-      <label><input type="radio" name="decide" value="model" checked> ${h('decisionsChatModel')}</label>
-      <label><input type="radio" name="decide" value="jev-openrouter"> ${h('decisionsJev')}</label>
-      ${desktop ? `<label><input type="radio" name="decide" value="jev-typesafe"> ${h('decisionsJevTypeSafe')}</label>` : ''}
-      <label id="jev-key-label" hidden><span id="jev-key-name"></span><input id="jev-key" type="password" autocomplete="off" spellcheck="false" dir="ltr"><span id="jev-help" class="muted"></span></label>
-    </fieldset>
     <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
     <fieldset id="instructions" hidden><legend>${h('instructionsTitle')}</legend>
@@ -126,25 +117,8 @@ export async function mountAiPanel(
   const model = get<HTMLInputElement>('model')
   const key = get<HTMLInputElement>('key')
   const remember = get<HTMLInputElement>('remember')
-  const jevKey = get<HTMLInputElement>('jev-key')
-  const decideVia = (value: string) =>
-    root.querySelector<HTMLInputElement>(`input[name=decide][value=${value}]`)
-  // TypeSafe's own API is offered only in the desktop app (browsers are refused by CORS)
-  const jevVia = (): DecisionProvider['via'] | undefined =>
-    decideVia('jev-typesafe')?.checked
-      ? 'jev-typesafe'
-      : decideVia('jev-openrouter')!.checked
-        ? 'jev-openrouter'
-        : undefined
-  const updateDecisions = () => {
-    const via = jevVia()
-    get('jev-key-label').hidden = !via
-    get('jev-key-name').textContent = t(via === 'jev-typesafe' ? 'typeSafeKey' : 'openRouterKey')
-    get('jev-help').textContent = t(via === 'jev-typesafe' ? 'help_jevTypeSafe' : 'help_jev')
-  }
-  // Like every AI control, Decisions and Instructions appear once a provider is configured.
-  const showDecisions = () => {
-    get('decisions').hidden = !getAgentAccess().available
+  // Like every AI control, the Instructions appear once a provider is configured.
+  const showInstructionsSection = () => {
     get('instructions').hidden = !getAgentAccess().available
   }
   const instructionsEditor = get<HTMLSelectElement>('instructions-editor')
@@ -181,9 +155,7 @@ export async function mountAiPanel(
         instructionsStatus.textContent = t('instructionsFailed')
     }
   })
-  for (const value of ['model', 'jev-openrouter', 'jev-typesafe'])
-    decideVia(value)?.addEventListener('change', updateDecisions)
-  const stopListening = onConfigurationChange(showDecisions)
+  const stopListening = onConfigurationChange(showInstructionsSection)
   for (const id of PROVIDERS) {
     const option = document.createElement('option')
     option.value = id
@@ -202,10 +174,6 @@ export async function mountAiPanel(
       key.value = saved.apiKey
       endpoint.value = saved.baseUrl ?? ''
       remember.checked = saved.remember
-      if (saved.decisions) {
-        decideVia(saved.decisions.via)!.checked = true
-        jevKey.value = saved.decisions.apiKey
-      }
     }
   } catch {
     get('settings-status').textContent = t('storageUnavailable')
@@ -217,8 +185,7 @@ export async function mountAiPanel(
   }
   showInstructions()
   updateHelp()
-  updateDecisions()
-  showDecisions()
+  showInstructionsSection()
   provider.addEventListener('change', () => {
     key.value = ''
     model.value = ''
@@ -235,9 +202,8 @@ export async function mountAiPanel(
         model: model.value,
         remember: remember.checked,
         ...(provider.value === 'custom' ? { baseUrl: endpoint.value } : {}),
-        ...(jevVia() ? { decisions: { via: jevVia()!, apiKey: jevKey.value } } : {}),
       })
-      showDecisions()
+      showInstructionsSection()
       if (revision !== settingsRevision) return
       get('settings-status').textContent = t(
         result.warning
@@ -256,9 +222,6 @@ export async function mountAiPanel(
   get('forget').addEventListener('click', async () => {
     const revision = ++settingsRevision
     key.value = ''
-    jevKey.value = ''
-    decideVia('model')!.checked = true
-    updateDecisions()
     try {
       const result = await forgetConfiguration()
       if (revision !== settingsRevision) return
@@ -272,7 +235,6 @@ export async function mountAiPanel(
     dispose() {
       stopListening()
       key.value = ''
-      jevKey.value = ''
       host.remove()
     },
   }

@@ -45,15 +45,6 @@ export default {
     '本地HTTP端点请使用http://localhost或http://127.0.0.1。浏览器安全策略会阻止IPv6 HTTP。',
   error_https: '自定义端点必须使用HTTPS（localhost可用HTTP）。',
   error_endpointParts: '端点不能包含凭据、查询参数或片段。',
-  decisionsTitle: '决策',
-  decisionsNote:
-    '有些步骤需要做选择，而不是写内容，例如选择合适的布局。默认由你的聊天模型处理，也可以选择通过OpenRouter使用决策模型Jev。',
-  decisionsChatModel: '使用聊天模型',
-  decisionsJev: '通过OpenRouter使用Jev',
-  openRouterKey: 'OpenRouter API密钥',
-  help_jev:
-    '只有步骤需要决策时，才会使用此密钥向openrouter.ai发送请求。密钥遵循上方的“记住密钥”设置。',
-  error_decisionsKey: '请输入用于Jev的OpenRouter API密钥。',
   instructionsTitle: '指令',
   instructionsNote:
     '在某个编辑器中AI始终遵循的指令，例如数字格式或品牌规范。它们保存在此浏览器中，并随该编辑器的每次请求一起发送。',
@@ -70,7 +61,6 @@ export default {
   editor_design: '设计、网站和应用',
   editor_code: '代码与文本',
   editor_music: '音乐',
-  error_decisionsKeyRejected: 'OpenRouter拒绝了用于Jev决策的密钥。请在AI设置中检查密钥。',
   rememberDesktop: '在系统钥匙串中记住我的密钥',
   rememberNoteDesktop:
     '不勾选：仅保存在内存中，关闭GladOffice或刷新此窗口即清除。勾选：保存在系统钥匙串（macOS为Keychain，Windows为凭据管理器，Linux为Secret Service）中，直到你点击“忘记密钥”。切勿使用共享的密钥。',
@@ -83,14 +73,6 @@ export default {
   forgetFailedDesktop: '无法清除系统钥匙串。请在钥匙串应用中移除GladOffice的条目。',
   help_customDesktop:
     '请使用你信任的端点。它必须支持POST /chat/completions。桌面应用会自行发送请求，因此不受CORS限制。HTTP仅允许用于localhost或127.0.0.1。',
-  decisionsNoteDesktop:
-    '有些步骤需要做选择，而不是写内容，例如选择合适的布局。默认由你的聊天模型处理，也可以选择通过OpenRouter或TypeSafe使用决策模型Jev。',
-  decisionsJevTypeSafe: '通过TypeSafe使用Jev',
-  typeSafeKey: 'TypeSafe API密钥',
-  help_jevTypeSafe:
-    '只有步骤需要决策时，才会使用此密钥向api.typesafe.ai发送请求。密钥遵循上方的“记住密钥”设置。',
-  error_decisionsKeyTypeSafe: '请输入用于Jev的TypeSafe API密钥。',
-  error_decisionsKeyRejectedTypeSafe: 'TypeSafe拒绝了用于Jev决策的密钥。请在AI设置中检查密钥。',
   instructionsNoteApp:
     '在某个编辑器中AI始终遵循的指令，例如数字格式或品牌规范。它们保存在此设备上的GladOffice中，并随该编辑器的每次请求一起发送。',
   instructionsSavedApp: '已保存在此设备上。',

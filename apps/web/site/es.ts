@@ -129,7 +129,7 @@ export default {
     'Los documentos que abres, creas y editas nunca salen de tu dispositivo. La lista de archivos recientes y las copias de recuperación que protegen el trabajo sin guardar se conservan en el almacenamiento de tu navegador (IndexedDB). La caché sin conexión solo contiene la aplicación, las plantillas y las fuentes, nunca tus documentos.',
   aiHeading: 'IA',
   aiText:
-    'La IA está desactivada por defecto. Solo después de configurar tu propio proveedor de IA y pulsar Enviar se envía el contenido, directamente desde tu navegador a ese proveedor, según su política de privacidad. Lo mismo se aplica al servicio de decisión (Jev a través de OpenRouter) si lo eliges en los ajustes de IA. Ninguno de nuestros servidores actúa como intermediario y tus claves permanecen en tu dispositivo.',
+    'La IA está desactivada por defecto. Solo después de configurar tu propio proveedor de IA y pulsar Enviar se envía el contenido, directamente desde tu navegador a ese proveedor, según su política de privacidad. Ninguno de nuestros servidores actúa como intermediario y tus claves permanecen en tu dispositivo.',
   externalHeading: 'Contenido externo en los documentos',
   externalText:
     'No se cargan las imágenes que un documento enlaza desde otros sitios: GladOffice muestra un marcador de posición o un enlace en su lugar, por lo que abrir un documento nunca conecta con otro sitio.',
@@ -144,7 +144,7 @@ export default {
     'La extensión de navegador de GladOffice es opcional. Solo funciona en gladoffice.com, solicita un único permiso (para comunicarse con un programa de tu ordenador), no recopila nada y no envía nada a Internet. Solo transmite mensajes entre la página de GladOffice y la herramienta de línea de comandos de GladOffice de tu ordenador, mediante la cual una herramienta de IA que ejecutes tú puede leer y editar los documentos abiertos en la página. No se establece ninguna conexión hasta que lo permitas en la página; mientras haya una herramienta conectada, la página lo indica y puedes desconectarla en cualquier momento. La aplicación de escritorio acepta las mismas conexiones, solo desde tu propio ordenador. Lo que una herramienta de este tipo envíe a su proveedor de IA depende de esa herramienta y de ese proveedor.',
   desktopHeading: 'Aplicaciones de escritorio y móviles, línea de comandos',
   desktopText:
-    'Las aplicaciones de escritorio y móviles y la herramienta de línea de comandos no recopilan nada. En las aplicaciones, la IA funciona como se describe arriba, salvo que las solicitudes se envían desde la aplicación en lugar del navegador y las claves que decides recordar se guardan en el almacenamiento seguro del sistema. La herramienta de línea de comandos no realiza solicitudes de red por sí misma. La única excepción es el servicio opcional de decisión de IA, que solo utiliza después de que le proporciones una clave.',
+    'Las aplicaciones de escritorio y móviles y la herramienta de línea de comandos no recopilan nada. En las aplicaciones, la IA funciona como se describe arriba, salvo que las solicitudes se envían desde la aplicación en lugar del navegador y las claves que decides recordar se guardan en el almacenamiento seguro del sistema. La herramienta de línea de comandos no realiza solicitudes de red por sí misma.',
   changesHeading: 'Cambios',
   changesText: 'Cuando esta página cambia, actualizamos la fecha que aparece al final.',
   questionsHeading: 'Sugerencias y preguntas',

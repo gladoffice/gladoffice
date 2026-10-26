@@ -47,15 +47,6 @@ export default {
     'Untuk endpoint HTTP lokal, gunakan http://localhost atau http://127.0.0.1. HTTP melalui IPv6 diblokir oleh kebijakan keamanan browser.',
   error_https: 'Endpoint kustom harus menggunakan HTTPS (atau HTTP di localhost).',
   error_endpointParts: 'Endpoint tidak boleh berisi kredensial, parameter kueri, atau fragmen.',
-  decisionsTitle: 'Keputusan',
-  decisionsNote:
-    'Beberapa langkah memilih, bukan menulis, misalnya menentukan tata letak yang sesuai. Model percakapan Anda menanganinya kecuali Anda memilih Jev, model pengambil keputusan, melalui OpenRouter.',
-  decisionsChatModel: 'Gunakan model percakapan',
-  decisionsJev: 'Jev melalui OpenRouter',
-  openRouterKey: 'Kunci API OpenRouter',
-  help_jev:
-    'Permintaan keputusan lalu dikirim ke openrouter.ai dengan kunci ini, hanya saat suatu langkah memerlukannya. Kunci mengikuti pengaturan Ingat di atas.',
-  error_decisionsKey: 'Masukkan kunci API OpenRouter Anda untuk Jev.',
   instructionsTitle: 'Instruksi',
   instructionsNote:
     'Instruksi tetap yang diikuti AI di satu editor, misalnya format angka atau aturan merek. Instruksi disimpan di browser ini dan dikirim bersama setiap permintaan dari editor tersebut.',
@@ -72,8 +63,6 @@ export default {
   editor_design: 'Desain, situs web, dan aplikasi',
   editor_code: 'Kode dan teks',
   editor_music: 'Musik',
-  error_decisionsKeyRejected:
-    'OpenRouter menolak kunci untuk keputusan Jev. Periksa kunci di pengaturan AI.',
   rememberDesktop: 'Ingat kunci saya di keychain sistem',
   rememberNoteDesktop:
     'Tidak dicentang: hanya di memori, dihapus saat GladOffice ditutup atau jendela ini dimuat ulang. Dicentang: disimpan di keychain sistem (Keychain di macOS, Credential Manager di Windows, Secret Service di Linux) sampai Anda melupakannya. Jangan pernah menggunakan kunci bersama.',
@@ -88,15 +77,6 @@ export default {
     'Keychain sistem tidak dapat dibersihkan. Hapus entri GladOffice di aplikasi keychain Anda.',
   help_customDesktop:
     'Gunakan endpoint yang Anda percayai. Endpoint harus mendukung POST /chat/completions. Aplikasi desktop mengirim permintaan sendiri, sehingga CORS tidak berlaku. HTTP hanya diizinkan untuk localhost atau 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Beberapa langkah memilih, bukan menulis, misalnya menentukan tata letak yang sesuai. Model percakapan Anda menanganinya kecuali Anda memilih Jev, model pengambil keputusan, melalui OpenRouter atau TypeSafe.',
-  decisionsJevTypeSafe: 'Jev melalui TypeSafe',
-  typeSafeKey: 'Kunci API TypeSafe',
-  help_jevTypeSafe:
-    'Permintaan keputusan lalu dikirim ke api.typesafe.ai dengan kunci ini, hanya saat suatu langkah memerlukannya. Kunci mengikuti pengaturan Ingat di atas.',
-  error_decisionsKeyTypeSafe: 'Masukkan kunci API TypeSafe Anda untuk Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe menolak kunci untuk keputusan Jev. Periksa kunci di pengaturan AI.',
   instructionsNoteApp:
     'Instruksi tetap yang diikuti AI di satu editor, misalnya format angka atau aturan merek. Instruksi disimpan di GladOffice pada perangkat ini dan dikirim bersama setiap permintaan dari editor tersebut.',
   instructionsSavedApp: 'Disimpan di perangkat ini.',

@@ -39,8 +39,7 @@ Inputs are still validated against the full schema when they run.
     secure storage ([mobile.md](mobile.md#in-app-ai)).
   - Until a provider is configured, no AI control is visible anywhere.
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
-    Forget, and, once a provider is configured, the Decisions choice and the
-    Instructions (below). It has no chat and never sends a request; conversations run in
+    Forget, and, once a provider is configured, the Instructions (below). It has no chat and never sends a request; conversations run in
     the agent panel.
   - Its status messages are in the panel's language: a known configuration problem
     names the problem, any other failure says the settings could not be saved, never
@@ -117,7 +116,7 @@ panel language, never as host text`.
   compaction rewrites the cached prefix once per fold, not every run.
 - **What is stored where.** Conversations, tool results and pictures: memory only (the
   tab's agent session), gone with the tab or a reload; nothing writes a transcript.
-  The provider settings (provider, model, key, Decisions with the OpenRouter key): memory,
+  The provider settings (provider, model, key): memory,
   or this browser's IndexedDB (`platform.settings`) when Remember is ticked.
   Instructions: that IndexedDB always (they hold no key).
   The shell's recovery copies hold the document, which includes the AI's edits, never
@@ -171,42 +170,19 @@ panel language, never as host text`.
     is part of P0 (a real key).
 - **Decisions.** Steps that choose rather than write (the user's intent, a page's role,
   which template or layout fits, an element's role) go through one interface,
-  `decide(state, questions)` in `@gladoffice/ai-web/decide`. Questions and answers have
-  the shapes of TypeSafe's System One API (Jev):
-  - `noul` (yes/no, optional `criteria` `{true, false}`) answers `{type, noul}`, the
-    probability of yes; `choice` (`criteria` maps each option to a description or null)
-    answers `{type, choice, probabilities, confidence}`; `score` (`criteria` is the
-    ordered list of levels) answers `{type, score, legend, probabilities, confidence}`,
-    levels counted from 0.
-  - Default: the chat model answers all questions in one forced tool call. The chosen
-    option has probability 1 (`noul` is 1 or 0) and confidence is omitted
-    (`decisions answer with the user's model without a Jev key`).
-  - Jev through OpenRouter, when the user chose it in the settings dialog and gave an
-    OpenRouter key: `POST https://openrouter.ai/api/v1/systemone`,
-    `Authorization: Bearer <key>`, body `{model: "jev-latest", state, questions}`
-    (OpenRouter routes the bare id to `~typesafe/jev-latest`); the response is
-    `{model, answers, usage}` (`decisions call Jev through OpenRouter in the browser`).
-    TypeSafe's own API (`api.typesafe.ai/v1/systemone`) refuses browser origins (CORS,
-    checked 2026-10-14), so the browser never calls it; the desktop app offers it
-    ([Desktop](#desktop)). The owner decided not to ask TypeSafe to allow our origin
-    (2026-10-25); the browser keeps OpenRouter.
-  - The OpenRouter key follows the main key's rules: in memory unless Remember is
-    ticked, cleared by Forget. Its section is hidden until a provider is configured.
-  - Errors: 401 or 403 is a configuration error in the panel's language
-    (`error_decisionsKeyRejected`); 429 and 529 are retried with exponential backoff (four
-    attempts in all) within the same user action, then reported; any other failure is
-    a fixed message, never the response body.
-  - Node: `packages/ai-web/src/jev.ts` has no runtime imports, so development scripts
-    import it directly and call `api.typesafe.ai` with a key from `TYPESAFE_API_KEY` or
-    `~/.config/typesafe/key`. `packages/templates/tools/decide-roles.mjs <id…>` asks
-    Jev each text and image element's role and prints where it disagrees with the
-    template's `role`; it exits with a message when there is no key, and `--dry-run`
-    prints the first request without sending it. The CLI and its MCP server ask Jev
-    only when configured for it (Outside agents: CLI and MCP, Decisions).
-- **Network.** The only outgoing requests are the user's provider, after Send, and Jev
-  through OpenRouter (or TypeSafe, on the desktop) when the user chose it for decisions. The CLI calls no AI or
-  decision service except Jev, when its environment opts in (Outside agents: CLI and
-  MCP, Decisions). Tests use a mocked provider;
+  `decide(state, questions)` in `@gladoffice/ai-web/decide`, answered by the user's own
+  chat model only (owner decision, 2026-10-26).
+  - `noul` (yes/no, optional `criteria` `{true, false}`) answers `{type, noul}`, 1 for
+    yes and 0 for no; `choice` (`criteria` maps each option to a description or null)
+    answers `{type, choice, probabilities}`; `score` (`criteria` is the ordered list of
+    levels) answers `{type, score, legend, probabilities}`, levels counted from 0. The
+    chosen option has probability 1. At most 255 options and 2 to 10 levels; malformed
+    questions are refused before any request.
+  - The chat model answers all questions in one forced tool call
+    (`decisions answer with the user's model`). An answer outside the options is an
+    error, never passed on.
+- **Network.** The only outgoing requests are the user's provider, after Send. The CLI
+  calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check.
 
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
@@ -214,15 +190,15 @@ begin a run, execute a tool, end the run, undo the run.
 
 ### Desktop
 
-The desktop app runs the same in-app AI with three differences, all behind
+The desktop app runs the same in-app AI with two differences, all behind
 `@gladoffice/platform` capabilities that exist only there (a browser keeps the paths
-above unchanged). The mobile app has the same three, with its keys in the Android
+above unchanged). The mobile app has the same two, with its keys in the Android
 Keystore (or the iOS Keychain) and its own wording ([mobile.md](mobile.md#in-app-ai)):
 
 - **Keys in the system keychain** (`platform.keychain`; Rust `keychain.rs`, the
   `keyring` crate: macOS Keychain, Windows Credential Manager, the Secret Service on
   Linux). Remember stores the whole validated configuration (provider, model, endpoint,
-  both keys) as one JSON entry `ai-configuration` of the service `com.gladoffice.app`,
+  key) as one JSON entry `ai-configuration` of the service `com.gladoffice.app`,
   so it is replaced or forgotten as a whole and a key never pairs with another
   provider's settings; IndexedDB holds no AI settings there. Remember and Forget work
   as in a browser: unchecked keeps the key in memory and removes the entry, Forget
@@ -239,20 +215,11 @@ Keystore (or the iOS Keychain) and its own wording ([mobile.md](mobile.md#in-app
   completions arrive as they are written. The custom endpoint's help says CORS does not
   apply, and an unreachable provider is reported without mentioning the browser or CORS
   (`providerUnreachableDesktop`; the client's own message likewise).
-- **Jev through TypeSafe** (`decisions.via: 'jev-typesafe'`): a third Decisions choice,
-  shown only in the desktop app, with a TypeSafe API key under the same Remember and
-  Forget. Decisions then go to `api.typesafe.ai/v1/systemone` with
-  `Authorization: Bearer <key>`, model `jev-latest`, the request and answer shapes
-  above, as the CLI does with `TYPESAFE_API_KEY` (the app reads no environment
-  variable: the key is the one in the settings). A browser refuses the choice
-  (`error_provider`). A rejected key is `error_decisionsKeyRejectedTypeSafe`.
 
 Acceptance: `remembered keys live in the system keychain on the desktop, never in
 IndexedDB`, `a keychain that refuses keeps the previous key and says it was not
-stored`, `provider requests go through the desktop app's fetch`, `decisions call Jev
-through TypeSafe's own API on the desktop`, `offers Jev through TypeSafe and names the
-keychain` (`packages/ai-web/tests/desktop-ai.test.ts`); `refuses TypeSafe's own API in
-a browser, which it refuses by CORS`; platform (`packages/platform/tests/
+stored`, `provider requests go through the desktop app's fetch`, `names the keychain`
+(`packages/ai-web/tests/desktop-ai.test.ts`); platform (`packages/platform/tests/
 tauri-ai.test.ts`): `keeps entries through the app commands and answers a missing one
 as undefined`, `sends the request through the app and streams the body piece by piece`,
 `cancels in the app when the signal aborts, before or while the body streams`, `fails
@@ -457,10 +424,9 @@ title` (`packages/artboard/src/agent/content.test.ts`).
   top hits, described by name, category, description and tags; rule: the first hit).
   All open questions of one tool call go in one `decide()` call. A failed decision
   (no provider, an error, an invalid answer) keeps the rules' answer and never fails
-  the tool. The CLI and MCP decide the same way with Jev when it is configured
-  (Outside agents: CLI and MCP, Decisions), else by the rules; `design write` without
-  `--template` still needs a file with a design of its own, so there the outside agent
-  chooses the template (`design search` answers its `recommended` hit).
+  the tool. The CLI and MCP decide by the rules and make no request; `design write`
+  without `--template` still needs a file with a design of its own, so there the outside
+  agent chooses the template.
 - **Pictures** stay empty frames or keep the template's artwork (Keeping content).
   Planned: where the user's provider generates images (OpenAI, Gemini), "Generate a
   picture" fills a picture frame on request.
@@ -530,32 +496,9 @@ their page roles` (CLI).
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music.md › Command line and MCP).
-  - **Decisions** (In-app agent, Decisions) with Jev, opt-in through the environment
-    only, so the MCP server's entry carries it too: `GLADOFFICE_DECISIONS=jev` plus
-    `TYPESAFE_API_KEY` (TypeSafe's own API, `api.typesafe.ai/v1/systemone`, preferred)
-    or `OPENROUTER_API_KEY` (`openrouter.ai/api/v1/systemone`), the request and answer
-    shapes above, model `jev-latest`. A key alone sends nothing (an OpenRouter key is
-    often set for other tools), and the development scripts' key file is not read;
-    without the opt-in the commands decide by the rules and make no request
-    (`the CLI sends no decision request unless Jev is configured`).
-    - `design search` with more than one of the first five hits asks which fits the
-      query and answers that hit's id as `recommended`
-      (`design search recommends a template by decision`).
-    - `design write` asks the role of every page without one, all in one request; the
-      state is `{request}`, the content's `topic` or else the first title
-      (`design write gives pages their roles by decision or by the rules`). The
-      questions carry those pages' text: this is when a file's content leaves the
-      machine.
-    - `detail.decisions` is `jev` when Jev answered and `rules` otherwise, present when
-      the command had a question. Any failure (no key, an error status after the
-      retries, an invalid answer, no answer within 30 s) keeps the rules' answer, never
-      fails the command and adds the warning `decision_failed` with a fixed message
-      (`a failed decision keeps the rules and warns`). The key is never printed,
-      logged or part of a result. Over MCP, `template_search` answers the same
-      `recommended` as the in-app tool
-      (`template_search answers a recommended hit by decision over MCP as in the app`).
-      The CLI's tests run with `GLADOFFICE_DECISIONS=rules`, so a key in the shell never
-      reaches a real endpoint.
+  - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
+    page without a role the rules' role, `design search` recommends no hit, and no
+    command sends a request (`the CLI sends no decision request`).
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
@@ -696,5 +639,4 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `a history over maxMessages folds its older half into the model summary at the run start`
 - `page citations of PDF, Slides and Design answers are links like Docs and Sheets ones`
 - `a page citation moves a PDF, Slides or Design editor through its navigate hook`
-- `decisions answer with the user's model without a Jev key`
-- `decisions call Jev through OpenRouter in the browser`
+- `decisions answer with the user's model`

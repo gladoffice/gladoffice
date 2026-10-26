@@ -101,7 +101,7 @@ export function isMobileAi(): boolean {
 }
 
 /**
- * The `fetch` for provider and decision requests: the desktop app's own (no browser CORS),
+ * The `fetch` for provider requests: the desktop app's own (no browser CORS),
  * else the browser's. Read at each request, so a test's stub applies.
  */
 export function providerFetch(): typeof fetch {
@@ -137,27 +137,12 @@ export type AiConfigurationProblem =
   | 'ipv6'
   | 'https'
   | 'endpointParts'
-  | 'decisionsKey'
-  | 'decisionsKeyRejected'
-  | 'decisionsKeyTypeSafe'
-  | 'decisionsKeyRejectedTypeSafe'
 /** A rejected setting; the panel shows `problem` in the reader's language. */
 export class AiConfigurationError extends Error {
   constructor(readonly problem: AiConfigurationProblem) {
     super(en[`error_${problem}`])
     this.name = 'AiConfigurationError'
   }
-}
-function validDecisions(value: AiConfiguration): Pick<AiConfiguration, 'decisions'> {
-  if (!value.decisions) return {}
-  const { via } = value.decisions
-  // TypeSafe's own API refuses browser origins: only the desktop app sends to it
-  if (via !== 'jev-openrouter' && !(via === 'jev-typesafe' && isDesktopAi()))
-    throw new AiConfigurationError('provider')
-  const apiKey = typeof value.decisions.apiKey === 'string' ? value.decisions.apiKey.trim() : ''
-  if (!apiKey)
-    throw new AiConfigurationError(via === 'jev-typesafe' ? 'decisionsKeyTypeSafe' : 'decisionsKey')
-  return { decisions: { via, apiKey } }
 }
 export function validateConfiguration(value: AiConfiguration): AiConfiguration {
   if (!PROVIDERS.includes(value.provider)) throw new AiConfigurationError('provider')
@@ -183,7 +168,6 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       model: value.model.trim(),
       baseUrl: url.href.replace(/\/+$/, ''),
       remember: value.remember === true,
-      ...validDecisions(value),
     }
   }
   return {
@@ -191,7 +175,6 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
     apiKey: value.apiKey.trim(),
     model: value.model.trim(),
     remember: value.remember === true,
-    ...validDecisions(value),
   }
 }
 export async function getConfiguration(): Promise<AiConfiguration | null> {

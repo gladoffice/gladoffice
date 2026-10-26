@@ -48,15 +48,6 @@ export default {
   error_https: 'カスタムエンドポイントはHTTPSを使う必要があります（localhostではHTTPも可）。',
   error_endpointParts:
     'エンドポイントに認証情報、クエリパラメーター、フラグメントを含めることはできません。',
-  decisionsTitle: '判断',
-  decisionsNote:
-    '適したレイアウトを選ぶなど、文章を作らずに判断するステップもあります。通常はチャットモデルが対応しますが、OpenRouter経由で判断用モデルのJevを選ぶこともできます。',
-  decisionsChatModel: 'チャットモデルを使う',
-  decisionsJev: 'OpenRouter経由でJevを使う',
-  openRouterKey: 'OpenRouter APIキー',
-  help_jev:
-    '判断が必要なステップでのみ、このキーを使ってopenrouter.aiにリクエストを送ります。キーの保存は上の「キーを記憶する」設定に従います。',
-  error_decisionsKey: 'Jev用のOpenRouter APIキーを入力してください。',
   instructionsTitle: '指示',
   instructionsNote:
     'AIが特定のエディターで常に従う指示です（数値の書式やブランドルールなど）。このブラウザーに保存され、そのエディターからのすべてのリクエストと一緒に送信されます。',
@@ -73,8 +64,6 @@ export default {
   editor_design: 'デザイン、Webサイト、アプリ',
   editor_code: 'コードとテキスト',
   editor_music: '音楽',
-  error_decisionsKeyRejected:
-    'OpenRouterがJevの判断用キーを拒否しました。AI設定でキーを確認してください。',
   rememberDesktop: 'キーをシステムのキーチェーンに記憶する',
   rememberNoteDesktop:
     'オフ:メモリにのみ保持し、GladOfficeを閉じるかこのウィンドウを再読み込みすると消去されます。オン:消去するまで、システムのキーチェーン（macOSではKeychain、Windowsでは資格情報マネージャー、LinuxではSecret Service）に保存されます。共有キーは絶対に使わないでください。',
@@ -90,15 +79,6 @@ export default {
     'システムのキーチェーンを消去できませんでした。キーチェーンアプリでGladOfficeの項目を削除してください。',
   help_customDesktop:
     '信頼できるエンドポイントを使ってください。POST /chat/completionsに対応している必要があります。デスクトップアプリがリクエストを直接送信するため、CORSは適用されません。HTTPはlocalhostまたは127.0.0.1でのみ使用できます。',
-  decisionsNoteDesktop:
-    '適したレイアウトを選ぶなど、文章を作らずに判断するステップもあります。通常はチャットモデルが対応しますが、OpenRouterまたはTypeSafe経由で判断用モデルのJevを選ぶこともできます。',
-  decisionsJevTypeSafe: 'TypeSafe経由でJevを使う',
-  typeSafeKey: 'TypeSafe APIキー',
-  help_jevTypeSafe:
-    '判断が必要なステップでのみ、このキーを使ってapi.typesafe.aiにリクエストを送ります。キーの保存は上の「キーを記憶する」設定に従います。',
-  error_decisionsKeyTypeSafe: 'Jev用のTypeSafe APIキーを入力してください。',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafeがJevの判断用キーを拒否しました。AI設定でキーを確認してください。',
   instructionsNoteApp:
     'AIが特定のエディターで常に従う指示です（数値の書式やブランドルールなど）。GladOfficeのこの端末内に保存され、そのエディターからのすべてのリクエストと一緒に送信されます。',
   instructionsSavedApp: 'この端末に保存しました。',

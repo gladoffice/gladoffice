@@ -47,15 +47,6 @@ export default {
     'สำหรับปลายทาง HTTP ในเครื่อง ให้ใช้ http://localhost หรือ http://127.0.0.1 นโยบายความปลอดภัยของเบราว์เซอร์บล็อก HTTP ผ่าน IPv6',
   error_https: 'ปลายทางที่กำหนดเองต้องใช้ HTTPS (หรือ HTTP บน localhost)',
   error_endpointParts: 'ปลายทางต้องไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์',
-  decisionsTitle: 'การตัดสินใจ',
-  decisionsNote:
-    'บางขั้นตอนเป็นการเลือกแทนการเขียน เช่น เลือกเค้าโครงที่เหมาะสม โมเดลแชตของคุณจะจัดการขั้นตอนเหล่านี้ เว้นแต่คุณจะเลือก Jev ซึ่งเป็นโมเดลสำหรับตัดสินใจผ่าน OpenRouter',
-  decisionsChatModel: 'ใช้โมเดลแชต',
-  decisionsJev: 'Jev ผ่าน OpenRouter',
-  openRouterKey: 'คีย์ API ของ OpenRouter',
-  help_jev:
-    'คำขอให้ตัดสินใจจะส่งไปที่ openrouter.ai ด้วยคีย์นี้ เฉพาะเมื่อขั้นตอนนั้นต้องการการตัดสินใจ คีย์จะใช้การตั้งค่าจดจำคีย์ด้านบน',
-  error_decisionsKey: 'โปรดป้อนคีย์ API ของ OpenRouter สำหรับ Jev',
   instructionsTitle: 'คำสั่ง',
   instructionsNote:
     'คำสั่งถาวรที่ AI ปฏิบัติตามในตัวแก้ไขหนึ่ง เช่น รูปแบบตัวเลขหรือกฎของแบรนด์ คำสั่งจะเก็บไว้ในเบราว์เซอร์นี้และส่งไปพร้อมทุกคำขอจากตัวแก้ไขนั้น',
@@ -72,8 +63,6 @@ export default {
   editor_design: 'ดีไซน์ เว็บไซต์ และแอป',
   editor_code: 'โค้ดและข้อความ',
   editor_music: 'ดนตรี',
-  error_decisionsKeyRejected:
-    'OpenRouter ปฏิเสธคีย์สำหรับการตัดสินใจของ Jev โปรดตรวจสอบคีย์ในการตั้งค่า AI',
   rememberDesktop: 'จดจำคีย์ของฉันในพวงกุญแจของระบบ',
   rememberNoteDesktop:
     'ไม่เลือก: เก็บในหน่วยความจำเท่านั้น และจะถูกล้างเมื่อปิด GladOffice หรือโหลดหน้าต่างนี้ใหม่ เลือก: เก็บในพวงกุญแจของระบบ (Keychain บน macOS, Credential Manager บน Windows, Secret Service บน Linux) จนกว่าคุณจะลบคีย์ที่จดจำไว้ ห้ามใช้คีย์ที่ใช้ร่วมกัน',
@@ -86,15 +75,6 @@ export default {
   forgetFailedDesktop: 'ล้างพวงกุญแจของระบบไม่ได้ โปรดลบรายการของ GladOffice ในแอปพวงกุญแจ',
   help_customDesktop:
     'ใช้ปลายทางที่คุณเชื่อถือ ปลายทางต้องรองรับ POST /chat/completions แอปเดสก์ท็อปส่งคำขอเอง จึงไม่เกี่ยวข้องกับ CORS อนุญาต HTTP เฉพาะ localhost หรือ 127.0.0.1',
-  decisionsNoteDesktop:
-    'บางขั้นตอนเป็นการเลือกแทนการเขียน เช่น เลือกเค้าโครงที่เหมาะสม โมเดลแชตของคุณจะจัดการขั้นตอนเหล่านี้ เว้นแต่คุณจะเลือก Jev ซึ่งเป็นโมเดลสำหรับตัดสินใจผ่าน OpenRouter หรือ TypeSafe',
-  decisionsJevTypeSafe: 'Jev ผ่าน TypeSafe',
-  typeSafeKey: 'คีย์ API ของ TypeSafe',
-  help_jevTypeSafe:
-    'คำขอให้ตัดสินใจจะส่งไปที่ api.typesafe.ai ด้วยคีย์นี้ เฉพาะเมื่อขั้นตอนนั้นต้องการการตัดสินใจ คีย์จะใช้การตั้งค่าจดจำคีย์ด้านบน',
-  error_decisionsKeyTypeSafe: 'โปรดป้อนคีย์ API ของ TypeSafe สำหรับ Jev',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe ปฏิเสธคีย์สำหรับการตัดสินใจของ Jev โปรดตรวจสอบคีย์ในการตั้งค่า AI',
   instructionsNoteApp:
     'คำสั่งถาวรที่ AI ปฏิบัติตามในตัวแก้ไขหนึ่ง เช่น รูปแบบตัวเลขหรือกฎของแบรนด์ คำสั่งจะเก็บไว้ใน GladOffice บนอุปกรณ์นี้และส่งไปพร้อมทุกคำขอจากตัวแก้ไขนั้น',
   instructionsSavedApp: 'บันทึกบนอุปกรณ์นี้แล้ว',
