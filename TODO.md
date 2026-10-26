@@ -59,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] codex-308 translations: restored all 53 files rejected across 12 shards, corrected 71 text items without English fallbacks, regenerated zh-TW and rebuilt catalogue names; full-library fit rerun follows below (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
 
@@ -240,7 +241,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Not started
 
 - [ ] TheGallery: make the imported motion easy to edit, then import the other 39 sites (owner, 2026-10-26) — spec: docs/spec/template-semantics.md
-- [ ] codex-308 translations: 12 files rejected by the merge checks (missing Spanish ¿/¡, ja/ko lines left in English, one template's text missing); list in ../tr-jobs/checks/apply-codex-308-*.log; then the fit check under the new auto-layout rule (2026-10-26)
 - [ ] QA: the Slides .pptx import still runs on the page thread (only the XML part limit guards it); move `importPptx` into a worker (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: AI while offline or the provider unreachable: a clear "no network" message, never a hang (2026-10-25) — spec: docs/spec/ai.md
 - [ ] QA: accessibility beyond Lighthouse: axe-core scans of every editor, a keyboard-only pass of the main flows, VoiceOver/NVDA spot checks (2026-10-25) — spec: docs/spec/quality.md
