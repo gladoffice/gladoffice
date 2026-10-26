@@ -49,10 +49,11 @@ export default {
     '除MIT许可证授予的权利外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、幻灯片、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
   permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
   templatesHeading: '模板',
-  templatesText: '模板采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
+  templatesText:
+    'GladOffice的模板由GladOffice项目借助AI模型制作。其中10个网站模板组成TheGallery系列，改编自Kyle Provost的TheGallery（采用MIT许可证，版权归Kyle Provost所有，2026年），原作也借助AI制作。所有模板均采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
   picturesHeading: '图片',
   picturesText:
-    '17,833张图片采用CC0 1.0通用公共领域贡献。另有55张来自TheGallery网站模板的图片采用MIT许可证：TheGallery，版权归Kyle Provost所有，2026年。在此致谢。完整署名和许可证见{notice}。',
+    '大多数图片借助AI制作，其中17,833张采用CC0 1.0通用公共领域贡献。TheGallery网站模板中的55张图片取自这些网站自身的代码，采用MIT许可证：TheGallery，版权归Kyle Provost所有，2026年。在此致谢。完整署名和许可证见{notice}。',
   iconsHeading: '图标',
   iconsText: 'Phosphor Icons是采用MIT许可证的第三方图标库。完整许可证见{notices}。',
   fontsHeading: '字体',
