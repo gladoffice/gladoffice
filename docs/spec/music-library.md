@@ -36,7 +36,7 @@ and `@gladoffice/i18n`.
 `../music-library`, outside the repository):
 `out/<job>/<id>.gladmusic`, `<id>.meta.json` and `<id>.report.json`, `out/<job>/MODEL`
 ("`<model> <effort>`") and the style definitions `styles.json`, `styles-2.json`,
-`styles-3.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
+`styles-3.json` and `styles-4.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
 gives the same bytes, and prints what it took, dropped and renamed.
 
 1. **Gate.** A piece is taken only when its report says `ok`, has no warnings and
@@ -57,6 +57,23 @@ xhigh` → "GPT 6.1 Sol xhigh". The title is the (possibly renamed) name.
    Reprise, Revisited, Variation, Encore, Echoes, Afterglow, Interlude, Refrain.
 5. **Normalised.** The file is written with `serialize`; `parseMusicFile` then
    `serialize` gives the same bytes.
+
+**Adding jobs.** `scripts/import.ts --add <job>[,<job>…]` adds the pieces of the named
+jobs to the library as it stands, without importing everything again (a full import
+would undo the re-orchestration and the re-balance below). The added pieces pass the same gate (step 1), get their author
+the same way (step 2) and are normalised the same way (step 5). A piece whose melody or
+chords are too close (step 3) to a library piece of its style, or to an added piece
+earlier in id order, is dropped. A name the library already gives another piece is an
+error, so nothing is renamed. Their styles join the catalogue in display order, the
+authors list grows in sort order, and every other piece keeps its file, entry and
+description. A piece already in the library under its id is replaced, so a second run
+gives the same bytes. Added pieces are composed with their final instruments, at the
+library level (Re-balance for the compressed master), as their reports show. A new style
+also gets an orchestration palette (Re-orchestration), as every style has one.
+
+The first added pieces (owner request, 2026-10-26) are original pieces by Claude Opus 5.5
+in two styles the library lacked, both under Genres (`styles-4.json`): Rock and indie pop
+(`rock-indie`, job `rock-indie-a`) and Children's (`kids`, job `kids-a`).
 
 ### Classical pieces
 
@@ -405,6 +422,7 @@ Import (`packages/music-library/tests/import.test.ts`):
 - `import renames a later duplicate name to a distinct title, the same on every run`
 - `import computes instruments from the score and normalises uses`
 - `import writes files that parse and serialize to the same bytes`
+- `import --add takes new pieces into the library as it stands and keeps every other piece`
 
 Classical pieces (`packages/music-library/tests/classical.test.ts`):
 

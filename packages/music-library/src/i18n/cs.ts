@@ -322,6 +322,8 @@ export default {
   'style_gospel-organ': 'Gospel a varhany',
   style_holiday: 'Sváteční',
   style_suspense: 'Napínavá',
+  'style_rock-indie': 'Rock and indie pop',
+  style_kids: "Children's",
   'style_game-adventure': 'Fantasy dobrodružství (hry)',
   'style_game-battle': 'Boj a akce (hry)',
   'style_game-puzzle': 'Oddechové a logické hry',

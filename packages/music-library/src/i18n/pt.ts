@@ -322,6 +322,8 @@ export default {
   'style_gospel-organ': 'Gospel e órgão',
   style_holiday: 'Festas de fim de ano',
   style_suspense: 'Suspense',
+  'style_rock-indie': 'Rock and indie pop',
+  style_kids: "Children's",
   'style_game-adventure': 'Aventura fantástica (jogos)',
   'style_game-battle': 'Batalha e ação (jogos)',
   'style_game-puzzle': 'Casual e quebra-cabeças (jogos)',

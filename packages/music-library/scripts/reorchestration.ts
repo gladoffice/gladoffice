@@ -281,6 +281,25 @@ styles('hawaiian', {
   bass: ['fingerBass'],
   kit: ['congas', 'bongos', 'shaker'],
 })
+// the styles added after the import (Adding jobs)
+styles('rock-indie', {
+  pluck: ['cleanGuitar', 'distortionGuitar', 'steelGuitar'],
+  lead: ['distortionGuitar', 'cleanGuitar'],
+  organ: ['piano'],
+  bell: ['glockenspiel', 'vibraphone'],
+  bass: ['fingerBass'],
+  pad: ['stringSection', 'choir'],
+  kit: ['kickDrum', 'snareDrum', 'hiHat'],
+})
+styles('kids', {
+  pluck: ['ukulele', 'nylonGuitar', 'harp'],
+  lead: ['flute', 'clarinet', 'violin'],
+  organ: ['piano'],
+  bell: ['glockenspiel', 'xylophone', 'marimba'],
+  bass: ['doubleBass', 'fingerBass'],
+  pad: ['stringSection', 'choir'],
+  kit: ['kickDrum', 'clap', 'shaker'],
+})
 
 const regional: Partial<Record<Preset, string[]>> = {
   taiko: [

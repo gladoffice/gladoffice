@@ -328,6 +328,8 @@ export const en = {
   'style_gospel-organ': 'Gospel and organ',
   style_holiday: 'Holiday',
   style_suspense: 'Suspense',
+  'style_rock-indie': 'Rock and indie pop',
+  style_kids: "Children's",
   'style_game-adventure': 'Fantasy adventure (game)',
   'style_game-battle': 'Battle and action (game)',
   'style_game-puzzle': 'Casual and puzzle (game)',

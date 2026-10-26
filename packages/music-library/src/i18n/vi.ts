@@ -322,6 +322,8 @@ export default {
   'style_gospel-organ': 'Gospel và organ',
   style_holiday: 'Lễ hội',
   style_suspense: 'Hồi hộp',
+  'style_rock-indie': 'Rock and indie pop',
+  style_kids: "Children's",
   'style_game-adventure': 'Phiêu lưu kỳ ảo (game)',
   'style_game-battle': 'Chiến đấu và hành động (game)',
   'style_game-puzzle': 'Thư giãn và giải đố (game)',

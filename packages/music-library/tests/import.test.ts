@@ -10,6 +10,7 @@ import {
   type NoteEvent,
 } from '@gladoffice/music-core'
 import {
+  addPieces,
   authorName,
   fingerprint,
   gateReason,
@@ -169,5 +170,86 @@ describe('import', () => {
   it('import writes files that parse and serialize to the same bytes', () => {
     const bytes = libraryFile(score(tune), 'Morning', 'GPT 6 Astra high')
     expect(serialize(parseMusicFile(bytes))).toEqual(bytes)
+  })
+
+  it('import --add takes new pieces into the library as it stands and keeps every other piece', () => {
+    const docs = new Map<string, MusicDoc>([
+      ['lofi-01', score(tune)],
+      ['lofi-02', score(otherTune, ['Dm', 'G', 'Em', 'A'], 'Rain')],
+    ])
+    const lofi = { id: 'lofi', name: 'Lo-fi', group: 'background' }
+    const index = {
+      catalog: {
+        authors: ['GPT 6 Astra high', 'Johann Pachelbel'],
+        styles: [styleEntry(lofi)],
+        pieces: [
+          pieceEntry(docs.get('lofi-01')!, meta, 0, 100),
+          pieceEntry(docs.get('lofi-02')!, { ...meta, id: 'lofi-02', name: 'Rain' }, 0, 120),
+        ],
+      },
+      descriptions: { 'lofi-01': 'A song.', 'lofi-02': 'Rain.' },
+    }
+    const definitions = new Map([
+      ['lofi', lofi],
+      ['kids', { id: 'kids', name: "Children's", group: 'other' }],
+    ])
+    const hop = [67, 64, 72, 60, 65, 69, 62, 71, 74, 67, 60, 64, 69, 65, 72, 62]
+    const author = 'Claude Opus 5.5 xhigh'
+    const added = [
+      {
+        meta: { id: 'lofi-03', name: 'Copy', description: 'A copy.', style: 'lofi' },
+        doc: score(tune.map((pitch) => pitch + 2)),
+        author,
+      },
+      {
+        meta: {
+          id: 'kids-01',
+          name: 'Hop',
+          description: 'Hop.',
+          style: 'kids',
+          moods: ['Playful'],
+          uses: ['kids'],
+        },
+        doc: score(hop, ['F', 'C', 'G7', 'C']),
+        author,
+      },
+    ]
+    const library = (id: string) => docs.get(id)!
+    const result = addPieces(index, library, added, definitions)
+    // a transposed copy of a library piece of its style is dropped
+    expect(result.dropped).toEqual([expect.objectContaining({ id: 'lofi-03', like: 'lofi-01' })])
+    expect(result.files.map((file) => file.id)).toEqual(['kids-01'])
+    expect(parseMusicFile(result.files[0]!.bytes).meta).toEqual({ title: 'Hop', composer: author })
+    // the authors list grows in sort order; every other piece keeps its entry and author
+    const { authors, styles, pieces } = result.catalog
+    expect(authors).toEqual([author, 'GPT 6 Astra high', 'Johann Pachelbel'])
+    for (const [i, before] of index.catalog.pieces.entries()) {
+      expect({ ...pieces[i]!, author: 0 }).toEqual({ ...before, author: 0 })
+      expect(authors[pieces[i]!.author]).toBe('GPT 6 Astra high')
+    }
+    expect(pieces[2]).toMatchObject({
+      id: 'kids-01',
+      name: 'Hop',
+      style: 'kids',
+      moods: ['playful'],
+    })
+    expect(authors[pieces[2]!.author]).toBe(author)
+    // the new style joins in display order (Background before Genres)
+    expect(styles.map((style) => [style.id, style.group])).toEqual([
+      ['lofi', 'background'],
+      ['kids', 'other'],
+    ])
+    expect(result.descriptions).toEqual({ ...index.descriptions, 'kids-01': 'Hop.' })
+    // a second run replaces the piece: the same result
+    const again = addPieces(
+      { catalog: result.catalog, descriptions: result.descriptions },
+      (id) => (id === 'kids-01' ? parseMusicFile(result.files[0]!.bytes) : library(id)),
+      added,
+      definitions,
+    )
+    expect(again).toEqual(result)
+    // a name another piece already has is refused
+    const taken = [{ ...added[1]!, meta: { ...added[1]!.meta, name: 'rain ' } }]
+    expect(() => addPieces(index, library, taken, definitions)).toThrow(/"rain" is taken/i)
   })
 })

@@ -322,6 +322,8 @@ export default {
   'style_gospel-organ': '가스펠·오르간',
   style_holiday: '홀리데이',
   style_suspense: '서스펜스',
+  'style_rock-indie': 'Rock and indie pop',
+  style_kids: "Children's",
   'style_game-adventure': '판타지 모험 (게임)',
   'style_game-battle': '전투·액션 (게임)',
   'style_game-puzzle': '캐주얼·퍼즐 (게임)',
