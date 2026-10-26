@@ -179,7 +179,7 @@ export default {
   noCommands: 'Geen overeenkomende opdrachten',
   label_design: 'Ontwerp',
   action_design: 'Nieuw ontwerp',
-  description_design: 'Socialmediaposts, flyers, cv’s, uitnodigingen en visitekaartjes',
+  description_design: 'Socialmediaposts, flyers, cv’s, uitnodigingen en kaarten',
   untitled_design: 'Naamloos ontwerp',
   label_web: 'Website en app',
   action_web: 'Nieuwe website',

@@ -175,7 +175,7 @@ export default {
   noCommands: 'Không có lệnh phù hợp',
   label_design: 'Thiết kế',
   action_design: 'Thiết kế mới',
-  description_design: 'Bài đăng mạng xã hội, tờ rơi, CV, thiệp mời và danh thiếp',
+  description_design: 'Bài đăng mạng xã hội, tờ rơi, CV, thiệp mời và thiệp chúc mừng',
   untitled_design: 'Thiết kế chưa đặt tên',
   label_web: 'Trang web và ứng dụng',
   action_web: 'Trang web mới',

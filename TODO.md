@@ -62,6 +62,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Dev server ignores large template libraries and generated data while templates still load; site pages read current strings and renderer after source edits and config restarts (2026-10-26) — spec: docs/spec/architecture.md, docs/spec/site-pages.md
+- [x] Home Design description uses general cards in 18 translated languages; the owner's Simplified Chinese wording stays unchanged and zh-TW is regenerated (2026-10-26) — spec: docs/spec/i18n.md
 - [x] Home format bubbles use two columns and straddle each card's bottom border at every width; Design and Website & App descriptions follow the English source in all 21 languages (2026-10-26) — spec: docs/spec/shell.md
 - [x] Music: seeking and Stop cancel every queued source and pending render handover; repeated seeks keep one playback, with loop, metronome and count-in preserved (2026-10-26) — spec: docs/spec/music.md — commit: bc9186917b
 - [x] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites: all 244 converted and pass the done-check at 1280/768/390 (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md — branch: feat/autolayout-dot-b

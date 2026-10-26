@@ -178,7 +178,7 @@ export default {
   noCommands: 'Tiada arahan yang sepadan',
   label_design: 'Reka bentuk',
   action_design: 'Reka bentuk baharu',
-  description_design: 'Hantaran media sosial, risalah, resume, jemputan dan kad nama',
+  description_design: 'Hantaran media sosial, risalah, resume, jemputan dan kad',
   untitled_design: 'Reka bentuk tanpa tajuk',
   label_web: 'Laman Web & Apl',
   action_web: 'Laman web baharu',

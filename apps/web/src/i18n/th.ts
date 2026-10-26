@@ -172,7 +172,7 @@ export default {
   noCommands: 'ไม่พบคำสั่งที่ตรงกัน',
   label_design: 'ดีไซน์',
   action_design: 'ดีไซน์ใหม่',
-  description_design: 'โพสต์โซเชียล ใบปลิว เรซูเม่ บัตรเชิญ และนามบัตร',
+  description_design: 'โพสต์โซเชียล ใบปลิว เรซูเม่ บัตรเชิญ และการ์ด',
   untitled_design: 'ดีไซน์ไม่มีชื่อ',
   label_web: 'เว็บไซต์และแอป',
   action_web: 'เว็บไซต์ใหม่',

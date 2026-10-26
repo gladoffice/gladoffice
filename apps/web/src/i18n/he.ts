@@ -170,7 +170,7 @@ export default {
   noCommands: 'אין פקודות תואמות',
   label_design: 'עיצוב',
   action_design: 'עיצוב חדש',
-  description_design: 'פוסטים לרשתות, עלונים, קורות חיים, הזמנות וכרטיסי ביקור',
+  description_design: 'פוסטים לרשתות, עלונים, קורות חיים, הזמנות וכרטיסי ברכה',
   untitled_design: 'עיצוב ללא שם',
   label_web: 'אתר ואפליקציה',
   action_web: 'אתר חדש',

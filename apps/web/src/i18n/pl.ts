@@ -178,7 +178,7 @@ export default {
   noCommands: 'Brak pasujących poleceń',
   label_design: 'Projekt',
   action_design: 'Nowy projekt',
-  description_design: 'Posty społecznościowe, ulotki, CV, zaproszenia i wizytówki',
+  description_design: 'Posty społecznościowe, ulotki, CV, zaproszenia i kartki okolicznościowe',
   untitled_design: 'Projekt bez tytułu',
   label_web: 'Witryna i aplikacja',
   action_web: 'Nowa strona internetowa',

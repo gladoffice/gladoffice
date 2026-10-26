@@ -178,7 +178,7 @@ export default {
   noCommands: 'Нет подходящих команд',
   label_design: 'Дизайн',
   action_design: 'Новый дизайн',
-  description_design: 'Посты для соцсетей, листовки, резюме, приглашения и визитки',
+  description_design: 'Посты для соцсетей, листовки, резюме, приглашения и открытки',
   untitled_design: 'Дизайн без названия',
   label_web: 'Сайт и приложение',
   action_web: 'Новый сайт',

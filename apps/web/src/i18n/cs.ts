@@ -179,7 +179,7 @@ export default {
   noCommands: 'Žádné odpovídající příkazy',
   label_design: 'Design',
   action_design: 'Nový design',
-  description_design: 'Příspěvky na sítě, letáky, životopisy, pozvánky a vizitky',
+  description_design: 'Příspěvky na sítě, letáky, životopisy, pozvánky a přání',
   untitled_design: 'Design bez názvu',
   label_web: 'Web a aplikace',
   action_web: 'Nový web',

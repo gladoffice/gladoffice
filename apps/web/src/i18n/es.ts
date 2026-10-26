@@ -179,7 +179,7 @@ export default {
   noCommands: 'No hay comandos que coincidan',
   label_design: 'Diseño',
   action_design: 'Nuevo diseño',
-  description_design: 'Posts para redes, folletos, currículos, invitaciones y tarjetas de visita',
+  description_design: 'Posts para redes, folletos, currículos, invitaciones y tarjetas',
   untitled_design: 'Diseño sin título',
   label_web: 'Sitio web y aplicación',
   action_web: 'Nuevo sitio web',

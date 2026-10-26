@@ -33,6 +33,14 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   GenOffice and Genspark appear only as attribution on Licences & credits. The former
   brand and internal project names never appear in public notices or UI.
 
+## Development
+
+The dev middleware loads the current site renderer and dictionaries through Vite's
+module loader for each site-page request. Editing `config/site-pages.ts` or a dictionary
+under `site/` must show the new content on About, Privacy and Licences, including after
+Vite restarts its configuration. Unrelated app and asset requests do not render pages.
+Acceptance: `site pages show current strings and renderer after source edits`.
+
 ## Not found (404)
 
 The deploy includes a `404.html` (owner decision, 2026-10-25). Cloudflare Pages answers

@@ -427,12 +427,25 @@ export function sitePages(options: SiteOptions): Plugin {
   return {
     name: 'gladoffice-site-pages',
     configureServer(server) {
-      server.middlewares.use((request, response, next) => {
+      server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
-        const html = sitePageFiles(options)[`${pathname.slice(1)}.html`]
-        if (!html) return next()
-        response.setHeader('Content-Type', 'text/html; charset=utf-8')
-        response.end(html)
+        if (
+          !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:about|privacy|licenses)(?:\.html)?$/.test(pathname)
+        )
+          return next()
+        try {
+          // Vite invalidates this module and its dictionaries on edits and config restarts.
+          const current = (await server.ssrLoadModule(
+            resolve(server.config.root, 'config/site-pages.ts'),
+          )) as typeof import('./site-pages')
+          const file = `${pathname.slice(1).replace(/\.html$/, '')}.html`
+          const html = current.sitePageFiles(options)[file]
+          if (!html) return next()
+          response.setHeader('Content-Type', 'text/html; charset=utf-8')
+          response.end(html)
+        } catch (error) {
+          next(error)
+        }
       })
     },
     generateBundle() {

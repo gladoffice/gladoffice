@@ -173,7 +173,7 @@ export default {
   noCommands: 'कोई मिलता-जुलता कमांड नहीं मिला',
   label_design: 'डिज़ाइन',
   action_design: 'नया डिज़ाइन',
-  description_design: 'सोशल पोस्ट, फ़्लायर, रिज़्यूमे, निमंत्रण और बिज़नेस कार्ड',
+  description_design: 'सोशल पोस्ट, फ़्लायर, रिज़्यूमे, निमंत्रण और कार्ड',
   untitled_design: 'बिना शीर्षक का डिज़ाइन',
   label_web: 'वेबसाइट और ऐप',
   action_web: 'नई वेबसाइट',

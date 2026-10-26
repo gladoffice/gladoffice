@@ -177,7 +177,7 @@ export default {
   noCommands: 'Nessun comando corrispondente',
   label_design: 'Design',
   action_design: 'Nuovo design',
-  description_design: 'Post social, volantini, CV, inviti e biglietti da visita',
+  description_design: 'Post social, volantini, CV, inviti e biglietti',
   untitled_design: 'Design senza titolo',
   label_web: 'Sito web e app',
   action_web: 'Nuovo sito web',

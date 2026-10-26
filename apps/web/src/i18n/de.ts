@@ -182,7 +182,7 @@ export default {
   noCommands: 'Keine passenden Befehle',
   label_design: 'Design',
   action_design: 'Neues Design',
-  description_design: 'Social-Media-Posts, Flyer, Lebensläufe, Einladungen und Visitenkarten',
+  description_design: 'Social-Media-Posts, Flyer, Lebensläufe, Einladungen und Karten',
   untitled_design: 'Unbenanntes Design',
   label_web: 'Website & App',
   action_web: 'Neue Website',
