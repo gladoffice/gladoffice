@@ -196,6 +196,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] codex-308 translations: 12 files rejected by the merge checks (missing Spanish ¿/¡, ja/ko lines left in English, one template's text missing); list in ../tr-jobs/checks/apply-codex-308-*.log; then the fit check under the new auto-layout rule (2026-10-26)
 - [ ] QA: the Slides .pptx import still runs on the page thread (only the XML part limit guards it); move `importPptx` into a worker (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: AI while offline or the provider unreachable: a clear "no network" message, never a hang (2026-10-25) — spec: docs/spec/ai.md
 - [ ] QA: accessibility beyond Lighthouse: axe-core scans of every editor, a keyboard-only pass of the main flows, VoiceOver/NVDA spot checks (2026-10-25) — spec: docs/spec/quality.md
@@ -245,7 +246,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Translate the template text of the 308 codex-308 templates (zh, fr, es, ja, ko; their `i18n` still holds `EN: ` placeholders): ids in `../b-plan/codex-308/translate-ids.txt`; `node tools/delivery/jobs.mjs prepare tr --ids <that file> --tag codex-308 --jobs <dir>`, then `left`, `merge tr` and `translations.mjs check --fix-sizes` (21 Codex shards running, 6 at a time) (2026-10-26)
 ### Waiting on the owner
 
 - [ ] Fill in `CHROME_STORE_EXTENSION_IDS` once the extension is in the Chrome/Edge stores (2026-10-17)
@@ -260,6 +260,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] codex-308 templates translated into zh, fr, es, ja, ko by Codex Sol (21 shards; zh-TW generated); 12 files held for fixes (2026-10-26)
 - [x] Split growing search lexicons into numbered hash buckets below the unchanged 128 KiB Brotli ceiling; browser and CLI load only the query's buckets (2026-10-26) — spec: docs/spec/quality.md — commit: ea0d910f18
 - [x] The remaining 308 package-B templates (Codex burst): 308 made by Codex Sol xhigh workers on feat/codex-308, pictures generated with Codex image_gen, floating objects generated on plain grounds and cut out (BiRefNet lite); every batch validate, critique 0 errors, dot_variety, dot_motion and (apps) dot_responsive clean (2026-10-26) — commit: 80d523fe7c
 - [x] Music: a click on a drum track's staff writes the preset's General MIDI key (2026-10-25) — spec: docs/spec/music.md — commit: 1f8e71f30d
