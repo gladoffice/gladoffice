@@ -4,7 +4,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { SITE_DICTIONARIES } from '../../apps/web/site'
-import type { Lang } from '@gladoffice/i18n'
+import { htmlLang, type Lang } from '@gladoffice/i18n'
+
+const siteLanguages: Lang[] = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko']
 
 async function checkExternalAnchors(page: Page): Promise<void> {
   const links = await page
@@ -23,8 +25,8 @@ async function checkExternalAnchors(page: Page): Promise<void> {
 test('built site pages keep every external link safe and describe the new tab', async ({
   page,
 }) => {
-  for (const lang of ['en', 'zh', 'zh-TW'] as const) {
-    for (const name of ['about', 'privacy', 'licenses', '404']) {
+  for (const lang of siteLanguages) {
+    for (const name of ['about', 'privacy', 'licenses', '404'] as const) {
       await page.goto(`/${lang === 'en' ? '' : `${lang}/`}${name}.html`)
       await checkExternalAnchors(page)
       const links = page.locator('a[href^="https:"], a[href^="http:"], a[href^="//"]')
@@ -102,19 +104,15 @@ async function waitForLanguageMenu(page: Page): Promise<void> {
   )
 }
 
-const pages = [
-  { path: 'about', lang: 'en-US', heading: 'About GladOffice' },
-  { path: 'privacy', lang: 'en-US', heading: 'Privacy' },
-  { path: 'licenses', lang: 'en-US', heading: 'Licences & credits' },
-  { path: 'zh/about', lang: 'zh-CN' },
-  { path: 'zh/privacy', lang: 'zh-CN' },
-  { path: 'zh/licenses', lang: 'zh-CN', heading: '许可与致谢' },
-  { path: 'zh-TW/about', lang: 'zh-TW' },
-  { path: 'zh-TW/privacy', lang: 'zh-TW' },
-  { path: 'zh-TW/licenses', lang: 'zh-TW' },
-]
+const pages = siteLanguages.flatMap((lang) =>
+  (['about', 'privacy', 'licenses'] as const).map((name) => ({
+    path: `${lang === 'en' ? '' : `${lang}/`}${name}`,
+    lang: htmlLang(lang),
+    heading: SITE_DICTIONARIES[lang]![`${name}Title`],
+  })),
+)
 
-test('About, Privacy and Licences open in English, Chinese and Traditional Chinese with no third-party request', async ({
+test('About, Privacy and Licences open in every approved page language with no third-party request', async ({
   page,
   baseURL,
 }) => {
@@ -171,8 +169,14 @@ test('the About dialog links all three pages in the interface language', async (
   expect(new URL(credits.url()).pathname).toBe('/zh/licenses')
   await expect(credits.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await credits.close()
-  // a language without pages links the English ones
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
+  await page.reload()
+  await page.locator('#about-button').click()
+  await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'fr/about')
+  await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'fr/privacy')
+  await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'fr/licenses')
+  // a language without pages links the English ones
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
   await page.reload()
   await page.locator('#about-button').click()
   await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'about')
@@ -191,7 +195,12 @@ test("the Home panel's footer links all three pages in the interface language", 
   await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'zh/about')
   await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'zh/privacy')
   await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'zh/licenses')
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ko'))
+  await page.reload()
+  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'ko/about')
+  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'ko/privacy')
+  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'ko/licenses')
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
   await page.reload()
   await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'about')
   await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'privacy')
@@ -220,11 +229,12 @@ test("the header's About button opens the About dialog", async ({ page, context 
 test('Licences opens from About and its licence files remain accessible beside the clean URL', async ({
   page,
 }) => {
-  for (const prefix of ['', '/zh', '/zh-TW']) {
+  for (const lang of siteLanguages) {
+    const prefix = lang === 'en' ? '' : `/${lang}`
     await page.goto(`${prefix}/about`)
     await page
       .locator('main')
-      .getByRole('link', { name: /Licences & credits|许可与致谢|許可與致謝/ })
+      .getByRole('link', { name: SITE_DICTIONARIES[lang]!.licensesTitle, exact: true })
       .click()
     await expect(page).toHaveURL(new RegExp(`${prefix}/licenses$`))
     await expect(page.getByRole('heading', { level: 2 })).toHaveCount(11)
@@ -252,7 +262,8 @@ test('Licences stays readable on narrow screens in both themes', async ({ page }
   await page.setViewportSize({ width: 320, height: 740 })
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
-    for (const path of ['/licenses', '/zh/licenses', '/zh-TW/licenses']) {
+    for (const lang of siteLanguages) {
+      const path = `/${lang === 'en' ? '' : `${lang}/`}licenses`
       await page.goto(path)
       await expect(page.locator('main')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -272,15 +283,26 @@ test('the site language dropdown navigates the same page with and without JavaSc
     const context = await browser.newContext({ javaScriptEnabled })
     const page = await context.newPage()
     const requests = record(page)
-    for (const name of ['about', 'privacy', 'licenses', '404']) {
+    for (const name of ['about', 'privacy', 'licenses', '404'] as const) {
       await page.goto(`${baseURL}/${name}${name === '404' ? '.html' : ''}`)
       if (!javaScriptEnabled) await expect(page.locator('#theme-button')).toBeHidden()
-      await expect(page.locator('.language-list')).toBeHidden()
-      await page.locator('.language-button').click()
-      await waitForLanguageMenu(page)
-      await page.locator('.language-list').getByRole('link', { name: '简体中文' }).click()
-      await expect(page).toHaveURL(new RegExp(`/zh/${name}(?:\\.html)?$`))
-      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+      for (const lang of siteLanguages.filter((lang) => lang !== 'en')) {
+        await expect(page.locator('.language-list')).toBeHidden()
+        await page.locator('.language-button').click()
+        await waitForLanguageMenu(page)
+        expect(
+          await page
+            .locator('.language-list a')
+            .evaluateAll((links) => links.map((a) => a.getAttribute('hreflang'))),
+        ).toEqual(siteLanguages.map((code) => (code === 'zh' ? 'zh-CN' : code)))
+        await page.locator(`.language-list a[hreflang="${lang === 'zh' ? 'zh-CN' : lang}"]`).click()
+        await expect(page).toHaveURL(new RegExp(`/${lang}/${name}(?:\\.html)?$`))
+        await expect(page.locator('html')).toHaveAttribute('lang', htmlLang(lang))
+        const strings = SITE_DICTIONARIES[lang]!
+        await expect(page.locator('h1')).toHaveText(
+          name === '404' ? strings.notFoundTitle : strings[`${name}Title`],
+        )
+      }
       await page.locator('.language-button').press('Enter')
       await waitForLanguageMenu(page)
       await page.locator('.language-list').getByRole('link', { name: 'English' }).click()

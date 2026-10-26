@@ -19,7 +19,23 @@ import { topBarLabels, type TopBarProps } from '../src/topbar'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
 import shellZhTW from '../src/i18n/zh-TW'
+import shellFr from '../src/i18n/fr'
+import shellDe from '../src/i18n/de'
+import shellEs from '../src/i18n/es'
+import shellJa from '../src/i18n/ja'
+import shellKo from '../src/i18n/ko'
 import { sitePagePath, type SitePage } from '../src/site-links'
+
+const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
+  en: shellEn,
+  fr: shellFr,
+  zh: shellZh,
+  'zh-TW': shellZhTW,
+  de: shellDe,
+  es: shellEs,
+  ja: shellJa,
+  ko: shellKo,
+}
 
 export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses']
 /** the day the privacy text last changed; update it with the text, never per build */
@@ -203,8 +219,7 @@ function topbar(
   version: string,
   strings: SiteStrings,
 ): string {
-  const labels =
-    { en: shellEn, zh: shellZh, 'zh-TW': shellZhTW }[lang as 'en' | 'zh' | 'zh-TW'] ?? shellEn
+  const labels = SHELL_DICTIONARIES[lang] ?? shellEn
   const root = lang === 'en' ? '' : '../'
   const home = page === '404' ? '/' : root || './'
   return render(component, {

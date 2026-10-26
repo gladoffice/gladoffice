@@ -29,6 +29,11 @@ import { githubMark, icon } from '../src/icons'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
 import shellZhTW from '../src/i18n/zh-TW'
+import shellFr from '../src/i18n/fr'
+import shellDe from '../src/i18n/de'
+import shellEs from '../src/i18n/es'
+import shellJa from '../src/i18n/ja'
+import shellKo from '../src/i18n/ko'
 import { gladofficeLogo } from '../src/logo'
 import { sitePagePath } from '../src/site-links'
 
@@ -37,6 +42,19 @@ function mockScheme(window: DOMWindow): void {
 }
 
 const options = { version: '1.2.3 (abc1234)', siteUrl: 'https://gladoffice.com/' }
+const approvedLangs: Lang[] = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko']
+const shellStrings = {
+  en: shellEn,
+  fr: shellFr,
+  zh: shellZh,
+  'zh-TW': shellZhTW,
+  de: shellDe,
+  es: shellEs,
+  ja: shellJa,
+  ko: shellKo,
+}
+const fileLang = (file: string) =>
+  (file.includes('/') ? file.split('/')[0] : 'en') as keyof typeof shellStrings
 const files = await sitePageFiles(options)
 const notFound = await notFoundFiles(options)
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
@@ -102,6 +120,28 @@ const creditDestinations = [
 ] as const
 
 describe('site pages', () => {
+  it('site pages ship only the eight approved languages in app menu order', () => {
+    expect(siteLangs()).toEqual(approvedLangs)
+    expect(Object.keys(files)).toHaveLength(24)
+    expect(Object.keys(notFound)).toHaveLength(8)
+    for (const lang of approvedLangs) {
+      const prefix = lang === 'en' ? '' : `${lang}/`
+      for (const page of [...SITE_PAGES, '404'] as const) {
+        const dom = new JSDOM((page === '404' ? notFound : files)[`${prefix}${page}.html`]!)
+        const doc = dom.window.document
+        const strings = SITE_DICTIONARIES[lang]!
+        expect(doc.documentElement.lang).toBe(htmlLang(lang))
+        expect(doc.querySelector('h1')!.textContent).toBe(
+          page === '404' ? strings.notFoundTitle : strings[`${page}Title`],
+        )
+        expect(
+          [...doc.querySelectorAll('.language-list a')].map((a) => a.getAttribute('lang')),
+        ).toEqual(approvedLangs.map(htmlLang))
+        dom.window.close()
+      }
+    }
+  })
+
   it('the static top bar markup equals the shared component server render', async () => {
     const TopBar = await loadTopBar()
     for (const page of [...SITE_PAGES, '404'] as const) {
@@ -155,7 +195,7 @@ describe('site pages', () => {
       const nav = bar.querySelector('.site-nav')!
       expect(nav, file).not.toBeNull()
       const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')]
-      const lang = file.startsWith('zh/') ? 'zh' : file.startsWith('zh-TW/') ? 'zh-TW' : 'en'
+      const lang = fileLang(file)
       const strings = SITE_DICTIONARIES[lang]!
       expect(links.map((a) => a.textContent)).toEqual([
         strings.navAbout,
@@ -205,11 +245,7 @@ describe('site pages', () => {
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const dom = new JSDOM(html)
       const doc = dom.window.document
-      const strings = file.startsWith('zh/')
-        ? shellZh
-        : file.startsWith('zh-TW/')
-          ? shellZhTW
-          : shellEn
+      const strings = shellStrings[fileLang(file)]
       expect(doc.querySelector('style')!.textContent, file).toContain(shared)
       const bar = doc.querySelector('header.shell-bar')!
       expect(
@@ -374,6 +410,46 @@ describe('site pages', () => {
     }
   })
 
+  it('new site translations preserve product, project, company and licence names', () => {
+    const names = [
+      ...creditDestinations.map(([name]) => name),
+      'Word',
+      'Excel',
+      'PowerPoint',
+      'PDF',
+      'Office',
+      'OpenDocument',
+      'WebAssembly',
+      'Docs',
+      'Sheets',
+      'Code & Text',
+      'Google Fonts',
+      'Cloudflare',
+      'Web Analytics',
+      'IndexedDB',
+      'Jev',
+      'OpenRouter',
+      'Kyle Provost',
+      'CC0 1.0 Universal',
+      'Mozilla Public License 2.0',
+      'Apache 2.0',
+      '.gladmusic',
+      '.docx',
+      '.xlsx',
+      '.pptx',
+      'gladoffice.com',
+      'Sound effects analysed from recordings',
+    ]
+    for (const lang of ['fr', 'de', 'es', 'ja', 'ko'] as const) {
+      const strings = SITE_DICTIONARIES[lang]!
+      expect(strings.builtOnMusic, `${lang}.builtOnMusic`).toContain('Music')
+      for (const key of Object.keys(en) as (keyof SiteStrings)[])
+        for (const name of names)
+          if (en[key].includes(name))
+            expect(strings[key], `${lang}.${key}: ${name}`).toContain(name)
+    }
+  })
+
   it('each page is written once per page language at its clean URL', async () => {
     const langs = siteLangs()
     expect(langs[0]).toBe('en')
@@ -533,7 +609,8 @@ describe('site pages', () => {
     // docs/spec/site-pages.md, Content; the commit the converter's build scripts name
     const readme = readFileSync(resolve(__dirname, '../../../tools/lo-wasm/README.md'), 'utf8')
     expect(readme).toContain(LIBREOFFICE_COMMIT.slice(0, 9))
-    for (const file of ['licenses.html', 'zh/licenses.html', 'zh-TW/licenses.html']) {
+    for (const lang of siteLangs()) {
+      const file = `${sitePagePath('licenses', lang, siteLangs())}.html`
       const html = files[file]!
       expect(html, file).toContain('LibreOffice')
       expect(html, file).toContain('Mozilla Public License 2.0')
@@ -584,7 +661,7 @@ describe('site pages', () => {
       expect(
         links.map((a) => a.hreflang),
         file,
-      ).toEqual(['en', 'zh-CN', 'zh-TW'])
+      ).toEqual(approvedLangs.map((lang) => (lang === 'zh' ? 'zh-CN' : lang)))
       const page = file.split('/').pop()!
       for (const [index, other] of siteLangs().entries()) {
         const target = `${other === 'en' ? '' : `${other}/`}${page}`
@@ -669,7 +746,10 @@ describe('site pages', () => {
   it('the site language dropdown supports all app languages and both text directions', async () => {
     const dictionaries = Object.fromEntries(LANGS.map((lang) => [lang, en]))
     // the menu puts Bahasa Indonesia and Bahasa Melayu in its last column
-    const swap = { id: 'vi', vi: 'id', ms: 'he', he: 'ms' } as Record<string, (typeof LANGS)[number]>
+    const swap = { id: 'vi', vi: 'id', ms: 'he', he: 'ms' } as Record<
+      string,
+      (typeof LANGS)[number]
+    >
     const menuOrder = LANGS.map((lang) => swap[lang] ?? lang)
     const pages = {
       ...(await sitePageFiles({ ...options, dictionaries })),
@@ -786,18 +866,24 @@ describe('site pages', () => {
       `<time datetime="${PRIVACY_UPDATED}">October 17, 2026</time>`,
     )
     expect(last(files['zh/privacy.html']!)).toContain('2026年10月17日')
+    for (const lang of approvedLangs) {
+      const date = new Intl.DateTimeFormat(htmlLang(lang), {
+        dateStyle: 'long',
+        timeZone: 'UTC',
+      }).format(new Date(`${PRIVACY_UPDATED}T00:00:00Z`))
+      expect(last(files[`${sitePagePath('privacy', lang, approvedLangs)}.html`]!)).toContain(
+        `<time datetime="${PRIVACY_UPDATED}">${date}</time>`,
+      )
+    }
     expect(files['about.html']).not.toContain('<time')
   })
 
   it('the app links a page in the interface language or else in English', () => {
-    const langs: Lang[] = ['en', 'zh', 'zh-TW']
-    expect(sitePagePath('about', 'en', langs)).toBe('about')
-    expect(sitePagePath('privacy', 'zh', langs)).toBe('zh/privacy')
-    expect(sitePagePath('privacy', 'zh-TW', langs)).toBe('zh-TW/privacy')
-    expect(sitePagePath('about', 'fr', langs)).toBe('about')
-    expect(sitePagePath('licenses', 'fr', langs)).toBe('licenses')
-    expect(sitePagePath('licenses', 'zh', langs)).toBe('zh/licenses')
-    expect(sitePagePath('licenses', 'zh-TW', langs)).toBe('zh-TW/licenses')
+    for (const lang of LANGS)
+      for (const page of SITE_PAGES)
+        expect(sitePagePath(page, lang, siteLangs()), `${lang}/${page}`).toBe(
+          approvedLangs.includes(lang) && lang !== 'en' ? `${lang}/${page}` : page,
+        )
   })
 
   it('each page language has a 404 page with root-absolute links home and noindex', () => {

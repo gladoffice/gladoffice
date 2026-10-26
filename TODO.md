@@ -27,7 +27,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
 - [ ] Firefox/WebKit queue: `motion*`, `web-present`, `video-export`, `music*`, `slide-sounds`, `textures`, `annotate`, `pdf-*`, `animate-panel`, `stale-chunk`, `font-axes`, `responsive-editor`, `hover-lift`, `motion-policy`, `pane-splitters` (2026-10-25)
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
-- [ ] Privacy page in the other 18 languages (Sonnet translates after the owner reviews English and Chinese) (2026-10-15) — spec: docs/spec/site-pages.md
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
@@ -37,7 +36,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
-- [ ] Review the English and Chinese Licences & credits page (`/licenses`) (2026-10-25) — official credit links added in all three page languages (2026-10-26)
 - [ ] Listen to classical batch 2 (87 ready encodings now imported; owner verdicts can follow, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (144 ready encodings now imported; owner verdicts can follow; 3 cross-checked OMR pieces still excluded pending listening) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
@@ -48,7 +46,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Upload the converter package `convert/` to a GitHub Release; review the LibreOffice wording on the About page (2026-10-23)
 - [ ] Provide a key for one AI provider and test the in-app AI end to end (DeepSeek or OpenRouter) (2026-10-24)
 - [ ] Try the Claude Code connection: MCP file mode and live mode (2026-10-24)
-- [ ] Review the English and Chinese privacy page (2026-10-15)
 - [ ] Manual checks: native saving in Chrome/Edge, Safari (macOS, iOS) (2026-10-15)
 - [ ] Check in PowerPoint: hand-drawn lines, SVG fills, empty picture frames, new transitions and animations (2026-10-22)
 - [ ] When there is time, listen to the comparison page of all synthesized sounds and mark each OK or redo (2026-10-24)
@@ -59,6 +56,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Privacy page in the other 18 languages: About, Privacy, Licences and 404 completed for fr, de, es, ja and ko; English and Simplified Chinese source approved by the owner; the other 13 languages deferred to Beta (2026-10-26) — spec: docs/spec/site-pages.md
+- [x] Review the English and Chinese Licences & credits and Privacy pages: approved by the owner (2026-10-26) — spec: docs/spec/site-pages.md
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
 
@@ -239,6 +238,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Site pages (About, Privacy, Licences, 404) in the other 13 languages: pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he (owner, 2026-10-26) — spec: docs/spec/site-pages.md
 - [ ] TheGallery: make the imported motion easy to edit, then import the other 39 sites (owner, 2026-10-26) — spec: docs/spec/template-semantics.md
 - [ ] codex-308 translations: 12 files rejected by the merge checks (missing Spanish ¿/¡, ja/ko lines left in English, one template's text missing); list in ../tr-jobs/checks/apply-codex-308-*.log; then the fit check under the new auto-layout rule (2026-10-26)
 - [ ] QA: the Slides .pptx import still runs on the page thread (only the XML part limit guards it); move `importPptx` into a worker (2026-10-25) — spec: docs/spec/quality.md#malformed-files
