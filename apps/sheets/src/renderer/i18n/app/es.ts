@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const es = {
+  appDelimitedSaveTitle: '¿Guardar como {format}?',
+  appDelimitedSaveBody:
+    '{format} solo conserva los valores de la hoja actual. Los resultados de las fórmulas se conservan como valores; las fórmulas, el formato, otras características y las demás hojas se perderán. Guarda como .xlsx para conservar las características del libro.',
+  appDelimitedSaveKeep: 'Guardar como {format}',
+  appDelimitedSaveXlsx: 'Guardar como .xlsx',
+  appDelimitedSaveDontAsk: 'No volver a preguntar',
   appMergeWorkbooks: 'Combinar libros',
   appMergeWorkbooksTip: 'Añadir las hojas de otros archivos de Excel a este libro',
   appMergeWorkbooksPicking: 'Elige los archivos para combinar…',

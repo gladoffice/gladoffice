@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const nl = {
+  appDelimitedSaveTitle: 'Opslaan als {format}?',
+  appDelimitedSaveBody:
+    '{format} bewaart alleen de waarden van het huidige blad. Formuleresultaten blijven als waarden behouden; formules, opmaak, andere functies en de andere bladen gaan verloren. Sla op als .xlsx om de functies van de werkmap te behouden.',
+  appDelimitedSaveKeep: 'Opslaan als {format}',
+  appDelimitedSaveXlsx: 'Opslaan als .xlsx',
+  appDelimitedSaveDontAsk: 'Niet opnieuw vragen',
   appMergeWorkbooks: 'Werkmappen samenvoegen',
   appMergeWorkbooksTip: 'Bladen uit andere Excel-bestanden aan deze werkmap toevoegen',
   appMergeWorkbooksPicking: 'Kies bestanden om samen te voegen…',

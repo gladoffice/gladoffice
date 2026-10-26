@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const hi = {
+  appDelimitedSaveTitle: '{format} के रूप में सहेजें?',
+  appDelimitedSaveBody:
+    '{format} में केवल वर्तमान शीट के मान सहेजे जाते हैं। सूत्रों के परिणाम मानों के रूप में रखे जाते हैं; सूत्र, स्वरूपण, अन्य सुविधाएँ और बाकी शीट खो जाएँगे। कार्यपुस्तिका की सुविधाएँ बनाए रखने के लिए .xlsx के रूप में सहेजें।',
+  appDelimitedSaveKeep: '{format} के रूप में सहेजें',
+  appDelimitedSaveXlsx: '.xlsx के रूप में सहेजें',
+  appDelimitedSaveDontAsk: 'फिर से न पूछें',
   appMergeWorkbooks: 'कार्यपुस्तिकाएँ मर्ज करें',
   appMergeWorkbooksTip: 'अन्य Excel फ़ाइलों की शीट इस कार्यपुस्तिका में जोड़ें',
   appMergeWorkbooksPicking: 'मर्ज करने के लिए फ़ाइलें चुनें…',

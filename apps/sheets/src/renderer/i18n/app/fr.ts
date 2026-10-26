@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const fr = {
+  appDelimitedSaveTitle: 'Enregistrer en {format} ?',
+  appDelimitedSaveBody:
+    'Le format {format} ne conserve que les valeurs de la feuille active. Les résultats des formules sont conservés sous forme de valeurs ; les formules, la mise en forme, les autres fonctionnalités et les autres feuilles seront perdus. Enregistrez en .xlsx pour conserver les fonctionnalités du classeur.',
+  appDelimitedSaveKeep: 'Enregistrer en {format}',
+  appDelimitedSaveXlsx: 'Enregistrer en .xlsx',
+  appDelimitedSaveDontAsk: 'Ne plus demander',
   appMergeWorkbooks: 'Fusionner des classeurs',
   appMergeWorkbooksTip: "Ajouter les feuilles d'autres fichiers Excel à ce classeur",
   appMergeWorkbooksPicking: 'Choisissez les fichiers à fusionner…',

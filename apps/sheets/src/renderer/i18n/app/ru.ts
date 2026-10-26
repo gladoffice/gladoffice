@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const ru = {
+  appDelimitedSaveTitle: 'Сохранить как {format}?',
+  appDelimitedSaveBody:
+    '{format} сохраняет только значения текущего листа. Результаты формул сохранятся как значения; формулы, форматирование, другие возможности и остальные листы будут потеряны. Сохраните в формате .xlsx, чтобы сохранить возможности книги.',
+  appDelimitedSaveKeep: 'Сохранить как {format}',
+  appDelimitedSaveXlsx: 'Сохранить как .xlsx',
+  appDelimitedSaveDontAsk: 'Больше не спрашивать',
   appMergeWorkbooks: 'Объединить книги',
   appMergeWorkbooksTip: 'Добавить листы из других файлов Excel в эту книгу',
   appMergeWorkbooksPicking: 'Выберите файлы для объединения…',

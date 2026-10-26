@@ -16,10 +16,26 @@ describe('Sheets loads the dictionaries of the UI language on demand', () => {
     expect(translator('fr')('numberFormat')).toBe('Format de nombre')
   })
 
-  it('pending delimited-save labels fall back to English in a loaded language', async () => {
-    await loadSheetsStrings('fr')
-    expect(translateSheets('fr', 'appDelimitedSaveKeep', { format: 'TSV' })).toBe('Save as TSV')
-  })
+  it('delimited-save labels follow every loaded language and keep the chosen format', async () => {
+    const keys = [
+      'appDelimitedSaveTitle',
+      'appDelimitedSaveBody',
+      'appDelimitedSaveKeep',
+      'appDelimitedSaveXlsx',
+      'appDelimitedSaveDontAsk',
+    ] as const
+    for (const lang of LANGS.filter((code) => code !== 'en')) {
+      await loadSheetsStrings(lang)
+      for (const format of ['CSV', 'TSV']) {
+        for (const key of keys) {
+          const text = translateSheets(lang, key, { format })
+          expect(text, `${lang} ${key}`).not.toBe(translateSheets('en', key, { format }))
+          if (englishStrings[key].includes('{format}')) expect(text).toContain(format)
+          expect(text).not.toContain('{format}')
+        }
+      }
+    }
+  }, 60_000)
 
   it('has every key in every language', async () => {
     for (const lang of LANGS) {

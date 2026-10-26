@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const vi = {
+  appDelimitedSaveTitle: 'Lưu dưới dạng {format}?',
+  appDelimitedSaveBody:
+    '{format} chỉ giữ lại các giá trị của trang tính hiện tại. Kết quả công thức được giữ lại dưới dạng giá trị; công thức, định dạng, các tính năng khác và các trang tính khác sẽ bị mất. Lưu dưới dạng .xlsx để giữ lại các tính năng của sổ làm việc.',
+  appDelimitedSaveKeep: 'Lưu dưới dạng {format}',
+  appDelimitedSaveXlsx: 'Lưu dưới dạng .xlsx',
+  appDelimitedSaveDontAsk: 'Không hỏi lại',
   appMergeWorkbooks: 'Hợp nhất sổ làm việc',
   appMergeWorkbooksTip: 'Thêm các trang tính từ tệp Excel khác vào sổ làm việc này',
   appMergeWorkbooksPicking: 'Chọn các tệp để hợp nhất…',

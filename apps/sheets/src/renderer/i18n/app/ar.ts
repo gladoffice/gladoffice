@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const ar = {
+  appDelimitedSaveTitle: 'حفظ بتنسيق {format}؟',
+  appDelimitedSaveBody:
+    'يحتفظ {format} بقيم الورقة الحالية فقط. تُحفظ نتائج الصيغ كقيم؛ وستُفقد الصيغ والتنسيق والميزات الأخرى والأوراق الأخرى. احفظ بتنسيق .xlsx للاحتفاظ بميزات المصنف.',
+  appDelimitedSaveKeep: 'حفظ بتنسيق {format}',
+  appDelimitedSaveXlsx: 'حفظ بتنسيق .xlsx',
+  appDelimitedSaveDontAsk: 'عدم السؤال مرة أخرى',
   appMergeWorkbooks: 'دمج المصنفات',
   appMergeWorkbooksTip: 'إضافة أوراق من ملفات Excel أخرى إلى هذا المصنف',
   appMergeWorkbooksPicking: 'اختر الملفات المراد دمجها…',

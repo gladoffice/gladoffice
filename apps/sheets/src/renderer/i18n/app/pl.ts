@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const pl = {
+  appDelimitedSaveTitle: 'Zapisać jako {format}?',
+  appDelimitedSaveBody:
+    '{format} zachowuje tylko wartości bieżącego arkusza. Wyniki formuł zostaną zachowane jako wartości; formuły, formatowanie, inne funkcje i pozostałe arkusze zostaną utracone. Zapisz jako .xlsx, aby zachować funkcje skoroszytu.',
+  appDelimitedSaveKeep: 'Zapisz jako {format}',
+  appDelimitedSaveXlsx: 'Zapisz jako .xlsx',
+  appDelimitedSaveDontAsk: 'Nie pytaj ponownie',
   appMergeWorkbooks: 'Scal skoroszyty',
   appMergeWorkbooksTip: 'Dodaj arkusze z innych plików Excel do tego skoroszytu',
   appMergeWorkbooksPicking: 'Wybierz pliki do scalenia…',

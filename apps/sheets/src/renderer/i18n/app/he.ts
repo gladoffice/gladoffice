@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const he = {
+  appDelimitedSaveTitle: 'לשמור בתבנית {format}?',
+  appDelimitedSaveBody:
+    '{format} שומר רק את הערכים בגיליון הנוכחי. תוצאות הנוסחאות נשמרות כערכים; הנוסחאות, העיצוב, התכונות האחרות ושאר הגיליונות יאבדו. שמור בתבנית .xlsx כדי לשמור על תכונות חוברת העבודה.',
+  appDelimitedSaveKeep: 'שמור בתבנית {format}',
+  appDelimitedSaveXlsx: 'שמור בתבנית .xlsx',
+  appDelimitedSaveDontAsk: 'אל תשאל שוב',
   appMergeWorkbooks: 'מיזוג חוברות עבודה',
   appMergeWorkbooksTip: 'הוספת גיליונות מקובצי Excel אחרים לחוברת העבודה הזו',
   appMergeWorkbooksPicking: 'בחרו קבצים למיזוג…',

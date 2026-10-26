@@ -457,8 +457,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
       the text format. The live workbook keeps its features until closed; background
       recovery captures are XLSX so recovery does not discard those features.
-    - The new warning keys are English pending translation; loaded dictionaries
-      fall back to their English source for those keys.
+    - The warning title, explanation, save choices and checkbox follow the UI
+      language in all 21 languages, keeping the chosen CSV/TSV format name.
+      Acceptance: `delimited-save labels follow every loaded language and keep the chosen format`.
     - Acceptance: `single-sheet plain values need no delimited warning`,
       `formulas, another sheet and styles need a delimited warning`,
       `non-value workbook features need a delimited warning`,

@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const th = {
+  appDelimitedSaveTitle: 'บันทึกเป็น {format} หรือไม่',
+  appDelimitedSaveBody:
+    '{format} เก็บเฉพาะค่าของชีตปัจจุบัน ผลลัพธ์ของสูตรจะถูกเก็บเป็นค่า ส่วนสูตร การจัดรูปแบบ คุณลักษณะอื่น ๆ และชีตอื่น ๆ จะสูญหาย บันทึกเป็น .xlsx เพื่อเก็บคุณลักษณะของสมุดงานไว้',
+  appDelimitedSaveKeep: 'บันทึกเป็น {format}',
+  appDelimitedSaveXlsx: 'บันทึกเป็น .xlsx',
+  appDelimitedSaveDontAsk: 'ไม่ต้องถามอีก',
   appMergeWorkbooks: 'รวมสมุดงาน',
   appMergeWorkbooksTip: 'นำชีตจากไฟล์ Excel อื่นมารวมในสมุดงานนี้',
   appMergeWorkbooksPicking: 'เลือกไฟล์ที่จะรวม…',

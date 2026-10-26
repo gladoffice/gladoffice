@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const ms = {
+  appDelimitedSaveTitle: 'Simpan sebagai {format}?',
+  appDelimitedSaveBody:
+    '{format} hanya mengekalkan nilai pada helaian semasa. Hasil formula dikekalkan sebagai nilai; formula, pemformatan, ciri lain dan helaian lain akan hilang. Simpan sebagai .xlsx untuk mengekalkan ciri buku kerja.',
+  appDelimitedSaveKeep: 'Simpan sebagai {format}',
+  appDelimitedSaveXlsx: 'Simpan sebagai .xlsx',
+  appDelimitedSaveDontAsk: 'Jangan tanya lagi',
   appMergeWorkbooks: 'Gabung Buku Kerja',
   appMergeWorkbooksTip: 'Tambah helaian daripada fail Excel lain ke buku kerja ini',
   appMergeWorkbooksPicking: 'Pilih fail untuk digabungkan…',

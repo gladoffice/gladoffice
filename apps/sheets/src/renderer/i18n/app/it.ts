@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const it = {
+  appDelimitedSaveTitle: 'Salvare in {format}?',
+  appDelimitedSaveBody:
+    '{format} conserva solo i valori del foglio corrente. I risultati delle formule vengono conservati come valori; le formule, la formattazione, le altre funzionalità e gli altri fogli andranno persi. Salva in .xlsx per mantenere le funzionalità della cartella di lavoro.',
+  appDelimitedSaveKeep: 'Salva in {format}',
+  appDelimitedSaveXlsx: 'Salva in .xlsx',
+  appDelimitedSaveDontAsk: 'Non chiedere più',
   appMergeWorkbooks: 'Unisci cartelle di lavoro',
   appMergeWorkbooksTip: 'Aggiungi i fogli di altri file Excel a questa cartella di lavoro',
   appMergeWorkbooksPicking: 'Scegli i file da unire…',

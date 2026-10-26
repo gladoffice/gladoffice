@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const id = {
+  appDelimitedSaveTitle: 'Simpan sebagai {format}?',
+  appDelimitedSaveBody:
+    '{format} hanya menyimpan nilai pada lembar saat ini. Hasil rumus disimpan sebagai nilai; rumus, pemformatan, fitur lain, dan lembar lainnya akan hilang. Simpan sebagai .xlsx untuk mempertahankan fitur buku kerja.',
+  appDelimitedSaveKeep: 'Simpan sebagai {format}',
+  appDelimitedSaveXlsx: 'Simpan sebagai .xlsx',
+  appDelimitedSaveDontAsk: 'Jangan tanyakan lagi',
   appMergeWorkbooks: 'Gabungkan Buku Kerja',
   appMergeWorkbooksTip: 'Tambahkan lembar dari file Excel lain ke buku kerja ini',
   appMergeWorkbooksPicking: 'Pilih file yang akan digabungkan…',

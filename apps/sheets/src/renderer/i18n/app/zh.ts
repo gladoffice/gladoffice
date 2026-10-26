@@ -2,6 +2,12 @@
 // Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
+  appDelimitedSaveTitle: '保存为{format}？',
+  appDelimitedSaveBody:
+    '{format}仅保留当前工作表的值。公式结果将保留为值；公式、格式、其他功能和其他工作表都会丢失。保存为.xlsx可保留工作簿功能。',
+  appDelimitedSaveKeep: '保存为{format}',
+  appDelimitedSaveXlsx: '保存为.xlsx',
+  appDelimitedSaveDontAsk: '不再询问',
   appMergeWorkbooks: '合并工作簿',
   appMergeWorkbooksTip: '将其他Excel文件的工作表并入当前工作簿',
   appMergeWorkbooksPicking: '选择要合并的文件…',

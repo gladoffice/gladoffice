@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const de = {
+  appDelimitedSaveTitle: 'Als {format} speichern?',
+  appDelimitedSaveBody:
+    '{format} speichert nur die Werte des aktuellen Blatts. Formelergebnisse bleiben als Werte erhalten; Formeln, Formatierungen, andere Funktionen und die anderen Blätter gehen verloren. Speichern Sie als .xlsx, um die Funktionen der Arbeitsmappe zu erhalten.',
+  appDelimitedSaveKeep: 'Als {format} speichern',
+  appDelimitedSaveXlsx: 'Als .xlsx speichern',
+  appDelimitedSaveDontAsk: 'Nicht erneut fragen',
   appMergeWorkbooks: 'Arbeitsmappen zusammenführen',
   appMergeWorkbooksTip: 'Blätter aus anderen Excel-Dateien in diese Arbeitsmappe übernehmen',
   appMergeWorkbooksPicking: 'Dateien zum Zusammenführen wählen…',
