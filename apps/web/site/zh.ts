@@ -78,7 +78,7 @@ export default {
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',
   trademarksText:
-    'GladOffice是独立项目，与Microsoft、Adobe、Genspark等公司或组织没有任何关联，也未获得它们的认可或赞助。文中提到的Word、Excel、PowerPoint、PDF等名称是其各自所有者的商标，仅用于说明文件格式的兼容性。',
+    'GladOffice是独立项目，与Microsoft、Adobe、Genspark等公司或组织没有任何关联。文中提到的Word、Excel、PowerPoint、PDF等名称是其各自所有者的商标，仅用于说明文件格式的兼容性。',
   sourceStatementText:
     '本项目没有对任何私有、非开源软件进行反汇编或逆向工程。项目使用的所有外部代码和库都是自由开源软件，采用宽松许可证（如MIT、Apache 2.0、BSD）或弱copyleft许可证（MPL 2.0），不使用GPL、AGPL、LGPL等强copyleft许可证的代码。',
   copyrightHeading: '版权问题',
