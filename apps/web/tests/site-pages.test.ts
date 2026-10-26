@@ -668,6 +668,9 @@ describe('site pages', () => {
 
   it('the site language dropdown supports all app languages and both text directions', async () => {
     const dictionaries = Object.fromEntries(LANGS.map((lang) => [lang, en]))
+    // the menu puts Bahasa Indonesia and Bahasa Melayu in its last column
+    const swap = { id: 'vi', vi: 'id', ms: 'he', he: 'ms' } as Record<string, (typeof LANGS)[number]>
+    const menuOrder = LANGS.map((lang) => swap[lang] ?? lang)
     const pages = {
       ...(await sitePageFiles({ ...options, dictionaries })),
       ...(await notFoundFiles({ ...options, dictionaries })),
@@ -681,11 +684,11 @@ describe('site pages', () => {
       expect(
         links.map((a) => a.lang),
         file,
-      ).toEqual(LANGS.map(htmlLang))
+      ).toEqual(menuOrder.map(htmlLang))
       expect(
         links.map((a) => a.dir),
         file,
-      ).toEqual(LANGS.map(htmlDir))
+      ).toEqual(menuOrder.map(htmlDir))
       dom.window.close()
     }
   })
