@@ -50,7 +50,7 @@ export default {
   permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
   templatesHeading: '模板',
   templatesText:
-    'GladOffice的模板由GladOffice项目借助AI模型制作。TheGallery系列的网站模板改编自Kyle Provost的TheGallery（采用MIT许可证，版权归Kyle Provost所有，2026年），原作也借助AI制作。所有模板均采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
+    'GladOffice的模板由其贡献者借助AI模型制作。TheGallery系列的网站模板改编自Kyle Provost的TheGallery（采用MIT许可证，版权归Kyle Provost所有，2026年），原作也借助AI制作。所有模板均采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
   picturesHeading: '图片',
   picturesText:
     'GladOffice的图片由其贡献者借助AI制作，并依照CC0 1.0通用公共领域贡献声明捐献至公共领域。TheGallery网站模板中的图片取自这些网站自身的代码，采用MIT许可证：TheGallery，版权归Kyle Provost所有，2026年。在此致谢。完整署名和许可证见{notice}。',
