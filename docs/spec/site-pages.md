@@ -97,8 +97,16 @@ The app's own routes are hash routes, so they never reach it.
   `zh-TW.ts` is generated from it (`tools/zh-tw.mjs`).
 - **A page language is a dictionary.** Only languages with a dictionary get pages and
   `hreflang` entries; adding a language is adding its dictionary to `apps/web/site/` and
-  to the list in `apps/web/site/index.ts`. For now (owner, 2026-10-15) the pages are in
-  English and Chinese only, until the owner has reviewed the text.
+  to the list in `apps/web/site/index.ts` and the translated shell labels in
+  `apps/web/config/site-pages.ts`. The owner approved the English and Simplified
+  Chinese source text (2026-10-26). About, Privacy, Licences & credits and 404 ship
+  only in English, French, Simplified Chinese, generated Traditional Chinese,
+  German, Spanish, Japanese and Korean, in that menu order. Their clean URLs follow
+  the same pattern, for example `/fr/privacy` and `/ko/licenses`. The other 13 app
+  languages (pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he) are deferred to Beta.
+  Each dictionary satisfies the English shape and preserves its placeholders,
+  markup, URLs, email addresses, product, project, company and licence names.
+  Privacy and Licences preserve the approved source's legal meaning.
 - **Language picker** (owner, 2026-10-26). About, Privacy, Licences & credits and 404
   use Home's language icon and dropdown styling: a 32 px icon control, rounded surface,
   border, shadow, three columns on desktop and two on phones, hover/focus feedback and
@@ -196,6 +204,8 @@ Acceptance (existing site-page test files):
 Unit (`apps/web/tests/site-pages.test.ts`):
 
 - `every page language has every English key with the same placeholders`
+- `new site translations preserve product, project, company and licence names`
+- `site pages ship only the eight approved languages in app menu order`
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
 - `pages link only to official credit destinations and existing site contacts without loading third-party resources`
@@ -224,7 +234,7 @@ Browser (`e2e/web/site-pages.spec.ts`):
 
 - `built site pages keep every external link safe and describe the new tab`
 - `following a static external link opens a new tab and keeps the page in place`
-- `About, Privacy and Licences open in English, Chinese and Traditional Chinese with no third-party request`
+- `About, Privacy and Licences open in every approved page language with no third-party request`
 - `the About dialog links all three pages in the interface language`
 - `the Home panel's footer links all three pages in the interface language`
 - `the header's About button opens the About dialog`

@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { SiteStrings } from './en'
+
+export default {
+  // shared
+  openApp: 'GladOffice öffnen',
+  navAbout: 'Über',
+  navPrivacy: 'Datenschutz',
+  navLicenses: 'Lizenzen & Danksagungen',
+  opensInNewTab: 'öffnet sich in einem neuen Tab',
+
+  // Not found (404.html)
+  notFoundTitle: 'Seite nicht gefunden',
+  notFoundText:
+    'Unter dieser Adresse gibt es keinen Inhalt. Der Link ist möglicherweise veraltet oder falsch eingegeben.',
+
+  // About
+  aboutTitle: 'Über GladOffice',
+  aboutDescription:
+    'GladOffice ist eine kostenlose Office-Suite, die ohne Konto in Ihrem Browser läuft. Ihre Dateien bleiben auf Ihrem Gerät.',
+  aboutIntro: 'GladOffice ist eine kostenlose Office-Suite, die in Ihrem Browser läuft.',
+  aboutApps:
+    'Sie bietet Dokumente, Tabellen, Präsentationen, PDF, Design, Website- und App-Entwürfe sowie Code und Text.',
+  aboutNoAccount: 'Kein Konto nötig.',
+  aboutOffline: 'Funktioniert offline.',
+  aboutLocal: 'Ihre Dateien bleiben auf Ihrem Gerät.',
+  aboutFormats: 'Öffnet und speichert Word-, Excel-, PowerPoint- und PDF-Dateien.',
+  aboutAi: 'Optionale KI mit Ihrem eigenen Anbieter.',
+  versionHeading: 'Version',
+  version: 'Version {version}',
+  licensesPointer: 'Quellcode, Lizenzen und Nutzungsrechte: {licenses}.',
+  licenseLink: 'Lizenz',
+  thirdPartyNotices: 'Drittanbieterhinweise',
+  noticeLink: 'Hinweise',
+  converterText:
+    'Der optionale Konverter öffnet und speichert ältere Office- und OpenDocument-Dateien (doc, xls, ppt, odt, ods, odp und rtf) mithilfe von LibreOffice, das für WebAssembly kompiliert wurde und unter der Mozilla Public License 2.0 steht. Sein Quellcode: {libreoffice}. Unsere Änderungen daran und die Skripte zum Kompilieren: {buildScripts}.',
+  contactHeading: 'Kontakt',
+  contactText: 'Fragen und Anregungen sind unter {email} willkommen.',
+  privacyPointer: 'So geht GladOffice mit Ihren Daten um: {privacy}.',
+
+  // Licences & credits
+  licensesTitle: 'Lizenzen & Danksagungen',
+  licensesDescription:
+    'Lizenzen, Nutzungsrechte und Danksagungen für GladOffice, seine Bibliotheken und die Werke, die Sie damit erstellen.',
+  openSourceHeading: 'Open Source',
+  openSourceText:
+    'GladOffice ist quelloffen und steht unter der Apache-2.0-Lizenz: {license}. Quellcode: {github}. Komponenten von Drittanbietern behalten ihre eigenen Lizenzen.',
+  ownershipHeading: 'Ihre Dateien gehören Ihnen',
+  ownershipText:
+    'Die Dokumente und anderen Werke, die Sie erstellen, gehören Ihnen. Wir beanspruchen keinerlei Rechte daran.',
+  permissionHeading: 'Zusätzliche Erlaubnis zur Apache-2.0-Lizenz',
+  permissionText:
+    'Über die MIT-Lizenz hinaus dürfen Sie Dokumente, Folien, Websites, Videos, Musik und andere Werke, die Sie mit den Vorlagen, Bildern, Symbolen, der Musik und den Klängen von GladOffice erstellen, für jeden Zweck nutzen, auch kommerziell, ohne Namensnennung und ohne einen Lizenzhinweis beizufügen.',
+  permissionScope:
+    'Diese Erlaubnis betrifft Ihre Werke. Schriftarten und Komponenten von Drittanbietern behalten ihre eigenen Lizenzen.',
+  templatesHeading: 'Vorlagen',
+  templatesText:
+    'Die Vorlagen von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt.',
+  templatesGallery:
+    'Die Website-Vorlagen der Sammlung TheGallery basieren auf TheGallery von Kyle Provost (MIT-Lizenz, Copyright 2026 Kyle Provost), ebenfalls mit KI-Unterstützung erstellt. Alle Vorlagen stehen unter der MIT-Lizenz; für die damit erstellten Werke gilt zusätzlich die oben genannte Erlaubnis.',
+  picturesHeading: 'Bilder',
+  picturesText:
+    'Die Bilder von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt und unter CC0 1.0 Universal der Gemeinfreiheit gewidmet.',
+  picturesGallery:
+    'Die Bilder der TheGallery-Website-Vorlagen stammen aus dem eigenen Code dieser Websites und stehen unter der MIT-Lizenz: TheGallery, Copyright 2026 Kyle Provost. Vielen Dank. Die vollständige Urhebernennung und Lizenz finden Sie in {notice}.',
+  iconsHeading: 'Symbole',
+  iconsText:
+    'Phosphor Icons ist eine Symbolbibliothek eines Drittanbieters unter der MIT-Lizenz. Die vollständige Lizenz finden Sie in {notices}.',
+  fontsHeading: 'Schriftarten',
+  fontsText:
+    'Alle in GladOffice enthaltenen Schriftfamilien stehen unter der SIL Open Font License (OFL) oder Apache 2.0. Sie dürfen in Dokumente eingebettet werden. Reservierte Schriftnamen (Reserved Font Names) und etwaige lokale Umbenennungen sind in {notice} und den Schriftlizenzen in {notices} dokumentiert. OFL-Schriftdateien dürfen nicht einzeln verkauft werden.',
+  musicHeading: 'Musik und Klänge',
+  musicIntro:
+    'Die Musik und Klänge in GladOffice werden als Partituren oder als Syntheseparameter im Code gespeichert, nicht als Aufnahmen.',
+  musicScores:
+    'Eine .gladmusic-Datei enthält Notendaten: Noten, Rhythmus und Instrumentenauswahl. Die Partiturdateien sowohl der Eigenkompositionen als auch der klassischen Stücke stehen unter CC0 1.0 Universal; siehe {scoreLicense}.',
+  musicSources:
+    'Klassische Partituren stammen aus gemeinfreien Druckausgaben und aus digitalen Notencodierungen unter CC0 oder in der Gemeinfreiheit. Vielen Dank an OpenScore, PDMX, Mutopia und die anderen in {notice} aufgeführten Quellen.',
+  musicSynth:
+    'Der Klang wird in Ihrem Browser vom Synthesizer von GladOffice erzeugt (Apache-2.0-Code). Die Instrumentenklänge sind Parameterdateien dieses Synthesizers und Teil der Apache-2.0-Software. Sie wurden anhand von CC0- oder gemeinfreien Aufnahmen angepasst, die nicht mitgeliefert werden. Die Quellen finden Sie in {notice} und {assets}.',
+  musicEffects:
+    'Klangeffekte werden vom Synthesizer aus im Code definierten Syntheseparametern erzeugt (MIT). Einige dieser Parameter wurden durch Analyse von Referenzaufnahmen abgeleitet, die nicht mitgeliefert werden; siehe „Sound effects analysed from recordings“ in {assets}.',
+  musicExports:
+    'Musik und Klänge, die Sie exportieren oder in Ihre Präsentationen einfügen, sind Ihre Werke und fallen unter die oben genannte zusätzliche Erlaubnis. Dazu gehören MP3, WAV, FLAC, M4A, Partituren in PDF/PNG/SVG und Videos.',
+  builtOnHeading: 'Verwendete Projekte und Quellcode',
+  builtOnIntro:
+    'GladOffice nutzt hauptsächlich die folgenden Engines und Bibliotheken von Drittanbietern (unter anderem):',
+  builtOnSvelte: 'Svelte (fast die gesamte Oberfläche, außer Sheets);',
+  builtOnText:
+    'GenOffice von Mainfunc, Inc. (Genspark), Apache-2.0 (der Dokumenteditor und die Engines zum Lesen, Schreiben und Konvertieren von .docx-, .xlsx- und .pptx-Dateien);',
+  builtOnDocs: 'Tiptap und ProseMirror (Docs);',
+  builtOnSheets: 'Univer, React, IronCalc und Calamine (Sheets);',
+  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract und QuickJS (PDF);',
+  builtOnCode: 'CodeMirror, marked, KaTeX und Mermaid (Code & Text);',
+  builtOnMusic: 'VexFlow und tonal (Music);',
+  builtOnLayout: 'Pretext, opentype.js, HarfBuzz und Mediabunny (Layout, Schriftarten und Video);',
+  enginesText:
+    'Ihre Lizenzen und Urhebernennungen finden Sie in {notices}; weitere Danksagungen stehen in {notice}.',
+  mtxText:
+    'Der MicroType Express (MTX)-Decoder steht unter MPL-2.0. Sein Quellcode liegt im Repository unter {mtx}.',
+  trademarksHeading: 'Erklärung',
+  trademarksText:
+    'GladOffice ist ein unabhängiges Projekt. Es steht in keiner Verbindung zu Microsoft, Adobe, Genspark oder anderen Unternehmen oder Organisationen. Word, Excel, PowerPoint, PDF und andere genannte Namen sind Marken ihrer jeweiligen Inhaber und dienen ausschließlich zur Beschreibung der Dateiformatkompatibilität.',
+  sourceStatementText:
+    'Dieses Projekt hat keine proprietäre Software mit geschlossenem Quellcode disassembliert oder rückentwickelt. Sämtlicher externer Code und alle externen Bibliotheken sind freie und quelloffene Software unter freizügigen Lizenzen (wie MIT, Apache 2.0 und BSD) oder Lizenzen mit schwachem Copyleft (MPL 2.0); Code unter Lizenzen mit starkem Copyleft wie GPL, AGPL oder LGPL wird nicht verwendet.',
+  copyrightHeading: 'Urheberrechtliche Anliegen',
+  copyrightText:
+    'Bei urheberrechtlichen Anliegen wenden Sie sich bitte an {email} und nennen Sie das betroffene Material sowie die Einzelheiten, damit wir den Sachverhalt prüfen können.',
+  scoreLicenseLink: 'Partiturlizenz (CC0 1.0)',
+  assetModificationsLink: 'Änderungen an Ressourcen',
+
+  // Privacy
+  privacyTitle: 'Datenschutz',
+  privacyDescription:
+    'GladOffice erfasst keinerlei Informationen über Sie. Ihre Dokumente verlassen Ihr Gerät nie.',
+  privacyIntro:
+    'GladOffice läuft in Ihrem Browser. Wir erfassen keinerlei Informationen über Sie, und Ihre Dokumente verlassen Ihr Gerät nie.',
+  noneHeading: 'Was es bei uns nicht gibt',
+  noneAnalytics: 'Keine Analysen oder Statistiken jeglicher Art.',
+  noneTracking: 'Keine Werbung und kein Tracking durch Social-Media-Plugins.',
+  noneAccounts: 'Keine Konten.',
+  noneCookies:
+    'Keine Cookies oder ähnlichen Daten, die an einen Server gesendet werden. Was GladOffice in Ihrem Browser speichert (Einstellungen wie Sprache und Design, zuletzt verwendete Dateien, Wiederherstellungskopien), dient allein dem Betrieb der App: Es bleibt in Ihrem Browser, wird nie zwischen Geräten synchronisiert und wird gelöscht, wenn Sie die Browserdaten für diese Website löschen. Die Website selbst ist statisch; die App läuft lokal in Ihrem Browser.',
+  noneFonts:
+    'Keine externen Schriftarten. Alle Schriftarten werden auf unserer eigenen Domain bereitgestellt; wir nutzen weder Google Fonts noch andere Schriftdienste.',
+  noneResources:
+    'Keine externen Ressourcen. Vorlagen und andere Dateien werden auf unserer eigenen Domain bereitgestellt; wir laden oder betten keine Inhalte anderer Websites ein.',
+  documentsHeading: 'Ihre Dokumente',
+  documentsText:
+    'Die Dokumente, die Sie öffnen, erstellen und bearbeiten, verlassen Ihr Gerät nie. Die Liste der zuletzt verwendeten Dateien und die Wiederherstellungskopien zum Schutz nicht gespeicherter Arbeit liegen im Browserspeicher (IndexedDB). Der Offline-Cache enthält nur die App, Vorlagen und Schriftarten, niemals Ihre Dokumente.',
+  aiHeading: 'KI',
+  aiText:
+    'KI ist standardmäßig deaktiviert. Erst wenn Sie Ihren eigenen KI-Anbieter einrichten und auf Senden klicken, werden Inhalte direkt aus Ihrem Browser an diesen Anbieter gesendet; dabei gilt dessen Datenschutzerklärung. Dasselbe gilt für den Entscheidungsdienst (Jev über OpenRouter), wenn Sie ihn in den KI-Einstellungen auswählen. Keiner unserer Server ist zwischengeschaltet, und Ihre Schlüssel bleiben auf Ihrem Gerät.',
+  externalHeading: 'Externe Inhalte in Dokumenten',
+  externalText:
+    'Bilder, die ein Dokument von anderen Websites verlinkt, werden nicht geladen: GladOffice zeigt stattdessen einen Platzhalter oder Link an. Beim Öffnen eines Dokuments wird daher nie eine andere Website kontaktiert.',
+  logsHeading: 'Serverprotokolle',
+  logsText:
+    'Die Website besteht aus statischen Seiten, die bei Cloudflare gehostet werden; wir betreiben keinen eigenen Server und führen keine Zugriffsprotokolle. Um Seiten bereitzustellen und Angriffe abzuwehren, verarbeitet Cloudflare technische Angaben zu jedem Besuch (etwa IP-Adresse und Browserinformationen sowie bei Bedarf ein Sicherheitscookie) gemäß {cloudflarePolicy}, außerhalb unserer Kontrolle. Wir haben sämtliche optionalen Statistikfunktionen von Cloudflare deaktiviert (etwa Web Analytics und Browser-Performance-Auswertungen), und unsere Seiten enthalten keinerlei Analyseskripte; das Dashboard zeigt nur die in der Plattform integrierten Gesamtsummen, niemals einzelne Besucher.',
+  cloudflarePolicy: 'seiner eigenen Datenschutzerklärung',
+  logsOtherSites:
+    'Unsere anderen Websites unter gladoffice.com (Vorlagen-Websites, tmpl…; Schrift-Websites, font…; Bilder-Websites, img…) und die Dateien des Dokumentkonverters werden auf dieselbe Weise gehostet.',
+  extensionHeading: 'Browsererweiterung und KI-Tools auf Ihrem Computer',
+  extensionText:
+    'Die GladOffice-Browsererweiterung ist optional. Sie läuft nur auf gladoffice.com, verlangt nur eine Berechtigung (mit einem Programm auf Ihrem Computer zu kommunizieren), erfasst nichts und sendet nichts ins Internet. Sie übermittelt lediglich Nachrichten zwischen der GladOffice-Seite und dem GladOffice-Kommandozeilentool auf Ihrem Computer. Darüber kann ein KI-Tool, das Sie selbst ausführen, die auf der Seite geöffneten Dokumente lesen und bearbeiten. Ohne Ihre Erlaubnis auf der Seite wird keine Verbindung hergestellt; solange ein Tool verbunden ist, zeigt die Seite dies an, und Sie können die Verbindung jederzeit trennen. Die Desktop-App akzeptiert dieselben Verbindungen, ausschließlich von Ihrem eigenen Computer. Was ein solches Tool an seinen KI-Anbieter weitergibt, hängt von diesem Tool und diesem Anbieter ab.',
+  desktopHeading: 'Desktop- und mobile Apps, Kommandozeile',
+  desktopText:
+    'Die Desktop- und mobilen Apps sowie das Kommandozeilentool erfassen nichts. In den Apps funktioniert KI wie oben beschrieben; die Anfragen gehen jedoch von der App statt vom Browser aus, und Schlüssel, die Sie speichern möchten, werden im sicheren Speicher des Systems abgelegt. Das Kommandozeilentool stellt selbst keine Netzwerkanfragen. Die einzige Ausnahme ist der optionale KI-Entscheidungsdienst, den es erst nutzt, wenn Sie einen Schlüssel angeben.',
+  changesHeading: 'Änderungen',
+  changesText: 'Wenn sich diese Seite ändert, aktualisieren wir das Datum am Ende.',
+  questionsHeading: 'Anregungen und Fragen',
+  questionsText:
+    'Anregungen und Fragen sind als Issues und Diskussionen auf GitHub ({github}) oder per E-Mail an {email} willkommen.',
+  updated: 'Zuletzt aktualisiert: {date}',
+} satisfies SiteStrings
