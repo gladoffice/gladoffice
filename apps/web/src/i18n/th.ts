@@ -180,6 +180,7 @@ export default {
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
   templates: 'เทมเพลต',
   templateCount: '{n} เทมเพลต',
+  pieceCount: '{n} เพลง',
   formatsOpenSave: 'เปิดและบันทึกไฟล์ในรูปแบบต่อไปนี้: {formats}',
   formatsExportOnly: 'ส่งออกเป็นรูปแบบต่อไปนี้: {formats}',
   templateGallery: 'เทมเพลตทั้งหมด',

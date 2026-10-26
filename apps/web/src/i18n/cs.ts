@@ -187,6 +187,7 @@ export default {
   untitled_web: 'Web bez názvu',
   templates: 'Šablony',
   templateCount: 'Šablon: {n}',
+  pieceCount: 'Skladby: {n}',
   formatsOpenSave: 'Otevírá a ukládá soubory v těchto formátech: {formats}',
   formatsExportOnly: 'Exportuje do těchto formátů: {formats}',
   templateGallery: 'Všechny šablony',

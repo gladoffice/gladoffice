@@ -186,6 +186,7 @@ export default {
   untitled_web: '無題のウェブサイト',
   templates: 'テンプレート',
   templateCount: 'テンプレート{n}件',
+  pieceCount: '{n}曲',
   formatsOpenSave: '次の形式のファイルを開いて保存できます：{formats}',
   formatsExportOnly: '次の形式にエクスポートできます：{formats}',
   templateGallery: 'すべてのテンプレート',

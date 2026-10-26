@@ -190,6 +190,7 @@ export default {
   untitled_web: 'Unbenannte Website',
   templates: 'Vorlagen',
   templateCount: '{n} Vorlagen',
+  pieceCount: '{n} Stücke',
   formatsOpenSave: 'Öffnet und speichert diese Formate: {formats}',
   formatsExportOnly: 'Exportiert in diese Formate: {formats}',
   templateGallery: 'Alle Vorlagen',

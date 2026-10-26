@@ -187,6 +187,7 @@ export default {
   untitled_web: 'Naamloze website',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',
+  pieceCount: '{n} stukken',
   formatsOpenSave: 'Opent en slaat bestanden op in deze formaten: {formats}',
   formatsExportOnly: 'Exporteert naar deze formaten: {formats}',
   templateGallery: 'Alle sjablonen',

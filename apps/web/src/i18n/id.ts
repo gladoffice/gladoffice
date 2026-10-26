@@ -183,6 +183,7 @@ export default {
   untitled_web: 'Situs web tanpa judul',
   templates: 'Template',
   templateCount: '{n} template',
+  pieceCount: '{n} karya',
   formatsOpenSave: 'Membuka dan menyimpan dalam format berikut: {formats}',
   formatsExportOnly: 'Mengekspor ke format berikut: {formats}',
   templateGallery: 'Semua template',

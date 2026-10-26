@@ -207,6 +207,7 @@ export const en = {
   untitled_web: 'Untitled website',
   templates: 'Templates',
   templateCount: '{n} templates',
+  pieceCount: '{n} pieces',
   formatsOpenSave: 'Opens and saves these formats: {formats}',
   formatsExportOnly: 'Exports to these formats: {formats}',
   templateGallery: 'All templates',

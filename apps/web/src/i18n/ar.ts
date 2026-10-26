@@ -176,6 +176,7 @@ export default {
   untitled_web: 'موقع بلا عنوان',
   templates: 'قوالب',
   templateCount: '{n} قالب',
+  pieceCount: 'مقطوعات: {n}',
   formatsOpenSave: 'يفتح الملفات ويحفظها بهذه التنسيقات: {formats}',
   formatsExportOnly: 'يصدّر إلى هذه التنسيقات: {formats}',
   templateGallery: 'كل القوالب',

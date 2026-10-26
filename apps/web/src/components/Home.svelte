@@ -88,6 +88,7 @@
   // The template shelf is a separate chunk, fetched once the page is idle.
   let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()
   let counts = $state<Partial<Record<string, number>>>({})
+  let pieceCount = $state<number>()
   const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
   const formatList = $derived(
     new Intl.ListFormat(htmlLang(currentLang()), { type: 'unit', style: 'short' }),
@@ -111,6 +112,10 @@
       void import('@gladoffice/templates').then(
         ({ templateLibrary }) => (counts = templateCounts(templateLibrary.index)),
       )
+      void import('@gladoffice/music-library/files')
+        .then(({ LibraryFiles }) => new LibraryFiles().catalog())
+        .then((catalog) => (pieceCount = catalog.pieces.length))
+        .catch(() => undefined)
     }
     if ('requestIdleCallback' in window) {
       const pending = requestIdleCallback(load, { timeout: 2000 })
@@ -158,6 +163,8 @@
               >{t(`label_${id}`)}</span
             ><span class="card-description">{t(`description_${id}`)}</span>{#if counts[id]}<span
                 class="card-templates">{t('templateCount', { n: number.format(counts[id]) })}</span
+              >{:else if id === 'music' && pieceCount !== undefined}<span class="card-templates"
+                >{t('pieceCount', { n: number.format(pieceCount) })}</span
               >{/if}</button
           >
           {#if id === 'music'}

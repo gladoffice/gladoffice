@@ -190,6 +190,7 @@ export default {
   untitled_web: 'Site web sans titre',
   templates: 'Modèles',
   templateCount: '{n} modèles',
+  pieceCount: '{n} morceaux',
   formatsOpenSave: 'Ouvre et enregistre ces formats : {formats}',
   formatsExportOnly: 'Exporte vers ces formats : {formats}',
   templateGallery: 'Tous les modèles',

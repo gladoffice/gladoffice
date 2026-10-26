@@ -223,6 +223,11 @@ of its own, loaded on first open; nothing of it is in the initial shell.
 ## Shell
 
 - Home's Music card has a **Music library** corner button (like Design's size button).
+  Its count badge shows the catalogue's total number of pieces, with a translated
+  label and locale-formatted number, like the other cards' template counts. The
+  catalogue loads in Home's idle task after its first paint; neither the catalogue
+  nor the library view enters the initial bundle. Until it loads, or if it fails,
+  the badge stays absent and the library button still works.
 - `#/music-library` opens the view over whatever is shown; closing it returns to the
   address before. A page loaded at that address opens Home with the view.
 - The music editor's File menu has **Music library…**, which asks the shell
@@ -441,6 +446,12 @@ Shell and agent (`apps/web/tests/routes.test.ts`, `apps/web/tests/components/mus
 - `Open makes a new music tab from a copy, in place of the library in the history`
 - `music_library_search finds pieces by words and facets`
 - `music_library_open opens a copy in a new music tab`
+
+Home (`apps/web/tests/components/home.test.ts`):
+
+- `Home lazily shows the catalogue piece count, switches its language and opens the music library`
+- `leaving Home cancels its pending music catalogue load`
+- `a failed music count request leaves the library button working without a false count`
 
 End to end (`e2e/web/music-library.spec.ts`, Chromium):
 

@@ -187,6 +187,7 @@ export default {
   untitled_web: 'Sitio web sin título',
   templates: 'Plantillas',
   templateCount: '{n} plantillas',
+  pieceCount: '{n} piezas',
   formatsOpenSave: 'Abre y guarda estos formatos: {formats}',
   formatsExportOnly: 'Exporta a estos formatos: {formats}',
   templateGallery: 'Todas las plantillas',
