@@ -53,7 +53,7 @@ export const en = {
     'This permission is about your works. Fonts and third-party components keep their own licences.',
   templatesHeading: 'Templates',
   templatesText:
-    'GladOffice’s templates are made by its contributors with the help of AI models. The website templates of the TheGallery collection are adapted from TheGallery by Kyle Provost (MIT licence, copyright 2026 Kyle Provost), also made with the help of AI. All templates are MIT licensed, with the additional permission above for the works you make with them.',
+    'GladOffice’s templates are made by its contributors with the help of AI. The website templates of the TheGallery collection are adapted from TheGallery by Kyle Provost (MIT licence, copyright 2026 Kyle Provost), also made with the help of AI. All templates are MIT licensed, with the additional permission above for the works you make with them.',
   picturesHeading: 'Pictures',
   picturesText:
     'GladOffice’s pictures are made by its contributors with the help of AI and are dedicated to the public domain under CC0 1.0 Universal. The pictures of the TheGallery website templates are drawn from the sites’ own code and are MIT licensed: TheGallery, copyright 2026 Kyle Provost. Thank you. The full credit and licence are in {notice}.',
