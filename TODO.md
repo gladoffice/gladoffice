@@ -12,7 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Translate the seven music-library sort labels into the 19 translated UI languages and regenerate zh-TW (2026-10-26) — spec: docs/spec/music-library.md
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -47,6 +46,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Translate the seven music-library sort labels into the 19 translated UI languages and regenerate zh-TW (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Translate the new UI key `playingAudio` ("Playing audio", the tab's speaker) in all 19 translated languages, then regenerate zh-TW (Codex Sol, 2026-10-26) — spec: docs/spec/shell.md
 - [x] No trace of the old name: GladOffice no longer opens the pre-GladOffice design format (file kinds, PWA and desktop associations, shared-MIME glob, artboard rename, thumbnails, platform MIME, specs and tests removed); encrypted Docs fixtures regenerated with the password `GladOffice pässwörd 1`; 7 SVG pictures and the picture manifest's prompts say GladOffice (owner, 2026-10-26) — spec: docs/spec/editors.md
 - [x] Home's start bubbles: Docs `.docx .docm .dotx .dotm .doc .odt .rtf`, Sheets `.xlsx .xlsm .csv .tsv .xls .ods`, Slides `.pptx .glad .pptm .ppsx .ppt .odp`, Music `.musicxml .gladmusic .mid .mxl .abc`; `.midi` is an alias of `.mid` (owner, 2026-10-26) — spec: docs/spec/shell.md
