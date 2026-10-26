@@ -19,6 +19,13 @@ export default {
   slogan: 'Office gratuito direto no seu navegador, sem conta e sem rastreamento.',
   sloganNote: 'Código aberto, local (estático), IA opcional com sua própria chave.',
   openFile: 'Abrir arquivo',
+  openOrDropFile: 'Abrir ou soltar um arquivo',
+  hiddenHomeItems: 'Itens ocultos',
+  hideHomeItem: 'Ocultar {name}',
+  openHiddenItem: 'Abrir',
+  reorderHomeSection: 'Reordenar {name}',
+  moveHomeSectionUp: 'Mover {name} para cima',
+  moveHomeSectionDown: 'Mover {name} para baixo',
   startNew: 'Comece algo novo',
   label_docs: 'Documento',
   label_sheets: 'Planilha',
@@ -56,9 +63,6 @@ export default {
   emptyText: 'Crie algo novo ou abra um arquivo. Seu trabalho recente aparecerá aqui.',
   recentUnavailable:
     'Os arquivos recentes não estão disponíveis. Você ainda pode criar ou abrir um arquivo.',
-  dropTitle: 'Um lugar para todos os seus arquivos',
-  dropText: 'Solte um documento em qualquer lugar para abri-lo. {formats}.',
-  browseFiles: 'Procurar arquivos',
   clearHistory: 'Limpar histórico',
   clearHistoryTitle: 'Limpar os arquivos recentes?',
   clearHistoryText:

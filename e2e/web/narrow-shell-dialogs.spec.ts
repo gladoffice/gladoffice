@@ -109,7 +109,7 @@ test('Shell phone file picker notices and close confirmation handle long names',
 }) => {
   const name = `${'PhoneLongFilename'.repeat(9)}.txt`
   const chooser = page.waitForEvent('filechooser')
-  await clickReachable(page.getByRole('button', { name: 'Open file', exact: false }))
+  await clickReachable(page.getByRole('button', { name: 'Open or drop a file', exact: false }))
   await (
     await chooser
   ).setFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('Phone original') })
@@ -163,7 +163,7 @@ test('Shell phone custom sizes and save formats remain usable', async ({ page },
 
 test('Shell phone save continuation and clear history can be cancelled', async ({ page }) => {
   const chooser = page.waitForEvent('filechooser')
-  await clickReachable(page.getByRole('button', { name: 'Open file', exact: false }))
+  await clickReachable(page.getByRole('button', { name: 'Open or drop a file', exact: false }))
   await (
     await chooser
   ).setFiles({ name: 'phone.md', mimeType: 'text/markdown', buffer: Buffer.from('# Phone') })

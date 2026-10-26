@@ -19,6 +19,13 @@ export default {
   slogan: '브라우저에서 바로 쓰는 무료 오피스. 계정 없이, 추적 없이.',
   sloganNote: '오픈 소스, 로컬(정적) 실행, 원하면 내 키로 AI 사용.',
   openFile: '파일 열기',
+  openOrDropFile: '파일 열기 또는 끌어다 놓기',
+  hiddenHomeItems: '숨긴 항목',
+  hideHomeItem: '{name} 숨기기',
+  openHiddenItem: '열기',
+  reorderHomeSection: '{name} 순서 변경',
+  moveHomeSectionUp: '{name} 위로 이동',
+  moveHomeSectionDown: '{name} 아래로 이동',
   startNew: '새로 시작하기',
   label_docs: '문서',
   label_sheets: '스프레드시트',
@@ -56,9 +63,6 @@ export default {
   emptyText: '새로 만들거나 파일을 여세요. 최근 작업이 여기에 표시됩니다.',
   recentUnavailable:
     '최근 파일을 사용할 수 없습니다. 파일을 만들거나 여는 것은 계속할 수 있습니다.',
-  dropTitle: '모든 파일을 위한 공간',
-  dropText: '문서를 아무 곳에나 끌어다 놓으면 열립니다. {formats}를 지원합니다.',
-  browseFiles: '파일 찾아보기',
   clearHistory: '기록 지우기',
   clearHistoryTitle: '최근 파일을 지울까요?',
   clearHistoryText:

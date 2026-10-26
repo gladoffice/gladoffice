@@ -9,8 +9,6 @@ import {
   installEntryVisible,
   installHintVisible,
   isStandalone,
-  readHintDismissed,
-  writeHintDismissed,
   type Browser,
   type Guide,
 } from '../install'
@@ -31,12 +29,11 @@ export const install = $state<{
   /** the browser's install prompt, kept until used */
   prompt: InstallPromptEvent | undefined
   installed: boolean
-  hintDismissed: boolean
   /** the guide dialog is open */
   open: boolean
   /** Safari outside the installed app: recovery copies last 7 days without a visit */
   copiesExpire: boolean
-}>({ prompt: undefined, installed: false, hintDismissed: false, open: false, copiesExpire: false })
+}>({ prompt: undefined, installed: false, open: false, copiesExpire: false })
 
 let guide: Guide = 'chromium'
 let browser: Browser = 'other'
@@ -47,7 +44,6 @@ const updateCopiesExpire = () => {
 /** Start listening as early as possible: Chromium fires the prompt event once, soon after load. */
 export function watchInstall(): void {
   install.installed = standalone()
-  install.hintDismissed = readHintDismissed(() => localStorage)
   const detected = detectPlatform(navigator)
   guide = guideFor(detected)
   browser = detected.browser
@@ -71,15 +67,10 @@ export const installHintShown = (): boolean =>
   installHintVisible({
     app: platform.app,
     standalone: install.installed,
-    dismissed: install.hintDismissed,
+    dismissed: false,
     guide,
     prompt: Boolean(install.prompt),
   })
-
-export function dismissInstallHint(): void {
-  install.hintDismissed = true
-  writeHintDismissed(() => localStorage)
-}
 
 /** Ask the browser to install; true when the reader accepted. */
 export async function promptInstall(): Promise<boolean> {

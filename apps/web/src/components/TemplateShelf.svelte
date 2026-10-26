@@ -2,6 +2,7 @@
 <script lang="ts">
   // Loaded after first paint: the template catalogue and gallery never weigh on
   // the shell's initial bundle.
+  import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
   import '@gladoffice/artboard/styles.css'
   import {
@@ -28,6 +29,8 @@
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, createTab } from '../lib/workspace.svelte'
+
+  let { visible = true, sectionTools }: { visible?: boolean; sectionTools?: Snippet } = $props()
 
   // One template from each of the featured categories, one scrolling row, taking turns
   // by the local date (docs/spec/shell.md, Home › Templates › Home strip); the same
@@ -250,25 +253,40 @@
 
 {#snippet searchBox()}
   <form class="template-search" role="search" onsubmit={submitSearch}>
-    <label class="search-field"
-      >{@html icon('search')}<input
+    <div class="search-field">
+      <input
         id="template-search"
         type="search"
         enterkeyhint="search"
         placeholder={t('searchTemplates')}
         aria-label={t('searchTemplates')}
         bind:value={search}
-      /></label
-    >
+      /><button
+        type="submit"
+        class="icon-button"
+        aria-label={t('searchTemplates')}
+        title={t('searchTemplates')}>{@html icon('search')}</button
+      >
+    </div>
   </form>
 {/snippet}
 
 <svelte:window onhashchange={hashChanged} />
 
 {#await language}
-  <div class="templates-placeholder" aria-hidden="true"></div>
+  <div
+    class="templates-placeholder"
+    data-home-section="templates"
+    hidden={!visible}
+    aria-hidden="true"
+  ></div>
 {:then}
-  <section class="templates-section gladoffice-artboard" aria-label={t('templates')}>
+  <section
+    class="templates-section gladoffice-artboard"
+    data-home-section="templates"
+    hidden={!visible}
+    aria-label={t('templates')}
+  >
     <TemplateStrip
       title={t('templates')}
       {items}
@@ -278,6 +296,7 @@
       onSeeAll={() => seeAll()}
       {chips}
       onCategory={seeAll}
+      titleTools={sectionTools}
       headingTools={searchBox}
     />
   </section>

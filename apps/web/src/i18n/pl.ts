@@ -20,6 +20,13 @@ export default {
   sloganNote:
     'Otwarty kod źródłowy, działanie lokalne (strona statyczna), opcjonalna AI z własnym kluczem.',
   openFile: 'Otwórz plik',
+  openOrDropFile: 'Otwórz lub upuść plik',
+  hiddenHomeItems: 'Ukryte elementy',
+  hideHomeItem: 'Ukryj {name}',
+  openHiddenItem: 'Otwórz',
+  reorderHomeSection: 'Zmień kolejność: {name}',
+  moveHomeSectionUp: 'Przenieś w górę: {name}',
+  moveHomeSectionDown: 'Przenieś w dół: {name}',
   startNew: 'Zacznij coś nowego',
   label_docs: 'Dokument',
   label_sheets: 'Arkusz kalkulacyjny',
@@ -56,9 +63,6 @@ export default {
   emptyTitle: 'Twój następny projekt zaczyna się tutaj',
   emptyText: 'Utwórz coś nowego lub otwórz plik. Tutaj pojawią się Twoje ostatnie prace.',
   recentUnavailable: 'Ostatnie pliki są niedostępne. Nadal możesz utworzyć lub otworzyć plik.',
-  dropTitle: 'Miejsce na wszystkie Twoje pliki',
-  dropText: 'Upuść dokument w dowolnym miejscu, aby go otworzyć. {formats}.',
-  browseFiles: 'Przeglądaj pliki',
   clearHistory: 'Wyczyść historię',
   clearHistoryTitle: 'Wyczyścić ostatnie pliki?',
   clearHistoryText:

@@ -19,6 +19,13 @@ export default {
   slogan: 'Ofimática gratuita directamente en tu navegador, sin cuenta y sin rastreo.',
   sloganNote: 'Código abierto, local (estático), IA opcional con tu propia clave.',
   openFile: 'Abrir archivo',
+  openOrDropFile: 'Abrir o soltar un archivo',
+  hiddenHomeItems: 'Elementos ocultos',
+  hideHomeItem: 'Ocultar {name}',
+  openHiddenItem: 'Abrir',
+  reorderHomeSection: 'Reordenar {name}',
+  moveHomeSectionUp: 'Subir {name}',
+  moveHomeSectionDown: 'Bajar {name}',
   startNew: 'Empieza algo nuevo',
   label_docs: 'Documento',
   label_sheets: 'Hoja de cálculo',
@@ -56,9 +63,6 @@ export default {
   emptyText: 'Crea algo nuevo o abre un archivo. Tu trabajo reciente aparecerá aquí.',
   recentUnavailable:
     'Los archivos recientes no están disponibles. Aun así puedes crear o abrir un archivo.',
-  dropTitle: 'Un lugar para todos tus archivos',
-  dropText: 'Suelta un documento en cualquier lugar para abrirlo. {formats}.',
-  browseFiles: 'Explorar archivos',
   clearHistory: 'Borrar historial',
   clearHistoryTitle: '¿Borrar los archivos recientes?',
   clearHistoryText:

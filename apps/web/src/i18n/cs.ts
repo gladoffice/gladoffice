@@ -20,6 +20,13 @@ export default {
   sloganNote:
     'Otevřený zdrojový kód, místní provoz (statický web), volitelná AI s vlastním klíčem.',
   openFile: 'Otevřít soubor',
+  openOrDropFile: 'Otevřít nebo přetáhnout soubor',
+  hiddenHomeItems: 'Skryté položky',
+  hideHomeItem: 'Skrýt {name}',
+  openHiddenItem: 'Otevřít',
+  reorderHomeSection: 'Změnit pořadí: {name}',
+  moveHomeSectionUp: 'Posunout nahoru: {name}',
+  moveHomeSectionDown: 'Posunout dolů: {name}',
   startNew: 'Začněte něco nového',
   label_docs: 'Dokument',
   label_sheets: 'Tabulka',
@@ -57,9 +64,6 @@ export default {
   emptyText: 'Vytvořte něco nového nebo otevřete soubor. Zde se zobrazí vaše nedávná práce.',
   recentUnavailable:
     'Nedávné soubory nejsou k dispozici. Soubor můžete stále vytvořit nebo otevřít.',
-  dropTitle: 'Místo pro všechny vaše soubory',
-  dropText: 'Přetáhněte dokument kamkoli a otevře se. {formats}.',
-  browseFiles: 'Procházet soubory',
   clearHistory: 'Vymazat historii',
   clearHistoryTitle: 'Vymazat nedávné soubory?',
   clearHistoryText:
