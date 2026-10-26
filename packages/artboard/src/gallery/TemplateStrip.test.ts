@@ -43,6 +43,23 @@ const library: TemplateLibrary = {
 }
 
 describe('TemplateStrip', () => {
+  it('See all opens the gallery with a decorative SVG arrow', async () => {
+    const onSeeAll = vi.fn()
+    render(TemplateStrip, {
+      title: 'Templates',
+      items,
+      library,
+      onPreview: vi.fn(),
+      total: 9131,
+      onSeeAll,
+    })
+    const button = screen.getByRole('button', { name: 'See all 9131', exact: true })
+    expect(button.textContent).not.toContain('→')
+    expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    await fireEvent.click(button)
+    expect(onSeeAll).toHaveBeenCalledOnce()
+  })
+
   it('shows one row of equal-height cards', () => {
     const { container } = render(TemplateStrip, {
       title: 'Templates',

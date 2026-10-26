@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { render } from 'svelte/server'
 import { loadTopBar } from '../config/topbar-renderer'
 import {
+  decorateExternalLinks,
   CLOUDFLARE_PRIVACY,
   CONTACT,
   CONVERTER_BUILD,
@@ -47,6 +48,12 @@ const unescape = (text: string) =>
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
+
+// Credit matching is checked separately from the icon and accessible description above.
+const withoutExternalHints = (html: string) =>
+  html
+    .replace(/ aria-describedby="site-external-link-hint"/g, '')
+    .replace(/<svg class="site-external-icon"[\s\S]*?<\/svg>/g, '')
 
 const creditDestinations = [
   ['Svelte', 'https://svelte.dev/'],
@@ -301,15 +308,60 @@ describe('site pages', () => {
 
   it('all static page external links open safely in a new tab', () => {
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
-      const dom = new JSDOM(html)
-      for (const a of dom.window.document.querySelectorAll<HTMLAnchorElement>(
-        'a[href^="https:"], a[href^="mailto:"]',
-      )) {
+      const dom = new JSDOM(html, { url: new URL(file, options.siteUrl).href })
+      for (const a of dom.window.document.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+        if (!/^https?:$/.test(a.protocol) || a.origin === new URL(options.siteUrl).origin) continue
         expect(a.target, `${file}: ${a.href}`).toBe('_blank')
-        expect(a.rel, `${file}: ${a.href}`).toBe('noopener noreferrer')
+        expect([...a.relList], `${file}: ${a.href}`).toEqual(['noopener', 'noreferrer'])
       }
       dom.window.close()
     }
+  })
+
+  it('static page external text links have a decorative icon and all external links have a localized new-tab hint', () => {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
+      const lang = (file.includes('/') ? file.split('/')[0] : 'en') as Lang
+      const dom = new JSDOM(html, { url: new URL(file, options.siteUrl).href })
+      const doc = dom.window.document
+      const links = [...doc.querySelectorAll<HTMLAnchorElement>('a[href]')].filter(
+        (a) => /^https?:$/.test(a.protocol) && a.origin !== new URL(options.siteUrl).origin,
+      )
+      expect(links.length, file).toBeGreaterThan(0)
+      for (const a of links) {
+        if (a.closest('main')) {
+          const svg = a.lastElementChild!
+          expect(svg.classList.contains('site-external-icon'), a.href).toBe(true)
+          expect(svg.getAttribute('aria-hidden'), a.href).toBe('true')
+          expect(svg.getAttribute('stroke'), a.href).toBe('currentColor')
+        } else {
+          expect(a.querySelector('.site-external-icon'), a.href).toBeNull()
+          expect(a.querySelectorAll('svg'), a.href).toHaveLength(1)
+        }
+        const hint = doc.getElementById(a.getAttribute('aria-describedby')!)!
+        expect(hint.textContent, a.href).toBe(SITE_DICTIONARIES[lang]!.opensInNewTab)
+        expect(hint.classList.contains('site-link-hint')).toBe(true)
+      }
+      dom.window.close()
+    }
+  })
+
+  it('external-link decoration preserves same-origin and mailto navigation', () => {
+    const html =
+      '<body><main><a href="/privacy">Privacy</a><a href="https://gladoffice.com/about">About</a><a href="mailto:contact@gladoffice.com">Email</a><a href="#credits">Credits</a><a href="http://example.org/help">Help</a><a href="//example.org/guide">Guide</a></main></body>'
+    const dom = new JSDOM(decorateExternalLinks(html, en, options.siteUrl))
+    const anchors = [...dom.window.document.querySelectorAll('a')]
+    expect(
+      anchors
+        .slice(0, 4)
+        .map((a) => a.outerHTML)
+        .join(''),
+    ).toBe(html.slice(12, html.indexOf('<a href="http:')))
+    for (const a of anchors.slice(4)) {
+      expect(a.target).toBe('_blank')
+      expect(a.rel).toBe('noopener noreferrer')
+      expect(a.querySelector('svg')).not.toBeNull()
+    }
+    dom.window.close()
   })
 
   it('every page language has every English key with the same placeholders', () => {
@@ -411,7 +463,7 @@ describe('site pages', () => {
   it('the Licences page links named projects, licences and organisations to their official sites in every page language', () => {
     for (const lang of siteLangs()) {
       const file = `${sitePagePath('licenses', lang, siteLangs())}.html`
-      const main = files[file]!.match(/<main>([\s\S]*?)<\/main>/)![1]!
+      const main = withoutExternalHints(files[file]!).match(/<main>([\s\S]*?)<\/main>/)![1]!
       for (const [name, url] of creditDestinations) {
         expect(main, `${file}: ${name}`).toContain(
           `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`,
@@ -445,7 +497,7 @@ describe('site pages', () => {
         },
       },
     })
-    const html = rendered['licenses.html']!
+    const html = withoutExternalHints(rendered['licenses.html']!)
     const paragraph = html.match(/<p>[\s\S]*?<\/p>/)![0]!
     expect(paragraph).toContain(
       '<a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT</a> &amp; &lt;<a href="https://react.dev/" target="_blank" rel="noopener noreferrer">React</a>&gt; &quot;<a href="https://svelte.dev/" target="_blank" rel="noopener noreferrer">Svelte</a>&quot;',

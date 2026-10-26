@@ -247,6 +247,14 @@ the sites of TheGallery (https://github.com/GuyWithTwoCats/TheGallery, MIT, Copy
   an SVG drawing snapshotted in its final state with its text and line work removed),
   `license: "MIT"` with a `credit` in `assets/manifest.json`.
 
+Benthica (2026-10-26): `website-benthica-tg06` rebuilds all seventeen entries in four
+responsive chapters. `assets/src/benthica-*.html` adapts its `js/sea.js` and
+`js/creatures.js`: seeded random calls, imports inlined, and single text-free layers
+rendered at fixed frames, with separate phone compositions. Native elements replace
+the instrument labels and depth tape. Crew identifiers replace personal names; the
+archive footer describes stored readings. All fifteen pictures retain the site's MIT
+credit in the asset manifest; no source-site JavaScript executes in the template.
+
 ## PDF editor assets (apps/pdf/assets)
 
 - `fonts/RareHan.ttf.gz`: GladOffice's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.

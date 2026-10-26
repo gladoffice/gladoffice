@@ -568,6 +568,9 @@
 .gladoffice-artboard .inline-block {
     display: inline-block;
   }
+.gladoffice-artboard .inline-flex {
+    display: inline-flex;
+  }
 .gladoffice-artboard .table {
     display: table;
   }

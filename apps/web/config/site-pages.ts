@@ -92,6 +92,29 @@ const link = (href: string, text: string) => {
   return `<a href="${escape(href)}"${attrs}>${escape(text)}</a>`
 }
 
+/** Apply the site link treatment after translated placeholders and credit links render. */
+export function decorateExternalLinks(html: string, strings: SiteStrings, siteUrl: string): string {
+  const origin = new URL(siteUrl).origin
+  const externalIcon =
+    '<svg class="site-external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7"/></svg>'
+  return html
+    .replace(/<main\b[^>]*>[\s\S]*?<\/main>/g, (main) =>
+      main.replace(
+        /<a\b([^>]*\bhref="([^"]*)"[^>]*)>([\s\S]*?)<\/a>/g,
+        (anchor, attrs: string, href: string, content: string) => {
+          const url = new URL(href, siteUrl)
+          if (!/^https?:$/.test(url.protocol) || url.origin === origin) return anchor
+          const kept = attrs.replace(/\s(?:target|rel)="[^"]*"/g, '')
+          return `<a${kept} target="_blank" rel="noopener noreferrer" aria-describedby="site-external-link-hint">${content}${externalIcon}</a>`
+        },
+      ),
+    )
+    .replace(
+      '</body>',
+      `<span class="site-link-hint" id="site-external-link-hint">${escape(strings.opensInNewTab)}</span>\n</body>`,
+    )
+}
+
 // Official homepages and sources from installed package metadata, NOTICE and upstream sites.
 const CREDIT_LINKS: Record<string, string> = {
   Svelte: 'https://svelte.dev/',
@@ -463,7 +486,11 @@ export async function notFoundFiles(options: SiteOptions): Promise<Record<string
   return Object.fromEntries(
     langs.map((lang) => [
       lang === 'en' ? '404.html' : `${lang}/404.html`,
-      renderNotFound(lang, langs, dictionaries[lang]!, css, component, options.version, theme),
+      decorateExternalLinks(
+        renderNotFound(lang, langs, dictionaries[lang]!, css, component, options.version, theme),
+        dictionaries[lang]!,
+        options.siteUrl,
+      ),
     ]),
   )
 }
@@ -478,15 +505,10 @@ export async function sitePageFiles(options: SiteOptions): Promise<Record<string
   const files: Record<string, string> = {}
   for (const lang of langs)
     for (const page of SITE_PAGES)
-      files[`${sitePagePath(page, lang, langs)}.html`] = renderPage(
-        page,
-        lang,
-        langs,
+      files[`${sitePagePath(page, lang, langs)}.html`] = decorateExternalLinks(
+        renderPage(page, lang, langs, dictionaries[lang]!, options, css, component, theme),
         dictionaries[lang]!,
-        options,
-        css,
-        component,
-        theme,
+        options.siteUrl,
       )
   return files
 }

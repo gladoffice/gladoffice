@@ -7,6 +7,7 @@ export const en = {
   navAbout: 'About',
   navPrivacy: 'Privacy',
   navLicenses: 'Licences & credits',
+  opensInNewTab: 'opens in a new tab',
 
   // Not found (404.html)
   notFoundTitle: 'Page not found',

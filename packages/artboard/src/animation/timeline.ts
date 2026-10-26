@@ -61,7 +61,7 @@ export interface Step {
   /** a By Paragraph build's second and later paragraphs */
   more?: true
   /** a count up: the number as written and the frames shown in its place (countup.ts) */
-  count?: { number: string; frames: string[] }
+  count?: { number: string; frames: string[]; over?: 'page' }
   /** what the effect does (registry.ts) */
   kind?: MotionKind
   /** keyframes relative to the target at rest, with explicit ends (frame.ts) */

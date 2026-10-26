@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { t } from '../i18n/runtime.svelte'
+  import { htmlLang } from '@gladoffice/i18n'
+  import { currentLang, t } from '../i18n/runtime.svelte'
   import type { HomeItem } from '../home-layout'
 
   let {
@@ -18,6 +19,11 @@
   let trigger: HTMLButtonElement
   let wasOpen = false
   let closeTimer: number | undefined
+  const label = $derived(
+    t('hiddenHomeItemsCount', {
+      count: new Intl.NumberFormat(htmlLang(currentLang())).format(items.length),
+    }),
+  )
   onDestroy(() => clearTimeout(closeTimer))
 
   function outside(event: PointerEvent): void {
@@ -52,8 +58,7 @@
   <button
     class="icon-button hidden-items-trigger"
     bind:this={trigger}
-    aria-label={t('hiddenHomeItems')}
-    title={t('hiddenHomeItems')}
+    title={label}
     aria-expanded={open}
     aria-controls="home-hidden-items"
     onfocus={() => {
@@ -74,7 +79,7 @@
       ><path
         d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2A10.8 10.8 0 0 1 12 5c6 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6 6.1A20 20 0 0 0 2 12s4 7 10 7a11 11 0 0 0 5-1.3"
       /></svg
-    ></button
+    ><span>{label}</span></button
   >
   <div id="home-hidden-items" class="hidden-items-dropdown" hidden={!open}>
     <strong class="hidden-items-title">{t('hiddenHomeItems')}</strong>

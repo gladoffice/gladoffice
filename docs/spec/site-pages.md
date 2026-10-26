@@ -43,6 +43,14 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   licences, organisations and sources. These are links only; no external resource loads.
   GenOffice and Genspark appear only as attribution on Licences & credits. The former
   brand and internal project names never appear in public notices or UI.
+  Every HTTP or HTTPS link to another origin opens with `target="_blank"`
+  and `rel="noopener noreferrer"`, including the GitHub control, translated
+  placeholders and the Licences name-to-URL map. Only text links in page content
+  have a small inline SVG external-link icon after their content (`currentColor`,
+  `aria-hidden="true"`); top-bar icon links keep their single existing icon. Every
+  external link has the localized accessible description "opens in a new tab". Link colours
+  inherit the page's theme tokens. Same-origin and `mailto:` links keep their
+  existing navigation. This also applies to every localized 404 page.
 
 ## Theme controls
 
@@ -206,12 +214,16 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `the head script applies the saved or system theme before the body and toggles persistently`
 - `the theme toggle works when storage is unavailable`
 - `all static page external links open safely in a new tab`
+- `static page external text links have a decorative icon and all external links have a localized new-tab hint`
+- `external-link decoration preserves same-origin and mailto navigation`
 - `the privacy page ends with its date in the page language`
 - `the app links a page in the interface language or else in English`
 - `each page language has a 404 page with root-absolute links home and noindex`
 
 Browser (`e2e/web/site-pages.spec.ts`):
 
+- `built site pages keep every external link safe and describe the new tab`
+- `following a static external link opens a new tab and keeps the page in place`
 - `About, Privacy and Licences open in English, Chinese and Traditional Chinese with no third-party request`
 - `the About dialog links all three pages in the interface language`
 - `the Home panel's footer links all three pages in the interface language`

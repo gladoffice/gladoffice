@@ -8,37 +8,16 @@
     last,
     onMove,
     onHide,
-    onDrag,
   }: {
     name: string
     first: boolean
     last: boolean
     onMove: (direction: -1 | 1) => void
     onHide: (keyboard: boolean) => void
-    onDrag: (event: DragEvent) => void
   } = $props()
 </script>
 
 <div class="home-section-tools">
-  <button
-    class="icon-button section-drag"
-    draggable="true"
-    aria-label={t('reorderHomeSection', { name })}
-    title={t('reorderHomeSection', { name })}
-    ondragstart={onDrag}
-  >
-    <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
-      ><circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" /><circle
-        cx="9"
-        cy="12"
-        r="1.5"
-      /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="19" r="1.5" /><circle
-        cx="15"
-        cy="19"
-        r="1.5"
-      /></svg
-    >
-  </button>
   <button
     class="icon-button"
     aria-label={t('moveHomeSectionUp', { name })}

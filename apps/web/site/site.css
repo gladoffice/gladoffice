@@ -24,6 +24,20 @@ a {
   color: var(--site-link);
   text-underline-offset: 2px;
 }
+.site-external-icon {
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-start: 0.2em;
+}
+.site-link-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 a:focus-visible,
 summary:focus-visible,
 button:focus-visible {

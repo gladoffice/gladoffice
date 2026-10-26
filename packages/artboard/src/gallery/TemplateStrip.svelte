@@ -116,10 +116,23 @@
           {#if onSeeAll}
             <button
               type="button"
+              data-see-all
               onclick={onSeeAll}
-              class="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
             >
-              {total ? t('See all {count}', { count: total }) : t('See all')} →
+              {total ? t('See all {count}', { count: total }) : t('See all')}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="rtl:-scale-x-100"><path d="M5 12h14m-7-7 7 7-7 7" /></svg
+              >
             </button>
           {/if}
         </div>

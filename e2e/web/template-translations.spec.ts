@@ -19,7 +19,7 @@ const french = JSON.parse(readFileSync(join(root, 'translations', 'fr', `${id}.j
 const body = french.texts['p1/e113']!.replace(/\s+/g, ' ').split(' ').slice(0, 3).join(' ')
 
 async function galleryCard(page: Page, name: string) {
-  await page.locator('.templates-section').getByRole('button', { name: /→/ }).click()
+  await page.locator('.templates-section').locator('[data-see-all]').click()
   const gallery = page.locator('#template-gallery')
   await expect(gallery).toBeVisible()
   await gallery.locator('input').first().fill('Atlas')

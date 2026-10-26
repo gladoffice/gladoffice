@@ -138,6 +138,7 @@
       href="https://github.com/gladoffice/gladoffice"
       target="_blank"
       rel="noopener noreferrer"
+      aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
       aria-label={labels.github}
       title={labels.github}>{@html githubMark()}</a
     >
