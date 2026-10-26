@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/site-pages.md: the static site pages the build writes.
 import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
-import { LANGS, type Lang } from '@gladoffice/i18n'
+import { htmlDir, htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
+import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import {
   CLOUDFLARE_PRIVACY,
@@ -19,6 +21,9 @@ import {
 } from '../config/site-pages'
 import { SITE_DICTIONARIES, type SiteStrings } from '../site'
 import { en } from '../site/en'
+import { headersForPath, parseStaticHeaders } from '../config/static-headers'
+import { icon } from '../src/icons'
+import { gladofficeLogo } from '../src/logo'
 import { sitePagePath } from '../src/site-links'
 
 const options = { version: '1.2.3 (abc1234)', siteUrl: 'https://gladoffice.com/' }
@@ -34,6 +39,19 @@ const unescape = (text: string) =>
     .replace(/&quot;/g, '"')
 
 describe('site pages', () => {
+  it('the site CSP allows only the exact inline language-menu script', () => {
+    const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
+    for (const [file, html] of Object.entries({ ...files, ...notFoundFiles(options) })) {
+      const script = html.match(/<script>([\s\S]*?)<\/script>/)![1]!
+      const hash = createHash('sha256').update(script).digest('base64')
+      const policy = headersForPath(rules, `/${file}`)['Content-Security-Policy']!
+      const allowed = policy.match(/script-src ([^;]+)/)![1]!
+      expect(allowed, file).toContain(`'sha256-${hash}'`)
+      expect(allowed, file).not.toContain("'unsafe-inline'")
+      expect(headersForPath(rules, '/missing/deep/path')['Content-Security-Policy']).toBe(policy)
+    }
+  })
+
   it('every page language has every English key with the same placeholders', () => {
     for (const [lang, strings] of Object.entries(SITE_DICTIONARIES)) {
       expect(Object.keys(strings).sort(), lang).toEqual(Object.keys(en).sort())
@@ -140,9 +158,9 @@ describe('site pages', () => {
     expect(files['privacy.html']).not.toContain('LibreOffice')
   })
 
-  it('pages need no script and reserve upstream attribution for Licences', () => {
+  it('pages need no external script and reserve upstream attribution for Licences', () => {
     for (const [file, html] of Object.entries(files)) {
-      expect(html, file).not.toMatch(/<script|\son[a-z]+=/i)
+      expect(html, file).not.toMatch(/<script[^>]+src=|\son[a-z]+=/i)
       expect(html, file).not.toMatch(/gladoffice|one\s*true\s*pdf|artboard/i)
       if (!file.endsWith('licenses.html'))
         expect(html, file).not.toMatch(/genoffice|genspark|gladoffice-pdf|artboard/i)
@@ -152,6 +170,136 @@ describe('site pages', () => {
       )
     }
     expect(files['about.html']).toContain('Version 1.2.3 (abc1234)')
+  })
+
+  it("the site language dropdown uses Home's icon and links to the same page in every page language", () => {
+    const allFiles = { ...files, ...notFoundFiles(options) }
+    for (const [file, html] of Object.entries(allFiles)) {
+      const dom = new JSDOM(html, { url: `https://gladoffice.com/${file}` })
+      const document = dom.window.document
+      const menu = document.querySelector<HTMLDetailsElement>('details.language-menu')!
+      expect(menu, file).not.toBeNull()
+      const summary = menu.querySelector('summary.language-button')!
+      expect(
+        summary.firstElementChild!.isEqualNode(JSDOM.fragment(icon('language')).firstChild),
+        file,
+      ).toBe(true)
+      expect(
+        document
+          .querySelector('.site-logo')!
+          .firstElementChild!.isEqualNode(JSDOM.fragment(gladofficeLogo).firstChild),
+        file,
+      ).toBe(true)
+      expect(menu.open, file).toBe(false)
+      // Native disclosure and real links also work without running the inline script.
+      ;(summary as HTMLElement).click()
+      expect(menu.open, file).toBe(true)
+      const links = [...menu.querySelectorAll<HTMLAnchorElement>('.language-list a')]
+      expect(
+        links.map((a) => a.hreflang),
+        file,
+      ).toEqual(['en', 'zh-CN', 'zh-TW'])
+      const page = file.split('/').pop()!
+      for (const [index, other] of siteLangs().entries()) {
+        const target = `${other === 'en' ? '' : `${other}/`}${page}`
+        expect(new URL(links[index]!.href).pathname, file).toBe(`/${target}`)
+        expect(allFiles[target], `${file} -> ${target}`).toBeDefined()
+        expect(links[index]!.lang, file).toBe(htmlLang(other))
+        expect(links[index]!.dir, file).toBe(htmlDir(other))
+      }
+      expect(menu.querySelectorAll('[aria-current="true"]'), file).toHaveLength(1)
+      expect(document.querySelector('.site-footer'), file).toBeNull()
+      dom.window.close()
+    }
+  })
+
+  it('the site language dropdown opens by hover and keyboard and dismisses like Home', async () => {
+    const dom = new JSDOM(files['about.html']!, {
+      url: 'https://gladoffice.com/about',
+      runScripts: 'dangerously',
+    })
+    const { document, Event, KeyboardEvent, MouseEvent } = dom.window
+    const menu = document.querySelector<HTMLDetailsElement>('.language-menu')!
+    const summary = menu.querySelector<HTMLElement>('summary')!
+    const links = [...menu.querySelectorAll<HTMLAnchorElement>('.language-list a')]
+    menu.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }))
+    expect(menu.open).toBe(true)
+    summary.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+    expect(menu.open).toBe(true)
+    menu.dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType: 'mouse' }))
+    await new Promise((resolve) => dom.window.setTimeout(resolve, 280))
+    expect(menu.open).toBe(false)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    summary.focus()
+    expect(menu.open).toBe(true)
+    const press = (key: string) =>
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      )
+    press('ArrowDown')
+    expect(document.activeElement).toBe(links[0])
+    press('End')
+    expect(document.activeElement).toBe(links.at(-1))
+    press('Home')
+    expect(document.activeElement).toBe(links[0])
+    press('ArrowUp')
+    expect(document.activeElement).toBe(links.at(-1))
+    press('Escape')
+    expect(menu.open).toBe(false)
+    expect(document.activeElement).toBe(summary)
+    menu.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'touch' }))
+    summary.click()
+    expect(menu.open).toBe(true)
+    document.body.dispatchEvent(
+      Object.assign(new Event('pointerdown', { bubbles: true }), { pointerType: 'touch' }),
+    )
+    expect(menu.open).toBe(false)
+    summary.click()
+    document.querySelector<HTMLElement>('.site-logo')!.focus()
+    expect(menu.open).toBe(false)
+    dom.window.close()
+  })
+
+  it('the 404 language dropdown resolves local files without changing deployed root links', () => {
+    const pages = notFoundFiles(options)
+    for (const [file, html] of Object.entries(pages)) {
+      const dom = new JSDOM(html, {
+        url: `file:///site/${file}`,
+        runScripts: 'dangerously',
+      })
+      const links = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('.language-list a')]
+      expect(links, file).toHaveLength(siteLangs().length)
+      for (const [index, other] of siteLangs().entries()) {
+        const target = `${other === 'en' ? '' : `${other}/`}404.html`
+        expect(html, file).toContain(`href="/${target}"`)
+        expect(links[index]!.href, file).toBe(`file:///site/${target}`)
+      }
+      dom.window.close()
+    }
+  })
+
+  it('the site language dropdown supports all app languages and both text directions', () => {
+    const dictionaries = Object.fromEntries(LANGS.map((lang) => [lang, en]))
+    const pages = {
+      ...sitePageFiles({ ...options, dictionaries }),
+      ...notFoundFiles({ ...options, dictionaries }),
+    }
+    for (const [file, html] of Object.entries(pages)) {
+      const lang = (file.includes('/') ? file.split('/')[0] : 'en') as Lang
+      const dom = new JSDOM(html)
+      const document = dom.window.document
+      expect(document.documentElement.dir, file).toBe(htmlDir(lang))
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.language-list a')]
+      expect(
+        links.map((a) => a.lang),
+        file,
+      ).toEqual(LANGS.map(htmlLang))
+      expect(
+        links.map((a) => a.dir),
+        file,
+      ).toEqual(LANGS.map(htmlDir))
+      dom.window.close()
+    }
   })
 
   it('the Licences page explains permissions, assets, music and credits in every page language', () => {
@@ -261,7 +409,7 @@ describe('site pages', () => {
     expect(sitePagePath('licenses', 'zh-TW', langs)).toBe('zh-TW/licenses')
   })
 
-  it('each page language has a 404 page with root-absolute links home, no script and noindex', () => {
+  it('each page language has a 404 page with root-absolute links home and noindex', () => {
     const langs = siteLangs()
     const pages = notFoundFiles(options)
     expect(Object.keys(pages).sort()).toEqual(
@@ -277,7 +425,9 @@ describe('site pages', () => {
       expect(html, file).toContain(`<a href="/">${strings.openApp}</a>`)
       expect(html, file).toContain(`<h1>${strings.notFoundTitle}</h1>`)
       expect(html, file).toContain('<meta name="robots" content="noindex">')
-      expect(html, file).not.toMatch(/rel="canonical"|hreflang|<script|\son[a-z]+=/i)
+      expect(html, file).not.toMatch(
+        /rel="canonical"|<link[^>]+hreflang|<script[^>]+src=|\son[a-z]+=/i,
+      )
       expect(html, file).toMatch(/@media \(prefers-color-scheme: dark\)/)
       expect(html, file).not.toMatch(/url\(\s*['"]?(?:https?:)?\/\/|@import|<img|<iframe/)
     }

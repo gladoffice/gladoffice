@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+/* global document, window */
+// Enhance the native disclosure with Home's hover and keyboard behaviour.
+;(() => {
+  const menu = document.querySelector('.language-menu')
+  const button = menu.querySelector('summary')
+  const links = [...menu.querySelectorAll('.language-list a')]
+  let pointer = 'mouse'
+  let returning = false
+  let closeTimer
+
+  // A deployed 404 can be served at any depth; local files have a known parent.
+  if (window.location.protocol === 'file:') {
+    for (const link of links) {
+      if (link.dataset.fileHref) link.setAttribute('href', link.dataset.fileHref)
+    }
+  }
+
+  function show() {
+    window.clearTimeout(closeTimer)
+    menu.open = true
+  }
+  function hide() {
+    window.clearTimeout(closeTimer)
+    menu.open = false
+  }
+  menu.addEventListener('pointerenter', (event) => {
+    pointer = event.pointerType
+    if (pointer === 'mouse') show()
+  })
+  menu.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') closeTimer = window.setTimeout(hide, 250)
+  })
+  button.addEventListener('click', (event) => {
+    // Hover already opened it; touch and keyboard keep the native toggle.
+    if (event.detail !== 0 && pointer === 'mouse' && menu.open) event.preventDefault()
+  })
+  button.addEventListener('focus', () => {
+    if (pointer === 'keyboard' && !returning) show()
+  })
+  menu.addEventListener('focusout', (event) => {
+    if (!menu.contains(event.relatedTarget)) hide()
+  })
+  document.addEventListener('pointerdown', (event) => {
+    pointer = event.pointerType
+    if (!menu.contains(event.target)) hide()
+  })
+  document.addEventListener('keydown', () => (pointer = 'keyboard'), true)
+  menu.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.open) {
+      event.preventDefault()
+      hide()
+      returning = true
+      button.focus()
+      returning = false
+      return
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    if (!menu.open) {
+      show()
+      menu.querySelector('[aria-current="true"]').focus()
+      return
+    }
+    const index = links.indexOf(document.activeElement)
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? links.length - 1
+          : (index + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length
+    links[next].focus()
+  })
+})()

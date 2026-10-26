@@ -10,7 +10,7 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 
 - **Static HTML, written by the build.** `apps/web/config/site-pages.ts` renders each
   page for each page language and emits it into `dist/` with the bundle. A page needs no
-  JavaScript (it has no `<script>`), loads nothing but its own origin (the favicon; its
+  JavaScript to read or choose a language, loads nothing but its own origin (the favicon; its
   style is inline, the logo inline SVG, its font the system's), and follows the system's
   light or dark theme through `prefers-color-scheme` with the palette of
   `packages/ui/src/tokens.css` (inlined). It reads well from 320 px wide up.
@@ -21,9 +21,9 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 - **Head.** Each page has a `<title>`, a description, a canonical link to its production
   URL (`GLADOFFICE_SITE_URL`, default `https://gladoffice.com`) and `hreflang`
   alternates for every page language plus `x-default` (English).
-- **Body.** A header with the GladOffice logo (a link back to the app) and links to all three
-  pages; the content; a footer with the page in each other page language (in its own
-  script) and, on Privacy, the date it was last changed (`PRIVACY_UPDATED`, a constant
+- **Body.** A header with Home's GladOffice logo (a link back to the app), links to all three
+  pages and the language picker described below; the content and, on Privacy,
+  the date it was last changed (`PRIVACY_UPDATED`, a constant
   in the source, never the build date), formatted for the page language.
 - **Links.** Inside the site, links are relative. The only links to other sites are
   Cloudflare's privacy policy, the GitHub repository (and its `tools/lo-wasm` folder),
@@ -36,10 +36,10 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 The deploy includes a `404.html` (owner decision, 2026-10-25). Cloudflare Pages answers
 a missing path with the nearest `404.html` up the path and status 404, so the build
 writes one per page language beside the pages: `404.html`, `zh/404.html`,
-`zh-TW/404.html`. It is built like the other pages (no script, inline style and logo,
+`zh-TW/404.html`. It is built like the other pages (inline style and logo,
 both themes through `prefers-color-scheme`) but, because it answers at any depth, its
 links and favicon are root-absolute (`/`, `/favicon.svg`, `/about`), it has no canonical or
-`hreflang` links and it says `noindex`. It shows the logo and the About, Privacy and Licences & credits
+`hreflang` head links and it says `noindex`. It shows the logo and the About, Privacy and Licences & credits
 links, a heading ("Page not found"), one sentence and a link home ("Open GladOffice").
 The app's own routes are hash routes, so they never reach it.
 
@@ -52,6 +52,24 @@ The app's own routes are hash routes, so they never reach it.
   `hreflang` entries; adding a language is adding its dictionary to `apps/web/site/` and
   to the list in `apps/web/site/index.ts`. For now (owner, 2026-10-15) the pages are in
   English and Chinese only, until the owner has reviewed the text.
+- **Language picker** (owner, 2026-10-26). About, Privacy, Licences & credits and 404
+  use Home's language icon and dropdown styling: a 32 px icon control, rounded surface,
+  border, shadow, three columns on desktop and two on phones, hover/focus feedback and
+  the current language highlighted. Colours come from the shared theme tokens; the
+  menu fits a 320 px viewport in light/dark themes and in both text directions,
+  including Arabic and Hebrew when dictionaries are added. On phones the header's
+  navigation and language control share a full-width row below the logo; navigation
+  links wrap between links, keeping each label on one line. Every interactive control
+  has a pointer cursor. A native `details`/`summary` contains real links to the same
+  page in every page language, in the app's language order and each language's own
+  script. The existing canonical and `hreflang` alternates stay unchanged. Language
+  links include `.html` so local files work too. On 404 they are root-absolute;
+  the inline script changes them to relative paths when opened through `file://`.
+  The small inline script adds Home's mouse-hover, tap, keyboard-focus, arrow-key,
+  Home/End, Escape and outside-dismiss behaviour, without fetching anything.
+  The site's CSP permits this exact inline script by SHA-256 hash, without allowing
+  arbitrary inline scripts. Without JavaScript the native disclosure and links still work
+  on the hosted pages; local 404 language links need the inline path adjustment.
 - **In the app** the Home panel's footer and the About dialog link all three pages. The links
   open the page in the interface language, or the English page when that language has
   none (`apps/web/src/site-links.ts`; the build passes the page languages as
@@ -127,10 +145,15 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `each page has a canonical link and hreflang alternates for every page language`
 - `pages link to no other site except Cloudflare's privacy policy, GitHub, the LibreOffice source and the contact address`
 - `the Licences page offers the MTX and LibreOffice sources`
-- `pages need no script and reserve upstream attribution for Licences`
+- `pages need no external script and reserve upstream attribution for Licences`
+- `the site language dropdown uses Home's icon and links to the same page in every page language`
+- `the site language dropdown opens by hover and keyboard and dismisses like Home`
+- `the 404 language dropdown resolves local files without changing deployed root links`
+- `the site language dropdown supports all app languages and both text directions`
+- `the site CSP allows only the exact inline language-menu script`
 - `the privacy page ends with its date in the page language`
 - `the app links a page in the interface language or else in English`
-- `each page language has a 404 page with root-absolute links home, no script and noindex`
+- `each page language has a 404 page with root-absolute links home and noindex`
 
 Browser (`e2e/web/site-pages.spec.ts`):
 
@@ -138,3 +161,5 @@ Browser (`e2e/web/site-pages.spec.ts`):
 - `the About dialog links all three pages in the interface language`
 - `the Home panel's footer links all three pages in the interface language`
 - `the header's About button opens the About dialog`
+- `the site language dropdown navigates the same page with and without JavaScript`
+- `the site language dropdown fits phone screens in both themes and text directions`
