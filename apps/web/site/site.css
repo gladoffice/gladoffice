@@ -142,7 +142,12 @@ main {
   overscroll-behavior: contain;
 }
 .language-list a {
-  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  box-sizing: border-box;
+  line-height: 1.25;
+  padding: 6px 10px;
   border-radius: 6px;
   color: var(--text);
   font: inherit;
