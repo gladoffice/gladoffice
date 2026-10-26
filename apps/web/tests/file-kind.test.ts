@@ -2,7 +2,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
-  bubbleLines,
   dropFormats,
   homeCategories,
   editorKinds,
@@ -172,31 +171,6 @@ describe('Home categories', () => {
       // never one the start bubble already names
       for (const format of exports) expect(opensAndSaves).not.toContain(format)
     }
-  })
-
-  it('a bubble shows at most four entries, ending a longer list with +N', () => {
-    expect(bubbleLines([])).toEqual({ shown: [], more: 0 })
-    expect(bubbleLines(['.pdf'])).toEqual({ shown: ['.pdf'], more: 0 })
-    expect(bubbleLines(['.a', '.b', '.c', '.d'])).toEqual({
-      shown: ['.a', '.b', '.c', '.d'],
-      more: 0,
-    })
-    expect(bubbleLines(['.a', '.b', '.c', '.d', '.e'])).toEqual({
-      shown: ['.a', '.b', '.c'],
-      more: 2,
-    })
-    const slides = homeCategories.find((c) => c.id === 'slides')!
-    expect(bubbleLines(slides.opensAndSaves)).toEqual({
-      shown: ['.pptx', '.ppt', '.glad'],
-      more: 3,
-    })
-    // every bubble on Home fits in two rows of two entries
-    for (const { opensAndSaves, exports } of homeCategories)
-      for (const list of [opensAndSaves, exports]) {
-        const { shown, more } = bubbleLines(list)
-        expect(shown.length + (more ? 1 : 0)).toBeLessThanOrEqual(4)
-        expect(shown.length + more).toBe(list.length)
-      }
   })
 
   it('the drop zone names one format for each editor', () => {

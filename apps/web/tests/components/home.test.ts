@@ -25,6 +25,7 @@ vi.mock('../../src/components/TemplateShelf.svelte', () => ({ default: () => {} 
 vi.mock('@gladoffice/templates', () => ({ templateLibrary: { index: [] } }))
 
 import Home from '../../src/components/Home.svelte'
+import { homeCategories } from '../../src/file-kind'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
 
@@ -34,6 +35,13 @@ let component: ReturnType<typeof mount> | undefined
 let idle: IdleRequestCallback | undefined
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
   workspace.active = 'home'
   musicLibrary.open = false
   history.replaceState(null, '', '#/home')
@@ -141,4 +149,66 @@ it('a failed music count request leaves the library button working without a fal
   await fireEvent.click(within(target).getByRole('button', { name: 'Music library' }))
   expect(musicLibrary.open).toBe(true)
   expect(location.hash).toBe('#/music-library')
+})
+
+it('format bubbles immediately explain every format on hover and update their language', async () => {
+  const target = showHome()
+  for (const category of homeCategories) {
+    for (const [type, formats, prefix] of [
+      ['opensAndSaves', category.opensAndSaves, 'Opens and saves:'],
+      ['exportsOnly', category.exports, 'Exports:'],
+    ] as const) {
+      const bubble = target.querySelector<HTMLButtonElement>(
+        `.card-formats.${category.id}[data-formats="${type}"]`,
+      )!
+      expect(bubble.hasAttribute('title')).toBe(false)
+      fireEvent.pointerEnter(bubble)
+      flushSync()
+      const tip = within(document.body).getByRole('tooltip')
+      expect(tip.textContent).toBe(`${prefix} ${formats.join(' ')}`)
+      expect(bubble.getAttribute('aria-describedby')).toBe(tip.id)
+      fireEvent.pointerLeave(bubble)
+      flushSync()
+      expect(within(document.body).queryByRole('tooltip')).toBeNull()
+    }
+  }
+  const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
+  bubble.focus()
+  flushSync()
+  await setLanguage('fr')
+  flushSync()
+  expect(within(document.body).getByRole('tooltip').textContent).toBe(
+    'Ouvre et enregistre : .docx .doc .odt .docm .dotx .dotm .rtf',
+  )
+  await setLanguage('ar')
+  flushSync()
+  const formats = within(document.body).getByRole('tooltip').querySelector('bdi')!
+  expect(formats.dir).toBe('ltr')
+  expect(formats.textContent).toBe('.docx .doc .odt .docm .dotx .dotm .rtf')
+})
+
+it('format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape', () => {
+  const target = showHome()
+  const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
+  const tip = () => within(document.body).queryByRole('tooltip')
+  bubble.focus()
+  flushSync()
+  expect(tip()).not.toBeNull()
+  fireEvent.keyDown(bubble, { key: 'Escape' })
+  flushSync()
+  expect(tip()).toBeNull()
+  expect(bubble.hasAttribute('aria-describedby')).toBe(false)
+  bubble.blur()
+  bubble.focus()
+  flushSync()
+  expect(tip()).not.toBeNull()
+  bubble.blur()
+  flushSync()
+  expect(tip()).toBeNull()
+  fireEvent.click(bubble)
+  flushSync()
+  expect(tip()).not.toBeNull()
+  fireEvent.pointerDown(target)
+  flushSync()
+  expect(tip()).toBeNull()
 })

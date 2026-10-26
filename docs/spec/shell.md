@@ -150,12 +150,13 @@ window` (`e2e/web/layout.spec.ts`).
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text, Music ([music.md](music.md)). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles; eight fit across a wide desktop.
-  - **Format bubbles** (owner decision, 2026-10-23). Two rounded rectangles sit on each
+  - **Format bubbles** (owner decision, 2026-10-26). Two rounded rectangles sit on each
     card's bottom edge, one at the inline start and one at the inline end. Each bubble's
     vertical centre sits on the bottom border line, half above and half below, at every
-    Home width. Under a small icon, lower-case extensions (`.pptx`) fill a two-column
-    grid in reading order, two entries per row; an odd last entry stays in the first column.
-    - **Start bubble, opens and saves** (Lucide `arrow-left-right`): the formats the
+    Home width. Lower-case extensions (`.pptx`) sit on one compact line, without a
+    leading icon, ending in a small three-dots icon. Only whole extensions that fit
+    appear; the others are available in the tooltip.
+    - **Start bubble, opens and saves**: the formats the
       editor both opens and writes back (Save, Save As or Export), from the list each
       editor opens (`editors` in `apps/web/src/file-kind.ts`): its first few, then the
       format a new file saves as, then the rest, leaving out what it only opens
@@ -164,32 +165,35 @@ window` (`e2e/web/layout.spec.ts`).
       `.pptx .ppt .glad .pptm .ppsx .odp` (a new deck saves as `.glad`); Design and Website
       & App `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the other text formats
       it lists; Music `.gladmusic .mid .musicxml .mxl .abc` (`.midi` is opened only).
-    - **End bubble, exports only** (Lucide `arrow-up-right`, mirrored in right-to-left
-      languages): formats the editor writes but does not open, true to its export menus
+    - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
       `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
       most five, never one the start bubble names. A category without such formats shows
       only the start bubble.
-    - A bubble shows at most four entries in two rows: a longer list shows its first
-      three and "+N", the number of the others in the language's digits.
-    - Hovering a bubble shows a native title with the whole list: "Opens and saves these
-      formats: …" or "Exports to these formats: …". The same text is the bubble's
-      accessible text; its visible lines are hidden from screen readers. The labels are
-      translated; the format names are not.
-    - The bubbles are not buttons: the default cursor, no hover style or motion of their
-      own (they stay with their card), theme tokens only. The grid's row gap and the
-      space under it leave them room: at every width no bubble overlaps another bubble,
-      another card or the template strip, gets clipped, or makes Home scroll horizontally.
+    - Hover, keyboard focus or a touch tap immediately shows a custom tooltip with
+      the full list from `homeCategories`: "Opens and saves: .docx .doc .odt …" or
+      "Exports: .pdf .html …" in the interface language. Extensions stay untranslated,
+      separated by spaces and read left to right. Language switching updates an open tip.
+      There is no native `title` or timer. The tooltip has `role="tooltip"` and its
+      trigger references it through `aria-describedby` while open. Pointer leave, blur,
+      Escape or a tap outside dismisses it. A touch tip stays open after the finger lifts.
+    - Bubbles are keyboard-focusable buttons with `cursor: pointer`. Bubbles and tips use
+      theme tokens. Tips flip above their bubble when there is insufficient space below
+      and shift inside the viewport edges, including on phones and in RTL languages.
+      The grid leaves room below the cards: bubbles never overlap another bubble,
+      another card or the template strip, get clipped or cause horizontal page scroll.
     - Acceptance (`apps/web/tests/file-kind.test.ts`): `each card's start bubble lists the
 formats its editor opens and saves`, `each card's end bubble lists formats its editor
-only exports`, `a bubble shows at most four entries, ending a longer list with +N`;
-      (`e2e/web/layout.spec.ts`) `Home fits in <lang>` also checks that no bubble overlaps
-      another card or the template strip. Acceptance (`e2e/web/shell.spec.ts`):
-      `format bubbles stay centred on card borders in two columns at <width> px`
-      checks every bubble's centre within 1 px of its card's bottom border and two
-      entries per row, including an odd last entry, from 320 px to 2560 px.
+only exports`. Component acceptance (`apps/web/tests/components/home.test.ts`):
+      `format bubbles immediately explain every format on hover and update their language`,
+      `format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape`.
+      Browser acceptance (`e2e/web/shell.spec.ts`): `format bubbles show full lists on hover
+without leading icons`, `format bubbles stay centred on card borders in one line at <width> px`,
+      `format tooltips flip and shift inside the viewport`, `format tooltips open by keyboard
+and touch`. Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
+      that bubbles never overlap another card or the template strip.
   - A tag on the top edge of Presentation, Design and Website & App counts their templates
     ("256 templates"): presentations; websites and app screens; every other category.
     The counts appear once the template catalogue has loaded, after the first paint.

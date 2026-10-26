@@ -3,6 +3,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { closeActive, editor, fallbackFileApis, dropFile, repoRoot } from './helpers'
+import { homeCategories } from '../../apps/web/src/file-kind'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -16,38 +17,11 @@ test('each create card names its file types in two bubbles, and the template edi
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
   const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  const lines = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
-    bubble(id, which).locator('.card-format-lines > span')
-  await expect(lines('slides', 'opensAndSaves')).toHaveText(['.pptx', '.ppt', '.glad', '+3'])
-  await expect(lines('slides', 'exportsOnly')).toHaveText(['.pdf', '.html', '.mp4', '.png'])
-  await expect(lines('docs', 'opensAndSaves')).toHaveText(['.docx', '.doc', '.odt', '+4'])
-  await expect(lines('pdf', 'opensAndSaves')).toHaveText(['.pdf'])
-  // the native title names the whole list, and it is the bubble's accessible text
-  await expect(bubble('slides', 'opensAndSaves')).toHaveAttribute(
-    'title',
-    'Opens and saves these formats: .pptx, .ppt, .glad, .pptm, .ppsx, .odp',
-  )
-  await expect(bubble('docs', 'exportsOnly')).toHaveAttribute(
-    'title',
-    'Exports to these formats: .pdf, .html, .png',
-  )
-  await expect(bubble('slides', 'exportsOnly').locator('.visually-hidden')).toHaveText(
-    'Exports to these formats: .pdf, .html, .mp4, .png',
-  )
-  await expect(lines('music', 'opensAndSaves')).toHaveText([
-    '.gladmusic',
-    '.mid',
-    '.musicxml',
-    '+2',
-  ])
-  await expect(lines('music', 'exportsOnly')).toHaveText(['.mp3', '.wav', '.flac', '+2'])
   await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(8)
   await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
-  // not buttons: the default cursor
   expect(
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
-  ).toBe('default')
-  await expect(page.locator('.card-exports')).toHaveCount(0)
+  ).toBe('pointer')
   const card = (id: string) => page.locator(`.create-card[data-kind="${id}"]`)
   for (const id of ['slides', 'design', 'web'])
     await expect(card(id).locator('.card-templates')).toHaveText(/^[\d,]+ templates$/)
@@ -55,7 +29,7 @@ test('each create card names its file types in two bubbles, and the template edi
 })
 
 for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 1920, 2560]) {
-  test(`format bubbles stay centred on card borders in two columns at ${width} px`, async ({
+  test(`format bubbles stay centred on card borders in one line at ${width} px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 })
@@ -81,7 +55,7 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
         const card = bubble.closest('.create-slot')!.querySelector('.create-card')!
         const cardBox = card.getBoundingClientRect()
         const box = bubble.getBoundingClientRect()
-        const label = bubble.title
+        const label = bubble.getAttribute('aria-label')
         const border = cardBox.bottom - parseFloat(getComputedStyle(card).borderBottomWidth) / 2
         if (Math.abs((box.top + box.bottom) / 2 - border) > 1)
           found.push(`${label}: centre is off the bottom border`)
@@ -90,19 +64,20 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
         const grid = bubble.closest('.create-grid')!.getBoundingClientRect()
         if (box.bottom > grid.bottom)
           found.push(`${label}: bubble extends past the space reserved below the cards`)
-        const lines = bubble.querySelector('.card-format-lines')!
-        if (getComputedStyle(lines).gridTemplateColumns.split(' ').length !== 2)
-          found.push(`${label}: expected two columns`)
-        const items = [...lines.children].map((item) => item.getBoundingClientRect())
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i]
-          if (Math.abs(item.left - items[i % 2].left) > 1)
-            found.push(`${label}: entry ${i + 1} is in the wrong column`)
-          if (i % 2 === 1 && Math.abs(item.top - items[i - 1].top) > 1)
-            found.push(`${label}: a row does not contain two entries`)
-          if (i >= 2 && item.top < items[i - 2].bottom - 1)
-            found.push(`${label}: entry ${i + 1} does not start a new row`)
+        const line = bubble.querySelector('.card-format-lines')!
+        const items = [...line.children].filter((item) => !item.hasAttribute('hidden'))
+        const lineBox = line.getBoundingClientRect()
+        if (!items.length) found.push(`${label}: no extension fits`)
+        for (const item of items) {
+          const r = item.getBoundingClientRect()
+          if (Math.abs(r.top - items[0].getBoundingClientRect().top) > 1)
+            found.push(`${label}: extensions wrap`)
+          if (r.left < lineBox.left - 1 || r.right > lineBox.right + 1)
+            found.push(`${label}: extension is cut off`)
         }
+        if (!bubble.querySelector('.card-format-more svg')) found.push(`${label}: dots missing`)
+        if (bubble.querySelector('svg') !== bubble.querySelector('.card-format-more svg'))
+          found.push(`${label}: leading icon present`)
         for (const other of obstacles) {
           if (other === card || other === bubble) continue
           const b = other.getBoundingClientRect()
@@ -115,6 +90,99 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
     expect(problems).toEqual([])
   })
 }
+
+test('format bubbles show full lists on hover without leading icons', async ({ page }) => {
+  await page.goto('/')
+  for (const category of homeCategories) {
+    for (const [type, formats, prefix] of [
+      ['opensAndSaves', category.opensAndSaves, 'Opens and saves:'],
+      ['exportsOnly', category.exports, 'Exports:'],
+    ] as const) {
+      const bubble = page.locator(`.card-formats.${category.id}[data-formats="${type}"]`)
+      await expect(bubble).not.toHaveAttribute('title')
+      await expect(bubble.locator('svg')).toHaveCount(1)
+      await expect(bubble.locator('.card-format-more svg')).toBeVisible()
+      await bubble.hover()
+      const tip = page.getByRole('tooltip')
+      await expect(tip).toHaveText(`${prefix} ${formats.join(' ')}`)
+      await expect(bubble).toHaveAttribute('aria-describedby', (await tip.getAttribute('id'))!)
+      await page.mouse.move(0, 0)
+      await expect(tip).toHaveCount(0)
+    }
+  }
+})
+
+test('format tooltips flip and shift inside the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 380 })
+  await page.goto('/')
+  const bubble = page.locator('.card-formats.code[data-formats="opensAndSaves"]')
+  await bubble.scrollIntoViewIfNeeded()
+  await bubble.evaluate((el) => {
+    const panel = document.querySelector('.home-panel')!
+    panel.scrollTop += el.getBoundingClientRect().bottom - (innerHeight - 18)
+  })
+  await bubble.focus()
+  const tip = page.getByRole('tooltip')
+  await expect(tip).toContainText('.toml .log')
+  const bounds = await tip.boundingBox()
+  const anchor = await bubble.boundingBox()
+  expect(bounds!.x).toBeGreaterThanOrEqual(8)
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(382)
+  expect(bounds!.y).toBeGreaterThanOrEqual(8)
+  expect(bounds!.y + bounds!.height).toBeLessThan(anchor!.y)
+  await page.setViewportSize({ width: 320, height: 480 })
+  await expect(tip).toBeVisible()
+  const shifted = await tip.boundingBox()
+  expect(shifted!.x).toBeGreaterThanOrEqual(8)
+  expect(shifted!.x + shifted!.width).toBeLessThanOrEqual(312)
+
+  await page.evaluate(() => {
+    localStorage.setItem('gladoffice-lang', 'ar')
+    localStorage.setItem('gladoffice-theme', 'dark')
+  })
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await bubble.focus()
+  await expect(tip).toHaveText(
+    `فتح وحفظ: ${homeCategories.find((category) => category.id === 'code')!.opensAndSaves.join(' ')}`,
+  )
+  await expect(tip.locator('bdi')).toHaveAttribute('dir', 'ltr')
+  await expect(tip.locator('bdi')).toHaveText(
+    homeCategories.find((category) => category.id === 'code')!.opensAndSaves.join(' '),
+  )
+  const rtl = await tip.boundingBox()
+  expect(rtl!.x).toBeGreaterThanOrEqual(8)
+  expect(rtl!.x + rtl!.width).toBeLessThanOrEqual(312)
+  expect(rtl!.y).toBeGreaterThanOrEqual(8)
+  expect(rtl!.y + rtl!.height).toBeLessThanOrEqual(472)
+})
+
+test('format tooltips open by keyboard and touch', async ({ page, browser }) => {
+  await page.goto('/')
+  const bubble = page.locator('.card-formats.docs[data-formats="opensAndSaves"]')
+  await page.locator('.create-card.docs').focus()
+  await page.keyboard.press('Tab')
+  await expect(bubble).toBeFocused()
+  await expect(page.getByRole('tooltip')).toContainText('Opens and saves: .docx .doc .odt')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('tooltip')).toHaveText('Exports: .pdf .html .png')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  })
+  const phone = await context.newPage()
+  await phone.goto(new URL('/', page.url()).href)
+  await phone.locator('.card-formats.docs[data-formats="exportsOnly"]').tap()
+  await expect(phone.getByRole('tooltip')).toHaveText('Exports: .pdf .html .png')
+  await phone.locator('.home-heading h1').tap()
+  await expect(phone.getByRole('tooltip')).toHaveCount(0)
+  await context.close()
+})
 
 test('home is an immediately useful suite without accounts or external requests', async ({
   page,
