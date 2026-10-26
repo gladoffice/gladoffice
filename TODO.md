@@ -18,7 +18,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
 - [ ] 142 auto-layout templates overflow in their website/app export even in the original language (5,703 of the 5,806 remaining fit findings): layout fixes, not translation; list in packages/templates/reports/translation-fit.md (2026-10-26)
 - [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
-- [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170`; the held source directory `../dot-b-extract/dB07-B10` is missing, so the owner needs to locate the file before application and 1280/768/390 fit checks (2026-10-26)
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine (the native-speaker check of music terms was dropped by the owner, 2026-10-25) (2026-10-25)
@@ -59,6 +58,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] French hour markers in `website-la-ligne-lente-quebec-g31170` use 15 U+00A0 no-break spaces; all three pages fit at 1280/768/390 px without font-size changes (2026-10-26)
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
 
