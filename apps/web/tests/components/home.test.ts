@@ -481,3 +481,24 @@ it('Home hidden items show a localized count that follows hiding and restoring',
   flushSync()
   expect(target.querySelector('.hidden-items-trigger')).toBeNull()
 })
+
+it("the hidden-items dropdown shares the language menu's pop motion", async () => {
+  const target = showHome()
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Document' }))
+  flushSync()
+  const dropdown = target.querySelector<HTMLElement>('#home-hidden-items')!
+  expect(dropdown.classList).toContain('menu-pop')
+  expect(dropdown.hidden).toBe(true)
+  const language = await readFile('src/components/LanguageMenu.svelte', 'utf8')
+  expect(language).toContain('class="language-list menu-pop"')
+  // The motion's numbers live in the shared rule only, never in either popup's own.
+  const css =
+    (await readFile('src/topbar.css', 'utf8')) + (await readFile('src/styles.css', 'utf8'))
+  const rules = [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+  const motion = rules.filter(([, , body]) => /cubic-bezier\(0\.24|scale\(0\.8\)/.test(body!))
+  expect(motion.length).toBeGreaterThanOrEqual(3)
+  for (const [, selector] of motion) expect(selector).toMatch(/\.menu-pop/)
+  expect(rules.some(([, selector]) => /\.menu-pop\b/.test(selector!) && /reduce/.test(css))).toBe(
+    true,
+  )
+})

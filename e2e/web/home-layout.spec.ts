@@ -272,11 +272,6 @@ test('Home hover menus stay beside their buttons during diagonal pointer travel'
 }) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 })
-    await crossMenuGap(
-      page,
-      page.getByRole('button', { name: 'More design sizes' }),
-      page.getByRole('menu', { name: 'More design sizes' }),
-    )
     await page.getByRole('button', { name: 'Hide Document', exact: true }).click()
     // Pointer opening must work independently of focus opening.
     await page.getByRole('button', { name: /^Open or drop a file/ }).focus()
@@ -521,7 +516,7 @@ test('Home descriptions use the full card content width below the title row', as
       expect(description.width).toBeCloseTo(bounds.width - padding * 2 - 2, 0)
       expect(description.y).toBeGreaterThanOrEqual(heading.y + heading.height)
       const title = (await card.locator('.card-title').boundingBox())!
-      for (const tool of await slot.locator('.design-size-button').all()) {
+      for (const tool of await slot.locator('.card-tool-button').all()) {
         const button = (await tool.boundingBox())!
         expect(title.x + title.width).toBeLessThanOrEqual(button.x + 1)
       }

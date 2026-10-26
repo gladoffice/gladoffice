@@ -139,7 +139,7 @@
     }}>{@html icon('language')}</summary
   >
   <div
-    class="language-list"
+    class="language-list menu-pop"
     id="language-list"
     hidden={onChoose ? !open : undefined}
     inert={onChoose ? !open : undefined}

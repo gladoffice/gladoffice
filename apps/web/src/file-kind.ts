@@ -11,23 +11,6 @@ export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code',
 /** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
 /**
- * Sizes Home's Design card offers (docs/spec/shell.md, Create › Design sizes), in CSS
- * pixels as the design editor uses them; labels are `size_<id>` in the dictionaries.
- */
-export const designSizes = [
-  { id: 'instagramPost', width: 1080, height: 1080 },
-  { id: 'instagramStory', width: 1080, height: 1920 },
-  { id: 'facebookPost', width: 1200, height: 630 },
-  { id: 'youtubeThumbnail', width: 1280, height: 720 },
-  { id: 'presentation', width: 1920, height: 1080 },
-  { id: 'posterA3', width: 1191, height: 1684 },
-  { id: 'a4', width: 794, height: 1123 },
-  { id: 'businessCard', width: 525, height: 300 },
-] as const
-/** the custom size's bounds, in pixels: the design editor's Resize allows the same */
-export const DESIGN_SIZE_MIN = 50
-export const DESIGN_SIZE_MAX = 8000
-/**
  * What each editor opens. The first `typical` extensions are the ones people know it
  * by, and Home's card lists them first (docs/spec/shell.md, Format bubbles): put a
  * format first to show it there. `saves` is the format a new document saves as when it
@@ -152,7 +135,6 @@ export const homeCategories: {
     exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
   },
 ]
-
 
 /**
  * The formats an editor opens and writes back: its typical ones, then the format its new
