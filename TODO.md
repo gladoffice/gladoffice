@@ -56,6 +56,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Done
 
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
+- [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
+
 - [x] Music library: imported 231 ready-encoded classical pieces (top200 144, top500 87), kept the Canon (232 total), five exclusive period subcategories and all UI languages; existing conversion issues remain recorded for owner listening (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: two new Genres styles, Rock and indie pop (`rock-indie`) and Children's (`kids`), each with an original piece by Claude Opus 5.5 xhigh ("Sunburst Sprint", 2:13; "Jellybean Jamboree", 1:39), added with `import.ts --add` (the library as it stands, no re-import); style labels translated in all 19 languages, piece names and descriptions in fr/zh/es/ja/ko, zh-TW generated (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: classical rows show the composer once and keep the public-domain source summary in the name tooltip (2026-10-26) — spec: docs/spec/music-library.md

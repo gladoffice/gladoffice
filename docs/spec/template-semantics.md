@@ -893,6 +893,12 @@ smaller than 70%`, and `check` reports no overflow for the shipped translations.
 The 2026-10-26 library pass records the remaining export layout failures in
 `packages/templates/reports/translation-fit.md`. They remain check failures for the
 layout follow-up in `TODO.md`.
+Batch 1 repairs the template JSON itself: text and panel widths follow their available
+space, rows wrap when needed, text panels grow with their content, and placement works
+in either reading direction. Copy, translation records and type sizes stay unchanged.
+Acceptance (`src/translation-fit-overflow-1.test.ts`): `overflow batch 1 layout regressions keep
+source and English text inside their HTML exports`. The batch report records the source and every
+shipped translation at 1280, 768 and 390 px.
 
 ## Imported website templates (TheGallery)
 
