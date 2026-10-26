@@ -276,17 +276,22 @@ input:focus-visible {
 }
 .home-open .folder-front {
   transform-origin: 3px 19px;
+  transform: skewX(-24deg) scaleY(0.75);
 }
 .home-open:is(:hover, :focus-visible) .folder-front {
-  animation: home-folder-open 250ms ease-in-out;
+  animation: home-folder-open 640ms;
 }
 @keyframes home-folder-open {
-  0%,
-  100% {
-    transform: none;
+  0% {
+    transform: skewX(-24deg) scaleY(0.75);
+    animation-timing-function: ease-in;
   }
-  50% {
-    transform: translateY(-2px) rotate(-8deg);
+  18.75% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: skewX(-24deg) scaleY(0.75);
   }
 }
 @media (prefers-reduced-motion: reduce) {

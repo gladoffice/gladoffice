@@ -247,9 +247,9 @@
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
-        ><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h6a2 2 0 0 1 2 2v2" /><path
+        ><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h4a2 2 0 0 1 2 2v2" /><path
           class="folder-front"
-          d="m3 19 3-9h15l-3 9H3Z"
+          d="M3 19V8h15v11H3Z"
         /></svg
       >{t('openOrDropFile')}<span class="keyboard-hint" aria-hidden="true">{openShortcut}</span
       ></button
