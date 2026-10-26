@@ -232,6 +232,8 @@ details.language-menu:not([open]) > .language-list {
   align-items: center;
   min-height: 34px;
   padding: 7px 10px;
+  /* a two-word name such as Bahasa Indonesia stays on one line; the columns widen */
+  white-space: nowrap;
   text-decoration: none;
   border: 0;
   border-radius: 6px;
