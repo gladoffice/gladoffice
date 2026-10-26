@@ -26,6 +26,7 @@
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
   import { applyTheme, THEMES, themeOf } from '../../utils/theme'
+  import { preview } from '../responsive/preview.svelte'
 
   /** Toolbar with nothing selected: page background, whole-design colors, pages, bulk create. */
   const pageCount = $derived(editor.doc.pages.length)
@@ -178,12 +179,17 @@
   <Icon icon={Trash2} size={15} />
 </IconBtn>
 
-<div class="ml-auto flex shrink-0 items-center gap-1.5">
+<div class="ms-auto flex shrink-0 items-center gap-1.5">
+  {#if preview.kind === 'site' && preview.bp === 'desktop' && !editor.page.autoLayout}
+    {#await import('../responsive/PageLayoutButton.svelte') then { default: PageLayoutButton }}
+      <PageLayoutButton />
+    {/await}
+  {/if}
   <button
     type="button"
     title={t('Fill {{placeholders}} from a spreadsheet to make one page per row')}
     onclick={() => (ui.dialog = 'bulk')}
-    class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+    class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
   >
     <Icon icon={Table2} size={14} />
     {t('Bulk create')}

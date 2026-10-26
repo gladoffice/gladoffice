@@ -103,13 +103,6 @@
 >
   {#if !first}
     <PageControls />
-    {#if preview.kind === 'site' && preview.bp === 'desktop' && !editor.page.autoLayout}
-      <div class="ml-auto">
-        {#await import('../responsive/PageLayoutButton.svelte') then { default: PageLayoutButton }}
-          <PageLayoutButton />
-        {/await}
-      </div>
-    {/if}
   {:else if els.some((e) => e.locked)}
     <!-- locked elements expose only the unlock affordance -->
     <span class="shrink-0 text-xs font-semibold text-ink-400">{t('Locked — unlock to edit')}</span>

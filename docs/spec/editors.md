@@ -1170,6 +1170,16 @@ original deck`, `a changed element keeps its place in the stacking order`.
 
 - **Source:** artboard's editor, as `packages/artboard`. Its home, gallery and
   document manager are folded into the GladOffice shell.
+- **Page toolbar:** Bulk create sits at the inline end (right in LTR, left in RTL)
+  in Design, Website & App and Slides, after any Make page responsive control.
+  On phones the bar scrolls horizontally to reveal the same end-aligned button.
+  Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
+  `Website Bulk create stays at the inline end on desktop`,
+  `Website Bulk create stays at the inline end on phone`,
+  `Design Bulk create stays at the inline end on desktop`,
+  `Design Bulk create stays at the inline end on phone`,
+  `Slides Bulk create stays at the inline end on desktop`,
+  `Slides Bulk create stays at the inline end on phone`.
 - **Storage:** documents are files (`.glad`), with recovery like every other editor.
   artboard's own IndexedDB "My designs" store is removed.
   - A save marks the document saved when the shell confirms the write (`saved(file)`),
