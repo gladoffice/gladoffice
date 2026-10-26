@@ -909,6 +909,12 @@ readable at 1280, 768 and 390 px. Acceptance:
 (`src/overflow-2.test.ts`; the parameterized case covers all 36 report ids), followed by the translation-fit checker for each shipped
 language. The report names any layout that still needs a redesign.
 
+The fourth repair batch keeps the existing copy, type sizes and visual treatment.
+Reading groups fill their available columns, wrap when necessary and grow with text;
+navigation and footer placement must work in either reading direction. Acceptance
+(`src/translation-fit.test.ts`): `repaired websites keep source and translated text
+inside every export width`.
+
 ## Imported website templates (TheGallery)
 
 Benthica (`website-benthica-tg06`, 2026-10-26) keeps all seventeen descent entries in

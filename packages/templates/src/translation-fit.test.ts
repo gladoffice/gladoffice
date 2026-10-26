@@ -61,6 +61,30 @@ function store(template: ReturnType<typeof fixture>, value: string) {
 }
 
 describe('translation fit in real exports', () => {
+  it('repaired websites keep source and translated text inside every export width', async () => {
+    const ids = [
+      'website-the-family-matinee-g10659',
+      'website-taipei-walking-brushbook-g6715',
+      'website-tunis-listening-evening-g10686',
+    ]
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-repaired-fit-'))
+    mkdirSync(join(root, 'templates'))
+    mkdirSync(join(root, 'translations', 'fr'), { recursive: true })
+    for (const id of ids) {
+      writeFileSync(
+        join(root, 'templates', `${id}.json`),
+        readFileSync(new URL(`../templates/${id}.json`, import.meta.url)),
+      )
+      // A metadata-only translation exercises the complete, unchanged source page.
+      writeFileSync(join(root, 'translations', 'fr', `${id}.json`), '{"texts":{}}')
+    }
+    for (const opts of [{ root }, {}]) {
+      const results = await check({ ids, lang: 'fr', ...opts })
+      expect(results).toHaveLength(ids.length)
+      for (const result of results) expect(result.remaining, result.id).toEqual([])
+    }
+  }, 120_000)
+
   it('auto-layout translations grow without shrinking in website and app exports', async () => {
     for (const category of ['website', 'mobile-app']) {
       const opts = store(fixture(category), 'Un lieu pour créer et partager ensemble. '.repeat(6))
