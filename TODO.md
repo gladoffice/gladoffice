@@ -45,6 +45,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Picture subjects for all 19,256 manifest pictures: 4,295 labelled by Codex Astra (2026-10-25) and 1,371 newer ones by Codex Sol; stylepick `picker-subjects` passes; library rebuilt (2026-10-26)
 - [x] Translate the seven music-library sort labels into the 19 translated UI languages and regenerate zh-TW (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Translate the new UI key `playingAudio` ("Playing audio", the tab's speaker) in all 19 translated languages, then regenerate zh-TW (Codex Sol, 2026-10-26) — spec: docs/spec/shell.md
 - [x] No trace of the old name: GladOffice no longer opens the pre-GladOffice design format (file kinds, PWA and desktop associations, shared-MIME glob, artboard rename, thumbnails, platform MIME, specs and tests removed); encrypted Docs fixtures regenerated with the password `GladOffice pässwörd 1`; 7 SVG pictures and the picture manifest's prompts say GladOffice (owner, 2026-10-26) — spec: docs/spec/editors.md
@@ -314,7 +315,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-- [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 
 ### Waiting on Claude quota
 
@@ -346,7 +346,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-- [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
 
 ### Waiting on Claude quota
 
