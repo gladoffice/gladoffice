@@ -429,11 +429,6 @@ export function overflowOf(m, original, fontSize) {
 }
 
 /**
- * Renders each translated page of `template` in `lang` and measures every translated
- * text; with `fixSizes`, steps overflowing texts down (PowerPoint's steps, ≥ 70%).
- * Returns { translation, items: [{ key, problem, size? }] } (problems that remain).
- */
-/**
  * The next size down from `current` for text sized `own`: the first shrink step whose
  * half-point size is smaller (rounding can keep a small size where it was), none
  * below 70%.
@@ -449,15 +444,114 @@ const changedKeys = (translation) => [
   ...new Set(['texts', 'fonts', 'sizes'].flatMap((field) => Object.keys(translation[field] ?? {}))),
 ]
 
-async function checkTemplate(page, template, translation, lang, { fixSizes, shots, inline }) {
+/** The auto-layout done-check's flow checks, run on the actual exported document. */
+function measureFlowInPage(viewportWidth) {
+  const out = []
+  const sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
+  if (sw > viewportWidth + 1)
+    out.push({ id: null, problem: `horizontal overflow ${sw} > ${viewportWidth}` })
+  const texts = [...document.querySelectorAll('[data-el-type="text"]')]
+  for (const el of texts) {
+    if (!el.checkVisibility({ opacityProperty: false, visibilityProperty: true })) continue
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5)
+    if (!rects.length) continue
+    const ink = rects.reduce(
+      (a, r) => [
+        Math.min(a[0], r.left),
+        Math.min(a[1], r.top),
+        Math.max(a[2], r.right),
+        Math.max(a[3], r.bottom),
+      ],
+      [Infinity, Infinity, -Infinity, -Infinity],
+    )
+    // CTA bars and accordions copy text without ids; retain the source key in reports.
+    const id =
+      el.getAttribute('data-el-id') ??
+      texts
+        .find(
+          (n) =>
+            n.hasAttribute('data-el-id') &&
+            n.getAttribute('data-name') === el.getAttribute('data-name') &&
+            n.textContent === el.textContent,
+        )
+        ?.getAttribute('data-el-id')
+    if (ink[2] > viewportWidth + 2 || ink[0] < -2) {
+      let scroller = false
+      for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        const ox = getComputedStyle(n).overflowX
+        if (ox === 'auto' || ox === 'scroll') scroller = true
+      }
+      if (!scroller) out.push({ id, problem: 'text past the viewport' })
+    }
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n)
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue
+      if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') break
+      const r = n.getBoundingClientRect()
+      const clipped =
+        (cs.overflowY !== 'visible' && (ink[1] < r.top - 3 || ink[3] > r.bottom + 3)) ||
+        (cs.overflowX !== 'visible' && (ink[0] < r.left - 3 || ink[2] > r.right + 3))
+      if (clipped && r.width > 0 && r.height > 0) {
+        const by = n === el ? '' : ` by ${n.getAttribute('data-el-id') ?? n.tagName.toLowerCase()}`
+        out.push({ id, problem: `text clipped${by}` })
+        break
+      }
+    }
+  }
+  return out
+}
+
+const FLOW_WIDTHS = [
+  { width: 1280, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+]
+
+async function flowProblems(exported, url, pageId, shots) {
+  const out = new Map()
+  for (const viewport of FLOW_WIDTHS) {
+    await exported.setViewportSize(viewport)
+    await exported.goto(url, { waitUntil: 'load' })
+    await exported.evaluate(() => document.fonts.ready)
+    // Match the auto-layout done-check: let entrance motion settle before measuring ink.
+    await exported.waitForTimeout(400)
+    for (const { id, problem } of await exported.evaluate(measureFlowInPage, viewport.width)) {
+      const key = id ? `${pageId}/${id}` : pageId
+      const detail = `${problem} at ${viewport.width}px`
+      out.set(key, out.has(key) ? `${out.get(key)}; ${detail}` : detail)
+    }
+    if (shots) await exported.screenshot({ path: `${shots}.${viewport.width}.png`, fullPage: true })
+  }
+  return out
+}
+
+/** Check flow exports at three widths, and absolute pages against their source boxes. */
+export async function checkTemplate(
+  page,
+  template,
+  translation,
+  lang,
+  { fixSizes, shots, inline, exported },
+) {
   const sizes = { ...(translation.sizes ?? {}) }
   const byKey = new Map(textElements(template).map((t) => [t.key, t]))
   const remaining = []
   const fixed = []
+  let exportedPages = null
+  const clearExports = async () => {
+    if (exportedPages)
+      await page.evaluate((urls) => urls.forEach((url) => URL.revokeObjectURL(url)), exportedPages)
+    exportedPages = null
+  }
   for (let index = 0; index < template.pages.length; index++) {
     const pageId = template.pages[index].id
     const keys = changedKeys(translation).filter((k) => byKey.get(k)?.page.id === pageId)
-    if (!keys.length) continue
+    const flow =
+      !!template.pages[index].autoLayout &&
+      (template.category === 'website' || template.category === 'mobile-app')
+    if (!keys.length && !flow) continue
     const elementIds = keys.map((k) => byKey.get(k).el.id)
     const keyOf = new Map(keys.map((k) => [byKey.get(k).el.id, k]))
     let original = null
@@ -468,8 +562,25 @@ async function checkTemplate(page, template, translation, lang, { fixSizes, shot
         index,
         elementIds,
       )
-    let measured = await render()
+    const flowRender = async (capture = false) => {
+      if (!exportedPages) {
+        const translated = inline(applyTranslation(template, { ...translation, sizes }, lang))
+        translated.kind = template.category === 'mobile-app' ? 'app' : 'site'
+        exportedPages = await page.evaluate(async (t) => {
+          const { pages } = await window.__exportHtml(t)
+          return pages.map((html) => URL.createObjectURL(new Blob([html], { type: 'text/html' })))
+        }, translated)
+      }
+      return flowProblems(
+        exported,
+        exportedPages[index],
+        pageId,
+        capture && shots ? join(shots, `${template.id}.${lang}.p${index + 1}`) : null,
+      )
+    }
+    let measured = flow ? null : await render()
     const problems = async () => {
+      if (flow) return flowRender()
       const out = new Map()
       for (const [id, m] of Object.entries(measured)) {
         const key = keyOf.get(id)
@@ -488,19 +599,26 @@ async function checkTemplate(page, template, translation, lang, { fixSizes, shot
     while (fixSizes && over.size) {
       let stepped = false
       for (const key of over.keys()) {
+        if (!byKey.has(key)) continue
         const own = byKey.get(key).el.fontSize
         const next = smallerSize(own, sizes[key] ?? own)
         if (next === undefined) continue
         sizes[key] = next
+        await clearExports()
         stepped = true
       }
       if (!stepped) break
-      measured = await render()
+      if (!flow) measured = await render()
       over = await problems()
     }
     for (const [key, problem] of over)
-      remaining.push({ key, problem, text: translation.texts[key] ?? byKey.get(key).el.text })
-    if (shots) {
+      remaining.push({
+        key,
+        problem,
+        text: translation.texts[key] ?? byKey.get(key)?.el.text ?? '',
+      })
+    if (shots && flow) await flowRender(true)
+    else if (shots) {
       await renderAndMeasure(
         page,
         inline(applyTranslation(template, { ...translation, sizes }, lang)),
@@ -517,6 +635,7 @@ async function checkTemplate(page, template, translation, lang, { fixSizes, shot
     if (size !== translation.sizes?.[key]) fixed.push({ key, size })
   const out = { ...translation }
   if (Object.keys(sizes).length) out.sizes = sizes
+  await clearExports()
   return { translation: out, remaining, fixed }
 }
 
@@ -524,7 +643,7 @@ export async function check({
   ids,
   lang,
   fixSizes = false,
-  shots,
+  shots = null,
   scale = 1,
   root = TEMPLATES_ROOT,
 }) {
@@ -548,44 +667,60 @@ export async function check({
         return copy
       }
   await withRenderPage(
-    async (page) => {
-      for (const id of ids) {
-        const template = readTemplate(id, root)
-        const translation = await readerTranslation(template, lang, root, families)
-        if (!translation) continue
-        const started = Date.now()
-        const result = await checkTemplate(page, template, translation, lang, {
-          fixSizes,
-          shots,
-          inline,
-        })
-        if (fixSizes && result.fixed.length)
-          writeTranslation(
-            lang,
+    async (firstPage) => {
+      const context = await firstPage
+        .context()
+        .browser()
+        .newContext({ reducedMotion: 'reduce', deviceScaleFactor: scale })
+      const page = await context.newPage()
+      await page.goto(firstPage.url())
+      await page.waitForFunction(() => typeof window.__renderPage === 'function')
+      const exported = await context.newPage()
+      try {
+        for (const id of ids) {
+          const template = readTemplate(id, root)
+          const translation = await readerTranslation(template, lang, root, families)
+          if (!translation) continue
+          const started = Date.now()
+          const result = await checkTemplate(page, template, translation, lang, {
+            fixSizes,
+            shots,
+            inline,
+            exported,
+          })
+          if (fixSizes && result.fixed.length)
+            writeTranslation(
+              lang,
+              id,
+              // zh-TW is generated: only its own sizes are stored
+              lang === 'zh-TW'
+                ? {
+                    sizes: ownSizes(
+                      result.translation.sizes,
+                      readTranslation('zh', id, root)?.sizes,
+                    ),
+                  }
+                : result.translation,
+              root,
+            )
+          results.push({
             id,
-            // zh-TW is generated: only its own sizes are stored
-            lang === 'zh-TW'
-              ? {
-                  sizes: ownSizes(result.translation.sizes, readTranslation('zh', id, root)?.sizes),
-                }
-              : result.translation,
-            root,
+            lang,
+            texts: changedKeys(translation).length,
+            ...result,
+            translation: undefined,
+          })
+          const tag = result.remaining.length ? `⚠ ${result.remaining.length} overflow` : '✓'
+          const fix = result.fixed.length ? `, ${result.fixed.length} size(s) set` : ''
+          const seconds = ((Date.now() - started) / 1000).toFixed(1)
+          console.log(
+            `${tag}  ${id} (${lang}, ${changedKeys(translation).length} texts${fix}, ${seconds} s)`,
           )
-        results.push({
-          id,
-          lang,
-          texts: changedKeys(translation).length,
-          ...result,
-          translation: undefined,
-        })
-        const tag = result.remaining.length ? `⚠ ${result.remaining.length} overflow` : '✓'
-        const fix = result.fixed.length ? `, ${result.fixed.length} size(s) set` : ''
-        const seconds = ((Date.now() - started) / 1000).toFixed(1)
-        console.log(
-          `${tag}  ${id} (${lang}, ${changedKeys(translation).length} texts${fix}, ${seconds} s)`,
-        )
-        for (const r of result.remaining)
-          console.log(`     ${r.key}: ${r.problem} — ${JSON.stringify(r.text).slice(0, 80)}`)
+          for (const r of result.remaining)
+            console.log(`     ${r.key}: ${r.problem} — ${JSON.stringify(r.text).slice(0, 80)}`)
+        }
+      } finally {
+        await context.close()
       }
     },
     { deviceScaleFactor: scale },

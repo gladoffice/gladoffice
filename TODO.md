@@ -12,7 +12,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] 142 auto-layout templates overflow in their website/app export even in the original language (5,703 of the 5,806 remaining fit findings): layout fixes, not translation; list in packages/templates/reports/translation-fit.md (2026-10-26)
 - [ ] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"` (app UI and site pages; on the About, Privacy, Licences and 404 pages external links also show an external-link icon after the text, theme tokens, hidden from screen readers with an accessible "opens in a new tab" hint; audit every external `<a>`, add a test) — after the site-lang and site-links branches merge (2026-10-26)
+- [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
@@ -27,7 +29,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Translation fit of auto-layout websites and apps: owner decision, no 'taller than the original' rule; fit = no overflow or clipping at 1280/768/390 (Codex running) (2026-10-25)
 - [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (about 199 of 244 done, Codex running) (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
@@ -58,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [x] Home's Music & Scores card shows the music catalogue's piece count, loaded lazily with localized labels and numbers in all 21 interface languages (2026-10-26) — spec: docs/spec/music-library.md — commit: 289bfaa8ef
 - [x] Home's template strip waits for its artboard language pack before showing labels, keeping an empty placeholder without delaying Home or the shell (2026-10-25) — spec: docs/spec/shell.md — commit: 6189edb6e4
+- [x] Translation fit of websites and apps: auto-layout exports checked at 1280/768/390 px with height growth; 315 copy fields revised and 207 size overrides fitted; all absolute-layout translations pass, with 142 export-layout cases tracked for repair above (2026-10-26) — spec: docs/spec/template-semantics.md — report: packages/templates/reports/translation-fit.md — commit: fe085bfc2c, 2e231086fc
 - [x] Language matrix follow-ups: 47 new UI keys translated in all 19 languages, 16 long labels shortened; Sheets tab labels and new-file sheet names, template category counts and French cursor text localized; existing preview/status/shortcut keys verified. Five-language desktop rerun: 110 screens, no layout findings (2026-10-25)
 - [x] Bug-report strings translated in all 19 languages (zh-TW generated): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
 - [x] Status bars under the header ground: 296 phone templates fixed by sibling reorder; skipped for later: none (no affected ids in `auto-layout-dot-b.md` or `g32*`/`g33*`) (2026-10-25) — report: packages/templates/reports/critique-library.md — commit: 1e25cf1bfb

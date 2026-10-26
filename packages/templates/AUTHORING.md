@@ -1082,10 +1082,14 @@ Korean), a last item with key `name` holds the template's name. The translator a
 
 `apply` checks every item (translated, placeholders kept, the target script present),
 keeps earlier `sizes` for texts that did not change and adds `fonts` where the family
-cannot draw the translation. `check` renders each translated page with the editor's
-renderer; `--fix-sizes` gives overflowing texts smaller sizes down to 70%, and what still
-overflows is reported for the translator to shorten (edit the job, `apply`, `check`
-again); a name that cannot be shortened is left out so the box shows the original.
+cannot draw the translation. `check` compares absolute-layout pages with their original
+text boxes in the editor's renderer. Auto-layout website and app pages are checked in
+their actual HTML export at 1280, 768 and 390 px: no horizontal overflow, clipped text
+or text outside the viewport. Their text may grow taller than the source.
+Shorten or reflow failing copy first, preserving meaning, names and placeholders
+(edit the job, `apply`, `check` again). Only then use `--fix-sizes` to reduce overflowing
+text down to 70%; height growth alone never shrinks auto-layout text. Remaining export
+problems are reported for repair.
 Traditional Chinese is generated, so `check --lang zh-TW --fix-sizes` stores only its own
 sizes, in `translations/zh-TW/<id>.json`. Run at most two `check` processes at once.
 
