@@ -41,6 +41,18 @@ const button = (name: string | RegExp) =>
   )!
 
 describe('library view', () => {
+  it('choosing All music shows Classical masterpieces before Background pieces', async () => {
+    await mount()
+    await fireEvent.click(button('Classical masterpieces'))
+    await waitFor(() => expect(rows().length).toBe(1))
+    await fireEvent.click(button('All music'))
+    await waitFor(() => expect(rows().length).toBe(60))
+    expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toBe("Pachelbel's Canon")
+    const background = catalog.pieces.find((piece) => !piece.collection)!
+    expect(rows()[1]!.querySelector('.ml-name-text')!.textContent).toBe(background.name)
+    expect(rows()[1]!.querySelector('.ml-col-style')!.textContent).toBe('Ambient')
+  })
+
   it('the library lists pieces with style, moods, length, BPM and author', async () => {
     await mount()
     const first = catalog.pieces[0]!
@@ -49,7 +61,7 @@ describe('library view', () => {
     expect(rows().length).toBe(60)
     const row = rows()[0]!
     expect(row.querySelector('.ml-name-text')!.textContent).toBe(first.name)
-    expect(row.querySelector('.ml-col-style')!.textContent).toBe('Ambient')
+    expect(row.querySelector('.ml-col-style')!.textContent).toBe('Baroque and classical')
     expect([...row.querySelectorAll('.ml-tag')].map((t) => t.textContent?.toLowerCase())).toEqual(
       first.moods.slice(0, 3),
     )
@@ -140,7 +152,10 @@ describe('library view', () => {
     // other rows have no source line
     await fireEvent.click(entries[0]!)
     await waitFor(() => expect(rows().length).toBe(60))
-    expect(rows()[0]!.querySelector('.ml-source')).toBeNull()
+    const original = rows().find(
+      (row) => row.querySelector('.ml-name-text')!.textContent === baroque.name,
+    )!
+    expect(original.querySelector('.ml-source')).toBeNull()
   })
 
   it('▶ previews a row and another row switches the preview', async () => {

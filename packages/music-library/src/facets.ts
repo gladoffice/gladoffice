@@ -100,7 +100,7 @@ function matchesExcept(
   return true
 }
 
-/** The pieces the selection keeps, in catalogue order. */
+/** Keeps the supplied order: category display order by default, or the search's ranking. */
 export function filterPieces(
   catalog: LibraryCatalog,
   selection: Selection,

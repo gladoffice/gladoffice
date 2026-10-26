@@ -9,6 +9,8 @@ import { parseMusicFile } from '@gladoffice/music-core'
 import type { LibraryCatalog } from '../src/catalog'
 import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
+import { filterPieces } from '../src/facets'
+import { queryLibrary } from '../src/query'
 
 const root = join(import.meta.dirname, '..', 'library')
 const at = (path: string) => join(root, path)
@@ -17,6 +19,42 @@ const catalog = JSON.parse(readFileSync(at('catalog.json'), 'utf8')) as LibraryC
 afterEach(() => vi.unstubAllEnvs())
 
 describe('library files', () => {
+  it('All music and agent searches without a query follow the category display order', async () => {
+    const categories = [
+      catalog.pieces.filter((piece) => piece.collection === 'classical'),
+      ...['background', 'other', 'game', 'world'].map((group) => {
+        const styles = catalog.styles.filter((style) => style.group === group)
+        return catalog.pieces.filter(
+          (piece) => !piece.collection && styles.some((style) => style.id === piece.style),
+        )
+      }),
+    ]
+    const expected = categories.flatMap((pieces) =>
+      catalog.styles.flatMap((style) =>
+        pieces
+          .filter((piece) => piece.style === style.id)
+          .sort((a, b) => a.name.localeCompare(b.name, 'en') || a.id.localeCompare(b.id)),
+      ),
+    )
+    expect(expected[0]!.id).toBe('classical-pachelbel-canon')
+    expect(catalog.pieces.map((piece) => piece.id)).toEqual(expected.map((piece) => piece.id))
+    expect(filterPieces(catalog, {})).toEqual(expected)
+    const files = new LibraryFiles(
+      async (url) => new Response(readFileSync(at(url.split('/library/')[1]!))),
+    )
+    const found = await queryLibrary(files, 'en', { limit: expected.length })
+    expect(found.total).toBe(expected.length)
+    expect(found.pieces.map((piece) => piece.id)).toEqual(expected.map((piece) => piece.id))
+    const filtered = await queryLibrary(files, 'en', { style: ['other'], limit: expected.length })
+    expect(filtered.pieces.map((piece) => piece.id)).toEqual(
+      expected
+        .filter(
+          (piece) => catalog.styles.find((style) => style.id === piece.style)!.group === 'other',
+        )
+        .map((piece) => piece.id),
+    )
+  })
+
   it('library scores carry the full CC0 dedication and code remains MIT', () => {
     const license = readFileSync(at('LICENSE-CONTENT'), 'utf8')
     expect(license).toContain('library/pieces/*.gladmusic')

@@ -148,12 +148,6 @@ export function addClassical(
     )
     kept[meta.id] = meta.description.trim()
   }
-  pieces.sort(
-    (a, b) =>
-      styleOrder.get(a.style)! - styleOrder.get(b.style)! ||
-      a.name.localeCompare(b.name, 'en') ||
-      a.id.localeCompare(b.id),
-  )
   writeIndex({ authors: authorNames, styles: catalog.styles, pieces }, kept, library)
   return ready.map(({ meta }) => meta.id)
 }

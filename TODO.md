@@ -58,6 +58,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] All music follows the category display order: Classical masterpieces first, then Background, Genres, Games and World, with style and name order within each category; agent searches without a query share the catalogue order (2026-10-26) — spec: docs/spec/music-library.md
 - [x] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"`; About, Privacy, Licences and 404 add theme-aware external-link icons and localized accessible new-tab hints, with app-source and built-page guards (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
 - [x] App and static-site language dropdowns share FontPixel's 200 ms scale-and-opacity opening and closing transition, including native disclosure without JavaScript; reduced motion opens and closes immediately (2026-10-26) — spec: docs/spec/shell.md
 - [x] Home layout: hideable cards and sections, one persistent hidden-items menu, reorder by drag or keyboard, install-hint dismissal, whole-page file drops and localized "Open or drop a file"; Open animates its folder once on hover/focus over 250 ms and transitions colour over 180 ms, with colour only under reduced motion (owner, 2026-10-26) — spec: docs/spec/shell.md

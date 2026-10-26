@@ -7,7 +7,12 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
-import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
+import {
+  COLLECTIONS,
+  type LibraryCatalog,
+  type LibraryPiece,
+  type LibrarySearchData,
+} from '../src/catalog'
 import { LICENSE, PACKAGE, namesFiles } from './names'
 
 /** one piece per line, so a re-import's diff shows what changed */
@@ -47,9 +52,19 @@ export function writeIndex(
   descriptions: Record<string, string>,
   library = join(PACKAGE, 'library'),
 ): IndexSizes {
+  const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
+  const category = (piece: LibraryPiece) =>
+    piece.collection ? COLLECTIONS.indexOf(piece.collection) : COLLECTIONS.length
+  const pieces = [...catalog.pieces].sort(
+    (a, b) =>
+      category(a) - category(b) ||
+      styleOrder.get(a.style)! - styleOrder.get(b.style)! ||
+      a.name.localeCompare(b.name, 'en') ||
+      a.id.localeCompare(b.id),
+  )
   const names = namesFiles(
     new Map(
-      catalog.pieces.map((piece) => [
+      pieces.map((piece) => [
         piece.id,
         { name: piece.name, description: descriptions[piece.id] ?? '' },
       ]),
@@ -64,11 +79,11 @@ export function writeIndex(
       styles: catalog.styles,
     },
     'pieces',
-    catalog.pieces,
+    pieces,
   )
   writeFileSync(join(library, 'catalog.json'), catalogText)
   const ordered: Record<string, string> = {}
-  for (const piece of catalog.pieces) ordered[piece.id] = descriptions[piece.id] ?? ''
+  for (const piece of pieces) ordered[piece.id] = descriptions[piece.id] ?? ''
   const searchText = linesObject({ license: LICENSE }, 'descriptions', ordered)
   writeFileSync(join(library, 'search.json'), searchText)
   rmSync(join(library, 'i18n'), { recursive: true, force: true })
