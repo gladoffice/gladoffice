@@ -11,8 +11,8 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 - **Static HTML, written by the build.** `apps/web/config/site-pages.ts` renders each
   page for each page language and emits it into `dist/` with the bundle. A page needs no
   JavaScript to read or choose a language, loads nothing but its own origin (the favicon; its
-  style is inline, the logo inline SVG, its font the system's), and follows the system's
-  light or dark theme through `prefers-color-scheme` with the palette of
+  style is inline, the logo inline SVG, its font the system's), and uses the saved
+  light or dark theme, otherwise the system's, with the palette of
   `packages/ui/src/tokens.css` (inlined). It reads well from 320 px wide up.
 - **URLs.** English sits at the root, every other page language under its code:
   `about.html`, `privacy.html` and `licenses.html`, `zh/about.html`, `zh-TW/licenses.html`. Cloudflare Pages
@@ -21,8 +21,13 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 - **Head.** Each page has a `<title>`, a description, a canonical link to its production
   URL (`GLADOFFICE_SITE_URL`, default `https://gladoffice.com`) and `hreflang`
   alternates for every page language plus `x-default` (English).
-- **Body.** A header with Home's GladOffice logo (a link back to the app), links to all three
-  pages and the language picker described below; the content and, on Privacy,
+- **Body.** Home's full-width top bar with its GladOffice logo/wordmark linking back
+  to the app and its language, theme and GitHub icon controls at the end; links to all
+  three pages sit below it. AI settings and the About dialog button are omitted: the
+  logo and Open GladOffice link enter the app, and About has its own navigation link.
+  The bar, logo, icon buttons and language menu share CSS with the app, and their SVGs
+  and colour tokens have one source. The bar fits phones and both text directions.
+  Below the navigation are the content and, on Privacy,
   the date it was last changed (`PRIVACY_UPDATED`, a constant
   in the source, never the build date), formatted for the page language.
 - **Links.** Inside the site, links are relative. External links lead to
@@ -32,6 +37,20 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   licences, organisations and sources. These are links only; no external resource loads.
   GenOffice and Genspark appear only as attribution on Licences & credits. The former
   brand and internal project names never appear in public notices or UI.
+
+## Theme controls
+
+The two-state toggle shows Home's sun in light mode and moon in dark mode, with the
+same translated accessible name and next-action tooltip. Its explicit choice is
+`light` or `dark` in `localStorage['gladoffice-theme']`, so navigating between the app
+and any static page preserves the choice in both directions. Before a choice, the
+page follows the system, including system changes during the visit. A tiny inline
+script in `<head>`, before styles and body, sets `data-theme` before the first paint
+and handles the toggle. A blocked storage API still allows switching for the visit.
+Without JavaScript the theme button is hidden and CSS follows the system. No app
+runtime or external script is loaded; only this script and the language-menu script
+run, each allowed by an exact CSP hash. Local files keep working; the language script
+also resolves local navigation, Home and favicon paths for 404 pages.
 
 ## Development
 
@@ -47,8 +66,8 @@ The deploy includes a `404.html` (owner decision, 2026-10-25). Cloudflare Pages 
 a missing path with the nearest `404.html` up the path and status 404, so the build
 writes one per page language beside the pages: `404.html`, `zh/404.html`,
 `zh-TW/404.html`. It is built like the other pages (inline style and logo,
-both themes through `prefers-color-scheme`) but, because it answers at any depth, its
-links and favicon are root-absolute (`/`, `/favicon.svg`, `/about`), it has no canonical or
+the shared top bar and both themes) but, because it answers at any depth, its
+internal links and favicon are root-absolute (`/`, `/favicon.svg`, `/about`), it has no canonical or
 `hreflang` head links and it says `noindex`. It shows the logo and the About, Privacy and Licences & credits
 links, a heading ("Page not found"), one sentence and a link home ("Open GladOffice").
 The app's own routes are hash routes, so they never reach it.
@@ -67,9 +86,8 @@ The app's own routes are hash routes, so they never reach it.
   border, shadow, three columns on desktop and two on phones, hover/focus feedback and
   the current language highlighted. Colours come from the shared theme tokens; the
   menu fits a 320 px viewport in light/dark themes and in both text directions,
-  including Arabic and Hebrew when dictionaries are added. On phones the header's
-  navigation and language control share a full-width row below the logo; navigation
-  links wrap between links, keeping each label on one line. Every interactive control
+  including Arabic and Hebrew when dictionaries are added. Navigation below the bar
+  wraps between links on phones, keeping each label on one line. Every interactive control
   has a pointer cursor. A native `details`/`summary` contains real links to the same
   page in every page language, in the app's language order and each language's own
   script. The existing canonical and `hreflang` alternates stay unchanged. Language
@@ -77,7 +95,7 @@ The app's own routes are hash routes, so they never reach it.
   the inline script changes them to relative paths when opened through `file://`.
   The small inline script adds Home's mouse-hover, tap, keyboard-focus, arrow-key,
   Home/End, Escape and outside-dismiss behaviour, without fetching anything.
-  The site's CSP permits this exact inline script by SHA-256 hash, without allowing
+  The site's CSP permits both exact inline scripts by SHA-256 hash, without allowing
   arbitrary inline scripts. Without JavaScript the native disclosure and links still work
   on the hosted pages; local 404 language links need the inline path adjustment.
 - **In the app** the Home panel's footer and the About dialog link all three pages. The links
@@ -135,7 +153,7 @@ The renderer applies one name-to-HTTPS-URL map to the escaped Licences body in a
 page languages, without changing dictionaries. It matches whole names, including
 Latin names next to Chinese text, and links only the first mention of each destination
 in a paragraph, list item or heading. Existing anchors and their contents stay intact.
-New external anchors use `rel="noopener noreferrer"` and open in the same tab.
+External anchors use `target="_blank" rel="noopener noreferrer"`.
 Official destinations are checked against installed package metadata and NOTICE or
 THIRD-PARTY-NOTICES where possible. TheGallery links to its official GitHub repository;
 Kyle Provost links only if an official personal page can be verified.
@@ -171,7 +189,11 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `the site language dropdown opens by hover and keyboard and dismisses like Home`
 - `the 404 language dropdown resolves local files without changing deployed root links`
 - `the site language dropdown supports all app languages and both text directions`
-- `the site CSP allows only the exact inline language-menu script`
+- `the site CSP allows the exact theme and language scripts without arbitrary inline scripts`
+- `static pages share Home's top bar, icons and translated theme controls`
+- `the head script applies the saved or system theme before the body and toggles persistently`
+- `the theme toggle works when storage is unavailable`
+- `all static page external links open safely in a new tab`
 - `the privacy page ends with its date in the page language`
 - `the app links a page in the interface language or else in English`
 - `each page language has a 404 page with root-absolute links home and noindex`
@@ -184,3 +206,6 @@ Browser (`e2e/web/site-pages.spec.ts`):
 - `the header's About button opens the About dialog`
 - `the site language dropdown navigates the same page with and without JavaScript`
 - `the site language dropdown fits phone screens in both themes and text directions`
+- `static page themes follow the system and share explicit choices with the app`
+- `static page themes paint correctly before content and work from local files`
+- `the shared top bar fits desktop and phone widths in both themes and text directions`

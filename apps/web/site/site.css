@@ -1,23 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* The static site pages (docs/spec/site-pages.md), after packages/ui/src/tokens.css.
-   No data-theme attribute: the tokens follow prefers-color-scheme. Links are Navy in the
-   light theme and Sky Light in the dark one, as in the shell. */
+/* After the shared tokens and top bar. Site colours follow explicit or system themes. */
 :root {
-  --site-link: var(--brand-navy);
-  --site-paper: var(--brand-paper);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --site-link: var(--color-brand-secondary);
-    --site-paper: var(--bg-content);
-  }
+  --site-link: var(--brand-wordmark);
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: var(--site-paper);
+  background: var(--bg-content);
   color: var(--text);
   font-family: var(--font-ui);
   font-size: 16px;
@@ -26,59 +17,32 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 a {
+  cursor: pointer;
   color: var(--site-link);
   text-underline-offset: 2px;
 }
 a:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--color-border-brand);
   outline-offset: 2px;
   border-radius: 2px;
 }
-.site-header,
+.site-nav,
 main {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 16px;
 }
-.site-header {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding-block: 20px;
-}
 .site-controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex: 1;
-  gap: 12px;
-}
-.site-logo {
-  display: block;
-  line-height: 0;
-}
-.gladoffice-logo {
-  height: 28px;
-  width: auto;
-}
-.gladoffice-logo-ring {
-  stroke: var(--brand-ring);
-}
-.gladoffice-logo-smile {
-  stroke: var(--brand-smile);
-}
-.gladoffice-logo-word {
-  fill: var(--brand-wordmark);
+  margin-inline-start: auto;
 }
 .site-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 20px;
+  padding-block: 20px;
 }
 .site-nav a {
   text-decoration: none;
@@ -88,102 +52,13 @@ main {
 .site-nav a[aria-current='page'] {
   text-decoration: underline;
 }
-.language-menu {
-  position: relative;
-  flex: 0 0 32px;
-  line-height: normal;
-}
-.language-button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  list-style: none;
-  cursor: pointer;
-}
-.language-button::-webkit-details-marker {
+[hidden],
+#theme-button [data-icon='moon'],
+[data-theme='dark'] #theme-button [data-icon='sun'] {
   display: none;
 }
-.language-button .icon {
-  width: 20px;
-  height: 20px;
-}
-.language-button:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-.language-menu[open] .language-button::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 8px;
-}
-.language-list {
-  position: absolute;
-  inset-inline-end: 0;
-  top: calc(100% + 6px);
-  z-index: 40;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(120px, 1fr));
-  gap: 2px;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: var(--shadow-menu);
-  max-height: calc(100dvh - 180px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.language-list a {
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-  box-sizing: border-box;
-  line-height: 1.25;
-  padding: 6px 10px;
-  border-radius: 6px;
-  color: var(--text);
-  font: inherit;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-.language-list a:hover,
-.language-list a:focus-visible {
-  background: var(--hover);
-  outline: none;
-}
-.language-list a[aria-current='true'] {
-  color: var(--brand-wordmark);
-  font-weight: 650;
-}
-@media (max-width: 640px) {
-  .site-controls {
-    flex-basis: 100%;
-    align-items: flex-end;
-  }
-  .site-nav {
-    flex: 1;
-  }
-  .language-menu {
-    position: static;
-  }
-  .language-list {
-    grid-template-columns: repeat(2, minmax(110px, 1fr));
-    top: calc(100% + 4px);
-    inset-inline-end: 12px;
-    max-width: calc(100% - 24px);
-  }
-  .language-menu[open] .language-button::after {
-    height: 24px;
-  }
+[data-theme='dark'] #theme-button [data-icon='moon'] {
+  display: block;
 }
 main {
   background: var(--surface);

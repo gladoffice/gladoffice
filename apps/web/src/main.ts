@@ -5,6 +5,7 @@ import { mount } from 'svelte'
 // Own the shared converter runner before any editor iframe imports it.
 import '@gladoffice/office-convert'
 import '../../../packages/ui/src/tokens.css'
+import './topbar.css'
 import './styles.css'
 import App from './App.svelte'
 import { readHashRoute, showcaseRoute, templateRoute } from './file-kind'

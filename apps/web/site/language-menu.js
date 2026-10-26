@@ -11,8 +11,8 @@
 
   // A deployed 404 can be served at any depth; local files have a known parent.
   if (window.location.protocol === 'file:') {
-    for (const link of links) {
-      if (link.dataset.fileHref) link.setAttribute('href', link.dataset.fileHref)
+    for (const link of document.querySelectorAll('[data-file-href]')) {
+      link.setAttribute('href', link.dataset.fileHref)
     }
   }
 

@@ -39,7 +39,7 @@ test('About, Privacy and Licences open in English, Chinese and Traditional Chine
       'href',
       `https://gladoffice.com/${path}`,
     )
-    // Only the inline language-menu enhancement runs; no external script loads.
+    // Only the inline theme and language enhancements run; no external script loads.
     expect(await page.locator('script[src]').count(), path).toBe(0)
     await expect(page.locator('main')).toBeVisible()
   }
@@ -183,6 +183,7 @@ test('the site language dropdown navigates the same page with and without JavaSc
     const requests = record(page)
     for (const name of ['about', 'privacy', 'licenses', '404']) {
       await page.goto(`${baseURL}/${name}${name === '404' ? '.html' : ''}`)
+      if (!javaScriptEnabled) await expect(page.locator('#theme-button')).toBeHidden()
       await expect(page.locator('.language-list')).toBeHidden()
       await page.locator('.language-button').click()
       await expect(page.locator('.language-list')).toBeVisible()
@@ -257,6 +258,110 @@ test('the site language dropdown fits phone screens in both themes and text dire
       await page.keyboard.press('Escape')
       await expect(list).toBeHidden()
       await expect(page.locator('.language-button')).toBeFocused()
+    }
+  }
+})
+
+test('static page themes follow the system and share explicit choices with the app', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.goto('/about')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: dark')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBeNull()
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.locator('#theme-button').click()
+  await expect(page.locator('#theme-button [data-icon="moon"]')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBe('dark')
+  await page.goto('/')
+  await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: dark')
+  await page.locator('#theme-button').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  for (const path of ['/privacy', '/zh/licenses', '/zh-TW/404.html', '/about']) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.locator('#theme-button [data-icon="sun"]')).toBeVisible()
+  }
+  await page.locator('#theme-button').press('Enter')
+  await page.reload()
+  await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: dark')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('static page themes paint correctly before content and work from local files', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.addInitScript(() => {
+    if (location.protocol !== 'file:') localStorage.setItem('gladoffice-theme', 'light')
+    const observer = new MutationObserver(() => {
+      if (document.body) {
+        document.documentElement.dataset.themeBeforeContent =
+          document.documentElement.dataset.theme ?? 'missing'
+        observer.disconnect()
+      }
+    })
+    observer.observe(document, { childList: true, subtree: true })
+  })
+  for (const path of ['/about', '/privacy', '/licenses', '/zh/404.html']) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('data-theme-before-content', 'light')
+    await expect(page.locator('#theme-button [data-icon="sun"]')).toBeVisible()
+  }
+  for (const prefix of ['', 'zh/']) {
+    for (const name of ['about', 'privacy', 'licenses', '404']) {
+      await page.goto(pathToFileURL(resolve(__dirname, `../../dist/${prefix}${name}.html`)).href)
+      const before = await page.locator('html').getAttribute('data-theme')
+      await page.locator('#theme-button').click()
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-theme',
+        before === 'dark' ? 'light' : 'dark',
+      )
+      const privacy = page.locator('.site-nav a[href*="privacy"]')
+      await expect(privacy).toHaveAttribute('href', /privacy\.html$/)
+      await privacy.click()
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page).toHaveURL(/privacy\.html$/)
+    }
+  }
+})
+
+test('the shared top bar fits desktop and phone widths in both themes and text directions', async ({
+  page,
+}) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      for (const dir of ['ltr', 'rtl']) {
+        for (const path of ['/about', '/zh/privacy', '/licenses', '/zh-TW/404.html']) {
+          await page.goto(path)
+          await page.locator('html').evaluate((el, dir) => el.setAttribute('dir', dir), dir)
+          const logo = (await page.locator('.site-logo').boundingBox())!
+          const tools = (await page.locator('.shell-tools').boundingBox())!
+          expect(
+            dir === 'ltr' ? logo.x + logo.width <= tools.x : tools.x + tools.width <= logo.x,
+          ).toBe(true)
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+          for (const control of await page
+            .locator('.site-logo, .language-button, #theme-button, #github-link')
+            .all()) {
+            await expect(control).toBeVisible()
+            const box = (await control.boundingBox())!
+            expect(box.x).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width).toBeLessThanOrEqual(width)
+            expect(await control.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
+          }
+          await expect(
+            page.locator(`#theme-button [data-icon="${colorScheme === 'dark' ? 'moon' : 'sun'}"]`),
+          ).toBeVisible()
+        }
+      }
     }
   }
 })

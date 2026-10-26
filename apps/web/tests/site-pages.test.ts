@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { htmlDir, htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
-import { JSDOM } from 'jsdom'
+import { JSDOM, type DOMWindow } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import {
   CLOUDFLARE_PRIVACY,
@@ -22,9 +22,16 @@ import {
 import { SITE_DICTIONARIES, type SiteStrings } from '../site'
 import { en } from '../site/en'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
-import { icon } from '../src/icons'
+import { githubMark, icon } from '../src/icons'
+import { en as shellEn } from '../src/i18n/en'
+import shellZh from '../src/i18n/zh'
+import shellZhTW from '../src/i18n/zh-TW'
 import { gladofficeLogo } from '../src/logo'
 import { sitePagePath } from '../src/site-links'
+
+function mockScheme(window: DOMWindow): void {
+  window.matchMedia = () => ({ matches: false, addEventListener() {} }) as unknown as MediaQueryList
+}
 
 const options = { version: '1.2.3 (abc1234)', siteUrl: 'https://gladoffice.com/' }
 const files = sitePageFiles(options)
@@ -85,16 +92,138 @@ const creditDestinations = [
 ] as const
 
 describe('site pages', () => {
-  it('the site CSP allows only the exact inline language-menu script', () => {
+  it('the site CSP allows the exact theme and language scripts without arbitrary inline scripts', () => {
     const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
     for (const [file, html] of Object.entries({ ...files, ...notFoundFiles(options) })) {
-      const script = html.match(/<script>([\s\S]*?)<\/script>/)![1]!
-      const hash = createHash('sha256').update(script).digest('base64')
+      const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+      expect(scripts, file).toHaveLength(2)
       const policy = headersForPath(rules, `/${file}`)['Content-Security-Policy']!
       const allowed = policy.match(/script-src ([^;]+)/)![1]!
-      expect(allowed, file).toContain(`'sha256-${hash}'`)
+      for (const [, script] of scripts) {
+        const hash = createHash('sha256').update(script!).digest('base64')
+        expect(allowed, file).toContain(`'sha256-${hash}'`)
+      }
       expect(allowed, file).not.toContain("'unsafe-inline'")
       expect(headersForPath(rules, '/missing/deep/path')['Content-Security-Policy']).toBe(policy)
+    }
+  })
+
+  it("static pages share Home's top bar, icons and translated theme controls", () => {
+    const shared = readFileSync(resolve('src/topbar.css'), 'utf8')
+    expect(readFileSync(resolve('src/main.ts'), 'utf8')).toContain("import './topbar.css'")
+    for (const [file, html] of Object.entries({ ...files, ...notFoundFiles(options) })) {
+      const dom = new JSDOM(html)
+      const doc = dom.window.document
+      const strings = file.startsWith('zh/')
+        ? shellZh
+        : file.startsWith('zh-TW/')
+          ? shellZhTW
+          : shellEn
+      expect(doc.querySelector('style')!.textContent, file).toContain(shared)
+      const bar = doc.querySelector('header.shell-bar')!
+      expect(
+        bar
+          .querySelector('.brand')!
+          .firstElementChild!.isEqualNode(JSDOM.fragment(gladofficeLogo).firstChild),
+        file,
+      ).toBe(true)
+      expect(bar.querySelector('.shell-tools'), file).not.toBeNull()
+      const toggle = bar.querySelector('#theme-button')!
+      expect(toggle.getAttribute('data-light-label'), file).toBe(strings.themeIsLight)
+      expect(toggle.getAttribute('data-dark-label'), file).toBe(strings.themeIsDark)
+      expect(toggle.getAttribute('data-light-title'), file).toBe(strings.switchToDark)
+      expect(toggle.getAttribute('data-dark-title'), file).toBe(strings.switchToLight)
+      for (const name of ['sun', 'moon'] as const)
+        expect(
+          toggle
+            .querySelector(`[data-icon="${name}"]`)!
+            .isEqualNode(JSDOM.fragment(icon(name)).firstChild),
+          file,
+        ).toBe(true)
+      expect(
+        bar
+          .querySelector('#github-link')!
+          .firstElementChild!.isEqualNode(JSDOM.fragment(githubMark()).firstChild),
+        file,
+      ).toBe(true)
+      expect(bar.querySelector('#github-link')!.getAttribute('aria-label'), file).toBe(
+        strings.github,
+      )
+      expect(bar.querySelector('#ai-button, #about-button'), file).toBeNull()
+      dom.window.close()
+    }
+  })
+
+  it('the head script applies the saved or system theme before the body and toggles persistently', async () => {
+    for (const saved of [null, 'light', 'dark']) {
+      for (const dark of [true, false]) {
+        let schemeChanged: () => void = () => {}
+        const dom = new JSDOM(files['about.html']!, {
+          url: 'https://gladoffice.com/about',
+          runScripts: 'dangerously',
+          beforeParse(window) {
+            if (saved) window.localStorage.setItem('gladoffice-theme', saved)
+            window.matchMedia = () =>
+              ({
+                get matches() {
+                  return dark
+                },
+                addEventListener(_name: string, listener: () => void) {
+                  schemeChanged = listener
+                },
+              }) as unknown as MediaQueryList
+          },
+        })
+        await new Promise<void>((done) =>
+          dom.window.addEventListener('DOMContentLoaded', () => done()),
+        )
+        const doc = dom.window.document
+        const initial = saved ?? (dark ? 'dark' : 'light')
+        expect(doc.head.querySelector('script'), 'theme script runs before body').not.toBeNull()
+        expect(doc.documentElement.dataset.theme).toBe(initial)
+        const button = doc.querySelector<HTMLButtonElement>('#theme-button')!
+        expect(button.hidden).toBe(false)
+        expect(button.getAttribute('aria-label')).toBe(
+          initial === 'dark' ? shellEn.themeIsDark : shellEn.themeIsLight,
+        )
+        button.click()
+        const next = initial === 'dark' ? 'light' : 'dark'
+        expect(doc.documentElement.dataset.theme).toBe(next)
+        expect(dom.window.localStorage.getItem('gladoffice-theme')).toBe(next)
+        expect(button.title).toBe(next === 'dark' ? shellEn.switchToLight : shellEn.switchToDark)
+        schemeChanged()
+        expect(doc.documentElement.dataset.theme).toBe(next)
+        dom.window.close()
+      }
+    }
+  })
+
+  it('the theme toggle works when storage is unavailable', async () => {
+    const dom = new JSDOM(files['about.html']!, {
+      url: 'file:///site/about.html',
+      runScripts: 'dangerously',
+      beforeParse: mockScheme,
+    })
+    await new Promise<void>((done) => dom.window.addEventListener('DOMContentLoaded', () => done()))
+    const doc = dom.window.document
+    expect(doc.documentElement.dataset.theme).toBe('light')
+    doc.querySelector<HTMLButtonElement>('#theme-button')!.click()
+    expect(doc.documentElement.dataset.theme).toBe('dark')
+    doc.querySelector<HTMLButtonElement>('#theme-button')!.click()
+    expect(doc.documentElement.dataset.theme).toBe('light')
+    dom.window.close()
+  })
+
+  it('all static page external links open safely in a new tab', () => {
+    for (const [file, html] of Object.entries({ ...files, ...notFoundFiles(options) })) {
+      const dom = new JSDOM(html)
+      for (const a of dom.window.document.querySelectorAll<HTMLAnchorElement>(
+        'a[href^="https:"], a[href^="mailto:"]',
+      )) {
+        expect(a.target, `${file}: ${a.href}`).toBe('_blank')
+        expect(a.rel, `${file}: ${a.href}`).toBe('noopener noreferrer')
+      }
+      dom.window.close()
     }
   })
 
@@ -200,16 +329,16 @@ describe('site pages', () => {
       const main = files[file]!.match(/<main>([\s\S]*?)<\/main>/)![1]!
       for (const [name, url] of creditDestinations) {
         expect(main, `${file}: ${name}`).toContain(
-          `<a href="${url}" rel="noopener noreferrer">${name}</a>`,
+          `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`,
         )
       }
       expect(main, file).toContain(
-        '<a href="https://www.mozilla.org/MPL/2.0/" rel="noopener noreferrer">Mozilla Public License 2.0</a>',
+        '<a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener noreferrer">Mozilla Public License 2.0</a>',
       )
       expect(main, file).toContain(
-        '<a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener noreferrer">Apache 2.0</a>',
+        '<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>',
       )
-      expect(main, file).not.toMatch(/<a\b[^>]*>[^<]*<a\b|\starget=/)
+      expect(main, file).not.toMatch(/<a\b[^>]*>[^<]*<a\b/)
     }
   })
 
@@ -234,24 +363,26 @@ describe('site pages', () => {
     const html = rendered['licenses.html']!
     const paragraph = html.match(/<p>[\s\S]*?<\/p>/)![0]!
     expect(paragraph).toContain(
-      '<a href="https://opensource.org/license/mit/" rel="noopener noreferrer">MIT</a> &amp; &lt;<a href="https://react.dev/" rel="noopener noreferrer">React</a>&gt; &quot;<a href="https://svelte.dev/" rel="noopener noreferrer">Svelte</a>&quot;',
+      '<a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT</a> &amp; &lt;<a href="https://react.dev/" target="_blank" rel="noopener noreferrer">React</a>&gt; &quot;<a href="https://svelte.dev/" target="_blank" rel="noopener noreferrer">Svelte</a>&quot;',
     )
     expect(paragraph).toContain('<a href="licenses/LICENSE">MIT Svelte</a>')
-    expect(paragraph).toContain(`<a href="${GITHUB}">${GITHUB.replace('https://', '')}</a>`)
-    expect(html).toContain(
-      '<p><a href="https://github.com/GuyWithTwoCats/TheGallery" rel="noopener noreferrer">TheGallery</a>, TheGallery; <a href="https://opensource.org/license/mit/" rel="noopener noreferrer">MIT</a>, MIT.</p>',
+    expect(paragraph).toContain(
+      `<a href="${GITHUB}" target="_blank" rel="noopener noreferrer">${GITHUB.replace('https://', '')}</a>`,
     )
     expect(html).toContain(
-      '<li><a href="https://svelte.dev/" rel="noopener noreferrer">Svelte</a> SvelteKit xSvelte Svelte2 _Svelte Svelte.</li>',
+      '<p><a href="https://github.com/GuyWithTwoCats/TheGallery" target="_blank" rel="noopener noreferrer">TheGallery</a>, TheGallery; <a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT</a>, MIT.</p>',
     )
     expect(html).toContain(
-      '<li><a href="https://tiptap.dev/" rel="noopener noreferrer">Tiptap</a> Tiptap; <a href="https://prosemirror.net/" rel="noopener noreferrer">ProseMirror</a> ProseMirror.</li>',
+      '<li><a href="https://svelte.dev/" target="_blank" rel="noopener noreferrer">Svelte</a> SvelteKit xSvelte Svelte2 _Svelte Svelte.</li>',
     )
     expect(html).toContain(
-      '<a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener noreferrer">Apache License 2.0</a> Apache-2.0.',
+      '<li><a href="https://tiptap.dev/" target="_blank" rel="noopener noreferrer">Tiptap</a> Tiptap; <a href="https://prosemirror.net/" target="_blank" rel="noopener noreferrer">ProseMirror</a> ProseMirror.</li>',
     )
     expect(html).toContain(
-      '<a href="https://openfontlicense.org/" rel="noopener noreferrer">SIL Open Font License</a> (OFL); <a href="https://www.mozilla.org/MPL/2.0/" rel="noopener noreferrer">MPL 2.0</a> MPL-2.0.',
+      '<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache License 2.0</a> Apache-2.0.',
+    )
+    expect(html).toContain(
+      '<a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a> (OFL); <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener noreferrer">MPL 2.0</a> MPL-2.0.',
     )
     expect(html).toContain(
       'marked</a> unmarked; PDFxjs <a href="https://mozilla.github.io/pdf.js/"',
@@ -335,6 +466,7 @@ describe('site pages', () => {
     const dom = new JSDOM(files['about.html']!, {
       url: 'https://gladoffice.com/about',
       runScripts: 'dangerously',
+      beforeParse: mockScheme,
     })
     const { document, Event, KeyboardEvent, MouseEvent } = dom.window
     const menu = document.querySelector<HTMLDetailsElement>('.language-menu')!
@@ -384,6 +516,7 @@ describe('site pages', () => {
       const dom = new JSDOM(html, {
         url: `file:///site/${file}`,
         runScripts: 'dangerously',
+        beforeParse: mockScheme,
       })
       const links = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('.language-list a')]
       expect(links, file).toHaveLength(siteLangs().length)
@@ -536,11 +669,14 @@ describe('site pages', () => {
     for (const [file, html] of Object.entries(pages)) {
       const lang = file.includes('/') ? file.split('/')[0]! : 'en'
       const strings = SITE_DICTIONARIES[lang as Lang]!
-      // Cloudflare Pages serves it at any depth: every link starts at the site root
+      // Cloudflare Pages serves it at any depth: local links start at the site root
       for (const raw of [...attributes(html, 'href'), ...attributes(html, 'src')])
-        expect(raw.startsWith('/') && !raw.startsWith('//'), `${file}: ${raw}`).toBe(true)
-      expect(html, file).toContain('<a class="site-logo" href="/"')
-      expect(html, file).toContain(`<a href="/">${strings.openApp}</a>`)
+        if (raw === GITHUB) continue
+        else expect(raw.startsWith('/') && !raw.startsWith('//'), `${file}: ${raw}`).toBe(true)
+      expect(html, file).toContain('<a class="site-logo brand" href="/"')
+      expect(html, file).toContain(
+        `<a href="/" data-file-href="${lang === 'en' ? '' : '../'}index.html">${strings.openApp}</a>`,
+      )
       expect(html, file).toContain(`<h1>${strings.notFoundTitle}</h1>`)
       expect(html, file).toContain('<meta name="robots" content="noindex">')
       expect(html, file).not.toMatch(

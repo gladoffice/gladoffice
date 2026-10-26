@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # Netlify/Cloudflare-style generic static headers. Equivalent nginx rules are in STATIC-HOSTING.md.
-# The site language script is pinned by hash (apps/web/tests/site-pages.test.ts).
+# The site theme and language scripts are pinned by hash (apps/web/tests/site-pages.test.ts).
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Vary: Accept-Encoding
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ls2uzyQJaqZ+Tg9gl8dwz07+y3sVKsxDLqP/r/YCulc='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IEeJUqwf5rWAvFl/A7axQbxyB83pd5P1eC++2frL1GM=' 'sha256-XVs5L2sf22ti3b+8+4PKLgvou5r8YWCXillnwnKsFbE='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Cache-Control: no-cache
