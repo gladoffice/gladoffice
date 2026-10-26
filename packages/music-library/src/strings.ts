@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { LibrarySort } from './sort'
 import { format, type Params } from '@gladoffice/i18n'
 import { styleLabelKey, type LibraryStyle, type StyleGroup } from './catalog'
 
@@ -15,6 +16,13 @@ export const en = {
   searchLabel: 'Search music',
   searchPlaceholder: 'Search by name, mood, use, instrument or country',
   filters: 'Filters',
+  sortBy: 'Sort',
+  sort_default: 'Default',
+  sort_popularity: 'Popularity',
+  sort_name: 'Name',
+  sort_author: 'Composer / author',
+  sort_length: 'Length',
+  sort_tempo: 'Tempo',
   facet_mood: 'Mood',
   facet_use: 'Use',
   facet_instrument: 'Instrument',
@@ -498,7 +506,10 @@ export const en = {
   mood_wonder: 'Wonder',
 }
 export type LibraryKey = keyof typeof en
-export type LibraryStrings = Record<LibraryKey, string>
+// Sort labels await the translation task in TODO.md; existing keys remain required.
+type PendingKey = 'sortBy' | `sort_${LibrarySort}`
+export type LibraryStrings = Record<Exclude<LibraryKey, PendingKey>, string> &
+  Partial<Record<PendingKey, string>>
 
 const shards = import.meta.glob<{ default: LibraryStrings }>('./i18n/*.ts')
 

@@ -491,6 +491,17 @@ describe('mcp server', () => {
     expect((resource.contents[0] as { text: string }).text).toContain('set_lyrics')
   })
 
+  it('music_library_search sorts the real catalogue through MCP', async () => {
+    const found = await call('music_library_search', { sort: 'popularity', limit: 2 })
+    expect(found.isError, found.text).toBe(false)
+    expect(found.json().detail.pieces.map((p: { id: string }) => p.id)).toEqual([
+      'classical-beethoven-fur-elise',
+      'classical-beethoven-symphony-5-1',
+    ])
+    const bad = await call('music_library_search', { sort: 'random' })
+    expect(bad.isError).toBe(true)
+  })
+
   it('serves the guides as plain text tools and as resources', async () => {
     const r = await call('guide', { domain: 'docs' })
     expect(r.isError).toBe(false)

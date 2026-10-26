@@ -108,6 +108,14 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   No notes, instruments or mix are changed. Source lists have no mood tags: broad moods
   use their tempo (calm below 80 BPM, flowing below 120, energetic otherwise) and mode
   (reflective in minor, bright otherwise). Uses are background and study. Scores remain CC0 under `LICENSE-CONTENT`.
+- **Popularity (owner, 2026-10-26).** Every classical metadata file has an explicit integer
+  `popularity` from 0 to 100, carried into the catalogue. It estimates worldwide public
+  familiarity today: recognisable melodies, recordings/streaming, concert programming,
+  and film, advertising or ceremonial use. Judge the specific movement or excerpt,
+  not the parent work or composer. Scores are editorial estimates, not measured market
+  shares; `reports/popularity.md` lists every id, name, score and short reason, highest
+  first (catalogue order breaks ties). Generated originals omit the source field and
+  have popularity 0; an absent catalogue field also means 0.
 - **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model.
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
   owner approved it; the score is only normalised (title set, `serialize`). Neither
@@ -195,12 +203,13 @@ Korea).
 - `pieces/<id>.gladmusic`, one per piece;
 - `catalog.json`: for the list and the filters, every piece's id, name, style, author
   (an index into `authors`), moods, uses, instruments, loop, BPM, seconds, key, meter and
-  file size, and the styles (id, English name, group, region, places, optional `labelId`
+  file size, optional popularity (absent means 0), and the styles (id, English name,
+  group, region, places, optional `labelId`
   sharing another style's dictionary label) in display order.
   Pieces follow the category display order: Classical masterpieces first, then
   Background, Genres, Games and World; within each category, style display order,
-  then English name (id breaks ties). All music and searches without a query keep
-  this order, including filtered lists and agent tools;
+  then English name (id breaks ties). This is the Default sort without a query;
+  sorting never changes the stored catalogue order;
 - `search.json`: the descriptions, which only a search needs;
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
@@ -238,6 +247,19 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   filters: Mood, Use, Instrument, Country and Author buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
+- **Sort:** a single-choice dropdown using the filter buttons and popover style, with
+  Default, Popularity, Name, Composer / author, Length and Tempo. A new viewer starts
+  on Popularity, so All music opens with the best-known pieces first (owner, 2026-10-26).
+  The choice stays while searching, filtering or changing categories in this viewer;
+  the library has no persisted search/filter preferences, so reopening starts fresh.
+  Default keeps category display order without a query and search relevance with one.
+  Popularity is high to low; Name collates the displayed localized name with
+  `Intl.Collator` for the interface language; Composer / author collates the catalogue
+  author for that language; Length is short to long by seconds; Tempo is slow to fast
+  by BPM. Every non-default tie keeps category display order, even during search.
+  Sorting follows search and filters and precedes pagination; it changes no counts.
+  Changing the sort resets scrolling and the visible page. Keyboard users can Tab to
+  the dropdown and choices, Enter/Space selects, and Escape closes it and returns focus.
 - **Left:** All music, then **Classical masterpieces** (when the catalogue has any),
   with its own period subcategories, then the styles grouped by group (Background, Genres, Games, World) and, inside
   World, by region, each with its count. Choosing the collection, a group, a region
@@ -273,7 +295,7 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   piece, not yet saved anywhere (its first save asks where, as a template does).
 - **Look:** theme tokens only, the music kind colour for accents; no movement on hover;
   every button has the pointer cursor; all of it works with the keyboard (Tab order:
-  search, filters, styles, rows; Escape closes a filter list, then the view); usable at
+  search, sort, filters, styles, rows; Escape closes a filter list, then the view); usable at
   390 px.
 - **Strings:** every interface string and every facet value (style, group, region,
   place, mood, use, instrument, tempo, length) is a key of the package's dictionary
@@ -304,12 +326,16 @@ outside harnesses (MCP `live_music_library_search`, `live_music_library_open`) u
 same library:
 
 - `music_library_search { query?, style?, collection?, author?, mood?, use?, instrument?, place?, tempo?,
-length?, loop?, limit? }` (read): the view's search and filters (each facet a list of
+length?, loop?, sort?, limit? }` (read): the view's search and filters (each facet a list of
   values, OR within it); results `{ total, pieces: [{ id, name, description, style,
-styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }`,
+styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author, popularity }] }`,
   names and descriptions in the interface language where translated. Without a query and
   filters, the first pieces in category display order, starting with Classical
-  masterpieces.
+  masterpieces. Optional `sort` uses `default`, `popularity`, `name`, `author`,
+  `length` or `tempo`, with the same comparisons and tie rules as the view. Omitted
+  `sort` keeps Default (category order or search relevance); the viewer explicitly
+  starts on Popularity. CLI `music search --sort <value>`, MCP and live workspace tools
+  all accept it. Sorting runs before `limit`; results always include numeric popularity.
 - `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
   tab and waits until the editor has started, `{ tabId, kind, title }`; then
   `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
@@ -474,9 +500,17 @@ Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.t
 - `search needs every word and ranks names first`
 - `search in the interface language matches its labels and names`
 
+Sorting (`packages/music-library/tests/sort.test.ts`):
+
+- `sort orders popularity, author, length and tempo with category-order ties`
+- `Name sorts displayed names with the interface language collation`
+- `Default preserves search relevance while explicit sorts use category-order ties`
+- `agent sorting follows search and filters before applying the limit`
+
 Files (`packages/music-library/tests/catalog.test.ts`):
 
-- `All music and agent searches without a query follow the category display order`
+- `Default and agent searches without an explicit sort follow the category display order`
+- `every classical piece has a reviewed popularity score and originals have zero popularity`
 - `the catalogue lists every piece file and nothing else`
 - `library scores carry the full CC0 dedication and code remains MIT`
 - `library files stay within their Brotli budgets`
@@ -494,7 +528,9 @@ Preview (`packages/music-library/tests/preview.test.ts`):
 
 View (`packages/music-library/tests/view.test.ts`, jsdom):
 
-- `choosing All music shows Classical masterpieces before Background pieces`
+- `All music starts by popularity and Default restores category order`
+- `the sort control reorders filtered search results and keeps its choice across categories`
+- `Name sorting updates when the displayed language changes`
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
 - `a style on the left limits the list`
@@ -528,6 +564,7 @@ Home (`apps/web/tests/components/home.test.ts`):
 
 End to end (`e2e/web/music-library.spec.ts`, Chromium):
 
+- `the music library sorts by popularity and keyboard choices on desktop and phone`
 - `the music library searches, filters, previews and opens a piece`
 - `the music library opens from the music editor's File menu`
 - `the music library filters, previews and opens re-orchestrated regional instruments`
@@ -536,3 +573,9 @@ End to end (`e2e/web/music-library.spec.ts`, Chromium):
 Classical browser acceptance (`e2e/web/music-library.spec.ts`, Chromium):
 
 - `Classical masterpieces filters every period and opens a ready-encoded score`
+
+Sorting tools (`packages/cli/tests/music.test.ts`, `mcp.test.ts`, `apps/web/tests/control.test.ts`):
+
+- `music search sorts the real catalogue and rejects an unknown sort`
+- `music_library_search sorts the real catalogue through MCP`
+- `music_library_search forwards sort and rejects an unknown sort`

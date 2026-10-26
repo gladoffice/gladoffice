@@ -76,7 +76,7 @@ gladoffice music check song.gladmusic --json
 gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30]
 gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment]   # the notation; png needs a local Chrome
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
-gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--limit 5] [--lang fr]
+gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
 
@@ -119,7 +119,11 @@ synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
 take ABC notation. The library (`music search`, `music open`) is read
-from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`.
+from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`. `music search --sort` accepts
+`default` (category order or search relevance), `popularity` (high to low), `name`
+(localized A–Z), `author` (A–Z), `length` (short to long) and `tempo` (slow to fast).
+MCP `music_library_search` accepts the same `sort` values. Classical pieces have
+editorial popularity scores from 0 to 100; generated originals have 0.
 
 #### Music with Claude Code or Codex
 

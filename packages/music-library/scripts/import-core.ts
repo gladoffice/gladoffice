@@ -25,6 +25,7 @@ export interface PieceMeta {
   style: string
   moods?: string[]
   uses?: string[]
+  popularity?: number
   loopable?: boolean
   instruments?: string[]
 }
@@ -309,7 +310,9 @@ export function pieceEntry(
     key: doc.global.key,
     meter: doc.global.timeSig.join('/'),
     bytes,
-    ...(collectionOf(doc) ? { collection: collectionOf(doc) } : {}),
+    ...(collectionOf(doc)
+      ? { collection: collectionOf(doc), popularity: meta.popularity ?? 0 }
+      : {}),
   }
 }
 

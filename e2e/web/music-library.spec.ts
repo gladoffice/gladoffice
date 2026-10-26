@@ -21,6 +21,63 @@ test.beforeEach(async ({ page }) => {
 const starts = (page: Page) =>
   page.evaluate(() => (window as unknown as { __previewStarts: number[] }).__previewStarts)
 
+test('the music library sorts by popularity and keyboard choices on desktop and phone', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  const library = page.locator('dialog.music-library')
+  const names = library.locator('.ml-rows > li .ml-name-text')
+  const sort = library.locator('[data-facet-button="sort"]')
+  await expect(names.first()).toHaveText('Für Elise, WoO 59')
+  await expect(sort).toContainText('Popularity')
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await library.getByRole('searchbox').fill('Chopin')
+    await sort.focus()
+    await page.keyboard.press('Enter')
+    const tempo = library.locator('.ml-popover').getByRole('button', { name: 'Tempo', exact: true })
+    // Tab through the same controls a keyboard user encounters.
+    for (
+      let step = 0;
+      step < 6 && !(await tempo.evaluate((el) => el === document.activeElement));
+      step++
+    )
+      await page.keyboard.press('Tab')
+    await expect(tempo).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(sort).toBeFocused()
+    const bpms = (await library.locator('.ml-rows > li').allTextContents()).length
+    expect(bpms).toBeGreaterThan(10)
+    const values = await library
+      .locator('.ml-rows > li .ml-col-num[title]')
+      .evaluateAll((cells) => cells.map((cell) => Number(cell.textContent)))
+    expect(values).toEqual([...values].sort((a, b) => a - b))
+    await sort.click()
+    await page.keyboard.press('Escape')
+    await expect(sort).toBeFocused()
+    await expect(library).toBeVisible()
+    await sort.click()
+    await library
+      .locator('.ml-popover')
+      .getByRole('button', { name: 'Popularity', exact: true })
+      .click()
+    await library.getByRole('searchbox').fill('')
+    await expect(names.first()).toHaveText('Für Elise, WoO 59')
+  }
+  await sort.click()
+  await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
+  await expect(names.first()).toHaveText('Brandenburg Concerto No. 3, BWV 1048 — I')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await sort.click()
+  await library.locator('.ml-popover').getByRole('button', { name: 'Length', exact: true }).click()
+  const lengths = await library.locator('.ml-rows > li .ml-col-num:not([title])').allTextContents()
+  const seconds = lengths.map((value) => {
+    const [m, s] = value.split(':').map(Number)
+    return m! * 60 + s!
+  })
+  expect(seconds).toEqual([...seconds].sort((a, b) => a - b))
+})
+
 test('Classical masterpieces filters every period and opens a ready-encoded score', async ({
   page,
 }) => {
@@ -63,6 +120,8 @@ test('the music library aligns every duration, BPM and author cell with its head
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.getByRole('button', { name: 'Music library', exact: true }).click()
   const library = page.locator('dialog.music-library')
+  await library.locator('[data-facet-button=sort]').click()
+  await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
   const rows = library.locator('.ml-rows > li')
   await expect(rows.first()).toBeVisible()
   // Firefox clamps a single wheel delta before the end of this long list.
@@ -126,6 +185,8 @@ test('the music library searches, filters, previews and opens a piece', async ({
   expect(fetched.some((path) => path.endsWith('/music/search.json'))).toBe(false)
 
   const rows = library.locator('.ml-rows > li')
+  await library.locator('[data-facet-button=sort]').click()
+  await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
   await expect(rows.first().locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
   await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
   await library

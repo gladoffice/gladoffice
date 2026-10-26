@@ -6,6 +6,7 @@
  * now; the extension bridge, the CLI's MCP tools and the desktop app call the same
  * interface later. Framework-free: the shell supplies a `WorkspaceControlHost`.
  */
+import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library'
 import type { AgentImage, AgentSkill, AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
 import type {
   AgentErrorCode,
@@ -349,6 +350,12 @@ const TOOLS: ToolSpec[] = [
         'extended',
       ]),
       loop: { type: 'boolean', description: 'Only pieces that loop seamlessly.' },
+      sort: {
+        type: 'string',
+        enum: [...LIBRARY_SORTS],
+        description:
+          'default: category order or search relevance; popularity: high to low; name/author: localized A–Z; length/tempo: low to high. Ties keep category order.',
+      },
       limit,
     },
   },
@@ -836,6 +843,7 @@ export function createWorkspaceControl(
             .map((name) => [name, list(name)]),
         ),
         ...(input.loop === true ? { loop: true } : {}),
+        ...(typeof input.sort === 'string' ? { sort: input.sort as LibrarySort } : {}),
         limit: (input.limit as number | undefined) ?? 20,
       }) as Promise<Json>
     },

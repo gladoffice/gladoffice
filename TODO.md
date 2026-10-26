@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Translate the seven music-library sort labels into the 19 translated UI languages and regenerate zh-TW (2026-10-26) — spec: docs/spec/music-library.md
 - [ ] Repair 28 template export layouts with 1,108 remaining findings across 171 language variants: 25 also fail in the source and 3 depend on translated reading direction; 141 of the previous 142 layout cases no longer fail (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
@@ -46,6 +47,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Music library: six sort options with Popularity on first open; 232 individually scored classical pieces, AI originals at zero, CLI/MCP sorting (2026-10-26) — spec: docs/spec/music-library.md — report: packages/music-library/reports/popularity.md
 - [x] Idle-machine Lighthouse release measurement: three runs per page/preset with converter; desktop performance 95–100, mobile 70–94, accessibility/best practices/SEO at least 96; removed format-bubble layout reads and closed-palette DOM; remaining mobile startup work listed separately (2026-10-26) — spec: docs/spec/quality.md
 - [x] Music idle-machine synth speed re-run: 82 speed checks pass unchanged limits, 71.18 s full render median 592 ms, one-bar edit median 37 ms, Canon Play median 33 ms; no regression (2026-10-26) — spec: docs/spec/music.md
 - [x] Package C from the end: 58 templates made by local Codex Sol 6.1 xhigh (14 + 44 resumed after the 07:10 stop), batch-checked and fixed (validate and critique clean; batch looks/parallax quotas short); Dot skips these 58 (2026-10-26) — branch: feat/codex-c

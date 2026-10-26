@@ -19,7 +19,7 @@ const catalog = JSON.parse(readFileSync(at('catalog.json'), 'utf8')) as LibraryC
 afterEach(() => vi.unstubAllEnvs())
 
 describe('library files', () => {
-  it('All music and agent searches without a query follow the category display order', async () => {
+  it('Default and agent searches without an explicit sort follow the category display order', async () => {
     const categories = [
       catalog.pieces.filter((piece) => piece.collection === 'classical'),
       ...['background', 'other', 'game', 'world'].map((group) => {
@@ -56,6 +56,48 @@ describe('library files', () => {
         )
         .map((piece) => piece.id),
     )
+  })
+
+  it('every classical piece has a reviewed popularity score and originals have zero popularity', async () => {
+    const folder = join(root, '..', 'classical')
+    const metas = readdirSync(folder)
+      .filter((file) => file.endsWith('.json') && !file.endsWith('.repairs.json'))
+      .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')))
+    expect(metas).toHaveLength(232)
+    const report = readFileSync(join(root, '..', 'reports', 'popularity.md'), 'utf8')
+    const scores = new Map(metas.map((meta) => [meta.id, meta.popularity]))
+    const reviewed = report
+      .split('\n')
+      .filter((line) => line.startsWith('| classical-'))
+      .map((line) =>
+        line
+          .split('|')
+          .slice(1, -1)
+          .map((field) => field.trim()),
+      )
+    for (const piece of catalog.pieces) {
+      if (piece.collection === 'classical') {
+        expect(Number.isInteger(scores.get(piece.id)), piece.id).toBe(true)
+        expect(piece.popularity, piece.id).toBe(scores.get(piece.id))
+        expect(piece.popularity!).toBeGreaterThanOrEqual(0)
+        expect(piece.popularity!).toBeLessThanOrEqual(100)
+        const row = reviewed.find(([id]) => id === piece.id)!
+        expect(row.slice(0, 3)).toEqual([piece.id, piece.name, String(piece.popularity)])
+        expect(row[3]!.length).toBeGreaterThan(20)
+      } else expect(piece.popularity ?? 0, piece.id).toBe(0)
+    }
+    expect(new Set(scores.values()).size).toBeGreaterThan(50)
+    expect(Math.min(...scores.values())).toBeLessThan(25)
+    expect(reviewed).toHaveLength(metas.length)
+    const ranked = reviewed.map((line) => Number(line[2]))
+    expect(ranked).toEqual([...ranked].sort((a, b) => b - a))
+    const files = new LibraryFiles(
+      async (url) => new Response(readFileSync(at(url.split('/library/')[1]!))),
+    )
+    const found = await queryLibrary(files, 'en', { sort: 'popularity', limit: 15 })
+    expect(found.pieces[0]!.id).toBe('classical-beethoven-fur-elise')
+    expect(found.pieces[0]!.popularity).toBe(100)
+    expect(found.pieces.map((piece) => piece.popularity)).toEqual(ranked.slice(0, 15))
   })
 
   it('library scores carry the full CC0 dedication and code remains MIT', () => {
