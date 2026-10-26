@@ -464,6 +464,12 @@ without it every element shows its final state.
 | h-scroll                     | as a pinned scrub                                                                                                                       | start state; the row is a swipe row (Mobile patterns) |
 
 - Reveal reads each element's live box (responsive-web.md › Motion).
+- Scroll values update their existing numeric text node without replacing styled runs.
+  A fixed HUD uses the page's scroll position and actual CSS height; below desktop it
+  shows its final reading. Acceptance: `page counts reach their final value at the end
+  of the live CSS page`, `fixed HUD counts follow page scroll and return to the final
+  reading below desktop` (`animation/flow-scroll.test.ts`) and `scrolling Benthica
+  changes the archived depth reading` (`e2e/web/gallery-benthica.spec.ts`).
 - Acceptance: `export/html/flow-runtime.test.ts` (no layout writes); in a browser (review
   harness), a pinned section of a converted flagship plays frame for frame as the fixed
   export at 1440.

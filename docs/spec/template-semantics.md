@@ -896,6 +896,17 @@ layout follow-up in `TODO.md`.
 
 ## Imported website templates (TheGallery)
 
+Benthica (`website-benthica-tg06`, 2026-10-26) keeps all seventeen descent entries in
+four linked chapters: Surface, Twilight, Midnight and Hadal. Its ocean and creatures
+are deterministic, text-free renders of the site's canvas code; telemetry, depth tape,
+headings and log cards are native editable elements. The long empty travel intervals
+are shortened between entries; no `pin-scrub` spacer supplies page content. The plan
+records content cleaning, capture frames and motion differences. Acceptance:
+`Benthica preserves every descent entry as editable text without scroll spacers`
+(`src/gallery-benthica.test.ts`), `Benthica readers can begin the descent and continue
+through all four chapters` and `Benthica remains readable at every export width with
+reduced motion` (`e2e/web/gallery-benthica.spec.ts`).
+
 Owner decision, 2026-10-22: the 50 sites of TheGallery
 (https://github.com/GuyWithTwoCats/TheGallery, MIT, Copyright (c) 2026 Kyle Provost) become
 GladOffice website templates, faithful in look and motion, and editable: every text and
