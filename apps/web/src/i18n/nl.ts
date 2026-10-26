@@ -17,7 +17,8 @@ export default {
   home: 'Start',
   pageTitle: 'GladOffice: Gratis Office rechtstreeks in je browser',
   slogan: 'Gratis Office rechtstreeks in je browser, zonder account, zonder tracking.',
-  sloganNote: 'Open source, lokaal (statisch), optionele AI met je eigen sleutel.',
+  sloganNote:
+    'Open source, volledig statisch en lokaal. Optionele AI met je eigen API-sleutel of via MCP met een abonnement op Claude, Codex of een andere AI.',
   openFile: 'Bestand openen',
   openOrDropFile: 'Bestand openen of neerzetten',
   hiddenHomeItems: 'Verborgen items',

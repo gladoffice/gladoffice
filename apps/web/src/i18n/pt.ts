@@ -17,7 +17,8 @@ export default {
   home: 'Início',
   pageTitle: 'GladOffice: Office gratuito direto no seu navegador',
   slogan: 'Office gratuito direto no seu navegador, sem conta e sem rastreamento.',
-  sloganNote: 'Código aberto, local (estático), IA opcional com sua própria chave.',
+  sloganNote:
+    'Código aberto, totalmente estático e local. IA opcional com sua própria chave de API ou, via MCP, com uma assinatura de Claude, Codex ou outra IA.',
   openFile: 'Abrir arquivo',
   openOrDropFile: 'Abrir ou soltar um arquivo',
   hiddenHomeItems: 'Itens ocultos',

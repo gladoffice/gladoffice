@@ -17,7 +17,8 @@ export default {
   home: 'Laman utama',
   pageTitle: 'GladOffice: Office percuma terus dalam pelayar anda',
   slogan: 'Office percuma terus dalam pelayar anda, tanpa akaun, tanpa penjejakan.',
-  sloganNote: 'Sumber terbuka, setempat (statik), AI pilihan dengan kunci anda sendiri.',
+  sloganNote:
+    'Sumber terbuka, sepenuhnya statik dan setempat. AI pilihan dengan kunci API anda sendiri, atau melalui MCP dengan langganan Claude, Codex atau AI lain.',
   openFile: 'Buka fail',
   openOrDropFile: 'Buka atau lepaskan fail',
   hiddenHomeItems: 'Item tersembunyi',

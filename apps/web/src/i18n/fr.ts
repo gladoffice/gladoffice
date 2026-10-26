@@ -18,7 +18,8 @@ export default {
   pageTitle: 'GladOffice : Une suite bureautique gratuite directement dans votre navigateur',
   slogan:
     'Une suite bureautique gratuite directement dans votre navigateur, sans compte, sans pistage.',
-  sloganNote: 'Open source, locale (statique), IA facultative avec votre propre clé.',
+  sloganNote:
+    'Open source, entièrement statique et locale. IA en option avec votre clé d’API, ou via MCP avec un abonnement à Claude, Codex ou une autre IA.',
   openFile: 'Ouvrir un fichier',
   openOrDropFile: 'Ouvrir ou déposer un fichier',
   hiddenHomeItems: 'Éléments masqués',

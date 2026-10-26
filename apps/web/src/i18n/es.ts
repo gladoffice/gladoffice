@@ -17,7 +17,8 @@ export default {
   home: 'Inicio',
   pageTitle: 'GladOffice: Ofimática gratuita directamente en tu navegador',
   slogan: 'Ofimática gratuita directamente en tu navegador, sin cuenta y sin rastreo.',
-  sloganNote: 'Código abierto, local (estático), IA opcional con tu propia clave.',
+  sloganNote:
+    'Código abierto, totalmente estático y local. IA opcional con tu propia clave de API o, mediante MCP, con una suscripción a Claude, Codex u otra IA.',
   openFile: 'Abrir archivo',
   openOrDropFile: 'Abrir o soltar un archivo',
   hiddenHomeItems: 'Elementos ocultos',

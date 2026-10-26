@@ -18,7 +18,7 @@ export default {
   pageTitle: 'GladOffice: Bezplatný kancelářský balík přímo v prohlížeči',
   slogan: 'Bezplatný kancelářský balík přímo v prohlížeči, bez účtu, bez sledování.',
   sloganNote:
-    'Otevřený zdrojový kód, místní provoz (statický web), volitelná AI s vlastním klíčem.',
+    'Otevřený kód, čistě statický web s místním provozem. Volitelná AI s vlastním klíčem API nebo přes MCP s předplatným Claude, Codex či jiné AI.',
   openFile: 'Otevřít soubor',
   openOrDropFile: 'Otevřít nebo přetáhnout soubor',
   hiddenHomeItems: 'Skryté položky',

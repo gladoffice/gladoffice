@@ -17,7 +17,8 @@ export default {
   home: 'Beranda',
   pageTitle: 'GladOffice: Office gratis langsung di browser Anda',
   slogan: 'Office gratis langsung di browser Anda, tanpa akun, tanpa pelacakan.',
-  sloganNote: 'Sumber terbuka, lokal (statis), AI opsional dengan kunci Anda sendiri.',
+  sloganNote:
+    'Sumber terbuka, sepenuhnya statis dan lokal. AI opsional dengan kunci API Anda sendiri, atau melalui MCP dengan langganan Claude, Codex, atau AI lainnya.',
   openFile: 'Buka file',
   openOrDropFile: 'Buka atau lepas file',
   hiddenHomeItems: 'Item tersembunyi',

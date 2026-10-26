@@ -17,7 +17,8 @@ export default {
   home: 'Trang chủ',
   pageTitle: 'GladOffice: Bộ văn phòng miễn phí ngay trong trình duyệt',
   slogan: 'Bộ văn phòng miễn phí ngay trong trình duyệt, không cần tài khoản, không theo dõi.',
-  sloganNote: 'Mã nguồn mở, chạy cục bộ (tĩnh), AI tùy chọn với khóa của riêng bạn.',
+  sloganNote:
+    'Mã nguồn mở, hoàn toàn tĩnh và chạy cục bộ. AI tùy chọn với khóa API của riêng bạn, hoặc qua MCP bằng gói đăng ký Claude, Codex hay AI khác.',
   openFile: 'Mở tệp',
   openOrDropFile: 'Mở hoặc thả tệp',
   hiddenHomeItems: 'Mục đã ẩn',

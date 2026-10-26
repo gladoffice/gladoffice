@@ -17,7 +17,7 @@ export default {
   home: '主页',
   pageTitle: 'GladOffice：直接在浏览器中使用的免费办公套件',
   slogan: '直接在浏览器中使用的免费办公套件，无需账号，没有追踪。',
-  sloganNote: '开源、本地（静态）运行，AI可选，使用你自己的密钥。',
+  sloganNote: '开源、纯静态、本地运行。AI可选：自备API密钥，或通过MCP使用Claude、Codex等AI订阅。',
   openFile: '打开文件',
   openOrDropFile: '打开或拖入文件',
   hiddenHomeItems: '已隐藏的项目',
