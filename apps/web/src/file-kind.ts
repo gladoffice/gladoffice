@@ -153,10 +153,10 @@ export const homeCategories: {
   },
 ]
 
-/** A bubble's most lines: a longer list shows `BUBBLE_LINES - 1` formats and "+N". */
+/** A bubble's most entries, in two columns: a longer list ends with "+N". */
 export const BUBBLE_LINES = 4
 
-/** The formats a bubble shows, and how many it leaves to its "+N" line (0: none). */
+/** The formats a bubble shows, and how many it leaves to its "+N" entry (0: none). */
 export function bubbleLines(formats: string[]): { shown: string[]; more: number } {
   if (formats.length <= BUBBLE_LINES) return { shown: formats, more: 0 }
   const shown = formats.slice(0, BUBBLE_LINES - 1)

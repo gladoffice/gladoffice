@@ -137,7 +137,8 @@ in a circle`, `with reduced motion the theme switches without a transition`
 - **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
   and the whole template strip (its title row, category chips and cards) span the
   whole panel, inside the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
-  heading shows without scrolling. Acceptance: `the create cards and template rows
+  heading shows without scrolling. On narrow phones, the template search shrinks beside
+  See all so Home has no horizontal page scroll. Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
@@ -145,13 +146,15 @@ window` (`e2e/web/layout.spec.ts`).
     no tracking."
   - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
-- **Create.** One compact card per category (icon, name, one-line description), with no
+- **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  PDF, Code & Text, Music ([music.md](music.md)); eight across on a desktop.
+  PDF, Code & Text, Music ([music.md](music.md)). Cards wrap into fewer columns as the
+  window narrows, keeping room for both format bubbles; eight fit across a wide desktop.
   - **Format bubbles** (owner decision, 2026-10-23). Two rounded rectangles sit on each
-    card's bottom edge, one at the inline start and one at the inline end, and hang below
-    the card, the way the template count sits on its top edge. Each lists formats one per
-    line, as lower-case extensions (`.pptx`), under a small icon.
+    card's bottom edge, one at the inline start and one at the inline end. Each bubble's
+    vertical centre sits on the bottom border line, half above and half below, at every
+    Home width. Under a small icon, lower-case extensions (`.pptx`) fill a two-column
+    grid in reading order, two entries per row; an odd last entry stays in the first column.
     - **Start bubble, opens and saves** (Lucide `arrow-left-right`): the formats the
       editor both opens and writes back (Save, Save As or Export), from the list each
       editor opens (`editors` in `apps/web/src/file-kind.ts`): its first few, then the
@@ -160,30 +163,33 @@ window` (`e2e/web/layout.spec.ts`).
 .odt .docm .dotx .dotm .rtf`; Spreadsheet `.xlsx .xls .csv .ods .xlsm`; Presentation
       `.pptx .ppt .glad .pptm .ppsx .odp` (a new deck saves as `.glad`); Design and Website
       & App `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the other text formats
-      it lists; Music `.gladmusic .mid .musicxml .mxl` (`.midi` is opened only).
+      it lists; Music `.gladmusic .mid .musicxml .mxl .abc` (`.midi` is opened only).
     - **End bubble, exports only** (Lucide `arrow-up-right`, mirrored in right-to-left
       languages): formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
-      `.wav .ogg` (no `.mp3` while its export is hidden, [music.md](music.md)). At
+      `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
       most five, never one the start bubble names. A category without such formats shows
       only the start bubble.
-    - A bubble shows at most four lines: a longer list shows its first three and "+N",
-      the number of the others in the language's digits.
+    - A bubble shows at most four entries in two rows: a longer list shows its first
+      three and "+N", the number of the others in the language's digits.
     - Hovering a bubble shows a native title with the whole list: "Opens and saves these
       formats: …" or "Exports to these formats: …". The same text is the bubble's
       accessible text; its visible lines are hidden from screen readers. The labels are
       translated; the format names are not.
     - The bubbles are not buttons: the default cursor, no hover style or motion of their
       own (they stay with their card), theme tokens only. The grid's row gap and the
-      space under it leave them room: at every width no bubble overlaps another card or
-      the template strip.
+      space under it leave them room: at every width no bubble overlaps another bubble,
+      another card or the template strip, gets clipped, or makes Home scroll horizontally.
     - Acceptance (`apps/web/tests/file-kind.test.ts`): `each card's start bubble lists the
 formats its editor opens and saves`, `each card's end bubble lists formats its editor
-only exports`, `a bubble shows at most four lines, ending a longer list with +N`;
+only exports`, `a bubble shows at most four entries, ending a longer list with +N`;
       (`e2e/web/layout.spec.ts`) `Home fits in <lang>` also checks that no bubble overlaps
-      another card or the template strip.
+      another card or the template strip. Acceptance (`e2e/web/shell.spec.ts`):
+      `format bubbles stay centred on card borders in two columns at <width> px`
+      checks every bubble's centre within 1 px of its card's bottom border and two
+      entries per row, including an odd last entry, from 320 px to 2560 px.
   - A tag on the top edge of Presentation, Design and Website & App counts their templates
     ("256 templates"): presentations; websites and app screens; every other category.
     The counts appear once the template catalogue has loaded, after the first paint.

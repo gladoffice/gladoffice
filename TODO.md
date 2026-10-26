@@ -60,6 +60,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Home format bubbles use two columns and straddle each card's bottom border at every width; Design and Website & App descriptions follow the English source in all 21 languages (2026-10-26) — spec: docs/spec/shell.md
 - [x] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites: all 244 converted and pass the done-check at 1280/768/390 (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md — branch: feat/autolayout-dot-b
 - [x] Home's Music & Scores card shows the music catalogue's piece count, loaded lazily with localized labels and numbers in all 21 interface languages (2026-10-26) — spec: docs/spec/music-library.md — commit: 289bfaa8ef
 - [x] Static site pages use Home's language icon and dropdown, with native links, keyboard navigation, local files, phone themes and RTL (2026-10-26) — spec: docs/spec/site-pages.md — commit: 9d15dee57b
