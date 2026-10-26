@@ -20,7 +20,7 @@ const withData = <T extends Parameters<typeof dataFilesFor>[0]>(doc: T): T => {
 describe('preview', () => {
   it("the preview's head render equals the start of the full render", () => {
     // a piece of several sections
-    const piece = catalog.pieces.find((p) => p.seconds > 40 && p.seconds < 70)!
+    const piece = catalog.pieces.find((p) => !p.collection && p.seconds > 40 && p.seconds < 70)!
     const doc = withData(
       parseMusicFile(readFileSync(join(root, 'pieces', `${piece.id}.gladmusic`))),
     )

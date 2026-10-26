@@ -1,0 +1,201 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Original Rags",
+  "composer": "Scott Joplin",
+  "composerDeath": "1917-04-01",
+  "firstPublicationYear": 1899,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)",
+      "https://imslp.org/wiki/Category:Joplin,_Scott"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Joplin,_Scott",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1899.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1899,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=345",
+    "license": "public-domain",
+    "edition": "Unknown; Mutopia-2013/01/08-345; Piano",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/JoplinS/original/original.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Scott Joplin",
+    "Unknown; Mutopia-2013/01/08-345; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=345"
+  ],
+  "sourceRecord": "Original Rags\nScott Joplin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1917-04-01; reference: https://imslp.org/wiki/Category:Joplin,_Scott\nFirst musical publication / documented published-by date: 1899; reference: https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\nPublication statement: IMSLP work catalogue: 1899.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=345\",\n  \"license\": \"public-domain\",\n  \"edition\": \"Unknown; Mutopia-2013/01/08-345; Piano\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/JoplinS/original/original.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/joplin-original/joplin-original.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 0,\n  \"pdmx_files_inspected\": 0,\n  \"pdmx_score_ids\": [],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"345\",\n      \"title\": \"Original Rags\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nMUTOPIA CANDIDATE 345\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=345\nLilyPond: https://www.mutopiaproject.org/ftp/JoplinS/original/original.ly\nMIDI: https://www.mutopiaproject.org/ftp/JoplinS/original/original.mid\nExact entry/header licence: Public Domain\nPrint source: Unknown\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:Joplin-OriginalRags.pdf\",\n  \"file_name\": \"Joplin-OriginalRags.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P||Carl Hoffman|Kansas City||1899}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Joplin-OriginalRags.pdf\",\n    \"file_name\": \"Joplin-OriginalRags.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Carl Hoffman|Kansas City||1899}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Joplin_-_Orginal_Rags.pdf\",\n    \"file_name\": \"Joplin_-_Orginal_Rags.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Carl Hoffman|Kansas City||1899}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-joplin_20_ragtimes_1.pdf\",\n    \"file_name\": \"PMLP7615-joplin_20_ragtimes_1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Scott Joplin: 20 Ragtimes'', No.1<br>{{P|Schott|Schott Music|Mainz|1988|||46 295}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Wolfgang|Voigt||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"This file does not include editorial fingerings.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP07615-joplin_Original_Rags.pdf\",\n    \"file_name\": \"PMLP07615-joplin_Original_Rags.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"[https://commons.wikimedia.org/wiki/File:Original_Rags.pdf Wikimedia Commons], 2018\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-original_rags.pdf\",\n    \"file_name\": \"PMLP7615-original_rags.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Ragtimes for piano''<br>{{P|Könemann Music||Budapest|1994|||K 140}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP07615-Joplin,_Scott_-_Original_Rags_-_Orchestra_-_Score.pdf\",\n    \"file_name\": \"PMLP07615-Joplin,_Scott_-_Original_Rags_-_Orchestra_-_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Chamber Orchestra (Schmitz)\",\n    \"licence\": \"Creative Commons Attribution Share Alike 3.0\",\n    \"publisher_information\": \"Jochen Schmitz\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jochen|Schmitz}}\",\n    \"misc_notes\": \"strings & woodwinds\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP07615-Joplin,_Scott_-_Original_Rags_-_Orchestra_-_Parts.pdf\",\n    \"file_name\": \"PMLP07615-Joplin,_Scott_-_Original_Rags_-_Orchestra_-_Parts.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / For Chamber Orchestra (Schmitz)\",\n    \"licence\": \"Creative Commons Attribution Share Alike 3.0\",\n    \"publisher_information\": \"Jochen Schmitz\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jochen|Schmitz}}\",\n    \"misc_notes\": \"strings & woodwinds\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-040_Joplin_Original_Rags_-_.pdf\",\n    \"file_name\": \"PMLP7615-040_Joplin_Original_Rags_-_.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-040_Joplin_Original_Rags_-_Flute.pdf\",\n    \"file_name\": \"PMLP7615-040_Joplin_Original_Rags_-_Flute.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-040_Joplin_Original_Rags_-_Oboe.pdf\",\n    \"file_name\": \"PMLP7615-040_Joplin_Original_Rags_-_Oboe.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-040_Joplin_Original_Rags_-_Clarinet_in_Bb.pdf\",\n    \"file_name\": \"PMLP7615-040_Joplin_Original_Rags_-_Clarinet_in_Bb.pdf\",\n    \"description\": \"Clarinet (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-040_Joplin_Original_Rags_-_Bassoon.pdf\",\n    \"file_name\": \"PMLP7615-040_Joplin_Original_Rags_-_Bassoon.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP7615-040_Joplin_Original_Rags_-_Horn_in_F.pdf\",\n    \"file_name\": \"PMLP7615-040_Joplin_Original_Rags_-_Horn_in_F.pdf\",\n    \"description\": \"Horn (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP07615-Original_Rag_-_Score.pdf\",\n    \"file_name\": \"PMLP07615-Original_Rag_-_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For 4 Recorders (Kemp)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"David Edward Kemp\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|David Edward|Kemp}}\",\n    \"misc_notes\": \"Instrumentation: 1 Soprano 1 Alto 1 Tenor 1 Bass. first note, bar 10, soprano part, sould be d not e.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP07615-Original_Rag_-_Parts.pdf\",\n    \"file_name\": \"PMLP07615-Original_Rag_-_Parts.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / For 4 Recorders (Kemp)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"David Edward Kemp\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|David Edward|Kemp}}\",\n    \"misc_notes\": \"Instrumentation: 1 Soprano 1 Alto 1 Tenor 1 Bass. first note, bar 10, soprano part, sould be d not e.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP07615-Original_Rags_Complete_Score.pdf\",\n    \"file_name\": \"PMLP07615-Original_Rags_Complete_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Trombone, 3 Euphoniums and Tuba (Schmitz)\",\n    \"licence\": \"Creative Commons Attribution Share Alike 3.0\",\n    \"publisher_information\": \"Jochen Schmitz\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jochen|Schmitz}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Original_Rags_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP07615-Original_Rags_-_Complete_Parts.pdf\",\n    \"file_name\": \"PMLP07615-Original_Rags_-_Complete_Parts.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / For Trombone, 3 Euphoniums and Tuba (Schmitz)\",\n    \"licence\": \"Creative Commons Attribution Share Alike 3.0\",\n    \"publisher_information\": \"Jochen Schmitz\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jochen|Schmitz}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/joplin-original.gladmusic",
+    "input": "sources/joplin-original/joplin-original.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 6, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 59, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "onset moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 93, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 93, "what": "onset moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 12.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 6, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 6, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 59,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 59,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "onset moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 93, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 42,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 58,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Original Rags · NEEDS REVIEW", "to": "Original Rags" },
+    { "field": "composer", "from": null, "to": "Scott Joplin" }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Nocturne in F-sharp major, Op.15 No.2",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1833,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1833.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1833,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/6047021",
+    "license": "CC0",
+    "edition": "PDMX per-score 6047021",
+    "score_id": "6047021",
+    "archive_member": "./mxl/11/36/QmTpVDFtEMe5LzKqgSVFCDMDwbqfwBi8EsrqqgdXeZVMjh.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Frédéric Chopin", "PDMX per-score 6047021", "https://musescore.com/score/6047021"],
+  "sourceRecord": "Nocturne in F-sharp major, Op.15 No.2\nFrédéric Chopin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1849-10-17; reference: https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\nFirst musical publication / documented published-by date: 1833; reference: https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\nPublication statement: IMSLP work catalogue: 1833.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/6047021\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 6047021\",\n  \"score_id\": \"6047021\",\n  \"archive_member\": \"./mxl/11/36/QmTpVDFtEMe5LzKqgSVFCDMDwbqfwBi8EsrqqgdXeZVMjh.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/chopin-nocturne-15-2/chopin-nocturne-15-2.mxl\nSelection: Encoded measure ordinals 1–63 of 63; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 3,\n  \"pdmx_files_inspected\": 3,\n  \"pdmx_score_ids\": [\n    \"6047021\",\n    \"5973725\",\n    \"1189536\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1937\",\n      \"title\": \"Zwei geistliche Chöre - Periti autem\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\"\n    },\n    {\n      \"id\": \"355\",\n      \"title\": \"Kinderscenen - Curiose Geschichte\",\n      \"licence\": \"Creative Commons Attribution 3.0\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6047021\",\n  \"url\": \"https://musescore.com/score/6047021\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/11/36/QmTpVDFtEMe5LzKqgSVFCDMDwbqfwBi8EsrqqgdXeZVMjh.mxl\",\n  \"title\": \"Nocturne Op. 15 No. 2 in F♯ major\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Frédéric Chopin\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"鋼琴\",\n      \"instrument\": \"鋼琴\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    63\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"6\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5973725\",\n  \"url\": \"https://musescore.com/score/5973725\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/16/33/QmYn7yTmUF8hmwVtsJHug6497n4GacrZYt3YYr3uYaqpTb.mxl\",\n  \"title\": \"Sketch \",\n  \"creators\": [\n    [\n      \"composer\",\n      \"P. Pradeep\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    64\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"1189536\",\n  \"url\": \"https://musescore.com/score/1189536\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/9/44/QmRtsEZDmeDTM57muWxMPNxfN5b7j8gX9PcEEe2JAUFTCE.mxl\",\n  \"title\": \"Title\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Composer\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Klavier\",\n      \"instrument\": \"Klavier\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Klavier\",\n      \"instrument\": \"Klavier\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1\n  ],\n  \"bars\": [\n    25,\n    25\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        null,\n        null\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        null,\n        null\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-BnF_btv1b52500524v.pdf\",\n  \"file_name\": \"PMLP02311-BnF_btv1b52500524v.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris||||M.S. 1529}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}} (French)\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-BnF_btv1b52500524v.pdf\",\n    \"file_name\": \"PMLP02311-BnF_btv1b52500524v.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris||||M.S. 1529}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (French)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-FChopin_Nocturnes,_Op.15_BH4.pdf\",\n    \"file_name\": \"PMLP02311-FChopin_Nocturnes,_Op.15_BH4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|IV|{{HMB|1878|1}}||IV. 4{{EN}}6.|14-23}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinWerkeEds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-FChopin_Nocturnes_Op15.pdf\",\n    \"file_name\": \"PMLP02311-FChopin_Nocturnes_Op15.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKullakS|V: Nocturnes|1881|7290 (4, 5, 6)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Theodor|Kullak|1818|1882}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Chopin_-_3_Nocturnes,_Op_15.pdf\",\n    \"file_name\": \"Chopin - 3 Nocturnes, Op 15.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinAugener|2: Nocturnes|6094|8081}}\",\n    \"image_type\": \"\",\n    \"editor\": \"{{LinkEd|Karl|Klindworth|1830|1916}}<br>{{LinkEd|Xaver|Scharwenka|1850|1924}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin_Nocturnes_Schirmer_Mikuli_Op_15.pdf\",\n    \"file_name\": \"PMLP02311-Chopin_Nocturnes_Schirmer_Mikuli_Op_15.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|4|1894|11053-55|20-31}}<br>''Reissue'' — 1934. Plate 36378\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-nocturnespolonai00fred.pdf\",\n    \"file_name\": \"PMLP2311-nocturnespolonai00fred.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|4|1894|11053-55|20-31}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-FChopin_Nocturnes,_Op.15_Scholtz_3vol_1905rev.pdf\",\n    \"file_name\": \"PMLP02311-FChopin_Nocturnes,_Op.15_Scholtz_3vol_1905rev.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|I|9462|ca.1905|226–33}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-FChopin_Nocturnes,_Op.15_Joseffy.pdf\",\n    \"file_name\": \"PMLP02311-FChopin_Nocturnes,_Op.15_Joseffy.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinJoseffyEd|4: Nocturnes (LMC 30)|1915|25438.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Rafael|Joseffy|1852|1915}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin_-_opus15_(Cortot)_french.pdf\",\n    \"file_name\": \"PMLP02311-Chopin_-_opus15_(Cortot)_french.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Maurice Senart||Paris|n.d.(ca.1916-22)|||E.M.S. 5142}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Cortot|1877|1962}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-ChopinPaderewskiPWM_VII_Nocturnes_2.pdf\",\n    \"file_name\": \"PMLP2311-ChopinPaderewskiPWM_VII_Nocturnes_2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|VII: Nocturnes|238|1951}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinPWMeds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-E705554_29-41-Chopin--nocturnes--Ekier-pd.pdf\",\n    \"file_name\": \"PMLP02311-E705554_29-41-Chopin--nocturnes--Ekier-pd.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Wydanie_Narodowe_Dzieł_Fryderyka_Chopina_(Chopin,_Frédéric)|''National Edition of the Works of Fryderyk Chopin'']], Series A, Vol.5 (pp.35-47)<br>{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków|1995|||PWM 9235}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014|}}<br>{{LinkEd|Paweł|Kamiński|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-three-nocturnes-op15-book.pdf\",\n    \"file_name\": \"PMLP2311-three-nocturnes-op15-book.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Knute Snortum, 2022.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Knute|Snortum|1960|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-5129971.pdf\",\n    \"file_name\": \"PMLP2311-5129971.pdf\",\n    \"description\": \"2. Larghetto ({{K|F#}})\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Akademische Neuausgabe beliebter Klavierwerke'', Vols.1-2 Nos.8, 29(2)<br>{{P|Friedrich Hofmeister||Leipzig|1894, 1898||145-6|G. 26-7}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Heinrich|Germer|1837|1913}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-5129949.pdf\",\n    \"file_name\": \"PMLP2311-5129949.pdf\",\n    \"description\": \"3. Lento ({{K|g}})\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Akademische Neuausgabe beliebter Klavierwerke'', Vols.1-2 Nos.8, 29(2)<br>{{P|Friedrich Hofmeister||Leipzig|1894, 1898||145-6|G. 26-7}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Heinrich|Germer|1837|1913}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin-Op15n2rje.pdf\",\n    \"file_name\": \"PMLP02311-Chopin-Op15n2rje.pdf\",\n    \"description\": \"2. Larghetto ({{K|F#}})\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Richard Johnson Editions, 2010.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}<br>{{LinkEd|Ephraim Hammett|Jones}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"New typeset from Karol Mikuli's edition of the works of Chopin published by Kistner in 1879.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-Chopin_Nocturne_Op15_no2.pdf\",\n    \"file_name\": \"PMLP2311-Chopin_Nocturne_Op15_no2.pdf\",\n    \"description\": \"2. Larghetto ({{K|F#}})\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{AlbMus|92|1910}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Yvonne|Péan}} (?-?)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.8406-chopin-15-3.pdf\",\n    \"file_name\": \"WIMA.8406-chopin-15-3.pdf\",\n    \"description\": \"3. Lento ({{K|g}})\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Hans-Peter Beer\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Hans-Peter|Beer}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-Chopin_Nocturnes_op.15_Pf4h_B%26W.pdf\",\n    \"file_name\": \"PMLP2311-Chopin_Nocturnes_op.15_Pf4h_B&W.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1, 3) / For Piano 4 Hands (Horn)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters||Leipzig||||6227}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|August|Horn|1825|1893}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin_Drillon_Nocturne_op._15_n%C2%B01_pour_quatuor_score_and_parts.pdf\",\n    \"file_name\": \"PMLP02311-Chopin_Drillon_Nocturne_op._15_n°1_pour_quatuor_score_and_parts.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Andante cantabile (No.1) / For 2 Violins, Viola and Cello (Drillon)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Jacques Drillon\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Drillon|1954|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin_-_Nocturne_Op15_(Franchomme)_for_Cello_and_Piano.pdf\",\n    \"file_name\": \"PMLP02311-Chopin_-_Nocturne_Op15_(Franchomme)_for_Cello_and_Piano.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Andante cantabile (No.1) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|E. Gérard et Cie.||Paris|n.d.[1870]|1870||C.M. 11,017}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"Composition is in {{K|G}} (with middle part in {{K|g}}).<br>\\nScore has 1870 on cover page but may not have been placed there by the publisher.<br>\\nThe outer parts are taken from Nocturne 15/1, while the middle one is an arrangement of the main theme of [[Nocturnes, Op.37 (Chopin, Frédéric)|Nocturne 37/1]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-ChopinNocturneOp15(Franchomme)CelloandPiano1.pdf\",\n    \"file_name\": \"PMLP2311-ChopinNocturneOp15(Franchomme)CelloandPiano1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Andante cantabile (No.1) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|E. Gérard et Cie.||Paris|n.d.[1870]|1870||C.M. 11,017}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"Composition is in {{K|G}} (with middle part in {{K|g}}).<br>\\nScore has 1870 on cover page but may not have been placed there by the publisher.<br>\\nThe outer parts are taken from Nocturne 15/1, while the middle one is an arrangement of the main theme of [[Nocturnes, Op.37 (Chopin, Frédéric)|Nocturne 37/1]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-ChopinNocturneOp15(Franchomme)CelloandPiano2.pdf\",\n    \"file_name\": \"PMLP2311-ChopinNocturneOp15(Franchomme)CelloandPiano2.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Andante cantabile (No.1) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|E. Gérard et Cie.||Paris|n.d.[1870]|1870||C.M. 11,017}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"Composition is in {{K|G}} (with middle part in {{K|g}}).<br>\\nScore has 1870 on cover page but may not have been placed there by the publisher.<br>\\nThe outer parts are taken from Nocturne 15/1, while the middle one is an arrangement of the main theme of [[Nocturnes, Op.37 (Chopin, Frédéric)|Nocturne 37/1]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-chopin_taffanel_nocturne_op.15_no.2.pdf\",\n    \"file_name\": \"PMLP2311-chopin_taffanel_nocturne_op.15_no.2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Flute and Piano (Taffanel)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|International Music Company||New York|1963|||2102}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|John|Wummer|1899|1977}}\",\n    \"arranger\": \"{{LinkArr|Paul|Taffanel|1844|1908}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin_Op.15_No.2.pdf\",\n    \"file_name\": \"PMLP02311-Chopin_Op.15_No.2.pdf\",\n    \"description\": \"Complete Score and Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin and Piano (Rehfeld)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger||Berlin|n.d.(ca.1872)||76|S.6744}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fabian|Rehfeld|1842|1920}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-Chopin_Op.15_No.2cs.pdf\",\n    \"file_name\": \"PMLP2311-Chopin_Op.15_No.2cs.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin and Piano (Rehfeld)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger||Berlin|n.d.(ca.1872)||76|S.6744}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fabian|Rehfeld|1842|1920}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2311-Chopin_Op.15_No.2vp.pdf\",\n    \"file_name\": \"PMLP2311-Chopin_Op.15_No.2vp.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin and Piano (Rehfeld)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger||Berlin|n.d.(ca.1872)||76|S.6744}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fabian|Rehfeld|1842|1920}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin_-_1a_Notturno_Op15_No2_Cello_and_Piano_(Grutzmacher)_score.pdf\",\n    \"file_name\": \"PMLP02311-Chopin_-_1a_Notturno_Op15_No2_Cello_and_Piano_(Grutzmacher)_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Grützmacher)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1880)|||6301}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Friedrich|Grützmacher|1832|1903}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-Chopin_-_1_Notturno_Op15_No2_Cello_and_Piano_(Grutzmacher)_vc.pdf\",\n    \"file_name\": \"PMLP02311-Chopin_-_1_Notturno_Op15_No2_Cello_and_Piano_(Grutzmacher)_vc.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Grützmacher)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1880)|||6301}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Friedrich|Grützmacher|1832|1903}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturnes,_Op.15_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02311-39087004911600color_cover.pdf\",\n    \"file_name\": \"PMLP02311-39087004911600color_cover.pdf\",\n    \"description\": \"Color Cover\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Grützmacher)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1880)|||6301}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Friedrich|Grützmacher|1832|1903}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/chopin-nocturne-15-2.gladmusic",
+    "input": "sources/chopin-nocturne-15-2/chopin-nocturne-15-2.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 2 has no end",
+        "track": "track1",
+        "note": 1,
+        "value": 2,
+        "section": "score",
+        "bar": 61
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "cue note retained as an ordinary note"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "mid-bar tempo moved to next bar start"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 8, "what": "bracket" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "cue note retained as an ordinary note"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "duration 3.4 ticks disagrees with written value 3.4285714285714284; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 14,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 15, "what": "bracket" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 18,
+        "what": "duration 3.4 ticks disagrees with written value 3.4285714285714284; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 24, "what": "bracket" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 50,
+        "what": "duration 3.4 ticks disagrees with written value 3.4285714285714284; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 60, "what": "bracket" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 61, "what": "bracket" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "overfull measure lengthened to 120 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "overfull measure lengthened to 120 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 15,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 24,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 24,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "colliding hairpin; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "colliding hairpin; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Nocturne in F-sharp major, Op.15 No.2 · NEEDS REVIEW",
+      "to": "Nocturne in F-sharp major, Op. 15 No. 2"
+    }
+  ]
+}

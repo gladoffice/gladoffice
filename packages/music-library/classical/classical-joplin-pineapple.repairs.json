@@ -1,0 +1,104 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Pine Apple Rag",
+  "composer": "Scott Joplin",
+  "composerDeath": "1917-04-01",
+  "firstPublicationYear": 1908,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)",
+      "https://imslp.org/wiki/Category:Joplin,_Scott"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Joplin,_Scott",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1908.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1908,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/332671",
+    "license": "public-domain",
+    "edition": "PDMX per-score 332671",
+    "score_id": "332671",
+    "archive_member": "./mxl/13/28/QmVkN331msDqvpTR6s71j291HuGDqzVLqsaR5i6VjfeASK.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Scott Joplin", "PDMX per-score 332671", "https://musescore.com/score/332671"],
+  "sourceRecord": "Pine Apple Rag\nScott Joplin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1917-04-01; reference: https://imslp.org/wiki/Category:Joplin,_Scott\nFirst musical publication / documented published-by date: 1908; reference: https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\nPublication statement: IMSLP work catalogue: 1908.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/332671\",\n  \"license\": \"public-domain\",\n  \"edition\": \"PDMX per-score 332671\",\n  \"score_id\": \"332671\",\n  \"archive_member\": \"./mxl/13/28/QmVkN331msDqvpTR6s71j291HuGDqzVLqsaR5i6VjfeASK.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain Mark 1.0\nLicence URL: https://creativecommons.org/publicdomain/mark/1.0/\nInput: sources/joplin-pineapple/joplin-pineapple.mxl\nSelection: Encoded measure ordinals 1–88 of 88; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 1,\n  \"pdmx_files_inspected\": 1,\n  \"pdmx_score_ids\": [\n    \"332671\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1899\",\n      \"title\": \"Pineapple Rag\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"332671\",\n  \"url\": \"https://musescore.com/score/332671\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/13/28/QmVkN331msDqvpTR6s71j291HuGDqzVLqsaR5i6VjfeASK.mxl\",\n  \"title\": \"Scott Joplin - Pineapple Rag\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    88\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nMUTOPIA CANDIDATE 1899\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1899\nLilyPond: https://www.mutopiaproject.org/ftp/JoplinS/PineappleRag/PineappleRag.ly\nMIDI: https://www.mutopiaproject.org/ftp/JoplinS/PineappleRag/PineappleRag.mid\nExact entry/header licence: Public Domain\nPrint source: Seminary Music Co., 1908.\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:Joplin_-_Pineapple_Rag.pdf\",\n  \"file_name\": \"Joplin_-_Pineapple_Rag.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P||Seminary Music Co.|New York||1908||||}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Joplin_-_Pineapple_Rag.pdf\",\n    \"file_name\": \"Joplin_-_Pineapple_Rag.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Seminary Music Co.|New York||1908||||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-joplin_20_ragtimes_14.pdf\",\n    \"file_name\": \"PMLP13281-joplin_20_ragtimes_14.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Scott Joplin: 20 Ragtimes'', No.14<br>{{P|Schott|Schott Music|Mainz|1988|||46 295}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Wolfgang|Voigt||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"This file does not include editorial fingerings.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-pineapple.pdf\",\n    \"file_name\": \"PMLP13281-pineapple.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"{{plain|http://www.ndmusicedition.wordpress.com/|ND Music Edition}}, No.020, 2012\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Nels Drue|Daily}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Typeset in LilyPond 2.14.2\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-Pine_Apple_Rag-Edited.pdf\",\n    \"file_name\": \"PMLP13281-Pine_Apple_Rag-Edited.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Roger Galloway\",\n    \"image_type\": \"Normal scan\",\n    \"editor\": \"{{LinkEd|Roger|Galloway|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Includes fingering and editorial suggestions added to scan of original score.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-042_Joplin_Pineapple_Rag_-_.pdf\",\n    \"file_name\": \"PMLP13281-042_Joplin_Pineapple_Rag_-_.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-042_Joplin_Pineapple_Rag_-_Flute.pdf\",\n    \"file_name\": \"PMLP13281-042_Joplin_Pineapple_Rag_-_Flute.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-042_Joplin_Pineapple_Rag_-_Oboe.pdf\",\n    \"file_name\": \"PMLP13281-042_Joplin_Pineapple_Rag_-_Oboe.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-042_Joplin_Pineapple_Rag_-_Clarinet_in_Bb.pdf\",\n    \"file_name\": \"PMLP13281-042_Joplin_Pineapple_Rag_-_Clarinet_in_Bb.pdf\",\n    \"description\": \"Clarinet (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-042_Joplin_Pineapple_Rag_-_Bassoon.pdf\",\n    \"file_name\": \"PMLP13281-042_Joplin_Pineapple_Rag_-_Bassoon.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-042_Joplin_Pineapple_Rag_-_Horn_in_F.pdf\",\n    \"file_name\": \"PMLP13281-042_Joplin_Pineapple_Rag_-_Horn_in_F.pdf\",\n    \"description\": \"Horn (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / For Flute, Oboe, Clarinet, Bassoon and Horn (Kriegler)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Mitchell Kriegler\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mitchell|Kriegler||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-Pine_Apple_Rag_music_by_Scott_Jolpin_words_by_Joe_Snyder.pdf\",\n    \"file_name\": \"PMLP13281-Pine_Apple_Rag_music_by_Scott_Jolpin_words_by_Joe_Snyder.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Voice and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Seminary Music Co.||New York|1910|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Composer\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-Pine_Apple_Rag_score.pdf\",\n    \"file_name\": \"PMLP13281-Pine_Apple_Rag_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin and Piano (Ljsimslp)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Ljsimslp, 2026.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ljsimslp|||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Pine_Apple_Rag_(Joplin,_Scott)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP13281-Pine_Apple_Rag_violin.pdf\",\n    \"file_name\": \"PMLP13281-Pine_Apple_Rag_violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin and Piano (Ljsimslp)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Ljsimslp, 2026.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ljsimslp|||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\nAlternative/independent encoding differences only: independent-encoding-differences.json. See each comparison’s provenance and repeat/play-order scope.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/joplin-pineapple.gladmusic",
+    "input": "sources/joplin-pineapple/joplin-pineapple.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 59,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 84,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 85,
+        "what": "voice gap filled with rests"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Pine Apple Rag · NEEDS REVIEW", "to": "Pine Apple Rag" },
+    { "field": "composer", "from": null, "to": "Scott Joplin" }
+  ]
+}

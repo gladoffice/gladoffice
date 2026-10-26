@@ -560,13 +560,14 @@ describe('re-orchestration', () => {
     ).toBe(undefined)
   })
 
-  it('the re-orchestrated catalogue matches every score and every track fits its range', () => {
+  it('the catalogue matches every score and re-orchestrated tracks fit their ranges', () => {
     for (const piece of catalog.pieces) {
       const bytes = readFileSync(join(root, `pieces/${piece.id}.gladmusic`))
       const doc = parseMusicFile(bytes)
       expect(bytes.length, piece.id).toBe(piece.bytes)
       expect(instrumentsOf(doc), piece.id).toEqual(piece.instruments)
       expect(Buffer.from(serialize(doc)).equals(bytes), piece.id).toBe(true)
+      if (doc.meta.source) continue // Classical imports keep the source instruments and pitches.
       const arranged = arrange(doc)
       for (const track of doc.tracks) {
         const [lo, hi] = PRESETS[track.instrument.preset].range

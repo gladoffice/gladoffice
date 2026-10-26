@@ -21,6 +21,39 @@ test.beforeEach(async ({ page }) => {
 const starts = (page: Page) =>
   page.evaluate(() => (window as unknown as { __previewStarts: number[] }).__previewStarts)
 
+test('Classical masterpieces filters every period and opens a ready-encoded score', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  const library = page.locator('dialog.music-library')
+  const nav = library.locator('nav')
+  await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
+  const count = library.locator('.ml-count')
+  await expect(count).toHaveText('232 of 1,332 pieces')
+  for (const [name, pieces] of [
+    ['Baroque (c. 1600–1750)', 32],
+    ['Classical era (c. 1750–1820)', 45],
+    ['Romantic (c. 1820–1910)', 134],
+    ['Early 20th century', 8],
+    ['Folk and traditional', 13],
+  ] as const) {
+    await nav.getByRole('button', { name: `${name} ${pieces}`, exact: true }).click()
+    await expect(count).toHaveText(`${pieces} of 1,332 pieces`)
+    await expect(library.locator('.ml-rows > li .ml-col-style').first()).toHaveText(name)
+  }
+  await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
+  await library.getByRole('searchbox', { name: 'Search music' }).fill('Für Elise')
+  const row = library.locator('.ml-rows > li')
+  await expect(row).toHaveCount(1)
+  await expect(row.locator('.ml-col-author')).toHaveText('Ludwig van Beethoven')
+  await row
+    .getByRole('button', { name: 'Open a copy of Für Elise, WoO 59 in the music editor' })
+    .click()
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-title')).toHaveText('Für Elise, WoO 59')
+  await expect(music.locator('.music-system-svg .vf-notehead').first()).toBeVisible()
+})
+
 test('the music library aligns every duration, BPM and author cell with its header in LTR and RTL', async ({
   page,
 }) => {
@@ -90,19 +123,20 @@ test('the music library searches, filters, previews and opens a piece', async ({
   expect(fetched.some((path) => path.endsWith('/music/search.json'))).toBe(false)
 
   const rows = library.locator('.ml-rows > li')
-  await expect(rows.first().locator('.ml-name-text')).toHaveText("Pachelbel's Canon")
-  await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Ambient')
+  await expect(rows.first().locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
+  await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
   await library
     .locator('nav')
     .getByRole('button', { name: /^Classical masterpieces/ })
     .click()
-  await expect(rows).toHaveCount(1)
+  await expect(rows).toHaveCount(60)
+  await expect(count).toHaveText(`232 of ${total} pieces`)
   await library
     .locator('nav')
     .getByRole('button', { name: /^All music/ })
     .click()
-  await expect(rows.first().locator('.ml-name-text')).toHaveText("Pachelbel's Canon")
-  await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Ambient')
+  await expect(rows.first().locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
+  await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
 
   // a country word finds the music of that place
   await library.getByRole('searchbox', { name: 'Search music' }).fill('Irish')

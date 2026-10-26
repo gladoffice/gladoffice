@@ -2,8 +2,8 @@
 
 # Music library
 
-A searchable, playable library of ready-made `.gladmusic` pieces (about 1,100 at launch,
-owner request 2026-10-23). A reader finds a piece by words or tags, listens to it in the
+A searchable, playable library of ready-made `.gladmusic` pieces: 1,100 originals
+(owner request 2026-10-23) and 232 classical imports (2026-10-26). A reader finds a piece by words or tags, listens to it in the
 browser and opens a copy in the music editor ([music.md](music.md)). The pieces were
 composed by models; each names its author as templates do. Classical pieces restored
 from public-domain sources name their composer (Classical pieces, below).
@@ -19,16 +19,17 @@ and search code, the preview player and the library view. The shell and the musi
 reach it through small hooks only (Shell, below). It depends on `@gladoffice/music-core`
 and `@gladoffice/i18n`.
 
-| Path                       | What                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------- |
-| `scripts/import.ts`        | The import tool (`bun run --filter @gladoffice/music-library import`), repeatable      |
-| `scripts/reorchestrate.ts` | Deterministic style/role presets, range and level checks, statistics and MP3 excerpts  |
-| `scripts/classical.ts`     | Adds the restored public-domain pieces of `classical/` (Classical pieces, below)       |
-| `classical/`               | Per classical piece its library meta and its repair record                             |
-| `scripts/translations.ts`  | Translation batches for piece names and descriptions (`extract`, `apply`, `status`)    |
-| `library/`                 | What is served, written by the import tool: pieces, catalogue, search data, names      |
-| `translations/<lang>.json` | Translated names and descriptions, written by `scripts/translations.ts apply`          |
-| `src/`                     | Catalogue types, facets, search, file URLs, preview player and Worker, the Svelte view |
+| Path                           | What                                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| `scripts/import.ts`            | The import tool (`bun run --filter @gladoffice/music-library import`), repeatable      |
+| `scripts/reorchestrate.ts`     | Deterministic style/role presets, range and level checks, statistics and MP3 excerpts  |
+| `scripts/classical-batches.ts` | Prepares metadata and source records for the two ready-encoding batches                |
+| `scripts/classical.ts`         | Adds the restored public-domain pieces of `classical/` (Classical pieces, below)       |
+| `classical/`                   | Per classical piece its library meta and its repair record                             |
+| `scripts/translations.ts`      | Translation batches for piece names and descriptions (`extract`, `apply`, `status`)    |
+| `library/`                     | What is served, written by the import tool: pieces, catalogue, search data, names      |
+| `translations/<lang>.json`     | Translated names and descriptions, written by `scripts/translations.ts apply`          |
+| `src/`                         | Catalogue types, facets, search, file URLs, preview player and Worker, the Svelte view |
 
 ## Import
 
@@ -60,7 +61,7 @@ xhigh` → "GPT 6.1 Sol xhigh". The title is the (possibly renamed) name.
 
 ### Classical pieces
 
-Public-domain works restored from scans (owner, 2026-10-24) follow the import policy of
+Public-domain works converted from ready encodings or restored from scans (owner, 2026-10-24) follow the import policy of
 [music.md](music.md) (Classical and public-domain imports) and join the generated
 pieces through `scripts/classical.ts` (`bun run --filter @gladoffice/music-library
 classical`), which the import also runs at its end, so a re-import keeps them.
@@ -74,6 +75,22 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
 - **Gate.** The score passes `parseMusicFile` and `checkScore` with no issue, has
   `meta.source` with CC0 or public-domain licences only, and has no deviation without
   `explained`; otherwise the script fails and writes nothing.
+- **Ready-encoding batches (owner, 2026-10-26).** Import now the 144 `top200`
+  entries marked `needs review`, excluding the already imported Canon and the three OMR
+  entries `traditional-mo-li-hua`, `okano-furusato`, `traditional-sakura`, and the 87
+  `top500` entries marked `converted; needs review`. Deferred and unusable entries stay
+  out. `scripts/classical-batches.ts` selects those entries and writes their metadata
+  and source records. This specific batch may retain its existing score-check issues
+  and unexplained conversion deviations while the owner's listening remains pending;
+  both lists are kept verbatim in each repair record's `review`, with the decision date
+  and batch. The gate accepts only those recorded issues and deviations, never a new
+  problem or a non-free source. It does not mark a deviation explained or invent repairs.
+  The work, composer dates, publication evidence, encoding edition/licence, piano-version
+  contributors and credits are retained in the record. The library meta names its work,
+  composer, period, moods and uses; instrument, tempo and length facets use the score.
+  No notes, instruments or mix are changed. Source lists have no mood tags: broad moods
+  use their tempo (calm below 80 BPM, flowing below 120, energetic otherwise) and mode
+  (reflective in minor, bright otherwise). Uses are background and study. Scores remain CC0 under `LICENSE-CONTENT`.
 - **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model.
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
   owner approved it; the score is only normalised (title set, `serialize`). Neither
@@ -106,15 +123,21 @@ classical import with CC0 or public-domain licences only (the Classical pieces g
 is in it; the import writes `collection: "classical"` on its catalogue entry. Pieces
 composed by models in a classical or baroque style are not. A piece of the collection
 uses a style belonging only to the `classical` group, with its own id
-(`classical:baroque-classical`, `classical:romantic`, …). The classical import creates
-these styles from its metadata's period styles. Original styles keep their ids and
+(`classical:baroque`, `classical:romantic`, …). The classical import creates
+five period styles in this order: Baroque (c. 1600–1750), Classical era (c. 1750–1820),
+Romantic (c. 1820–1910), Early 20th century, Folk and traditional, with ids
+`classical:baroque`, `classical:classical-era`, `classical:romantic`,
+`classical:early-20th-century`, `classical:folk-traditional`. The Canon moves to Baroque;
+there is no combined Baroque and classical period in this collection. Named carols,
+hymns and folk songs use Folk and traditional; other pieces follow their recorded
+composer period (filled explicitly when the source list lacks it). The five labels
+have independent dictionary keys in all 21 interface languages. Original styles keep their ids and
 names; a classical piece never belongs to Background, Genres, Games or World.
 `collection: "classical"` remains available to agent searches. Mood, tempo, instrument,
 Author and the other cross-cutting filters apply to every category.
 Styles with the same name share their translated label, but remain distinct values.
 Outside the nested desktop navigation, style labels include the parent category when
-both styles share a label (for example, "Classical masterpieces › Baroque and classical"
-and "Background › Baroque and classical"). This includes All music, search results
+both styles share a label (`{category} › {style}`). This includes All music, search results
 and the phone's category chips. Desktop style paths wrap so both category and style
 remain visible in LTR and RTL. The full path is also available in the style tooltip.
 
@@ -123,7 +146,7 @@ the browser uses:
 
 | Facet            | Values                                                                                                                  |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| style            | the style id (86 at launch)                                                                                             |
+| style            | the style id (the five classical periods plus original styles)                                                          |
 | group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                    |
 | author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model name, discovered from the data |
 | region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                     |
@@ -372,7 +395,7 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 - `every re-orchestrated library track satisfies polyphony and idiom rules`
 - `re-orchestration renders a library piece with real data and adjusts only mix gain`
 - `re-orchestration balances transient-heavy solo piano using only track gains`
-- `the re-orchestrated catalogue matches every score and every track fits its range`
+- `the catalogue matches every score and re-orchestrated tracks fit their ranges`
 
 ## Re-balance for the compressed master
 
@@ -411,6 +434,9 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon parses, names its sources and licences, and has no unexplained deviation`
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
+- `ready encoding selection excludes OMR, deferred, unusable and already imported pieces`
+- `ready encodings keep their recorded issues pending without weakening other classical imports`
+- `the two ready encoding batches ship 231 scores with work, period and source credits`
 - `the Canon is a strict canon over the ground except its final cadence`
 - `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
 - `the Canon is Pachelbel's Canon, its section Canon and its piano track keeps Violin I in its name`
@@ -454,6 +480,7 @@ View (`packages/music-library/tests/view.test.ts`, jsdom):
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
 - `a style on the left limits the list`
+- `choosing a classical period and opening its piece gives the host the real score`
 - `Classical masterpieces lists the Canon without a source line and keeps its source tooltip`
 - `classical and original styles have separate navigation and unambiguous paths`
 - `Author filters human and model pieces together with search and other filters`
@@ -487,3 +514,7 @@ End to end (`e2e/web/music-library.spec.ts`, Chromium):
 - `the music library opens from the music editor's File menu`
 - `the music library filters, previews and opens re-orchestrated regional instruments`
 - `the music library aligns every duration, BPM and author cell with its header in LTR and RTL`
+
+Classical browser acceptance (`e2e/web/music-library.spec.ts`, Chromium):
+
+- `Classical masterpieces filters every period and opens a ready-encoded score`

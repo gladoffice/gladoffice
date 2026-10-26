@@ -81,5 +81,12 @@ export const pieceFile = (id: string) => `pieces/${id}.gladmusic`
 
 export const styleLabelKey = (style: LibraryStyle) => `style_${style.labelId ?? style.id}`
 
-export const classicalStyleId = (period: string) =>
-  `classical:${period === 'baroque' ? 'baroque-classical' : period}`
+export const CLASSICAL_PERIODS = [
+  'baroque',
+  'classical-era',
+  'romantic',
+  'early-20th-century',
+  'folk-traditional',
+] as const
+export type ClassicalPeriod = (typeof CLASSICAL_PERIODS)[number]
+export const classicalStyleId = (period: string) => `classical:${period}`

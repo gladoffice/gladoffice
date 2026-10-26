@@ -178,7 +178,7 @@ describe('facets', () => {
     // Every classical import belongs to a style in its own category.
     expect(classical.every((p) => p.id.startsWith('classical-'))).toBe(true)
     expect(classical.find((p) => p.id === 'classical-pachelbel-canon')!.style).toBe(
-      'classical:baroque-classical',
+      'classical:baroque',
     )
     expect(filterPieces(real, { style: resolveStyles(real, ['classical']) })).toEqual(classical)
     for (const group of ['background', 'other', 'game', 'world']) {
@@ -189,8 +189,9 @@ describe('facets', () => {
       ).toBe(false)
     }
     const original = real.styles.find((s) => s.id === 'baroque')!
-    const period = real.styles.find((s) => s.id === 'classical:baroque-classical')!
-    expect(period).toMatchObject({ name: original.name, group: 'classical' })
+    const period = real.styles.find((s) => s.id === 'classical:baroque')!
+    expect(period).toMatchObject({ name: 'Baroque (c. 1600–1750)', group: 'classical' })
+    expect(original.name).toBe('Baroque and classical')
     // A baroque-style piece composed for the library is not in it.
     const composed = real.pieces.filter(
       (p) => p.style === 'baroque' && !p.id.startsWith('classical-'),

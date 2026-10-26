@@ -1,0 +1,529 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fantaisie-Impromptu, Op.66",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1855,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Fantaisie-impromptu,_Op.66_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1855",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1855,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693",
+    "license": "public-domain",
+    "edition": "Herrmann Scholtz (1845-1918); Mutopia Mutopia-2009/09/05-1693; Piano"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "Herrmann Scholtz (1845-1918); Mutopia Mutopia-2009/09/05-1693; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693"
+  ],
+  "sourceRecord": "Fantaisie-Impromptu, Op.66\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1855; documented publication upper bound: None\nPublication statement: 1855\nDate recheck: {\"publication_year_or_upper_bound\": 1855, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Fantaisie-impromptu,_Op.66_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 109 unexplained importer deviations; source/native comparison 100 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-fantasie-impromptu/chopin-fantasie-impromptu.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693\nEdition: Herrmann Scholtz (1845-1918); Mutopia Mutopia-2009/09/05-1693; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 138\nMain importer report: import-report.jsonl; all 109 entries remain unexplained.\nCategory counts: {\"a\": 3, \"b\": 106, \"total\": 109, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 100 difference rows / 2964 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-fantasie-impromptu.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 168.000403, \"key\": \"C# minor\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"upper\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-3\", \"name\": \"lower\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP139195\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Fantaisie-impromptu,_Op.66_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-fantasie-impromptu/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#139195 - 1.12MB, 8 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 9144×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/10/18) Editor Series editors Publisher. Info. Friedrich Chopin's Werke. Band XIII (pp.81-87)Leipzig: Breitkopf und Härtel, 1880. Plate C. XIII. 30. Copyright Public Domain [tag/del] Misc. Notes Original scans: 300dpi, grayscale jpg2000 images 3050 by 3900 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins. Purchase Javascript is required for this feature.JGINITsearchbars['139195']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6086832\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=梁山伯与祝英台（大提与小提二重奏）; measures=[202, 202]; parts=小提琴, 大提琴\nPer-score licence facts: {\"metadata\": \"./metadata/9/6086832.json\", \"mxl\": \"./mxl/2/55/QmcYxasH7fxcQvYNuNBjjKor8TGj2VsZFpTfqmfH8JFPYq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5946944\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sonata; measures=[40]; parts=Classical Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/8/5946944.json\", \"mxl\": \"./mxl/14/48/QmWvkp1mCnkVA4o9JnFBMjEJfrqnwLiib8mpq2ZvWYsCdu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1581801\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/1581801.json\", \"mxl\": \"./mxl/14/57/QmWZweV4k6AwwCvGXgqWUVJS5wENWfn7SDFPELFhm5e2fg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1172271\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[138]; parts=Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/3/1172271.json\", \"mxl\": \"./mxl/0/38/Qmaq5j8bEeTt2RqjfbM7uCm6MCsCsEHkYwXEJg62xbvWeF.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6219891\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fantaisie Impromptu; measures=[138]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/2/6219891.json\", \"mxl\": \"./mxl/17/13/QmZcUwdJEKU3DXk6fWYRkzTJ1UCC3JUxpgHymdEa2bYtpW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5707163\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fantasie Impromptu; measures=[119]; parts=Фортепиано\nPer-score licence facts: {\"metadata\": \"./metadata/9/5707163.json\", \"mxl\": \"./mxl/13/11/QmVbjJb6eabFuHsZQMTMwCfWaYgZN53vMjPQHLUVegL27h.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4997558\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fantasie Impromptu.; measures=[138]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/4997558.json\", \"mxl\": \"./mxl/15/3/QmX4y9HqzeCv1rTcbd5dCjkJKEC5yyjNagY3VRm6MPqyHp.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Fantaisie-impromptu,_Op.66_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Fantaisie-impromptu,_Op.66_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-fantasie-impromptu.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 49, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "onset moved by 2.5 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 49, "what": "end moved by 4.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 49, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 49,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "onset moved by 2.875 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 53, "what": "end moved by 8.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "onset moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 53, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 53,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 57, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 57, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 57, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 57,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 57, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 57, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 57, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "end moved by 2.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "onset moved by 2.375 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 60, "what": "end moved by 3.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "onset moved by 3.375 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 60, "what": "end moved by 1 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "onset moved by 1.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 60, "what": "end moved by 1.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "onset moved by 1.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "end moved by 3.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "onset moved by 3.5 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 60, "what": "end moved by 1 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "onset moved by 1.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 60,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 61, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 61,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 61,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "onset moved by 2.875 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 65, "what": "end moved by 8.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "onset moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 65, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 65,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 69, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 69, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 69, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 69,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 69, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 69, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 69, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "end moved by 2.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "onset moved by 2.375 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 72, "what": "end moved by 3.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "onset moved by 3.375 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 72, "what": "end moved by 1 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "onset moved by 1.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 72, "what": "end moved by 1.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "onset moved by 1.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "end moved by 3.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "onset moved by 3.5 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 72, "what": "end moved by 1 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "onset moved by 1.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 72,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 73, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 73,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 73,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "onset moved by 2.875 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 77, "what": "end moved by 8.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "onset moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 77, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 77,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 81, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 81, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 81, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 81,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 81, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 81, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 127,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "lower",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "upper",
+        "measure": 5,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 41,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 83,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Fantaisie-Impromptu, Op.66 · NEEDS REVIEW",
+      "to": "Fantaisie-Impromptu, Op. 66"
+    },
+    { "field": "composer", "from": null, "to": "Frédéric Chopin" }
+  ]
+}

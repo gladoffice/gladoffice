@@ -577,8 +577,18 @@ and 2211 (page turn); kyles, Freesound 452572 (cash register); Julien_Matthey, F
 
 ## Music library pieces
 
-The 1,100 pieces in `packages/music-library/library/pieces/` are CC0 1.0 Universal score data,
+The 1,332 pieces in `packages/music-library/library/pieces/` are CC0 1.0 Universal score data,
 not recordings. The original pieces were written by AI models; each names its author
 in `meta.composer`. Classical score files are also CC0; their public-domain or CC0
 sources remain in their metadata. The dedication and full legal text are in
 `packages/music-library/library/LICENSE-CONTENT` (`docs/spec/music-library.md`).
+
+On 2026-10-26, 231 ready-encoded classical scores were added from the owner's
+`music-library/classical/top200` (144) and `top500` (87) batches. Their musical data,
+instruments and mixes are unchanged; titles use library typography and composers
+are filled from the source lists. Each `classical/<id>.json` names the work and period;
+`classical/<id>.repairs.json`, linked from `meta.source.record`, keeps composer dates,
+publication evidence, encoding credits/licences, historical piano-version contributors,
+and the pending listening review with the original deviations and score-check issues.
+Pachelbel's Canon remains unchanged and is now classified as Baroque. All 232 classical
+scores are CC0 under `LICENSE-CONTENT`; no scans, source encodings or recordings ship.
