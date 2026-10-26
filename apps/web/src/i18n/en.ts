@@ -199,7 +199,7 @@ export const en = {
   noCommands: 'No matching commands',
   label_design: 'Design',
   action_design: 'New Design',
-  description_design: 'Social posts, flyers, resumes, invitations and business cards',
+  description_design: 'Social posts, flyers, resumes, invitations and cards',
   untitled_design: 'Untitled design',
   label_web: 'Website & App',
   action_web: 'New Website',
