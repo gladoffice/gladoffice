@@ -64,16 +64,18 @@ export default {
   fontsText:
     'GladOffice包含的所有字体家族均采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
   musicHeading: '音乐与音效',
+  musicIntro:
+    'GladOffice包含的音乐与音效均以乐谱或配方代码保存，而不是录音文件。',
   musicScores:
-    '音乐库提供的是乐谱，不是录音。.gladmusic文件保存音符、节奏和乐器选择等音符数据。原创曲目和古典曲目的乐谱文件均采用CC0 1.0通用公共领域贡献，详见{scoreLicense}。',
+    '.gladmusic文件保存音符、节奏和乐器选择等音符数据。原创曲目和古典曲目的乐谱文件均采用CC0 1.0通用公共领域贡献，详见{scoreLicense}。',
   musicSources:
     '古典乐谱来自公共领域的印刷谱，以及采用CC0或属于公共领域的数字编码。感谢OpenScore、PDMX、Mutopia及{notice}中列出的其他来源。',
   musicSynth:
-    'GladOffice不附带任何录音。声音由GladOffice的合成器在你的浏览器中生成，合成器代码采用Apache-2.0许可证。乐器音色是合成器的参数文件，属于Apache-2.0软件的一部分；参数由CC0或公共领域录音拟合而来，这些录音不随软件提供。来源见{notice}和{assets}。',
+    '声音由GladOffice的合成器在你的浏览器中生成，合成器代码采用Apache-2.0许可证。乐器音色是合成器的参数文件，属于Apache-2.0软件的一部分；参数由CC0或公共领域录音拟合而来，这些录音不随软件提供。来源见{notice}和{assets}。',
   musicEffects:
-    '幻灯片音效均不附带音频文件，每种都由配方合成，配方代码采用Apache-2.0许可证。部分配方通过分析参考录音得出，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
+    '音效都由配方合成，配方代码采用Apache-2.0许可证。部分配方通过分析参考录音得出，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
   musicExports:
-    '你导出或放入幻灯片的音乐和音效属于你的作品，适用上述额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
+    '你导出或放入幻灯片的音乐和音效属于你的作品，适用前述的额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
   builtOnHeading: '所用项目与源代码',
   builtOnText: '感谢Genspark的GenOffice（Apache-2.0）提供文档、表格和幻灯片引擎。',
   enginesText:

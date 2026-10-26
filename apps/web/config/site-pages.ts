@@ -164,6 +164,7 @@ function renderPage(
             h2('fontsHeading'),
             p(text('fontsText', { notice, notices })),
             h2('musicHeading'),
+            p(text('musicIntro')),
             p(
               text('musicScores', {
                 scoreLicense: link(

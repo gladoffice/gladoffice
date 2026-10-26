@@ -68,14 +68,16 @@ export const en = {
   fontsText:
     'All font families included in GladOffice are licensed under the SIL Open Font License (OFL) or Apache 2.0. Embedding them in documents is allowed. Reserved Font Names and any local renaming are documented in {notice} and the font licences in {notices}. OFL font files may not be sold on their own.',
   musicHeading: 'Music and sounds',
+  musicIntro:
+    'The music and sounds in GladOffice are kept as scores or recipe code, not as recordings.',
   musicScores:
-    'The music library ships scores, not recordings. A .gladmusic file is note data: notes, rhythm and instrument choice. The score files of both the original library pieces and the classical pieces are CC0 1.0 Universal; see {scoreLicense}.',
+    'A .gladmusic file holds note data: notes, rhythm and instrument choice. The score files of both the original pieces and the classical pieces are CC0 1.0 Universal; see {scoreLicense}.',
   musicSources:
     'Classical scores come from public-domain prints and CC0 or public-domain encodings. Thank you to OpenScore, PDMX, Mutopia and the other sources listed in {notice}.',
   musicSynth:
-    'No recordings ship. Sound is generated in your browser by GladOffice’s synthesizer (Apache-2.0 code). Instrument sounds are parameter files of that synthesizer, part of the Apache-2.0 software, fitted to CC0 or public-domain recordings that do not ship. Sources are in {notice} and {assets}.',
+    'Sound is generated in your browser by GladOffice’s synthesizer (Apache-2.0 code). Instrument sounds are parameter files of that synthesizer, part of the Apache-2.0 software, fitted to CC0 or public-domain recordings that do not ship. Sources are in {notice} and {assets}.',
   musicEffects:
-    'The slide sound effects ship no audio files: each is synthesized from a recipe (Apache-2.0 code). Some recipes were analysed from reference recordings that do not ship; see “Sound effects analysed from recordings” in {assets}.',
+    'Sound effects are all synthesized from recipes (Apache-2.0 code). Some recipes were analysed from reference recordings that do not ship; see “Sound effects analysed from recordings” in {assets}.',
   musicExports:
     'Music and sounds you export or put in your decks are your works under the additional permission above. This includes MP3, WAV, FLAC, M4A, PDF/PNG/SVG scores and videos.',
   builtOnHeading: 'Built on and source code',
