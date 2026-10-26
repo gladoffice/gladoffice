@@ -310,27 +310,11 @@ async function savedDesignSize(page: Page, testInfo: TestInfo): Promise<[number,
   return [doc.width, doc.height]
 }
 
-test('New Design opens at a chosen size, or at a custom size', async ({ page }, testInfo) => {
+test('the Design card opens a 1080 × 1080 design at once', async ({ page }, testInfo) => {
   await page.goto('/')
-  const sizes = page.getByRole('button', { name: 'More design sizes' })
-  await sizes.click()
-  await page.getByRole('menuitem', { name: /^Instagram story/ }).click()
-  expect(await savedDesignSize(page, testInfo)).toEqual([1080, 1920])
-  await closeActive(page)
-  // the keyboard opens the menu and walks it
-  await sizes.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('menuitem').first()).toBeFocused()
-  await page.keyboard.press('End')
-  await expect(page.getByRole('menuitem', { name: 'Custom size…' })).toBeFocused()
-  await page.keyboard.press('Enter')
-  const dialog = page.getByRole('dialog', { name: 'Custom size' })
-  await dialog.getByLabel('Width (px)').fill('600')
-  await dialog.getByLabel('Height (px)').fill('9000')
-  await expect(dialog.getByRole('button', { name: 'Create' })).toBeDisabled()
-  await dialog.getByLabel('Height (px)').fill('400')
-  await dialog.getByRole('button', { name: 'Create' }).click()
-  expect(await savedDesignSize(page, testInfo)).toEqual([600, 400])
+  await expect(page.getByRole('button', { name: 'More design sizes' })).toHaveCount(0)
+  await page.locator('.create-card.design').click()
+  expect(await savedDesignSize(page, testInfo)).toEqual([1080, 1080])
 })
 
 test('Home card library buttons open their template categories and return with Back', async ({
@@ -371,14 +355,10 @@ test('Home card library buttons open their template categories and return with B
         .closest('.create-slot')!
         .querySelector('.create-card')!
         .getBoundingClientRect()
-      return { end: card.right - box.right, top: box.top - card.top, start: box.x }
+      return { end: card.right - box.right, top: box.top - card.top }
     })
     expect(offset.end).toBeCloseTo(8, 0)
     expect(offset.top).toBeCloseTo(8, 0)
-    if (id === 'design') {
-      const sizes = (await slot.getByRole('button', { name: 'More design sizes' }).boundingBox())!
-      expect(sizes.x + sizes.width).toBeLessThan(offset.start)
-    }
     await button.press('Enter')
     const gallery = page.locator('#template-gallery')
     await expect(gallery).toBeVisible()
@@ -390,91 +370,6 @@ test('Home card library buttons open their template categories and return with B
     await expect(gallery).toBeHidden()
     await expect(page.locator('#home-panel')).toBeVisible()
   }
-})
-
-test('the Design sizes menu opens on hover, survives the pointer gap and closes on leave', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 844 })
-  await page.goto('/')
-  const button = page.getByRole('button', { name: 'More design sizes' })
-  const menu = page.getByRole('menu', { name: 'More design sizes' })
-  const outside = page.getByRole('button', { name: /Open or drop a file/ })
-  await outside.focus()
-  await button.hover()
-  await expect(menu).toBeVisible()
-  await expect(outside).toBeFocused()
-  await button.click()
-  await expect(menu).toBeVisible()
-  // Cross the actual visual gap, without an actionability wait consuming its close delay.
-  const anchor = (await button.boundingBox())!
-  const box = (await menu.boundingBox())!
-  const item = (await menu.getByRole('menuitem').nth(1).boundingBox())!
-  await page.mouse.move(anchor.x + anchor.width / 2, (anchor.y + anchor.height + box.y) / 2)
-  await page.waitForTimeout(80)
-  await page.mouse.move(item.x + 20, item.y + item.height / 2, { steps: 12 })
-  await page.waitForTimeout(250)
-  await expect(menu).toBeVisible()
-  await outside.hover()
-  await expect(menu).toBeHidden()
-})
-
-test('the Design sizes menu opens on tap and closes on outside tap', async ({
-  browser,
-  baseURL,
-}) => {
-  const context = await browser.newContext({
-    baseURL,
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  })
-  const page = await context.newPage()
-  try {
-    await fallbackFileApis(page)
-    await page.goto('/')
-    const button = page.getByRole('button', { name: 'More design sizes' })
-    const menu = page.getByRole('menu', { name: 'More design sizes' })
-    await button.tap()
-    await expect(menu).toBeVisible()
-    const box = (await menu.boundingBox())!
-    expect(box.x).toBeGreaterThanOrEqual(0)
-    expect(box.x + box.width).toBeLessThanOrEqual(390)
-    await button.tap()
-    await expect(menu).toBeHidden()
-    await button.tap()
-    await expect(menu).toBeVisible()
-    await page.getByRole('heading').first().tap()
-    await expect(menu).toBeHidden()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  } finally {
-    await context.close()
-  }
-})
-
-test('the Design sizes menu supports keyboard opening, navigation and Escape', async ({ page }) => {
-  await page.goto('/')
-  const button = page.getByRole('button', { name: 'More design sizes' })
-  const menu = page.getByRole('menu', { name: 'More design sizes' })
-  for (const key of ['Enter', 'Space', 'ArrowDown', 'ArrowUp']) {
-    await button.focus()
-    await button.press(key)
-    await expect(page.getByRole('menuitem').first()).toBeFocused()
-    await page.keyboard.press('End')
-    await expect(page.getByRole('menuitem', { name: 'Custom size…' })).toBeFocused()
-    await page.keyboard.press('ArrowDown')
-    await expect(page.getByRole('menuitem').first()).toBeFocused()
-    await page.keyboard.press('ArrowUp')
-    await expect(page.getByRole('menuitem', { name: 'Custom size…' })).toBeFocused()
-    await page.keyboard.press('Home')
-    await expect(page.getByRole('menuitem').first()).toBeFocused()
-    await page.keyboard.press('Escape')
-    await expect(menu).toBeHidden()
-    await expect(button).toBeFocused()
-  }
-  await button.press('ArrowDown')
-  await page.keyboard.press('Tab')
-  await expect(menu).toBeHidden()
 })
 
 test('the Home template search opens the gallery with its results', async ({ page }) => {

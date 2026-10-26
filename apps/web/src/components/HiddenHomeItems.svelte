@@ -81,7 +81,7 @@
       /></svg
     ><span>{label}</span></button
   >
-  <div id="home-hidden-items" class="hidden-items-dropdown" hidden={!open}>
+  <div id="home-hidden-items" class="hidden-items-dropdown menu-pop" hidden={!open}>
     <strong class="hidden-items-title">{t('hiddenHomeItems')}</strong>
     {#each items as item (item.id)}
       <div class="hidden-home-item" role="group" aria-label={item.label}>

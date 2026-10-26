@@ -257,24 +257,9 @@ template opens in` (`apps/web/tests/template-counts.test.ts`).
     Acceptance: `Home card library buttons open their template categories and return
 with Back` (`e2e/web/shell.spec.ts`), `Home template library labels follow live language
 changes` (`apps/web/tests/components/home.test.ts`).
-  - **Design sizes.** The Design card opens a 1080 × 1080 design at once. Its size
-    button sits immediately to the inline-start side of the library button and uses
-    an outward-arrow resize icon with the same size and stroke as the card's library
-    icons. Desktop mouse hover opens its menu immediately without moving focus;
-    the menu sits 4 px below the button, with a hover bridge and a 250 ms close delay
-    cancelled on re-entry, so diagonal pointer travel keeps it open. Leaving the
-    menu closes it. Touch taps toggle it; an outside press, Escape or focus leaving
-    the control closes it. Enter, Space, ArrowDown and ArrowUp on the button open it
-    and focus the first item. Arrow keys, Home and End navigate the items; Escape
-    returns focus to the button. The menu lists common sizes: Instagram post
-    (1080 × 1080), Instagram story (1080 × 1920), Facebook post (1200 × 630), YouTube
-    thumbnail (1280 × 720), Presentation 16:9 (1920 × 1080), Poster A3 (1191 × 1684),
-    A4 (794 × 1123), Business card (525 × 300), and Custom size, which asks for a width
-    and a height in pixels (50 to 8000, as Resize in the editor). Each entry shows its pixel size; choosing one
-    opens a new design of that size. Acceptance: `New Design opens at a chosen size,
-or at a custom size`, `the Design sizes menu opens on hover, survives the pointer
-gap and closes on leave`, `the Design sizes menu opens on tap and closes on outside
-tap`, `the Design sizes menu supports keyboard opening, navigation and Escape`
+  - **Design card.** The Design card opens a 1080 × 1080 design at once. It has no
+    size menu (owner, 2026-10-26): a design changes size with Resize in the editor.
+    Acceptance: `the Design card opens a 1080 × 1080 design at once`
     (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, size,
@@ -551,6 +536,23 @@ use a visible labelled pill in both themes`.
     delay, cancelled when the pointer enters the menu. Browser acceptance:
     `Home hover menus stay beside their buttons during diagonal pointer travel`
     (`e2e/web/home-layout.spec.ts`).
+  - The hidden-items dropdown opens and closes with the language menu's pop motion
+    (owner, 2026-10-26; Language menu above): both popups carry one shared class,
+    `menu-pop` in `apps/web/src/topbar.css`, so the numbers live in one rule. Reduced
+    motion makes both directions immediate. Acceptance: `the hidden-items dropdown shares
+the language menu's pop motion` (`apps/web/tests/components/home.test.ts`).
+  - **Hide motion** (owner, 2026-10-26). Hiding a card, Recent files, Templates or the
+    install hint shrinks it into the "Hidden ({count})" pill while it fades, and the
+    cards and sections around it slide to close the gap, over 350 ms. Restoring
+    reverses it: the item grows out of the pill into its place. This is a same-document
+    View Transition (`apps/web/src/home-motion.ts`): the item and the pill share one
+    transition name, and every other card, section, the install hint and the footer get
+    their own for the move. The state changes inside the transition, so storage and
+    focus follow as without it. Without View Transitions, or with
+    `prefers-reduced-motion: reduce`, the change is immediate. Acceptance
+    (`apps/web/tests/components/home-motion.test.ts`): `hiding morphs the item into the hidden pill
+and moves the rest`, `restoring grows the item out of the hidden pill`, `Home changes at
+once without View Transitions or with reduced motion`.
 - **Template search.** The Home search field has a faint bottom border. A magnifier
   button inside its inline-end edge submits the same search as Enter; it is keyboard
   reachable and has a pointer cursor. Acceptance (`e2e/web/home-layout.spec.ts`):
@@ -570,7 +572,7 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   Card titles and descriptions use manual hyphenation, never browser-inserted hyphens.
   Acceptance (`e2e/web/home-layout.spec.ts`): `Home card text never uses automatic hyphenation`.
   Descriptions span the full content width below the title row; only the title row
-  reserves space for its library and size buttons (owner, 2026-10-26). Acceptance:
+  reserves space for its library button (owner, 2026-10-26). Acceptance:
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
 - No footer (user decision, 2026-10-14): the licences and notices still ship with the

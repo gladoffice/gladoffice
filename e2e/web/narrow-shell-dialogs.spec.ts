@@ -131,14 +131,8 @@ test('Shell phone file picker notices and close confirmation handle long names',
   await noPageScroll(page)
 })
 
-test('Shell phone custom sizes and save formats remain usable', async ({ page }, info) => {
-  await clickReachable(page.getByRole('button', { name: 'More design sizes' }))
-  await clickReachable(page.getByRole('menuitem', { name: 'Custom size…' }))
-  const custom = page.getByRole('dialog', { name: 'Custom size' })
-  await inspectPhoneDialog(custom)
-  await custom.getByLabel('Width (px)').fill('600')
-  await custom.getByLabel('Height (px)').fill('400')
-  await clickReachable(custom.getByRole('button', { name: 'Create', exact: true }))
+test('Shell phone new designs and save formats remain usable', async ({ page }, info) => {
+  await clickReachable(page.locator('.create-card.design'))
   const design = await editor(page, 'design')
   await clickReachable(design.locator('.gladoffice-file-menu-trigger'))
   const next = page.waitForEvent('download')
@@ -146,7 +140,7 @@ test('Shell phone custom sizes and save formats remain usable', async ({ page },
   const saved = await next
   const path = info.outputPath('phone.glad')
   await saved.saveAs(path)
-  expect(JSON.parse(await readFile(path, 'utf8'))).toMatchObject({ width: 600, height: 400 })
+  expect(JSON.parse(await readFile(path, 'utf8'))).toMatchObject({ width: 1080, height: 1080 })
   await clickReachable(page.locator('.brand'))
   await clickReachable(page.locator('.create-card.docs'))
   const docs = await editor(page, 'docs')

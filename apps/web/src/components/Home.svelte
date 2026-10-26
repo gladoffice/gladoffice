@@ -10,6 +10,7 @@
   } from '../home-layout'
   import HiddenHomeItems from './HiddenHomeItems.svelte'
   import HomeSectionTools from './HomeSectionTools.svelte'
+  import { moveHomeItem } from '../home-motion'
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
   import {
@@ -35,11 +36,9 @@
     setRecentSort,
     toggleStar,
     workspace,
-    createTab,
     openFile,
     openFiles,
   } from '../lib/workspace.svelte'
-  import DesignSizes from './DesignSizes.svelte'
   import FormatBubble from './FormatBubble.svelte'
   import { openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew } from '../lib/new-link.svelte'
@@ -73,7 +72,6 @@
 
   // Design thumbnails, drawn after Home has painted, one at a time (docs/spec/shell.md).
   let thumbs = $state<Record<string, string>>({})
-  let sizesOpen = $state(false)
   let idle = $state(false)
   $effect(() => {
     if (!idle || !recent.loaded || workspace.active !== 'home') return
@@ -153,29 +151,49 @@
       .map((id) => ({ id, label: itemName(id) })),
   )
 
+  /** the element that shows a Home item, for its hide and restore motion */
+  const itemElement = (id: HomeItem) =>
+    id === 'install'
+      ? document.querySelector('#install-hint')
+      : id === 'recent' || id === 'templates'
+        ? document.querySelector(`[data-home-section="${id}"]`)
+        : document.querySelector(`.create-card.${id}`)?.closest('.create-slot')
   function hideItem(id: HomeItem, keyboard = false): void {
-    if (!layout.hidden.includes(id)) layout.hidden.push(id)
-    opened = opened.filter((item) => item !== id)
-    writeHomeLayout(layout)
-    if (keyboard)
-      void tick().then(() =>
-        document.querySelector<HTMLButtonElement>('.hidden-items-trigger')?.focus(),
-      )
+    void moveHomeItem(
+      'hide',
+      () => itemElement(id),
+      async () => {
+        if (!layout.hidden.includes(id)) layout.hidden.push(id)
+        opened = opened.filter((item) => item !== id)
+        writeHomeLayout(layout)
+        await tick()
+      },
+    ).then(() => {
+      if (keyboard) document.querySelector<HTMLButtonElement>('.hidden-items-trigger')?.focus()
+    })
   }
   function restoreItem(id: HomeItem): void {
-    layout.hidden = layout.hidden.filter((item) => item !== id)
-    opened = opened.filter((item) => item !== id)
-    writeHomeLayout(layout)
-    if (!hiddenItems.length)
-      void tick().then(() => {
-        const target =
-          id === 'install'
-            ? '#install-hint-open'
-            : id === 'recent' || id === 'templates'
-              ? `[data-home-section="${id}"] button`
-              : `.create-card.${id}`
-        document.querySelector<HTMLButtonElement>(target)?.focus({ preventScroll: true })
-      })
+    let last = false
+    void moveHomeItem(
+      'restore',
+      () => itemElement(id),
+      async () => {
+        layout.hidden = layout.hidden.filter((item) => item !== id)
+        opened = opened.filter((item) => item !== id)
+        writeHomeLayout(layout)
+        last = !hiddenItems.length
+        await tick()
+      },
+    ).then(() => {
+      if (!last) return
+      const target =
+        id === 'install'
+          ? '#install-hint-open'
+          : id === 'recent' || id === 'templates'
+            ? `[data-home-section="${id}"] button`
+            : `.create-card.${id}`
+      document.querySelector<HTMLButtonElement>(target)?.focus({ preventScroll: true })
+    })
   }
   function openHidden(id: HomeItem): void {
     const card = homeCategories.find((category) => category.id === id)
@@ -267,8 +285,6 @@
         <div
           class="create-slot"
           class:has-card-tools={['slides', 'design', 'web', 'music'].includes(id)}
-          class:has-design-tools={id === 'design'}
-          class:menu-open={id === 'design' && sizesOpen}
         >
           <div class="create-surface">
             <button
@@ -289,13 +305,6 @@
                   >{t('pieceCount', { n: number.format(pieceCount) })}</span
                 >{/if}</button
             >
-            {#if id === 'design'}
-              <DesignSizes
-                bind:open={sizesOpen}
-                onCreate={(blank) =>
-                  createTab('design', undefined, undefined, true, undefined, blank)}
-              />
-            {/if}
             {#if id === 'slides' || id === 'design' || id === 'web'}
               {@const label = t(
                 id === 'slides'
@@ -305,7 +314,7 @@
                     : 'templateGallery',
               )}
               <button
-                class="design-size-button template-library-button {id}"
+                class="card-tool-button template-library-button {id}"
                 aria-label={label}
                 title={label}
                 onclick={() =>
@@ -330,7 +339,7 @@
             {:else if id === 'music'}
               <!-- the library of ready-made pieces (docs/spec/music-library.md, Shell) -->
               <button
-                class="design-size-button music-library-button"
+                class="card-tool-button music-library-button"
                 aria-label={t('musicLibrary')}
                 title={t('musicLibrary')}
                 onclick={openMusicLibrary}
