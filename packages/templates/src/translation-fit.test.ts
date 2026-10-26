@@ -4,7 +4,10 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { check } from '../tools/translations.mjs'
+import { check, checkTemplate } from '../tools/translations.mjs'
+import { inlineAssetsForRender, withRenderPage } from '../tools/lib/browser.mjs'
+import { readFamilies, readTemplate, readerTranslation } from '../scripts/build-translations.mjs'
+import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
 
 const stack = {
   direction: 'column',
@@ -61,6 +64,36 @@ function store(template: ReturnType<typeof fixture>, value: string) {
 }
 
 describe('translation fit in real exports', () => {
+  it('shipped layout repairs keep source and translated exports readable at every width', async () => {
+    const families = readFamilies()
+    await withRenderPage(async (page: any) => {
+      const context = await page.context().browser().newContext({ reducedMotion: 'reduce' })
+      const render = await context.newPage()
+      const exported = await context.newPage()
+      try {
+        await render.goto(page.url())
+        await render.waitForFunction(() => typeof (window as any).__exportHtml === 'function')
+        for (const id of ['website-modra-tlapka-g30076', 'website-room-questions-studio-g6459']) {
+          const template = readTemplate(id)
+          for (const lang of [detectTemplateLanguage(template, families), 'fr']) {
+            const translation = (await readerTranslation(template, lang, undefined, families)) ?? {
+              texts: {},
+            }
+            const result = await checkTemplate(render, template, translation, lang, {
+              fixSizes: false,
+              shots: null,
+              inline: inlineAssetsForRender,
+              exported,
+            })
+            expect(result.remaining, `${id} (${lang})`).toEqual([])
+          }
+        }
+      } finally {
+        await context.close()
+      }
+    })
+  }, 120_000)
+
   it('auto-layout translations grow without shrinking in website and app exports', async () => {
     for (const category of ['website', 'mobile-app']) {
       const opts = store(fixture(category), 'Un lieu pour créer et partager ensemble. '.repeat(6))

@@ -894,6 +894,12 @@ The 2026-10-26 library pass records the remaining export layout failures in
 `packages/templates/reports/translation-fit.md`. They remain check failures for the
 layout follow-up in `TODO.md`.
 
+Layout repairs preserve copy and type sizes: reading groups fill their available
+width, rows wrap or distribute space, and text grows with its content. Absolute
+decoration must not determine a reading group's minimum width or placement in a
+different writing direction. Acceptance (`src/translation-fit.test.ts`): `shipped
+layout repairs keep source and translated exports readable at every width`.
+
 ## Imported website templates (TheGallery)
 
 Benthica (`website-benthica-tg06`, 2026-10-26) keeps all seventeen descent entries in
