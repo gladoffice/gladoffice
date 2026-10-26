@@ -187,6 +187,8 @@ export default {
   formatsOpenSave: 'Mở và lưu ở các định dạng sau: {formats}',
   formatsExportOnly: 'Xuất sang các định dạng sau: {formats}',
   templateGallery: 'Tất cả mẫu',
+  presentationTemplates: 'Mẫu bài thuyết trình',
+  websiteTemplates: 'Mẫu trang web',
   close: 'Đóng',
   importStripLabel: 'Giới thiệu về tệp PowerPoint này',
   importImported: 'Đã nhập từ PowerPoint. Một số thứ trông hơi khác.',

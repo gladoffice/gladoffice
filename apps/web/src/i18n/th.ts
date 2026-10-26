@@ -184,6 +184,8 @@ export default {
   formatsOpenSave: 'เปิดและบันทึกไฟล์ในรูปแบบต่อไปนี้: {formats}',
   formatsExportOnly: 'ส่งออกเป็นรูปแบบต่อไปนี้: {formats}',
   templateGallery: 'เทมเพลตทั้งหมด',
+  presentationTemplates: 'เทมเพลตงานนำเสนอ',
+  websiteTemplates: 'เทมเพลตเว็บไซต์',
   close: 'ปิด',
   importStripLabel: 'เกี่ยวกับไฟล์ PowerPoint นี้',
   importImported: 'นำเข้าจาก PowerPoint แล้ว บางส่วนอาจดูแตกต่างไปเล็กน้อย',

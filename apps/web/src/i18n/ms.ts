@@ -190,6 +190,8 @@ export default {
   formatsOpenSave: 'Membuka dan menyimpan dalam format berikut: {formats}',
   formatsExportOnly: 'Mengeksport ke format berikut: {formats}',
   templateGallery: 'Semua templat',
+  presentationTemplates: 'Templat pembentangan',
+  websiteTemplates: 'Templat laman web',
   close: 'Tutup',
   importStripLabel: 'Tentang fail PowerPoint ini',
   importImported: 'Diimport daripada PowerPoint. Sesetengah perkara kelihatan sedikit berbeza.',

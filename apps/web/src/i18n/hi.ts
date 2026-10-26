@@ -185,6 +185,8 @@ export default {
   formatsOpenSave: 'इन स्वरूपों में खोलता और सहेजता है: {formats}',
   formatsExportOnly: 'इन स्वरूपों में निर्यात करता है: {formats}',
   templateGallery: 'सभी टेम्पलेट',
+  presentationTemplates: 'प्रस्तुति टेम्पलेट',
+  websiteTemplates: 'वेबसाइट टेम्पलेट',
   close: 'बंद करें',
   importStripLabel: 'इस PowerPoint फ़ाइल के बारे में',
   importImported: 'PowerPoint से इंपोर्ट किया गया। कुछ चीज़ें थोड़ी अलग दिख सकती हैं।',

@@ -535,8 +535,7 @@ h2 {
   transition: border-color 140ms ease;
   position: relative;
 }
-/* A slot holds a card and, for Design, its size button; the slot lifts on hover so
-   the button moves with its card. */
+/* A slot holds a card and its corner tools; they lift together on hover. */
 .create-slot {
   position: relative;
   display: grid;
@@ -553,8 +552,14 @@ h2 {
 .create-card:hover {
   border-color: var(--file-color);
 }
-.create-slot.has-sizes .create-card {
+.create-slot.has-card-tools .create-card {
   padding-inline-end: 36px;
+}
+.create-slot.has-design-tools .create-card {
+  padding-inline-end: 70px;
+}
+.design-sizes > .design-size-button {
+  inset-inline-end: 42px;
 }
 .design-size-button {
   position: absolute;

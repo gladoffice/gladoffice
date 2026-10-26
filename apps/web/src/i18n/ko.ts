@@ -188,6 +188,8 @@ export default {
   formatsOpenSave: '다음 형식으로 열고 저장할 수 있습니다: {formats}',
   formatsExportOnly: '다음 형식으로 내보낼 수 있습니다: {formats}',
   templateGallery: '모든 템플릿',
+  presentationTemplates: '프레젠테이션 템플릿',
+  websiteTemplates: '웹사이트 템플릿',
   close: '닫기',
   importStripLabel: '이 PowerPoint 파일 정보',
   importImported: 'PowerPoint에서 가져왔습니다. 일부 항목이 조금 다르게 보일 수 있습니다.',

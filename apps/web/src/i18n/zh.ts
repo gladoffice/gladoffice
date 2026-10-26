@@ -175,6 +175,8 @@ export default {
   formatsOpenSave: '可打开和保存以下格式：{formats}',
   formatsExportOnly: '可导出为以下格式：{formats}',
   templateGallery: '全部模板',
+  presentationTemplates: '幻灯片模板',
+  websiteTemplates: '网站模板',
   close: '关闭',
   importStripLabel: '关于此PowerPoint文件',
   importImported: '已从PowerPoint导入。部分内容看起来会略有不同。',

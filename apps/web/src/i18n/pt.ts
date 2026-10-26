@@ -191,6 +191,8 @@ export default {
   formatsOpenSave: 'Abre e salva nestes formatos: {formats}',
   formatsExportOnly: 'Exporta para estes formatos: {formats}',
   templateGallery: 'Todos os modelos',
+  presentationTemplates: 'Modelos de apresentação',
+  websiteTemplates: 'Modelos de sites',
   close: 'Fechar',
   importStripLabel: 'Sobre este arquivo do PowerPoint',
   importImported: 'Importado do PowerPoint. Alguns itens parecem um pouco diferentes.',

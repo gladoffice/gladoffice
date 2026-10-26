@@ -196,14 +196,33 @@ only exports`, `a bubble shows at most four entries, ending a longer list with +
   - Acceptance: `each create card names its file types in two bubbles, and the template
 editors count their templates` (`e2e/web/shell.spec.ts`), `template counts follow the editor each
 template opens in` (`apps/web/tests/template-counts.test.ts`).
-  - **Design sizes.** The Design card opens a 1080 × 1080 design at once. A small size
-    button on the card's inline-end corner opens a menu of common sizes: Instagram post
+  - **Template library buttons.** Presentation, Design and Website & App have a top
+    inline-end icon button with the same size, appearance and focus ring as Music's
+    library button. Its native tooltip and accessible name follow the interface
+    language. The buttons use the template strip's existing gallery navigation:
+    Presentation opens the Presentation category, Design opens all templates, and
+    Website & App opens Website. Back returns to Home without creating a document.
+    Acceptance: `Home card library buttons open their template categories and return
+with Back` (`e2e/web/shell.spec.ts`), `Home template library labels follow live language
+changes` (`apps/web/tests/components/home.test.ts`).
+  - **Design sizes.** The Design card opens a 1080 × 1080 design at once. Its size
+    button sits immediately to the inline-start side of the library button and uses
+    an outward-arrow resize icon with the same size and stroke as the card's library
+    icons. Desktop mouse hover opens its menu immediately without moving focus;
+    a 200 ms close delay lets the pointer cross the gap into the menu. Leaving the
+    menu closes it. Touch taps toggle it; an outside press, Escape or focus leaving
+    the control closes it. Enter, Space, ArrowDown and ArrowUp on the button open it
+    and focus the first item. Arrow keys, Home and End navigate the items; Escape
+    returns focus to the button. The menu lists common sizes: Instagram post
     (1080 × 1080), Instagram story (1080 × 1920), Facebook post (1200 × 630), YouTube
     thumbnail (1280 × 720), Presentation 16:9 (1920 × 1080), Poster A3 (1191 × 1684),
     A4 (794 × 1123), Business card (525 × 300), and Custom size, which asks for a width
     and a height in pixels (50 to 8000, as Resize in the editor). Each entry shows its pixel size; choosing one
     opens a new design of that size. Acceptance: `New Design opens at a chosen size,
-or at a custom size` (`e2e/web/shell.spec.ts`).
+or at a custom size`, `the Design sizes menu opens on hover, survives the pointer
+gap and closes on leave`, `the Design sizes menu opens on tap and closes on outside
+tap`, `the Design sizes menu supports keyboard opening, navigation and Escape`
+    (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, size,
   colour, model, Style and Looks filters; it has no language or photo filter, and templates

@@ -190,6 +190,8 @@ export default {
   formatsOpenSave: 'Открывает и сохраняет в этих форматах: {formats}',
   formatsExportOnly: 'Экспортирует в эти форматы: {formats}',
   templateGallery: 'Все шаблоны',
+  presentationTemplates: 'Шаблоны презентаций',
+  websiteTemplates: 'Шаблоны сайтов',
   close: 'Закрыть',
   importStripLabel: 'Об этом файле PowerPoint',
   importImported: 'Импортировано из PowerPoint. Некоторые элементы выглядят немного иначе.',

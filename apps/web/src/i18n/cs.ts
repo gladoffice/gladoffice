@@ -191,6 +191,8 @@ export default {
   formatsOpenSave: 'Otevírá a ukládá soubory v těchto formátech: {formats}',
   formatsExportOnly: 'Exportuje do těchto formátů: {formats}',
   templateGallery: 'Všechny šablony',
+  presentationTemplates: 'Šablony prezentací',
+  websiteTemplates: 'Šablony webových stránek',
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',
   importImported: 'Importováno z PowerPointu. Některé prvky vypadají trochu jinak.',

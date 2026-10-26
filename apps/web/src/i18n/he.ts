@@ -182,6 +182,8 @@ export default {
   formatsOpenSave: 'פותח ושומר בפורמטים הבאים: {formats}',
   formatsExportOnly: 'מייצא לפורמטים הבאים: {formats}',
   templateGallery: 'כל התבניות',
+  presentationTemplates: 'תבניות מצגת',
+  websiteTemplates: 'תבניות אתרי אינטרנט',
   close: 'סגור',
   importStripLabel: 'על קובץ PowerPoint זה',
   importImported: 'יובא מ-PowerPoint. חלק מהדברים נראים מעט שונה.',

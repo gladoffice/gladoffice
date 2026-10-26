@@ -190,6 +190,8 @@ export default {
   formatsOpenSave: '次の形式のファイルを開いて保存できます：{formats}',
   formatsExportOnly: '次の形式にエクスポートできます：{formats}',
   templateGallery: 'すべてのテンプレート',
+  presentationTemplates: 'プレゼンテーションのテンプレート',
+  websiteTemplates: 'ウェブサイトのテンプレート',
   close: '閉じる',
   importStripLabel: 'このPowerPointファイルについて',
   importImported: 'PowerPointから読み込みました。一部の表示が少し異なる場合があります。',

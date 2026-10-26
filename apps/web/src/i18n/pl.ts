@@ -190,6 +190,8 @@ export default {
   formatsOpenSave: 'Otwiera i zapisuje pliki w tych formatach: {formats}',
   formatsExportOnly: 'Eksportuje do tych formatów: {formats}',
   templateGallery: 'Wszystkie szablony',
+  presentationTemplates: 'Szablony prezentacji',
+  websiteTemplates: 'Szablony stron internetowych',
   close: 'Zamknij',
   importStripLabel: 'Informacje o tym pliku PowerPoint',
   importImported: 'Zaimportowano z programu PowerPoint. Niektóre elementy wyglądają nieco inaczej.',

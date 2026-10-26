@@ -187,6 +187,8 @@ export default {
   formatsOpenSave: 'Membuka dan menyimpan dalam format berikut: {formats}',
   formatsExportOnly: 'Mengekspor ke format berikut: {formats}',
   templateGallery: 'Semua template',
+  presentationTemplates: 'Template presentasi',
+  websiteTemplates: 'Template situs web',
   close: 'Tutup',
   importStripLabel: 'Tentang file PowerPoint ini',
   importImported: 'Diimpor dari PowerPoint. Beberapa hal terlihat sedikit berbeda.',

@@ -257,6 +257,143 @@ test('New Design opens at a chosen size, or at a custom size', async ({ page }, 
   expect(await savedDesignSize(page, testInfo)).toEqual([600, 400])
 })
 
+test('Home card library buttons open their template categories and return with Back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 844 })
+  await page.goto('/')
+  const appearance = (element: HTMLElement) => {
+    const style = getComputedStyle(element)
+    return [
+      style.width,
+      style.height,
+      style.borderRadius,
+      style.outlineStyle,
+      style.outlineWidth,
+      style.outlineColor,
+    ]
+  }
+  const music = page.getByRole('button', { name: 'Music library', exact: true })
+  await music.focus()
+  const expected = await music.evaluate(appearance)
+  for (const [id, name, heading, address] of [
+    ['slides', 'Presentation templates', 'Presentation', '#/templates?category=presentation'],
+    ['design', 'All templates', 'All templates', '#/templates'],
+    ['web', 'Website templates', 'Website', '#/templates?category=website'],
+  ]) {
+    const slot = page
+      .locator('.create-slot')
+      .filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
+    const button = slot.getByRole('button', { name, exact: true })
+    await expect(button).toHaveAttribute('title', name)
+    await button.focus()
+    expect(await button.evaluate(appearance)).toEqual(expected)
+    const box = (await button.boundingBox())!
+    const card = (await slot.locator('.create-card').boundingBox())!
+    expect(card.x + card.width - box.x - box.width).toBeCloseTo(8, 0)
+    expect(box.y - card.y).toBeCloseTo(8, 0)
+    if (id === 'design') {
+      const sizes = (await slot.getByRole('button', { name: 'More design sizes' }).boundingBox())!
+      expect(sizes.x + sizes.width).toBeLessThan(box.x)
+    }
+    await button.press('Enter')
+    const gallery = page.locator('#template-gallery')
+    await expect(gallery).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(address.replace('?', '\\?') + '$'))
+    await expect(gallery.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+    await expect(gallery.getByTestId('template-card').first()).toBeVisible()
+    await expect(page.locator('.tab:not(.home-tab)')).toHaveCount(0)
+    await page.goBack()
+    await expect(gallery).toBeHidden()
+    await expect(page.locator('#home-panel')).toBeVisible()
+  }
+})
+
+test('the Design sizes menu opens on hover, survives the pointer gap and closes on leave', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 844 })
+  await page.goto('/')
+  const button = page.getByRole('button', { name: 'More design sizes' })
+  const menu = page.getByRole('menu', { name: 'More design sizes' })
+  const outside = page.getByRole('button', { name: /Open file/ })
+  await outside.focus()
+  await button.hover()
+  await expect(menu).toBeVisible()
+  await expect(outside).toBeFocused()
+  await button.click()
+  await expect(menu).toBeVisible()
+  const card = (await button
+    .locator('xpath=ancestor::div[contains(@class,"create-slot")]')
+    .boundingBox())!
+  const box = (await menu.boundingBox())!
+  await page.mouse.move(box.x + 20, (card.y + card.height + box.y) / 2)
+  await page.waitForTimeout(80)
+  await page.getByRole('menuitem', { name: /^Instagram story/ }).hover()
+  await page.waitForTimeout(250)
+  await expect(menu).toBeVisible()
+  await outside.hover()
+  await expect(menu).toBeHidden()
+})
+
+test('the Design sizes menu opens on tap and closes on outside tap', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await context.newPage()
+  try {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const button = page.getByRole('button', { name: 'More design sizes' })
+    const menu = page.getByRole('menu', { name: 'More design sizes' })
+    await button.tap()
+    await expect(menu).toBeVisible()
+    const box = (await menu.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+    await button.tap()
+    await expect(menu).toBeHidden()
+    await button.tap()
+    await expect(menu).toBeVisible()
+    await page.getByRole('heading').first().tap()
+    await expect(menu).toBeHidden()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  } finally {
+    await context.close()
+  }
+})
+
+test('the Design sizes menu supports keyboard opening, navigation and Escape', async ({ page }) => {
+  await page.goto('/')
+  const button = page.getByRole('button', { name: 'More design sizes' })
+  const menu = page.getByRole('menu', { name: 'More design sizes' })
+  for (const key of ['Enter', 'Space', 'ArrowDown', 'ArrowUp']) {
+    await button.focus()
+    await button.press(key)
+    await expect(page.getByRole('menuitem').first()).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(page.getByRole('menuitem', { name: 'Custom size…' })).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('menuitem').first()).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(page.getByRole('menuitem', { name: 'Custom size…' })).toBeFocused()
+    await page.keyboard.press('Home')
+    await expect(page.getByRole('menuitem').first()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+    await expect(button).toBeFocused()
+  }
+  await button.press('ArrowDown')
+  await page.keyboard.press('Tab')
+  await expect(menu).toBeHidden()
+})
+
 test('the Home template search opens the gallery with its results', async ({ page }) => {
   await page.goto('/')
   const search = page.locator('#template-search')

@@ -194,6 +194,8 @@ export default {
   formatsOpenSave: 'Öffnet und speichert diese Formate: {formats}',
   formatsExportOnly: 'Exportiert in diese Formate: {formats}',
   templateGallery: 'Alle Vorlagen',
+  presentationTemplates: 'Präsentationsvorlagen',
+  websiteTemplates: 'Website-Vorlagen',
   close: 'Schließen',
   importStripLabel: 'Über diese PowerPoint-Datei',
   importImported: 'Aus PowerPoint importiert. Einiges sieht etwas anders aus.',

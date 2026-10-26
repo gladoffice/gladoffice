@@ -211,6 +211,8 @@ export const en = {
   formatsOpenSave: 'Opens and saves these formats: {formats}',
   formatsExportOnly: 'Exports to these formats: {formats}',
   templateGallery: 'All templates',
+  presentationTemplates: 'Presentation templates',
+  websiteTemplates: 'Website templates',
   close: 'Close',
   importStripLabel: 'About this PowerPoint file',
   importImported: 'Imported from PowerPoint. Some things look a little different.',

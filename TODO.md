@@ -12,8 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Home cards Presentation, Design and Website & App get a top-right icon button like Music's library button, opening the template gallery: Presentation → its Presentation category, Design → all templates, Website & App → Website; Design keeps its sizes menu, placed to the LEFT of the library button, and its chevron icon replaced by a resize icon (e.g. corners-out / arrows-out style, same size and stroke as the other card icons) — after feat/home-cards2 merges (owner, 2026-10-26)
-- [ ] Home Design card: the "More design sizes" menu opens on hover (desktop) and on tap (touch) instead of only on click, closes on pointer leave/outside tap/Escape, stays keyboard-accessible — after feat/home-cards2 merges (owner, 2026-10-26)
 - [ ] Music transport: Play/Pause toggle (Space too; paused cursor stays and can be dragged, Play resumes there); Stop returns to the start or loop start and the cursor stays visible there, draggable; while dragging the cursor, show the bar and beat it will land on (keep the grab handle size) — after fix/music-seek merges (owner, 2026-10-26)
 - [ ] Flow export: drop the `.al-pin` scroll spacer and sticking under `prefers-reduced-motion: reduce` (blank bands on desktop in pin-scrub sites, e.g. website-kiln-tg27) (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md
 - [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
@@ -62,6 +60,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Home cards Presentation, Design and Website & App get a top-right icon button like Music's library button, opening the template gallery: Presentation → its Presentation category, Design → all templates, Website & App → Website; Design keeps its sizes menu, placed to the LEFT of the library button, and its chevron icon replaced by a resize icon (e.g. corners-out / arrows-out style, same size and stroke as the other card icons) (2026-10-26) — spec: docs/spec/shell.md
+- [x] Home Design card: the "More design sizes" menu opens on hover (desktop) and on tap (touch) instead of only on click, closes on pointer leave/outside tap/Escape, stays keyboard-accessible (2026-10-26) — spec: docs/spec/shell.md
 - [x] Dev server ignores large template libraries and generated data while templates still load; site pages read current strings and renderer after source edits and config restarts (2026-10-26) — spec: docs/spec/architecture.md, docs/spec/site-pages.md
 - [x] Home Design description uses general cards in 18 translated languages; the owner's Simplified Chinese wording stays unchanged and zh-TW is regenerated (2026-10-26) — spec: docs/spec/i18n.md
 - [x] Home format bubbles use two columns and straddle each card's bottom border at every width; Design and Website & App descriptions follow the English source in all 21 languages (2026-10-26) — spec: docs/spec/shell.md
