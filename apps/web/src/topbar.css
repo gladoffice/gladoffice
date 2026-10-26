@@ -46,6 +46,24 @@
 .gladoffice-logo-smile {
   stroke: var(--brand-smile);
 }
+/* Hovering the brand redraws the smile from left to right, like a pen stroke. */
+.brand:hover .gladoffice-logo-smile {
+  stroke-dasharray: 1;
+  animation: gladoffice-smile-draw 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@keyframes gladoffice-smile-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand:hover .gladoffice-logo-smile {
+    animation: none;
+  }
+}
 .gladoffice-logo-word {
   fill: var(--brand-wordmark);
 }
