@@ -234,6 +234,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] MuseScore `.mscz` import and export, clean-room (2026-10-25) — spec: docs/spec/music.md#beta-release
 - [ ] SVG editor (2026-10-21) — branch: feat/svg
 - [ ] Music: zoom, slow practice playback, a lyrics entry UI (`set_lyric` already works for the AI and MCP) (owner, 2026-10-25) — spec: docs/research/music-editor-gaps.md
+- [ ] Music importer keeps lyrics from MusicXML/MXL (verses, syllables, hyphens, melismas) (2026-10-26)
+- [ ] Music library: after lyrics import (MusicXML/MXL lyrics kept by the importer) and the lyrics UI land, import OpenScore Lieder (about 1,300 CC0 art songs) — curated by recognisability, not wholesale (owner, 2026-10-26)
 - [ ] Music editor: Web MIDI input, real-time recording, piano roll, drum grid, manual clefs (2026-10-25) — spec: docs/research/music-editor-gaps.md
 - [ ] Singing voice: a licence-clean robot singer first (2026-10-25) — spec: docs/spec/music.md#beta-release — branch: feat/music-voice
 - [ ] `.gladsound` declarative sound documents (2026-10-24) — spec: docs/spec/sound-effects.md#later-gladsound-documents
