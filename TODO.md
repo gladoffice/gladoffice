@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Repair 28 template export layouts with 1,108 remaining findings across 171 language variants: 25 also fail in the source and 3 depend on translated reading direction; 141 of the previous 142 layout cases no longer fail (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine (the native-speaker check of music terms was dropped by the owner, 2026-10-25) (2026-10-25)
@@ -23,11 +24,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Rerun translation fit over the whole library and fix the 12 held codex-308 translation files (Codex Sol, fix/translation-fit-rerun) (2026-10-26)
-- [ ] Site pages (About, Privacy, Licences, 404) in fr, de, es, ja, ko (Codex Sol, feat/site-pages-i18n) (2026-10-26)
 - [ ] Firefox and WebKit E2E queue on the current main (2026-10-26)
-- [ ] Two library pieces composed by Claude Opus 5.5 xhigh: rock / indie pop and a playful children's tune, as new styles (feat/claude-music) (2026-10-26)
-- [ ] Benthica fidelity: depth gauge, depth ruler, text under the header, sonar line, plus a fresh section-by-section comparison (Codex, fix/benthica-fidelity) (2026-10-26)
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 ### Waiting on the owner
@@ -58,6 +55,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] French hour markers in `website-la-ligne-lente-quebec-g31170` use 15 U+00A0 no-break spaces; all three pages fit at 1280/768/390 px without font-size changes (2026-10-26)
 - [x] Privacy page in the other 18 languages: About, Privacy, Licences and 404 completed for fr, de, es, ja and ko; English and Simplified Chinese source approved by the owner; the other 13 languages deferred to Beta (2026-10-26) — spec: docs/spec/site-pages.md
 - [x] Review the English and Chinese Licences & credits and Privacy pages: approved by the owner (2026-10-26) — spec: docs/spec/site-pages.md
+- [x] codex-308 translations: restored all 53 files rejected across 12 shards, translated English leftovers and missing text, localized dates and concert titles, regenerated zh-TW and rebuilt catalogue names (2026-10-26) — report: packages/templates/reports/translation-fit.md
+- [x] Rerun translation fit across all 9,132 templates and 56,065 available language variants, including all 246 hand-pass templates and translated g32/g33 IDs: 1,738 findings reduced to 1,108 layout findings; every absolute-layout variant passes; 201 templates without translations listed separately (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
 
@@ -240,7 +239,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Site pages (About, Privacy, Licences, 404) in the other 13 languages: pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he (owner, 2026-10-26) — spec: docs/spec/site-pages.md
 - [ ] TheGallery: make the imported motion easy to edit, then import the other 39 sites (owner, 2026-10-26) — spec: docs/spec/template-semantics.md
-- [ ] codex-308 translations: 12 files rejected by the merge checks (missing Spanish ¿/¡, ja/ko lines left in English, one template's text missing); list in ../tr-jobs/checks/apply-codex-308-*.log; then the fit check under the new auto-layout rule (2026-10-26)
 - [ ] QA: the Slides .pptx import still runs on the page thread (only the XML part limit guards it); move `importPptx` into a worker (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: AI while offline or the provider unreachable: a clear "no network" message, never a hang (2026-10-25) — spec: docs/spec/ai.md
 - [ ] QA: accessibility beyond Lighthouse: axe-core scans of every editor, a keyboard-only pass of the main flows, VoiceOver/NVDA spot checks (2026-10-25) — spec: docs/spec/quality.md

@@ -821,6 +821,44 @@ describe('the translations tool', () => {
     expect(extract({ ids: ['poster-fixture'], lang: 'zh', out: jobs, root: dir })).toHaveLength(0)
   })
 
+  it('reapplying a text job preserves catalogue metadata when opening the template', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-metadata-'))
+    for (const sub of ['templates', 'translations/es', 'jobs'])
+      mkdirSync(join(dir, sub), { recursive: true })
+    const base = fixture()
+    const t = {
+      ...base,
+      i18n: { ...base.i18n, es: { name: base.name } },
+      pages: [{ ...base.pages[0]!, elements: [text('t1', 'Spring Fair')] }],
+    }
+    const metadata = {
+      name: 'Feria de primavera',
+      description: 'Un cartel.',
+      tags: ['cartel'],
+    }
+    writeFileSync(join(dir, 'templates', `${t.id}.json`), JSON.stringify(t))
+    writeFileSync(
+      join(dir, 'translations/es', `${t.id}.json`),
+      JSON.stringify({ ...metadata, texts: {} }),
+    )
+    const sourceJob = makeJob(t, 'en', 'es')!
+    const job = {
+      ...sourceJob,
+      items: sourceJob.items.map((item) => ({ ...item, translation: metadata.name })),
+    }
+    writeFileSync(join(dir, 'jobs', `${t.id}.es.json`), JSON.stringify(job))
+
+    expect(apply({ dir: join(dir, 'jobs'), root: dir })[0]).toMatchObject({
+      problems: [],
+      written: true,
+    })
+    const translation = (await readerTranslation(t, 'es', dir))!
+    const opened = applyTranslation(t, translation, 'es') as typeof t
+    expect(textElements(opened)[0]!.el.text).toBe(metadata.name)
+    expect(opened.name).toBe(metadata.name)
+    expect(opened.i18n.es).toEqual(metadata)
+  })
+
   it('a job whose texts all stay is recorded with empty texts and its name', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-keep-'))
     mkdirSync(join(dir, 'templates'))

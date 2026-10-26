@@ -277,7 +277,7 @@ export function polish(text, lang) {
   return text
 }
 
-/** A translation file from a translated job; `previous` keeps sizes of unchanged texts. */
+/** A translation file from a job; keeps catalogue metadata and unchanged text sizes. */
 export function translationFromJob(job, template, families, previous = null) {
   const keys = new Set(textElements(template).map(({ key }) => key))
   const problems = []
@@ -299,6 +299,8 @@ export function translationFromJob(job, template, families, previous = null) {
   // every text kept as it is: `texts` stays empty, which records that it needs none
   const fonts = fontsFor(template, texts, job.targetLang, families)
   const translation = { texts }
+  for (const key of ['name', 'description', 'tags'])
+    if (previous?.[key] !== undefined) translation[key] = previous[key]
   if (Object.keys(fonts).length) translation.fonts = fonts
   if (name) translation.name = name
   const sizes = {}
