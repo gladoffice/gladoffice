@@ -456,6 +456,14 @@ available row width on desktop; below desktop they keep fixed widths and may wra
 Unit acceptance (`packages/templates/src/template-fixes.test.ts`):
 `Snowshoe Runners footer links fit one row at desktop widths on every page`.
 
+Template fit repairs preserve source copy, translated copy and base type sizes. Their
+navigation, inset cards, timelines and decorative captions follow the available width
+at 1280, 768 and 390 px. Arabic and Hebrew source layouts and their left-to-right
+translations use the same fitting containers; absolute anchors must respect the
+document's reading direction. Height may grow with the text.
+Acceptance (`packages/templates/src/translation-fit-overflow-5.test.ts`):
+`remaining template layouts keep source and direction-changing exports inside every viewport: %s`.
+
 ## Scroll motion (`animation/flow-scroll.ts`)
 
 A page laid out by CSS keeps the design's scroll motion (docs/spec/motion.md §6, 9.11). The

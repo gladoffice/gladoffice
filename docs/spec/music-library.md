@@ -284,7 +284,7 @@ of its own, loaded on first open; nothing of it is in the initial shell.
 
 ## Shell
 
-- Home's Music card has a **Music library** corner button (like Design's size button).
+- Home's Music card has a **Music library** corner button (like the template library buttons on Presentation, Design and Website & App).
   Its count badge shows the catalogue's total number of pieces, with a translated
   label and locale-formatted number, like the other cards' template counts. The
   catalogue loads in Home's idle task after its first paint; neither the catalogue

@@ -188,21 +188,26 @@
   max-height: calc(100dvh - var(--shell-bar-height) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* The pop motion shared by the language menu and Home's hidden-items dropdown
+   (docs/spec/shell.md, Language menu): a popup with `hidden`, or in a closed
+   disclosure, shrinks and fades out before display becomes none. */
+.menu-pop {
   transform-origin: top center;
   transition:
     opacity 0.2s cubic-bezier(0.24, 0.22, 0.015, 1.56),
     transform 0.2s cubic-bezier(0.24, 0.22, 0.015, 1.56),
     display 0.2s allow-discrete;
 }
-.language-list[hidden],
-details.language-menu:not([open]) > .language-list {
+.menu-pop[hidden],
+details:not([open]) > .menu-pop {
   display: none;
   opacity: 0;
   transform: scale(0.8);
   pointer-events: none;
 }
 @starting-style {
-  .language-list:not([hidden]) {
+  .menu-pop:not([hidden]) {
     opacity: 0;
     transform: scale(0.8);
   }
@@ -212,7 +217,7 @@ details.language-menu:not([open]) > .language-list {
   transition: content-visibility 0.2s allow-discrete;
 }
 @media (prefers-reduced-motion: reduce) {
-  .language-list,
+  .menu-pop,
   .language-menu::details-content {
     transition: none;
   }

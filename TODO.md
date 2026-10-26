@@ -12,8 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Repair 28 template export layouts with 1,108 remaining findings across 171 language variants: 25 also fail in the source and 3 depend on translated reading direction; 141 of the previous 142 layout cases no longer fail (2026-10-26) — report: packages/templates/reports/translation-fit.md
-- [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -23,6 +21,10 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
+
+- [ ] Music library sort (Default, Popularity, Name, Composer, Length, Tempo; All music opens by Popularity) and popularity scores for the 232 classical pieces (Codex Sol, feat/music-library-sort) (2026-10-26)
+- [ ] Drop the old .gladoffice format; Home card format order per owner; .tsv and .midi save back, .midi hidden from the bubble (chore/drop-gladoffice) (2026-10-26)
+- [ ] Remove Jev completely (code, settings, desktop, CLI/MCP, site pages, specs) (owner, chore/drop-jev) (2026-10-26)
 
 ### Waiting on the owner
 
@@ -49,9 +51,14 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] No trace of the old name: GladOffice no longer opens the pre-GladOffice design format (file kinds, PWA and desktop associations, shared-MIME glob, artboard rename, thumbnails, platform MIME, specs and tests removed); encrypted Docs fixtures regenerated with the password `GladOffice pässwörd 1`; 7 SVG pictures and the picture manifest's prompts say GladOffice (owner, 2026-10-26) — spec: docs/spec/editors.md
 - [x] Home's start bubbles: Docs `.docx .docm .dotx .dotm .doc .odt .rtf`, Sheets `.xlsx .xlsm .csv .tsv .xls .ods`, Slides `.pptx .glad .pptm .ppsx .ppt .odp`, Music `.musicxml .gladmusic .mid .mxl .abc`; `.midi` is an alias of `.mid` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] `.tsv` and `.midi` save back to themselves: Sheets File › Export TSV and workspace export `tsv` (active sheet, tab-separated, as Export CSV); Music writes MIDI as `.midi` for a score opened from `.midi` (owner, 2026-10-26) — spec: docs/spec/editors.md, docs/spec/music.md
+- [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [x] A tab whose document makes sound shows a speaker after its title: Music playback, Slides/Design clips (editing and Present) and effect sounds report through `EditorContext.onPlaying` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] The Music editor's toolbar library button draws Home's Music library icon from one shared source, `@gladoffice/music-library/icon` (owner, 2026-10-26) — spec: docs/spec/music.md
 - [x] Session recovery: early Home hash navigation stays selected while tabs restore; 485 web unit tests, 1 Chromium recovery E2E and web typecheck pass (2026-10-26) — spec: docs/spec/shell.md
+- [x] Home's Design card loses its size menu: DesignSizes, its size presets and custom-size dialog, CSS, 14 UI keys in every language and its tests are removed; the card still opens 1080 × 1080, and the library buttons share a `card-tool-button` class (owner, 2026-10-26) — spec: docs/spec/shell.md
+- [x] Home's hidden-items dropdown opens and closes with the language menu's pop motion through one shared `menu-pop` rule in topbar.css; reduced motion is immediate (owner, 2026-10-26) — spec: docs/spec/shell.md
+- [x] Hiding a Home card, section or the install hint shrinks it into the Hidden pill while the rest slides to close the gap; restoring grows it back out (350 ms View Transition, immediate without support or with reduced motion); queued E2E: `the Design card opens a 1080 × 1080 design at once`, `Shell phone new designs and save formats remain usable`, `Home hover menus stay beside their buttons during diagonal pointer travel`, `Home descriptions use the full card content width below the title row`, `Home card library buttons open their template categories and return with Back`, `e2e/web/topbar-motion.spec.ts` (owner, 2026-10-26) — spec: docs/spec/shell.md
+- [x] Repair 28 template export layouts: 1,108 translation findings cleared; all 199 source/shipped variants fit at 1280/768/390 (1,812 page/viewport checks), including the three ar/he direction cases; copy and base type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-5.md
 - [x] Idle-machine Lighthouse release measurement: three runs per page/preset with converter; desktop performance 95–100, mobile 70–94, accessibility/best practices/SEO at least 96; removed format-bubble layout reads and closed-palette DOM; remaining mobile startup work listed separately (2026-10-26) — spec: docs/spec/quality.md
 - [x] Music idle-machine synth speed re-run: 82 speed checks pass unchanged limits, 71.18 s full render median 592 ms, one-bar edit median 37 ms, Canon Play median 33 ms; no regression (2026-10-26) — spec: docs/spec/music.md
 - [x] Package C from the end: 58 templates made by local Codex Sol 6.1 xhigh (14 + 44 resumed after the 07:10 stop), batch-checked and fixed (validate and critique clean; batch looks/parallax quotas short); Dot skips these 58 (2026-10-26) — branch: feat/codex-c

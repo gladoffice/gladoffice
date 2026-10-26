@@ -72,7 +72,7 @@ Shell acceptance (`e2e/web/narrow-shell-dialogs.spec.ts`):
 - `Shell phone AI settings apply and forget a custom provider`
 - `Shell phone template gallery and preview keep filters pages and actions reachable`
 - `Shell phone file picker notices and close confirmation handle long names`
-- `Shell phone custom sizes and save formats remain usable`
+- `Shell phone new designs and save formats remain usable`
 - `Shell phone save continuation and clear history can be cancelled`
 
 Sheets dialogs and floating panels fit the iframe's remaining height. Format Cells
