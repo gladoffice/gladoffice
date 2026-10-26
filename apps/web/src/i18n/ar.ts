@@ -168,7 +168,7 @@ export default {
   noCommands: 'لا توجد أوامر مطابقة',
   label_design: 'تصميم',
   action_design: 'تصميم جديد',
-  description_design: 'منشورات تواصل اجتماعي، نشرات، سير ذاتية، دعوات وبطاقات أعمال',
+  description_design: 'منشورات تواصل اجتماعي، نشرات، سير ذاتية، دعوات وبطاقات',
   untitled_design: 'تصميم بلا عنوان',
   label_web: 'موقع ويب وتطبيق',
   action_web: 'موقع جديد',

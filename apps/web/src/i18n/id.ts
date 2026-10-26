@@ -175,7 +175,7 @@ export default {
   noCommands: 'Tidak ada perintah yang cocok',
   label_design: 'Desain',
   action_design: 'Desain baru',
-  description_design: 'Unggahan media sosial, selebaran, CV, undangan, dan kartu nama',
+  description_design: 'Unggahan media sosial, selebaran, CV, undangan, dan kartu',
   untitled_design: 'Desain tanpa judul',
   label_web: 'Situs Web & Aplikasi',
   action_web: 'Situs web baru',

@@ -182,7 +182,7 @@ export default {
   noCommands: 'Aucune commande correspondante',
   label_design: 'Design',
   action_design: 'Nouveau design',
-  description_design: 'Posts, flyers, CV, invitations et cartes de visite',
+  description_design: 'Posts, flyers, CV, invitations et cartes',
   untitled_design: 'Design sans titre',
   label_web: 'Site web et application',
   action_web: 'Nouveau site web',

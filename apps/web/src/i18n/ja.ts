@@ -178,7 +178,7 @@ export default {
   noCommands: '一致するコマンドがありません',
   label_design: 'デザイン',
   action_design: '新しいデザイン',
-  description_design: 'SNS投稿、チラシ、履歴書、招待状、名刺',
+  description_design: 'SNS投稿、チラシ、履歴書、招待状、カード',
   untitled_design: '無題のデザイン',
   label_web: 'ウェブサイトとアプリ',
   action_web: '新しいウェブサイト',

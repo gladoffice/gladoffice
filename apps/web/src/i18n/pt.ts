@@ -179,8 +179,7 @@ export default {
   noCommands: 'Nenhum comando correspondente',
   label_design: 'Design',
   action_design: 'Novo design',
-  description_design:
-    'Posts para redes sociais, panfletos, currículos, convites e cartões de visita',
+  description_design: 'Posts para redes sociais, panfletos, currículos, convites e cartões',
   untitled_design: 'Design sem título',
   label_web: 'Site e aplicativo',
   action_web: 'Novo site',

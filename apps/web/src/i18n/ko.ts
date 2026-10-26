@@ -176,7 +176,7 @@ export default {
   noCommands: '일치하는 명령이 없습니다',
   label_design: '디자인',
   action_design: '새 디자인',
-  description_design: 'SNS 게시물, 전단지, 이력서, 초대장, 명함',
+  description_design: 'SNS 게시물, 전단지, 이력서, 초대장, 카드',
   untitled_design: '제목 없는 디자인',
   label_web: '웹사이트 및 앱',
   action_web: '새 웹사이트',
