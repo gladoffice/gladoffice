@@ -5,6 +5,7 @@
 // another format reopens the tab on the saved file.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {
+  EditorCapture,
   EditorContext,
   EditorHandle,
   EditorSaveOptions,
@@ -64,7 +65,7 @@ const source: OfficeFile = {
   mimeType: 'application/docx',
   lastModified: 1,
 }
-let save: ReturnType<typeof vi.fn<(options?: EditorSaveOptions) => Promise<OfficeFile>>>
+let save: ReturnType<typeof vi.fn<(options?: EditorSaveOptions) => Promise<EditorCapture>>>
 let contexts: EditorContext[]
 function loader() {
   return async () => ({
@@ -288,4 +289,24 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   f.files.save.mockClear()
   expect(await workspace.saveTab(reopened)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), { saveAs: false })
+})
+
+it('an editor-selected format uses Save As and reopens the saved tab', async () => {
+  const tab = await mounted()
+  save.mockResolvedValueOnce({
+    ...source,
+    name: 'Report.md',
+    mimeType: 'text/markdown',
+    saveAsFormat: 'md',
+  })
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).not.toHaveBeenCalled()
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ name: 'Report.md' }),
+    { saveAs: true, extensions: ['md', 'markdown'] },
+  )
+  await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
+  expect(workspace.workspace.tabs.find((other) => other.file?.id === source.id)?.title).toBe(
+    'Report.md',
+  )
 })

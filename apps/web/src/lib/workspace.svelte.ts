@@ -462,12 +462,21 @@ export async function saveTab(
     await tab.recovery.pause()
     const generation = tab.generation
     // what a Save As in another format changed, in the user's language; not file data
-    const { notices = [], ...file } = (await serialize(tab, false, format?.id)) as EditorCapture
+    const {
+      notices = [],
+      saveAsFormat,
+      ...file
+    } = (await serialize(tab, false, format?.id)) as EditorCapture
+    // A loss warning inside the editor can choose another advertised format.
+    const target = saveAsFormat
+      ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
+      : format
+    const changedFormat = target && current && target.id !== current.id
     const saved = await saveWithUserGesture(
       file,
       {
-        saveAs: saveAs || tab.saveAsFirst,
-        ...(format ? { extensions: format.extensions } : {}),
+        saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
+        ...(target ? { extensions: target.extensions } : {}),
       },
       options.signal,
     )
@@ -477,7 +486,7 @@ export async function saveTab(
     // `finally`. A copy another window wrote since is newer work and stays.
     if (tab.generation === generation) await removeOwnRecovery(tab)
     // another format: the tab now edits the saved file, reopened in its place
-    if (format && current && format.id !== current.id) {
+    if (changedFormat) {
       if (tab.generation === generation) reopen = saved
       else tab.saveAsFirst = true
     }

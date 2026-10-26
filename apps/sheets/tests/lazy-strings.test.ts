@@ -16,6 +16,11 @@ describe('Sheets loads the dictionaries of the UI language on demand', () => {
     expect(translator('fr')('numberFormat')).toBe('Format de nombre')
   })
 
+  it('pending delimited-save labels fall back to English in a loaded language', async () => {
+    await loadSheetsStrings('fr')
+    expect(translateSheets('fr', 'appDelimitedSaveKeep', { format: 'TSV' })).toBe('Save as TSV')
+  })
+
   it('has every key in every language', async () => {
     for (const lang of LANGS) {
       await loadSheetsStrings(lang)

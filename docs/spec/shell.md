@@ -656,8 +656,9 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   `pptx`, `ppt` and `powerpoint` give `.pptx` (the new deck is a blank `.pptx` Slides
   opened, so it rebuilds as one); `xlsx`, `xls` and `excel` give `.xlsx`, and `docx` and
   `word` give `.docx` (the defaults of Sheets and Docs); `md` and `markdown` give
-  `Untitled.md`, so Code & Text starts in Markdown. `csv` gives `.xlsx`: Sheets keeps a
-  workbook and has no CSV start (a CSV is an export). `.ppt`, `.xls` and `.doc` are
+  `Untitled.md`, so Code & Text starts in Markdown. `csv` gives `.xlsx`: new Sheets
+  documents start as workbooks; opened CSV/TSV files save back in their text format
+  (editors.md, CSV and TSV Save). `.ppt`, `.xls` and `.doc` are
   never a first save; they are reached through Save As. In every case the first Save
   asks where, as for a template.
 - **No brand names in the interface.** Word, Excel and PowerPoint are only aliases in
@@ -770,6 +771,9 @@ never shows a download bar`.
   `Ctrl+P from the shell reaches an in-page editor as one print request`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
+  An editor may also select another advertised format in its loss warning
+  (`EditorCapture.saveAsFormat`); the shell then uses Save As and reopens the resulting
+  file, as for an explicit type choice.
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format (the one the editor's title names, else the tab's file's: an editor
   that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of

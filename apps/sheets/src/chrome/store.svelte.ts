@@ -52,6 +52,7 @@ export class SheetsChrome {
   }
 
   closeDialog = (): void => {
+    if (this.dialog?.kind === 'delimited-save') this.dialog.resolve('cancel')
     this.dialog = null
   }
 

@@ -3,6 +3,12 @@
 import type { zh } from './zh'
 
 export const en = {
+  appDelimitedSaveTitle: 'Save as {format}?',
+  appDelimitedSaveBody:
+    '{format} keeps only the values of the current sheet. Formula results are kept as values; formulas, formatting, other features and the other sheets will be lost. Save as .xlsx to keep workbook features.',
+  appDelimitedSaveKeep: 'Save as {format}',
+  appDelimitedSaveXlsx: 'Save as .xlsx',
+  appDelimitedSaveDontAsk: "Don't ask again",
   appMergeWorkbooks: 'Merge Workbooks',
   appMergeWorkbooksTip: 'Append sheets from other Excel files into this workbook',
   appMergeWorkbooksPicking: 'Choose files to merge…',
@@ -1210,4 +1216,4 @@ export const en = {
   appSheetTabs: 'Sheet tabs',
   appCopyErrorDetails: 'Copy error details',
   appRemotePictureNotLoaded: 'Remote picture not loaded',
-} satisfies Record<keyof typeof zh, string>
+} satisfies Record<keyof typeof zh, string> & Record<string, string>

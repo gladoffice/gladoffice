@@ -28,7 +28,13 @@ const XLSX_TYPES: Record<'xlsx' | 'xlsm', string> = {
 
 /** The media type of a format Sheets writes. */
 export const mimeTypeFor = (format: string): string =>
-  isConvertedFormat(format) ? CONVERTED_TYPES[format] : XLSX_TYPES[format as 'xlsx' | 'xlsm']
+  format === 'csv'
+    ? 'text/csv'
+    : format === 'tsv'
+      ? 'text/tab-separated-values'
+      : isConvertedFormat(format)
+        ? CONVERTED_TYPES[format]
+        : XLSX_TYPES[format as 'xlsx' | 'xlsm']
 
 /** The workbook's own package format: xlsm for a macro-enabled one, else xlsx. */
 export const packageFormat = (name: string): 'xlsx' | 'xlsm' =>
@@ -63,7 +69,11 @@ export async function writableFormats(load: LoadConverter): Promise<ConvertedFor
 /** Save as type: the workbook's own format, then what the converter writes here. */
 export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): SaveFormat[] {
   const own = packageFormat(name)
+  const text = name.split('.').pop()?.toLowerCase()
   return [
+    ...(text === 'csv' || text === 'tsv'
+      ? [{ id: text, extensions: [text], mimeType: mimeTypeFor(text) }]
+      : []),
     { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
     ...writable.map((id) => ({
       id,

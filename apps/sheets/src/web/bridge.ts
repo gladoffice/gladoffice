@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorContext, EditorSaveOptions, OfficeFile } from '@gladoffice/platform'
+import type {
+  EditorCapture,
+  EditorContext,
+  EditorSaveOptions,
+  OfficeFile,
+} from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
@@ -9,6 +14,7 @@ import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
 import { getLang, t } from '../renderer/i18n/locale'
 import { CSV_CHARSET_BY_LANG } from '../shared/csv-charset'
+import type { DelimitedFormat } from '../renderer/csv-export'
 import {
   CONVERTED_TYPES,
   convertThrough,
@@ -66,8 +72,8 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
  * `keeps` says the converter writes that format back here (editors.md, Sheets). Else
  * the result is a new xlsx copy, so its first save asks where and the original stays as
  * it was: xls and ods the converter only reads, those it cannot run for, and xlsb,
- * through the engine's calamine converter (values, formulas, date formats); csv and tsv
- * through the engine's text import, which builds the sheet from the text itself
+ * through the engine's calamine converter (values, formulas, date formats). CSV and TSV
+ * keep their identity through the engine's text import, which builds the sheet itself
  * (editors.md, Large CSVs), so the result carries the text and the blank package the
  * engine builds on. Anything else opens as it is.
  */
@@ -100,6 +106,7 @@ async function importable(
       skeleton: bytes,
       delimiter: extension === 'tsv' ? '\t' : undefined,
     }
+    return { file: { ...file, bytes, mimeType: mimeTypeFor(extension) }, csv }
   }
   if (!bytes) return { file }
   return {
@@ -167,11 +174,17 @@ export interface SheetsBridgeOptions {
   converter?: LoadConverter
   /** where the converter's progress shows; without it a conversion runs unseen */
   container?: HTMLElement
+  delimited?: {
+    /** Commit the current cell editor and inspect the live model for lost features. */
+    prepare(): Promise<boolean>
+    choose(format: DelimitedFormat): Promise<'keep' | 'xlsx' | 'cancel'>
+    request(format: DelimitedFormat): WorkbookExportCsvRequest | string | null
+  }
 }
 
 export async function createSheetsBridge(
   context: EditorContext,
-  { converter = loadOfficeConvert, container }: SheetsBridgeOptions = {},
+  { converter = loadOfficeConvert, container, delimited }: SheetsBridgeOptions = {},
 ) {
   // Save as type lists xls and ods once the converter is known to write them here; the
   // answer comes while the workbook opens and the shell reads the list once mounted
@@ -584,15 +597,53 @@ export async function createSheetsBridge(
      * The workbook in the chosen format (Save As), else in its own: a workbook opened or
      * saved as xls or ods keeps saving in it, recovery captures included (editors.md).
      * Those two are the xlsx converted; each converter step keeps the shell's save alive.
+     * CSV/TSV use the text exporter after the loss choice; recovery stays an xlsx.
      */
-    save: async (options?: EditorSaveOptions): Promise<OfficeFile> => {
+    save: async (options?: EditorSaveOptions): Promise<EditorCapture> => {
+      let switchToXlsx = false
       const own = current.file.name.split('.').pop()?.toLowerCase()
-      const target =
-        options?.format ?? (isConvertedFormat(own) ? own : packageFormat(current.file.name))
+      let target =
+        options?.format ??
+        (isConvertedFormat(own) || own === 'csv' || own === 'tsv'
+          ? own
+          : packageFormat(current.file.name))
+      if (target === 'csv' || target === 'tsv') {
+        if (options?.background) target = 'xlsx'
+        else {
+          if (!delimited) throw new Error(t('appSaveFailed'))
+          const loss = await delimited.prepare()
+          const choice = loss ? await delimited.choose(target) : 'keep'
+          if (choice === 'cancel') throw new DOMException('', 'AbortError')
+          if (choice === 'xlsx') {
+            target = 'xlsx'
+            switchToXlsx = true
+          } else {
+            const request = delimited.request(target)
+            if (typeof request === 'string') throw new Error(request)
+            if (!request) throw new Error(t('appSaveFailed'))
+            return {
+              ...current.file,
+              name: options?.format
+                ? `${current.file.name.replace(/\.[^.]+$/, '')}.${target}`
+                : current.file.name,
+              bytes: csvBytes(request.content),
+              mimeType: mimeTypeFor(target),
+              lastModified: Date.now(),
+            }
+          }
+        }
+      }
       const file = await capture(options)
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (!isConvertedFormat(target))
-        return options?.format ? { ...file, name, mimeType: mimeTypeFor(target) } : file
+        return options?.format || own === 'csv' || own === 'tsv'
+          ? {
+              ...file,
+              name,
+              mimeType: mimeTypeFor(target),
+              ...(switchToXlsx ? { saveAsFormat: 'xlsx' } : {}),
+            }
+          : file
       const bytes = await convertWith(
         file.bytes,
         'xlsx',

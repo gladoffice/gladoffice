@@ -11,7 +11,9 @@
 
 {#if dialog}
   {#key dialog}
-    {#if dialog.kind === 'format-cells'}
+    {#if dialog.kind === 'delimited-save'}
+      <LazyDialog load={() => import('./DelimitedSaveDialog.svelte')} props={{ dialog }} />
+    {:else if dialog.kind === 'format-cells'}
       <LazyDialog load={() => import('./FormatCellsDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'axis-size' || dialog.kind === 'link' || dialog.kind === 'chart-text'}
       <LazyDialog load={() => import('./TextPromptDialog.svelte')} props={{ dialog }} />

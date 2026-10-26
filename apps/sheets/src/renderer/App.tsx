@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { SheetsAgentBinding } from './ai/shared-agent-binding'
+import { delimitedSaveWouldLose } from './delimited-save'
 import {
   activateFormulaClosure,
   applyDefinedNames,
@@ -27,6 +28,7 @@ import {
   queueVisualInstall,
   sheetOutline,
   syncUniver,
+  toUniverStyle,
   univerDefinedNames,
   installFindRevealFix,
   installInjectorResolutionGuard,
@@ -3584,6 +3586,40 @@ export function App({
     redo: handleRedo,
     pdfExportRequest: () => activeSheetPdfRequest(pageLayoutContext()),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
+    prepareDelimitedSave: async () => {
+      if (!(await commitActiveEditor())) throw new DOMException('', 'AbortError')
+      const workbook = univerRef.current?.univerAPI.getActiveWorkbook()
+      if (!workbook) throw new Error(t('appSaveFailed'))
+      const worksheets = workbook.getSheets()
+      const state = lazyWorkbookRef.current
+      const journal = state?.editJournal
+      const visuals =
+        state?.file.visuals.some((visual) => !journal?.visualEdits.get(visual.id)?.remove) ||
+        journal?.visualAdds.length
+      const features =
+        !!visuals ||
+        worksheets.some(
+          (sheet) =>
+            sheet.getNotes().length > 0 ||
+            sheet.getDataValidations().length > 0 ||
+            (
+              sheet as unknown as { getConditionalFormattingRules(): unknown[] }
+            ).getConditionalFormattingRules().length > 0 ||
+            !!sheet.getFilter(),
+        ) ||
+        !!journal?.tableAdds.length ||
+        !!journal?.pivotAdds.length ||
+        !!journal?.sparklineAdds.length
+      return delimitedSaveWouldLose(
+        worksheets.map((sheet) => ({
+          ...sheet.getSheet().getConfig(),
+          cellData: sheet.getSheet().getCellMatrix().getMatrix(),
+        })),
+        workbook.getWorkbook().getStyles().toJSON(),
+        features,
+        state?.file.styles[0] ? toUniverStyle(state.file.styles[0]) : {},
+      )
+    },
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
     // The ribbon AI assistant opens the shell's agent dock with the selection.

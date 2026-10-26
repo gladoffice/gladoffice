@@ -44,6 +44,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Sheets saves opened CSV/TSV back in their own format, warns only for lost workbook features, offers XLSX Save As and remembers keeping text; new dialog keys remain English pending translation (owner, 2026-10-27) — spec: docs/spec/editors.md
+
 - [x] Picture subjects for all 19,256 manifest pictures: 4,295 labelled by Codex Astra (2026-10-25) and 1,371 newer ones by Codex Sol; stylepick `picker-subjects` passes; library rebuilt (2026-10-26)
 - [x] Translate the seven music-library sort labels into the 19 translated UI languages and regenerate zh-TW (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Translate the new UI key `playingAudio` ("Playing audio", the tab's speaker) in all 19 translated languages, then regenerate zh-TW (Codex Sol, 2026-10-26) — spec: docs/spec/shell.md

@@ -14,6 +14,7 @@ import { createSheetsBridge } from './bridge'
 import { createSheetsAgentBinding } from '../renderer/ai/shared-agent-binding'
 import { installEditorFocusGuard } from './editor-focus-guard'
 import { sheetsControlHooks } from './control-hooks'
+import { chooseDelimitedSave } from '../chrome/delimited-save'
 import '@gladoffice/ui/tokens.css'
 import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
@@ -48,7 +49,14 @@ export async function mountEditor(
   // fallback face beats refusing to open the workbook.
   await document.fonts.load('16px Calibri', '0123456789').catch(() => {})
   // an xls or ods converting shows its progress over the opening message
-  const bridge = await createSheetsBridge(context, { container })
+  const bridge = await createSheetsBridge(context, {
+    container,
+    delimited: {
+      prepare: () => frame.chrome.actions.prepareDelimitedSave(),
+      choose: (format) => chooseDelimitedSave(frame.chrome, format),
+      request: (format) => frame.chrome.actions.csvExportRequest(format),
+    },
+  })
   applyAiPanelPrefs(await window.desktopApi.getAiPanelPrefs())
   container.textContent = ''
   // The Svelte frame first: Univer starts inside it, and its key listeners must

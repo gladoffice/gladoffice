@@ -4,16 +4,16 @@ import { en as aiEn } from './ai/en'
 import { en as appEn } from './app/en'
 import { en as dialogsEn } from './dialogs/en'
 import type { zh as aiZh } from './ai/zh'
-import type { zh as appZh } from './app/zh'
 import type { zh as dialogsZh } from './dialogs/zh'
 
 /**
- * The Sheets dictionaries. `zh` defines the key set and every other shard declares
- * `satisfies Record<keyof typeof zh, string>`, so a missing key is a type error.
+ * The Sheets dictionaries. Existing shards declare
+ * `satisfies Record<keyof typeof zh, string>`, so a missing translated key is a type error.
+ * New app keys can remain English pending translation, using the lookup fallback.
  * English is bundled; every other language is its own chunk, loaded on demand
  * (editors.md, Sheets chrome, First open).
  */
-export type StringKey = keyof typeof appZh | keyof typeof dialogsZh | keyof typeof aiZh
+export type StringKey = keyof typeof appEn | keyof typeof dialogsZh | keyof typeof aiZh
 export type SheetsStrings = Record<StringKey, string>
 
 type Shard = Record<string, SheetsStrings>

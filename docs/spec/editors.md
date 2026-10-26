@@ -426,18 +426,49 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
     macros never run), `.xls`, `.ods`, `.csv` and `.tsv` (the active sheet; Save As
     asks before writing a format that keeps only values). xls and ods go through a
     format converter; what it cannot carry is listed, as with PowerPoint import.
-  - Export CSV and PDF; Print with the Page Layout settings (print area, titles,
+  - Export CSV, TSV and PDF; Print with the Page Layout settings (print area, titles,
     scaling, headers and footers, gridlines, headings), built from the existing
     `print-html.ts` page.
   - Insert › Screenshot through the browser's screen capture.
-  - First step (done): xlsm opens and saves as xlsm; xls, xlsb, ods, csv and tsv open
+  - First step (done): xlsm opens and saves as xlsm; xls, xlsb and ods open
     as new xlsx copies (the engine's calamine converter: values, formulas and date
-    formats; csv and tsv through the text import), so the first save asks where and the
-    original stays as it is. `.csv` now opens in Sheets, not Code & Text. (Where the
+    formats), so the first save asks where and the original stays as it is. `.csv`
+    opens in Sheets, not Code & Text. (Where the
     office converter writes them, xls and ods now open as themselves; below.)
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
     `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
 workbooks`, `xlsm opens and keeps its macros on save`.
+  - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
+    id, name and file handle. Save and Ctrl/Command+S write that format through the
+    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
+    sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
+    existing quoting rules. The full-load and text-size limits are those of Export.
+    - A single sheet containing plain values saves without a warning. More than
+      one sheet, formulas, cell/row/column styles or number formats, merges, notes,
+      charts/pictures/shapes, conditional formatting, validation, tables, filters,
+      pivots or sparklines trigger a small existing-style modal. Inspect the live
+      model and current visuals; built-in default cell styles do not count.
+    - The modal says that CSV/TSV keeps only the current sheet's values, formulas
+      become results, and formatting and other sheets are lost. **Save as CSV/TSV**
+      keeps the format; **Save as .xlsx** uses the shell's Save As picker and reopens
+      the tab as that XLSX. Cancel, backdrop or Escape write nothing.
+    - **Don't ask again** is stored as `1` at
+      `localStorage['gladoffice-sheets-delimited-save-no-warning']` only when the
+      user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
+      the text format. The live workbook keeps its features until closed; background
+      recovery captures are XLSX so recovery does not discard those features.
+    - The new warning keys are English pending translation; loaded dictionaries
+      fall back to their English source for those keys.
+    - Acceptance: `single-sheet plain values need no delimited warning`,
+      `formulas, another sheet and styles need a delimited warning`,
+      `non-value workbook features need a delimited warning`,
+      `CSV and TSV saves keep their identity and use the text exporter`,
+      `choosing xlsx captures a workbook and cancelling writes nothing`,
+      `delimited recovery captures preserve workbook features as xlsx`,
+      `an editor-selected format uses Save As and reopens the saved tab`,
+      `CSV and TSV Save writes edited values without a warning`,
+      `CSV Save warns, cancels and saves formula results`,
+      `CSV Save can switch to xlsx and remember keeping CSV`.
   - Through the office converter (done, 2026-10-14; architecture.md, The converter):
     - **Open.** `.xls` and `.ods` convert to `.xlsx` through LibreOffice's Calc module,
       so styles, merged cells, column widths and the rest come along. The workbook stays

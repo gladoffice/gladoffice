@@ -110,6 +110,8 @@ export interface EditorSaveOptions {
 
 /** What `EditorHandle.save` returns: the captured file, and what to tell the user about it. */
 export interface EditorCapture extends OfficeFile {
+  /** An editor's loss dialog chose this advertised Save As format before capture. */
+  saveAsFormat?: string
   /**
    * A Save As in another format: what that format changed (macros removed, lossy
    * conversion, converter warnings), already in the user's language, for the shell to

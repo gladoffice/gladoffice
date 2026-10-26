@@ -45,7 +45,7 @@ test('a 40 MB CSV edits saves and reopens within its time budget', async ({ page
   await page.keyboard.type('large sheet edit')
   await page.keyboard.press('Enter')
   await expect.poll(() => cell(frame, 'A1')).toBe('large sheet edit')
-  const saved = await saveDownload(page, testInfo, 'ip-to-country.xlsx')
+  const saved = await saveDownload(page, testInfo, 'ip-to-country.xlsx', 'xlsx')
   const zip = await JSZip.loadAsync(saved.bytes)
   const sst = await zip.file('xl/sharedStrings.xml')!.async('string')
   expect(sst).toContain('Australia')

@@ -173,6 +173,7 @@ export interface ChromeActions {
   /// and TSV are null without an active sheet.
   pdfExportRequest(): Promise<WorkbookExportPdfRequest | string>
   csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
+  prepareDelimitedSave(): Promise<boolean>
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean
@@ -256,6 +257,11 @@ export interface ChromeActions {
 
 /** The dialog the chrome shows (one at a time, like Excel's modal dialogs). */
 export type ChromeDialog =
+  | {
+      kind: 'delimited-save'
+      format: 'csv' | 'tsv'
+      resolve(choice: 'keep' | 'xlsx' | 'cancel'): void
+    }
   | { kind: 'format-cells' }
   | { kind: 'axis-size'; axis: 'row' | 'col' }
   | { kind: 'link' }

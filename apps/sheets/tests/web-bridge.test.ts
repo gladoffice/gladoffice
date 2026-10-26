@@ -113,8 +113,10 @@ async function mount({
   converter = noConverter(),
   container,
   onOpeningProgress = vi.fn(),
+  delimited,
 }: {
   file?: OfficeFile
+  delimited?: import('../src/web/bridge').SheetsBridgeOptions['delimited']
   converter?: Converter
   container?: HTMLElement
   onOpeningProgress?: (shown: boolean) => void
@@ -134,10 +136,10 @@ async function mount({
     } as never,
     {
       converter: async () => converter,
+      ...(delimited ? { delimited } : {}),
       ...(container ? { container } : {}),
     },
   )
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const api = (window as any).desktopApi
   const metadata = await api.selectWorkbook()
   // what App.tsx does when the shell asks for the bytes
@@ -145,7 +147,6 @@ async function mount({
   let reopen = false
   api.onCloseSaveRequest(async (request: { background?: boolean }) => {
     requests.push(request)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const web = (window as any).gladofficeWeb
     await web.runSave(() => api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen }))
     api.reportCloseSaveResult(true)
@@ -174,6 +175,12 @@ beforeEach(() => {
 })
 
 describe('saving through the shell', () => {
+  it('an ordinary workbook Save keeps the original file name', async () => {
+    const { bridge } = await mount({ file: book('Template.xltx') })
+    expect((await bridge.save()).name).toBe('Template.xltx')
+    bridge.dispose()
+  })
+
   it('a save opens no worker session unless it is the first phase of a split save', async () => {
     const { bridge, splitSave } = await mount()
     const before = worker.opened.length
@@ -339,7 +346,7 @@ describe('the office converter', () => {
       {
         text: 'a;b\n1;2\n',
         skeleton: new Uint8Array([1]),
-        name: 'Data [2026].xlsx',
+        name: 'Data [2026].csv',
         delimiter: undefined,
       },
     ])
@@ -349,9 +356,9 @@ describe('the office converter', () => {
     bridge.dispose()
     const tsv = { ...book('Genes.tsv'), bytes: new TextEncoder().encode('a\tb\n') }
     const second = await mount({ file: tsv })
-    expect(worker.csv.at(-1)).toMatchObject({ name: 'Genes.xlsx', delimiter: '\t' })
+    expect(worker.csv.at(-1)).toMatchObject({ name: 'Genes.tsv', delimiter: '\t' })
     // crash recovery reopens from the text: the package's sheet may exceed the part limit
-    const { id } = await second.bridge.save()
+    const id = tsv.id
     const opens = worker.csv.length
     expect(await second.api.reopenWorkbook(id)).not.toBeNull()
     expect(worker.csv.length).toBe(opens + 1)
@@ -518,5 +525,64 @@ describe('the office converter', () => {
     const again = await mount({ file: recovery, converter })
     expect(worker.files[0]).toEqual({ name: 'Old.xls', bytes: new Uint8Array([9, 9]) })
     expect(await again.bridge.save()).toMatchObject({ id: 'Old.xls', name: 'Old.xls' })
+  })
+})
+
+describe('delimited saves', () => {
+  function delimited(loss = false, choice: 'keep' | 'xlsx' | 'cancel' = 'keep') {
+    return {
+      prepare: vi.fn(async () => loss),
+      choose: vi.fn(async () => choice),
+      request: vi.fn((format: 'csv' | 'tsv') => ({
+        fileName: `Data.${format}`,
+        content: format === 'csv' ? 'edited,value\r\n' : 'edited\tvalue\r\n',
+      })),
+    }
+  }
+
+  it('CSV and TSV saves keep their identity and use the text exporter', async () => {
+    for (const format of ['csv', 'tsv'] as const) {
+      const source = {
+        ...book(`Data.${format.toUpperCase()}`),
+        bytes: new TextEncoder().encode('old'),
+      }
+      const hooks = delimited()
+      const { bridge, metadata, requests } = await mount({ file: source, delimited: hooks })
+      expect(metadata.name).toBe(source.name)
+      const saved = await bridge.save()
+      expect(saved.id).toBe(source.id)
+      expect(saved.name).toBe(source.name)
+      expect([...saved.bytes.slice(0, 3)]).toEqual([239, 187, 191])
+      expect(text(saved.bytes)).toBe(hooks.request.mock.results[0]!.value.content)
+      expect(hooks.choose).not.toHaveBeenCalled()
+      expect(requests).toEqual([])
+      expect(bridge.saveFormats().map((entry) => entry.id)).toEqual([format, 'xlsx'])
+      bridge.dispose()
+    }
+  })
+
+  it('choosing xlsx captures a workbook and cancelling writes nothing', async () => {
+    const hooks = delimited(true, 'xlsx')
+    const { bridge } = await mount({ file: book('Data.csv'), delimited: hooks })
+    expect(await bridge.save()).toMatchObject({ name: 'Data.xlsx', saveAsFormat: 'xlsx' })
+    expect(hooks.request).not.toHaveBeenCalled()
+    expect(hooks.choose).toHaveBeenCalledWith('csv')
+    hooks.choose.mockResolvedValueOnce('cancel')
+    await expect(bridge.save()).rejects.toMatchObject({ name: 'AbortError' })
+    hooks.choose.mockResolvedValueOnce('keep')
+    expect((await bridge.save()).name).toBe('Data.csv')
+    bridge.dispose()
+  })
+
+  it('delimited recovery captures preserve workbook features as xlsx', async () => {
+    const hooks = delimited(true)
+    const { bridge } = await mount({ file: book('Data.tsv'), delimited: hooks })
+    const recovery = await bridge.save({ background: true })
+    expect(recovery.name).toBe('Data.xlsx')
+    expect(recovery.bytes).toEqual(new Uint8Array([9, 9]))
+    expect(hooks.choose).not.toHaveBeenCalled()
+    expect(hooks.request).not.toHaveBeenCalled()
+    expect((await bridge.save({ format: 'xlsx' })).name).toBe('Data.xlsx')
+    bridge.dispose()
   })
 })
