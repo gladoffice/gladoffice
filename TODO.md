@@ -12,6 +12,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Flow export: drop the `.al-pin` scroll spacer and sticking under `prefers-reduced-motion: reduce` (blank bands on desktop in pin-scrub sites, e.g. website-kiln-tg27) (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md
+- [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
+- [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
 - [ ] 142 auto-layout templates overflow in their website/app export even in the original language (5,703 of the 5,806 remaining fit findings): layout fixes, not translation; list in packages/templates/reports/translation-fit.md (2026-10-26)
 - [ ] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"` (app UI and site pages; on the About, Privacy, Licences and 404 pages external links also show an external-link icon after the text, theme tokens, hidden from screen readers with an accessible "opens in a new tab" hint; audit every external `<a>`, add a test) — after the site-lang and site-links branches merge (2026-10-26)
 - [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
@@ -29,7 +32,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (about 199 of 244 done, Codex running) (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 ### Waiting on the owner
@@ -57,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites: all 244 converted and pass the done-check at 1280/768/390 (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md — branch: feat/autolayout-dot-b
 - [x] Home's Music & Scores card shows the music catalogue's piece count, loaded lazily with localized labels and numbers in all 21 interface languages (2026-10-26) — spec: docs/spec/music-library.md — commit: 289bfaa8ef
 - [x] Static site pages use Home's language icon and dropdown, with native links, keyboard navigation, local files, phone themes and RTL (2026-10-26) — spec: docs/spec/site-pages.md — commit: 9d15dee57b
 - [x] Home's template strip waits for its artboard language pack before showing labels, keeping an empty placeholder without delaying Home or the shell (2026-10-25) — spec: docs/spec/shell.md — commit: 6189edb6e4
