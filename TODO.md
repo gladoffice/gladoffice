@@ -62,6 +62,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Bulk create aligns to the page toolbar's inline end in Website & App, Design and Slides; desktop and phone LTR/RTL geometry and dialog checks (2026-10-26) — spec: docs/spec/editors.md
 - [x] Static About, Privacy, Licences and 404 pages share Home's top bar styles, logo and icons, with a persistent theme toggle, GitHub link, local-file navigation and phone/RTL layouts (2026-10-26) — spec: docs/spec/site-pages.md
 - [x] Home cards Presentation, Design and Website & App get a top-right icon button like Music's library button, opening the template gallery: Presentation → its Presentation category, Design → all templates, Website & App → Website; Design keeps its sizes menu, placed to the LEFT of the library button, and its chevron icon replaced by a resize icon (e.g. corners-out / arrows-out style, same size and stroke as the other card icons) (2026-10-26) — spec: docs/spec/shell.md
 - [x] Home Design card: the "More design sizes" menu opens on hover (desktop) and on tap (touch) instead of only on click, closes on pointer leave/outside tap/Escape, stays keyboard-accessible (2026-10-26) — spec: docs/spec/shell.md
