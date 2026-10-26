@@ -17,7 +17,8 @@ export const en = {
   home: 'Home',
   pageTitle: 'GladOffice: Free Office directly in your browser',
   slogan: 'Free Office directly in your browser, no account, no tracking.',
-  sloganNote: 'Open-source, local (static), optional AI with your own key.',
+  sloganNote:
+    'Open-source, purely static & local. Optional AI with your own API key, or Claude / Codex / other AI subscription through MCP.',
   openFile: 'Open file',
   openOrDropFile: 'Open or drop a file',
   hiddenHomeItems: 'Hidden items',
