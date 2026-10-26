@@ -64,6 +64,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Static About, Privacy, Licences and 404 pages share Home's top bar styles, logo and icons, with a persistent theme toggle, GitHub link, local-file navigation and phone/RTL layouts (2026-10-26) — spec: docs/spec/site-pages.md
 - [x] Dev server ignores large template libraries and generated data while templates still load; site pages read current strings and renderer after source edits and config restarts (2026-10-26) — spec: docs/spec/architecture.md, docs/spec/site-pages.md
 - [x] Home Design description uses general cards in 18 translated languages; the owner's Simplified Chinese wording stays unchanged and zh-TW is regenerated (2026-10-26) — spec: docs/spec/i18n.md
 - [x] Home format bubbles use compact single lines with trailing dots and immediate localized tooltips for hover, keyboard and touch, kept inside the viewport and centred on card borders; Design and Website & App descriptions follow the English source in all 21 languages (2026-10-26) — spec: docs/spec/shell.md

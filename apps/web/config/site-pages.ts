@@ -3,7 +3,7 @@
  * The static site pages (docs/spec/site-pages.md): plain HTML per page language,
  * emitted into the build (`about.html`, `zh/privacy.html`, …) and served by the dev
  * server at the same clean URLs, plus the not-found page (`404.html`) for the deploy.
- * The style, logo and optional language-menu enhancement are inline.
+ * The shared styles, logo, theme and language-menu enhancements are inline.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -13,7 +13,10 @@ import { format, htmlDir, htmlLang, LANGS, type Lang } from '../../../packages/i
 import type { Plugin } from 'vite'
 import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
 import { nativeLanguageNames } from '../src/language-names'
-import { icon } from '../src/icons'
+import { githubMark, icon } from '../src/icons'
+import { en as shellEn } from '../src/i18n/en'
+import shellZh from '../src/i18n/zh'
+import shellZhTW from '../src/i18n/zh-TW'
 import { gladofficeLogo } from '../src/logo'
 import { sitePagePath, type SitePage } from '../src/site-links'
 
@@ -38,10 +41,11 @@ const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const style = () =>
   [
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
+    readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
   ].join('\n')
-const languageScript = () =>
-  `<script>\n${readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8')}\n</script>`
+const inlineScript = (name: 'theme' | 'language-menu') =>
+  `<script>\n${readFileSync(resolve(appRoot, `site/${name}.js`), 'utf8')}\n</script>`
 
 export interface SiteOptions {
   /** the build's version with its commit, as the shell shows it */
@@ -58,7 +62,15 @@ export function siteLangs(dictionaries = SITE_DICTIONARIES): Lang[] {
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const link = (href: string, text: string) => `<a href="${escape(href)}">${escape(text)}</a>`
+const fileHref = (href: string) => ` data-file-href="${escape(href)}"`
+const link = (href: string, text: string) => {
+  const attrs = /^(https:|mailto:)/.test(href)
+    ? ' target="_blank" rel="noopener noreferrer"'
+    : /(?:about|privacy|licenses)$/.test(href)
+      ? fileHref(`${href}.html`)
+      : ''
+  return `<a href="${escape(href)}"${attrs}>${escape(text)}</a>`
+}
 
 // Official homepages and sources from installed package metadata, NOTICE and upstream sites.
 const CREDIT_LINKS: Record<string, string> = {
@@ -131,7 +143,7 @@ function linkCredits(html: string): string {
         const url = CREDIT_LINKS[name]!
         if (linked.has(url)) return name
         linked.add(url)
-        return `<a href="${url}" rel="noopener noreferrer">${name}</a>`
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`
       })
     })
   })
@@ -154,9 +166,24 @@ function languageMenu(
     return `<a href="${href}"${local} hreflang="${hreflang(other)}" lang="${htmlLang(other)}" dir="${htmlDir(other)}"${other === lang ? ' aria-current="true"' : ''}>${escape(nativeLanguageNames[other])}</a>`
   })
   return `<details class="language-menu">
-<summary class="language-button" aria-label="${escape(strings.otherLanguages)}" title="${escape(strings.otherLanguages)}">${icon('language')}</summary>
+<summary class="icon-button language-button" aria-label="${escape(strings.otherLanguages)}" title="${escape(strings.otherLanguages)}">${icon('language')}</summary>
 <nav class="language-list" aria-label="${escape(strings.otherLanguages)}">${links.join('')}</nav>
 </details>`
+}
+
+function topbar(page: SitePage | '404', lang: Lang, langs: Lang[], strings: SiteStrings): string {
+  const labels =
+    { en: shellEn, zh: shellZh, 'zh-TW': shellZhTW }[lang as 'en' | 'zh' | 'zh-TW'] ?? shellEn
+  const root = lang === 'en' ? '' : '../'
+  const home = page === '404' ? '/' : root || './'
+  return `<header class="shell-bar site-header">
+<a class="site-logo brand" href="${home}"${fileHref(`${root}index.html`)} aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
+<div class="shell-tools site-controls">
+${languageMenu(page, lang, langs, strings)}
+<button class="icon-button" id="theme-button" type="button" hidden data-light-label="${escape(labels.themeIsLight)}" data-dark-label="${escape(labels.themeIsDark)}" data-light-title="${escape(labels.switchToDark)}" data-dark-title="${escape(labels.switchToLight)}">${icon('sun')}${icon('moon')}</button>
+<a class="icon-button" id="github-link" href="${GITHUB}" target="_blank" rel="noopener noreferrer" aria-label="${escape(labels.github)}" title="${escape(labels.github)}">${githubMark()}</a>
+</div>
+</header>`
 }
 
 function renderPage(
@@ -309,12 +336,13 @@ function renderPage(
   const title = page === 'about' ? strings.aboutTitle : `${strings[`${page}Title`]} · GladOffice`
   const description = strings[`${page}Description`]
   const nav = (target: SitePage, key: SiteKey) =>
-    `<a href="${here(target)}"${target === page ? ' aria-current="page"' : ''}>${text(key)}</a>`
+    `<a href="${here(target)}"${fileHref(`${here(target)}.html`)}${target === page ? ' aria-current="page"' : ''}>${text(key)}</a>`
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
 <head>
 <meta charset="utf-8">
+${inlineScript('theme')}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${escape(title)}</title>
@@ -333,17 +361,12 @@ ${css}
 </style>
 </head>
 <body>
-<header class="site-header">
-<a class="site-logo" href="${root || './'}" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
-<div class="site-controls">
-<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}">${text('openApp')}</a></nav>
-${languageMenu(page, lang, langs, strings)}
-</div>
-</header>
+${topbar(page, lang, langs, strings)}
+<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}"${fileHref(`${root}index.html`)}>${text('openApp')}</a></nav>
 <main>
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
-${languageScript()}
+${inlineScript('language-menu')}
 </body>
 </html>
 `
@@ -354,37 +377,34 @@ ${languageScript()}
  * nearest `404.html` at any depth, so its links start at the site root.
  */
 function renderNotFound(lang: Lang, langs: Lang[], strings: SiteStrings, css: string): string {
-  const home = `<a href="/">${escape(strings.openApp)}</a>`
+  const root = lang === 'en' ? '' : '../'
+  const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(strings.openApp)}</a>`
   const nav = (page: SitePage, key: SiteKey) =>
-    `<a href="/${sitePagePath(page, lang, langs)}">${escape(strings[key])}</a>`
+    `<a href="/${sitePagePath(page, lang, langs)}"${fileHref(`${root}${sitePagePath(page, lang, langs)}.html`)}>${escape(strings[key])}</a>`
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
 <head>
 <meta charset="utf-8">
+${inlineScript('theme')}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <title>${escape(strings.notFoundTitle)} · GladOffice</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg"${fileHref(`${root}favicon.svg`)} type="image/svg+xml">
 <style>
 ${css}
 </style>
 </head>
 <body>
-<header class="site-header">
-<a class="site-logo" href="/" aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
-<div class="site-controls">
+${topbar('404', lang, langs, strings)}
 <nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}</nav>
-${languageMenu('404', lang, langs, strings)}
-</div>
-</header>
 <main>
 <h1>${escape(strings.notFoundTitle)}</h1>
 <p class="site-lead">${escape(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
-${languageScript()}
+${inlineScript('language-menu')}
 </body>
 </html>
 `

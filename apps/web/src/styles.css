@@ -98,51 +98,11 @@ input:focus-visible {
 [hidden] {
   display: none !important;
 }
-.icon {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 auto;
-  vertical-align: middle;
-}
 #app {
   display: flex;
   flex-direction: column;
   height: 100dvh;
   min-height: 360px;
-}
-.shell-bar {
-  --shell-bar-height: 64px;
-  display: flex;
-  align-items: center;
-  gap: 26px;
-  height: var(--shell-bar-height);
-  flex-shrink: 0;
-  padding: 0 24px;
-  border-bottom: 1px solid var(--border);
-  background: var(--chrome-bg);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--text);
-}
-.gladoffice-logo {
-  display: block;
-  height: 28px;
-  width: auto;
-}
-.gladoffice-logo-ring {
-  stroke: var(--brand-ring);
-}
-.gladoffice-logo-smile {
-  stroke: var(--brand-smile);
-}
-.gladoffice-logo-word {
-  fill: var(--brand-wordmark);
 }
 .tab-strip {
   align-self: stretch;
@@ -210,99 +170,6 @@ input:focus-visible {
 }
 .is-dirty .dirty-dot {
   display: block;
-}
-.shell-tools {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-shrink: 0;
-}
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-}
-.icon-button:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-/* Opens on hover, tap or keyboard; lists every language in its own script. */
-.language-menu {
-  position: relative;
-}
-.language-list {
-  position: absolute;
-  inset-inline-end: 0;
-  top: calc(100% + 6px);
-  z-index: 40;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(120px, 1fr));
-  gap: 2px;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: var(--shadow-menu);
-  /* The header sits at the top of the window; a taller menu scrolls inside it. */
-  max-height: calc(100dvh - var(--shell-bar-height) - 12px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-/* The hover bridge keeps the menu open while the pointer crosses the gap. It hangs
-   from the button: the list scrolls, so it would clip a bridge of its own. */
-.language-button {
-  position: relative;
-}
-.language-button[aria-expanded='true']::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 8px;
-}
-.language-list button {
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text);
-  text-align: start;
-  font: inherit;
-  cursor: pointer;
-}
-.language-list button:hover,
-.language-list button:focus-visible {
-  background: var(--hover);
-  outline: none;
-}
-.language-list button[aria-checked='true'] {
-  color: var(--accent);
-  font-weight: 650;
-}
-/* On a phone the button can sit nearer the middle than the menu is wide: hang the
-   menu from the header's end edge instead, so it stays inside the window in both
-   directions (docs/spec/shell.md). */
-@media (max-width: 640px) {
-  .shell-bar {
-    position: relative;
-  }
-  .language-menu {
-    position: static;
-  }
-  .language-list {
-    grid-template-columns: repeat(2, minmax(110px, 1fr));
-    top: calc(100% + 4px);
-    inset-inline-end: 12px;
-    max-width: calc(100% - 24px);
-  }
-  /* The menu now starts below the header, further from the button. */
-  .language-button[aria-expanded='true']::after {
-    height: 20px;
-  }
 }
 /* The narrowest phones have no room for every header button: the GitHub link goes, and
    the About dialog still links the source (docs/spec/shell.md, Header). */
@@ -1368,26 +1235,11 @@ h2 {
     --home-gutter: 30px;
     padding: 30px 0 22px;
   }
-  .shell-bar {
-    gap: 18px;
-    padding: 0 18px;
-  }
   .shell-tools .quiet-button span {
     display: none;
   }
 }
 @media (max-width: 650px) {
-  .shell-bar {
-    --shell-bar-height: 56px;
-    gap: 13px;
-    padding: 0 12px;
-  }
-  .gladoffice-logo {
-    height: 24px;
-  }
-  .shell-tools {
-    gap: 2px;
-  }
   .shell-tools .quiet-button {
     border: 0;
     padding: 8px;

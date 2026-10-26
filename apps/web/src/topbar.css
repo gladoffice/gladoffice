@@ -1,0 +1,171 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Home and the static site pages share their top bar and language menu. */
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.shell-bar {
+  --shell-bar-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: var(--shell-bar-height);
+  flex-shrink: 0;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--chrome-bg);
+  position: relative;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.gladoffice-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+.gladoffice-logo-ring {
+  stroke: var(--brand-ring);
+}
+.gladoffice-logo-smile {
+  stroke: var(--brand-smile);
+}
+.gladoffice-logo-word {
+  fill: var(--brand-wordmark);
+}
+.shell-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: 0 0 32px;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.icon-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+/* Opens on hover, tap or keyboard; lists every language in its own script. */
+.language-menu {
+  position: relative;
+}
+.language-list {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+  /* The header sits at the top of the window; a taller menu scrolls inside it. */
+  max-height: calc(100dvh - var(--shell-bar-height) - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The hover bridge keeps the menu open while the pointer crosses the gap. It hangs
+   from the button: the list scrolls, so it would clip a bridge of its own. */
+.language-button {
+  position: relative;
+}
+:is(.language-button[aria-expanded='true'], .language-menu[open] .language-button)::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+}
+.language-list :is(button, a) {
+  display: block;
+  padding: 7px 10px;
+  text-decoration: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.language-list :is(button, a):hover,
+.language-list :is(button, a):focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.language-list :is([aria-checked='true'], [aria-current='true']) {
+  color: var(--brand-wordmark);
+  font-weight: 650;
+}
+/* On a phone the button can sit nearer the middle than the menu is wide: hang the
+   menu from the header's end edge instead, so it stays inside the window in both
+   directions (docs/spec/shell.md). */
+@media (max-width: 640px) {
+  .language-menu {
+    position: static;
+  }
+  .language-list {
+    grid-template-columns: repeat(2, minmax(110px, 1fr));
+    top: calc(100% + 4px);
+    inset-inline-end: 12px;
+    max-width: calc(100% - 24px);
+  }
+  /* The menu now starts below the header, further from the button. */
+  :is(.language-button[aria-expanded='true'], .language-menu[open] .language-button)::after {
+    height: 20px;
+  }
+}
+@media (max-width: 1050px) {
+  .shell-bar {
+    gap: 18px;
+    padding: 0 18px;
+  }
+}
+@media (max-width: 650px) {
+  .shell-bar {
+    --shell-bar-height: 56px;
+    gap: 13px;
+    padding: 0 12px;
+  }
+  .gladoffice-logo {
+    height: 24px;
+  }
+  .shell-tools {
+    gap: 2px;
+  }
+}
+/* Native disclosure has the same icon control as Home's button. */
+summary.language-button {
+  list-style: none;
+}
+summary.language-button::-webkit-details-marker {
+  display: none;
+}
+.brand:focus-visible,
+.icon-button:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 3px;
+}
