@@ -53,10 +53,10 @@ export const en = {
     'This permission is about your works. Fonts and third-party components keep their own licences.',
   templatesHeading: 'Templates',
   templatesText:
-    'The templates are MIT licensed, with the additional permission above for the works you make with them.',
+    'GladOffice’s templates are made by the GladOffice project with the help of AI models. Ten website templates, the TheGallery collection, are adapted from TheGallery by Kyle Provost (MIT licence, copyright 2026 Kyle Provost), also made with the help of AI. All templates are MIT licensed, with the additional permission above for the works you make with them.',
   picturesHeading: 'Pictures',
   picturesText:
-    '17,833 pictures are CC0 1.0 Universal. The 55 pictures from TheGallery website templates are MIT licensed: TheGallery, copyright 2026 Kyle Provost. Thank you. The full credit and licence are in {notice}.',
+    'Most pictures were made with the help of AI; 17,833 of them are CC0 1.0 Universal. The 55 pictures of the TheGallery website templates are drawn from the sites’ own code and are MIT licensed: TheGallery, copyright 2026 Kyle Provost. Thank you. The full credit and licence are in {notice}.',
   iconsHeading: 'Icons',
   iconsText:
     'Phosphor Icons is a third-party icon library under the MIT licence. Its full licence is in {notices}.',
