@@ -180,6 +180,8 @@ export default {
   formatsOpenSaveTooltip: 'فتح وحفظ: {formats}',
   formatsExportTooltip: 'تصدير: {formats}',
   templateGallery: 'كل القوالب',
+  presentationTemplates: 'قوالب العروض التقديمية',
+  websiteTemplates: 'قوالب مواقع الويب',
   close: 'إغلاق',
   importStripLabel: 'حول ملف PowerPoint هذا',
   importImported: 'تم الاستيراد من PowerPoint. تبدو بعض العناصر مختلفة قليلًا.',

@@ -191,6 +191,8 @@ export default {
   formatsOpenSaveTooltip: 'Opent en slaat op: {formats}',
   formatsExportTooltip: 'Exporteert: {formats}',
   templateGallery: 'Alle sjablonen',
+  presentationTemplates: 'Presentatiesjablonen',
+  websiteTemplates: 'Websitesjablonen',
   close: 'Sluiten',
   importStripLabel: 'Over dit PowerPoint-bestand',
   importImported: 'Geïmporteerd uit PowerPoint. Sommige dingen zien er iets anders uit.',

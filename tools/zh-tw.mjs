@@ -67,6 +67,7 @@ export const PRESENTATION_KEYS = {
     'saveFormat_ppt',
     'saveFormat_odp',
     'size_presentation',
+    'presentationTemplates',
   ],
   'packages/ai-web/src/locales/zh.ts': ['editor_slides'],
   'packages/artboard/src/i18n/locales/zh.ts': [

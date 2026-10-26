@@ -3,6 +3,7 @@
   // The Design card's sizes (docs/spec/shell.md, Create › Design sizes): a menu of
   // common sizes and a custom size; the card itself still opens a square design.
   import { htmlLang } from '@gladoffice/i18n'
+  import { onDestroy } from 'svelte'
   import type { DesignBlank } from '@gladoffice/platform'
   import { DESIGN_SIZE_MAX, DESIGN_SIZE_MIN, designSizes } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -17,18 +18,36 @@
   let dialog = $state<HTMLDialogElement>()
   let width = $state(1080)
   let height = $state(1080)
+  let pointer = 'mouse'
+  let closeTimer: number | undefined
+  onDestroy(() => clearTimeout(closeTimer))
   const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
   const size = (w: number, h: number) => `${number.format(w)} × ${number.format(h)}`
   const valid = (value: number) =>
     Number.isInteger(value) && value >= DESIGN_SIZE_MIN && value <= DESIGN_SIZE_MAX
 
-  function show(): void {
+  function show(focusFirst = false): void {
+    clearTimeout(closeTimer)
     open = true
-    queueMicrotask(() => list?.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
+    if (focusFirst)
+      queueMicrotask(() => list?.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
   }
   function hide(focusButton = true): void {
+    clearTimeout(closeTimer)
     open = false
     if (focusButton) button?.focus()
+  }
+  function enter(event: PointerEvent): void {
+    pointer = event.pointerType
+    if (pointer === 'mouse') show()
+  }
+  function leave(event: PointerEvent): void {
+    if (event.pointerType === 'mouse') closeTimer = window.setTimeout(() => hide(false), 200)
+  }
+  function press(event: MouseEvent): void {
+    if (event.detail === 0) show(true)
+    else if (pointer !== 'mouse' && open) hide(false)
+    else show()
   }
   function choose(blank: { width: number; height: number }): void {
     hide(false)
@@ -73,7 +92,16 @@
 />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="design-sizes" bind:this={root} onkeydown={keydown}>
+<div
+  class="design-sizes"
+  bind:this={root}
+  onpointerenter={enter}
+  onpointerleave={leave}
+  onkeydown={keydown}
+  onfocusout={(event) => {
+    if (!root.contains(event.relatedTarget as Node)) hide(false)
+  }}
+>
   <button
     class="design-size-button"
     aria-haspopup="menu"
@@ -81,11 +109,13 @@
     aria-label={t('designSizes')}
     title={t('designSizes')}
     bind:this={button}
-    onclick={() => (open ? hide() : show())}
+    onpointerdown={(event) => (pointer = event.pointerType)}
+    onclick={press}
     onkeydown={(event) => {
-      if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
-        show()
+        event.stopPropagation()
+        show(true)
       }
     }}
     ><svg
@@ -96,7 +126,8 @@
       stroke-width="1.8"
       stroke-linecap="round"
       stroke-linejoin="round"
-      aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
+      aria-hidden="true"
+      ><path d="m9 9-5-5m11 5 5-5M9 15l-5 5m11-5 5 5M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></svg
     ></button
   >
   {#if open}

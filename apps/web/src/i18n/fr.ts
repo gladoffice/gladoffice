@@ -194,6 +194,8 @@ export default {
   formatsOpenSaveTooltip: 'Ouvre et enregistre : {formats}',
   formatsExportTooltip: 'Exporte : {formats}',
   templateGallery: 'Tous les modèles',
+  presentationTemplates: 'Modèles de présentation',
+  websiteTemplates: 'Modèles de sites web',
   close: 'Fermer',
   importStripLabel: 'À propos de ce fichier PowerPoint',
   importImported: 'Importé depuis PowerPoint. Certains éléments sont un peu différents.',

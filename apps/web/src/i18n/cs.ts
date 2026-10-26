@@ -191,6 +191,8 @@ export default {
   formatsOpenSaveTooltip: 'Otevírání a ukládání: {formats}',
   formatsExportTooltip: 'Exportuje: {formats}',
   templateGallery: 'Všechny šablony',
+  presentationTemplates: 'Šablony prezentací',
+  websiteTemplates: 'Šablony webových stránek',
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',
   importImported: 'Importováno z PowerPointu. Některé prvky vypadají trochu jinak.',

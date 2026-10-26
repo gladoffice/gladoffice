@@ -175,6 +175,8 @@ export default {
   formatsOpenSaveTooltip: '打开和保存：{formats}',
   formatsExportTooltip: '导出：{formats}',
   templateGallery: '全部模板',
+  presentationTemplates: '幻灯片模板',
+  websiteTemplates: '网站模板',
   close: '关闭',
   importStripLabel: '关于此PowerPoint文件',
   importImported: '已从PowerPoint导入。部分内容看起来会略有不同。',

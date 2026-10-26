@@ -35,6 +35,7 @@
   import { openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { dismissInstallHint, install, installHintShown } from '../lib/install.svelte'
+  import { ui } from '../lib/ui.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
     .userAgentData?.platform
@@ -146,7 +147,8 @@
         {@const { id, kind } = category}
         <div
           class="create-slot"
-          class:has-sizes={id === 'design' || id === 'music'}
+          class:has-card-tools={['slides', 'design', 'web', 'music'].includes(id)}
+          class:has-design-tools={id === 'design'}
           class:menu-open={id === 'design' && sizesOpen}
         >
           <button
@@ -164,7 +166,42 @@
                 >{t('pieceCount', { n: number.format(pieceCount) })}</span
               >{/if}</button
           >
-          {#if id === 'music'}
+          {#if id === 'design'}
+            <DesignSizes
+              bind:open={sizesOpen}
+              onCreate={(blank) =>
+                createTab('design', undefined, undefined, true, undefined, blank)}
+            />
+          {/if}
+          {#if id === 'slides' || id === 'design' || id === 'web'}
+            {@const label = t(
+              id === 'slides'
+                ? 'presentationTemplates'
+                : id === 'web'
+                  ? 'websiteTemplates'
+                  : 'templateGallery',
+            )}
+            <button
+              class="design-size-button template-library-button {id}"
+              aria-label={label}
+              title={label}
+              onclick={() =>
+                (ui.templateLink = {
+                  category: id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined,
+                })}
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                ><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 9v12" /></svg
+              ></button
+            >
+          {:else if id === 'music'}
             <!-- the library of ready-made pieces (docs/spec/music-library.md, Shell) -->
             <button
               class="design-size-button music-library-button"
@@ -187,13 +224,6 @@
                 /></svg
               ></button
             >
-          {/if}
-          {#if id === 'design'}
-            <DesignSizes
-              bind:open={sizesOpen}
-              onCreate={(blank) =>
-                createTab('design', undefined, undefined, true, undefined, blank)}
-            />
           {/if}
           {#each bubbles(category) as bubble (bubble.id)}
             <FormatBubble

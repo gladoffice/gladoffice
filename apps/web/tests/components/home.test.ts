@@ -139,6 +139,24 @@ it('leaving Home cancels its pending music catalogue load', () => {
   expect(fetcher).not.toHaveBeenCalled()
 })
 
+it('Home template library labels follow live language changes', async () => {
+  const target = showHome()
+  const labels = [
+    ['en', 'Presentation templates', 'All templates', 'Website templates'],
+    ['fr', 'Modèles de présentation', 'Tous les modèles', 'Modèles de sites web'],
+    ['zh-TW', '簡報範本', '全部範本', '網站範本'],
+  ] as const
+  for (const [lang, ...names] of labels) {
+    await setLanguage(lang)
+    flushSync()
+    for (const [index, id] of ['slides', 'design', 'web'].entries()) {
+      const slot = target.querySelector(`.create-card[data-kind="${id}"]`)!.parentElement!
+      const button = within(slot).getByRole('button', { name: names[index] })
+      expect(button.title).toBe(names[index])
+    }
+  }
+})
+
 it('a failed music count request leaves the library button working without a false count', async () => {
   const fetcher = vi.fn(async () => new Response(null, { status: 503 }))
   vi.stubGlobal('fetch', fetcher)

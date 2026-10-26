@@ -190,6 +190,8 @@ export default {
   formatsOpenSaveTooltip: 'Otwieranie i zapisywanie: {formats}',
   formatsExportTooltip: 'Eksport: {formats}',
   templateGallery: 'Wszystkie szablony',
+  presentationTemplates: 'Szablony prezentacji',
+  websiteTemplates: 'Szablony stron internetowych',
   close: 'Zamknij',
   importStripLabel: 'Informacje o tym pliku PowerPoint',
   importImported: 'Zaimportowano z programu PowerPoint. Niektóre elementy wyglądają nieco inaczej.',
