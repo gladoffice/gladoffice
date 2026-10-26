@@ -174,7 +174,7 @@ describe('Home categories', () => {
     }
   })
 
-  it('a bubble shows at most four lines, ending a longer list with +N', () => {
+  it('a bubble shows at most four entries, ending a longer list with +N', () => {
     expect(bubbleLines([])).toEqual({ shown: [], more: 0 })
     expect(bubbleLines(['.pdf'])).toEqual({ shown: ['.pdf'], more: 0 })
     expect(bubbleLines(['.a', '.b', '.c', '.d'])).toEqual({
@@ -190,7 +190,7 @@ describe('Home categories', () => {
       shown: ['.pptx', '.ppt', '.glad'],
       more: 3,
     })
-    // every bubble on Home fits in four lines
+    // every bubble on Home fits in two rows of two entries
     for (const { opensAndSaves, exports } of homeCategories)
       for (const list of [opensAndSaves, exports]) {
         const { shown, more } = bubbleLines(list)

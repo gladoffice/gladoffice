@@ -38,9 +38,9 @@ test('each create card names its file types in two bubbles, and the template edi
     '.gladmusic',
     '.mid',
     '.musicxml',
-    '.mxl',
+    '+2',
   ])
-  await expect(lines('music', 'exportsOnly')).toHaveText(['.mp3', '.wav', '.flac', '.m4a', '.pdf'])
+  await expect(lines('music', 'exportsOnly')).toHaveText(['.mp3', '.wav', '.flac', '+2'])
   await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(8)
   await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
   // not buttons: the default cursor
@@ -51,8 +51,70 @@ test('each create card names its file types in two bubbles, and the template edi
   const card = (id: string) => page.locator(`.create-card[data-kind="${id}"]`)
   for (const id of ['slides', 'design', 'web'])
     await expect(card(id).locator('.card-templates')).toHaveText(/^[\d,]+ templates$/)
-  await expect(page.locator('.create-card .card-templates')).toHaveCount(3)
+  await expect(page.locator('.create-card:not(.music) .card-templates')).toHaveCount(3)
 })
+
+for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 1920, 2560]) {
+  test(`format bubbles stay centred on card borders in two columns at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    await expect(page.locator('.card-formats')).toHaveCount(16)
+    await expect(page.locator('.templates-section')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const problems = await page.evaluate(() => {
+      const found: string[] = []
+      const panel = document.querySelector('.home-panel')!
+      const panelBox = panel.getBoundingClientRect()
+      if (
+        panel.scrollWidth > panel.clientWidth ||
+        document.documentElement.scrollWidth > innerWidth
+      )
+        found.push('Home scrolls horizontally')
+      const bubbles = [...document.querySelectorAll<HTMLElement>('.card-formats')]
+      const obstacles = [
+        ...document.querySelectorAll('.create-card, .templates-section'),
+        ...bubbles,
+      ]
+      for (const bubble of bubbles) {
+        const card = bubble.closest('.create-slot')!.querySelector('.create-card')!
+        const cardBox = card.getBoundingClientRect()
+        const box = bubble.getBoundingClientRect()
+        const label = bubble.title
+        const border = cardBox.bottom - parseFloat(getComputedStyle(card).borderBottomWidth) / 2
+        if (Math.abs((box.top + box.bottom) / 2 - border) > 1)
+          found.push(`${label}: centre is off the bottom border`)
+        if (box.left < panelBox.left || box.right > panelBox.right)
+          found.push(`${label}: bubble is clipped horizontally`)
+        const grid = bubble.closest('.create-grid')!.getBoundingClientRect()
+        if (box.bottom > grid.bottom)
+          found.push(`${label}: bubble extends past the space reserved below the cards`)
+        const lines = bubble.querySelector('.card-format-lines')!
+        if (getComputedStyle(lines).gridTemplateColumns.split(' ').length !== 2)
+          found.push(`${label}: expected two columns`)
+        const items = [...lines.children].map((item) => item.getBoundingClientRect())
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i]
+          if (Math.abs(item.left - items[i % 2].left) > 1)
+            found.push(`${label}: entry ${i + 1} is in the wrong column`)
+          if (i % 2 === 1 && Math.abs(item.top - items[i - 1].top) > 1)
+            found.push(`${label}: a row does not contain two entries`)
+          if (i >= 2 && item.top < items[i - 2].bottom - 1)
+            found.push(`${label}: entry ${i + 1} does not start a new row`)
+        }
+        for (const other of obstacles) {
+          if (other === card || other === bubble) continue
+          const b = other.getBoundingClientRect()
+          if (box.left < b.right && b.left < box.right && box.top < b.bottom && b.top < box.bottom)
+            found.push(`${label}: bubble overlaps ${other.className}`)
+        }
+      }
+      return found
+    })
+    expect(problems).toEqual([])
+  })
+}
 
 test('home is an immediately useful suite without accounts or external requests', async ({
   page,

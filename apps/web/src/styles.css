@@ -467,11 +467,10 @@ h2 {
   margin: 0;
 }
 .create-grid {
-  /* how far the format bubbles rise above a card's bottom edge, and hang below it */
-  --bubble-top: 10px;
-  --bubble-reach: 70px;
+  /* room for half a bubble: its icon, padding and two rows of extensions */
+  --bubble-reach: 26px;
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
   /* rows leave room for the format bubbles below a card and the template count above
      the next one */
   gap: calc(var(--bubble-reach) + 20px) 12px;
@@ -517,6 +516,7 @@ h2 {
   --file-on: var(--kind-web-on-accent);
 }
 .create-card {
+  --card-padding: 14px;
   container-type: inline-size;
   width: 100%;
   display: grid;
@@ -529,7 +529,8 @@ h2 {
   border: 1px solid var(--border);
   border-radius: 11px;
   background: var(--surface);
-  padding: 14px;
+  padding: var(--card-padding);
+  padding-bottom: calc(var(--card-padding) + var(--bubble-reach));
   box-shadow: var(--gladoffice-shadow);
   transition: border-color 140ms ease;
   position: relative;
@@ -731,12 +732,13 @@ h2 {
 [dir='rtl'] .card-templates {
   translate: 50% -50%;
 }
-/* Format bubbles (docs/spec/shell.md, Format bubbles): on the card's bottom edge, the
-   icon across the border, hanging below the card. Text, not buttons: the default
+/* Format bubbles (docs/spec/shell.md, Format bubbles): centred on the card's bottom
+   border, half above and half below. Text, not buttons: the default
    cursor and nothing of their own on hover. */
 .card-formats {
   position: absolute;
-  top: calc(100% - var(--bubble-top));
+  top: calc(100% - 0.5px);
+  translate: 0 -50%;
   inset-inline-start: 10px;
   display: grid;
   justify-items: center;
@@ -768,7 +770,9 @@ h2 {
 /* an extension reads left to right, its dot first, in every language */
 .card-format-lines {
   display: grid;
-  justify-items: center;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: 8px;
+  justify-items: start;
   direction: ltr;
   unicode-bidi: isolate;
   white-space: nowrap;
@@ -1339,11 +1343,6 @@ h2 {
     padding-top: 48px;
   }
 }
-@media (max-width: 1100px) {
-  .create-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 @media (max-width: 1050px) {
   .home-panel {
     --home-gutter: 30px;
@@ -1385,11 +1384,10 @@ h2 {
     margin-top: 20px;
   }
   .create-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 10px;
   }
   .create-card {
-    padding: 12px;
+    --card-padding: 12px;
   }
   .recent-section {
     margin-top: 30px;
@@ -1670,8 +1668,12 @@ h2 {
     display: none;
   }
 }
+.template-search {
+  min-width: 0;
+}
 .template-search .search-field input {
   width: 200px;
+  min-width: 0;
 }
 .template-link-button {
   padding: 7px 12px;
