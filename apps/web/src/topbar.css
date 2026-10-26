@@ -27,6 +27,13 @@
   padding: 0;
   color: var(--text);
   cursor: pointer;
+  margin-inline: -6px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background-color 0.12s ease;
+}
+.brand:hover {
+  background: var(--hover);
 }
 .gladoffice-logo {
   display: block;
