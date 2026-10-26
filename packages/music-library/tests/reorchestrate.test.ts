@@ -83,7 +83,7 @@ describe('re-orchestration', () => {
   })
 
   it('re-orchestration uses only registry presets and culturally fitting regional instruments', () => {
-    for (const style of catalog.styles) {
+    for (const style of catalog.styles.filter((style) => style.group !== 'classical')) {
       for (let i = 0; i < 6; i++) {
         const doc = score()
         doc.tracks = [

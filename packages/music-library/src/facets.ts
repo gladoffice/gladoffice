@@ -37,6 +37,7 @@ export const FACETS = [
   'length',
   'loop',
   'collection',
+  'author',
 ] as const
 export type Facet = (typeof FACETS)[number]
 export type Selection = Partial<Record<Facet, readonly string[]>>
@@ -46,6 +47,7 @@ export function valuesOf(
   piece: LibraryPiece,
   facet: Facet,
   styles: ReadonlyMap<string, LibraryStyle>,
+  authors: readonly string[] = [],
 ): readonly string[] {
   switch (facet) {
     case 'style':
@@ -66,6 +68,8 @@ export function valuesOf(
       return piece.loop ? ['loop'] : []
     case 'collection':
       return piece.collection ? [piece.collection] : []
+    case 'author':
+      return [piece.collection === 'classical' ? 'not-ai' : authors[piece.author]!]
   }
 }
 
@@ -88,13 +92,14 @@ function matchesExcept(
   piece: LibraryPiece,
   selection: Selection,
   styles: ReadonlyMap<string, LibraryStyle>,
+  authors: readonly string[],
   except?: Facet,
 ): boolean {
   for (const facet of FACETS) {
     if (facet === except) continue
     const chosen = selection[facet]
     if (!chosen?.length) continue
-    const values = valuesOf(piece, facet, styles)
+    const values = valuesOf(piece, facet, styles, authors)
     if (!chosen.some((value) => values.includes(value))) return false
   }
   return true
@@ -107,7 +112,7 @@ export function filterPieces(
   pieces: readonly LibraryPiece[] = catalog.pieces,
 ): LibraryPiece[] {
   const styles = styleMap(catalog)
-  return pieces.filter((piece) => matchesExcept(piece, selection, styles))
+  return pieces.filter((piece) => matchesExcept(piece, selection, styles, catalog.authors))
 }
 
 /**
@@ -123,8 +128,8 @@ export function facetCounts(
   const styles = styleMap(catalog)
   const counts = new Map<string, number>()
   for (const piece of pieces) {
-    if (!matchesExcept(piece, selection, styles, facet)) continue
-    for (const value of valuesOf(piece, facet, styles))
+    if (!matchesExcept(piece, selection, styles, catalog.authors, facet)) continue
+    for (const value of valuesOf(piece, facet, styles, catalog.authors))
       counts.set(value, (counts.get(value) ?? 0) + 1)
   }
   return counts

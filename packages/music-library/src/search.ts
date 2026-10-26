@@ -7,6 +7,7 @@
  * place, then tags, then description; ties keep the catalogue order.
  */
 import type { LibraryCatalog } from './catalog'
+import { styleLabelKey } from './catalog'
 import { modeOf } from './facets'
 
 export interface SearchTexts {
@@ -50,8 +51,12 @@ export function buildSearchIndex(catalog: LibraryCatalog, texts: SearchTexts): S
     const name = [piece.name, own?.[0] ?? ''].join(' ')
     const styleText = [
       style?.name ?? '',
-      ...words(`style_${piece.style}`),
-      ...(style ? words(`group_${style.group}`) : []),
+      ...(style
+        ? words(
+            styleLabelKey(style),
+            style.group === 'classical' ? 'collection_classical' : `group_${style.group}`,
+          )
+        : []),
       ...(style?.region ? words(`region_${style.region}`, `regionPeople_${style.region}`) : []),
       ...(style?.places ?? []).flatMap((place) => words(`place_${place}`, `people_${place}`)),
     ].join(' ')

@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
-import { parseMusicFile, serialize, type MusicDoc } from '@gladoffice/music-core'
+import { parseMusicFile, serialize } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece } from '../src/catalog'
 import { instrumentsOf } from './import-core'
 import type { Balanced, Metrics } from './reorchestrate-render'

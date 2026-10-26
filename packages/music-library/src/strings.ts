@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { format, type Params } from '@gladoffice/i18n'
+import { styleLabelKey, type LibraryStyle, type StyleGroup } from './catalog'
 
 // English defines the key set; translations live in ./i18n/<lang>.ts and load on demand
 // (docs/spec/music-library.md, Strings). Facet values are keys too: `style_<id>`,
@@ -18,6 +19,9 @@ export const en = {
   facet_use: 'Use',
   facet_instrument: 'Instrument',
   facet_place: 'Country',
+  facet_author: 'Author',
+  'author_not-ai': 'Not AI',
+  stylePath: '{category} › {style}',
   facet_tempo: 'Tempo',
   facet_length: 'Length',
   loopsOnly: 'Loops',
@@ -515,4 +519,21 @@ export function labelKey(key: string): LibraryKey | undefined {
 export function label(strings: LibraryStrings, key: string, fallback: string): string {
   const known = labelKey(key)
   return known ? translate(strings, known) : fallback
+}
+
+export function groupName(strings: LibraryStrings, group: StyleGroup): string {
+  return translate(strings, group === 'classical' ? 'collection_classical' : `group_${group}`)
+}
+
+/** Include the category when distinct styles share a label outside nested navigation. */
+export function styleName(
+  strings: LibraryStrings,
+  style: LibraryStyle,
+  context: readonly LibraryStyle[] = [],
+): string {
+  const key = styleLabelKey(style)
+  const name = label(strings, key, style.name)
+  return context.some((other) => other.group !== style.group && styleLabelKey(other) === key)
+    ? translate(strings, 'stylePath', { category: groupName(strings, style.group), style: name })
+    : name
 }

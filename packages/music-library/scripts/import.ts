@@ -159,13 +159,17 @@ function main(): void {
     return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }
   console.log('\nPer style:')
-  for (const style of styles)
-    console.log(`  ${style.id}: ${pieces.filter((piece) => piece.style === style.id).length}`)
+  for (const style of index.catalog.styles)
+    console.log(
+      `  ${style.id}: ${index.catalog.pieces.filter((piece) => piece.style === style.id).length}`,
+    )
   console.log('\nPer instrument (pieces using it):')
   for (const [instrument, n] of count(pieces.flatMap((piece) => piece.instruments)))
     console.log(`  ${instrument}: ${n}`)
   console.log('\nPer author:')
-  for (const [author, n] of count(pieces.map((piece) => authors[piece.author]!)))
+  for (const [author, n] of count(
+    index.catalog.pieces.map((piece) => index.catalog.authors[piece.author]!),
+  ))
     console.log(`  ${author}: ${n}`)
   const catalogBrotli = sizes.catalog.brotli
   const searchBrotli = sizes.search.brotli

@@ -5,8 +5,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
-import type { LibraryCatalog } from '../src/catalog'
-import { classicalMetas, classicalProblems, renameTracks } from '../scripts/classical'
+import { classicalStyleId, type LibraryCatalog } from '../src/catalog'
+import {
+  classicalMetas,
+  classicalProblems,
+  classicalStyles,
+  renameTracks,
+} from '../scripts/classical'
 
 const PACKAGE = join(import.meta.dirname, '..')
 const ID = 'classical-pachelbel-canon'
@@ -179,12 +184,21 @@ describe('classical pieces', () => {
     expect(metas.map((meta) => meta.id)).toContain(ID)
     for (const meta of metas) {
       const piece = catalog.pieces.find((p) => p.id === meta.id)!
-      expect(piece).toMatchObject({ name: meta.name, style: meta.style, moods: meta.moods })
+      expect(piece).toMatchObject({
+        name: meta.name,
+        style: classicalStyleId(meta.style),
+        moods: meta.moods,
+      })
+      expect(catalog.styles.find((style) => style.id === piece.style)).toMatchObject({
+        group: 'classical',
+        labelId: meta.style,
+      })
       const doc = parseMusicFile(
         readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
       )
       expect(catalog.authors[piece.author]).toBe(doc.meta.composer)
       expect(doc.meta.title).toBe(meta.name)
     }
+    expect(classicalStyles(catalog.styles, metas)).toEqual(catalog.styles)
   })
 })

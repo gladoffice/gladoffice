@@ -13,9 +13,9 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
-import type { LibraryPiece } from '../src/catalog'
-import { pieceFile } from '../src/catalog'
-import { libraryFile, pieceEntry, type PieceMeta } from './import-core'
+import type { LibraryPiece, LibraryStyle } from '../src/catalog'
+import { classicalStyleId, pieceFile } from '../src/catalog'
+import { libraryFile, pieceEntry, sortStyles, type PieceMeta } from './import-core'
 import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
 
@@ -94,6 +94,24 @@ export function classicalMetas(root = PACKAGE): ClassicalMeta[] {
     .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as ClassicalMeta)
 }
 
+/** Period styles belong exclusively to Classical masterpieces, sharing existing labels. */
+export function classicalStyles(styles: LibraryStyle[], metas: ClassicalMeta[]): LibraryStyle[] {
+  const originals = styles.filter((style) => style.group !== 'classical')
+  const periods = [...new Set(metas.map((meta) => meta.style))].map((period) => {
+    const original = originals.find((style) => style.id === period)
+    if (!original) throw new Error(`Unknown classical period style ${period}`)
+    return {
+      ...original,
+      id: classicalStyleId(period),
+      labelId: original.id,
+      group: 'classical' as const,
+      region: null,
+      places: [],
+    }
+  })
+  return sortStyles([...originals, ...periods])
+}
+
 /** Adds every classical piece to `library`; throws, writing nothing, when one fails the gate. */
 export function addClassical(
   source = CLASSICAL_SOURCE,
@@ -104,11 +122,10 @@ export function addClassical(
   const ids = new Set(metas.map((meta) => meta.id))
   const others = catalog.pieces.filter((piece) => !ids.has(piece.id))
   const taken = new Set(others.map((piece) => piece.name.trim().toLowerCase()))
-  const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
+  const styles = classicalStyles(catalog.styles, metas)
   const ready: { meta: ClassicalMeta; doc: MusicDoc; composer: string }[] = []
   for (const meta of metas) {
     if (!meta.id.startsWith('classical-')) throw new Error(`${meta.id}: ids start with classical-`)
-    if (!styleOrder.has(meta.style)) throw new Error(`${meta.id}: unknown style ${meta.style}`)
     if (taken.has(meta.name.trim().toLowerCase()))
       throw new Error(`${meta.id}: the name "${meta.name}" is taken`)
     const recordFile = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
@@ -141,14 +158,14 @@ export function addClassical(
     pieces.push(
       pieceEntry(
         { ...doc, meta: { ...doc.meta, title: name } },
-        meta,
+        { ...meta, style: classicalStyleId(meta.style) },
         authorNames.indexOf(composer),
         bytes.length,
       ),
     )
     kept[meta.id] = meta.description.trim()
   }
-  writeIndex({ authors: authorNames, styles: catalog.styles, pieces }, kept, library)
+  writeIndex({ authors: authorNames, styles, pieces }, kept, library)
   return ready.map(({ meta }) => meta.id)
 }
 
