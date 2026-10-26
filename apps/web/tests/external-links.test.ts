@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
+import { JSDOM } from 'jsdom'
+import { expect, it } from 'vitest'
+
+const root = resolve('../..')
+// Document content and exports have their own link semantics. No generated assets or tests.
+const excluded = new Set([
+  'node_modules',
+  'dist',
+  'target',
+  'vendor',
+  'tests',
+  'test',
+  'fixtures',
+  'generated',
+  'assets',
+  'hosted',
+  'library',
+  'export',
+  'native',
+  '.git',
+  'tools',
+  'scripts',
+])
+function sources(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name)
+    if (entry.isDirectory()) {
+      if (excluded.has(entry.name)) return []
+      if (entry.name === 'templates' && folder !== join(root, 'packages')) return []
+      return sources(path)
+    }
+    return /\.(?:svelte|[cm]?[jt]sx?|html|json)$/.test(entry.name) &&
+      !/\.(?:test|spec)\./.test(entry.name)
+      ? [path]
+      : []
+  })
+}
+
+it('app UI sources and translated HTML strings keep external anchors safe', () => {
+  let checked = 0
+  for (const file of [...sources(join(root, 'apps')), ...sources(join(root, 'packages'))]) {
+    const source = readFileSync(file, 'utf8').replace(/\\(["'])/g, '$1')
+    for (const [tag] of source.matchAll(/<a\s[^>]*>/gi)) {
+      const a = JSDOM.fragment(tag).querySelector('a')!
+      const href = a.getAttribute('href')
+      if (!href || !/^(?:https?:)?\/\//i.test(href)) continue
+      const url = new URL(href, 'https://gladoffice.com/')
+      if (url.origin === 'https://gladoffice.com') continue
+      const where = `${relative(root, file)}: ${href}`
+      expect(a.target, where).toBe('_blank')
+      expect(a.relList.contains('noopener'), where).toBe(true)
+      expect(a.relList.contains('noreferrer'), where).toBe(true)
+      checked++
+    }
+  }
+  expect(checked).toBeGreaterThan(0)
+})

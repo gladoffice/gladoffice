@@ -3,6 +3,80 @@
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { SITE_DICTIONARIES } from '../../apps/web/site'
+import type { Lang } from '@gladoffice/i18n'
+
+async function checkExternalAnchors(page: Page): Promise<void> {
+  const links = await page
+    .locator('a[href]')
+    .evaluateAll((anchors) =>
+      (anchors as HTMLAnchorElement[])
+        .filter((a) => /^https?:$/.test(a.protocol) && a.origin !== location.origin)
+        .map((a) => ({ href: a.href, target: a.target, rel: [...a.relList] })),
+    )
+  for (const link of links) {
+    expect(link.target, link.href).toBe('_blank')
+    expect(link.rel, link.href).toEqual(expect.arrayContaining(['noopener', 'noreferrer']))
+  }
+}
+
+test('built site pages keep every external link safe and describe the new tab', async ({
+  page,
+}) => {
+  for (const lang of ['en', 'zh', 'zh-TW'] as const) {
+    for (const name of ['about', 'privacy', 'licenses', '404']) {
+      await page.goto(`/${lang === 'en' ? '' : `${lang}/`}${name}.html`)
+      await checkExternalAnchors(page)
+      const links = page.locator('a[href^="https:"], a[href^="http:"], a[href^="//"]')
+      expect(await links.count()).toBeGreaterThan(0)
+      for (const a of await links.all()) {
+        await expect(a).toHaveAccessibleDescription(SITE_DICTIONARIES[lang as Lang]!.opensInNewTab)
+        await expect(a.locator('svg.site-external-icon')).toHaveAttribute('aria-hidden', 'true')
+        await expect(a.locator('svg.site-external-icon')).toHaveAttribute('stroke', 'currentColor')
+      }
+    }
+  }
+})
+
+test('following a static external link opens a new tab and keeps the page in place', async ({
+  page,
+  context,
+}) => {
+  const url = 'https://www.cloudflare.com/privacypolicy/'
+  await context.route(url, (route) => route.fulfill({ body: '<title>Privacy policy</title>' }))
+  await page.goto('/privacy')
+  const opened = page.waitForEvent('popup')
+  await page.locator(`a[href="${url}"]`).click()
+  const popup = await opened
+  await popup.waitForLoadState()
+  expect(popup.url()).toBe(url)
+  expect(await popup.evaluate(() => window.opener)).toBeNull()
+  await expect(page).toHaveURL(/\/privacy$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy')
+  await popup.close()
+})
+
+test('rendered app links stay safe across Home, About, AI settings and the install guide', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('#panels')).toBeVisible()
+  await checkExternalAnchors(page)
+  await page.locator('#about-button').click()
+  await expect(page.locator('#about-dialog')).toBeVisible()
+  await checkExternalAnchors(page)
+  await page.locator('#about-install').click()
+  await expect(page.locator('#install-dialog')).toBeVisible()
+  await page.locator('.install-others summary').click()
+  await checkExternalAnchors(page)
+  await page.keyboard.press('Escape')
+  await page.locator('#ai-button').click()
+  await expect(page.locator('#ai-dialog #provider')).toBeVisible()
+  for (const provider of ['anthropic', 'openai', 'gemini', 'custom']) {
+    await page.locator('#provider').selectOption(provider)
+    await checkExternalAnchors(page)
+  }
+})
 
 /** every request the page makes, to check that none leaves the site */
 function record(page: Page): string[] {
