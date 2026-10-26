@@ -175,7 +175,7 @@
   top: calc(100% + 6px);
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   padding: 6px;
   border: 1px solid var(--border);
@@ -262,7 +262,7 @@ details.language-menu:not([open]) > .language-list {
     position: static;
   }
   .language-list {
-    grid-template-columns: repeat(2, minmax(110px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     top: calc(100% + 4px);
     inset-inline-end: 12px;
     max-width: calc(100% - 24px);
