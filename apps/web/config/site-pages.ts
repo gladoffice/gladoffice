@@ -178,10 +178,17 @@ function renderPage(
             p(text('musicEffects', { assets })),
             p(text('musicExports')),
             h2('builtOnHeading'),
-            p(text('builtOnText')),
-            p(text('enginesText', { notice, notices })),
-            p(text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') })),
-            p(
+            p(text('builtOnIntro')),
+            `<ul>${[
+              text('builtOnSvelte'),
+              text('builtOnText'),
+              text('builtOnDocs'),
+              text('builtOnSheets'),
+              text('builtOnPdf'),
+              text('builtOnCode'),
+              text('builtOnMusic'),
+              text('builtOnLayout'),
+              text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') }),
               text('converterText', {
                 libreoffice: link(
                   LIBREOFFICE_SOURCE,
@@ -189,7 +196,10 @@ function renderPage(
                 ),
                 buildScripts: link(CONVERTER_BUILD, CONVERTER_BUILD.replace(/^https:\/\//, '')),
               }),
-            ),
+            ]
+              .map((item) => `<li>${item}</li>`)
+              .join('')}</ul>`,
+            p(text('enginesText', { notice, notices })),
             h2('trademarksHeading'),
             p(text('trademarksText')),
             p(text('sourceStatementText')),

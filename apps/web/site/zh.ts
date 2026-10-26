@@ -49,8 +49,7 @@ export default {
     '在MIT许可证之外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、幻灯片、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
   permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
   templatesHeading: '模板',
-  templatesText:
-    'GladOffice的模板由其贡献者借助AI制作。',
+  templatesText: 'GladOffice的模板由其贡献者借助AI制作。',
   templatesGallery:
     'TheGallery系列的网站模板改编自Kyle Provost的TheGallery（采用MIT许可证，版权归Kyle Provost所有，2026年），原作也借助AI制作。所有模板均采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
   picturesHeading: '图片',
@@ -64,8 +63,7 @@ export default {
   fontsText:
     'GladOffice包含的所有字体家族均采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
   musicHeading: '音乐与音效',
-  musicIntro:
-    'GladOffice包含的音乐与音效均以乐谱或合成参数代码保存，而不是录音文件。',
+  musicIntro: 'GladOffice包含的音乐与音效均以乐谱或合成参数代码保存，而不是录音文件。',
   musicScores:
     '.gladmusic文件保存音符、节奏和乐器选择等音符数据。原创曲目和古典曲目的乐谱文件均采用CC0 1.0通用公共领域贡献，详见{scoreLicense}。',
   musicSources:
@@ -77,10 +75,17 @@ export default {
   musicExports:
     '你导出或放入幻灯片的音乐和音效属于你的作品，适用前述的额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
   builtOnHeading: '所用项目与源代码',
+  builtOnIntro: 'GladOffice主要使用以下的第三方引擎和库（包含但不限于）：',
+  builtOnSvelte: 'Svelte（几乎所有UI，除了表格）；',
   builtOnText:
-    '感谢Mainfunc, Inc.（Genspark）的GenOffice（Apache-2.0）：GladOffice的文档编辑器，以及Word、Excel和PowerPoint文件的读取、写入与转换引擎，来自GenOffice。',
-  enginesText:
-    'GladOffice基于Svelte构建，并使用以下主要的第三方引擎和库（不限于此）：Tiptap和ProseMirror（文档）；Univer、IronCalc和Calamine（表格）；PDFium、PDF.js、pdf-lib、Tesseract和QuickJS（PDF）；CodeMirror、marked、KaTeX和Mermaid（代码与文本）；VexFlow和tonal（音乐）；Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）。其许可证和署名见{notices}，其他致谢见{notice}。',
+    'Mainfunc, Inc.（Genspark）的GenOffice（Apache-2.0）（文档编辑器，以及.docx、.xlsx和.pptx文件的读取、写入与转换引擎）；',
+  builtOnDocs: 'Tiptap和ProseMirror（文档）；',
+  builtOnSheets: 'Univer、React、IronCalc和Calamine（表格）；',
+  builtOnPdf: 'PDFium、PDF.js、pdf-lib、Tesseract和QuickJS（PDF）；',
+  builtOnCode: 'CodeMirror、marked、KaTeX和Mermaid（代码与文本）；',
+  builtOnMusic: 'VexFlow和tonal（音乐）；',
+  builtOnLayout: 'Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）；',
+  enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',
   trademarksText:

@@ -52,8 +52,7 @@ export const en = {
   permissionScope:
     'This permission is about your works. Fonts and third-party components keep their own licences.',
   templatesHeading: 'Templates',
-  templatesText:
-    'GladOffice’s templates are made by its contributors with the help of AI.',
+  templatesText: 'GladOffice’s templates are made by its contributors with the help of AI.',
   templatesGallery:
     'The website templates of the TheGallery collection are adapted from TheGallery by Kyle Provost (MIT licence, copyright 2026 Kyle Provost), also made with the help of AI. All templates are MIT licensed, with the additional permission above for the works you make with them.',
   picturesHeading: 'Pictures',
@@ -81,10 +80,19 @@ export const en = {
   musicExports:
     'Music and sounds you export or put in your decks are your works under the additional permission above. This includes MP3, WAV, FLAC, M4A, PDF/PNG/SVG scores and videos.',
   builtOnHeading: 'Built on and source code',
+  builtOnIntro:
+    'GladOffice mainly uses the following third-party engines and libraries (among others):',
+  builtOnSvelte: 'Svelte (almost all of the interface, except Sheets);',
   builtOnText:
-    'Thanks to GenOffice by Mainfunc, Inc. (Genspark), Apache-2.0: GladOffice’s document editor and its engines for reading, writing and converting Word, Excel and PowerPoint files come from GenOffice.',
+    'GenOffice by Mainfunc, Inc. (Genspark), Apache-2.0 (the document editor, and the engines that read, write and convert .docx, .xlsx and .pptx files);',
+  builtOnDocs: 'Tiptap and ProseMirror (Docs);',
+  builtOnSheets: 'Univer, React, IronCalc and Calamine (Sheets);',
+  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract and QuickJS (PDF);',
+  builtOnCode: 'CodeMirror, marked, KaTeX and Mermaid (Code & Text);',
+  builtOnMusic: 'VexFlow and tonal (Music);',
+  builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
   enginesText:
-    'GladOffice is built with Svelte and also uses these main third-party engines and libraries, among others: Tiptap and ProseMirror (Docs); Univer, IronCalc and Calamine (Sheets); PDFium, PDF.js, pdf-lib, Tesseract and QuickJS (PDF); CodeMirror, marked, KaTeX and Mermaid (Code & Text); VexFlow and tonal (Music); Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video). Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
+    'Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
   mtxText:
     'The MicroType Express (MTX) decoder is under MPL-2.0. Its source is in the repository at {mtx}.',
   trademarksHeading: 'Statement',
