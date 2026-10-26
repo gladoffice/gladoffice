@@ -862,6 +862,9 @@ quotes`.
 script fallbacks`.
   - `apply <dir>` checks each job (the checks above) and writes the translation files with
     their `fonts`; a job whose texts all stay writes one with empty `texts`.
+    Updating text keeps the existing name, description and tags; a name supplied in
+    the job replaces the stored name. Acceptance (`src/translations.test.ts`):
+    `reapplying a text job preserves catalogue metadata when opening the template`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW` renders every translated page
     with the editor's renderer. Absolute-layout pages report text taller than its
     box (and than the original text) or with a word wider than the box. Website and app
