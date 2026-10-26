@@ -64,6 +64,14 @@ html{scroll-padding-bottom:88px}
 .al-br{white-space:normal}
 .al-page [data-el-type="text"]{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 }
+.al-page [data-el-type="text"]:lang(ko),.al-page [data-el-type="text"]:lang(ko) [style*="word-break"]{word-break:keep-all!important;overflow-wrap:anywhere}
+`
+/** The system policy drops scroll-only layout even when scripts are disabled. */
+export const FLOW_REDUCED_MOTION_CSS = `
+@media (prefers-reduced-motion:reduce){
+.al-pin::after{display:none}
+.al-pinned,.al-stick{position:relative!important;top:auto!important}
+}
 `
 const px = (n: number) => `${Math.round(n * 100) / 100}px`
 /** spacing: design px times the page's spacing unit `--s` (fluid on desktop) */

@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import type { ArtboardDocument, CanvasElement, Template } from '../../packages/artboard/src/types'
+import { createDocument } from '../../packages/artboard/src/utils/factory'
+import { pageSlugs } from '../../packages/artboard/src/export/html/assets'
+
+const exportFolder = () => `flow-export/${test.info().testId.replace(/[^a-z0-9-]/gi, '-')}`
+test.afterEach(() =>
+  rmSync(join(process.cwd(), 'dist', exportFolder()), { recursive: true, force: true }),
+)
+
+async function documentFrom(id: string): Promise<ArtboardDocument> {
+  const { inlineAssetsForRender } = await import(
+    pathToFileURL(join(process.cwd(), 'packages/templates/tools/lib/browser.mjs')).href
+  )
+  const t = inlineAssetsForRender(
+    JSON.parse(
+      readFileSync(join(process.cwd(), 'packages/templates/templates', `${id}.json`), 'utf8'),
+    ),
+  ) as Template
+  return { ...createDocument(t), pages: t.pages, kind: 'site' }
+}
+
+/** The real exporter writes standalone pages, served by the production preview. */
+async function openExport(page: Page, doc: ArtboardDocument) {
+  await page.goto(
+    new URL('render.html', process.env.GLADOFFICE_RENDER_URL ?? 'http://127.0.0.1:4400/').href,
+  )
+  await page.waitForFunction(() => typeof window.__exportHtml === 'function')
+  const { pages } = await page.evaluate(
+    async (doc) => window.__exportHtml(doc as unknown as Template),
+    doc,
+  )
+  const folder = exportFolder()
+  const out = join(process.cwd(), 'dist', folder)
+  mkdirSync(out, { recursive: true })
+  const names = pageSlugs(doc)
+  for (const [i, html] of pages.entries()) writeFileSync(join(out, `${names[i]}.html`), html)
+  await page.goto(`/${folder}/index.html`)
+  await expect(page.locator('.al-page')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  return page
+}
+
+test('reduced motion removes desktop pin gaps and sticking while readers scroll Kiln', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const shown = await openExport(page, await documentFrom('website-kiln-tg27'))
+  const pins = shown.locator('.al-pin')
+  expect(await pins.count()).toBeGreaterThan(0)
+  for (const pin of await pins.all()) {
+    await expect(pin).toHaveCSS('display', 'block')
+    await expect(pin.locator(':scope > .al-pinned')).toHaveCSS('position', 'relative')
+    const layout = await pin.evaluate((node) => {
+      const child = node.firstElementChild!
+      return {
+        spacer: getComputedStyle(node, '::after').display,
+        gap:
+          node.getBoundingClientRect().bottom -
+          child.getBoundingClientRect().bottom -
+          parseFloat(getComputedStyle(child).marginBottom),
+      }
+    })
+    expect(layout.spacer).toBe('none')
+    expect(Math.abs(layout.gap)).toBeLessThan(1)
+    const delta = await pin.evaluate(async (node) => {
+      const child = node.firstElementChild!
+      const top = child.getBoundingClientRect().top + scrollY
+      scrollTo(0, top + 100)
+      await new Promise(requestAnimationFrame)
+      return child.getBoundingClientRect().top - (top - scrollY)
+    })
+    expect(Math.abs(delta)).toBeLessThan(1)
+  }
+  const last = shown.locator('.al-page > [data-el-id]').last()
+  await last.scrollIntoViewIfNeeded()
+  await expect(last).toBeInViewport()
+})
+
+test('always motion keeps Kiln pinned on desktop when reduced motion is preferred', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const doc = await documentFrom('website-kiln-tg27')
+  doc.motion = { policy: 'always' }
+  const shown = await openExport(page, doc)
+  await expect(shown.locator('.al-pinned').first()).toHaveCSS('position', 'sticky')
+  expect(
+    await shown
+      .locator('.al-pin')
+      .first()
+      .evaluate((node) => parseFloat(getComputedStyle(node, '::after').height)),
+  ).toBeGreaterThan(0)
+})
+
+test('Korean phone headings wrap between words and very long words remain readable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const doc = await documentFrom('website-bang-ui-b-myeon-g30905')
+  const texts: CanvasElement[] = []
+  const walk = (els: CanvasElement[]) =>
+    els.forEach((el) => {
+      texts.push(el)
+      if (el.type === 'group') walk(el.children)
+    })
+  walk(doc.pages[0]!.elements)
+  const title = texts.find((el) => el.id === 'studio-title')!
+  doc.pages[0]!.elements.push({
+    ...title,
+    id: 'long-word',
+    text: '키우기보다'.repeat(20),
+    layout: { width: 'fill', height: 'hug' },
+  } as CanvasElement)
+  const shown = await openExport(page, doc)
+  const heading = shown.locator('[data-el-id="studio-title"]')
+  await heading.scrollIntoViewIfNeeded()
+  const split = await heading.evaluate((node) => {
+    const out: string[] = []
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    let text: Node | null
+    while ((text = walker.nextNode())) {
+      for (const match of text.textContent!.matchAll(/\S+/g)) {
+        const range = document.createRange()
+        range.setStart(text, match.index!)
+        range.setEnd(text, match.index! + match[0].length)
+        if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1)
+          out.push(match[0])
+      }
+    }
+    return out
+  })
+  expect(split).toEqual([])
+  const long = shown.locator('[data-el-id="long-word"]')
+  await long.scrollIntoViewIfNeeded()
+  await expect(long).toBeInViewport()
+  const wrapped = await long.evaluate((node) => {
+    const tops = new Set<number>()
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    let text: Node | null
+    while ((text = walker.nextNode())) {
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      for (const rect of range.getClientRects()) tops.add(Math.round(rect.top))
+    }
+    return { fits: node.scrollWidth <= node.clientWidth + 1, lines: tops.size }
+  })
+  expect(wrapped.fits).toBe(true)
+  expect(wrapped.lines).toBeGreaterThan(2)
+})
+
+test('Snowshoe Runners footer links share one desktop row and navigate to Join', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const shown = await openExport(
+      page,
+      await documentFrom('website-asahikawa-snowshoe-runners-g31258'),
+    )
+    for (const [current, next] of [
+      ['home', 'programme'],
+      ['programme', 'gear'],
+      ['gear', 'join'],
+      ['join', 'home'],
+    ]) {
+      const links = shown.locator(`[data-el-id^="footer-link-"][data-el-id$="-${current}"]`)
+      await links.first().scrollIntoViewIfNeeded()
+      const tops = await links.evaluateAll((nodes) =>
+        nodes.map((n) => n.getBoundingClientRect().top),
+      )
+      expect(tops).toHaveLength(4)
+      expect(Math.max(...tops) - Math.min(...tops), `${current} at ${width}px`).toBeLessThan(1)
+      await shown.locator(`[data-el-id="footer-link-${next}-${current}"]`).click()
+      await expect(shown.locator(`[data-el-id="footer-link-home-${next}"]`)).toBeAttached()
+      if (next === 'join') await expect(shown.locator('[data-el-id="join-title"]')).toBeInViewport()
+    }
+  }
+})

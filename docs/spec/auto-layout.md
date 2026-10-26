@@ -434,7 +434,8 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   `softText`.
 - **Hyphenation**: below 1024 px every text takes `hyphens: auto` (the page's `lang` picks
   the rules) and may break an overlong word (`overflow-wrap`); running text is marked
-  `.al-run`.
+  `.al-run`. Korean text (`:lang(ko)`) uses `word-break: keep-all` at every width,
+  with `overflow-wrap: anywhere` for a word too long to fit on its own.
 - **Nav**: a group with `collapse` at a breakpoint is drawn there as
   `<details class="al-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
   document's language) listing its link children; its own children are hidden at that
@@ -446,6 +447,14 @@ in a column never outgrows its line less its side margins`,
 `fill exports as flex-grow`, `breakpoint overrides become media rules`, `a collapsed nav
 exports a details menu`, `pages without auto layout keep the fixed export`; e2e (one
 browser): `the exported page at 1440, 768 and 390 matches resolveLayout within 2 px`.
+
+Additional acceptance: `Korean flow text keeps words together with an overlong-word fallback`
+(`flow.test.ts`); `Korean phone headings wrap between words and very long words remain readable`
+and `Snowshoe Runners footer links share one desktop row and navigate to Join`
+(`e2e/web/flow-export.spec.ts`). The Snowshoe Runners footer's four links share the
+available row width on desktop; below desktop they keep fixed widths and may wrap.
+Unit acceptance (`packages/templates/src/template-fixes.test.ts`):
+`Snowshoe Runners footer links fit one row at desktop widths on every page`.
 
 ## Scroll motion (`animation/flow-scroll.ts`)
 
@@ -463,6 +472,15 @@ without it every element shows its final state.
 | Parallax (`timeline.scroll`) | the band's own `ViewTimeline` where supported (fine pointer), else its live box each frame; touch: half the move                         | tablet: as desktop; phone: off                   |
 | h-scroll                     | as a pinned scrub                                                                                                                       | start state; the row is a swipe row (Mobile patterns) |
 
+- Under `prefers-reduced-motion: reduce`, the system motion policy hides the
+  `.al-pin::after` scroll spacer and resets `.al-pinned` and `.al-stick` to normal
+  flow at every width. This is CSS and also works without JavaScript. The `always`
+  policy keeps desktop pins and sticking; `never` emits no pin or stick structure.
+  Acceptance: `system motion exports CSS that removes pin spacers and sticking under reduced motion`,
+  `always motion keeps desktop pin spacers under reduced motion` (`flow.test.ts`),
+  `never motion emits no flow pin or sticky-stack structure` (`flow.test.ts`),
+  `reduced motion removes desktop pin gaps and sticking while readers scroll Kiln`
+  (`e2e/web/flow-export.spec.ts`).
 - Reveal reads each element's live box (responsive-web.md › Motion).
 - Scroll values update their existing numeric text node without replacing styled runs.
   A fixed HUD uses the page's scroll position and actual CSS height; below desktop it
