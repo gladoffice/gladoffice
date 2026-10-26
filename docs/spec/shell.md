@@ -102,6 +102,20 @@ moves the focused tab and the order survives a reload`. Test:
     `moving a tab reorders the strip but not the panels`
     (`apps/web/tests/workspace-tabs.test.ts`).
 - **Language menu.**
+  - The app and static site top bars share FontPixel's header-menu motion (owner,
+    2026-10-26): opacity 0 → 1 and scale 0.8 → 1, from top center, over 200 ms with
+    `cubic-bezier(0.24, 0.22, 0.015, 1.56)`. Closing reverses the transition before
+    display becomes none; a closed menu cannot receive input. Opening uses
+    `@starting-style`, and display uses `allow-discrete`. With
+    `prefers-reduced-motion: reduce`, both directions are immediate, without movement.
+    The static disclosure also keeps its exit visible until the transition finishes,
+    including without JavaScript. Acceptance (`e2e/web/topbar-motion.spec.ts`):
+    `the app language dropdown opens and closes with the shared pop transition`,
+    `the site language dropdown opens and closes with the shared pop transition`,
+    `the site language dropdown without JavaScript opens and closes with the shared pop transition`,
+    `the app language dropdown opens and closes without motion when reduced motion is preferred`,
+    `the site language dropdown opens and closes without motion when reduced motion is preferred`,
+    `the site language dropdown without JavaScript opens and closes without motion when reduced motion is preferred`.
   - A language icon. Hovering it (mouse) or tapping it (touch) opens a menu that lists each
     language in its own script; keyboard focus opens it too, and Enter or Space on the
     button toggles it. Focus returning to the button after a choice or Escape does not

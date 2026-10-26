@@ -94,6 +94,34 @@
   max-height: calc(100dvh - var(--shell-bar-height) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  transform-origin: top center;
+  transition:
+    opacity 0.2s cubic-bezier(0.24, 0.22, 0.015, 1.56),
+    transform 0.2s cubic-bezier(0.24, 0.22, 0.015, 1.56),
+    display 0.2s allow-discrete;
+}
+.language-list[hidden],
+details.language-menu:not([open]) > .language-list {
+  display: none;
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+@starting-style {
+  .language-list:not([hidden]) {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+/* Keep the native disclosure's contents painted throughout the popup's exit. */
+.language-menu::details-content {
+  transition: content-visibility 0.2s allow-discrete;
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-list,
+  .language-menu::details-content {
+    transition: none;
+  }
 }
 /* The hover bridge keeps the menu open while the pointer crosses the gap. It hangs
    from the button: the list scrolls, so it would clip a bridge of its own. */

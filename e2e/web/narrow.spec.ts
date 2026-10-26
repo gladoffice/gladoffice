@@ -327,6 +327,10 @@ async function expectLanguageMenuInside(page: Page): Promise<Locator> {
   const list = page.locator('.language-menu [role="menu"]')
   const items = list.getByRole('menuitemradio')
   await expect(items).toHaveCount(21)
+  // Measure the settled popup before scrolling each item into its visible area.
+  await list.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  )
   const view = page.viewportSize()!
   const inside = (box: { x: number; y: number; width: number; height: number }, label: string) => {
     expect(box.x, label).toBeGreaterThanOrEqual(0)
