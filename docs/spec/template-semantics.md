@@ -928,6 +928,29 @@ records content cleaning, capture frames and motion differences. Acceptance:
 through all four chapters` and `Benthica remains readable at every export width with
 reduced motion` (`e2e/web/gallery-benthica.spec.ts`).
 
+The 2026-10-26 fidelity pass restores the four-row depth HUD (including its
+completion spine), native moving depth tape with 10/50/100 m ticks, zone boundaries,
+contact diamonds and the hatched floor, and native sonar boundary/contact captions.
+The fit checker permits a fixed tape's wholly offscreen labels while still checking
+visible labels (`fixed instrument tapes may keep labels above the viewport`,
+`src/translation-fit.test.ts`). The tape shares the HUD's live card anchors at every
+width where it is visible; readings follow each recorded depth after the empty travel
+intervals are shortened.
+Reduced motion keeps scroll-driven instrument readings while dropping automatic
+motion. The header mission, archive eyebrow and position/date line retain their
+existing text keys. Canvas-only layers are recomposed at 768 px as well as 390 px,
+preserving the floodlight and creature positions instead of cropping the desktop
+drawing. All four chapters are compared section by section with the original at
+1280, 768 and 390 px. Acceptance:
+`Benthica keeps its instrument and sonar details native and editable`
+(`src/gallery-benthica.test.ts`) and
+`Benthica shows the depth tape and sonar captions while reading a chapter`
+(`e2e/web/gallery-benthica.spec.ts`). New English text awaiting translation:
+`SONAR — ZONE BOUNDARY · MESOPELAGIC`,
+`SONAR — ZONE BOUNDARY · BATHYPELAGIC`,
+`SONAR — ZONE BOUNDARY · ABYSSOPELAGIC`,
+`SONAR — ZONE BOUNDARY · HADAL`, and `BOTTOM CONTACT · SKIDS DOWN`.
+
 Owner decision, 2026-10-22: the 50 sites of TheGallery
 (https://github.com/GuyWithTwoCats/TheGallery, MIT, Copyright (c) 2026 Kyle Provost) become
 GladOffice website templates, faithful in look and motion, and editable: every text and

@@ -120,6 +120,33 @@ describe('translation fit in real exports', () => {
     )
   }, 60_000)
 
+  it('fixed instrument tapes may keep labels above the viewport', async () => {
+    const template = fixture()
+    const label = {
+      ...template.pages[0]!.elements[0]!,
+      y: 0,
+      width: 200,
+      height: 24,
+      layout: { absolute: true, constraints: { h: 'left', v: 'top' } },
+    }
+    template.pages[0]!.elements = [
+      {
+        id: 'tape',
+        type: 'group',
+        x: 0,
+        y: -200,
+        width: 240,
+        height: 1000,
+        rotation: 0,
+        opacity: 1,
+        children: [label],
+        layout: { absolute: true, pin: 'stay', constraints: { h: 'left', v: 'top' } },
+      },
+    ] as unknown as (typeof template.pages)[0]['elements']
+    const [result] = await check(store(template, 'Depth reference'))
+    expect(result.remaining).toEqual([])
+  }, 60_000)
+
   it('fix-sizes repairs horizontal overflow in auto-layout exports', async () => {
     const template = fixture()
     Object.assign(template.pages[0]!.elements[0]!, {

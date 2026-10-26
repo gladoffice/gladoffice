@@ -330,6 +330,8 @@ export type AnimationEffect =
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
+  /** Live element centres and normalized progress for whole-page instruments. */
+  anchors?: [string, number][]
   effect: AnimationEffect
   /** ms */
   duration: number

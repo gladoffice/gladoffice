@@ -250,9 +250,10 @@ the sites of TheGallery (https://github.com/GuyWithTwoCats/TheGallery, MIT, Copy
 Benthica (2026-10-26): `website-benthica-tg06` rebuilds all seventeen entries in four
 responsive chapters. `assets/src/benthica-*.html` adapts its `js/sea.js` and
 `js/creatures.js`: seeded random calls, imports inlined, and single text-free layers
-rendered at fixed frames, with separate phone compositions. Native elements replace
-the instrument labels and depth tape. Crew identifiers replace personal names; the
-archive footer describes stored readings. All fifteen pictures retain the site's MIT
+rendered at fixed frames, with separate 768 px tablet and 390 px phone compositions.
+Native elements replace the instrument labels, depth tape, sonar captions and
+water-gradient ramp. Crew identifiers replace personal names; the archive footer
+describes stored readings. All twenty-two pictures retain the site's MIT
 credit in the asset manifest; no source-site JavaScript executes in the template.
 
 ## PDF editor assets (apps/pdf/assets)

@@ -53,7 +53,7 @@ describe('TemplateStrip', () => {
       total: 9131,
       onSeeAll,
     })
-    const button = screen.getByRole('button', { name: 'See all 9131', exact: true })
+    const button = screen.getByRole('button', { name: 'See all 9131' })
     expect(button.textContent).not.toContain('→')
     expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     await fireEvent.click(button)

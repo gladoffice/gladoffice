@@ -439,7 +439,13 @@ const PAGE_RUNTIME = `
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
   hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), R ? Object.assign({}, T, { scroll: [] }) : T);
   // a page laid out by CSS: its scroll motion from live positions, transforms and opacity only
-  if (R && typeof artboardFlowScroll === 'function') artboardFlowScroll(inner, artboardPlayer(inner, { auto: [], clicks: [] }), T);
+  if (R && typeof artboardFlowScroll === 'function') {
+    var flow = T;
+    if (MOTION === 'reduced') flow = Object.assign({}, T, {
+      scrub: (TIMELINE.scrub || []).filter(function (s) { return s.over === 'page' || s.count && s.count.over === 'page'; })
+    });
+    artboardFlowScroll(inner, artboardPlayer(inner, { auto: [], clicks: [] }), flow);
+  }
   // a compare the viewer drags, when the page has one (docs/spec/motion.md, 9.13)
   if (typeof artboardDrag === 'function') artboardDrag(frame, T);
   fit();

@@ -476,6 +476,18 @@ function validAnimation(v: unknown): boolean {
       (typeof a.path === 'string' &&
         a.path.length <= 4000 &&
         /^[MLCZmlcz0-9.,\s-]*$/.test(a.path))) &&
+    (a.anchors === undefined ||
+      (Array.isArray(a.anchors) &&
+        a.anchors.every(
+          (x) =>
+            Array.isArray(x) &&
+            x.length === 2 &&
+            typeof x[0] === 'string' &&
+            x[0].length > 0 &&
+            isFiniteNumber(x[1]) &&
+            x[1] >= 0 &&
+            x[1] <= 1,
+        ))) &&
     (a.params === undefined || validParams(a.params)) &&
     (a.easing === undefined || (typeof a.easing === 'string' && isEasingId(a.easing))) &&
     (a.sync === undefined || (typeof a.sync === 'string' && a.sync.length <= 200)) &&

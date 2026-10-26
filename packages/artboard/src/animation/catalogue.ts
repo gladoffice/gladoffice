@@ -750,6 +750,10 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
         ]),
         percent('from', 'Starts at', 0, 1, 0.05),
         percent('to', 'Ends at', 0, 1, 0.05),
+        choice('over', 'Counts over', [
+          { value: 'section', label: 'Its section' },
+          { value: 'page', label: 'The whole page' },
+        ]),
       ],
     },
   ),

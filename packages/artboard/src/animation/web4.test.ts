@@ -47,6 +47,30 @@ const seen = (p: Page, v: number, id: string) =>
   samplePage(p, 0, { ...CTX, view: { top: v, height: VH } }).get(id)
 
 describe('scrubbed effects take their own parameters', () => {
+  it('a page scrub compiles a whole-page window', () => {
+    const tape = createShape({ id: 'tape', x: 0, y: 0, width: 76, height: 900 })
+    tape.animation = fx('scroll-scrub', {
+      path: 'M0 230 L0 0',
+      params: {
+        of: 'path',
+        over: 'page',
+      },
+    })
+    tape.animation.anchors = [
+      ['start', 0],
+      ['end', 1],
+    ]
+    const step = buildTimeline(page([tape]), CTX).scrub![0]!
+    expect(step.over).toBe('page')
+    expect(step.anchors).toEqual([
+      ['start', 0],
+      ['end', 1],
+    ])
+    expect(step.w).toEqual([0, 0, 4000, -1])
+    expect(step.kf![0]?.y).toBe(230)
+    expect(step.kf!.at(-1)?.y).toBe(0)
+  })
+
   const pic = (params: Record<string, string | number | boolean>) => ({
     ...createImage({ id: 'pic', x: 100, y: 100, width: 800, height: 600 }),
     animation: fx('scroll-scrub', { easing: 'linear', params }),

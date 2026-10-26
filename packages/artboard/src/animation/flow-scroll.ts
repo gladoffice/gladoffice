@@ -56,10 +56,13 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
       text,
       was: text?.data ?? '',
       fixed: !!b && getComputedStyle(b).position === 'fixed',
+      anchors: s.anchors?.map(([id, p]) => ({ n: node(id), p })),
       y: b ? +(b.getAttribute('data-al-y') || 0) : 0,
     }
   })
-  const pageWindow = items.some((it) => it?.fixed || it?.s.count?.over === 'page')
+  const pageWindow = items.some(
+    (it) => it?.fixed || it?.s.over === 'page' || it?.s.count?.over === 'page',
+  )
   const count = (it: NonNullable<(typeof items)[number]>, progress: number) => {
     const c = it.s.count
     if (!it.text || !c) return
@@ -96,7 +99,7 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
     for (const it of items) {
       if (!it) continue
       const s = it.s
-      if (still && !s.color) {
+      if (still && !s.color && s.over !== 'page' && s.count?.over !== 'page') {
         for (const a of it.anims) a.currentTime = s.effect === 'h-scroll' ? 0 : s.duration
         count(it, 1)
         continue
@@ -104,8 +107,24 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
       if (!it.b) continue
       const w = s.w
       let p = 0
-      if (s.count?.over === 'page' && pageBox) {
+      if ((s.over === 'page' || s.count?.over === 'page') && pageBox) {
         p = clamp(pageScroll / Math.max(1, pageBox.height - vh))
+        if (it.anchors?.length) {
+          const anchors = it.anchors
+            .filter((a) => a.n)
+            .map((a) => {
+              const r = a.n!.getBoundingClientRect()
+              return { y: r.top + r.height / 2 - vh * 0.55, p: a.p }
+            })
+          const next = anchors.findIndex((a) => a.y >= 0)
+          if (next === 0) p = anchors[0]!.p
+          else if (next < 0) p = anchors.at(-1)!.p
+          else {
+            const a = anchors[next - 1]!,
+              b = anchors[next]!
+            p = a.p + (b.p - a.p) * clamp(-a.y / (b.y - a.y))
+          }
+        }
       } else if (s.pin != null && wraps[s.pin]) {
         // a pin's slice: how far the wrapper has scrolled past its sticky section
         const wrap = wraps[s.pin]!.getBoundingClientRect()

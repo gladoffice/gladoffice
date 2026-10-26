@@ -187,7 +187,8 @@ export function scrubPlan(
         const from = Number(p.from)
         const to = a.params?.to === undefined && pin !== undefined ? 1 : Number(p.to)
         // a first slice plays while the section comes in, so it never arrives empty (9.19)
-        if (pin !== undefined) Object.assign(s, { pin, w: [from, from > 0 ? 0 : -1, to, 0] })
+        if (p.over === 'page') Object.assign(s, { over: 'page', w: [0, 0, ctx.height, -1] })
+        else if (pin !== undefined) Object.assign(s, { pin, w: [from, from > 0 ? 0 : -1, to, 0] })
         else s.w = [...passage(band, from), ...passage(band, to)] as Step['w']
         break
       }
@@ -241,7 +242,7 @@ export function scrubPlan(
         break
       case 'scroll-value': {
         if (el.type !== 'text') continue
-        const count = valueFrames(el.text, p.from as number | string)
+        const count = valueFrames(el.text, p.from as number | string, a.anchors ? 1201 : 121)
         if (!count) continue
         s.count = count
         if (pin !== undefined) Object.assign(s, { pin, w: [0, 0, 1, 0] })
@@ -254,6 +255,7 @@ export function scrubPlan(
       default:
         continue
     }
+    if (a.anchors && (s.over === 'page' || s.count?.over === 'page')) s.anchors = a.anchors
     scrub.push(s)
   }
   themes.sort((x, y) => x.w![0] - y.w![0])

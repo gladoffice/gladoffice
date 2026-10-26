@@ -466,6 +466,14 @@ function measureFlowInPage(viewportWidth) {
       ],
       [Infinity, Infinity, -Infinity, -Infinity],
     )
+    // A fixed instrument may carry a scrolling tape beyond the viewport. Its parked
+    // offscreen labels are intentional; visible labels still receive every fit check.
+    if (ink[3] < 0 || ink[1] > innerHeight) {
+      let fixed = false
+      for (let n = el; n && n !== document.body; n = n.parentElement)
+        if (getComputedStyle(n).position === 'fixed') fixed = true
+      if (fixed) continue
+    }
     // CTA bars and accordions copy text without ids; retain the source key in reports.
     const id =
       el.getAttribute('data-el-id') ??
