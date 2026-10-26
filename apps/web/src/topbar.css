@@ -227,7 +227,11 @@ details.language-menu:not([open]) > .language-list {
   height: 8px;
 }
 .language-list :is(button, a) {
-  display: block;
+  /* every script, whatever its line box, sits centred in the same row height */
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  line-height: 1.25;
   padding: 7px 10px;
   text-decoration: none;
   border: 0;
