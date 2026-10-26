@@ -31,12 +31,14 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Benthica fidelity: depth gauge, depth ruler, text under the header, sonar line, plus a fresh section-by-section comparison (Codex, fix/benthica-fidelity) (2026-10-26)
+- [ ] Rerun translation fit over the whole library and fix the 12 held codex-308 translation files (Codex Sol, fix/translation-fit-rerun) (2026-10-26)
+- [ ] Site pages (About, Privacy, Licences, 404) in fr, de, es, ja, ko (Codex Sol, feat/site-pages-i18n) (2026-10-26)
+- [ ] Package C from the end: 58 templates made by local Codex (57 valid, 1 being fixed), batch checks then commit (feat/codex-c); Dot skips these 58 (2026-10-26)
+- [ ] Firefox and WebKit E2E queue on the current main (2026-10-26)
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 ### Waiting on the owner
 
-- [ ] Review the English and Chinese Licences & credits page (`/licenses`) (2026-10-25) — official credit links added in all three page languages (2026-10-26)
 - [ ] Listen to classical batch 2 (87 ready encodings now imported; owner verdicts can follow, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (144 ready encodings now imported; owner verdicts can follow; 3 cross-checked OMR pieces still excluded pending listening) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
@@ -47,7 +49,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Upload the converter package `convert/` to a GitHub Release; review the LibreOffice wording on the About page (2026-10-23)
 - [ ] Provide a key for one AI provider and test the in-app AI end to end (DeepSeek or OpenRouter) (2026-10-24)
 - [ ] Try the Claude Code connection: MCP file mode and live mode (2026-10-24)
-- [ ] Review the English and Chinese privacy page (2026-10-15)
 - [ ] Manual checks: native saving in Chrome/Edge, Safari (macOS, iOS) (2026-10-15)
 - [ ] Check in PowerPoint: hand-drawn lines, SVG fills, empty picture frames, new transitions and animations (2026-10-22)
 - [ ] When there is time, listen to the comparison page of all synthesized sounds and mark each OK or redo (2026-10-24)
@@ -58,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Owner reviewed and approved the English and Chinese Privacy and Licences & credits pages (2026-10-26)
 - [x] French hour markers in `website-la-ligne-lente-quebec-g31170` use 15 U+00A0 no-break spaces; all three pages fit at 1280/768/390 px without font-size changes (2026-10-26)
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
