@@ -1,7 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick } from 'svelte'
-  import { readHomeLayout, writeHomeLayout, type HomeItem, type HomeSection } from '../home-layout'
+  import {
+    readHomeLayout,
+    writeHomeLayout,
+    type HomeCard,
+    type HomeItem,
+    type HomeSection,
+  } from '../home-layout'
   import HiddenHomeItems from './HiddenHomeItems.svelte'
   import HomeSectionTools from './HomeSectionTools.svelte'
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
@@ -128,7 +134,8 @@
 
   let layout = $state(readHomeLayout())
   let opened = $state<HomeItem[]>([])
-  let dragged = $state<HomeSection>()
+  const visibleCards = $derived(layout.cards.filter((id) => !layout.hidden.includes(id)))
+  const cards = $derived(visibleCards.map((id) => homeCategories.find((card) => card.id === id)!))
   const shown = (id: HomeItem) => !layout.hidden.includes(id) || opened.includes(id)
   const itemName = (id: HomeItem) =>
     t(
@@ -190,21 +197,22 @@
     layout.sections = [layout.sections[1], layout.sections[0]]
     writeHomeLayout(layout)
   }
-  function dragOver(event: DragEvent): void {
-    if (dragged && (event.target as Element).closest('[data-home-section]')) event.preventDefault()
-  }
-  function dropSection(event: DragEvent): void {
-    if (!dragged) return
-    event.preventDefault()
-    const target = (event.target as Element).closest<HTMLElement>('[data-home-section]')?.dataset
-      .homeSection
-    if (target && target !== dragged)
-      moveSection(dragged, layout.sections.indexOf(dragged) === 0 ? 1 : -1)
-    dragged = undefined
+  async function moveCard(id: HomeCard, direction: -1 | 1): Promise<void> {
+    const other = visibleCards[visibleCards.indexOf(id) + direction]
+    const index = layout.cards.indexOf(id)
+    const next = layout.cards.indexOf(other)
+    layout.cards[index] = other
+    layout.cards[next] = id
+    writeHomeLayout(layout)
+    await tick()
+    const slot = document.querySelector(`.create-card.${id}`)!.closest('.create-slot')!
+    const control = direction === -1 ? '.card-move-left' : '.card-move-right'
+    const button =
+      slot.querySelector<HTMLButtonElement>(control) ??
+      slot.querySelector<HTMLButtonElement>('.card-move-left, .card-move-right')!
+    button.focus()
   }
 </script>
-
-<svelte:window ondragover={dragOver} ondrop={dropSection} ondragend={() => (dragged = undefined)} />
 
 {#snippet sectionTools(id: HomeSection)}
   <HomeSectionTools
@@ -213,11 +221,6 @@
     last={layout.sections[1] === id}
     onMove={(direction) => moveSection(id, direction)}
     onHide={(keyboard) => hideItem(id, keyboard)}
-    onDrag={(event) => {
-      dragged = id
-      event.dataTransfer!.effectAllowed = 'move'
-      event.dataTransfer!.setData('text/plain', id)
-    }}
   />
 {/snippet}
 {#snippet templateTools()}{@render sectionTools('templates')}{/snippet}
@@ -259,7 +262,7 @@
       </div>
     {/if}
     <div class="create-grid">
-      {#each homeCategories.filter(({ id }) => !layout.hidden.includes(id)) as category (category.id)}
+      {#each cards as category, index (category.id)}
         {@const { id, kind } = category}
         <div
           class="create-slot"
@@ -275,8 +278,10 @@
               onclick={() => createNew(category)}
               onpointerenter={() => prefetchEditor(kind, true)}
               onfocus={() => prefetchEditor(kind, true)}
-              ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
-                >{t(`label_${id}`)}</span
+              ><span class="card-heading"
+                ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
+                  >{t(`label_${id}`)}</span
+                ></span
               ><span class="card-description">{t(`description_${id}`)}</span>{#if counts[id]}<span
                   class="card-templates"
                   >{t('templateCount', { n: number.format(counts[id]) })}</span
@@ -355,12 +360,32 @@
                 active={workspace.active === 'home'}
               />
             {/each}
-            <button
-              class="icon-button card-hide"
-              aria-label={t('hideHomeItem', { name: t(`label_${id}`) })}
-              title={t('hideHomeItem', { name: t(`label_${id}`) })}
-              onclick={(event) => hideItem(id, event.detail === 0)}>{@html icon('close')}</button
-            >
+            <div class="card-actions">
+              <button
+                class="icon-button card-hide"
+                aria-label={t('hideHomeItem', { name: t(`label_${id}`) })}
+                title={t('hideHomeItem', { name: t(`label_${id}`) })}
+                onclick={(event) => hideItem(id, event.detail === 0)}>{@html icon('close')}</button
+              >
+              {#if index > 0}
+                <button
+                  class="icon-button card-move-left"
+                  aria-label={t('moveHomeCardLeft', { name: t(`label_${id}`) })}
+                  title={t('moveHomeCardLeft', { name: t(`label_${id}`) })}
+                  onclick={() => moveCard(id, -1)}
+                  >{@html icon('arrowLeft', 'directional-icon')}</button
+                >
+              {/if}
+              {#if index < cards.length - 1}
+                <button
+                  class="icon-button card-move-right"
+                  aria-label={t('moveHomeCardRight', { name: t(`label_${id}`) })}
+                  title={t('moveHomeCardRight', { name: t(`label_${id}`) })}
+                  onclick={() => moveCard(id, 1)}
+                  >{@html icon('arrowRight', 'directional-icon')}</button
+                >
+              {/if}
+            </div>
           </div>
         </div>
       {/each}

@@ -27,7 +27,9 @@ const paths: Record<
   | 'search'
   | 'language'
   | 'info'
-  | 'install',
+  | 'install'
+  | 'arrowLeft'
+  | 'arrowRight',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -48,6 +50,8 @@ const paths: Record<
   search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   install: '<path d="M12 4v10m-4.5-4.5L12 14l4.5-4.5M5 19h14"/>',
+  arrowLeft: '<path d="M19 12H5m7-7-7 7 7 7"/>',
+  arrowRight: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {
