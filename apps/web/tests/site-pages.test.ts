@@ -207,7 +207,7 @@ describe('site pages', () => {
       'including commercial use, without attribution and without including any licence notice',
     )
     expect(html).toContain('No recordings ship')
-    expect(html).toContain('five recipes')
+    expect(html).toContain('Some recipes were analysed')
     expect(html).toContain('SIL Open Font License')
   })
 
