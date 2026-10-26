@@ -182,10 +182,13 @@ window` (`e2e/web/layout.spec.ts`).
     no tracking."
   - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open or drop a file** button (localized, including the owner-specified Simplified Chinese wording) with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
-    Hover or keyboard focus plays one 250 ms folder-opening animation and transitions
-    the background colour over 180 ms. Reduced motion keeps the colour transition
-    without icon movement. Acceptance (`e2e/web/home-layout.spec.ts`): `Home Open
-animates its folder once on hover and focus and keeps only colour under reduced motion`.
+    Hover or keyboard focus folds the front flap fully shut in 120 ms, then opens it
+    slowly over 520 ms with ease-out back to its resting, tilted-open shape (owner,
+    2026-10-26). The SVG flap transforms around its bottom edge, forming a clearly
+    closed folder before opening, and plays once per hover or keyboard focus. The
+    background colour transitions over 180 ms. Reduced motion keeps the colour
+    transition without icon movement. Acceptance (`e2e/web/home-layout.spec.ts`):
+    `Home Open quickly closes its folder then slowly opens once on hover and focus without motion when reduced`.
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text, Music ([music.md](music.md)). Cards wrap into fewer columns as the

@@ -296,7 +296,7 @@ test('Home card text never uses automatic hyphenation', async ({ page }) => {
     await expect(text).toHaveCSS('hyphens', 'manual')
 })
 
-test('Home Open animates its folder once on hover and focus and keeps only colour under reduced motion', async ({
+test('Home Open quickly closes its folder then slowly opens once on hover and focus without motion when reduced', async ({
   page,
 }) => {
   const button = page.getByRole('button', { name: /^Open or drop a file/ })
@@ -304,19 +304,50 @@ test('Home Open animates its folder once on hover and focus and keeps only colou
   await flap.evaluate((element) => {
     element.addEventListener('animationstart', () => {
       element.setAttribute('data-plays', String(Number(element.getAttribute('data-plays')) + 1))
-      const sample = () => {
-        const transform = getComputedStyle(element).transform
-        if (transform !== 'none' && new DOMMatrixReadOnly(transform).m42 !== 0)
-          element.setAttribute('data-moved', 'true')
-        if (element.getAnimations().length) requestAnimationFrame(sample)
-      }
-      requestAnimationFrame(sample)
+      element.getAnimations()[0].pause()
     })
   })
+  const shape = (time?: number) =>
+    flap.evaluate((element, time) => {
+      if (time !== undefined) element.getAnimations()[0].currentTime = time
+      const path = element as SVGGraphicsElement
+      const { x, y, height } = path.getBBox()
+      const transform = path
+        .ownerSVGElement!.getScreenCTM()!
+        .inverse()
+        .multiply(path.getScreenCTM()!)
+      const top = new DOMPoint(x, y).matrixTransform(transform)
+      const bottom = new DOMPoint(x, y + height).matrixTransform(transform)
+      return { tilt: (top.x - bottom.x) / height, height: bottom.y - top.y }
+    }, time)
+  const open = await shape()
+  expect(open.tilt).toBeGreaterThan(0.25)
+  const checkSequence = async () => {
+    await expect(flap).toHaveCSS('animation-duration', '0.64s')
+    await expect(flap).toHaveCSS('animation-iteration-count', '1')
+    expect((await shape(0)).tilt).toBeCloseTo(open.tilt, 3)
+    const closing = await shape(60)
+    const closed = await shape(120)
+    expect(Math.abs(closed.tilt)).toBeLessThan(0.01)
+    expect(closed.height).toBeGreaterThan(open.height * 1.2)
+    expect(closing.tilt).toBeGreaterThan(closed.tilt)
+    expect(closing.tilt).toBeLessThan(open.tilt)
+    const opening = await shape(240)
+    const later = await shape(400)
+    expect(opening.tilt).toBeGreaterThan(closed.tilt + 0.05)
+    expect(opening.tilt).toBeLessThan(open.tilt - 0.05)
+    expect(later.tilt).toBeGreaterThan(opening.tilt)
+    expect(later.tilt).toBeLessThan(open.tilt)
+    // Ease-out covers more distance in the first half of the slow opening.
+    expect((await shape(380)).tilt).toBeGreaterThan(open.tilt * 0.6)
+    expect((await shape(640)).tilt).toBeCloseTo(open.tilt, 3)
+    await flap.evaluate((element) =>
+      element.getAnimations().forEach((animation) => animation.finish()),
+    )
+  }
   const initial = await button.evaluate((element) => getComputedStyle(element).backgroundColor)
   await button.hover()
-  await expect(flap).toHaveCSS('animation-duration', '0.25s')
-  await expect(flap).toHaveCSS('animation-iteration-count', '1')
+  await checkSequence()
   await expect(button).not.toHaveCSS('background-color', initial)
   expect(
     await button.evaluate((element) => {
@@ -327,13 +358,8 @@ test('Home Open animates its folder once on hover and focus and keeps only colou
       }
     }),
   ).toEqual({ property: 'background-color, border-color', duration: [0.18, 0.18] })
-  await page.waitForTimeout(300)
-  await expect(flap).toHaveCSS('transform', 'none')
   await expect(flap).toHaveAttribute('data-plays', '1')
-  await expect(flap).toHaveAttribute('data-moved', 'true')
-  expect(await button.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(
-    0,
-  )
+  expect(await flap.evaluate((element) => element.getAnimations().length)).toBe(0)
   await button.evaluate((element) => {
     element.focus()
     element.blur()
@@ -341,19 +367,16 @@ test('Home Open animates its folder once on hover and focus and keeps only colou
   await page.mouse.move(1, 1)
   await page.keyboard.press('Tab')
   await page.keyboard.press('Shift+Tab')
-  await expect(flap).toHaveCSS('animation-duration', '0.25s')
+  await checkSequence()
   await expect(button).not.toHaveCSS('background-color', initial)
-  await page.waitForTimeout(300)
-  await expect(flap).toHaveCSS('transform', 'none')
   await expect(flap).toHaveAttribute('data-plays', '2')
   await button.evaluate((element) => element.blur())
   await expect(button).toHaveCSS('background-color', initial)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await button.hover()
   await expect(flap).toHaveCSS('animation-name', 'none')
-  await expect(flap).toHaveCSS('transform', 'none')
+  expect(await shape()).toEqual(open)
   await expect(button).not.toHaveCSS('background-color', initial)
-  await page.waitForTimeout(300)
   await expect(flap).toHaveAttribute('data-plays', '2')
 })
 
@@ -474,7 +497,7 @@ test('Home hidden items use a visible labelled pill in both themes', async ({ pa
       surface.remove()
       return { fill: style.backgroundColor, background }
     })
-    expect(colours.fill).toBe(colours.background)
+    await expect(trigger).toHaveCSS('background-color', colours.background)
     expect((await trigger.boundingBox())!.width).toBeGreaterThan(90)
     await trigger.hover()
     await expect(page.getByRole('group', { name: 'Document', exact: true })).toBeVisible()
