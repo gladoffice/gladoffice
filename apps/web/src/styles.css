@@ -1627,7 +1627,7 @@ h2 {
 .card-actions {
   position: absolute;
   top: -12px;
-  inset-inline-start: -6px;
+  inset-inline-start: -11px;
   display: flex;
 }
 .card-actions .icon-button {
