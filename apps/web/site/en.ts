@@ -82,9 +82,11 @@ export const en = {
   sourceOffersHeading: 'Source offers',
   mtxText:
     'The MicroType Express (MTX) decoder is under MPL-2.0. Its source is in the repository at {mtx}.',
-  trademarksHeading: 'Trademarks',
+  trademarksHeading: 'Statement',
   trademarksText:
-    'Microsoft Word, Excel, PowerPoint and other product names are trademarks of their respective owners. GladOffice is not affiliated with them.',
+    'GladOffice is an independent project. It is not affiliated with, endorsed by or sponsored by Microsoft, Adobe, Genspark or any other company or organization. Word, Excel, PowerPoint, PDF and other names mentioned are trademarks of their respective owners and are used only to describe file format compatibility.',
+  sourceStatementText:
+    'This project has not disassembled or reverse-engineered any proprietary, closed-source software. All external code and libraries it uses are free and open source, under permissive licences (such as MIT, Apache 2.0 and BSD) or weak copyleft licences (MPL 2.0); it uses no code under strong copyleft licences such as the GPL, AGPL or LGPL.',
   copyrightHeading: 'Copyright concerns',
   copyrightText:
     'If you have a copyright concern, please contact {email} with the item and the details so we can investigate.',

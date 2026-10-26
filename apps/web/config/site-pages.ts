@@ -190,6 +190,7 @@ function renderPage(
             ),
             h2('trademarksHeading'),
             p(text('trademarksText')),
+            p(text('sourceStatementText')),
             h2('copyrightHeading'),
             p(text('copyrightText', { email })),
           ]

@@ -188,7 +188,7 @@ describe('site pages', () => {
         'QuickJS',
         'Tesseract',
         'MPL-2.0',
-        'Microsoft Word',
+        'Microsoft',
         'Excel',
         'PowerPoint',
         'MP3',
