@@ -127,7 +127,7 @@ export const en = {
     'The documents you open, create and edit never leave your device. The list of recent files and the recovery copies that protect unsaved work are kept in your browser’s storage (IndexedDB). The offline cache holds only the app, templates and fonts, never your documents.',
   aiHeading: 'AI',
   aiText:
-    'AI is off by default. Only after you configure your own AI provider and press Send does content go, directly from your browser, to that provider, under its privacy policy. The same holds for the decision service (Jev through OpenRouter) if you choose it in the AI settings. There is no server of ours in between, and your keys stay on your device.',
+    'AI is off by default. Only after you configure your own AI provider and press Send does content go, directly from your browser, to that provider, under its privacy policy. There is no server of ours in between, and your keys stay on your device.',
   externalHeading: 'External content in documents',
   externalText:
     'Pictures that a document links from other sites are not loaded: GladOffice shows a placeholder or a link instead, so opening a document never contacts another site.',
@@ -142,7 +142,7 @@ export const en = {
     'The GladOffice browser extension is optional. It runs only on gladoffice.com, asks for a single permission (to talk to a program on your computer), collects nothing and sends nothing to the internet. It only passes messages between the GladOffice page and the GladOffice command-line tool on your computer, through which an AI tool you run yourself can read and edit the documents open in the page. Nothing connects until you allow it on the page; while a tool is connected the page says so, and you can disconnect at any time. The desktop app accepts the same connections, only from your own computer. What such a tool sends on to its AI provider is up to that tool and that provider.',
   desktopHeading: 'Desktop and mobile apps, command line',
   desktopText:
-    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The command-line tool makes no network requests of its own. The one exception is the optional AI decision service, which it uses only after you give it a key.',
+    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The command-line tool makes no network requests of its own.',
   changesHeading: 'Changes',
   changesText: 'When this page changes, we update the date at its end.',
   questionsHeading: 'Suggestions and questions',

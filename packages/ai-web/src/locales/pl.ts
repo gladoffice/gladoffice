@@ -48,15 +48,6 @@ export default {
   error_https: 'Własne punkty końcowe muszą używać HTTPS (lub HTTP na localhost).',
   error_endpointParts:
     'Punkt końcowy nie może zawierać danych logowania, parametrów zapytania ani fragmentu.',
-  decisionsTitle: 'Decyzje',
-  decisionsNote:
-    'Niektóre kroki wymagają wyboru zamiast pisania, na przykład dobrania odpowiedniego układu. Zajmuje się nimi Twój model czatu, chyba że wybierzesz Jev, model decyzyjny, przez OpenRouter.',
-  decisionsChatModel: 'Użyj modelu czatu',
-  decisionsJev: 'Jev przez OpenRouter',
-  openRouterKey: 'Klucz API OpenRouter',
-  help_jev:
-    'Prośby o podjęcie decyzji trafiają wtedy do openrouter.ai z tym kluczem, tylko gdy dany krok wymaga decyzji. Do tego klucza stosuje się powyższe ustawienie zapamiętywania.',
-  error_decisionsKey: 'Wpisz swój klucz API OpenRouter dla Jev.',
   instructionsTitle: 'Instrukcje',
   instructionsNote:
     'Stałe instrukcje, których AI przestrzega w jednym edytorze, na przykład formaty liczb lub zasady marki. Są zapisywane w tej przeglądarce i wysyłane z każdym żądaniem z tego edytora.',
@@ -73,8 +64,6 @@ export default {
   editor_design: 'Projekty, strony internetowe i aplikacje',
   editor_code: 'Kod i tekst',
   editor_music: 'Muzyka',
-  error_decisionsKeyRejected:
-    'OpenRouter odrzucił klucz używany do podejmowania decyzji przez Jev. Sprawdź klucz w ustawieniach AI.',
   rememberDesktop: 'Zapamiętaj moje klucze w systemowym pęku kluczy',
   rememberNoteDesktop:
     'Niezaznaczone: tylko w pamięci, usuwany po zamknięciu GladOffice lub przeładowaniu tego okna. Zaznaczone: przechowywany w systemowym pęku kluczy (Keychain w macOS, Menedżer poświadczeń w Windows, Secret Service w systemie Linux), dopóki go nie zapomnisz. Nigdy nie używaj wspólnego klucza.',
@@ -90,15 +79,6 @@ export default {
     'Nie udało się wyczyścić systemowego pęku kluczy. Usuń wpis GladOffice w aplikacji pęku kluczy.',
   help_customDesktop:
     'Używaj zaufanego punktu końcowego. Musi obsługiwać POST /chat/completions. Aplikacja desktopowa sama wysyła żądania, więc CORS nie ma zastosowania. HTTP jest dozwolone tylko dla localhost lub 127.0.0.1.',
-  decisionsNoteDesktop:
-    'Niektóre kroki wymagają wyboru zamiast pisania, na przykład dobrania odpowiedniego układu. Zajmuje się nimi Twój model czatu, chyba że wybierzesz Jev, model decyzyjny, przez OpenRouter lub TypeSafe.',
-  decisionsJevTypeSafe: 'Jev przez TypeSafe',
-  typeSafeKey: 'Klucz API TypeSafe',
-  help_jevTypeSafe:
-    'Prośby o podjęcie decyzji trafiają wtedy do api.typesafe.ai z tym kluczem, tylko gdy dany krok wymaga decyzji. Do tego klucza stosuje się powyższe ustawienie zapamiętywania.',
-  error_decisionsKeyTypeSafe: 'Wpisz swój klucz API TypeSafe dla Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe odrzucił klucz używany do podejmowania decyzji przez Jev. Sprawdź klucz w ustawieniach AI.',
   instructionsNoteApp:
     'Stałe instrukcje, których AI przestrzega w jednym edytorze, na przykład formaty liczb lub zasady marki. Są zapisywane w GladOffice na tym urządzeniu i wysyłane z każdym żądaniem z tego edytora.',
   instructionsSavedApp: 'Zapisano na tym urządzeniu.',

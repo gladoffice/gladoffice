@@ -151,8 +151,7 @@ The same as the desktop app ([ai.md](ai.md#desktop)), with two differences:
 - **Wording.** The settings panel words Remember and its messages for the device
   (`rememberMobile` and the other `*Mobile` strings: "this device's secure storage",
   "Clear GladOffice's storage in your device settings"), not for a desktop keychain app;
-  the custom endpoint's help says the app sends requests itself. Jev through TypeSafe is
-  offered as on the desktop.
+  the custom endpoint's help says the app sends requests itself.
 
 The CSP is the desktop's with the template, picture and font sites added (Templates,
 pictures and fonts, above). On Android the IPC uses the WebView's `postMessage`, not the

@@ -122,7 +122,7 @@ One line each; the details are in the spec named, and the open questions are in
 - By 2026-10-24: the Alpha release is the web app and PWA only, no desktop or mobile app; the
   launch does not wait for Dot; responsive v2 ships before launch; the LibreOffice
   converter ships, loaded on demand; the PDF editor is rewritten in Svelte before
-  launch; tooltips stay native `title`; Jev is not in the Alpha release; UI translations get no
+  launch; tooltips stay native `title`; UI translations get no
   native-speaker review.
 - 2026-10-24: no CC-BY assets anywhere (samples, sounds, pictures): CC0, public domain
   or no-restriction only.
@@ -187,6 +187,9 @@ One line each; the details are in the spec named, and the open questions are in
   (`/licenses`) states this and names GenOffice (by Genspark) as attribution. The former
   brand and the internal names GladOffice PDF and Artboard never appear in public
   notices or UI: their unreleased code is GladOffice code (Apache-2.0).
+- 2026-10-26: Jev (TypeSafe's decision model) is removed completely, from the app, the
+  desktop app, the CLI and MCP and the development tools; decisions are answered by the
+  user's own chat model only ([ai.md](ai.md), In-app agent, Decisions).
 
 ### Decided by the agent (change if you disagree)
 

@@ -46,15 +46,6 @@ export default {
     'लोकल HTTP एंडपॉइंट के लिए http://localhost या http://127.0.0.1 इस्तेमाल करें। ब्राउज़र की सुरक्षा नीति IPv6 HTTP को ब्लॉक करती है।',
   error_https: 'कस्टम एंडपॉइंट को HTTPS (या localhost पर HTTP) इस्तेमाल करना होगा।',
   error_endpointParts: 'एंडपॉइंट में क्रेडेंशियल, क्वेरी पैरामीटर या फ़्रैगमेंट नहीं हो सकते।',
-  decisionsTitle: 'निर्णय',
-  decisionsNote:
-    'कुछ चरणों में लिखने के बजाय चुनना होता है, जैसे कौन-सा लेआउट सही रहेगा। आपका चैट मॉडल ये निर्णय लेता है, जब तक आप OpenRouter के ज़रिए निर्णय लेने वाला मॉडल Jev नहीं चुनते।',
-  decisionsChatModel: 'चैट मॉडल इस्तेमाल करें',
-  decisionsJev: 'OpenRouter के ज़रिए Jev',
-  openRouterKey: 'OpenRouter API कुंजी',
-  help_jev:
-    'तब निर्णय के अनुरोध इस कुंजी के साथ openrouter.ai पर जाते हैं, केवल जब किसी चरण में निर्णय लेना ज़रूरी हो। कुंजी ऊपर दी गई याद रखने की सेटिंग के अनुसार रखी जाती है।',
-  error_decisionsKey: 'Jev के लिए अपनी OpenRouter API कुंजी डालें।',
   instructionsTitle: 'निर्देश',
   instructionsNote:
     'ऐसे स्थायी निर्देश जिन्हें AI किसी एक संपादक में मानता है, जैसे संख्या फ़ॉर्मैट या ब्रैंड के नियम। ये इस ब्राउज़र में सहेजे जाते हैं और उस संपादक के हर अनुरोध के साथ भेजे जाते हैं।',
@@ -71,8 +62,6 @@ export default {
   editor_design: 'डिज़ाइन, वेबसाइट और ऐप',
   editor_code: 'कोड और टेक्स्ट',
   editor_music: 'संगीत',
-  error_decisionsKeyRejected:
-    'OpenRouter ने Jev से निर्णय लेने के लिए कुंजी अस्वीकार कर दी। AI सेटिंग में कुंजी जाँचें।',
   rememberDesktop: 'अपनी कुंजियाँ सिस्टम कीचेन में याद रखें',
   rememberNoteDesktop:
     'अनचेक: कुंजी केवल मेमोरी में रहती है और GladOffice बंद होने या इस विंडो के रीलोड होने पर मिट जाती है। चेक: कुंजी सिस्टम कीचेन (macOS पर Keychain, Windows पर Credential Manager, Linux पर Secret Service) में तब तक रहती है जब तक आप उसे हटा नहीं देते। कभी भी साझा कुंजी इस्तेमाल न करें।',
@@ -87,15 +76,6 @@ export default {
     'सिस्टम कीचेन साफ़ नहीं हो सका। अपने कीचेन ऐप में GladOffice की प्रविष्टि हटाएँ।',
   help_customDesktop:
     'ऐसे एंडपॉइंट का इस्तेमाल करें जिस पर आपको भरोसा हो। उसे POST /chat/completions का समर्थन करना चाहिए। डेस्कटॉप ऐप अनुरोध खुद भेजता है, इसलिए CORS लागू नहीं होता। HTTP केवल localhost या 127.0.0.1 के लिए अनुमत है।',
-  decisionsNoteDesktop:
-    'कुछ चरणों में लिखने के बजाय चुनना होता है, जैसे कौन-सा लेआउट सही रहेगा। आपका चैट मॉडल ये निर्णय लेता है, जब तक आप OpenRouter या TypeSafe के ज़रिए निर्णय लेने वाला मॉडल Jev नहीं चुनते।',
-  decisionsJevTypeSafe: 'TypeSafe के ज़रिए Jev',
-  typeSafeKey: 'TypeSafe API कुंजी',
-  help_jevTypeSafe:
-    'तब निर्णय के अनुरोध इस कुंजी के साथ api.typesafe.ai पर जाते हैं, केवल जब किसी चरण में निर्णय लेना ज़रूरी हो। कुंजी ऊपर दी गई याद रखने की सेटिंग के अनुसार रखी जाती है।',
-  error_decisionsKeyTypeSafe: 'Jev के लिए अपनी TypeSafe API कुंजी डालें।',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe ने Jev से निर्णय लेने के लिए कुंजी अस्वीकार कर दी। AI सेटिंग में कुंजी जाँचें।',
   instructionsNoteApp:
     'ऐसे स्थायी निर्देश जिन्हें AI किसी एक संपादक में मानता है, जैसे संख्या फ़ॉर्मैट या ब्रैंड के नियम। ये इस डिवाइस पर GladOffice में सहेजे जाते हैं और उस संपादक के हर अनुरोध के साथ भेजे जाते हैं।',
   instructionsSavedApp: 'इस डिवाइस पर सहेजा गया।',

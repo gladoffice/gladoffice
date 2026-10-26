@@ -1,37 +1,104 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * One interface for steps that choose rather than write (docs/spec/ai.md, Decisions):
- * Jev when the user chose it (through OpenRouter, or TypeSafe's own API in the desktop
- * app), otherwise one forced tool call to the chat model. Answers have Jev's shapes
- * either way.
+ * one forced tool call to the user's chat model.
  */
 import { complete, ProviderError } from './client'
-import {
-  JEV_MODEL,
-  JEV_OPENROUTER_URL,
-  JEV_TYPESAFE_URL,
-  JevError,
-  assertQuestions,
-  callJev,
-  optionsOf,
-  type DecisionAnswers,
-  type DecisionQuestion,
-  type DecisionQuestions,
-  type DecisionResult,
-  type DecisionValue,
-} from './jev'
-import { AiConfigurationError, providerFetch, validateConfiguration } from './settings'
+import { validateConfiguration } from './settings'
 import type { AiConfiguration, ToolDefinition } from './types'
 
-export * from './jev'
+/** Text or structured data; sent as given. */
+export type DecisionValue = string | Record<string, unknown> | unknown[]
+export interface NoulQuestion {
+  type: 'noul'
+  instructions: DecisionValue
+  criteria?: { true?: string; false?: string }
+}
+export interface ChoiceQuestion<O extends string = string> {
+  type: 'choice'
+  instructions: DecisionValue
+  /** Each option with its description, or null. */
+  criteria: { readonly [K in O]: string | null }
+}
+export interface ScoreQuestion {
+  type: 'score'
+  instructions: DecisionValue
+  /** The levels, lowest first. */
+  criteria: readonly string[]
+}
+export type DecisionQuestion = NoulQuestion | ChoiceQuestion | ScoreQuestion
+export type DecisionQuestions = { readonly [id: string]: DecisionQuestion }
+
+export interface NoulAnswer {
+  type: 'noul'
+  /** 1 for yes, 0 for no. */
+  noul: number
+}
+export interface ChoiceAnswer<O extends string = string> {
+  type: 'choice'
+  choice: O
+  /** 1 for the chosen option, 0 for the others. */
+  probabilities: Record<O, number>
+}
+export interface ScoreAnswer {
+  type: 'score'
+  /** The chosen level, counted from 0. */
+  score: number
+  /** Level index to its description. */
+  legend?: Record<string, string>
+  /** Level index to its probability: 1 for the chosen level, 0 for the others. */
+  probabilities: Record<string, number>
+}
+export type AnswerOf<Q> = Q extends { type: 'noul' }
+  ? NoulAnswer
+  : Q extends { type: 'choice'; criteria: infer C }
+    ? ChoiceAnswer<Extract<keyof C, string>>
+    : ScoreAnswer
+export type DecisionAnswers<Q extends DecisionQuestions> = { [K in keyof Q]: AnswerOf<Q[K]> }
+export interface DecisionResult<Q extends DecisionQuestions> {
+  model: string
+  answers: DecisionAnswers<Q>
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+/** Options of a choice and levels of a score, in order. */
+export function optionsOf(question: DecisionQuestion): string[] {
+  if (question.type === 'choice') return Object.keys(question.criteria)
+  if (question.type === 'score') return question.criteria.map((_, i) => String(i))
+  return []
+}
+
+/** Well-formed questions: 1–255 options, 2–10 levels. */
+function validQuestions(questions: DecisionQuestions): boolean {
+  const entries = Object.entries(questions)
+  return (
+    entries.length > 0 &&
+    entries.every(([id, q]) => {
+      if (!id || !isObject(q) || q.instructions === undefined) return false
+      if (q.type === 'noul') return q.criteria === undefined || isObject(q.criteria)
+      if (q.type === 'choice') {
+        const n = isObject(q.criteria) ? Object.keys(q.criteria).length : 0
+        return n >= 1 && n <= 255
+      }
+      if (q.type === 'score')
+        return (
+          Array.isArray(q.criteria) &&
+          q.criteria.length >= 2 &&
+          q.criteria.length <= 10 &&
+          q.criteria.every((level) => typeof level === 'string')
+        )
+      return false
+    })
+  )
+}
 
 export interface DecideOptions {
   /** The configuration the user's action captured (getConfiguration). */
   configuration: AiConfiguration
   fetch?: typeof fetch
   signal?: AbortSignal
-  /** Waits before a Jev retry; replaced in tests. */
-  delay?: (ms: number, signal?: AbortSignal) => Promise<void>
 }
 
 const ANSWER_TOOL = 'answer'
@@ -136,18 +203,9 @@ async function decideWithModel<Q extends DecisionQuestions>(
   return { model: options.configuration.model, answers }
 }
 
-const PROVIDER_KIND = {
-  invalid: 'endpoint',
-  endpoint: 'endpoint',
-  'rate-limit': 'rate-limit',
-  overloaded: 'rate-limit',
-  network: 'network',
-} as const
-
 /**
  * Answer every question about `state` in one request. Errors are the chat client's:
- * `AiConfigurationError` for settings (a rejected OpenRouter key included) and
- * `ProviderError` for the request.
+ * `AiConfigurationError` for settings and `ProviderError` for the request.
  */
 export async function decide<const Q extends DecisionQuestions>(
   state: DecisionValue,
@@ -155,31 +213,7 @@ export async function decide<const Q extends DecisionQuestions>(
   options: DecideOptions,
 ): Promise<DecisionResult<Q>> {
   const configuration = validateConfiguration(options.configuration)
-  try {
-    assertQuestions(questions)
-  } catch {
+  if (!validQuestions(questions))
     throw new ProviderError('endpoint', 'The decision request was invalid.')
-  }
-  if (!configuration.decisions)
-    return decideWithModel(state, questions, { ...options, configuration })
-  const typeSafe = configuration.decisions.via === 'jev-typesafe'
-  try {
-    return await callJev({
-      url: typeSafe ? JEV_TYPESAFE_URL : JEV_OPENROUTER_URL,
-      apiKey: configuration.decisions.apiKey,
-      model: JEV_MODEL,
-      state,
-      questions,
-      fetch: options.fetch ?? providerFetch(),
-      ...(options.signal ? { signal: options.signal } : {}),
-      ...(options.delay ? { delay: options.delay } : {}),
-    })
-  } catch (error) {
-    if (!(error instanceof JevError)) throw error
-    if (error.kind === 'unauthorized')
-      throw new AiConfigurationError(
-        typeSafe ? 'decisionsKeyRejectedTypeSafe' : 'decisionsKeyRejected',
-      )
-    throw new ProviderError(PROVIDER_KIND[error.kind], error.message)
-  }
+  return decideWithModel(state, questions, { ...options, configuration })
 }

@@ -76,7 +76,7 @@ import type { DesignItems } from '../restyle/service'
 
 /**
  * Answers typed questions (docs/spec/ai.md, Decisions), or null when there is no answer;
- * may throw. The app's asks the user's configured provider (or Jev) with `decide()`.
+ * may throw. The app's asks the user's configured provider with `decide()`.
  */
 export type Decider = (
   state: DecisionValue,

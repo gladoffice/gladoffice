@@ -23,7 +23,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### In progress
 
 - [ ] Drop the old .gladoffice format; Home card format order per owner; .tsv and .midi save back, .midi hidden from the bubble (chore/drop-gladoffice) (2026-10-26)
-- [ ] Remove Jev completely (code, settings, desktop, CLI/MCP, site pages, specs) (owner, chore/drop-jev) (2026-10-26)
 
 ### Waiting on the owner
 
@@ -52,6 +51,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] Home's start bubbles: Docs `.docx .docm .dotx .dotm .doc .odt .rtf`, Sheets `.xlsx .xlsm .csv .tsv .xls .ods`, Slides `.pptx .glad .pptm .ppsx .ppt .odp`, Music `.musicxml .gladmusic .mid .mxl .abc`; `.midi` is an alias of `.mid` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] `.tsv` and `.midi` save back to themselves: Sheets File › Export TSV and workspace export `tsv` (active sheet, tab-separated, as Export CSV); Music writes MIDI as `.midi` for a score opened from `.midi` (owner, 2026-10-26) — spec: docs/spec/editors.md, docs/spec/music.md
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
+- [x] Jev (TypeSafe's decision model) removed completely: `packages/ai-web/src/jev.ts`, the settings dialog's Decisions section with its keys (14 UI keys in every language), the desktop's TypeSafe choice, the CLI and MCP opt-in (`packages/cli/src/decide.ts`), `packages/templates/tools/decide-roles.mjs`, the privacy-page sentences and their tests; decisions use the user's own chat model only, the CLI the rules; the phone AI-settings E2E (`narrow-shell-dialogs.spec.ts`) is updated and runs with the final E2E (owner, 2026-10-26) — spec: docs/spec/ai.md
 - [x] A tab whose document makes sound shows a speaker after its title: Music playback, Slides/Design clips (editing and Present) and effect sounds report through `EditorContext.onPlaying` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] The Music editor's toolbar library button draws Home's Music library icon from one shared source, `@gladoffice/music-library/icon` (owner, 2026-10-26) — spec: docs/spec/music.md
 - [x] Session recovery: early Home hash navigation stays selected while tabs restore; 485 web unit tests, 1 Chromium recovery E2E and web typecheck pass (2026-10-26) — spec: docs/spec/shell.md

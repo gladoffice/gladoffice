@@ -48,15 +48,6 @@ export default {
   error_https: 'Benutzerdefinierte Endpunkte müssen HTTPS verwenden (oder HTTP auf localhost).',
   error_endpointParts:
     'Der Endpunkt darf keine Anmeldedaten, Abfrageparameter oder Fragmente enthalten.',
-  decisionsTitle: 'Entscheidungen',
-  decisionsNote:
-    'Manche Schritte wählen etwas aus, statt Text zu schreiben, etwa ein passendes Layout. Ihr Chatmodell übernimmt diese Aufgaben, sofern Sie nicht Jev, ein Entscheidungsmodell, über OpenRouter wählen.',
-  decisionsChatModel: 'Chatmodell verwenden',
-  decisionsJev: 'Jev über OpenRouter',
-  openRouterKey: 'OpenRouter-API-Schlüssel',
-  help_jev:
-    'Entscheidungsanfragen gehen dann mit diesem Schlüssel an openrouter.ai, nur wenn ein Schritt eine Entscheidung benötigt. Die Option zum Merken des Schlüssels oben gilt auch für diesen Schlüssel.',
-  error_decisionsKey: 'Geben Sie Ihren OpenRouter-API-Schlüssel für Jev ein.',
   instructionsTitle: 'Anweisungen',
   instructionsNote:
     'Dauerhafte Anweisungen, denen die KI in einem Editor folgt, etwa Zahlenformate oder Markenregeln. Sie werden in diesem Browser gespeichert und mit jeder Anfrage aus diesem Editor gesendet.',
@@ -73,8 +64,6 @@ export default {
   editor_design: 'Designs, Websites und Apps',
   editor_code: 'Code und Text',
   editor_music: 'Musik',
-  error_decisionsKeyRejected:
-    'OpenRouter hat den Schlüssel für Jev-Entscheidungen abgelehnt. Prüfen Sie den Schlüssel in den KI-Einstellungen.',
   rememberDesktop: 'Schlüssel im System-Schlüsselbund merken',
   rememberNoteDesktop:
     'Nicht aktiviert: nur im Arbeitsspeicher, gelöscht beim Schließen von GladOffice oder Neuladen dieses Fensters. Aktiviert: im System-Schlüsselbund gespeichert (Keychain unter macOS, Anmeldeinformationsverwaltung unter Windows, Secret Service unter Linux), bis Sie den Schlüssel löschen. Verwenden Sie niemals einen gemeinsam genutzten Schlüssel.',
@@ -90,15 +79,6 @@ export default {
     'Der System-Schlüsselbund konnte nicht geleert werden. Löschen Sie den GladOffice-Eintrag in Ihrer Schlüsselbund-App.',
   help_customDesktop:
     'Verwenden Sie einen vertrauenswürdigen Endpunkt. Er muss POST /chat/completions unterstützen. Die Desktop-App sendet Anfragen selbst, daher gilt CORS nicht. HTTP ist nur für localhost oder 127.0.0.1 erlaubt.',
-  decisionsNoteDesktop:
-    'Manche Schritte wählen etwas aus, statt Text zu schreiben, etwa ein passendes Layout. Ihr Chatmodell übernimmt diese Aufgaben, sofern Sie nicht Jev, ein Entscheidungsmodell, über OpenRouter oder TypeSafe wählen.',
-  decisionsJevTypeSafe: 'Jev über TypeSafe',
-  typeSafeKey: 'TypeSafe-API-Schlüssel',
-  help_jevTypeSafe:
-    'Entscheidungsanfragen gehen dann mit diesem Schlüssel an api.typesafe.ai, nur wenn ein Schritt eine Entscheidung benötigt. Die Option zum Merken des Schlüssels oben gilt auch für diesen Schlüssel.',
-  error_decisionsKeyTypeSafe: 'Geben Sie Ihren TypeSafe-API-Schlüssel für Jev ein.',
-  error_decisionsKeyRejectedTypeSafe:
-    'TypeSafe hat den Schlüssel für Jev-Entscheidungen abgelehnt. Prüfen Sie den Schlüssel in den KI-Einstellungen.',
   instructionsNoteApp:
     'Dauerhafte Anweisungen, denen die KI in einem Editor folgt, etwa Zahlenformate oder Markenregeln. Sie werden in GladOffice auf diesem Gerät gespeichert und mit jeder Anfrage aus diesem Editor gesendet.',
   instructionsSavedApp: 'Auf diesem Gerät gespeichert.',

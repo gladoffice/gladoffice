@@ -129,7 +129,7 @@ export default {
     'Les documents que vous ouvrez, créez et modifiez ne quittent jamais votre appareil. La liste des fichiers récents et les copies de récupération qui protègent le travail non enregistré sont conservées dans le stockage de votre navigateur (IndexedDB). Le cache hors ligne contient uniquement l’application, les modèles et les polices, jamais vos documents.',
   aiHeading: 'IA',
   aiText:
-    'L’IA est désactivée par défaut. Le contenu n’est envoyé, directement de votre navigateur à votre fournisseur d’IA et selon sa politique de confidentialité, qu’après avoir configuré ce fournisseur et cliqué sur Envoyer. Il en va de même pour le service de décision (Jev via OpenRouter) si vous le choisissez dans les paramètres de l’IA. Aucun de nos serveurs ne sert d’intermédiaire et vos clés restent sur votre appareil.',
+    'L’IA est désactivée par défaut. Le contenu n’est envoyé, directement de votre navigateur à votre fournisseur d’IA et selon sa politique de confidentialité, qu’après avoir configuré ce fournisseur et cliqué sur Envoyer. Aucun de nos serveurs ne sert d’intermédiaire et vos clés restent sur votre appareil.',
   externalHeading: 'Contenu externe dans les documents',
   externalText:
     'Les images auxquelles un document renvoie sur d’autres sites ne sont pas chargées : GladOffice affiche un emplacement réservé ou un lien à la place. L’ouverture d’un document ne contacte donc jamais un autre site.',
@@ -144,7 +144,7 @@ export default {
     'L’extension de navigateur GladOffice est facultative. Elle fonctionne uniquement sur gladoffice.com, ne demande qu’une autorisation (communiquer avec un programme sur votre ordinateur), ne collecte rien et n’envoie rien sur Internet. Elle transmet uniquement des messages entre la page GladOffice et l’outil en ligne de commande GladOffice sur votre ordinateur, par lequel un outil d’IA que vous exécutez vous-même peut lire et modifier les documents ouverts dans la page. Aucune connexion n’est établie sans votre autorisation sur la page ; celle-ci signale toute connexion d’un outil et vous pouvez vous déconnecter à tout moment. L’application de bureau accepte les mêmes connexions, uniquement depuis votre propre ordinateur. Ce qu’un tel outil transmet à son fournisseur d’IA dépend de cet outil et de ce fournisseur.',
   desktopHeading: 'Applications de bureau et mobiles, ligne de commande',
   desktopText:
-    'Les applications de bureau et mobiles et l’outil en ligne de commande ne collectent rien. Dans les applications, l’IA fonctionne comme décrit ci-dessus, à ceci près que les requêtes partent de l’application plutôt que du navigateur et que les clés que vous choisissez de mémoriser sont conservées dans le stockage sécurisé du système. L’outil en ligne de commande n’effectue aucune requête réseau par lui-même. La seule exception est le service de décision d’IA facultatif, qu’il n’utilise qu’après que vous lui avez fourni une clé.',
+    'Les applications de bureau et mobiles et l’outil en ligne de commande ne collectent rien. Dans les applications, l’IA fonctionne comme décrit ci-dessus, à ceci près que les requêtes partent de l’application plutôt que du navigateur et que les clés que vous choisissez de mémoriser sont conservées dans le stockage sécurisé du système. L’outil en ligne de commande n’effectue aucune requête réseau par lui-même.',
   changesHeading: 'Modifications',
   changesText: 'Quand cette page change, nous mettons à jour la date qui figure à la fin.',
   questionsHeading: 'Suggestions et questions',

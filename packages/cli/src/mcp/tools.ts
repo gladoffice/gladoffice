@@ -505,7 +505,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the GladOffice template catalogue (repository checkout; any language): ids with name, category, size, pages, tags; the first hits with their page roles; the recommended hit when Jev decides (GLADOFFICE_DECISIONS=jev).',
+      'Search the GladOffice template catalogue (repository checkout; any language): ids with name, category, size, pages, tags; the first hits with their page roles.',
     positionals: [
       {
         key: 'query',
@@ -547,7 +547,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'write',
     description:
-      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from template_search, of the file's kind), else the file's own design. Pages without a role get one by Jev when configured, else by the rules. Replaces every page.",
+      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from template_search, of the file's kind), else the file's own design. Pages without a role get one by the rules. Replaces every page.",
     positionals: [{ key: 'file', description: 'path of the .glad document' }],
     options: [
       {

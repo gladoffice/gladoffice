@@ -46,15 +46,6 @@ export default {
     'لنقاط نهاية HTTP المحلية، استخدم http://localhost أو http://127.0.0.1. تحظر سياسة أمان المتصفح HTTP عبر IPv6.',
   error_https: 'يجب أن تستخدم نقاط النهاية المخصصة HTTPS (أو HTTP على localhost).',
   error_endpointParts: 'لا يمكن أن تحتوي نقطة النهاية على بيانات اعتماد أو معلمات استعلام أو جزء.',
-  decisionsTitle: 'القرارات',
-  decisionsNote:
-    'تتطلب بعض الخطوات الاختيار بدلًا من الكتابة، مثل تحديد التخطيط المناسب. يتولى نموذج المحادثة هذه الخطوات ما لم تختر Jev، وهو نموذج لاتخاذ القرارات، عبر OpenRouter.',
-  decisionsChatModel: 'استخدام نموذج المحادثة',
-  decisionsJev: 'Jev عبر OpenRouter',
-  openRouterKey: 'مفتاح API لـ OpenRouter',
-  help_jev:
-    'تُرسَل طلبات اتخاذ القرارات عندئذٍ إلى openrouter.ai باستخدام هذا المفتاح، فقط عندما تتطلب خطوة اتخاذ قرار. يخضع المفتاح لإعداد تذكّر المفتاح أعلاه.',
-  error_decisionsKey: 'أدخل مفتاح API الخاص بك لدى OpenRouter لاستخدام Jev.',
   instructionsTitle: 'التعليمات',
   instructionsNote:
     'تعليمات دائمة يتبعها الذكاء الاصطناعي في محرر واحد، مثل تنسيقات الأرقام أو قواعد العلامة التجارية. تُخزَّن في هذا المتصفح وتُرسل مع كل طلب من ذلك المحرر.',
@@ -71,8 +62,6 @@ export default {
   editor_design: 'التصاميم والمواقع والتطبيقات',
   editor_code: 'الكود والنص',
   editor_music: 'موسيقى',
-  error_decisionsKeyRejected:
-    'رفض OpenRouter المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
   rememberDesktop: 'تذكّر مفاتيحي في سلسلة مفاتيح النظام',
   rememberNoteDesktop:
     'غير محدد: في الذاكرة فقط، ويُمسح عند إغلاق GladOffice أو إعادة تحميل هذه النافذة. محدد: تُخزَّن في سلسلة مفاتيح النظام لديك (Keychain في macOS، وCredential Manager في Windows، وSecret Service في Linux) حتى تنساها. لا تستخدم مفتاحًا مشتركًا أبدًا.',
@@ -87,15 +76,6 @@ export default {
     'تعذّر مسح سلسلة مفاتيح النظام. احذف إدخال GladOffice في تطبيق سلسلة المفاتيح.',
   help_customDesktop:
     'استخدم نقطة نهاية تثق بها. يجب أن تدعم POST /chat/completions. يرسل تطبيق سطح المكتب الطلبات بنفسه، لذا لا ينطبق CORS. لا يُسمح بـ HTTP إلا لـ localhost أو 127.0.0.1.',
-  decisionsNoteDesktop:
-    'تتطلب بعض الخطوات الاختيار بدلًا من الكتابة، مثل تحديد التخطيط المناسب. يتولى نموذج المحادثة هذه الخطوات ما لم تختر Jev، وهو نموذج لاتخاذ القرارات، عبر OpenRouter أو TypeSafe.',
-  decisionsJevTypeSafe: 'Jev عبر TypeSafe',
-  typeSafeKey: 'مفتاح API لـ TypeSafe',
-  help_jevTypeSafe:
-    'تُرسَل طلبات اتخاذ القرارات عندئذٍ إلى api.typesafe.ai باستخدام هذا المفتاح، فقط عندما تتطلب خطوة اتخاذ قرار. يخضع المفتاح لإعداد تذكّر المفتاح أعلاه.',
-  error_decisionsKeyTypeSafe: 'أدخل مفتاح API الخاص بك لدى TypeSafe لاستخدام Jev.',
-  error_decisionsKeyRejectedTypeSafe:
-    'رفض TypeSafe المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
   instructionsNoteApp:
     'تعليمات دائمة يتبعها الذكاء الاصطناعي في محرر واحد، مثل تنسيقات الأرقام أو قواعد العلامة التجارية. تُخزَّن في GladOffice على هذا الجهاز وتُرسل مع كل طلب من ذلك المحرر.',
   instructionsSavedApp: 'تم الحفظ على هذا الجهاز.',
