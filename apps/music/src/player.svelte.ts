@@ -80,6 +80,8 @@ export class Player {
   private buffer: { track: Track; buffer: AudioBuffer } | null = null
   private track: Track | null = null
   private playback: Playback | null = null
+  /** Every score source until it ends, including one awaiting a render handover. */
+  private sources = new Set<AudioBufferSourceNode>()
   private requested = 0
   private playRequest = 0
   private failure: Error | null = null
@@ -375,12 +377,19 @@ export class Player {
     const playback = this.playback
     this.playback = null
     this.stopClicks(when)
-    for (const node of playback?.nodes ?? []) {
-      node.onended = null
+    // A handover stops only the current playback at the join. An immediate stop
+    // also cancels sources from earlier handovers that have not reached their join.
+    for (const node of when === undefined ? this.sources : (playback?.nodes ?? [])) {
+      node.onended = () => this.release(node)
       node.stop(when)
-      if (when === undefined) node.disconnect()
-      else node.onended = () => node.disconnect()
+      if (when === undefined) this.release(node)
     }
+  }
+
+  private release(node: AudioBufferSourceNode): void {
+    node.onended = null
+    node.disconnect()
+    this.sources.delete(node)
   }
 
   private node(buffer: AudioBuffer): AudioBufferSourceNode {
@@ -401,14 +410,15 @@ export class Player {
     // on a sample boundary of the context's clock, a little ahead, so later chunks join on it
     let at =
       Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
-    // Play with a count-in: its clicks first, the score after them
-    const lead = !handover && this.leadIn ? this.countIn(at) : 0
-    this.leadIn = false
-    at += lead
     if (handover) {
       seconds = wrapPosition(seconds + (at - context.currentTime), this.loop)
       this.silence(at)
-    } else this.silence()
+    } else {
+      this.silence()
+      // Schedule the new count-in after cancelling the previous playback's clicks.
+      if (this.leadIn) at += this.countIn(at)
+    }
+    this.leadIn = false
     const sr = track.sampleRate
     const total = track.left.length
     const loop = this.loop
@@ -458,13 +468,16 @@ export class Player {
     playback.nodes.push(node)
     playback.end = end
     this.watch(playback, node)
-    // nodes that have played are dropped
-    while (playback.nodes.length > 4) playback.nodes.shift()
   }
 
   private watch(playback: Playback, node: AudioBufferSourceNode): void {
+    this.sources.add(node)
     node.onended = () => {
-      if (this.playback !== playback || playback.nodes.at(-1) !== node) return
+      const last = playback.nodes.at(-1) === node
+      playback.nodes.splice(playback.nodes.indexOf(node), 1)
+      this.release(node)
+      if (this.playback !== playback || !last) return
+      this.stopClicks()
       const total = playback.track.left.length
       if (playback.end >= total) {
         // the piece ended
@@ -491,6 +504,7 @@ export class Player {
     let where = Math.max(0, Math.min(seconds, this.duration))
     if (this.loop) where = Math.max(this.loop.start, Math.min(where, this.loop.end - 1e-3))
     this.at = where
+    this.leadIn = false
     if (!this.playing || !this.context) return
     if (this.canPlay(where)) this.start(where)
     else {
@@ -554,7 +568,6 @@ export class Player {
   }
 
   private click(accent: boolean, when: number): void {
-    const context = this.context!
     this.clickBuffers ??= {
       true: this.clickBuffer(true),
       false: this.clickBuffer(false),
@@ -562,10 +575,10 @@ export class Player {
     const node = this.node(this.clickBuffers[`${accent}`])
     node.start(when)
     this.clickNodes.push({ node, when })
-    // nodes that have sounded are dropped
-    const now = context.currentTime
-    while (this.clickNodes.length > 64 && this.clickNodes[0]!.when < now - 1)
-      this.clickNodes.shift()
+    node.onended = () => {
+      node.disconnect()
+      this.clickNodes = this.clickNodes.filter((click) => click.node !== node)
+    }
   }
 
   private clickBuffer(accent: boolean): AudioBuffer {
@@ -621,6 +634,7 @@ export class Player {
     this.clickTimer = undefined
     this.clickNodes = this.clickNodes.filter(({ node, when: at }) => {
       if (when !== undefined && at < when) return true
+      node.onended = null
       node.stop()
       node.disconnect()
       return false
