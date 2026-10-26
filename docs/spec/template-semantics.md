@@ -900,6 +900,15 @@ Acceptance (`src/translation-fit-overflow-1.test.ts`): `overflow batch 1 layout 
 source and English text inside their HTML exports`. The batch report records the source and every
 shipped translation at 1280, 768 and 390 px.
 
+The overflow batch 2 layout pass repairs the 36 websites listed in
+`packages/templates/reports/translation-fit-overflow-2.md` in template JSON only.
+Content, translation records and type sizes stay unchanged; wrapping, flexible
+widths and content-sized groups keep the source and every shipped translation
+readable at 1280, 768 and 390 px. Acceptance:
+`overflow batch 2 source text fits every export width: website-halka-muslin-tide-g30275`
+(`src/overflow-2.test.ts`; the parameterized case covers all 36 report ids), followed by the translation-fit checker for each shipped
+language. The report names any layout that still needs a redesign.
+
 ## Imported website templates (TheGallery)
 
 Benthica (`website-benthica-tg06`, 2026-10-26) keeps all seventeen descent entries in

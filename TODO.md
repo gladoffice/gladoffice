@@ -12,6 +12,10 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
+- [ ] Flow export: drop the `.al-pin` scroll spacer and sticking under `prefers-reduced-motion: reduce` (blank bands on desktop in pin-scrub sites, e.g. website-kiln-tg27) (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md
+- [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
+- [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
 - [ ] 142 auto-layout templates overflow in their website/app export even in the original language (5,703 of the 5,806 remaining fit findings): layout fixes, not translation; list in packages/templates/reports/translation-fit.md (2026-10-26)
 - [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170`; the held source directory `../dot-b-extract/dB07-B10` is missing, so the owner needs to locate the file before application and 1280/768/390 fit checks (2026-10-26)
@@ -58,6 +62,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
 
+- [x] Website export overflow batch 2: repaired 36 layouts; all source exports and 222 shipped translation variants fit at 1280/768/390 without copy or type-size changes; one unrelated baseline run-policy failure recorded (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md — branch: fix/autolayout-overflow-2
 - [x] Music library: imported 231 ready-encoded classical pieces (top200 144, top500 87), kept the Canon (232 total), five exclusive period subcategories and all UI languages; existing conversion issues remain recorded for owner listening (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: two new Genres styles, Rock and indie pop (`rock-indie`) and Children's (`kids`), each with an original piece by Claude Opus 5.5 xhigh ("Sunburst Sprint", 2:13; "Jellybean Jamboree", 1:39), added with `import.ts --add` (the library as it stands, no re-import); style labels translated in all 19 languages, piece names and descriptions in fr/zh/es/ja/ko, zh-TW generated (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: classical rows show the composer once and keep the public-domain source summary in the name tooltip (2026-10-26) — spec: docs/spec/music-library.md
