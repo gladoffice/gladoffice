@@ -59,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Responsive export overflow batch 4: 35 website layouts repaired without changing copy or base type sizes; all 251 source/translation variants fit at 1280/768/390 (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-4.md
 - [x] Music library: imported 231 ready-encoded classical pieces (top200 144, top500 87), kept the Canon (232 total), five exclusive period subcategories and all UI languages; existing conversion issues remain recorded for owner listening (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: classical rows show the composer once and keep the public-domain source summary in the name tooltip (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: the Author facet discovers model names, groups human composers under Not AI, and combines counted selections with search and other filters; labels in all 21 languages (2026-10-26) — spec: docs/spec/music-library.md

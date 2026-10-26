@@ -894,6 +894,12 @@ The 2026-10-26 library pass records the remaining export layout failures in
 `packages/templates/reports/translation-fit.md`. They remain check failures for the
 layout follow-up in `TODO.md`.
 
+The fourth repair batch keeps the existing copy, type sizes and visual treatment.
+Reading groups fill their available columns, wrap when necessary and grow with text;
+navigation and footer placement must work in either reading direction. Acceptance
+(`src/translation-fit.test.ts`): `repaired websites keep source and translated text
+inside every export width`.
+
 ## Imported website templates (TheGallery)
 
 Benthica (`website-benthica-tg06`, 2026-10-26) keeps all seventeen descent entries in
