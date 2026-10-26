@@ -457,19 +457,39 @@ without it every element shows its final state.
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Pin (`timeline.pins`)       | the section in `.al-pin` (its scroll length `d px + dv vh` as content after it, `::after`), `position: sticky; top: 0`                     | no pin: the section scrolls                      |
 | Pinned scrubs (`s.pin`)     | progress = how far the wrapper has scrolled past its section's top margin over its scroll length; the step's slice of it, as designed      | final state                                      |
-| Page scrubs, scroll values | the design window moved with the step's section (`data-al-y`: its designed top)                                                          | final state                                      |
+| Section scrubs, scroll values | the design window moved with the step's section (`data-al-y`: its designed top)                                                          | final state                                      |
 | Scroll theme (page colour)  | as page scrubs; the colour is taken when its window ends                                                                                  | the same                                         |
 | Sticking (`s.stick`, sticky stack) | `position: sticky` at the designed offset (`.al-stick`, `--stick`)                                                               | scrolls                                          |
 | Parallax (`timeline.scroll`) | the band's own `ViewTimeline` where supported (fine pointer), else its live box each frame; touch: half the move                         | tablet: as desktop; phone: off                   |
 | h-scroll                     | as a pinned scrub                                                                                                                       | start state; the row is a swipe row (Mobile patterns) |
 
 - Reveal reads each element's live box (responsive-web.md › Motion).
+- A `scroll-scrub` with `over: page` uses the live CSS page's scroll range, like a
+  page scroll value. This keeps a native instrument tape in step with its numeric HUD
+  without script layout or pin spacers. Acceptance: `page scrubs use the live CSS page
+  range` (`animation/flow-scroll.test.ts`) and `a page scrub compiles a whole-page
+  window` (`animation/web4.test.ts`). Whole-page instrument scrubs and values continue
+  to follow user scrolling at every width and in reduced motion; automatic entrances,
+  loops and parallax remain off there.
+  Acceptance: `Benthica shows the depth tape and sonar captions while reading a chapter`
+  (`e2e/web/gallery-benthica.spec.ts`). Without script their stored final reference
+  stays readable.
+- Whole-page values and scrubs may provide `ElementAnimation.anchors`, an array of
+  `[elementId, progress]` pairs. Each anchor is the live element's vertical centre
+  crossing 55% of the viewport; interpolation is piecewise between those readings.
+  This keeps a shortened log's instruments at its actual recorded depths, including
+  translated cards whose heights differ. Script reads boxes and updates text or
+  transforms only. Native saving validates and preserves these anchors
+  (`a saved site preserves valid instrument anchors and drops malformed anchors`,
+  `export/gladoffice-file.test.ts`). Acceptance: `page instruments interpolate their
+  live content anchors`
+  (`animation/flow-scroll.test.ts`).
 - Scroll values update their existing numeric text node without replacing styled runs.
-  A fixed HUD uses the page's scroll position and actual CSS height; below desktop it
-  shows its final reading. Acceptance: `page counts reach their final value at the end
-  of the live CSS page`, `fixed HUD counts follow page scroll and return to the final
-  reading below desktop` (`animation/flow-scroll.test.ts`) and `scrolling Benthica
-  changes the archived depth reading` (`e2e/web/gallery-benthica.spec.ts`).
+  A whole-page HUD uses the page's scroll position and actual CSS height at every
+  width. Acceptance: `page counts reach their final value at the end of the live CSS
+  page`, `fixed HUD counts follow page scroll and return to the final reading below
+  desktop` (`animation/flow-scroll.test.ts`) and `scrolling Benthica changes the
+  archived depth reading` (`e2e/web/gallery-benthica.spec.ts`).
 - Acceptance: `export/html/flow-runtime.test.ts` (no layout writes); in a browser (review
   harness), a pinned section of a converted flagship plays frame for frame as the fixed
   export at 1440.

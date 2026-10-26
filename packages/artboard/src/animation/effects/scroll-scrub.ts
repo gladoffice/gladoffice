@@ -11,7 +11,7 @@ export const scrollScrub: MotionEffect = {
   duration: 1000,
   easing: 'linear',
   // `from` and `to`: shares of the band's passage (inside a pin: of the pin; `to` 1 there)
-  params: { of: 'fade', from: 0, to: 0.5 },
+  params: { of: 'fade', from: 0, to: 0.5, over: 'section' },
   reduced: 'none',
   pptx: null,
   video: 'scroll progress is a function of the frame time in a scripted scroll',

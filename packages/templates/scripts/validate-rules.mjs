@@ -912,6 +912,20 @@ function checkElement(errors, el, W, H, path, cat) {
       ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
+      (a.anchors !== undefined &&
+        !(
+          Array.isArray(a.anchors) &&
+          a.anchors.every(
+            (x) =>
+              Array.isArray(x) &&
+              x.length === 2 &&
+              typeof x[0] === 'string' &&
+              x[0].length > 0 &&
+              Number.isFinite(x[1]) &&
+              x[1] >= 0 &&
+              x[1] <= 1,
+          )
+        )) ||
       !validParams(a.params) ||
       (a.easing !== undefined && !EASINGS.has(a.easing) && !STEPS_EASING.test(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||

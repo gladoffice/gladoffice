@@ -73,6 +73,53 @@ describe('scroll motion on a CSS-laid-out page', () => {
     window.dispatchEvent(new Event('resize'))
     expect(label.textContent).toBe('DEPTH 0 m')
   })
+  it('page scrubs use the live CSS page range', () => {
+    const { page, anim } = setup(
+      [{ id: 'x', duration: 1000, kf: [{}], over: 'page', w: [0, 0, 9000, -1] }],
+      '',
+      true,
+    )
+    page.getBoundingClientRect = () => ({ top: -50, height: innerHeight + 100 }) as DOMRect
+    window.dispatchEvent(new Event('resize'))
+    expect(anim.currentTime).toBe(500)
+    page.getBoundingClientRect = () => ({ top: -100, height: innerHeight + 100 }) as DOMRect
+    window.dispatchEvent(new Event('resize'))
+    expect(anim.currentTime).toBe(1000)
+    width = 768
+    page.getBoundingClientRect = () => ({ top: -50, height: innerHeight + 100 }) as DOMRect
+    window.dispatchEvent(new Event('resize'))
+    expect(anim.currentTime).toBe(500)
+  })
+
+  it('page instruments interpolate their live content anchors', () => {
+    const { page } = setup(
+      [
+        {
+          id: 'x',
+          duration: 1000,
+          count: { number: '100', frames: ['0', '50', '100'], over: 'page' },
+          anchors: [
+            ['a', 0],
+            ['b', 1],
+          ],
+          w: [0, 0, 9000, -1],
+        },
+      ],
+      '100<i data-el-id="a"></i><i data-el-id="b"></i>',
+      true,
+    )
+    for (const [id, y] of [
+      ['a', -50],
+      ['b', 50],
+    ] as const) {
+      const el = page.querySelector<HTMLElement>(`[data-el-id="${id}"]`)!
+      el.getBoundingClientRect = () => ({ top: innerHeight * 0.55 + y, height: 0 }) as DOMRect
+    }
+    width = 390
+    window.dispatchEvent(new Event('resize'))
+    expect(page.querySelector('[data-el-id="x"]')!.textContent).toBe('50')
+  })
+
   it('follows the breakpoint when the window is resized', () => {
     width = 390
     const { anim } = setup([{ id: 'x', duration: 1000, kf: [{}], w: [0, 0, 100, 0] }])

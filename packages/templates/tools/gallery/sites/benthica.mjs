@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // TheGallery/benthica: native, responsive chapters and motion; pictures are build-time stills.
 import { animate, picture, walk } from '../kit.mjs'
-import { shape, text } from './_g4.mjs'
+import { line, shape, text } from './_g4.mjs'
 import { applyReplacements } from '../core.mjs'
 import { inlineAssetsForRender, withRenderPage } from '../../lib/browser.mjs'
 
@@ -218,6 +218,40 @@ const LOGS = [
   },
 ]
 
+function waterColor(depth) {
+  const ramp = [
+    [0, 15, 126, 138],
+    [60, 13, 105, 122],
+    [150, 11, 75, 98],
+    [250, 10, 59, 92],
+    [420, 8, 44, 72],
+    [650, 6, 32, 55],
+    [900, 5, 23, 41],
+    [1200, 4, 15, 29],
+    [1600, 3, 10, 20],
+    [2100, 2, 6, 13],
+    [2800, 1, 4, 9],
+    [3600, 1, 2, 5],
+    [4800, 0, 1, 3],
+    [6200, 0, 0, 1],
+    [8000, 0, 0, 0],
+  ]
+  const next = ramp.findIndex(([d]) => d >= depth)
+  const a = ramp[Math.max(0, next - 1)]
+  const b = next < 0 ? ramp.at(-1) : ramp[next]
+  const mix = next < 0 ? 1 : Math.max(0, (depth - a[0]) / (b[0] - a[0] || 1))
+  return (
+    '#' +
+    a
+      .slice(1)
+      .map((c, i) =>
+        Math.round(c + (b[i + 1] - c) * mix)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  )
+}
 function chapterNav(active) {
   const g = base('chapter-nav', 900, 44)
   g.role = 'nav'
@@ -257,7 +291,7 @@ function header() {
       'hud-top-ground',
       {
         type: 'linear',
-        angle: 90,
+        angle: 180,
         stops: [
           { offset: 0, color: 'rgba(0, 2, 5, 0.55)' },
           { offset: 1, color: 'rgba(0, 2, 5, 0)' },
@@ -288,7 +322,9 @@ function header() {
   return g
 }
 function telemetry(from, to, tempFrom, tempTo, metFrom, metTo) {
-  const panelWidth = to >= 1000 ? 280 : 228.7
+  const digits = to.toLocaleString('en-US', { minimumFractionDigits: 1 }).length
+  const panelWidth = 225.3 + Math.max(0, digits - 6.4) * 17.76
+  const phoneWidth = 188.2 + Math.max(0, digits - 6.4) * 12.96
   const g = base('hud-instruments', panelWidth, 147.5)
   Object.assign(g, {
     x: 1414.4 - panelWidth,
@@ -296,32 +332,69 @@ function telemetry(from, to, tempFrom, tempTo, metFrom, metTo) {
     role: 'collection',
     layout: { ...absolute, pin: 'stay', constraints: { h: 'right', v: 'top' } },
   })
-  g.autoLayout = { ...stack(p(14, 16, 12, 19), 4), align: 'stretch' }
+  g.autoLayout = { ...stack(p(18.9, 18, 17.3, 19.2), 4.48), align: 'stretch' }
   g.responsive = {
     phone: {
-      x: 1201.6,
+      x: 1421.6 - phoneWidth,
       y: 54.4,
-      width: 220,
+      width: phoneWidth,
       height: 112.6,
-      autoLayout: { padding: p(10, 12, 9, 16), gap: 3 },
+      autoLayout: { padding: p(13.3, 14.8, 11.7, 16), gap: 2.88 },
     },
   }
   const bg = shape(
     'hud-instruments-ground',
     { x: 0, y: 0, width: panelWidth, height: 147.5 },
-    { fill: 'rgba(0, 3, 7, 0.6)', deco: 'ground', layout: absolute },
+    {
+      fill: 'rgba(0, 3, 7, 0.42)',
+      deco: 'ground',
+      layout: absolute,
+      responsive: { phone: { hidden: true } },
+    },
   )
   const spine = shape(
     'hud-spine',
     { x: panelWidth - 2, y: 0, width: 2, height: 147.5 },
     {
       fill: '#9fc3cf',
+      responsive: { phone: { height: 112.6 } },
       opacity: 0.35,
       deco: 'divider',
-      layout: { ...absolute, constraints: { h: 'right', v: 'top-bottom' } },
+      layout: { ...absolute, constraints: { h: 'right', v: 'top' } },
     },
   )
-  g.children = [bg, spine]
+  const progress = shape(
+    'hud-progress',
+    { x: panelWidth - 2, y: 0, width: 2, height: (147.5 * to) / 10911 },
+    {
+      path: 'M50 0 L50 100',
+      stroke: BRIGHT,
+      strokeWidth: 2,
+      fill: 'transparent',
+      deco: 'accent',
+      layout: { ...absolute, constraints: { h: 'right', v: 'top' } },
+      responsive: { phone: { height: (112.6 * to) / 10911 } },
+    },
+  )
+  animate(progress, 'scroll-scrub', {
+    trigger: 'scroll',
+    params: { of: 'draw-on', 'of.fill': 0, over: 'page' },
+    easing: 'linear',
+  })
+  g.children = [
+    bg,
+    {
+      ...bg,
+      height: 112.6,
+      layout: { ...absolute, constraints: { h: 'left-right', v: 'top' } },
+      id: 'hud-instruments-ground-phone',
+      fill: 'rgba(0, 3, 7, 0.6)',
+      hidden: true,
+      responsive: { phone: { hidden: false } },
+    },
+    spine,
+    progress,
+  ]
   for (const [key, label, value, start, unit, size] of [
     ['depth', 'DEPTH', to.toLocaleString('en-US', { minimumFractionDigits: 1 }), from, 'M', 29.6],
     [
@@ -339,92 +412,205 @@ function telemetry(from, to, tempFrom, tempTo, metFrom, metTo) {
     ['elapsed', 'M.E.T.', `T+${metTo}:00`, metFrom, '', 15.2],
   ]) {
     const row = base(`hud-${key}-row`, 193, size * 1.3)
-    row.autoLayout = { ...stack(p(0, 0, 0, 0), 7, 'row'), align: 'center', justify: 'end' }
+    row.autoLayout = { ...stack(p(0, 0, 0, 0), 7, 'row'), align: 'end', justify: 'end' }
     row.responsive = { phone: { autoLayout: { gap: 5 } } }
     row.layout = fill
     const number = txt(
       `hud-${key}`,
       value,
-      key === 'depth' ? 136 : key === 'elapsed' ? 122 : 86,
+      key === 'depth' ? Math.max(6.4, digits) * 17.76 : key === 'elapsed' ? 113 : 62,
       size,
       'stat',
       {
         align: 'right',
+        wrap: false,
         color: BRIGHT,
         fontWeight: key === 'depth' ? 600 : 500,
-        layout: { width: 'fill', height: 'hug' },
-        responsive: { phone: { fontSize: key === 'depth' ? 21.6 : 12.8 } },
+        layout: { width: 'fixed', height: 'hug' },
+        responsive: {
+          tablet: { fontSize: size },
+          phone: {
+            fontSize: key === 'depth' ? 21.6 : 12.8,
+            width: key === 'depth' ? Math.max(6.4, digits) * 12.96 : key === 'elapsed' ? 94 : 52,
+          },
+        },
       },
     )
     // Page-wise interpolation is our shared scroll-value effect, without a pin spacer.
     animate(number, 'scroll-value', { trigger: 'scroll', params: { from: start, over: 'page' } })
     row.children = [
-      txt(`hud-${key}-label`, label, 54, 9.6, 'stat-label', {
+      txt(`hud-${key}-label`, label, 38, 9.6, 'stat-label', {
         align: 'right',
+        wrap: false,
         letterSpacing: 0.24,
-        responsive: { phone: { width: 45, fontSize: 8.8 } },
+        opacity: key === 'depth' ? 1 : 0.66,
+        responsive: { phone: { width: 38 } },
       }),
       number,
     ]
     if (unit)
       row.children.push(
-        txt(`hud-${key}-unit`, unit, 26, 9.6, 'label', {
+        txt(`hud-${key}-unit`, unit, 15, 9.6, 'label', {
           letterSpacing: 0.14,
-          responsive: { phone: { width: 21, fontSize: 8.8 } },
+          wrap: false,
+          opacity: 0.66,
+          responsive: { phone: { width: 15 } },
         }),
       )
     g.children.push(row)
   }
   return g
 }
-function depthTape() {
+function depthTape(from, to) {
   const g = base('depth-tape', 76, 900)
   g.role = 'chart'
-  g.layout = { ...absolute, pin: 'stay', constraints: { h: 'left', v: 'top' } }
+  g.layout = { ...absolute, pin: 'stay', constraints: { h: 'left', v: 'top-bottom' } }
   g.responsive = { phone: { hidden: true } }
-  // Native strokes and labels replace the site's canvas tape; no text is baked into art.
-  for (let i = 0; i < 40; i++) {
-    const major = i % 10 === 0
-    g.children.push(
-      shape(
-        `tape-tick-${i}`,
-        { x: 62 - (major ? 18 : 7), y: 450 + i * 11.5, width: major ? 18 : 7, height: 1 },
-        { fill: ICE, opacity: major ? 0.55 : 0.3, deco: 'divider' },
-      ),
-    )
-    if (major)
-      g.children.push(
-        txt(`tape-label-${i}`, String(i * 10), 29, 9, 'label', {
-          x: 11,
-          y: 444 + i * 11.5,
-          align: 'right',
-          opacity: 0.6,
-        }),
-      )
-  }
-  g.children.push(
+  const low = Math.max(0, Math.floor((from - 500) / 10) * 10)
+  const high = Math.min(10910, to + 500)
+  const track = base('tape-track', 76, (high - low) * 1.15 + 20)
+  track.y = 450 + (low - to) * 1.15
+  track.layout = { ...absolute, constraints: { h: 'left', v: 'center' } }
+  // Stored geometry is the final chapter reference; normal desktop motion starts at from.
+  const y = (m) => (m - low) * 1.15
+  track.children.push(
     shape(
       'tape-baseline',
-      { x: 62, y: 450, width: 1, height: 450 },
+      { x: 62, y: y(low), width: 1, height: y(high) - y(low) },
       { fill: ICE, opacity: 0.34, deco: 'divider' },
     ),
   )
-  g.children.push(
+  const ticks = { major: [], mid: [], minor: [] }
+  for (let m = low; m <= high; m += 10) {
+    const major = m % 100 === 0
+    const mid = m % 50 === 0
+    const w = major ? 18 : mid ? 12 : 7
+    const yy = Math.round((y(m) * 100000) / track.height) / 1000
+    ticks[major ? 'major' : mid ? 'mid' : 'minor'].push(
+      `M${((62 - w) * 100) / 76} ${yy} L${(62 * 100) / 76} ${yy}`,
+    )
+    if (major)
+      track.children.push(
+        txt(`tape-label-${m}`, String(m), 40, 9, 'label', {
+          x: 0,
+          y: y(m) - 5.85,
+          align: 'right',
+          opacity: 0.66,
+        }),
+      )
+  }
+  for (const [kind, paths] of Object.entries(ticks))
+    track.children.unshift(
+      shape(
+        `tape-${kind}-ticks`,
+        { x: 0, y: 0, width: 76, height: track.height },
+        {
+          path: paths.join(' '),
+          fill: 'transparent',
+          stroke: ICE,
+          strokeWidth: kind === 'major' ? 1.4 : 1,
+          opacity: kind === 'major' ? 0.72 : kind === 'mid' ? 0.5 : 0.3,
+          deco: 'drawing',
+        },
+      ),
+    )
+  for (const m of [200, 1000, 4000, 6000])
+    if (m >= low && m <= high)
+      track.children.push(
+        shape(
+          `tape-zone-${m}`,
+          { x: 38, y: y(m), width: 24, height: 1.6 },
+          { fill: BIO, opacity: 0.75, deco: 'divider' },
+        ),
+      )
+  for (const m of [612, 1210, 2507, 4050])
+    if (m >= low && m <= high)
+      track.children.push(
+        shape(
+          `tape-contact-${m}`,
+          { x: 58.6, y: y(m) - 4.4, width: 6.8, height: 8.8 },
+          { path: 'M0 50 L50 0 L100 50 L50 100 Z', fill: BIO, opacity: 0.8, deco: 'drawing' },
+        ),
+      )
+  if (to === 10911) {
+    track.children.push(
+      shape(
+        'tape-floor',
+        { x: 36, y: y(10911), width: 26, height: 2 },
+        { fill: '#ffe9c4', opacity: 0.8, deco: 'divider' },
+      ),
+    )
+    for (let i = 0; i < 6; i++)
+      track.children.push(
+        line(
+          `tape-floor-hatch-${i}`,
+          38 + i * 4,
+          y(10911) + 3,
+          34 + i * 4,
+          y(10911) + 9,
+          '#ffe9c4',
+          1,
+          { opacity: 0.4, deco: 'drawing' },
+        ),
+      )
+  }
+  animate(track, 'scroll-scrub', {
+    trigger: 'scroll',
+    params: { of: 'path', over: 'page' },
+    easing: 'linear',
+  })
+  track.animation.path = `M0 ${(to - from) * 1.15} L0 0`
+  const index = base('tape-index', 76, 10)
+  index.y = 445
+  index.layout = { ...absolute, constraints: { h: 'left', v: 'center' } }
+  index.children = [
     shape(
-      'tape-index',
-      { x: 66, y: 445, width: 8, height: 10 },
-      { path: 'M0 0 L100 50 L0 100 Z', fill: BRIGHT, deco: 'drawing' },
+      'tape-index-arrow',
+      { x: 66, y: 0, width: 8, height: 10 },
+      { path: 'M0 0 L100 50 L0 100 Z', fill: BRIGHT, opacity: 0.95, deco: 'drawing' },
     ),
-  )
+    shape(
+      'tape-index-line',
+      { x: 32, y: 5, width: 34, height: 1.2 },
+      { fill: BRIGHT, opacity: 0.7, deco: 'divider' },
+    ),
+  ]
+  g.children = [track, index]
+  return g
+}
+function sonar(id, label) {
+  const g = base(`sonar-${id}`, 1440, 240)
+  g.x = 0
+  g.y = 70
+  g.layout = { ...absolute, constraints: { h: 'left-right', v: 'top' } }
+  g.responsive = { phone: { y: 228 } }
+  g.children = [
+    txt(`sonar-${id}-label`, label, 1440, 11.52, 'label', {
+      y: 110,
+      align: 'center',
+      color: BIO,
+      letterSpacing: 0.24,
+      layout: { ...absolute, constraints: { h: 'left-right', v: 'top' } },
+      responsive: { phone: { fontSize: 9.92, y: 0 } },
+    }),
+  ]
+  animate(g, 'ripple-ring', {
+    duration: 1800,
+    order: 10,
+    params: { rings: 3, gap: 160, radius: 5280, line: 1, color: BIO },
+  })
   return g
 }
 function hero() {
   const g = pagePadding(base('surface'), 282.1, 126)
   g.role = 'section'
-  g.layout = { ...g.layout, minHeight: 900 }
-  g.autoLayout.gap = 25.6
-  g.responsive.tablet.autoLayout.padding = p(260, 32, 126, 92)
-  g.responsive.phone.autoLayout.padding = p(228, 18.4, 185, 18.4)
+  g.layout = { ...g.layout, height: 'fixed' }
+  g.autoLayout.justify = 'end'
+  g.autoLayout.padding = p(0, 64, 141.75)
+  g.autoLayout.gap = 28.8
+  g.responsive.tablet.autoLayout.padding = p(0, 32, 126, 92)
+  g.responsive.phone.autoLayout.padding = p(0, 18.4, 185.7, 18.4)
+  g.responsive.phone.height = 844
   g.responsive.phone.autoLayout.gap = 25.6
   const sea = picture(
     'benthica-surface.webp',
@@ -435,32 +621,32 @@ function hero() {
     trigger: 'scroll',
     params: { opacity: 0.1, scale: 1, y: 0, over: 1.2 },
   })
-  const title = txt('surface-title', 'BENTHICA', 1000, 131.2, 'title', {
+  const title = txt('surface-title', 'BENTHICA', 1000, 136.8, 'title', {
     layout: { width: 'fixed', height: 'hug', margin: p(0, 0, 0, -6.56) },
     fontWeight: 800,
     fontStretch: 125,
     lineHeight: 0.95,
     letterSpacing: 0.045,
     color: '#f2fbfb',
-    responsive: { tablet: { fontSize: 80 }, phone: { fontSize: 48.36 } },
+    responsive: { tablet: { fontSize: 72.96 }, phone: { fontSize: 48.36 } },
   })
   const intro = txt(
     'surface-intro',
     'The complete descent log of research submersible VELA — Dive 47, surface to the floor of the Cassiel Deep. 10,911 meters. Two crew. One viewport. Past a thousand meters, every light is made by something alive.',
-    594,
-    19.52,
+    554,
+    17.92,
     'body',
     {
       fontWeight: 420,
       lineHeight: 1.66,
       color: '#eaf6f6',
-      responsive: { phone: { fontSize: 16.32 } },
+      responsive: { tablet: { fontSize: 16.32, width: 505 }, phone: { fontSize: 16.32 } },
     },
   )
   const button = base('begin-descent', 193, 37.2)
-  button.autoLayout = stack(p(10, 18, 10, 18))
+  button.autoLayout = stack(p(11.25, 20.25, 11.25, 20.25))
   button.responsive = { phone: { autoLayout: { padding: p(0, 18, 0, 18) } } }
-  button.layout = { width: 'hug', height: 'hug', margin: p(15, 0, 0, 0) }
+  button.layout = { width: 'hug', height: 'hug', margin: p(18, 0, 0, 0) }
   button.children = [
     shape(
       'begin-ground',
@@ -496,7 +682,18 @@ function hero() {
       responsive: { phone: { hidden: false } },
     },
   )
-  sea.responsive = { phone: { hidden: true } }
+  sea.responsive = { tablet: { hidden: true } }
+  const tabletSea = picture(
+    'benthica-surface-tablet.webp',
+    { id: 'surface-sea-tablet', x: 0, y: 0, width: 1440, height: 900 },
+    {
+      role: undefined,
+      deco: 'ground',
+      layout: absolute,
+      hidden: true,
+      responsive: { tablet: { hidden: false }, phone: { hidden: true } },
+    },
+  )
   intro.paragraphs = [
     {
       runs: [
@@ -509,6 +706,7 @@ function hero() {
   g.children = [
     sea,
     phoneSea,
+    tabletSea,
     txt(
       'surface-eyebrow',
       'HALEWOOD OCEANOGRAPHIC · BENTHICA PROGRAM · ARCHIVE COPY 47-B',
@@ -527,7 +725,7 @@ function hero() {
     txt(
       'surface-fix',
       'R/V ALDEBARAN HOLDING STATION · 11°22′S 142°35′W · SEA STATE 2 · 14 MARCH 2026 · HATCH SEALED 06:12',
-      360,
+      380,
       10.56,
       'caption',
       {
@@ -540,7 +738,7 @@ function hero() {
     ),
     button,
   ]
-  g.children.slice(2).forEach((e, i) =>
+  g.children.slice(3).forEach((e, i) =>
     animate(e, i === 1 ? 'track-in' : 'rise', {
       duration: i === 1 ? 1700 : 1300,
       delay: [50, 150, 420, 600, 780][i],
@@ -552,19 +750,20 @@ function hero() {
   return g
 }
 function zone(index) {
-  const [id, title, sub, color, bg] = zones[index]
+  const [id, title, sub, color] = zones[index]
   const g = pagePadding(base(id, 1440, 300), index === 0 ? 150 : 260, 70)
+  if (index > 0) g.responsive.phone.autoLayout.padding.t = 280
   g.role = 'section'
   g.children = [
-    txt(`${id}-title`, title, 1120, 102.4, 'heading', {
+    txt(`${id}-title`, title, 1120, id === 'abyssopelagic' ? 84 : 102.4, 'heading', {
       fontWeight: 750,
       fontStretch: 125,
       letterSpacing: 0.07,
       lineHeight: 1.02,
       color,
       responsive: {
-        tablet: { fontSize: 56 },
-        phone: { fontSize: id === 'abyssopelagic' ? 32 : 38 },
+        tablet: { fontSize: id === 'abyssopelagic' ? 42 : 56 },
+        phone: { fontSize: id === 'abyssopelagic' ? 26 : id === 'hadal-zone' ? 38 : 32 },
       },
     }),
     txt(`${id}-subtitle`, sub, 1000, 11.52, 'eyebrow', {
@@ -575,12 +774,15 @@ function zone(index) {
       layout: { width: 'fill', height: 'hug', margin: p(16, 0, 0, 0) },
     }),
   ]
-  animate(g, 'scroll-theme', { trigger: 'scroll', params: { color: bg, blend: true } })
-  animate(g, 'ripple-ring', {
-    duration: 2200,
-    order: 10 + index,
-    params: { rings: 3, gap: 160, radius: 900, line: 1, color: BIO },
-  })
+  if (index > 0) {
+    const ping = sonar(id, `SONAR — ZONE BOUNDARY · ${title}`)
+    if (index === 3) {
+      ping.y = -112
+      ping.responsive.tablet = { y: 6 }
+      ping.responsive.phone.y = 204
+    }
+    g.children.push(ping)
+  }
   reveal(g.children[0], 10 + index)
   return g
 }
@@ -597,7 +799,12 @@ function entry(log) {
     shape(
       `entry-${log.n}-panel`,
       { x: 0, y: 0, width: 544, height: 250 },
-      { fill: 'rgba(2, 10, 16, 0.6)', deco: 'ground', layout: absolute },
+      {
+        fill: 'rgba(2, 10, 16, 0.44)',
+        deco: 'ground',
+        layout: absolute,
+        responsive: { phone: { hidden: true } },
+      },
     ),
     shape(
       `entry-${log.n}-spine`,
@@ -610,24 +817,50 @@ function entry(log) {
       },
     ),
   ]
+  card.children.splice(1, 0, {
+    ...card.children[0],
+    id: `entry-${log.n}-panel-phone`,
+    fill: 'rgba(2, 10, 16, 0.66)',
+    hidden: true,
+    responsive: { phone: { hidden: false } },
+  })
   const stamp = base(`entry-${log.n}-stamp-row`, 482, 20)
   stamp.autoLayout = { ...stack(p(0, 0, 0, 0), 12, 'row'), wrap: true, align: 'center' }
   stamp.layout = fill
   stamp.children = [
     txt(`entry-${log.n}-stamp`, log.stamp, 190, 12.16, 'label', {
       letterSpacing: 0.16,
+      layout: { width: 'hug', height: 'hug' },
       fontWeight: 500,
       color: warm ? '#d8c9a8' : ICE,
     }),
   ]
-  if (log.chip)
-    stamp.children.push(
-      txt(`entry-${log.n}-contact`, log.chip, 83, 9.6, 'label', {
+  if (log.chip) {
+    const chip = base(`entry-${log.n}-contact-chip`, 74, 20)
+    chip.autoLayout = stack(p(3.4, 8.7, 2.9, 8.7))
+    chip.layout = { width: 'hug', height: 'hug' }
+    chip.children = [
+      shape(
+        `entry-${log.n}-contact-outline`,
+        { x: 0, y: 0, width: 74, height: 20 },
+        {
+          fill: 'transparent',
+          stroke: warm ? 'rgba(255, 233, 196, 0.55)' : 'rgba(100, 240, 210, 0.5)',
+          strokeWidth: 1,
+          deco: 'ground',
+          layout: absolute,
+        },
+      ),
+      txt(`entry-${log.n}-contact`, log.chip, 52, 9.6, 'label', {
         letterSpacing: 0.22,
         fontWeight: 500,
         color: warm ? '#ffe9c4' : BIO,
+        layout: { width: 'hug', height: 'hug' },
+        wrap: false,
       }),
-    )
+    ]
+    stamp.children.push(chip)
+  }
   const body = txt(`entry-${log.n}-body`, log.body, 482.2, 16.8, 'body', {
     lineHeight: 1.72,
     fontWeight: 410,
@@ -663,8 +896,39 @@ function entry(log) {
         responsive: { phone: { hidden: false, y: -124, height: 844 } },
       },
     )
-    art.responsive = { phone: { hidden: true } }
-    g.children.push(art, phoneArt)
+    art.responsive = { tablet: { hidden: true } }
+    const tabletArt = picture(
+      `benthica-${scenes[log.n]}-tablet.webp`,
+      { id: `entry-${log.n}-scene-tablet`, x: 0, y: 185 - 324, width: 1440, height: 900 },
+      {
+        role: 'picture',
+        layout: { ...absolute, constraints: { h: 'left-right', v: 'top' } },
+        hidden: true,
+        responsive: { tablet: { hidden: false }, phone: { hidden: true } },
+      },
+    )
+    if (log.n === 17) {
+      // The closing log keeps the floor below it; overlapping full scenes would double the beams.
+      for (const layer of [art, tabletArt]) {
+        layer.y += 450
+        layer.height = 450
+        layer.cropY = 1
+      }
+      phoneArt.responsive.phone.y += 422
+      phoneArt.responsive.phone.height = 422
+      phoneArt.cropY = 1
+    }
+    if (log.n >= 16)
+      for (const layer of [art, tabletArt, phoneArt])
+        animate(layer, 'scroll-scrub', { trigger: 'scroll', params: { of: 'fade', over: 'page' } })
+    g.children.push(art, tabletArt, phoneArt)
+  }
+  if (warm) {
+    const ping = sonar('bottom', 'BOTTOM CONTACT · SKIDS DOWN')
+    ping.y = -90
+    ping.responsive.tablet = { y: -69 }
+    ping.responsive.phone.y = 104
+    g.children.push(ping)
   }
   g.children.push(card)
   return g
@@ -787,9 +1051,11 @@ export default {
   notes: [
     'picture: benthica-surface, snow, siphonophore, scattering, lanternfish, anglerfish, dumbo and floor are text-free layers of the original sea.js and creatures.js canvas, random calls seeded (47), at the site’s reduced-motion frame t = 1.7 s; surface light at t = 3 s. Transparent creatures keep their own editable picture elements.',
     'layout: four linked chapters follow the five depth zones; the original 28,500 px dive’s empty travel intervals are shortened, all seventeen log entries retained. No pin-scrub or spacer: each card supplies its own flow height, including reduced motion.',
-    'motion: entry-*-card and zone headings rise 26 px in 900 ms; surface title closes its tracking on arrival. Native fixed HUD readouts interpolate page-wise with scroll-value; the original piecewise depth and thermocline model, per-second clock, descent-rate derivative and scrolling tape are not carried. Rate is an archived 44 m/min; the native tape shows a surface reference.',
-    'motion: each creature layer uses scroll-parallax for its passage and a slow float where applicable; the original moving fins, pulses, schooling, flash plankton, sonar salvos, floodlight flicker and amphipod swimming are held in the captured frame. The snow layers use scroll-parallax instead of simulating individual particles; phone stills are recomposed by the same source code at 390 by 844.',
-    'motion: scroll-theme darkens native page grounds by depth zone; surface-sea fades as the hero leaves. Tablet and phone show final telemetry under the shared engine policy. Native CSS fixed positioning keeps the header and instruments visible at every width without scroll spacers.',
+    'motion: entry-*-card and zone headings rise 26 px in 900 ms; surface title closes its tracking on arrival. Native fixed HUD readouts and the native depth tape share page-wise scroll progress. Live card centres anchor depth, pressure, temperature and elapsed time to the archived descent profile. Rate is an archived 44 m/min rather than the source derivative. The HUD and tape follow user scrolling at every width, also in reduced motion; script-free exports retain the final chapter reference.',
+    'fidelity: source ambient ramp rebuilt as one continuous native water gradient, with editable contact badge outlines; the standfirst measure, bottom-aligned hero and HUD label/value sizes follow the original at the review widths.',
+    'fidelity: native 10/50/100 m tape ticks, zone strokes, contact diamonds, centre index and hatched floor replace the surface-only tape. Floor layers fade in on the approach instead of lighting earlier entries. Five new English sonar captions follow the original wording; existing translation keys and text stay stable, captions await translation.',
+    'motion: each creature layer uses scroll-parallax for its passage and a slow float where applicable; the original moving fins, pulses, schooling, flash plankton, floodlight flicker and amphipod swimming are held in the captured frame. The snow layers use scroll-parallax instead of simulating individual particles; tablet and phone stills are recomposed by the same source code at 768 by 900 and 390 by 844.',
+    'layout: one native water-column gradient follows the recorded depths continuously across sections; surface-sea fades as the hero leaves. Tablet and phone keep live chapter telemetry; reduced motion disables entrances and loops while preserving instrument progress. Native CSS fixed positioning keeps the header and instruments visible at every width without scroll spacers.',
     'content: the original fictional BENTHICA, VELA, ALDEBARAN, Cassiel Deep, Meridian Trench and Halewood names stay. Personal names become pilot/crew identifiers, and the footer describes the archived rather than live physics. Four chapter links are added to the repeated archive footer.',
     'new style: a canvas-painted bathymetric log has no exact picker style; fui-hud and photo-longexposure are the nearest instrument and luminous-water families.',
   ],
@@ -813,7 +1079,8 @@ export default {
             : section.autoLayout.padding.t
       if (section.id.startsWith('entry-')) {
         section.autoLayout.padding.b = 100
-        for (const child of section.children) if (child.id.endsWith('-scene')) child.y = 130 - 324
+        for (const child of section.children)
+          if (child.id.endsWith('-scene') || child.id.endsWith('-scene-tablet')) child.y = 130 - 324
       }
     }
     const params = [
@@ -838,7 +1105,13 @@ export default {
         })
         section.children.unshift(snow)
       }
-      page.elements = [...sections, footer(page.id), depthTape(), header(), telemetry(...params[i])]
+      page.elements = [
+        ...sections,
+        footer(page.id),
+        depthTape(params[i][0], params[i][1]),
+        header(),
+        telemetry(...params[i]),
+      ]
     }
     applyReplacements(t, plan.replace)
     // Persist the browser-measured desktop geometry, so canvas/export/translation checks agree.
@@ -883,11 +1156,16 @@ export default {
         const stage = page.elements.find((e) => e.id === entryId)
         const heading = page.elements.find((e) => e.id === zoneId)
         if (!stage || !heading) continue
-        const index = stage.children.findIndex((e) => e.id === `${entryId}-scene`)
-        const [scene] = stage.children.splice(index, 1)
-        scene.y += stage.y - heading.y
-        heading.children.unshift(scene)
+        for (const suffix of ['', '-tablet']) {
+          const index = stage.children.findIndex((e) => e.id === `${entryId}-scene${suffix}`)
+          const [scene] = stage.children.splice(index, 1)
+          scene.y += stage.y - heading.y
+          heading.children.splice(1, 0, scene)
+        }
       }
+      const tape = page.elements.find((e) => e.id === 'depth-tape')
+      for (const child of tape.children) child.y += (page.height - tape.height) / 2
+      tape.height = page.height
       // Bottom status belongs at the page bottom in static art and the viewport bottom in HTML.
       const status = base('hud-bottom', 1440, 46)
       status.y = page.height - 46
@@ -895,6 +1173,18 @@ export default {
       status.autoLayout = { ...stack(p(12, 26, 12, 26), 16, 'row'), justify: 'space-between' }
       status.responsive = { phone: { autoLayout: { padding: p(10, 18.4, 10, 18.4) } } }
       status.children = [
+        ground(
+          'hud-bottom-ground',
+          {
+            type: 'linear',
+            angle: 180,
+            stops: [
+              { offset: 0, color: 'rgba(0, 2, 5, 0)' },
+              { offset: 1, color: 'rgba(0, 2, 5, 0.55)' },
+            ],
+          },
+          46,
+        ),
         txt(
           'hud-zone',
           `ZONE  ${page.id === 'home' ? 'SURFACE' : page.id === 'midnight' ? 'BATHYPELAGIC' : page.id === 'twilight' ? 'MESOPELAGIC' : 'HADAL'}`,
@@ -909,14 +1199,75 @@ export default {
           responsive: { phone: { fontSize: 9, width: 110 } },
         }),
       ]
-      status.children.forEach((el, i) => {
+      status.children.slice(1).forEach((el, i) => {
         el.x = i ? 1234 : 26
         el.y = 12
       })
       page.elements.push(status)
+      const i = t.pages.indexOf(page)
+      const [from, to, tempFrom, tempTo, metFrom, metTo] = params[i]
+      const temps = [
+        21.4, 20.5, 13.8, 9.4, 6.3, 5.2, 3.9, 3.0, 2.4, 2.0, 1.8, 1.6, 1.8, 2.0, 2.2, 2.3, 2.3,
+      ]
+      const minutes = (s) => Number(s.split(':')[0]) * 60 + Number(s.split(':')[1])
+      const anchors = page.elements
+        .filter((e) => e.id.startsWith('entry-') || zones.some(([id]) => id === e.id))
+        .map((e) => {
+          const log = LOGS.find((l) => e.id === `entry-${l.n}`)
+          if (log)
+            return { id: `${e.id}-card`, depth: log.depth, temp: temps[log.n - 1], met: log.met }
+          const z = zones.findIndex(([id]) => id === e.id)
+          return {
+            id: `${e.id}-title`,
+            depth: [0, 200, 1000, 4000, 6000][z],
+            temp: [21.4, 11.9, 4.4, 1.8, 1.6][z],
+            met: [0, 12, 38, 128, 172][z],
+          }
+        })
+      anchors.push({ id: 'credits-program', depth: to, temp: tempTo, met: minutes(metTo) })
+      const stops = [{ offset: 0, color: waterColor(from) }]
+      for (const anchor of anchors) {
+        const section = page.elements.find((e) => e.id === anchor.id.replace(/-(card|title)$/, ''))
+        if (!section) continue
+        const content = section.children.find((e) => e.id === anchor.id)
+        stops.push({
+          offset: (section.y + content.y + content.height / 2) / page.height,
+          color: waterColor(anchor.depth),
+        })
+      }
+      stops.push({ offset: 1, color: waterColor(to) })
+      page.elements.unshift(
+        ground('water-column', { type: 'linear', angle: 180, stops }, page.height),
+      )
+      const depthAnchors = anchors.map((a) => [a.id, (a.depth - from) / (to - from)])
+      for (const { el } of walk(page.elements)) {
+        if (el.type === 'image' && /^entry-(16|17)-scene/.test(el.id)) {
+          const fade = (el.animations ?? [el.animation]).find((a) => a?.effect === 'scroll-scrub')
+          fade.anchors = anchors.map((a) => [a.id, a.depth >= 10911 ? 1 : 0])
+        }
+        if (el.id === 'tape-track') el.animation.anchors = depthAnchors
+        if (el.id === 'hud-progress')
+          el.animation.anchors = anchors.map((a) => [a.id, a.depth / to])
+        if (el.id === 'hud-depth' || el.id === 'hud-pressure') el.animation.anchors = depthAnchors
+        if (el.id === 'hud-temperature')
+          el.animation.anchors = anchors.map((a) => [
+            a.id,
+            (a.temp - tempFrom) / (tempTo - tempFrom),
+          ])
+        if (el.id === 'hud-elapsed')
+          el.animation.anchors = anchors.map((a) => [
+            a.id,
+            (a.met - minutes(metFrom)) / (minutes(metTo) - minutes(metFrom)),
+          ])
+      }
       // Ocean texture is decorative; the actual content always remains native and in flow.
       for (const { el } of walk(page.elements))
-        if (el.type === 'image') el.naturalAspect = el.src.includes('-phone.') ? 390 / 844 : 1.6
+        if (el.type === 'image')
+          el.naturalAspect = el.src.includes('-phone.')
+            ? 390 / 844
+            : el.src.includes('-tablet.')
+              ? 768 / 900
+              : 1.6
     }
   },
 }
