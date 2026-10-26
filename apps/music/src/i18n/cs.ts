@@ -53,6 +53,7 @@ export default {
   // transport
   transport: 'Přehrávání',
   play: 'Přehrát',
+  pause: 'Pozastavit',
   stop: 'Zastavit',
   spaceKey: 'Mezerník',
   loop: 'Smyčka',
@@ -60,6 +61,7 @@ export default {
   barN: 'Takt {n}',
   position: 'Pozice',
   seekPosition: 'Pozice přehrávání',
+  seekDestination: 'Takt {bar} · doba {beat}',
   positionOf: '{at} z {total}',
   preparingSound: 'Příprava zvuku…',
   tempo: 'Tempo',

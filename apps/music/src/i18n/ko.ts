@@ -50,6 +50,7 @@ export default {
   // transport
   transport: '재생',
   play: '재생',
+  pause: '일시 정지',
   stop: '정지',
   spaceKey: '스페이스바',
   loop: '반복',
@@ -57,6 +58,7 @@ export default {
   barN: '{n}번째 마디',
   position: '위치',
   seekPosition: '재생 위치',
+  seekDestination: '{bar}번째 마디 · {beat}박',
   positionOf: '{total} 중 {at}',
   preparingSound: '사운드 준비 중…',
   tempo: '템포',

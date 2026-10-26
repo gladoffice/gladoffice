@@ -268,6 +268,63 @@ describe('music player progressive playback', () => {
     expect(started.every(({ node }) => node.disconnected)).toBe(true)
   })
 
+  it('music player pauses at its position and resumes without overlapping sources', async () => {
+    const subject = player()
+    const id = await begin(subject, 30)
+    ScriptedWorker.latest.reply(chunk(id, 0, 1))
+    await subject.play()
+    renderAhead(id)
+    context.currentTime = 2.53
+    subject.pause()
+    expect(subject.playing).toBe(false)
+    expect(subject.waiting).toBe(false)
+    expect(subject.position()).toBeCloseTo(2.5)
+    expect(started.every(({ node }) => node.disconnected)).toBe(true)
+    context.currentTime = 10
+    expect(sounding()).toHaveLength(0)
+    expect(subject.position()).toBeCloseTo(2.5)
+    await subject.play()
+    expect(started.at(-1)).toMatchObject({ offset: 2.5 })
+    context.currentTime = 10.1
+    expect(sounding()).toHaveLength(1)
+    subject.pause()
+    subject.seek(8)
+    expect(sounding()).toHaveLength(0)
+    await subject.play()
+    expect(started.at(-1)).toMatchObject({ offset: 8 })
+    context.currentTime = 10.2
+    expect(sounding()).toHaveLength(1)
+    subject.setLoop({ start: 2, end: 4 })
+    subject.pause()
+    subject.stop()
+    expect(subject.position()).toBe(2)
+  })
+
+  it('music player pause cancels pending playback and count-in', async () => {
+    const subject = player()
+    const id = await begin(subject, 10)
+    subject.seek(3)
+    const pending = subject.play()
+    expect(subject.waiting).toBe(true)
+    subject.pause()
+    await pending
+    ScriptedWorker.latest.reply(chunk(id, 0, 10))
+    expect(subject.position()).toBe(3)
+    expect(subject.playing).toBe(false)
+    expect(subject.waiting).toBe(false)
+    expect(started).toHaveLength(0)
+    subject.setMetronome({ on: true, countIn: 1 })
+    await subject.play()
+    expect(started.length).toBeGreaterThan(1)
+    context.currentTime = 0.1
+    subject.pause()
+    expect(subject.position()).toBe(3)
+    expect(started.every(({ node }) => node.disconnected)).toBe(true)
+    context.currentTime = 10
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(sounding()).toHaveLength(0)
+  })
+
   it('music player keeps only the latest seek while a render is pending', async () => {
     const subject = player()
     const id = await begin(subject, 30)
@@ -298,7 +355,7 @@ describe('music player progressive playback', () => {
     expect(subject.playing).toBe(false)
   })
 
-  it.each(['seek', 'stop', 'dispose'] as const)(
+  it.each(['seek', 'pause', 'stop', 'dispose'] as const)(
     'music player cancels every source during a render handover (%s)',
     async (action) => {
       const subject = player()

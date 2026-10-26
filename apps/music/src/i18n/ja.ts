@@ -54,6 +54,7 @@ export default {
   // transport
   transport: '再生',
   play: '再生',
+  pause: '一時停止',
   stop: '停止',
   spaceKey: 'Space',
   loop: 'ループ',
@@ -62,6 +63,7 @@ export default {
   barN: '第{n}小節',
   position: '再生位置',
   seekPosition: '再生位置',
+  seekDestination: '第{bar}小節 · {beat}拍目',
   positionOf: '{at} / {total}',
   preparingSound: 'サウンドを準備中…',
   tempo: 'テンポ',

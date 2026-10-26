@@ -55,6 +55,7 @@ export default {
   // transport
   transport: 'Lecture',
   play: 'Lire',
+  pause: 'Mettre en pause',
   stop: 'Arrêter',
   spaceKey: 'Espace',
   loop: 'Boucle',
@@ -63,6 +64,7 @@ export default {
   barN: 'Mesure {n}',
   position: 'Position',
   seekPosition: 'Position de lecture',
+  seekDestination: 'Mesure {bar} · temps {beat}',
   positionOf: '{at} sur {total}',
   preparingSound: 'Préparation du son…',
   tempo: 'Tempo',

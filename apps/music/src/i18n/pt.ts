@@ -55,6 +55,7 @@ export default {
   // transport
   transport: 'Reprodução',
   play: 'Reproduzir',
+  pause: 'Pausar',
   stop: 'Parar',
   spaceKey: 'Espaço',
   loop: 'Repetir',
@@ -63,6 +64,7 @@ export default {
   barN: 'Compasso {n}',
   position: 'Posição',
   seekPosition: 'Posição de reprodução',
+  seekDestination: 'Compasso {bar} · tempo {beat}',
   positionOf: '{at} de {total}',
   preparingSound: 'Preparando o som…',
   tempo: 'Andamento',

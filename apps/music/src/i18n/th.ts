@@ -49,6 +49,7 @@ export default {
   // transport
   transport: 'การเล่น',
   play: 'เล่น',
+  pause: 'หยุดชั่วคราว',
   stop: 'หยุด',
   spaceKey: 'Spacebar',
   loop: 'เล่นวน',
@@ -56,6 +57,7 @@ export default {
   barN: 'ห้องเพลงที่ {n}',
   position: 'ตำแหน่ง',
   seekPosition: 'ตำแหน่งการเล่น',
+  seekDestination: 'ห้องเพลงที่ {bar} · จังหวะที่ {beat}',
   positionOf: '{at} จาก {total}',
   preparingSound: 'กำลังเตรียมเสียง…',
   tempo: 'ความเร็วเพลง',

@@ -49,6 +49,7 @@ export default {
   // transport
   transport: 'التشغيل',
   play: 'تشغيل',
+  pause: 'إيقاف مؤقت',
   stop: 'إيقاف',
   spaceKey: 'مفتاح المسافة',
   loop: 'تكرار',
@@ -56,6 +57,7 @@ export default {
   barN: 'المازورة {n}',
   position: 'الموضع',
   seekPosition: 'موضع التشغيل',
+  seekDestination: 'المازورة {bar} · النبضة {beat}',
   positionOf: '{at} من {total}',
   preparingSound: 'جارٍ تحضير الصوت…',
   tempo: 'السرعة',

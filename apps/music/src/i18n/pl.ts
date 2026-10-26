@@ -53,6 +53,7 @@ export default {
   // transport
   transport: 'Odtwarzanie',
   play: 'Odtwórz',
+  pause: 'Wstrzymaj',
   stop: 'Zatrzymaj',
   spaceKey: 'Spacja',
   loop: 'Pętla',
@@ -61,6 +62,7 @@ export default {
   barN: 'Takt {n}',
   position: 'Pozycja',
   seekPosition: 'Pozycja odtwarzania',
+  seekDestination: 'Takt {bar} · miara {beat}',
   positionOf: '{at} z {total}',
   preparingSound: 'Przygotowywanie dźwięku…',
   tempo: 'Tempo',

@@ -75,6 +75,17 @@ describe('music loop', () => {
     expect(first.bar).toMatchObject({ section: { id: 'a' }, bar: 1, pass: 0 })
   })
 
+  it('keeps the cursor at the last bar during the sound tail', () => {
+    const arrangement = arrange(doc())
+    const last = arrangement.bars.at(-1)!
+    const end = secondsAt(arrangement, last.start + last.beats)
+    for (const seconds of [end, end + 2]) {
+      const position = playbackAt(arrangement, seconds)
+      expect(position?.bar).toBe(last)
+      expect(position?.tick).toBe(last.beats * TICKS_PER_QUARTER)
+    }
+  })
+
   it('maps loop bands back through a tempo ramp and a pickup', () => {
     const changed = applyMusicOps(doc(), [
       {

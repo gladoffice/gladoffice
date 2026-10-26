@@ -150,6 +150,13 @@ export function secondsAtBar(
  */
 export function playbackAt(arrangement: Arrangement, seconds: number) {
   const beat = beatAt(arrangement, seconds)
+  const last = arrangement.bars.at(-1)
+  if (last && beat >= last.start + last.beats)
+    return {
+      index: arrangement.bars.length - 1,
+      bar: last,
+      tick: last.beats * TICKS_PER_QUARTER,
+    }
   const index = arrangement.bars.findIndex((b) => beat >= b.start && beat < b.start + b.beats)
   if (index < 0) return null
   const bar = arrangement.bars[index]!

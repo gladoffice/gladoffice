@@ -48,6 +48,7 @@ export default {
   // transport
   transport: '播放',
   play: '播放',
+  pause: '暂停',
   stop: '停止',
   spaceKey: '空格键',
   loop: '循环',
@@ -55,6 +56,7 @@ export default {
   barN: '第{n}小节',
   position: '位置',
   seekPosition: '播放位置',
+  seekDestination: '第{bar}小节 · 第{beat}拍',
   positionOf: '{at} / {total}',
   preparingSound: '正在准备声音…',
   tempo: '速度',

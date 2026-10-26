@@ -72,8 +72,10 @@ export class Player {
   /** what the latest render took, in ms, and whether it rebuilt everything */
   lastRender = $state<{ ms: number; rendered: number; full: boolean } | null>(null)
   loop = $state<LoopRange | null>(null)
-  /** seconds: where playback is while nothing sounds (stopped, waiting, or after a seek) */
+  /** seconds: where playback is while nothing sounds (paused, stopped, waiting, or after a seek) */
   at = $state(0)
+  /** A transport position has been established; the score keeps its cursor visible. */
+  cursorVisible = $state(false)
   private worker: Worker | null = null
   private fallback: MusicRenderer | null = null
   private context: AudioContext | null = null
@@ -349,6 +351,7 @@ export class Player {
   async play(from?: number): Promise<void> {
     if (this.disposed || typeof AudioContext === 'undefined') return
     const request = ++this.playRequest
+    this.cursorVisible = true
     this.playing = true
     try {
       this.context ??= createContext()
@@ -501,8 +504,8 @@ export class Player {
    * Inside an active loop it stays in the loop.
    */
   seek(seconds: number): void {
-    let where = Math.max(0, Math.min(seconds, this.duration))
-    if (this.loop) where = Math.max(this.loop.start, Math.min(where, this.loop.end - 1e-3))
+    this.cursorVisible = true
+    const where = this.clampPosition(seconds)
     this.at = where
     this.leadIn = false
     if (!this.playing || !this.context) return
@@ -514,15 +517,30 @@ export class Player {
     }
   }
 
-  stop(): void {
+  /** The destination of a seek, also shown while dragging the score cursor. */
+  clampPosition(seconds: number): number {
+    let where = Math.max(0, Math.min(seconds, this.duration))
+    if (this.loop) where = Math.max(this.loop.start, Math.min(where, this.loop.end - 1e-3))
+    return where
+  }
+
+  /** Silence playback and any pending start, keeping the exact cursor position. */
+  pause(): void {
+    this.cursorVisible = true
+    this.at = this.position()
     this.playRequest++
-    this.at = this.loop ? this.loop.start : 0
     this.playing = false
     this.waiting = false
+    this.leadIn = false
     this.silence()
     const starters = this.starters
     this.starters = []
     starters.forEach(({ resolve }) => resolve())
+  }
+
+  stop(): void {
+    this.pause()
+    this.at = this.loop ? this.loop.start : 0
   }
 
   /**
@@ -533,7 +551,10 @@ export class Player {
     const at = this.position()
     this.loop = range
     if (!this.playing) {
-      if (range && (this.at < range.start || this.at >= range.end)) this.at = range.start
+      if (range && (this.at < range.start || this.at >= range.end)) {
+        this.at = range.start
+        this.cursorVisible = true
+      }
       return
     }
     const where = keepPosition || !range ? at : range.start

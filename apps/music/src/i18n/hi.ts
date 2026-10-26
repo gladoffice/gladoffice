@@ -51,6 +51,7 @@ export default {
   // transport
   transport: 'प्लेबैक',
   play: 'चलाएँ',
+  pause: 'रोकें',
   stop: 'रोकें',
   spaceKey: 'स्पेस',
   loop: 'लूप',
@@ -58,6 +59,7 @@ export default {
   barN: 'बार {n}',
   position: 'स्थिति',
   seekPosition: 'प्लेबैक स्थिति',
+  seekDestination: 'बार {bar} · बीट {beat}',
   positionOf: '{total} में से {at}',
   preparingSound: 'ध्वनि तैयार हो रही है…',
   tempo: 'लय',
