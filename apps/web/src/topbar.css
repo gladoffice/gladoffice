@@ -175,9 +175,9 @@
   top: calc(100% + 6px);
   z-index: 40;
   display: grid;
-  /* equal columns, each as wide as the longest one-line name */
+  /* each column as wide as its longest one-line name */
   width: max-content;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, auto);
   gap: 2px;
   padding: 6px;
   border: 1px solid var(--border);

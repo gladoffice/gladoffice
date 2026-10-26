@@ -18,6 +18,21 @@
 
   // Opens on mouse hover, on tap or click, and on keyboard focus (docs/spec/shell.md).
   let open = $state(false)
+  // The menu's three columns: the two long names (Bahasa Indonesia, Bahasa Melayu) trade
+  // places with Tiếng Việt and Hebrew so both land in the last column (owner, 2026-10-26).
+  const swaps: [Lang, Lang][] = [
+    ['id', 'vi'],
+    ['ms', 'he'],
+  ]
+  const ordered = $derived.by(() => {
+    const out = [...languages]
+    for (const [a, b] of swaps) {
+      const i = out.findIndex((entry) => entry.code === a)
+      const j = out.findIndex((entry) => entry.code === b)
+      if (i >= 0 && j >= 0) [out[i], out[j]] = [out[j], out[i]]
+    }
+    return out
+  })
   // the last input: a pointer type, or 'keyboard'
   let pointer = 'mouse'
   // set while the menu hands focus back to its button, which must not reopen it
@@ -132,7 +147,7 @@
     aria-label={label}
     bind:this={list}
   >
-    {#each languages as entry (entry.code)}
+    {#each ordered as entry (entry.code)}
       <a
         href={entry.href}
         data-file-href={entry.fileHref}
