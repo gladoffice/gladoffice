@@ -23,7 +23,7 @@ export interface TemplateLibrary {
    * the template has a translation for that UI language (`TemplateMeta.tr`)
    */
   load: (id: string, lang?: string) => Promise<Template>
-  /** category ids in display order (default: order of first appearance in `index`) */
+  /** Category ids in tie-breaking order; counts sort them, largest first. Defaults to first appearance in `index`. */
   categories?: string[]
   /** English display name of a category id; the UI translates it with t() */
   categoryLabel?: (id: string) => string

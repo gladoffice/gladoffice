@@ -8,6 +8,7 @@ import type {
   TemplateLibrary,
   TemplateMeta,
 } from '@gladoffice/artboard'
+import { catalogCategories } from '@gladoffice/artboard/template-search'
 import metas from './index.json'
 import featured from './featured.json'
 import shelf from './shelf.json'
@@ -284,7 +285,10 @@ export const templateLibrary: TemplateLibrary = {
   index: TEMPLATE_INDEX,
   loadCategory,
   load: loadTemplate,
-  categories: TEMPLATE_CATEGORIES.map((c) => c.id),
+  categories: catalogCategories({
+    index: TEMPLATE_INDEX,
+    categories: TEMPLATE_CATEGORIES.map((c) => c.id),
+  }),
   categoryLabel,
   loadSearchResources,
   loadLookNames,

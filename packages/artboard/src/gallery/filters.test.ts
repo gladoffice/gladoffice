@@ -70,6 +70,48 @@ async function renderGallery() {
 const count = () => screen.getByTestId('template-count').textContent!.trim()
 
 describe('the gallery filters', () => {
+  it('the gallery category lists follow catalogue counts and still filter templates', async () => {
+    const index = ['resume', 'flyer', 'poster', 'poster', 'flyer', 'poster', 'resume'].map(
+      (category, i) => ({ ...meta(String(i), [], []), category }),
+    )
+    const { container } = render(TemplateGallery, {
+      library: {
+        index,
+        categories: ['resume', 'poster', 'flyer'],
+        loadCategory: async (category) => index.filter((m) => m.category === category),
+        load: vi.fn(),
+      },
+      onPreview: vi.fn(),
+    })
+    const sidebar = container.querySelector('aside nav')!
+    const buttons = [...sidebar.querySelectorAll('button')]
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual([
+      'All templates',
+      'poster',
+      'resume',
+      'flyer',
+    ])
+    const mobile = container.querySelector('main .lg\\:hidden')!
+    expect([...mobile.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
+      'All',
+      'poster',
+      'resume',
+      'flyer',
+    ])
+    await fireEvent.click(buttons[2]!)
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    expect(screen.getAllByTestId('card').map((card) => card.getAttribute('data-cat'))).toEqual([
+      'resume',
+      'resume',
+    ])
+    expect([...sidebar.querySelectorAll('button')]).toEqual(buttons)
+    await fireEvent.click(mobile.querySelectorAll('button')[1]!)
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    expect(
+      screen.getAllByTestId('card').every((card) => card.getAttribute('data-cat') === 'poster'),
+    ).toBe(true)
+  })
+
   it(
     'the Style filter lists every style, those in scope first with counts, and Any style clears it',
     { timeout: 30_000 },

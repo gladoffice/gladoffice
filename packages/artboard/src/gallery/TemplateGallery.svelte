@@ -12,7 +12,7 @@
     filterByFacets,
     type TemplateView,
   } from './facets'
-  import { loadCatalog, searchCatalog } from './catalogSearch'
+  import { catalogCategories, loadCatalog, searchCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
   import LooksFilter from './LooksFilter.svelte'
   import SizeFilter from './SizeFilter.svelte'
@@ -51,9 +51,7 @@
 
   let index = $state.raw<TemplateMeta[]>([])
   const byId = $derived(new Map(index.map((tpl) => [tpl.id, tpl])))
-  const categories = $derived(
-    library.categories ?? [...new Set(library.index.map((tpl) => tpl.category))],
-  )
+  const categories = $derived(catalogCategories(library))
   const categoryName = (id: string) => t(library.categoryLabel?.(id) ?? id)
 
   const PAGE = 48

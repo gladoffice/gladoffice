@@ -29,6 +29,7 @@ vi.mock('../../src/style-service', () => ({ stylePickerService: async () => unde
 const { default: TemplateShelf } = await import('../../src/components/TemplateShelf.svelte')
 const { setLanguage } = await import('../../src/i18n/runtime.svelte')
 const { setLang, textIn } = await import('../../../../packages/artboard/src/i18n')
+const { templateLibrary, SHELF_CATEGORIES } = await import('@gladoffice/templates')
 
 let component: ReturnType<typeof mount> | undefined
 afterEach(async () => {
@@ -85,5 +86,31 @@ it('the Home template strip waits for its interface language before showing labe
   await setLanguage('en')
   await vi.waitFor(() =>
     expect(within(target).getByRole('button', { name: 'Presentation' })).toBeTruthy(),
+  )
+})
+
+it('Home category chips follow catalogue counts while recommendation cards keep their order', async () => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(TemplateShelf, { target })
+  await vi.waitFor(() => expect(target.querySelector('[data-strip-row]')).toBeTruthy())
+  const counts = (category: string) =>
+    templateLibrary.index.filter((m) => m.category === category).length
+  const expected = [...SHELF_CATEGORIES].sort((a, b) => counts(b) - counts(a))
+  const chips = [...target.querySelectorAll('.artboard-scroll button')]
+  expect(chips.map((chip) => chip.textContent?.trim())).toEqual(
+    expected.map((id) => templateLibrary.categoryLabel!(id)),
+  )
+  const cards = [...target.querySelectorAll('[data-strip-row] [data-testid="template-card"]')]
+  expect(cards.map((card) => card.getAttribute('title')?.split(' — ').at(-1))).toEqual(
+    SHELF_CATEGORIES.map((id) => templateLibrary.categoryLabel!(id)),
   )
 })
