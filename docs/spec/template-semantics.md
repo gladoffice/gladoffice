@@ -872,6 +872,10 @@ translation`, `a Simplified Chinese template gets a generated zh-TW translation`
 smaller than 70%`, `shipped zh-TW sizes name existing texts of a template with zh-TW, no
 smaller than 70%`, and `check` reports no overflow for the shipped translations.
 
+The 2026-10-26 library pass records the remaining export layout failures in
+`packages/templates/reports/translation-fit.md`. They remain check failures for the
+layout follow-up in `TODO.md`.
+
 ## Imported website templates (TheGallery)
 
 Owner decision, 2026-10-22: the 50 sites of TheGallery

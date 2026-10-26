@@ -12,9 +12,10 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
+
 - [ ] Home's template strip shows English for a moment before the artboard language pack loads (from the language matrix) (2026-10-25)
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
-- [ ] Translation fit of websites and apps: a library-wide `translations.mjs check --fix-sizes` would set 26,859 sizes and leave 2,591 texts overflowing, nearly all "taller than the original text" in auto layout websites and apps; decide whether that rule fits auto layout before shrinking (2026-10-25)
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] Music: re-run the synth speed tests on an idle machine (the native-speaker check of music terms was dropped by the owner, 2026-10-25) (2026-10-25)
@@ -27,6 +28,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
+
 
 - [ ] Status bars under the header ground in 260 templates (257 mobile apps): scripted reorder with a render check (Codex running) (2026-10-25) — report: packages/templates/reports/critique-library.md
 - [ ] Lighthouse performance ≥ 95: measure `tools/lighthouse-pages.mjs` on an idle machine first (shared-machine runs swing 30–99); then the editors' start-up blocking time on mobile (Sheets 4.3 s of script), the Home strip's 480 ms mount and its late first thumbnail (desktop largest paint), PDF's 0.12–0.20 layout shift on first open (Codex running) (2026-10-25) — spec: docs/spec/quality.md
@@ -55,6 +57,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Claude quota
 
 ### Done
+
+- [x] Translation fit of websites and apps: auto-layout exports checked at 1280/768/390 px with height growth; 315 copy fields revised and 207 size overrides fitted; all absolute-layout translations pass, with 142 export-layout cases tracked for repair above (2026-10-26) — spec: docs/spec/template-semantics.md — report: packages/templates/reports/translation-fit.md — commit: fe085bfc2c, 2e231086fc
 
 - [x] Language matrix follow-ups: 47 new UI keys translated in all 19 languages, 16 long labels shortened; Sheets tab labels and new-file sheet names, template category counts and French cursor text localized; existing preview/status/shortcut keys verified. Five-language desktop rerun: 110 screens, no layout findings (2026-10-25)
 - [x] Bug-report strings translated in all 19 languages (zh-TW generated): shell `copyErrorDetails`, `errorReportWhere`, `githubIssues`, `errorDetailsCopied`, `errorDetailsCopyFailed`, `openIssues`, `crashTitle`, `crashBody`; PDF `dialogs.error.copyDetails`, `copied`, `copyFailed`, `reportWhere`, `githubIssues` (2026-10-25) — spec: docs/spec/quality.md
