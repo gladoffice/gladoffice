@@ -185,7 +185,7 @@ it('format bubbles paint without measuring layout and still explain clipped form
   bubble.focus()
   flushSync()
   expect(within(document.body).getByRole('tooltip').textContent).toBe(
-    'Opens and saves: .docx .doc .odt .docm .dotx .dotm .rtf',
+    'Opens and saves: .docx .docm .dotx .dotm .doc .odt .rtf',
   )
 })
 
@@ -216,13 +216,13 @@ it('format bubbles immediately explain every format on hover and update their la
   await setLanguage('fr')
   flushSync()
   expect(within(document.body).getByRole('tooltip').textContent).toBe(
-    'Ouvre et enregistre : .docx .doc .odt .docm .dotx .dotm .rtf',
+    'Ouvre et enregistre : .docx .docm .dotx .dotm .doc .odt .rtf',
   )
   await setLanguage('ar')
   flushSync()
   const formats = within(document.body).getByRole('tooltip').querySelector('bdi')!
   expect(formats.dir).toBe('ltr')
-  expect(formats.textContent).toBe('.docx .doc .odt .docm .dotx .dotm .rtf')
+  expect(formats.textContent).toBe('.docx .docm .dotx .dotm .doc .odt .rtf')
 })
 
 it('format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape', () => {

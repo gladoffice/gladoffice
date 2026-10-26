@@ -554,6 +554,13 @@ export const ja = {
   appCsvExportedActiveOnly:
     'CSVファイルには1枚のシートしか含められません — アクティブなシート「{name}」を{path}にエクスポートしました。',
   appCsvExportFailed: 'CSVをエクスポートできません。',
+  appTsvExportNeedsFullLoad:
+    'TSVエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
+  appTsvExportTooLarge: 'シートが大きすぎるため、TSVをエクスポートできません。',
+  appTsvExportCanceled: 'TSVエクスポートをキャンセルしました。',
+  appTsvExportedActiveOnly:
+    'TSVファイルには1枚のシートしか含められません — アクティブなシート「{name}」を{path}にエクスポートしました。',
+  appTsvExportFailed: 'TSVをエクスポートできません。',
   appFilterSnapshotFailed: 'フィルターの状態をスナップショットできません。',
   appColorFiltersUnsaveable:
     '色フィルターは現時点ではXLSXとして保存できません — 先に解除してから保存してください。',
@@ -1248,6 +1255,7 @@ export const ja = {
   appMenuPrint: '印刷…',
   appMenuExportPdf: 'PDFをエクスポート…',
   appMenuExportCsv: 'CSVをエクスポート…',
+  appMenuExportTsv: 'TSVをエクスポート…',
   appPaperLetter: 'レター',
   appPaperLegal: 'リーガル',
   appPaperTabloid: 'タブロイド',

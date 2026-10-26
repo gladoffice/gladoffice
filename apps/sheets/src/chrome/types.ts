@@ -168,11 +168,11 @@ export interface ChromeActions {
   /// The QAT's Undo and Redo, also the workspace control's: true when a step was applied.
   undo(): Promise<boolean>
   redo(): Promise<boolean>
-  /// File › Export PDF and Export CSV of the active sheet as requests for the bridge to
-  /// write (the workspace control's export), or why they cannot be made; CSV is null
-  /// without an active sheet.
+  /// File › Export PDF, Export CSV and Export TSV of the active sheet as requests for the
+  /// bridge to write (the workspace control's export), or why they cannot be made; CSV
+  /// and TSV are null without an active sheet.
   pdfExportRequest(): Promise<WorkbookExportPdfRequest | string>
-  csvExportRequest(): WorkbookExportCsvRequest | string | null
+  csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean

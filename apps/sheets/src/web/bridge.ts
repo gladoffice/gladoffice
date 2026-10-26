@@ -150,7 +150,10 @@ export async function workbookMetadata(
   })
 }
 
-/** Export CSV's bytes: UTF-8 with a byte-order mark, so Excel reads the reopened file as UTF-8. */
+/**
+ * Export CSV's (and Export TSV's) bytes: UTF-8 with a byte-order mark, so Excel reads the
+ * reopened file as UTF-8.
+ */
 export function csvBytes(content: string): Uint8Array {
   const text = new TextEncoder().encode(content)
   const bytes = new Uint8Array(text.length + 3)
@@ -494,7 +497,8 @@ export async function createSheetsBridge(
       return { ok: true as const }
     },
     exportCsv: async (request: WorkbookExportCsvRequest) => {
-      return (await saveExport(request.fileName, csvBytes(request.content), 'text/csv'))
+      const mimeType = /\.tsv$/i.test(request.fileName) ? 'text/tab-separated-values' : 'text/csv'
+      return (await saveExport(request.fileName, csvBytes(request.content), mimeType))
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const }
     },

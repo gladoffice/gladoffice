@@ -626,6 +626,13 @@ passes the strict metadata check`.
       `<workbook stem>.csv` (UTF-8 with a byte-order mark, as before). It does not ask
       about formulas first: the menu item says CSV, and the status message names the
       exported sheet when the workbook has more than one.
+    - File › Export TSV does the same with tabs between the fields, as
+      `<workbook stem>.tsv`, so a `.tsv` saves back to its own format as a `.csv` does
+      (owner decision, 2026-10-26). Fields with a tab, a line break or a quote are quoted
+      as in CSV. The workspace control exports `tsv` beside `csv`. Acceptance (unit):
+      `File › Export TSV writes the active sheet tab-separated as <stem>.tsv`
+      (`csv-export.test.ts`), `the workspace control exports the active sheet as TSV`
+      (`control-hooks.test.ts`).
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed
@@ -1204,10 +1211,6 @@ extension of its own file`.
     or app canvas).
   - The format began as artboard's `.oab`; it was renamed before any release, so
     `.oab` files are not read.
-  - Before the product became GladOffice (2026-10-15) the format was `.gladoffice`
-    (`application/vnd.gladoffice+json`), with the same content. Such a file opens wherever a
-    `.glad` file opens (Open, drag and drop, the PWA and desktop file associations, the
-    CLI and MCP `design` commands); saving it writes `.glad`.
   - A file is untrusted: what reaches markup is checked when it is read. Rotation,
     opacity and stroke widths are finite numbers (a bad one takes its default), and a
     picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
@@ -1227,10 +1230,6 @@ extension of its own file`.
   - Acceptance:
     - `a .glad deck opens in Slides and every other kind in Design`
     - `a .glad file reopens in the editor its kind names`
-    - `a legacy .gladoffice file still opens in the editor its kind names` (E2E,
-      `e2e/web/design.spec.ts`); `a legacy .gladoffice file or type is a design file`
-      (`apps/web/tests/file-kind.test.ts`); `design read accepts a legacy .gladoffice file`
-      (`packages/cli/tests/design.test.ts`)
     - `a crafted stroke width in a .glad file cannot inject markup into a connector`
     - `a picture loads only from the file itself or our origin, never from another site`
     - `a picture path with a tab or a newline cannot load from another site`

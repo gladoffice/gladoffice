@@ -563,6 +563,13 @@ export const es = {
   appCsvExportedActiveOnly:
     'Los archivos CSV solo contienen una hoja — se exportó la hoja activa «{name}» a {path}.',
   appCsvExportFailed: 'No se puede exportar el CSV.',
+  appTsvExportNeedsFullLoad:
+    'La exportación a TSV requiere el libro completamente cargado — espera a que termine la carga.',
+  appTsvExportTooLarge: 'La hoja es demasiado grande para exportarla como TSV.',
+  appTsvExportCanceled: 'Exportación a TSV cancelada.',
+  appTsvExportedActiveOnly:
+    'Los archivos TSV solo contienen una hoja — se exportó la hoja activa «{name}» a {path}.',
+  appTsvExportFailed: 'No se puede exportar el TSV.',
   appFilterSnapshotFailed: 'No se puede tomar una instantánea de los filtros.',
   appColorFiltersUnsaveable:
     'Los filtros por color aún no se pueden guardar como XLSX — bórralos antes de guardar.',
@@ -1246,6 +1253,7 @@ export const es = {
   appMenuPrint: 'Imprimir…',
   appMenuExportPdf: 'Exportar a PDF…',
   appMenuExportCsv: 'Exportar a CSV…',
+  appMenuExportTsv: 'Exportar a TSV…',
   appPaperLetter: 'Carta',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloide',

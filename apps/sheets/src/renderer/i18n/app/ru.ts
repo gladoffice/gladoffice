@@ -542,6 +542,13 @@ export const ru = {
   appCsvExportedActiveOnly:
     'Файлы CSV содержат только один лист — активный лист «{name}» экспортирован в {path}.',
   appCsvExportFailed: 'Не удаётся экспортировать CSV.',
+  appTsvExportNeedsFullLoad:
+    'Экспорт в TSV требует полностью загруженной книги — дождитесь завершения загрузки.',
+  appTsvExportTooLarge: 'Лист слишком большой для экспорта в TSV.',
+  appTsvExportCanceled: 'Экспорт в TSV отменён.',
+  appTsvExportedActiveOnly:
+    'Файлы TSV содержат только один лист — активный лист «{name}» экспортирован в {path}.',
+  appTsvExportFailed: 'Не удаётся экспортировать TSV.',
   appFilterSnapshotFailed: 'Не удаётся сделать снимок состояния фильтров.',
   appColorFiltersUnsaveable:
     'Фильтры по цвету пока нельзя сохранить в XLSX — очистите их перед сохранением.',
@@ -1224,6 +1231,7 @@ export const ru = {
   appMenuPrint: 'Печать…',
   appMenuExportPdf: 'Экспорт в PDF…',
   appMenuExportCsv: 'Экспорт в CSV…',
+  appMenuExportTsv: 'Экспорт в TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

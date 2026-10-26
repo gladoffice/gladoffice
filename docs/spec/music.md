@@ -1178,7 +1178,7 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `importMusicXml(text or bytes, {title?, defaultMix?})`   | `.musicxml`, `.xml`, `.mxl` |
 | `exportMusicXml(doc) → {text, report}`                   | `.musicxml`                 |
 | `importMidi(bytes, {title?, defaultMix?})`               | `.mid`, `.midi`             |
-| `exportMidi(doc) → {bytes, report}`                      | `.mid`                      |
+| `exportMidi(doc) → {bytes, report}`                      | `.mid`, `.midi`             |
 | `importAbc(text or bytes, {title?, defaultMix?, tune?})` | `.abc`                      |
 | `exportAbc(doc) → {text, report}`                        | `.abc`                      |
 | `encodeAudio(rendered, 'mp3' or 'ogg')`                  | `.mp3`, `.ogg` (Opus)       |
@@ -2003,8 +2003,12 @@ the bars' natural widths as on screen.
   Include accompaniment tracks (the shared File menu's `checked` items are
   `menuitemcheckbox`). A Chromium end-to-end test, `music editor exports FLAC, a PDF
 score and score images`, checks each of the four downloads is non-empty and of its
-  type. `exportFormats` exposes musicxml, mid, abc, wav and supported compressed formats;
-  `exportAs` captures bytes, and the menu writes through `context.exportFile`.
+  type. `exportFormats` exposes musicxml, mid, midi, abc, wav and supported compressed
+  formats; `exportAs` captures bytes, and the menu writes through `context.exportFile`.
+- `.midi` is the same format as `.mid` and saves back to itself (owner decision,
+  2026-10-26): `exportAs('midi')` writes the MIDI bytes as `<stem>.midi`, and MIDI… writes
+  `.midi` instead of `.mid` for a score opened from a `.midi` file. Acceptance:
+  `a score opened from .midi exports MIDI as .midi`.
 - Import uses `platform.files.open` with MusicXML, XML, MXL, MID, MIDI and ABC filters,
   without recording the source in recents. `context.openNew` receives a new unsaved
   `.gladmusic` file; without it, the converted score replaces the current score.

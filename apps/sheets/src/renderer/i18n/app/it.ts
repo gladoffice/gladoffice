@@ -561,6 +561,13 @@ export const it = {
   appCsvExportedActiveOnly:
     'I file CSV contengono un solo foglio — il foglio attivo “{name}” è stato esportato in {path}.',
   appCsvExportFailed: 'Impossibile esportare il CSV.',
+  appTsvExportNeedsFullLoad:
+    "L'esportazione in TSV richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
+  appTsvExportTooLarge: 'Il foglio è troppo grande per essere esportato come TSV.',
+  appTsvExportCanceled: 'Esportazione TSV annullata.',
+  appTsvExportedActiveOnly:
+    'I file TSV contengono un solo foglio — il foglio attivo “{name}” è stato esportato in {path}.',
+  appTsvExportFailed: 'Impossibile esportare il TSV.',
   appFilterSnapshotFailed: 'Impossibile acquisire lo stato dei filtri.',
   appColorFiltersUnsaveable:
     'I filtri per colore non possono ancora essere salvati come XLSX — cancellali prima di salvare.',
@@ -1247,6 +1254,7 @@ export const it = {
   appMenuPrint: 'Stampa…',
   appMenuExportPdf: 'Esporta PDF…',
   appMenuExportCsv: 'Esporta CSV…',
+  appMenuExportTsv: 'Esporta TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

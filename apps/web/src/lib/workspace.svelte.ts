@@ -1206,8 +1206,6 @@ export async function openFile(
       tab.named = false
       tab.saveAsFirst = true
     }
-    // a design saved before GladOffice saves as a new .glad file (editors.md, Design)
-    if (/\.gladoffice$/i.test(file.name)) tab.saveAsFirst = true
     return tab
   } catch (error) {
     notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)

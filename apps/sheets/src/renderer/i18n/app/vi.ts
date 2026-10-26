@@ -520,6 +520,12 @@ export const vi = {
   appCsvExportedActiveOnly:
     'CSV chỉ chứa một trang tính đơn — đã xuất trang tính hiện hoạt "{name}" ra {path}.',
   appCsvExportFailed: 'Không thể xuất CSV.',
+  appTsvExportNeedsFullLoad: 'Xuất TSV cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
+  appTsvExportTooLarge: 'Trang tính quá lớn để xuất dưới dạng TSV.',
+  appTsvExportCanceled: 'Đã hủy xuất TSV.',
+  appTsvExportedActiveOnly:
+    'TSV chỉ chứa một trang tính đơn — đã xuất trang tính hiện hoạt "{name}" ra {path}.',
+  appTsvExportFailed: 'Không thể xuất TSV.',
   appFilterSnapshotFailed: 'Không thể chụp nhanh các bộ lọc.',
   appColorFiltersUnsaveable:
     'Chưa thể lưu bộ lọc màu dưới dạng XLSX — hãy xóa chúng trước khi lưu.',
@@ -1197,6 +1203,7 @@ export const vi = {
   appMenuPrint: 'In…',
   appMenuExportPdf: 'Xuất PDF…',
   appMenuExportCsv: 'Xuất CSV…',
+  appMenuExportTsv: 'Xuất TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

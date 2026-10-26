@@ -111,7 +111,7 @@ mod tests {
     fn preserves_existing_supported_formats_and_argument_order() {
         let scratch = Scratch::new();
         let files: Vec<String> = [
-            "docx", "pptx", "pptm", "ppsx", "potx", "pdf", "glad", "gladoffice", "md", "markdown",
+            "docx", "pptx", "pptm", "ppsx", "potx", "pdf", "glad", "md", "markdown",
             "txt", "html", "htm", "svg", "json",
         ]
         .into_iter()

@@ -760,7 +760,6 @@ describe('boundary helpers', () => {
   it('maps known extensions without case sensitivity', () => {
     expect(mimeTypeForName('DECK.PPTX')).toContain('presentationml')
     expect(mimeTypeForName('Poster.GLAD')).toBe('application/vnd.gladoffice+json')
-    expect(mimeTypeForName('Poster.gladoffice')).toBe('application/vnd.gladoffice+json')
     expect(mimeTypeForName('Macro.DOCM')).toBe('application/vnd.ms-word.document.macroEnabled.12')
     expect(mimeTypeForName('Template.DOTX')).toBe(
       'application/vnd.openxmlformats-officedocument.wordprocessingml.template',

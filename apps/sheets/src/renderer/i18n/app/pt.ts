@@ -565,6 +565,13 @@ export const pt = {
   appCsvExportedActiveOnly:
     'Arquivos CSV contêm apenas uma planilha — a planilha ativa “{name}” foi exportada para {path}.',
   appCsvExportFailed: 'Não foi possível exportar o CSV.',
+  appTsvExportNeedsFullLoad:
+    'A exportação de TSV requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
+  appTsvExportTooLarge: 'A planilha é grande demais para exportar como TSV.',
+  appTsvExportCanceled: 'Exportação de TSV cancelada.',
+  appTsvExportedActiveOnly:
+    'Arquivos TSV contêm apenas uma planilha — a planilha ativa “{name}” foi exportada para {path}.',
+  appTsvExportFailed: 'Não foi possível exportar o TSV.',
   appFilterSnapshotFailed: 'Não foi possível capturar o estado dos filtros.',
   appColorFiltersUnsaveable:
     'Filtros de cor ainda não podem ser salvos como XLSX — limpe-os antes de salvar.',
@@ -1247,6 +1254,7 @@ export const pt = {
   appMenuPrint: 'Imprimir…',
   appMenuExportPdf: 'Exportar PDF…',
   appMenuExportCsv: 'Exportar CSV…',
+  appMenuExportTsv: 'Exportar TSV…',
   appPaperLetter: 'Carta',
   appPaperLegal: 'Ofício',
   appPaperTabloid: 'Tabloide',

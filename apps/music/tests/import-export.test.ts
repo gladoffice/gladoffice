@@ -144,6 +144,23 @@ it.each(['musicxml', 'mxl', 'mid', 'midi', 'abc'])(
   },
 )
 
+it('a score opened from .midi exports MIDI as .midi', async () => {
+  converters.importMidi.mockReturnValue({ doc: score(), report: [], mix: [] })
+  converters.exportMidi.mockReturnValue({ bytes: new Uint8Array([77, 84, 104, 100]), report: [] })
+  const app = await editor(file('Piece.midi'))
+  for (const format of ['mid', 'midi']) {
+    const output = await app.handle.exportAs!(format)
+    expect(output).toMatchObject({ name: 'Piece.midi', mimeType: 'audio/midi' })
+    expect([...output.bytes]).toEqual([77, 84, 104, 100])
+  }
+  await app.click('MIDI…')
+  await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+  expect(vi.mocked(app.context.exportFile).mock.calls[0]![0].name).toBe('Piece.midi')
+  // a .mid source keeps .mid
+  const mid = await editor(file('Other.mid'))
+  expect((await mid.handle.exportAs!('mid')).name).toBe('Other.mid')
+})
+
 it('music export menu writes every format through the shell', async () => {
   converters.exportMusicXml.mockReturnValue({ text: '<score-partwise/>', report: [] })
   converters.exportMidi.mockReturnValue({ bytes: new Uint8Array([77, 84, 104, 100]), report: [] })
@@ -152,6 +169,7 @@ it('music export menu writes every format through the shell', async () => {
   expect(app.handle.exportFormats!().map((f) => f.id)).toEqual([
     'musicxml',
     'mid',
+    'midi',
     'abc',
     'wav',
     'mp3',
@@ -195,7 +213,18 @@ it('music export menu writes every format through the shell', async () => {
     if (ext === 'musicxml') expect(new TextDecoder().decode(output.bytes)).toBe('<score-partwise/>')
     if (ext === 'abc') expect(new TextDecoder().decode(output.bytes)).toBe('X:1\nK:C\n')
   }
-  for (const format of ['musicxml', 'mid', 'abc', 'mp3', 'ogg', 'flac', 'pdf', 'svg', 'png'])
+  for (const format of [
+    'musicxml',
+    'mid',
+    'midi',
+    'abc',
+    'mp3',
+    'ogg',
+    'flac',
+    'pdf',
+    'svg',
+    'png',
+  ])
     expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
   expect(audio.encodeAudio).toHaveBeenCalledWith(expect.anything(), 'flac')
   // the score prints with its accompaniment tracks unless the option is turned off

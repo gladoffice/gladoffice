@@ -40,6 +40,7 @@ const SAVE_FORMATS: SaveFormat[] = [
 const EXPORT_FORMATS: SaveFormat[] = [
   { id: 'musicxml', extensions: ['musicxml'], mimeType: 'application/vnd.recordare.musicxml+xml' },
   { id: 'mid', extensions: ['mid'], mimeType: 'audio/midi' },
+  { id: 'midi', extensions: ['midi'], mimeType: 'audio/midi' },
   { id: 'abc', extensions: ['abc'], mimeType: 'text/vnd.abc' },
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg' },
@@ -97,6 +98,8 @@ export async function mountEditor(
   let initialReport: InterchangeNote[] = []
   let initialMix: MixNote[] = []
   let importedName: string | undefined
+  // a score opened from .midi writes MIDI back as .midi (docs/spec/music.md, Editor wiring)
+  const midiExtension = /\.midi$/i.test(original?.name ?? '') ? 'midi' : 'mid'
   let deriveName = !original
   let doc: MusicDoc
   if (original) {
@@ -195,7 +198,7 @@ export async function mountEditor(
       const result = exportAbc($state.snapshot(controller.doc))
       bytes = new TextEncoder().encode(result.text)
       await showReport(result.report)
-    } else if (format === 'mid') {
+    } else if (format === 'mid' || format === 'midi') {
       const result = exportMidi($state.snapshot(controller.doc))
       bytes = result.bytes
       await showReport(result.report)
@@ -217,7 +220,7 @@ export async function mountEditor(
     }
     return {
       id: crypto.randomUUID(),
-      name: `${sourceBase(name)}.${format}`,
+      name: `${sourceBase(name)}.${format === 'mid' ? midiExtension : format}`,
       bytes,
       mimeType: descriptor.mimeType,
       lastModified: Date.now(),

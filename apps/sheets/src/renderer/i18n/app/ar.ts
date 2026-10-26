@@ -504,6 +504,12 @@ export const ar = {
   appCsvExportedActiveOnly:
     'ملفات CSV تحتوي على ورقة واحدة فقط — تم تصدير الورقة النشطة «{name}» إلى {path}.',
   appCsvExportFailed: 'يتعذر تصدير CSV.',
+  appTsvExportNeedsFullLoad: 'يتطلب تصدير TSV مصنفًا محمّلاً بالكامل — انتظر حتى ينتهي التحميل.',
+  appTsvExportTooLarge: 'الورقة كبيرة جدًا ولا يمكن تصديرها بتنسيق TSV.',
+  appTsvExportCanceled: 'أُلغي تصدير TSV.',
+  appTsvExportedActiveOnly:
+    'ملفات TSV تحتوي على ورقة واحدة فقط — تم تصدير الورقة النشطة «{name}» إلى {path}.',
+  appTsvExportFailed: 'يتعذر تصدير TSV.',
   appFilterSnapshotFailed: 'يتعذر أخذ لقطة لحالة عوامل التصفية.',
   appColorFiltersUnsaveable: 'لا يمكن بعد حفظ عوامل التصفية حسب اللون في XLSX — امسحها قبل الحفظ.',
   appSheetOrderReadFailed: 'يتعذر قراءة ترتيب الأوراق — أعد المحاولة.',
@@ -1172,6 +1178,7 @@ export const ar = {
   appMenuPrint: 'طباعة…',
   appMenuExportPdf: 'تصدير PDF…',
   appMenuExportCsv: 'تصدير CSV…',
+  appMenuExportTsv: 'تصدير TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

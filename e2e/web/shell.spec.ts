@@ -169,7 +169,7 @@ test('format tooltips open by keyboard and touch', async ({ page, browser }) => 
   await page.locator('.create-card.docs').focus()
   await page.keyboard.press('Tab')
   await expect(bubble).toBeFocused()
-  await expect(page.getByRole('tooltip')).toContainText('Opens and saves: .docx .doc .odt')
+  await expect(page.getByRole('tooltip')).toContainText('Opens and saves: .docx .docm .dotx')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
   await page.keyboard.press('Tab')

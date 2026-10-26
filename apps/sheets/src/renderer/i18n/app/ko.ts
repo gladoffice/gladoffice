@@ -533,6 +533,13 @@ export const ko = {
   appCsvExportedActiveOnly:
     'CSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
   appCsvExportFailed: 'CSV를 내보낼 수 없습니다.',
+  appTsvExportNeedsFullLoad:
+    'TSV 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
+  appTsvExportTooLarge: '시트가 너무 커서 TSV로 내보낼 수 없습니다.',
+  appTsvExportCanceled: 'TSV 내보내기를 취소했습니다.',
+  appTsvExportedActiveOnly:
+    'TSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
+  appTsvExportFailed: 'TSV를 내보낼 수 없습니다.',
   appFilterSnapshotFailed: '필터 상태의 스냅숏을 만들 수 없습니다.',
   appColorFiltersUnsaveable:
     '색 필터는 아직 XLSX로 저장할 수 없습니다 — 먼저 해제한 후 저장하십시오.',
@@ -1225,6 +1232,7 @@ export const ko = {
   appMenuPrint: '인쇄…',
   appMenuExportPdf: 'PDF 내보내기…',
   appMenuExportCsv: 'CSV 내보내기…',
+  appMenuExportTsv: 'TSV 내보내기…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

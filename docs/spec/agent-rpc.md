@@ -389,7 +389,7 @@ Hooks:
   | -------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
   | Slides, Design | `pdf` (every page), `png` (the current page)                                                                                      | the Export dialog                  |
   | Docs           | `pdf`, `images` (every page as a PNG in a ZIP; one PNG for one page), `html` (the standalone page)                                | File › Export (`exportFile`)       |
-  | Sheets         | `pdf`, `csv` (the active sheet, as the File menu writes it)                                                                       | File › Export PDF, Export CSV      |
+  | Sheets         | `pdf`, `csv`, `tsv` (the active sheet, as the File menu writes it)                                                                | File › Export PDF, CSV, TSV        |
   | PDF            | `docx`, `xlsx`, `pptx` (the browser converter), `images` (every page at 150 dpi, ZIP or one PNG), `png` (the current page), `txt` | the Convert tab (`convertActions`) |
 
   Docs' Markdown, text, RTF, ODT, DOC and Word variants, and Sheets' xls and ods, are

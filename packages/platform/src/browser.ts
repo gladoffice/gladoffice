@@ -17,7 +17,6 @@ const mimeTypes: Record<string, string> = {
   pdf: 'application/pdf',
   glad: 'application/vnd.gladoffice+json',
   // the format's name before GladOffice (docs/spec/editors.md, Design)
-  gladoffice: 'application/vnd.gladoffice+json',
   md: 'text/markdown',
   markdown: 'text/markdown',
   html: 'text/html',

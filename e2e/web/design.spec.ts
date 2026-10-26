@@ -97,32 +97,6 @@ test('a .glad file reopens in the editor its kind names', async ({ page }, testI
   }
 })
 
-test('a legacy .gladoffice file still opens in the editor its kind names', async ({
-  page,
-}, testInfo) => {
-  for (const [kind, name] of [
-    ['slides', 'Talk.gladoffice'],
-    ['design', 'Poster.gladoffice'],
-  ] as const) {
-    const doc = {
-      ...createDocument({ name: name.replace('.gladoffice', ''), width: 1920, height: 1080 }),
-      ...(kind === 'slides' ? { kind: 'deck' } : {}),
-    }
-    await dropFile(page, name, Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
-    await editor(page, kind)
-    await expect(page.locator(`.tab.${kind}[aria-selected="true"]`)).toHaveCount(1)
-    // saving writes the new format (docs/spec/editors.md, Design)
-    const next = page.waitForEvent('download')
-    await page.keyboard.press('Control+s')
-    const download = await next
-    expect(download.suggestedFilename()).toBe(name.replace('.gladoffice', '.glad'))
-    const path = testInfo.outputPath(download.suggestedFilename())
-    await download.saveAs(path)
-    expect(JSON.parse(await readFile(path, 'utf8')).kind === 'deck').toBe(kind === 'slides')
-    await closeActive(page)
-  }
-})
-
 test('fonts load only from our origin', async ({ page }) => {
   // the template, picture and font sites are ours too (docs/spec/architecture.md,
   // Templates, Pictures site and Fonts site)

@@ -46,6 +46,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] No trace of the old name: GladOffice no longer opens the pre-GladOffice design format (file kinds, PWA and desktop associations, shared-MIME glob, artboard rename, thumbnails, platform MIME, specs and tests removed); encrypted Docs fixtures regenerated with the password `GladOffice pässwörd 1`; 7 SVG pictures and the picture manifest's prompts say GladOffice (owner, 2026-10-26) — spec: docs/spec/editors.md
+- [x] Home's start bubbles: Docs `.docx .docm .dotx .dotm .doc .odt .rtf`, Sheets `.xlsx .xlsm .csv .tsv .xls .ods`, Slides `.pptx .glad .pptm .ppsx .ppt .odp`, Music `.musicxml .gladmusic .mid .mxl .abc`; `.midi` is an alias of `.mid` (owner, 2026-10-26) — spec: docs/spec/shell.md
+- [x] `.tsv` and `.midi` save back to themselves: Sheets File › Export TSV and workspace export `tsv` (active sheet, tab-separated, as Export CSV); Music writes MIDI as `.midi` for a score opened from `.midi` (owner, 2026-10-26) — spec: docs/spec/editors.md, docs/spec/music.md
 - [x] A tab whose document makes sound shows a speaker after its title: Music playback, Slides/Design clips (editing and Present) and effect sounds report through `EditorContext.onPlaying` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] The Music editor's toolbar library button draws Home's Music library icon from one shared source, `@gladoffice/music-library/icon` (owner, 2026-10-26) — spec: docs/spec/music.md
 - [x] Session recovery: early Home hash navigation stays selected while tabs restore; 485 web unit tests, 1 Chromium recovery E2E and web typecheck pass (2026-10-26) — spec: docs/spec/shell.md

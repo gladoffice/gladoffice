@@ -44,13 +44,22 @@ export interface CsvWorksheet {
   }
 }
 
-export function csvField(text: string): string {
+/** The delimited formats Export writes: CSV (commas) and TSV (tabs). */
+export type DelimitedFormat = 'csv' | 'tsv'
+export const DELIMITERS: Record<DelimitedFormat, string> = { csv: ',', tsv: '\t' }
+
+/// A field quoted as Excel quotes it when it carries the delimiter, a quote or a newline.
+export function csvField(text: string, delimiter = ','): string {
   const normalized = text.replace(/\r\n|\r/g, '\n')
-  return /[",\n]/.test(normalized) ? `"${normalized.replace(/"/g, '""')}"` : normalized
+  return normalized.includes(delimiter) || /["\n]/.test(normalized)
+    ? `"${normalized.replace(/"/g, '""')}"`
+    : normalized
 }
 
-export function csvFromDisplayRows(rows: readonly (readonly string[])[]): string {
-  return rows.map((row) => row.map(csvField).join(',') + '\r\n').join('')
+export function csvFromDisplayRows(rows: readonly (readonly string[])[], delimiter = ','): string {
+  return rows
+    .map((row) => row.map((text) => csvField(text, delimiter)).join(delimiter) + '\r\n')
+    .join('')
 }
 
 /// Runs `read` with the sheet dropped from the formula-view set, restoring it
@@ -71,6 +80,7 @@ export function withoutFormulaView<T>(sheets: Set<string>, sheetId: string, read
 export function serializeActiveSheetCsv(
   sheet: CsvWorksheet,
   state: LazyWorkbookState | null,
+  delimiter = ',',
 ): string | 'too-large' {
   const rowCount = Math.max(sheet.getLastRow(), 0) + 1
   const columnCount = Math.max(sheet.getLastColumn(), 0) + 1
@@ -81,6 +91,7 @@ export function serializeActiveSheetCsv(
       const blockRows = Math.min(EXPORT_ROW_BLOCK, rowCount - start)
       const part = csvFromDisplayRows(
         sheet.getRange(start, 0, blockRows, columnCount).getDisplayValues(),
+        delimiter,
       )
       length += part.length
       if (length > MAX_CSV_EXPORT_CHARS) return true
@@ -114,30 +125,54 @@ export function csvSheetById(runtime: UniverRuntime | null, sheetId?: string): C
   return worksheet ? (worksheet as unknown as CsvWorksheet) : null
 }
 
-/// Export CSV's request for the active sheet (the File menu's and the workspace
-/// control's export), the reason it cannot be made, or null without an active sheet.
+/// What each format's export says, in the UI language (TSV: editors.md, Export TSV).
+const MESSAGES = {
+  csv: {
+    needsFullLoad: 'appCsvExportNeedsFullLoad',
+    tooLarge: 'appCsvExportTooLarge',
+    canceled: 'appCsvExportCanceled',
+    activeOnly: 'appCsvExportedActiveOnly',
+    failed: 'appCsvExportFailed',
+  },
+  tsv: {
+    needsFullLoad: 'appTsvExportNeedsFullLoad',
+    tooLarge: 'appTsvExportTooLarge',
+    canceled: 'appTsvExportCanceled',
+    activeOnly: 'appTsvExportedActiveOnly',
+    failed: 'appTsvExportFailed',
+  },
+} as const
+
+/// Export CSV's (or Export TSV's) request for the active sheet (the File menu's and the
+/// workspace control's export), the reason it cannot be made, or null without an active
+/// sheet.
 export function activeSheetCsvRequest(
   ctx: Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>,
+  format: DelimitedFormat = 'csv',
 ): WorkbookExportCsvRequest | string | null {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)
   if (!runtime || !active) return null
   const { sheet, sheetCount } = active
   const state = ctx.lazyWorkbookRef.current
-  if (state && !state.flags.preloadComplete) return t('appCsvExportNeedsFullLoad')
-  const content = serializeActiveSheetCsv(sheet, state)
-  if (content === 'too-large') return t('appCsvExportTooLarge')
+  if (state && !state.flags.preloadComplete) return t(MESSAGES[format].needsFullLoad)
+  const content = serializeActiveSheetCsv(sheet, state, DELIMITERS[format])
+  if (content === 'too-large') return t(MESSAGES[format].tooLarge)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   return {
-    fileName: `${baseName}.csv`,
+    fileName: `${baseName}.${format}`,
     content,
     ...(sheetCount > 1 ? { activeSheetName: sheet.getSheetName() } : {}),
   }
 }
 
-export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
+export async function handleExportCsv(
+  ctx: CsvExportContext,
+  format: DelimitedFormat = 'csv',
+): Promise<void> {
+  const messages = MESSAGES[format]
   try {
-    const request = activeSheetCsvRequest(ctx)
+    const request = activeSheetCsvRequest(ctx, format)
     if (request === null) return
     if (typeof request === 'string') {
       ctx.setMessage(request)
@@ -145,7 +180,7 @@ export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
     }
     const result = await window.desktopApi.exportCsv(request)
     if (result.canceled) {
-      ctx.setMessage(t('appCsvExportCanceled'))
+      ctx.setMessage(t(messages.canceled))
       return
     }
     // Toast like the regular save paths: the status bar alone is easy to
@@ -153,12 +188,12 @@ export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
     // no prominent confirmation the export reads as "nothing was saved".
     const exported =
       request.activeSheetName !== undefined
-        ? t('appCsvExportedActiveOnly', { name: request.activeSheetName, path: result.path })
+        ? t(messages.activeOnly, { name: request.activeSheetName, path: result.path })
         : t('appCsvExported', { path: result.path })
     ctx.setMessage(exported)
     showToast(exported)
   } catch (error: unknown) {
-    const failed = error instanceof Error ? error.message : t('appCsvExportFailed')
+    const failed = error instanceof Error ? error.message : t(messages.failed)
     ctx.setMessage(failed)
     showToast(failed, 'error', error)
   }

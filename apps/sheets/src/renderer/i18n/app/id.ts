@@ -528,6 +528,13 @@ export const id = {
   appCsvExportedActiveOnly:
     'File CSV hanya memuat satu lembar — lembar aktif “{name}” diekspor ke {path}.',
   appCsvExportFailed: 'Tidak dapat mengekspor CSV.',
+  appTsvExportNeedsFullLoad:
+    'Ekspor TSV memerlukan buku kerja termuat penuh — tunggu pemuatan selesai.',
+  appTsvExportTooLarge: 'Lembar terlalu besar untuk diekspor sebagai TSV.',
+  appTsvExportCanceled: 'Ekspor TSV dibatalkan.',
+  appTsvExportedActiveOnly:
+    'File TSV hanya memuat satu lembar — lembar aktif “{name}” diekspor ke {path}.',
+  appTsvExportFailed: 'Tidak dapat mengekspor TSV.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil cuplikan status filter.',
   appColorFiltersUnsaveable:
     'Filter warna belum dapat disimpan sebagai XLSX — hapus dahulu sebelum menyimpan.',
@@ -1207,6 +1214,7 @@ export const id = {
   appMenuPrint: 'Cetak…',
   appMenuExportPdf: 'Ekspor PDF…',
   appMenuExportCsv: 'Ekspor CSV…',
+  appMenuExportTsv: 'Ekspor TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

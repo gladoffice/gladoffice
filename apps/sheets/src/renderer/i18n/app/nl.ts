@@ -558,6 +558,13 @@ export const nl = {
   appCsvExportedActiveOnly:
     'CSV-bestanden bevatten slechts één blad — het actieve blad “{name}” is geëxporteerd naar {path}.',
   appCsvExportFailed: 'Kan de CSV niet exporteren.',
+  appTsvExportNeedsFullLoad:
+    'TSV-export vereist een volledig geladen werkmap — wacht tot het laden is voltooid.',
+  appTsvExportTooLarge: 'Het blad is te groot om als TSV te exporteren.',
+  appTsvExportCanceled: 'TSV-export geannuleerd.',
+  appTsvExportedActiveOnly:
+    'TSV-bestanden bevatten slechts één blad — het actieve blad “{name}” is geëxporteerd naar {path}.',
+  appTsvExportFailed: 'Kan de TSV niet exporteren.',
   appFilterSnapshotFailed: 'Kan geen momentopname van de filters maken.',
   appColorFiltersUnsaveable:
     'Kleurfilters kunnen nog niet als XLSX worden opgeslagen — wis ze voordat u opslaat.',
@@ -1240,6 +1247,7 @@ export const nl = {
   appMenuPrint: 'Afdrukken…',
   appMenuExportPdf: 'PDF exporteren…',
   appMenuExportCsv: 'CSV exporteren…',
+  appMenuExportTsv: 'TSV exporteren…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

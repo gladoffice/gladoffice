@@ -2802,7 +2802,7 @@ export function App({
       handlePageLayoutCommand: (rest) => handlePageLayoutCommandImpl(pageLayoutContext(), rest),
       handleExportPdf: () => handleExportPdfImpl(pageLayoutContext()),
       handlePrint: () => handlePrintImpl(pageLayoutContext()),
-      handleExportCsv: () => handleExportCsvImpl(csvExportContext()),
+      handleExportCsv: (format) => handleExportCsvImpl(csvExportContext(), format),
     }
   }
 
@@ -3583,7 +3583,7 @@ export function App({
     undo: () => handleUndo(),
     redo: handleRedo,
     pdfExportRequest: () => activeSheetPdfRequest(pageLayoutContext()),
-    csvExportRequest: () => activeSheetCsvRequest(csvExportContext()),
+    csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
     // The ribbon AI assistant opens the shell's agent dock with the selection.

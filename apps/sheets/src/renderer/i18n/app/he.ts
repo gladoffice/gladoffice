@@ -484,6 +484,12 @@ export const he = {
   appCsvExportedActiveOnly:
     'קובצי CSV מכילים גיליון אחד בלבד — הגיליון הפעיל "{name}" יוצא אל {path}.',
   appCsvExportFailed: 'לא ניתן לייצא את ה-CSV.',
+  appTsvExportNeedsFullLoad: 'ייצוא TSV דורש חוברת עבודה טעונה במלואה — המתן לסיום הטעינה.',
+  appTsvExportTooLarge: 'הגיליון גדול מדי לייצוא כ-TSV.',
+  appTsvExportCanceled: 'ייצוא ה-TSV בוטל.',
+  appTsvExportedActiveOnly:
+    'קובצי TSV מכילים גיליון אחד בלבד — הגיליון הפעיל "{name}" יוצא אל {path}.',
+  appTsvExportFailed: 'לא ניתן לייצא את ה-TSV.',
   appFilterSnapshotFailed: 'לא ניתן לצלם את מצב המסננים.',
   appColorFiltersUnsaveable: 'מסנני צבע אינם ניתנים לשמירה כ-XLSX עדיין — נקה אותם לפני השמירה.',
   appSheetOrderReadFailed: 'לא ניתן לקרוא את סדר הגיליונות — נסה שוב.',
@@ -1150,6 +1156,7 @@ export const he = {
   appMenuPrint: 'הדפסה…',
   appMenuExportPdf: 'ייצוא PDF…',
   appMenuExportCsv: 'ייצוא CSV…',
+  appMenuExportTsv: 'ייצוא TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

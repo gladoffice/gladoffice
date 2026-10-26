@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workspace control's history and exports of a workbook (docs/spec/agent-rpc.md,
-// Workspace control): the QAT's Undo and Redo and File › Export PDF and Export CSV of
-// the active sheet, the file handed back instead of written.
+// Workspace control): the QAT's Undo and Redo and File › Export PDF, Export CSV and
+// Export TSV of the active sheet, the file handed back instead of written.
 import type { EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { ChromeActions } from '../chrome/types'
@@ -19,6 +19,7 @@ export interface SheetsExportWriter {
 const FORMATS: readonly SaveFormat[] = [
   { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
   { id: 'csv', extensions: ['csv'], mimeType: 'text/csv' },
+  { id: 'tsv', extensions: ['tsv'], mimeType: 'text/tab-separated-values' },
 ]
 
 const opening = () => new AgentSurfaceError('stale', 'The workbook is still opening.')
@@ -54,11 +55,12 @@ export function sheetsControlHooks(
         )
         return file(request.fileName, bytes, 'application/pdf')
       }
-      if (format === 'csv') {
-        const request = actions().csvExportRequest()
+      if (format === 'csv' || format === 'tsv') {
+        const request = actions().csvExportRequest(format)
         if (!request) throw opening()
         if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
-        return file(request.fileName, writer.csvBytes(request.content), 'text/csv')
+        const { mimeType } = FORMATS.find((entry) => entry.id === format)!
+        return file(request.fileName, writer.csvBytes(request.content), mimeType)
       }
       throw new AgentSurfaceError('unsupported', `A workbook does not export as ${format}.`)
     },

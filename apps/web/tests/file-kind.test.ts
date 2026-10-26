@@ -84,13 +84,6 @@ describe('file routing', () => {
     expect(tileKind('slides', 'deck')).toBe('slides')
     expect(tileKind('docs', 'site')).toBe('docs')
   })
-  it('a legacy .gladoffice file or type is a design file', () => {
-    expect(fileKind('Poster.gladoffice')).toBe('design')
-    expect(fileKind('poster', 'application/vnd.gladoffice+json')).toBe('design')
-    expect(supportedExtensions).toContain('.gladoffice')
-    const deck = new TextEncoder().encode(JSON.stringify({ schema: 3, kind: 'deck', pages: [] }))
-    expect(kindForFile({ name: 'Talk.gladoffice', mimeType: '', bytes: deck })).toBe('slides')
-  })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
     expect(kindForFile({ name: 'settings.conf', mimeType: '', bytes: text })).toBe('code')
@@ -136,13 +129,13 @@ describe('Home categories', () => {
   it("each card's start bubble lists the formats its editor opens and saves", () => {
     const lists = Object.fromEntries(homeCategories.map((c) => [c.id, c.opensAndSaves.join(' ')]))
     expect(lists).toMatchObject({
-      docs: '.docx .doc .odt .docm .dotx .dotm .rtf',
-      sheets: '.xlsx .xls .csv .ods .xlsm',
-      slides: '.pptx .ppt .glad .pptm .ppsx .odp',
+      docs: '.docx .docm .dotx .dotm .doc .odt .rtf',
+      sheets: '.xlsx .xlsm .csv .tsv .xls .ods',
+      slides: '.pptx .glad .pptm .ppsx .ppt .odp',
       pdf: '.pdf',
       design: '.glad',
       web: '.glad',
-      music: '.gladmusic .mid .musicxml .mxl .abc',
+      music: '.musicxml .gladmusic .mid .mxl .abc',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor, or a design
@@ -150,7 +143,8 @@ describe('Home categories', () => {
       for (const format of opensAndSaves)
         expect([kind, 'design']).toContain(fileKind(`file${format}`))
     // what an editor only opens stays off the card
-    for (const format of ['.xltx', '.xltm', '.xlsb', '.tsv', '.potx', '.gladoffice', '.midi'])
+    // and so does another name of a format it lists
+    for (const format of ['.xltx', '.xltm', '.xlsb', '.potx', '.midi'])
       for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain(format)
   })
 

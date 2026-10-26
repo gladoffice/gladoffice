@@ -530,6 +530,13 @@ export const hi = {
   appCsvExportedActiveOnly:
     'CSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
   appCsvExportFailed: 'CSV निर्यात नहीं किया जा सका।',
+  appTsvExportNeedsFullLoad:
+    'TSV निर्यात के लिए पूरी तरह लोड की गई कार्यपुस्तिका चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
+  appTsvExportTooLarge: 'शीट बहुत बड़ी है, TSV के रूप में निर्यात नहीं की जा सकती।',
+  appTsvExportCanceled: 'TSV निर्यात रद्द किया गया।',
+  appTsvExportedActiveOnly:
+    'TSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
+  appTsvExportFailed: 'TSV निर्यात नहीं किया जा सका।',
   appFilterSnapshotFailed: 'फ़िल्टर की स्थिति का स्नैपशॉट नहीं लिया जा सका।',
   appColorFiltersUnsaveable:
     'रंग फ़िल्टर अभी XLSX के रूप में सहेजे नहीं जा सकते — सहेजने से पहले उन्हें साफ़ करें।',
@@ -1207,6 +1214,7 @@ export const hi = {
   appMenuPrint: 'प्रिंट करें…',
   appMenuExportPdf: 'PDF निर्यात करें…',
   appMenuExportCsv: 'CSV निर्यात करें…',
+  appMenuExportTsv: 'TSV निर्यात करें…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

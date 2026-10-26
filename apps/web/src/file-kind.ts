@@ -32,35 +32,41 @@ export const DESIGN_SIZE_MAX = 8000
  * by, and Home's card lists them first (docs/spec/shell.md, Format bubbles): put a
  * format first to show it there. `saves` is the format a new document saves as when it
  * is not one of those. `openOnly` are formats it opens but never writes back, which the
- * card's "opens and saves" bubble leaves out. Display names and actions live in the
+ * card's "opens and saves" bubble leaves out. `aliases` are other extensions of a format
+ * the card already lists (.midi for .mid): opened and saved back, but not on the card. Display names and actions live in the
  * shell dictionaries under each kind.
  */
 export const editors: Record<
   EditorKind,
-  { extensions: string[]; typical: number; saves?: string; openOnly?: string[] }
+  {
+    extensions: string[]
+    typical: number
+    saves?: string
+    openOnly?: string[]
+    aliases?: string[]
+  }
 > = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
-  docs: { extensions: ['docx', 'doc', 'odt', 'docm', 'dotx', 'dotm', 'rtf'], typical: 3 },
+  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'], typical: 4 },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
-  // csv saves through Export CSV; xlsb and tsv open as new xlsx copies
+  // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy
   sheets: {
-    extensions: ['xlsx', 'xls', 'csv', 'ods', 'xlsm', 'xltx', 'xltm', 'xlsb', 'tsv'],
-    typical: 3,
-    openOnly: ['xltx', 'xltm', 'xlsb', 'tsv'],
+    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb'],
+    typical: 4,
+    openOnly: ['xltx', 'xltm', 'xlsb'],
   },
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
   // a new deck is a design document and saves as .glad (docs/spec/editors.md)
   slides: {
-    extensions: ['pptx', 'ppt', 'pptm', 'ppsx', 'potx', 'odp'],
-    typical: 2,
+    extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp'],
+    typical: 1,
     saves: 'glad',
     openOnly: ['potx'],
   },
   pdf: { extensions: ['pdf'], typical: 1 },
-  // .gladoffice is the format's name before GladOffice (docs/spec/editors.md, Design)
-  design: { extensions: ['glad', 'gladoffice'], typical: 1, openOnly: ['gladoffice'] },
+  design: { extensions: ['glad'], typical: 1 },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
     typical: 3,
@@ -91,9 +97,10 @@ export const editors: Record<
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
   music: {
-    extensions: ['gladmusic', 'mid', 'musicxml', 'mxl', 'midi', 'abc'],
+    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'abc'],
     typical: 3,
-    openOnly: ['midi'],
+    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
+    aliases: ['midi'],
   },
 }
 
@@ -153,13 +160,13 @@ export const homeCategories: {
   },
 ]
 
-
 /**
  * The formats an editor opens and writes back: its typical ones, then the format its new
- * files save as, then the rest, each once and without those it only opens.
+ * files save as, then the rest, each once and without those it only opens or that are
+ * another name of a listed one.
  */
 function opensAndSaves(kind: EditorKind): string[] {
-  const { extensions, typical, saves, openOnly = [] } = editors[kind]
+  const { extensions, typical, saves, openOnly = [], aliases = [] } = editors[kind]
   return [
     ...new Set([
       ...extensions.slice(0, typical),
@@ -167,7 +174,7 @@ function opensAndSaves(kind: EditorKind): string[] {
       ...extensions.slice(typical),
     ]),
   ]
-    .filter((ext) => !openOnly.includes(ext))
+    .filter((ext) => !openOnly.includes(ext) && !aliases.includes(ext))
     .map((ext) => `.${ext}`)
 }
 
@@ -213,7 +220,6 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.template': 'sheets',
     'application/vnd.ms-excel.template.macroenabled.12': 'sheets',
     'application/pdf': 'pdf',
-    'application/vnd.gladoffice+json': 'design',
     'application/vnd.gladoffice+json': 'design',
     'application/vnd.gladoffice.music+json': 'music',
     'application/vnd.recordare.musicxml+xml': 'music',

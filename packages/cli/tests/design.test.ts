@@ -348,17 +348,6 @@ describe('gladoffice design', () => {
     ).toEqual(['#ff2222', '#ff2222'])
   })
 
-  it('design read accepts a legacy .gladoffice file', async () => {
-    const dir = tempDir()
-    const legacy = join(dir, 'poster.gladoffice')
-    writeFileSync(legacy, readFileSync(await blank(dir)))
-    const detail = await read(legacy)
-    expect(detail.pages).toHaveLength(1)
-    const result = await apply(legacy, [{ op: 'setFill', page: 0, fill: '#101820' }])
-    expect(result.code, result.stdout).toBe(0)
-    expect((await run(['design', 'check', legacy, '--json'])).code).toBe(0)
-  })
-
   it('design check lists critic findings and writes an overlay', async () => {
     const dir = tempDir()
     const file = await blank(dir, '1920x1080')

@@ -514,6 +514,13 @@ export const en = {
   appCsvExportedActiveOnly:
     'CSV holds a single sheet — exported the active sheet "{name}" to {path}.',
   appCsvExportFailed: 'Unable to export the CSV.',
+  appTsvExportNeedsFullLoad:
+    'TSV export needs the fully loaded workbook — wait for loading to finish.',
+  appTsvExportTooLarge: 'The sheet is too large to export as TSV.',
+  appTsvExportCanceled: 'TSV export canceled.',
+  appTsvExportedActiveOnly:
+    'TSV holds a single sheet — exported the active sheet "{name}" to {path}.',
+  appTsvExportFailed: 'Unable to export the TSV.',
   appFilterSnapshotFailed: 'Unable to snapshot the filters.',
   appColorFiltersUnsaveable:
     'Color filters cannot be saved as XLSX yet — clear them before saving.',
@@ -1188,6 +1195,7 @@ export const en = {
   appMenuPrint: 'Print…',
   appMenuExportPdf: 'Export PDF…',
   appMenuExportCsv: 'Export CSV…',
+  appMenuExportTsv: 'Export TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

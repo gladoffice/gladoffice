@@ -221,11 +221,13 @@ window` (`e2e/web/layout.spec.ts`).
       editor both opens and writes back (Save, Save As or Export), from the list each
       editor opens (`editors` in `apps/web/src/file-kind.ts`): its first few, then the
       format a new file saves as, then the rest, leaving out what it only opens
-      (`openOnly`: templates, `.xlsb`, `.tsv`, the old `.gladoffice`). Document `.docx .doc
-.odt .docm .dotx .dotm .rtf`; Spreadsheet `.xlsx .xls .csv .ods .xlsm`; Presentation
-      `.pptx .ppt .glad .pptm .ppsx .odp` (a new deck saves as `.glad`); Design and Website
-      & App `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the other text formats
-      it lists; Music `.gladmusic .mid .musicxml .mxl .abc` (`.midi` is opened only).
+      (`openOnly`: templates and `.xlsb`) and another name of a listed format
+      (`aliases`: `.midi`, which saves back as `.midi`, is `.mid`). Document
+      `.docx .docm .dotx .dotm .doc .odt .rtf`; Spreadsheet `.xlsx .xlsm .csv .tsv .xls .ods`;
+      Presentation `.pptx .glad .pptm .ppsx .ppt .odp` (a new deck saves as `.glad`);
+      Design and Website & App `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
+      other text formats it lists; Music `.musicxml .gladmusic .mid .mxl .abc` (owner
+      decision, 2026-10-26).
     - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &

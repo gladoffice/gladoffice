@@ -36,7 +36,7 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     undo: () => f.runtime.univerAPI.undo(),
     redo: () => f.runtime.univerAPI.redo(),
     pdfExportRequest: () => activeSheetPdfRequest(layout),
-    csvExportRequest: () => activeSheetCsvRequest(f.refs),
+    csvExportRequest: (format) => activeSheetCsvRequest(f.refs, format),
   } as ChromeActions
 }
 const writer: SheetsExportWriter = {
@@ -131,7 +131,7 @@ describe('Sheets workspace control hooks', () => {
       writer,
       () => false,
     )
-    expect(hooks.exportFormats().map((format) => format.id)).toEqual(['pdf', 'csv'])
+    expect(hooks.exportFormats().map((format) => format.id)).toEqual(['pdf', 'csv', 'tsv'])
     const csv = await hooks.exportAs('csv')
     expect(csv).toMatchObject({ name: 'Test.csv', mimeType: 'text/csv' })
     // UTF-8 with a byte-order mark, quoted as Export CSV writes it
@@ -147,6 +147,20 @@ describe('Sheets workspace control hooks', () => {
     await expect(hooks.exportAs('xlsx')).rejects.toMatchObject({ code: 'unsupported' })
   })
 
+  it('the workspace control exports the active sheet as TSV', async () => {
+    const f = fixture()
+    f.workbook.getSheetBySheetId('data')!.getRange('B1').setValue('a\tb')
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    const tsv = await hooks.exportAs('tsv')
+    expect(tsv).toMatchObject({ name: 'Test.tsv', mimeType: 'text/tab-separated-values' })
+    expect([...tsv.bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
+    expect(new TextDecoder().decode(tsv.bytes.slice(3))).toBe('2\t"a\tb"\r\n')
+  })
+
   it('the workspace control says why a workbook still loading cannot export', async () => {
     const f = fixture(false)
     const hooks = sheetsControlHooks(
@@ -154,7 +168,7 @@ describe('Sheets workspace control hooks', () => {
       writer,
       () => false,
     )
-    for (const format of ['pdf', 'csv']) {
+    for (const format of ['pdf', 'csv', 'tsv']) {
       const failure = await hooks.exportAs(format).catch((error: unknown) => error)
       expect(failure).toBeInstanceOf(AgentSurfaceError)
       expect(failure).toMatchObject({ code: 'invalid' })

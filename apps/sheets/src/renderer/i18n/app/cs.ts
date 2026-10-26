@@ -534,6 +534,13 @@ export const cs = {
   appCsvExportedActiveOnly:
     'CSV obsahuje jediný list — aktivní list „{name}“ byl exportován do {path}.',
   appCsvExportFailed: 'CSV nelze exportovat.',
+  appTsvExportNeedsFullLoad:
+    'Export do TSV vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
+  appTsvExportTooLarge: 'List je příliš velký na export do TSV.',
+  appTsvExportCanceled: 'Export do TSV zrušen.',
+  appTsvExportedActiveOnly:
+    'TSV obsahuje jediný list — aktivní list „{name}“ byl exportován do {path}.',
+  appTsvExportFailed: 'TSV nelze exportovat.',
   appFilterSnapshotFailed: 'Nelze vytvořit snímek filtrů.',
   appColorFiltersUnsaveable:
     'Filtry podle barvy zatím nelze uložit do XLSX — před uložením je vymažte.',
@@ -1211,6 +1218,7 @@ export const cs = {
   appMenuPrint: 'Tisk…',
   appMenuExportPdf: 'Exportovat PDF…',
   appMenuExportCsv: 'Exportovat CSV…',
+  appMenuExportTsv: 'Exportovat TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

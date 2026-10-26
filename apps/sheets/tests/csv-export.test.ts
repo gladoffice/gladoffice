@@ -5,7 +5,9 @@ import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
+  activeSheetCsvRequest,
   csvField,
+  handleExportCsv,
   csvFromDisplayRows,
   serializeActiveSheetCsv,
   withoutFormulaView,
@@ -31,6 +33,61 @@ describe('csvField', () => {
 
   it('leaves tabs unquoted (CSV only cares about its own delimiter)', () => {
     expect(csvField('a\tb')).toBe('a\tb')
+  })
+})
+
+describe('TSV', () => {
+  it('quotes fields carrying tabs, quotes or newlines, and leaves commas alone', () => {
+    expect(csvField('a\tb', '\t')).toBe('"a\tb"')
+    expect(csvField('a,b', '\t')).toBe('a,b')
+    expect(csvField('say "hi"', '\t')).toBe('"say ""hi"""')
+    expect(
+      csvFromDisplayRows(
+        [
+          ['a', 'b,c'],
+          ['d', 'e'],
+        ],
+        '\t',
+      ),
+    ).toBe('a\tb,c\r\nd\te\r\n')
+  })
+
+  it('File › Export TSV writes the active sheet tab-separated as <stem>.tsv', async () => {
+    const sheet = fakeCsvSheet([
+      ['name', 'note'],
+      ['a\tb', 'x,y'],
+    ])
+    const runtime = {
+      univerAPI: {
+        getActiveWorkbook: () => ({ getActiveSheet: () => sheet, getSheets: () => [sheet] }),
+      },
+    }
+    const exportCsv = vi.fn(async () => ({ canceled: false, path: 'Book1.tsv' }))
+    vi.stubGlobal('window', { desktopApi: { exportCsv } })
+    try {
+      const ctx = {
+        univerRef: { current: runtime },
+        lazyWorkbookRef: { current: null },
+        setMessage: vi.fn(),
+      }
+      expect(activeSheetCsvRequest(ctx as never, 'tsv')).toEqual({
+        fileName: 'Book1.tsv',
+        content: 'name\tnote\r\n"a\tb"\tx,y\r\n',
+      })
+      await handleExportCsv(ctx as never, 'tsv')
+      expect(exportCsv).toHaveBeenCalledWith(expect.objectContaining({ fileName: 'Book1.tsv' }))
+      const handleExport = vi.fn(async () => {})
+      handleRibbonCommand(
+        {
+          univerRef: { current: { univerAPI: { getActiveWorkbook: () => null } } },
+          handleExportCsv: handleExport,
+        } as never,
+        'export-tsv',
+      )
+      expect(handleExport).toHaveBeenCalledWith('tsv')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

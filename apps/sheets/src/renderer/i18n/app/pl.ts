@@ -551,6 +551,13 @@ export const pl = {
   appCsvExportedActiveOnly:
     'Pliki CSV zawierają tylko jeden arkusz — aktywny arkusz „{name}” wyeksportowano do {path}.',
   appCsvExportFailed: 'Nie można wyeksportować pliku CSV.',
+  appTsvExportNeedsFullLoad:
+    'Eksport do TSV wymaga w pełni załadowanego skoroszytu — poczekaj na zakończenie ładowania.',
+  appTsvExportTooLarge: 'Arkusz jest za duży, aby wyeksportować go do TSV.',
+  appTsvExportCanceled: 'Anulowano eksport do TSV.',
+  appTsvExportedActiveOnly:
+    'Pliki TSV zawierają tylko jeden arkusz — aktywny arkusz „{name}” wyeksportowano do {path}.',
+  appTsvExportFailed: 'Nie można wyeksportować pliku TSV.',
   appFilterSnapshotFailed: 'Nie można wykonać migawki stanu filtrów.',
   appColorFiltersUnsaveable:
     'Filtrów kolorów nie można jeszcze zapisać jako XLSX — wyczyść je przed zapisaniem.',
@@ -1234,6 +1241,7 @@ export const pl = {
   appMenuPrint: 'Drukuj…',
   appMenuExportPdf: 'Eksportuj PDF…',
   appMenuExportCsv: 'Eksportuj CSV…',
+  appMenuExportTsv: 'Eksportuj TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

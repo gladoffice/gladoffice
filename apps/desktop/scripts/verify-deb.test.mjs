@@ -25,7 +25,6 @@ const mimeDefinition = `<!-- SPDX-License-Identifier: MIT -->
     <comment>GladOffice document</comment>
     <sub-class-of type="application/json"/>
     <glob pattern="*.glad"/>
-    <glob pattern="*.gladoffice"/>
   </mime-type>
 </mime-info>
 `
@@ -283,10 +282,6 @@ test(
       assert.match(
         readFileSync(join(directory, 'globs2'), 'utf8'),
         /^50:application\/vnd\.gladoffice\+json:\*\.glad$/m,
-      )
-      assert.match(
-        readFileSync(join(directory, 'globs2'), 'utf8'),
-        /^50:application\/vnd\.gladoffice\+json:\*\.gladoffice$/m,
       )
       assert.match(
         readFileSync(join(directory, 'subclasses'), 'utf8'),

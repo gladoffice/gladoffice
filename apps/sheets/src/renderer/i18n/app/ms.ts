@@ -529,6 +529,13 @@ export const ms = {
   appCsvExportedActiveOnly:
     'Fail CSV hanya mengandungi satu helaian — helaian aktif “{name}” dieksport ke {path}.',
   appCsvExportFailed: 'Tidak dapat mengeksport CSV.',
+  appTsvExportNeedsFullLoad:
+    'Eksport TSV memerlukan buku kerja dimuatkan sepenuhnya — tunggu pemuatan selesai.',
+  appTsvExportTooLarge: 'Helaian terlalu besar untuk dieksport sebagai TSV.',
+  appTsvExportCanceled: 'Eksport TSV dibatalkan.',
+  appTsvExportedActiveOnly:
+    'Fail TSV hanya mengandungi satu helaian — helaian aktif “{name}” dieksport ke {path}.',
+  appTsvExportFailed: 'Tidak dapat mengeksport TSV.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil syot kilat penapis.',
   appColorFiltersUnsaveable:
     'Penapis warna belum boleh disimpan sebagai XLSX — kosongkannya sebelum menyimpan.',
@@ -1208,6 +1215,7 @@ export const ms = {
   appMenuPrint: 'Cetak…',
   appMenuExportPdf: 'Eksport PDF…',
   appMenuExportCsv: 'Eksport CSV…',
+  appMenuExportTsv: 'Eksport TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

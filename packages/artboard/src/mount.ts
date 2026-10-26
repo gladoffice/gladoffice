@@ -325,8 +325,7 @@ export async function mountEditor(
   const pptx = !!source
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
-  // a file saved before GladOffice (.gladoffice) saves as .glad (docs/spec/editors.md, Design)
-  let fileName = (opened?.name ?? context.file?.name)?.replace(/\.gladoffice$/i, '.glad')
+  let fileName = opened?.name ?? context.file?.name
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null

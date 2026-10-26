@@ -502,6 +502,12 @@ export const th = {
   appCsvExportedActiveOnly:
     'ไฟล์ CSV มีได้เพียงชีตเดียว — ส่งออกชีตที่ใช้งานอยู่ “{name}” ไปยัง {path} แล้ว',
   appCsvExportFailed: 'ส่งออก CSV ไม่ได้',
+  appTsvExportNeedsFullLoad: 'การส่งออก TSV ต้องรอให้สมุดงานโหลดเต็มก่อน — รอให้โหลดเสร็จ',
+  appTsvExportTooLarge: 'ชีตใหญ่เกินไป ส่งออกเป็น TSV ไม่ได้',
+  appTsvExportCanceled: 'ยกเลิกการส่งออก TSV แล้ว',
+  appTsvExportedActiveOnly:
+    'ไฟล์ TSV มีได้เพียงชีตเดียว — ส่งออกชีตที่ใช้งานอยู่ “{name}” ไปยัง {path} แล้ว',
+  appTsvExportFailed: 'ส่งออก TSV ไม่ได้',
   appFilterSnapshotFailed: 'บันทึกภาพรวมสถานะตัวกรองไม่ได้',
   appColorFiltersUnsaveable: 'ตัวกรองสียังบันทึกเป็น XLSX ไม่ได้ — ล้างก่อนบันทึก',
   appSheetOrderReadFailed: 'อ่านลำดับแผ่นงานไม่ได้ — ลองอีกครั้ง',
@@ -1170,6 +1176,7 @@ export const th = {
   appMenuPrint: 'พิมพ์…',
   appMenuExportPdf: 'ส่งออก PDF…',
   appMenuExportCsv: 'ส่งออก CSV…',
+  appMenuExportTsv: 'ส่งออก TSV…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

@@ -31,8 +31,7 @@ resolved template values and the executable ELF. It also checks these Linux-only
 payload requirements through Tauri's supported `bundle.linux.deb.files` mapping:
 
 - `resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
-  This package-owned shared-MIME definition binds `*.glad` and the legacy `*.gladoffice`
-  (the format's name before GladOffice) case-insensitively to
+  This package-owned shared-MIME definition binds `*.glad` case-insensitively to
   `application/vnd.gladoffice+json`, with `application/json` as its superclass.
   It does not redefine system MIME types, install generated MIME caches, set a
   default application or add maintainer scripts. The distribution's shared-MIME

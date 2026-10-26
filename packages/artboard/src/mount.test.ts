@@ -255,27 +255,6 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
-  it('a legacy .gladoffice file opens and saves as .glad', async () => {
-    const first = await mountEditor(container(), context())
-    editor.addElements([createText({ id: 'kept', text: 'Kept' })])
-    const saved = await first.save()
-    first.dispose()
-
-    const file: OfficeFile = {
-      ...saved,
-      id: 'file-2',
-      name: 'poster.gladoffice',
-      mimeType: 'application/vnd.gladoffice+json',
-    }
-    const handle = await mountEditor(container(), context({ file }))
-    expect(editor.doc.pages[0].elements.map((e) => e.id)).toEqual(['kept'])
-    const again = await handle.save()
-    expect(again.id).toBe('file-2')
-    expect(again.name).toBe('poster.glad')
-    expect(again.mimeType).toBe(GLADOFFICE_MIME)
-    handle.dispose()
-  })
-
   it('rejects a file that is not a design', async () => {
     const bytes = new TextEncoder().encode('{"hello":1}')
     const file: OfficeFile = {
