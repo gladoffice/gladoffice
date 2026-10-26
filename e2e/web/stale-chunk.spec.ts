@@ -3,7 +3,7 @@
 // (docs/spec/architecture.md, Build and hosting › A release removes the previous
 // release's lazy chunks). A server in the test plays the host: it serves the web build,
 // answers a missing path with index.html as Cloudflare Pages does, and "releases" a new
-// build by renaming the Present chunk (and every reference to it) and the worker's
+// build by renaming the JavaScript chunks (and every reference) and the worker's
 // version, without touching dist/ on disk.
 //
 // Needs a production build (`bun run build:web`). Serves on GLADOFFICE_TEST_STALE_PORT
@@ -51,7 +51,16 @@ function findPresentChunk(): string | undefined {
   }
 }
 const presentChunk = findPresentChunk()
-const renamed = presentChunk?.replace(/^present-/, 'present-next')
+// Rewriting imports changes their parent chunks too. Give those new URLs, as a real
+// content-hashed build does, rather than reusing WebKit's loaded module identities.
+const renamedChunks = new Map(
+  presentChunk
+    ? readdirSync(join(root, 'assets'))
+        .filter((name) => name.endsWith('.js'))
+        .map((name) => [name, name.replace(/\.js$/, '-next.js')])
+    : [],
+)
+const originalChunks = new Map([...renamedChunks].map(([old, next]) => [next, old]))
 let release: Release = { kind: 'built' }
 let server: Server | undefined
 
@@ -69,13 +78,20 @@ function serve(pathname: string): { body: Buffer; type: string } {
   let path = pathname.endsWith('/') ? `${pathname}index.html` : pathname
   const gone = `/assets/${presentChunk}`
   if (release.kind !== 'built' && path === gone) path = '/missing'
-  if (release.kind === 'renamed' && path === `/assets/${renamed}`) path = gone
+  if (release.kind === 'renamed' && path.startsWith('/assets/')) {
+    const name = path.slice('/assets/'.length)
+    const original = originalChunks.get(name)
+    if (original) path = `/assets/${original}`
+    else if (renamedChunks.has(name)) path = '/missing'
+  }
   let body = file(path)
   // the host's single-page fallback for a missing path
   if (!body) return { body: file('/index.html')!, type: types['.html']! }
   const extension = extname(path)
   if (release.kind === 'renamed' && textual.has(extension)) {
-    let text = body.toString('utf8').replaceAll(presentChunk!, renamed!)
+    let text = body
+      .toString('utf8')
+      .replace(/[\w.-]+\.js\b/g, (name) => renamedChunks.get(name) ?? name)
     if (path === '/sw.js')
       text = text.replace(/const VERSION = "([^"]+)"/, 'const VERSION = "$1-next"')
     body = Buffer.from(text)
@@ -140,12 +156,10 @@ async function newWebsite(page: Page) {
   return editor(page, 'design')
 }
 
-/** Present again after the reload, in the website the session brought back. */
-async function presentRestored(page: Page) {
-  await page.locator('.tab', { hasText: 'Untitled website' }).click()
-  const frame = await editor(page, 'design')
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
-  return frame
+/** A clean new document need not have a recovery copy yet; create one after reload. */
+async function presentAfterReload(page: Page) {
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  return present(page)
 }
 
 /**
@@ -171,7 +185,7 @@ test('a chunk gone after a release reloads the page once and Present then works'
   await present(page, { kind: 'renamed' })
   await expect.poll(() => loads.count).toBe(1)
   // the new release's worker answers now, and its shell finds the renamed chunk
-  const frame = await presentRestored(page)
+  const frame = await presentAfterReload(page)
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
   await expect(frame.locator('[data-web-present-frame]')).toHaveAttribute(
     'data-web-present-frame',
@@ -199,7 +213,7 @@ test('with unsaved changes a gone chunk shows the reload notice and does not rel
   page.once('dialog', (dialog) => void dialog.accept())
   await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
   await expect.poll(() => loads.count).toBe(1)
-  const frame = await presentRestored(page)
+  const frame = await presentAfterReload(page)
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
 })
 
@@ -208,7 +222,7 @@ test('a chunk that stays missing reloads once, then shows the notice', async ({ 
   await controlledShell(page)
   await present(page, { kind: 'missing' })
   await expect.poll(() => loads.count).toBe(1)
-  await presentRestored(page)
+  await presentAfterReload(page)
   await expect(notice(page)).toBeVisible()
   // give a second reload time to happen, if it would
   await page.waitForTimeout(2000)

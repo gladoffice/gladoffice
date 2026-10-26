@@ -1975,6 +1975,9 @@ or the user's (`autoHeight: false`), and the handles switch between them.
 - **Handles:** a selected text box (not inside a group) always shows all eight: four
   corners, left and right, top and bottom, whatever its autofit.
 - **Left and right** change the width; a growing box re-measures its height.
+- **Live measurement:** fonts and layout changes must settle without a ResizeObserver
+  loop error. Acceptance (E2E, `e2e/web/motion-showcase.spec.ts`): `the website showcase
+presents to the end without errors`.
 - **Corners** keep the box's proportions and scale the type with it (every run's size);
   a growing box then re-measures its height.
 - **Top and bottom** set the height and make it fixed (`autoHeight: false`) in the same

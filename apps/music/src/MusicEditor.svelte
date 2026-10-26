@@ -366,6 +366,7 @@
   }
   /** The last clip copied here: pasting works even where the system clipboard is blocked. */
   let lastClip: MusicClip | undefined
+  let clipboardTarget: HTMLTextAreaElement
   /** The selected bars, inside the first one's section, for a bars copy. */
   function barRange(): { section: string; bar: number; toBar: number } | null {
     const range = barsOf(barSelection)
@@ -381,7 +382,10 @@
   /** Copy, cut and paste (docs/spec/music.md, Clipboard): the system clipboard's events. */
   function clipboardEvent(event: ClipboardEvent): void {
     const target = event.target as HTMLElement
-    if (target.closest('input, textarea, select, [contenteditable], .music-panel, .music-popover'))
+    if (
+      target !== clipboardTarget &&
+      target.closest('input, textarea, select, [contenteditable], .music-panel, .music-popover')
+    )
       return
     if (!editable) return
     if (event.type === 'paste') {
@@ -437,6 +441,13 @@
     if (!target.closest('.music-score') && !target.matches('.gladoffice-music, .music-body')) return
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
+    // Firefox and WebKit need an editable target to dispatch native clipboard events.
+    if (editable && currentBar && mod && ['c', 'x', 'v'].includes(key.toLowerCase())) {
+      clipboardTarget.value = ' '
+      clipboardTarget.focus({ preventScroll: true })
+      clipboardTarget.select()
+      return
+    }
     const action = notesTracks(controller.doc).length ? entryAction(event) : undefined
     let handled = true
     if (mod && key.toLowerCase() === 'z') {
@@ -872,6 +883,13 @@
   oncut={clipboardEvent}
   onpaste={clipboardEvent}
 >
+  <textarea
+    class="music-clipboard"
+    bind:this={clipboardTarget}
+    aria-hidden="true"
+    tabindex="-1"
+    onkeyup={() =>
+      editor.querySelector<HTMLElement>('.music-score')!.focus({ preventScroll: true })}></textarea>
   <div class="music-toolbar">
     <div
       title={[
