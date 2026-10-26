@@ -57,7 +57,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
-- [x] Music library: two new Genres styles, Rock and indie pop (`rock-indie`) and Children's (`kids`), each with an original piece by Claude Opus 5.5 xhigh ("Sunburst Sprint", 2:13; "Jellybean Jamboree", 1:39), added with `import.ts --add` (the library as it stands, no re-import); style labels in English only until translated, piece names and descriptions not yet translated (2026-10-26) — spec: docs/spec/music-library.md
+- [x] Music library: two new Genres styles, Rock and indie pop (`rock-indie`) and Children's (`kids`), each with an original piece by Claude Opus 5.5 xhigh ("Sunburst Sprint", 2:13; "Jellybean Jamboree", 1:39), added with `import.ts --add` (the library as it stands, no re-import); style labels translated in all 19 languages, piece names and descriptions in fr/zh/es/ja/ko, zh-TW generated (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: classical rows show the composer once and keep the public-domain source summary in the name tooltip (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: the Author facet discovers model names, groups human composers under Not AI, and combines counted selections with search and other filters; labels in all 21 languages (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: Classical masterpieces is an exclusive top-level category with separate period style ids, unchanged original style names and parent paths wherever names could be confused (2026-10-26) — spec: docs/spec/music-library.md
