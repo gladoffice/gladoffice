@@ -62,7 +62,7 @@ export const en = {
     'Phosphor Icons is a third-party icon library under the MIT licence. Its full licence is in {notices}.',
   fontsHeading: 'Fonts',
   fontsText:
-    'The font families are licensed under the SIL Open Font License (OFL) or Apache 2.0. Embedding them in documents is allowed. Reserved Font Names and any local renaming are documented in {notice} and the font licences in {notices}. OFL font files may not be sold on their own.',
+    'All font families included in GladOffice are licensed under the SIL Open Font License (OFL) or Apache 2.0. Embedding them in documents is allowed. Reserved Font Names and any local renaming are documented in {notice} and the font licences in {notices}. OFL font files may not be sold on their own.',
   musicHeading: 'Music and sounds',
   musicScores:
     'The music library ships scores, not recordings. A .gladmusic file is note data: notes, rhythm and instrument choice. The score files of both the original library pieces and the classical pieces are CC0 1.0 Universal; see {scoreLicense}.',

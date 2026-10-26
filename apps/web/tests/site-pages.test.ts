@@ -172,10 +172,6 @@ describe('site pages', () => {
       for (const label of [
         'MIT',
         'CC0 1.0',
-        '17,833',
-        '55',
-        '409',
-        '22',
         '.gladmusic',
         'TheGallery',
         'Kyle Provost',

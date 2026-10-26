@@ -58,7 +58,7 @@ export default {
   iconsText: 'Phosphor Icons是采用MIT许可证的第三方图标库。完整许可证见{notices}。',
   fontsHeading: '字体',
   fontsText:
-    '字体家族采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
+    'GladOffice包含的所有字体家族采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
   musicHeading: '音乐与音效',
   musicScores:
     '音乐库提供的是乐谱，不是录音。.gladmusic文件保存音符、节奏和乐器选择等音符数据。原创曲目和古典曲目的乐谱文件均采用CC0 1.0通用公共领域贡献，详见{scoreLicense}。',
