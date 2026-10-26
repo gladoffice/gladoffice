@@ -555,7 +555,7 @@
   }
 
   function togglePlay(): void {
-    if (player.playing) player.stop()
+    if (player.playing) player.pause()
     else
       void player.play().catch((error) => {
         if (!player.error)
@@ -971,7 +971,8 @@
         class:busy={player.waiting}
         aria-pressed={player.playing}
         aria-busy={player.waiting}
-        title={`${player.waiting ? t('preparingSound') : player.playing ? t('stop') : t('play')} (${t('spaceKey')})`}
+        aria-label={player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')}
+        title={`${player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')} (${t('spaceKey')})`}
         onclick={togglePlay}
       >
         {#if player.waiting}
@@ -979,12 +980,31 @@
             ><path d="M8 2.5a5.5 5.5 0 1 1-5.5 5.5" /></svg
           >
         {:else if player.playing}
-          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" /></svg
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><rect x="4" y="3" width="3" height="10" /><rect
+              x="9"
+              y="3"
+              width="3"
+              height="10"
+            /></svg
           >
         {:else}
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
         {/if}
-        <span>{player.waiting ? t('preparingSound') : player.playing ? t('stop') : t('play')}</span>
+        <span>{player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')}</span
+        >
+      </button>
+      <button
+        type="button"
+        class="music-tool"
+        aria-label={t('stop')}
+        title={t('stop')}
+        onclick={() => player.stop()}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><rect class="filled" x="4" y="4" width="8" height="8" /></svg
+        >
+        <span class="music-tool-label">{t('stop')}</span>
       </button>
       <button
         type="button"

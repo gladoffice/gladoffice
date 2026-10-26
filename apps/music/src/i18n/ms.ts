@@ -51,6 +51,7 @@ export default {
   // transport
   transport: 'Main balik',
   play: 'Main',
+  pause: 'Jeda',
   stop: 'Henti',
   spaceKey: 'Bar Ruang',
   loop: 'Ulang',
@@ -58,6 +59,7 @@ export default {
   barN: 'Bar {n}',
   position: 'Kedudukan',
   seekPosition: 'Kedudukan main balik',
+  seekDestination: 'Bar {bar} · detik {beat}',
   positionOf: '{at} daripada {total}',
   preparingSound: 'Menyediakan bunyi…',
   tempo: 'Tempo',

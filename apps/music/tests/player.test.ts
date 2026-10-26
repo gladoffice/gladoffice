@@ -155,8 +155,8 @@ describe('music player cancellation', () => {
     expect(subject.playing).toBe(false)
   })
 
-  it.each(['stop', 'dispose'] as const)(
-    'stop and disposal cancel Play waiting for audio activation (%s)',
+  it.each(['pause', 'stop', 'dispose'] as const)(
+    'music player cancels Play waiting for audio activation (%s)',
     async (action) => {
       const subject = player()
       subject.render(score(), 0)

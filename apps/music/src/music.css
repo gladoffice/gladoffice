@@ -426,6 +426,18 @@
 .music-cursor-handle.grabbed {
   cursor: grabbing;
 }
+.music-seek-hint {
+  position: fixed;
+  z-index: 10;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
 .music-loading {
   padding: var(--space-6);
   text-align: center;

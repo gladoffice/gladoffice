@@ -53,6 +53,7 @@ export default {
   // transport
   transport: 'Riproduzione',
   play: 'Riproduci',
+  pause: 'Pausa',
   stop: 'Stop',
   spaceKey: 'Barra spaziatrice',
   loop: 'Loop',
@@ -61,6 +62,7 @@ export default {
   barN: 'Battuta {n}',
   position: 'Posizione',
   seekPosition: 'Posizione di riproduzione',
+  seekDestination: 'Battuta {bar} · movimento {beat}',
   positionOf: '{at} di {total}',
   preparingSound: 'Preparazione del suono…',
   tempo: 'Tempo',

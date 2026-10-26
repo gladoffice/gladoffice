@@ -2100,14 +2100,25 @@ score and score images`, checks each of the four downloads is non-empty and of i
   composer, key, time signature, pickup, Show tempo on the score, the changes at the
   selected bar); the Marks tab (Editing marks). The Tracks tab adds, deletes, copies and
   reorders tracks (Tracks in the panel).
-- **Transport**: play, stop, loop, a position scrubber, the metronome and count-in
+- **Transport**: a Play/Pause toggle, a separate Stop button, loop, a position scrubber, the metronome and count-in
   (Metronome in the transport), the tempo (a BPM field). Playback renders in a
   module Worker (same origin, `worker-src 'self'`) and plays through
   `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
   sample requests and WAV exports, and show a message explaining how to retry; out-of-range
   numeric settings block synthesis while the score stays open for correction.
-  Stop and disposal cancel Play even while it awaits audio activation or the first render.
+  Play and Space toggle playback and pause. The toggle's icon, tooltip and accessible
+  name change between Play and Pause. Pause silences every current and scheduled source
+  and metronome click, keeps the exact position, and leaves the cursor visible and
+  draggable; Play resumes from that cursor. Stop returns to the song's start, or the
+  active loop's start, and leaves the cursor visible and draggable there too.
+  Pause, Stop and disposal cancel Play even while it awaits audio activation or the first render.
+  Tests (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
+position and resumes without overlapping sources`, `music player pause cancels pending
+playback and count-in`; (`apps/music/tests/player.test.ts`): `music player cancels Play
+waiting for audio activation (pause)`. Browser tests (`e2e/web/music.spec.ts`): `music Play and Space
+pause and resume from the visible draggable cursor`, `music Stop leaves a draggable
+cursor at the song or loop start`.
 - **Selecting bars**: a strip of bar numbers runs above each system. A click on a bar
   number, or on a bar's empty area (away from every staff), selects that bar;
   Shift-click extends to a range; dragging along the strip selects the bars it crosses.
@@ -2136,13 +2147,20 @@ playback inside the loop`, `maps a playing time to the written bar of the curren
   (`apps/music/tests/editor.test.ts`) `the loop keeps its bars when the selection is
 cleared and follows a new bar selection`, `a note click clears the bar selection and a
 second click on a selected bar clears it`.
-- **Playback cursor**: a line at the playing time. Seconds map through `beatAt` and
+- **Playback cursor**: a line at the current position once Play, Pause, Stop or a seek
+  establishes it, including while paused or stopped at zero. A newly opened score
+  keeps the initial note-entry surface clear until the transport is used.
+  Seconds map through `beatAt` and
   each expanded bar's `start` and `beats`; loop endpoints map back through `secondsAt`,
   including tempo ramps, fermatas, pickups and meter changes. VexFlow lines the staves' notes up by
   time, so every staff's note starts make the bar's time grid; a whole-bar rest is drawn
   centred and is left out of it; beat 1 of a bar with no note is where the notes start.
   Playback expands repeats; the cursor stands on the written bar of the current pass.
-  Test: `at beat 1 of every bar the cursor is at the bar first note`.
+  During the sound tail it stays at the end of the last bar, including when paused.
+  Tests: `at beat 1 of every bar the cursor is at the bar first note`,
+  `keeps the cursor at the last bar during the sound tail`.
+  Initial note-entry regression (`e2e/web/music-entry.spec.ts`): `writes a melody by
+clicking, drags a note, adds a chord note, deletes and undoes`.
 - **Check**: issues are listed under the score and their bars are marked.
   Issues carry structured code parameters and keep English fallback text for agent
   callers; both issue tooltips use the current dictionary, including locations and
@@ -2192,7 +2210,7 @@ whole piece before the first sample played. Now:
   first render, an instrument change, a seek far ahead, a render that falls behind),
   the Play button shows a busy state: a spinner, `aria-busy`, and the label and name
   “Preparing sound…”. Sound starts by itself when it is ready; pressing the button
-  again stops. Play is never silent without this indication.
+  again pauses at the pending position. Play is never silent without this indication.
 - **Targets.** From Play to sound under 300 ms with the data files cached, and under
   about 1 s on first use (Performance).
 
@@ -2208,9 +2226,16 @@ whole piece before the first sample played. Now:
   on release. The bar-number strip, where a click selects bars, is above the staves and
   keeps its rules. A bar the form plays more than once seeks to the
   time it plays nearest to the current position.
+  While dragging, a small translated label near the pointer shows the destination's
+  written bar number and whole beat (1-based, in that bar's meter), for example
+  “Bar 12 · beat 3”. It follows the same time mapping and loop clamp as the released
+  seek, updates as the pointer moves and disappears on release. The grab handle stays
+  13 px wide with its existing height. Browser test (`e2e/web/music.spec.ts`):
+  `music cursor drag shows the destination bar and beat near the pointer`.
 - **Seeking while playing** continues from the new place; **seeking while stopped** sets
   where Play starts, and the cursor shows there. Stop still returns to the start (or
-  the loop's start). Inside an active loop a seek is clamped to the loop.
+  the loop's start), keeping the cursor visible and draggable. Inside an active loop
+  a seek is clamped to the loop.
   A seek stops and disconnects every source of the previous playback, including
   chunks scheduled ahead and sources awaiting a render handover. Repeated seeks and
   late render replies keep only the latest position playing; Stop silences all

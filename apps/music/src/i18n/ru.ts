@@ -54,6 +54,7 @@ export default {
   // transport
   transport: 'Воспроизведение',
   play: 'Воспроизвести',
+  pause: 'Приостановить',
   stop: 'Остановить',
   spaceKey: 'Пробел',
   loop: 'Зациклить',
@@ -62,6 +63,7 @@ export default {
   barN: 'Такт {n}',
   position: 'Позиция',
   seekPosition: 'Позиция воспроизведения',
+  seekDestination: 'Такт {bar} · доля {beat}',
   positionOf: '{at} из {total}',
   preparingSound: 'Подготовка звука…',
   tempo: 'Темп',

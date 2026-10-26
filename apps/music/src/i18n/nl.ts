@@ -54,6 +54,7 @@ export default {
   // transport
   transport: 'Afspelen',
   play: 'Afspelen',
+  pause: 'Pauzeren',
   stop: 'Stoppen',
   spaceKey: 'Spatiebalk',
   loop: 'Herhalen',
@@ -62,6 +63,7 @@ export default {
   barN: 'Maat {n}',
   position: 'Positie',
   seekPosition: 'Afspeelpositie',
+  seekDestination: 'Maat {bar} · tel {beat}',
   positionOf: '{at} van {total}',
   preparingSound: 'Geluid voorbereiden…',
   tempo: 'Tempo',

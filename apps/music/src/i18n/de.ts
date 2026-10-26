@@ -58,6 +58,7 @@ export default {
   // transport
   transport: 'Wiedergabe',
   play: 'Wiedergeben',
+  pause: 'Pausieren',
   stop: 'Stopp',
   spaceKey: 'Leertaste',
   loop: 'Schleife',
@@ -66,6 +67,7 @@ export default {
   barN: 'Takt {n}',
   position: 'Position',
   seekPosition: 'Wiedergabeposition',
+  seekDestination: 'Takt {bar} · Zählzeit {beat}',
   positionOf: '{at} von {total}',
   preparingSound: 'Ton wird vorbereitet…',
   tempo: 'Tempo',

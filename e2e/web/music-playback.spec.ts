@@ -35,9 +35,11 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
     return { at, name: button.textContent!.trim(), busy: button.getAttribute('aria-busy') }
   })
   // never silent without a sign: either sound has started or the button says it is coming
-  expect(['Preparing sound…', 'Stop']).toContain(clicked.name)
+  expect(['Preparing sound…', 'Pause']).toContain(clicked.name)
   if (clicked.name === 'Preparing sound…') expect(clicked.busy).toBe('true')
-  await expect(music.getByRole('button', { name: 'Stop' })).toBeVisible({ timeout: 30_000 })
+  await expect(music.getByRole('button', { name: 'Pause', exact: true })).toBeVisible({
+    timeout: 30_000,
+  })
   const first = await page.evaluate(
     () => (window as unknown as { musicStarts: number[] }).musicStarts[0]!,
   )
@@ -59,7 +61,7 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
   await expect.poll(clock, { timeout: 10_000 }).toBeGreaterThanOrEqual(60)
   await expect.poll(clock, { timeout: 30_000 }).toBeGreaterThanOrEqual(62)
   expect(await clock()).toBeLessThan(75)
-  await expect(music.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await expect(music.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
 
   // seek while stopped: Play starts there, and the cursor stands there meanwhile
   await music.getByRole('button', { name: 'Stop' }).click()
@@ -69,5 +71,5 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
   await music.getByRole('button', { name: 'Play' }).click()
   await expect.poll(clock, { timeout: 30_000 }).toBeGreaterThanOrEqual(91)
   expect(await clock()).toBeLessThan(105)
-  await music.getByRole('button', { name: /^(Stop|Preparing sound…)$/ }).click()
+  await music.getByRole('button', { name: 'Stop', exact: true }).click()
 })

@@ -49,6 +49,7 @@ export default {
   // transport
   transport: 'Pemutaran',
   play: 'Putar',
+  pause: 'Jeda',
   stop: 'Hentikan',
   spaceKey: 'Spasi',
   loop: 'Putar berulang',
@@ -57,6 +58,7 @@ export default {
   barN: 'Birama {n}',
   position: 'Posisi',
   seekPosition: 'Posisi pemutaran',
+  seekDestination: 'Birama {bar} · ketukan {beat}',
   positionOf: '{at} dari {total}',
   preparingSound: 'Menyiapkan suara…',
   tempo: 'Tempo',

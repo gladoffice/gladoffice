@@ -49,6 +49,7 @@ export default {
   // transport
   transport: 'השמעה',
   play: 'נגן',
+  pause: 'השהה',
   stop: 'עצור',
   spaceKey: 'רווח',
   loop: 'לולאה',
@@ -56,6 +57,7 @@ export default {
   barN: 'תיבה {n}',
   position: 'מיקום',
   seekPosition: 'מיקום ההשמעה',
+  seekDestination: 'תיבה {bar} · פעמה {beat}',
   positionOf: '{at} מתוך {total}',
   preparingSound: 'מכין צליל…',
   tempo: 'טמפו',

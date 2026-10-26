@@ -49,6 +49,7 @@ export default {
   // transport
   transport: 'Phát nhạc',
   play: 'Phát',
+  pause: 'Tạm dừng',
   stop: 'Dừng',
   spaceKey: 'Phím cách',
   loop: 'Lặp lại',
@@ -56,6 +57,7 @@ export default {
   barN: 'Ô nhịp {n}',
   position: 'Vị trí',
   seekPosition: 'Vị trí phát',
+  seekDestination: 'Ô nhịp {bar} · phách {beat}',
   positionOf: '{at} trên {total}',
   preparingSound: 'Đang chuẩn bị âm thanh…',
   tempo: 'Nhịp độ',

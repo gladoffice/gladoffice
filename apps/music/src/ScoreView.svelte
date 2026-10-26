@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import {
+    TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
     arrange,
     diatonicStep,
@@ -20,11 +21,12 @@
   import { drumPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { cursorX, tickAtX, type LaidSystem } from './layout'
-  import { playbackAt, secondsAtBar, type BarRange } from './loop'
+  import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
+  import { fitOverlay } from './overlay'
   import type { Params } from '@gladoffice/i18n'
 
   let {
@@ -701,11 +703,28 @@
     onBarMenu(hit.bar.section, hit.bar.bar, { x: event.clientX, y: event.clientY })
   }
 
-  // the playback cursor follows the music; stopped after a seek, it stands where Play starts
+  // The cursor follows the music and stays visible where Play will resume.
   let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
   const arrangement = $derived(arrange(controller.doc))
   /** the cursor being dragged: its system and x, until release seeks there */
-  let grab = $state<{ system: number; x: number } | null>(null)
+  let grab = $state<{ system: number; x: number; pointer: { x: number; y: number } } | null>(null)
+  const writtenBars = $derived(displayBars(controller.doc))
+  const destination = $derived.by(() => {
+    const seconds = grab && secondsAtX(grab.system, grab.x)
+    if (seconds === null) return null
+    const at = player.clampPosition(seconds)
+    const position = playbackAt(arrangement, at)
+    if (!position) return null
+    const tick = Math.min(position.tick + 1e-6, position.bar.beats * TICKS_PER_QUARTER - 1e-6)
+    return {
+      at,
+      bar:
+        writtenBars.findIndex(
+          (b) => b.section === position.bar.section.id && b.bar === position.bar.bar,
+        ) + 1,
+      beat: Math.floor(tick / (TICKS_PER_WHOLE / position.bar.timeSig[1])) + 1,
+    }
+  })
 
   /** Where the cursor stands at `seconds`, or null outside the drawn bars. */
   function cursorAt(seconds: number) {
@@ -738,10 +757,9 @@
       return
     }
     if (!player.playing || player.waiting) {
-      // stopped at the start shows no cursor; after a seek, or waiting to play, it shows
       const at = player.at
       void drawn
-      cursor = player.playing || at > 0 ? cursorAt(at) : null
+      cursor = player.cursorVisible ? cursorAt(at) : null
       return
     }
     let frame = 0
@@ -771,17 +789,17 @@
     const handle = event.currentTarget as HTMLElement
     handle.setPointerCapture?.(event.pointerId)
     const left = handle.closest('.music-system')!.getBoundingClientRect().left
-    grab = { system, x: event.clientX - left }
+    grab = { system, x: event.clientX - left, pointer: { x: event.clientX, y: event.clientY } }
     const move = (e: PointerEvent) => {
-      if (grab) grab = { system, x: e.clientX - left }
+      if (grab) grab = { system, x: e.clientX - left, pointer: { x: e.clientX, y: e.clientY } }
     }
     const release = () => {
       handle.removeEventListener('pointermove', move)
       handle.removeEventListener('pointerup', release)
       handle.removeEventListener('pointercancel', release)
-      const at = grab && secondsAtX(grab.system, grab.x)
+      const at = destination?.at
       grab = null
-      if (at !== null) player.seek(at)
+      if (at !== undefined) player.seek(at)
     }
     handle.addEventListener('pointermove', move)
     handle.addEventListener('pointerup', release)
@@ -1060,5 +1078,13 @@
     {/if}
   </div>
 </div>
+
+{#if grab && destination}
+  <span
+    class="music-seek-hint"
+    use:fitOverlay={{ x: grab.pointer.x + 12, y: grab.pointer.y, gap: 12 }}
+    >{t('seekDestination', { bar: destination.bar, beat: destination.beat })}</span
+  >
+{/if}
 
 <svelte:window onpointerup={() => (dragging = false)} />

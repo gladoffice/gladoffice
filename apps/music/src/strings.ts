@@ -56,6 +56,7 @@ export const en = {
   // transport
   transport: 'Playback',
   play: 'Play',
+  pause: 'Pause',
   stop: 'Stop',
   spaceKey: 'Space',
   loop: 'Loop',
@@ -63,6 +64,7 @@ export const en = {
   barN: 'Bar {n}',
   position: 'Position',
   seekPosition: 'Playback position',
+  seekDestination: 'Bar {bar} · beat {beat}',
   positionOf: '{at} of {total}',
   preparingSound: 'Preparing sound…',
   tempo: 'Tempo',
