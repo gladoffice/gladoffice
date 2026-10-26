@@ -2,6 +2,9 @@
 // Local fixes to single templates (docs/spec/README.md, owner decisions of 2026-10-25)
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { resolveLayout } from '../../artboard/src/layout/resolve'
+import { estimateTextHeight } from '../../artboard/src/layout/cut'
+import type { Template } from '../../artboard/src/types'
 
 type El = {
   id: string
@@ -34,6 +37,27 @@ const overlaps = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
 describe('template fixes', () => {
+  it('Snowshoe Runners footer links fit one row at desktop widths on every page', () => {
+    const t = JSON.parse(
+      readFileSync(
+        new URL('../templates/website-asahikawa-snowshoe-runners-g31258.json', import.meta.url),
+        'utf8',
+      ),
+    ) as Template
+    for (const page of t.pages) {
+      for (const width of [1280, 1440]) {
+        const { boxes } = resolveLayout(page, width, estimateTextHeight, { designWidth: t.width })
+        const links = ['home', 'programme', 'gear', 'join'].map((name) =>
+          boxes.get(`footer-link-${name}-${page.id}`)!,
+        )
+        expect(
+          links.map((b) => b.y),
+          `${page.id} at ${width}px`,
+        ).toEqual(links.map(() => links[0]!.y))
+      }
+    }
+  })
+
   it('g1238: the rotated studio photo clears the studio kicker and heading', () => {
     const url = new URL('../templates/website-hangul-shape-class-g1238.json', import.meta.url)
     const t = JSON.parse(readFileSync(url, 'utf8')) as { pages: { elements: El[] }[] }

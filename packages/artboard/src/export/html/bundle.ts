@@ -23,7 +23,7 @@ import { renderPageMarkup } from './render'
 import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
-import { FLOW_CSS, flowMarkup } from './flow'
+import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
@@ -237,7 +237,7 @@ export function buildHtmlFiles(
           rtl: language.dir === 'rtl',
           menu,
           app: kind === 'app',
-          motion: {
+          motion: doc.motion?.policy === 'never' ? undefined : {
             pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
             sticks: (t.scrub ?? [])
               .filter((s) => s.stick)
@@ -245,7 +245,7 @@ export function buildHtmlFiles(
           },
         })
         markups[i] = f.markup
-        css[i] = FLOW_CSS + f.css
+        css[i] = FLOW_CSS + (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) + f.css
       } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
           rtl: language.dir === 'rtl',

@@ -93,4 +93,56 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).not.toContain('al-page')
     expect(html).toContain('data-width="1440"')
   })
+
+  it('system motion exports CSS that removes pin spacers and sticking under reduced motion', () => {
+    const html = page(site([createShape({ id: 'a' })]))
+    expect(html).toMatch(
+      /@media \(prefers-reduced-motion:reduce\)\{\s*\.al-pin::after\{display:none\}\s*\.al-pinned,\.al-stick\{position:relative!important;top:auto!important\}/,
+    )
+  })
+
+  it('always motion keeps desktop pin spacers under reduced motion', () => {
+    const doc = site([createShape({ id: 'a' })])
+    doc.motion = { policy: 'always' }
+    const html = page(doc)
+    expect(html).not.toMatch(/@media \(prefers-reduced-motion:reduce\)\{\s*\.al-pin::after/)
+    expect(html).toContain('.al-pin::after{content:')
+  })
+
+  it('never motion emits no flow pin or sticky-stack structure', () => {
+    const doc = site([
+      group('pin', [createShape()], {
+        animation: { effect: 'pin-scrub', trigger: 'scroll', duration: 1000, delay: 0 },
+      }),
+      createShape({
+        id: 'card',
+        y: 300,
+        animation: { effect: 'sticky-stack', trigger: 'scroll', duration: 1000, delay: 0 },
+      }),
+    ])
+    const full = document.createElement('div')
+    full.innerHTML = page(doc)
+    expect(full.querySelector('.al-pin')).not.toBeNull()
+    expect(full.querySelector('.al-stick')).not.toBeNull()
+    doc.motion = { policy: 'never' }
+    const off = document.createElement('div')
+    off.innerHTML = page(doc)
+    expect(off.querySelector('.al-pin,.al-pinned,.al-stick')).toBeNull()
+  })
+
+  it('Korean flow text keeps words together with an overlong-word fallback', () => {
+    const html = page(
+      site([
+        createText({
+          id: 'title',
+          text: '소리를 키우기보다, 앉을 자리를 바꿉니다.',
+          role: 'title',
+        }),
+      ]),
+    )
+    expect(html).toContain('lang="ko"')
+    expect(html).toContain(
+      '.al-page [data-el-type="text"]:lang(ko),.al-page [data-el-type="text"]:lang(ko) [style*="word-break"]{word-break:keep-all!important;overflow-wrap:anywhere}',
+    )
+  })
 })
