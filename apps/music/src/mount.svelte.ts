@@ -353,6 +353,14 @@ export async function mountEditor(
     },
   })
   const app = mount(MusicEditor, { target: container, props })
+  // the shell's tab shows a speaker while the song sounds (docs/spec/shell.md, Tabs › Playing)
+  let sounding = false
+  const stopSounding = $effect.root(() => {
+    $effect(() => {
+      const now = player.playing && !player.waiting
+      if (now !== sounding) context.onPlaying?.((sounding = now))
+    })
+  })
   context.onTitle(name)
   if (importedName) context.onDirty(true)
   if (initialReport.length || initialMix.length) {
@@ -408,6 +416,8 @@ export async function mountEditor(
     showAccompaniment: () => props.accompaniment,
     dispose() {
       agent?.dispose()
+      stopSounding()
+      if (sounding) context.onPlaying?.((sounding = false))
       player.dispose()
       void unmount(app)
     },

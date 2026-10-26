@@ -115,6 +115,7 @@ export default {
   statusSaved: 'फ़ाइल में सहेजा गया',
   statusClean: 'सभी बदलाव सहेजे गए हैं',
   unsavedChanges: 'बिना सहेजे बदलाव',
+  playingAudio: 'Playing audio',
   closeTab: '{name} बंद करें',
   openingWorkspace: 'आपका वर्कस्पेस खुल रहा है…',
   downloadingEditor: '{name} एडिटर डाउनलोड हो रहा है…',

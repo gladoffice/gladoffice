@@ -189,7 +189,9 @@
         }}
         onkeydown={(event) => tabKeydown(event, tab)}
         >{@html fileTile(tileKind(tab.kind, tab.docKind))}<span class="tab-title">{tab.title}</span
-        ><span class="dirty-dot" aria-label={t('unsavedChanges')}></span><span
+        >{#if tab.playing}<span class="tab-playing" role="img" aria-label={t('playingAudio')}
+            >{@html icon('playing')}</span
+          >{/if}<span class="dirty-dot" aria-label={t('unsavedChanges')}></span><span
           class="tab-close"
           role="button"
           tabindex="-1"

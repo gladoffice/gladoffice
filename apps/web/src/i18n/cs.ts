@@ -117,6 +117,7 @@ export default {
   statusSaved: 'Uloženo do souboru',
   statusClean: 'Žádné neuložené změny',
   unsavedChanges: 'Neuložené změny',
+  playingAudio: 'Playing audio',
   closeTab: 'Zavřít {name}',
   openingWorkspace: 'Otevírání pracovního prostoru…',
   downloadingEditor: 'Stahování editoru ({name})…',

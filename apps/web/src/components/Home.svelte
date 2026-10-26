@@ -42,6 +42,7 @@
   import DesignSizes from './DesignSizes.svelte'
   import FormatBubble from './FormatBubble.svelte'
   import { openMusicLibrary } from '../lib/music-library.svelte'
+  import { LIBRARY_ICON } from '@gladoffice/music-library/icon'
   import { createNew } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -342,12 +343,7 @@
                   stroke-width="1.8"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  aria-hidden="true"
-                  ><path d="M4 6h10M4 11h10M4 16h6" /><path d="M19 15.5V5l-3 1" /><circle
-                    cx="17"
-                    cy="16"
-                    r="2"
-                  /></svg
+                  aria-hidden="true">{@html LIBRARY_ICON}</svg
                 ></button
               >
             {/if}

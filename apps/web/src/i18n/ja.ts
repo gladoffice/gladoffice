@@ -116,6 +116,7 @@ export default {
   statusSaved: 'ファイルに保存済み',
   statusClean: '未保存の変更はありません',
   unsavedChanges: '未保存の変更',
+  playingAudio: 'Playing audio',
   closeTab: '{name}を閉じる',
   openingWorkspace: 'ワークスペースを開いています…',
   downloadingEditor: '{name}エディターをダウンロード中…',

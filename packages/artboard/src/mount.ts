@@ -33,6 +33,7 @@ import { pageHeight } from './utils/pages'
 import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
+import { watchSound } from './media/audible'
 
 /** Media type of `.glad` files (a JSON snapshot of the design). */
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
@@ -392,6 +393,8 @@ export async function mountEditor(
   editor.setPictureLibrary(context.templates?.pictures ?? null)
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
+  // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
+  const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
 
@@ -403,6 +406,7 @@ export async function mountEditor(
   const dispose = () => {
     if (disposed) return
     disposed = true
+    stopSound()
     agent?.dispose()
     if (active === entry) active = null
     void unmount(app)

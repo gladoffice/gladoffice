@@ -116,6 +116,7 @@ export default {
   statusSaved: 'บันทึกลงไฟล์แล้ว',
   statusClean: 'ไม่มีการเปลี่ยนแปลงที่ยังไม่บันทึก',
   unsavedChanges: 'การเปลี่ยนแปลงที่ยังไม่บันทึก',
+  playingAudio: 'Playing audio',
   closeTab: 'ปิด {name}',
   openingWorkspace: 'กำลังเปิดพื้นที่ทำงานของคุณ…',
   downloadingEditor: 'กำลังดาวน์โหลดตัวแก้ไข{name}…',

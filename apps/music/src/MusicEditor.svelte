@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import { LIBRARY_ICON } from '@gladoffice/music-library/icon'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { onDestroy, untrack } from 'svelte'
   import {
@@ -958,9 +959,8 @@
         title={t('libraryTooltip')}
         onclick={onMusicLibrary}
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true"
-          ><path d="M2.5 2.5v11M5.5 2.5v11M8.5 3.2l3.2 10.3M13.5 13.5h-11" /></svg
-        >
+        <!-- Home's library icon (docs/spec/music.md, Music library) -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">{@html LIBRARY_ICON}</svg>
         <span class="music-tool-label">{t('libraryShort')}</span>
       </button>
     {/if}

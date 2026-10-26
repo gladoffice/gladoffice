@@ -117,6 +117,7 @@ export default {
   statusSaved: '파일에 저장됨',
   statusClean: '저장되지 않은 변경 내용 없음',
   unsavedChanges: '저장되지 않은 변경 내용',
+  playingAudio: 'Playing audio',
   closeTab: '{name} 닫기',
   openingWorkspace: '작업 공간을 여는 중…',
   downloadingEditor: '{name} 편집기 다운로드 중…',

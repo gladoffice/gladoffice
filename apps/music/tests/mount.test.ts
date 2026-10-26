@@ -6,6 +6,8 @@ import { parseMusicFile } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
+import { Player } from '../src/player.svelte'
+import { LIBRARY_ICON } from '@gladoffice/music-library/icon'
 
 // Keep the real notation; jsdom supplies neither fonts nor canvas text metrics.
 vi.mock('../src/notation', async (original) => ({
@@ -36,6 +38,7 @@ function context(file?: OfficeFile): EditorContext {
     platform: {} as EditorContext['platform'],
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onPlaying: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
   }
@@ -294,6 +297,63 @@ describe('music editor', () => {
     expect(new TextDecoder().decode(wav.bytes.subarray(0, 4))).toBe('RIFF')
     expect(wav.bytes.length).toBeGreaterThan(44_100 * 4 * 8)
     handle.dispose()
+  })
+
+  it("music reports playback to the shell's tab", async () => {
+    // jsdom has no audio: the editor's player is driven by hand
+    const players: Player[] = []
+    const render = Player.prototype.render
+    const spy = vi.spyOn(Player.prototype, 'render').mockImplementation(function (
+      this: Player,
+      ...args: Parameters<Player['render']>
+    ) {
+      players.push(this)
+      return render.apply(this, args)
+    })
+    const ctx = context()
+    const handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx)
+    spy.mockRestore()
+    const player = players[0]!
+    try {
+      flushSync()
+      expect(ctx.onPlaying).not.toHaveBeenCalled()
+      // Play on, the audio still being prepared: nothing sounds yet
+      player.playing = true
+      player.waiting = true
+      flushSync()
+      expect(ctx.onPlaying).not.toHaveBeenCalled()
+      player.waiting = false
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+      player.playing = false
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+      player.playing = true
+      flushSync()
+    } finally {
+      handle.dispose()
+    }
+    // disposed while it sounds: the tab hears it stop
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+    expect(ctx.onPlaying).toHaveBeenCalledTimes(4)
+  })
+
+  it("the toolbar's library button draws Home's library icon", async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context())
+    try {
+      flushSync()
+      const svg = host.querySelector('.music-library-button svg')!
+      expect(svg.getAttribute('viewBox')).toBe('0 0 24 24')
+      const shape = (markup: string) => {
+        const box = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        box.innerHTML = markup
+        return box.innerHTML
+      }
+      expect(shape(svg.innerHTML)).toBe(shape(LIBRARY_ICON))
+    } finally {
+      handle.dispose()
+    }
   })
 })
 

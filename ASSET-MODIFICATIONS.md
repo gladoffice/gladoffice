@@ -38,6 +38,7 @@ the project's own mark, provided by the owner.
 - Docs, Sheets, Slides and HTML: Lucide `file-text`, `sheet`, `presentation` and `code-xml` (ISC), vendored in `apps/web/src/vendor/lucide/` with their license, which ships in `licenses/`.
 - Design and Website & App: Lucide `palette` and `app-window` (ISC), vendored the same way.
 - Music: Lucide `music` (ISC, lucide-static 1.41.0), vendored the same way.
+- The tab's speaker while a document plays: Lucide `volume-2` (ISC, lucide 1.53.0), vendored the same way.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
 

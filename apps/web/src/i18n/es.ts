@@ -117,6 +117,7 @@ export default {
   statusSaved: 'Guardado en archivo',
   statusClean: 'No hay cambios sin guardar',
   unsavedChanges: 'Cambios sin guardar',
+  playingAudio: 'Playing audio',
   closeTab: 'Cerrar {name}',
   openingWorkspace: 'Abriendo tu espacio de trabajo…',
   downloadingEditor: 'Descargando el editor de {name}…',

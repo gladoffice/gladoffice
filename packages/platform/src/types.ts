@@ -44,6 +44,11 @@ export interface EditorContext {
    * tab shows that kind's tile (docs/spec/shell.md, Kind colours).
    */
   onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
+  /**
+   * Whether the document makes sound in the page now, reported when it changes: the
+   * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing).
+   */
+  onPlaying?(playing: boolean): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(command: 'save' | 'save-as' | 'open' | 'home' | 'music-library'): void
   /**

@@ -119,6 +119,20 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
 moves the focused tab and the order survives a reload`. Test:
     `moving a tab reorders the strip but not the panels`
     (`apps/web/tests/workspace-tabs.test.ts`).
+  - **Playing.** While a tab's document makes sound in the page, the tab shows a small
+    speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
+    stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the
+    13 px close icon, in the tab's text colour, with the label "Playing audio" (`playingAudio`);
+    it is not a button. Editors report it through `EditorContext.onPlaying`, the
+    `playing` message for an editor in a frame, sent only when it changes. Sources:
+    Music's playback while it sounds (not while Play still prepares
+    the audio, nor the short sound of an entered note); in Slides and
+    Design, a video or audio clip playing unmuted, while editing or in Present, and
+    transition and effect sounds (in Present, and their ▶ preview). A remounted or
+    reloaded editor starts silent. Tests: `an editor's playing report shows and hides
+the tab's speaker` (`apps/web/tests/workspace-playing.test.ts`), `music reports
+playback to the shell's tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip
+playing and an effect sound make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
 - **Language menu.**
   - The app and static site top bars share FontPixel's header-menu motion (owner,
     2026-10-26): opacity 0 → 1 and scale 0.8 → 1, from top center, over 200 ms with

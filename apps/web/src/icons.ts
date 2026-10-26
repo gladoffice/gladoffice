@@ -14,6 +14,7 @@ import {
   Presentation,
   Sheet,
   Sun,
+  Volume2,
   type IconNode,
 } from './vendor/lucide/icons'
 
@@ -29,7 +30,8 @@ const paths: Record<
   | 'info'
   | 'install'
   | 'arrowLeft'
-  | 'arrowRight',
+  | 'arrowRight'
+  | 'playing',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -52,6 +54,7 @@ const paths: Record<
   install: '<path d="M12 4v10m-4.5-4.5L12 14l4.5-4.5M5 19h14"/>',
   arrowLeft: '<path d="M19 12H5m7-7-7 7 7 7"/>',
   arrowRight: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
+  playing: stroked(Volume2),
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {

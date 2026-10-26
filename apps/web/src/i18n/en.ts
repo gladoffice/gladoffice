@@ -131,6 +131,8 @@ export const en = {
   statusSaved: 'Saved to file',
   statusClean: 'No unsaved changes',
   unsavedChanges: 'Unsaved changes',
+  /** the speaker on a tab whose document makes sound (docs/spec/shell.md, Tabs › Playing) */
+  playingAudio: 'Playing audio',
   closeTab: 'Close {name}',
   openingWorkspace: 'Opening your workspace…',
   downloadingEditor: 'Downloading the {name} editor…',

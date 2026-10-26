@@ -96,6 +96,8 @@ export type EditorToShell =
   | { type: 'title'; title: string }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
   | { type: 'doc-kind'; kind: NonNullable<DesignBlank['kind']> }
+  /** the document makes sound in the page, or stopped (`EditorContext.onPlaying`) */
+  | { type: 'playing'; playing: boolean }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
   /**
    * Without `requestId`: the tab's editor could not open its file, before or after

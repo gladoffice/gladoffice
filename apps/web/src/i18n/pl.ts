@@ -116,6 +116,7 @@ export default {
   statusSaved: 'Zapisano w pliku',
   statusClean: 'Brak niezapisanych zmian',
   unsavedChanges: 'Niezapisane zmiany',
+  playingAudio: 'Playing audio',
   closeTab: 'Zamknij {name}',
   openingWorkspace: 'Otwieranie przestrzeni roboczej…',
   downloadingEditor: 'Pobieranie edytora ({name})…',

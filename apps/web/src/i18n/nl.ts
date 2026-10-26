@@ -117,6 +117,7 @@ export default {
   statusSaved: 'Opgeslagen in bestand',
   statusClean: 'Geen niet-opgeslagen wijzigingen',
   unsavedChanges: 'Niet-opgeslagen wijzigingen',
+  playingAudio: 'Playing audio',
   closeTab: '{name} sluiten',
   openingWorkspace: 'Je werkruimte wordt geopend…',
   downloadingEditor: 'Editor ({name}) wordt gedownload…',

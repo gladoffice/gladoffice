@@ -2458,7 +2458,9 @@ new song from a starter that plays: chords and accompaniment, no melody`
   piece from the music library") beside the File menu, which asks the shell for the
   library view as File › Music library… does. Home's Music card already has the
   library's corner button (music-library.md, Shell), which is its "start from the
-  library" entry.
+  library" entry. Both buttons draw the same icon, from one source
+  (`@gladoffice/music-library/icon`; owner, 2026-10-26). Test: `the toolbar's library
+button draws Home's library icon` (`apps/music/tests/mount.test.ts`).
 
 ### Tracks in the panel
 

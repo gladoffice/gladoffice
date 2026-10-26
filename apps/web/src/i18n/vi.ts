@@ -116,6 +116,7 @@ export default {
   statusSaved: 'Đã lưu vào tệp',
   statusClean: 'Không có thay đổi chưa lưu',
   unsavedChanges: 'Thay đổi chưa lưu',
+  playingAudio: 'Playing audio',
   closeTab: 'Đóng {name}',
   openingWorkspace: 'Đang mở không gian làm việc…',
   downloadingEditor: 'Đang tải xuống trình chỉnh sửa {name}…',

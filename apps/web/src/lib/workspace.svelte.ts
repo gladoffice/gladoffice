@@ -147,6 +147,8 @@ export class Tab {
    * the file at first, then as the editor reports it (`EditorContext.onDocKind`).
    */
   docKind = $state<DesignBlank['kind']>()
+  /** the document makes sound in the page: the tab shows a speaker (docs/spec/shell.md, Playing) */
+  playing = $state(false)
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */
   openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }
@@ -868,6 +870,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (tab.named && data.title.trim()) tab.title = data.title
   } else if (data.type === 'doc-kind') {
     tab.docKind = data.kind
+  } else if (data.type === 'playing') {
+    tab.playing = data.playing
   } else if (data.type === 'serialized' || data.type === 'failed') {
     if (data.requestId) {
       const request = requests.get(data.requestId)
@@ -970,6 +974,7 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
 function connect(tab: Tab): void {
   const channel = new MessageChannel()
   tab.channel = channel.port1
+  tab.playing = false
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
   // The editor starts once the shell has its code, so each file downloads once.
@@ -1024,6 +1029,8 @@ export async function mountInPage(
     previousChannel = tab.channel
   const sessionId = previousMount ? crypto.randomUUID() : tab.agentSessionId
   tab.agentSessionId = sessionId
+  // a new editor starts silent (docs/spec/shell.md, Tabs › Playing)
+  tab.playing = false
   if (previousMount) {
     await previousMount.dispose()
     previousChannel?.postMessage({ type: 'dispose' })
@@ -1087,6 +1094,7 @@ export async function mountInPage(
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title) => receiveMounted({ type: 'title', title }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
+      onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),

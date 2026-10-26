@@ -149,6 +149,15 @@ input:focus-visible {
   width: 13px;
   height: 13px;
 }
+/* the document makes sound (docs/spec/shell.md, Tabs › Playing) */
+.tab-playing {
+  display: grid;
+  flex-shrink: 0;
+}
+.tab .tab-playing .icon {
+  width: 14px;
+  height: 14px;
+}
 .dirty-dot {
   display: none;
   width: 5px;

@@ -75,6 +75,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Home's library icon, in its 24-unit box with Home's stroke (docs/spec/music.md, Music library) */
+.music-library-button svg {
+  stroke-width: 1.8;
+}
 .music-tool svg .filled,
 .music-play svg rect,
 .music-play svg path {

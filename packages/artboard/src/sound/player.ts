@@ -8,6 +8,7 @@
  */
 import type { EffectSound } from '../types'
 import { dataUrlBytes, isEffectSound, soundKey } from './sounds'
+import { effectSounding } from '../media/audible'
 
 /** what the player needs of Web Audio (a test gives its own) */
 export interface AudioLike {
@@ -108,6 +109,8 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
           source.buffer = b
           source.connect(ctx.destination)
           source.start()
+          // the shell's tab shows a speaker while it sounds (docs/spec/shell.md, Tabs › Playing)
+          source.onended = effectSounding()
         } catch {
           // a closed context plays nothing
         }

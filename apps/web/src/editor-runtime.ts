@@ -290,6 +290,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),
+      onPlaying: (playing: boolean) => send({ type: 'playing', playing }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       onOpenFailed: (message: string) => send({ type: 'failed', message }),
       request: (command) => send({ type: 'command', command }),

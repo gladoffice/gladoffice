@@ -112,6 +112,7 @@ export default {
   statusSaved: '已保存到文件',
   statusClean: '没有未保存的更改',
   unsavedChanges: '有未保存的更改',
+  playingAudio: 'Playing audio',
   closeTab: '关闭{name}',
   openingWorkspace: '正在打开工作区…',
   downloadingEditor: '正在下载{name}编辑器…',
