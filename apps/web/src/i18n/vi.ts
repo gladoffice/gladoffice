@@ -35,7 +35,7 @@ export default {
   description_pdf: 'Đọc, chú thích và chỉnh sửa',
   label_code: 'Mã và văn bản',
   action_code: 'Văn bản mới',
-  description_code: 'Văn bản thuần, Markdown, HTML và mã',
+  description_code: 'Văn bản thuần, Markdown và mã khác',
   untitled_code: 'Văn bản chưa đặt tên',
   label_music: 'Âm nhạc và bản nhạc',
   action_music: 'Bản nhạc mới',

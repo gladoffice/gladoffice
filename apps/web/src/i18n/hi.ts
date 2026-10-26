@@ -35,7 +35,7 @@ export default {
   description_pdf: 'पढ़ें, टिप्पणी करें और संपादित करें',
   label_code: 'कोड और टेक्स्ट',
   action_code: 'नया टेक्स्ट',
-  description_code: 'सादा टेक्स्ट, Markdown, HTML और कोड',
+  description_code: 'सादा टेक्स्ट, Markdown और अन्य कोड',
   untitled_code: 'बिना शीर्षक का टेक्स्ट',
   label_music: 'संगीत और स्वरलिपि',
   action_music: 'नई स्वरलिपि',

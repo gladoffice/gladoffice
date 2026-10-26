@@ -35,7 +35,7 @@ export default {
   description_pdf: 'Читайте, комментируйте и редактируйте',
   label_code: 'Код и текст',
   action_code: 'Новый текст',
-  description_code: 'Простой текст, Markdown, HTML и код',
+  description_code: 'Простой текст, Markdown и другой код',
   untitled_code: 'Текст без названия',
   label_music: 'Музыка и ноты',
   action_music: 'Новая партитура',

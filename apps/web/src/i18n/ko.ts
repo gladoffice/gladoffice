@@ -35,7 +35,7 @@ export default {
   description_pdf: '읽기, 주석, 편집',
   label_code: '코드 및 텍스트',
   action_code: '새 텍스트',
-  description_code: '일반 텍스트, Markdown, HTML, 코드',
+  description_code: '일반 텍스트, Markdown 및 기타 코드',
   untitled_code: '제목 없는 텍스트',
   label_music: '음악 및 악보',
   action_music: '새 악보',

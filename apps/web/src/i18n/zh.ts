@@ -35,7 +35,7 @@ export default {
   description_pdf: '阅读、批注和编辑',
   label_code: '代码与文本',
   action_code: '新建文本',
-  description_code: '纯文本、Markdown、HTML和代码',
+  description_code: '纯文本、Markdown和其他代码',
   untitled_code: '未命名文本',
   label_music: '音乐与乐谱',
   action_music: '新建乐谱',

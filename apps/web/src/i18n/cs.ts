@@ -36,7 +36,7 @@ export default {
   description_pdf: 'Čtěte, přidávejte poznámky a upravujte',
   label_code: 'Kód a text',
   action_code: 'Nový text',
-  description_code: 'Prostý text, Markdown, HTML a kód',
+  description_code: 'Prostý text, Markdown a další kód',
   untitled_code: 'Text bez názvu',
   label_music: 'Hudba a noty',
   action_music: 'Nová partitura',

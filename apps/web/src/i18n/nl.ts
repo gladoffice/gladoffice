@@ -35,7 +35,7 @@ export default {
   description_pdf: 'Lezen, aantekeningen maken en bewerken',
   label_code: 'Code en tekst',
   action_code: 'Nieuwe tekst',
-  description_code: 'Platte tekst, Markdown, HTML en code',
+  description_code: 'Platte tekst, Markdown en andere code',
   untitled_code: 'Naamloze tekst',
   label_music: 'Muziek en partituren',
   action_music: 'Nieuwe partituur',

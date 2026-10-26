@@ -35,7 +35,7 @@ export default {
   description_pdf: 'อ่าน ใส่คำอธิบายประกอบ และแก้ไข',
   label_code: 'โค้ดและข้อความ',
   action_code: 'ข้อความใหม่',
-  description_code: 'ข้อความธรรมดา, Markdown, HTML และโค้ด',
+  description_code: 'ข้อความธรรมดา, Markdown และโค้ดอื่น ๆ',
   untitled_code: 'ข้อความไม่มีชื่อ',
   label_music: 'ดนตรีและโน้ตเพลง',
   action_music: 'โน้ตเพลงใหม่',

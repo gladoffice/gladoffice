@@ -35,7 +35,7 @@ export default {
   description_pdf: 'Baca, anotasi dan sunting',
   label_code: 'Kod & Teks',
   action_code: 'Teks baharu',
-  description_code: 'Teks biasa, Markdown, HTML dan kod',
+  description_code: 'Teks biasa, Markdown dan kod lain',
   untitled_code: 'Teks tanpa tajuk',
   label_music: 'Muzik & skor',
   action_music: 'Skor baharu',

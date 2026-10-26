@@ -35,7 +35,7 @@ export default {
   description_pdf: 'קריאה, הערות ועריכה',
   label_code: 'קוד וטקסט',
   action_code: 'טקסט חדש',
-  description_code: 'טקסט רגיל, Markdown, HTML וקוד',
+  description_code: 'טקסט רגיל, Markdown וקוד נוסף',
   untitled_code: 'טקסט ללא שם',
   label_music: 'מוזיקה ותווים',
   action_music: 'פרטיטורה חדשה',

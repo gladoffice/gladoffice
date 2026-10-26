@@ -35,7 +35,7 @@ export default {
   description_pdf: 'Lee, anota y edita',
   label_code: 'Código y texto',
   action_code: 'Nuevo texto',
-  description_code: 'Texto sin formato, Markdown, HTML y código',
+  description_code: 'Texto sin formato, Markdown y otros tipos de código',
   untitled_code: 'Texto sin título',
   label_music: 'Música y partituras',
   action_music: 'Nueva partitura',

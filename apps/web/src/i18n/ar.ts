@@ -35,7 +35,7 @@ export default {
   description_pdf: 'اقرأ وعلّق وحرّر',
   label_code: 'الكود والنص',
   action_code: 'نص جديد',
-  description_code: 'نص عادي وMarkdown وHTML وأكواد برمجية',
+  description_code: 'نص عادي وMarkdown وأكواد برمجية أخرى',
   untitled_code: 'نص بلا عنوان',
   label_music: 'موسيقى ومدونات موسيقية',
   action_music: 'مدونة جديدة',

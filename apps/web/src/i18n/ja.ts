@@ -35,7 +35,7 @@ export default {
   description_pdf: '閲覧、注釈、編集',
   label_code: 'コードとテキスト',
   action_code: '新しいテキスト',
-  description_code: 'プレーンテキスト、Markdown、HTML、コード',
+  description_code: 'プレーンテキスト、Markdownなどのコード',
   untitled_code: '無題のテキスト',
   label_music: '音楽と楽譜',
   action_music: '新しい楽譜',
