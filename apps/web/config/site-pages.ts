@@ -39,7 +39,7 @@ const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
 
 export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses']
 /** the day the privacy text last changed; update it with the text, never per build */
-export const PRIVACY_UPDATED = '2026-10-17'
+export const PRIVACY_UPDATED = '2026-10-26'
 export const CONTACT = 'contact@gladoffice.com'
 export const GITHUB = 'https://github.com/gladoffice/gladoffice'
 export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'
