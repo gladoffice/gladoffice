@@ -2211,6 +2211,17 @@ whole piece before the first sample played. Now:
 - **Seeking while playing** continues from the new place; **seeking while stopped** sets
   where Play starts, and the cursor shows there. Stop still returns to the start (or
   the loop's start). Inside an active loop a seek is clamped to the loop.
+  A seek stops and disconnects every source of the previous playback, including
+  chunks scheduled ahead and sources awaiting a render handover. Repeated seeks and
+  late render replies keep only the latest position playing; Stop silences all
+  current and scheduled sources. Finished sources are disconnected and released.
+  Tests (`apps/music/tests/player-progressive.test.ts`): `music player seeks without
+overlapping sources after rendering ahead`, `music player keeps only the latest seek
+while a render is pending`, `music player cancels every source during a render
+handover (stop)`, `music player releases each chunk only after it ends`, `music player
+keeps count-in and loop clicks audible and silences them on seek and stop`.
+  Browser test (`e2e/web/music.spec.ts`): `music scrubber replaces all previous audio
+and Stop silences every source`.
 - **Rendering.** A seek to a place the render does not cover yet asks the Worker to
   render from there first (Progressive playback), so sound starts there about as fast as
   from the start.
@@ -2468,6 +2479,8 @@ The transport has a **Metronome** toggle and a **Count-in** menu (No count-in, 1
 - **Count-in**: Play (not a seek or an edit) first plays the count-in's clicks, in the
   first bar's meter at the opening tempo, then starts the score; the cursor waits at
   the play position meanwhile. The count-in plays whether the metronome is on or not.
+  Seeking cancels any pending count-in and starts directly at the new position;
+  Stop cancels both the score and all clicks.
 - Tests: `music metronome counts in before the score and clicks each beat while
 playing`, `music metronome schedules clicks inside a loop as it wraps`
   (`apps/music/tests/player.test.ts`).

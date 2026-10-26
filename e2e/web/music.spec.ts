@@ -28,6 +28,50 @@ function thirdParty(page: Page, origin: string): string[] {
 const ready = (music: Awaited<ReturnType<typeof editor>>) =>
   expect(music.locator('.music-render-state')).toHaveText('Ready', { timeout: 120_000 })
 
+test('music scrubber replaces all previous audio and Stop silences every source', async ({
+  page,
+}) => {
+  // Observe native Web Audio sources while the real Worker renders the sample.
+  await page.evaluate(() => {
+    const sources = new Set<AudioBufferSourceNode>()
+    ;(window as unknown as { musicSources: Set<AudioBufferSourceNode> }).musicSources = sources
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
+      const result = start.apply(this, args)
+      sources.add(this)
+      this.addEventListener('ended', () => sources.delete(this), { once: true })
+      return result
+    }
+    const stop = AudioBufferSourceNode.prototype.stop
+    AudioBufferSourceNode.prototype.stop = function (when = 0) {
+      const result = stop.call(this, when)
+      if (when <= this.context.currentTime) sources.delete(this)
+      return result
+    }
+  })
+  const sourceCount = () =>
+    page.evaluate(
+      () => (window as unknown as { musicSources: Set<AudioBufferSourceNode> }).musicSources.size,
+    )
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
+  await ready(music)
+  await expect.poll(sourceCount).toBeGreaterThan(0)
+  const slider = music.getByRole('slider', { name: 'Playback position' })
+  for (const seconds of [4, 8, 12]) {
+    await slider.fill(String(seconds))
+    await expect(slider).toHaveAttribute(
+      'aria-valuetext',
+      new RegExp(`^0:${String(seconds).padStart(2, '0')} of `),
+    )
+    await expect.poll(sourceCount).toBe(1)
+  }
+  await music.getByRole('button', { name: 'Stop', exact: true }).click()
+  await expect.poll(sourceCount).toBe(0)
+  await expect(slider).toHaveAttribute('aria-valuetext', /^0:00 of /)
+})
+
 test.describe('music AI', () => {
   test.use({ serviceWorkers: 'block' })
 

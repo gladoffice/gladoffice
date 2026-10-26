@@ -32,7 +32,7 @@ interface Started {
   offset: number
   length: number
   loop: boolean
-  node: { onended: (() => void) | null; stopped: number | undefined }
+  node: { onended: (() => void) | null; stopped: number | undefined; disconnected: boolean }
 }
 let started: Started[] = []
 class RecordingContext {
@@ -54,8 +54,11 @@ class RecordingContext {
       loopEnd: 0,
       onended: null as (() => void) | null,
       stopped: undefined as number | undefined,
+      disconnected: false,
       connect() {},
-      disconnect() {},
+      disconnect() {
+        node.disconnected = true
+      },
       start(when = 0, offset = 0) {
         started.push({ when, offset, length: node.buffer!.length, loop: node.loop, node })
       },
@@ -82,6 +85,26 @@ function player() {
   return result
 }
 const seconds = (n: number) => new Float32Array(Math.round(n * SR)).fill(0.1)
+const sounding = () =>
+  started.filter(
+    ({ when, offset, length, loop, node }) =>
+      !node.disconnected &&
+      when <= context.currentTime &&
+      (node.stopped === undefined || node.stopped > context.currentTime) &&
+      (loop || when + length / SR - offset > context.currentTime),
+  )
+
+/** Render ahead of the audio clock, leaving five current or scheduled sources. */
+function renderAhead(id: number) {
+  for (const [from, length] of [
+    [1, 2],
+    [3, 4],
+    [7, 8],
+    [15, 15],
+  ] as const)
+    ScriptedWorker.latest.reply(chunk(id, from, length))
+  ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+}
 
 /** Render request 1 of `length` seconds, progressively. */
 async function begin(subject: Player, length: number) {
@@ -224,6 +247,125 @@ describe('music player progressive playback', () => {
     expect(subject.playing).toBe(true)
     // Stop goes back to the start
     subject.stop()
+    expect(subject.position()).toBe(0)
+  })
+
+  it('music player seeks without overlapping sources after rendering ahead', async () => {
+    const subject = player()
+    const id = await begin(subject, 30)
+    ScriptedWorker.latest.reply(chunk(id, 0, 1))
+    await subject.play()
+    renderAhead(id)
+    expect(started).toHaveLength(5)
+    context.currentTime = 0.1
+    subject.seek(10)
+    context.currentTime = 0.2
+    expect(sounding()).toHaveLength(1)
+    expect(sounding()[0]).toMatchObject({ offset: 10 })
+    expect(started.slice(0, 5).every(({ node }) => node.disconnected)).toBe(true)
+    subject.stop()
+    expect(sounding()).toHaveLength(0)
+    expect(started.every(({ node }) => node.disconnected)).toBe(true)
+  })
+
+  it('music player keeps only the latest seek while a render is pending', async () => {
+    const subject = player()
+    const id = await begin(subject, 30)
+    ScriptedWorker.latest.reply(chunk(id, 0, 1))
+    await subject.play()
+    renderAhead(id)
+    const next = await begin(subject, 30)
+    context.currentTime = 0.1
+    for (const where of [12, 18, 22]) subject.seek(where)
+    expect(subject.waiting).toBe(true)
+    expect(sounding()).toHaveLength(0)
+    ScriptedWorker.latest.reply(chunk(id, 22, 2))
+    ScriptedWorker.latest.reply(chunk(next, 12, 2))
+    expect(subject.waiting).toBe(true)
+    expect(started).toHaveLength(5)
+    ScriptedWorker.latest.reply(chunk(next, 22, 2))
+    expect(subject.waiting).toBe(false)
+    expect(subject.position()).toBe(22)
+    for (const where of [22.2, 22.4]) subject.seek(where)
+    context.currentTime = 0.2
+    expect(sounding()).toHaveLength(1)
+    expect(subject.position()).toBeCloseTo(22.47)
+    subject.stop()
+    ScriptedWorker.latest.reply(chunk(next, 24, 6))
+    ScriptedWorker.latest.reply({ id: next, kind: 'done', ms: 5, rendered: 3 })
+    expect(sounding()).toHaveLength(0)
+    expect(started.every(({ node }) => node.disconnected)).toBe(true)
+    expect(subject.playing).toBe(false)
+  })
+
+  it.each(['seek', 'stop', 'dispose'] as const)(
+    'music player cancels every source during a render handover (%s)',
+    async (action) => {
+      const subject = player()
+      const id = await begin(subject, 30)
+      ScriptedWorker.latest.reply(chunk(id, 0, 2))
+      await subject.play()
+      const next = await begin(subject, 30)
+      context.currentTime = 0.2
+      ScriptedWorker.latest.reply(chunk(next, 0, 2))
+      // The old source is scheduled to stop when the replacement starts, 30 ms later.
+      expect(started[0]!.node.stopped).toBeCloseTo(0.23)
+      context.currentTime = 0.21
+      if (action === 'seek') subject.seek(1)
+      else subject[action]()
+      expect(sounding()).toHaveLength(0)
+      expect(started.slice(0, 2).every(({ node }) => node.disconnected)).toBe(true)
+      context.currentTime = 0.3
+      expect(sounding()).toHaveLength(action === 'seek' ? 1 : 0)
+    },
+  )
+
+  it('music player releases each chunk only after it ends', async () => {
+    const subject = player()
+    const id = await begin(subject, 30)
+    ScriptedWorker.latest.reply(chunk(id, 0, 1))
+    await subject.play()
+    renderAhead(id)
+    expect(started.every(({ node }) => !node.disconnected)).toBe(true)
+    for (const { when, length, node } of started) {
+      context.currentTime = when + length / SR
+      node.onended!()
+      expect(node.disconnected).toBe(true)
+    }
+    expect(subject.playing).toBe(false)
+    expect(subject.position()).toBe(0)
+  })
+
+  it('music player keeps count-in and loop clicks audible and silences them on seek and stop', async () => {
+    const subject = player()
+    const doc = score()
+    doc.global.bpm = 120
+    subject.render(doc, 0)
+    await vi.runOnlyPendingTimersAsync()
+    const id = ScriptedWorker.latest.renders.at(-1)!.id
+    ScriptedWorker.latest.reply({ id, kind: 'begin', length: 10 * SR, sampleRate: SR })
+    ScriptedWorker.latest.reply(chunk(id, 0, 10))
+    subject.setLoop({ start: 0, end: 2 })
+    subject.setMetronome({ on: true, countIn: 1 })
+    await subject.play()
+    expect(started.slice(0, 4).map(({ when }) => +when.toFixed(3))).toEqual([
+      0.03, 0.53, 1.03, 1.53,
+    ])
+    expect(started.slice(0, 4).every(({ node }) => node.stopped === undefined)).toBe(true)
+    const initial = [...started]
+    context.currentTime = 0.04
+    expect(sounding()).toHaveLength(1)
+    subject.seek(1.5)
+    expect(initial.every(({ node }) => node.disconnected)).toBe(true)
+    expect(started.at(-2)).toMatchObject({ offset: 1.5, loop: true, when: 0.07 })
+    // Seeking skips the count-in, and the click starts with the looped score.
+    expect(started.at(-1)!.when).toBe(0.07)
+    context.currentTime = 0.57
+    await vi.advanceTimersByTimeAsync(50)
+    expect(started.at(-1)!.when).toBeCloseTo(0.57)
+    subject.stop()
+    expect(sounding()).toHaveLength(0)
+    expect(started.every(({ node }) => node.disconnected)).toBe(true)
     expect(subject.position()).toBe(0)
   })
 
