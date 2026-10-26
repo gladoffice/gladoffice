@@ -16,7 +16,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
-- [x] Translate the new UI key `playingAudio` ("Playing audio", the tab's speaker) in all 19 translated languages, then regenerate zh-TW (2026-10-26) — spec: docs/spec/shell.md
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
@@ -48,6 +47,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Translate the new UI key `playingAudio` ("Playing audio", the tab's speaker) in all 19 translated languages, then regenerate zh-TW (Codex Sol, 2026-10-26) — spec: docs/spec/shell.md
 - [x] No trace of the old name: GladOffice no longer opens the pre-GladOffice design format (file kinds, PWA and desktop associations, shared-MIME glob, artboard rename, thumbnails, platform MIME, specs and tests removed); encrypted Docs fixtures regenerated with the password `GladOffice pässwörd 1`; 7 SVG pictures and the picture manifest's prompts say GladOffice (owner, 2026-10-26) — spec: docs/spec/editors.md
 - [x] Home's start bubbles: Docs `.docx .docm .dotx .dotm .doc .odt .rtf`, Sheets `.xlsx .xlsm .csv .tsv .xls .ods`, Slides `.pptx .glad .pptm .ppsx .ppt .odp`, Music `.musicxml .gladmusic .mid .mxl .abc`; `.midi` is an alias of `.mid` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] `.tsv` and `.midi` save back to themselves: Sheets File › Export TSV and workspace export `tsv` (active sheet, tab-separated, as Export CSV); Music writes MIDI as `.midi` for a score opened from `.midi` (owner, 2026-10-26) — spec: docs/spec/editors.md, docs/spec/music.md
