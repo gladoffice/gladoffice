@@ -1,0 +1,311 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Für Elise, WoO 59",
+  "composer": "Ludwig van Beethoven",
+  "composerDeath": "1827-03-26",
+  "firstPublicationYear": 1867,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)",
+      "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van",
+    "composer_death_verified": true,
+    "publication_statement": "1867 - in Neue Briefe Beethovens (ed. Ludwig Nohl, pp.28-33)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1867,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931",
+    "license": "public-domain",
+    "edition": "Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/08/18-931; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed"
+  },
+  "credits": [
+    "Ludwig van Beethoven",
+    "Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/08/18-931; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931"
+  ],
+  "sourceRecord": "Für Elise, WoO 59\nComposer: Ludwig van Beethoven\nComposer dates: 1770-12-16 – 1827-03-26\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1867; documented publication upper bound: None\nPublication statement: 1867 - in Neue Briefe Beethovens (ed. Ludwig Nohl, pp.28-33)\nDate recheck: {\"publication_year_or_upper_bound\": 1867, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van), https://imslp.org/wiki/Category:Beethoven,_Ludwig_van\n\nSTATUS: needs review — 139 unexplained importer deviations; source/native comparison 157 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/beethoven-fur-elise/beethoven-fur-elise.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931\nEdition: Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/08/18-931; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nProgrammatic LilyPond repeat conversion: {\"tool\": \"LilyPond 2.24.4\", \"method\": \"prefix each score music expression with \\\\unfoldRepeats; no source note text changed\", \"source\": \"sources/beethoven-fur-elise/mutopia/931/fur_Elise_WoO59.ly\", \"derived_lilypond\": \"sources/beethoven-fur-elise/lilypond-unfolded/fur_Elise_WoO59.ly\", \"midi\": \"sources/beethoven-fur-elise/lilypond-unfolded/rendered.midi\", \"log\": \"sources/beethoven-fur-elise/lilypond-unfolded/process.log\", \"documentation\": \"https://lilypond.org/doc/v2.24/Documentation/notation/using-repeats-with-midi\"}\n\nCONVERSION / PLAYBACK\nImported measures: 125\nMain importer report: import-report.jsonl; all 139 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 138, \"total\": 139, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 157 difference rows / 962 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/beethoven-fur-elise.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 72.000029, \"key\": \"A minor\", \"timeSig\": [3, 8]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"up:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"down:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP318757\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)\nLocal scan: sources/beethoven-fur-elise/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#318757 - 0.40MB, 3 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 20056×⇩ - Piupianissimo PDF scanned by Piupianissimo Piupianissimo (2014/3/15) Complete Score *#993345 - 0.19MB, 3 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 319×⇩ - M.kowalski49 PDF scanned by Unknown M.kowalski49 (2025/9/29) Publisher. Info. Ludwig van Beethovens Werke, Serie 25, No.298 (pp.354-56)Leipzig: Breitkopf und Härtel, n.d.[1888]. Plate B.298. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['318757']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486466132\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/4065756\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fur Elise; measures=[106]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/4065756.json\", \"mxl\": \"./mxl/1/18/QmbErPkk1PQFcFAYN8Uiz6aBMihNLDfmjfrAYAoZ7sNJFm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5859051\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fur Elise; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5859051.json\", \"mxl\": \"./mxl/7/38/QmPqGTx8iM8rNKu75hjZoyvpyNHxL18XwVnsqqLTrpaJAw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5984583\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[106]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5984583.json\", \"mxl\": \"./mxl/7/51/QmPWuf1VcrxZJLdtXo1SZvoZS6H27MRUdN9d5BrFhyycmh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/111078\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[25]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/111078.json\", \"mxl\": \"./mxl/7/8/QmP9oEvzGLgupYF7PtV9QRNQ86mEsT35cBs47FcpVMJ4s2.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5689507\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5689507.json\", \"mxl\": \"./mxl/7/39/QmPQf5V8hciSVfF4fPfZ84bLLNE8JhPw2ozE6x1ZZFLw3P.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5918329\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fur Elise THIS ONE!; measures=[17]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5918329.json\", \"mxl\": \"./mxl/3/15/QmddcAoAifQrB8AQHohnPV1FUB1g8GjhMumko9r2kcHhkp.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5938638\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[106]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5938638.json\", \"mxl\": \"./mxl/3/42/QmdsaGvFWZ8VSzf5PFPfbLkbQvvDSjvRXyjP7MfkKq4C8s.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3232771\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[106]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/3232771.json\", \"mxl\": \"./mxl/3/53/QmdXWkWbF5xQQnBwYR2LFiiSDjY7kWswUocDNAwKbeviFe.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4349971\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=For Erik; measures=[82]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/4349971.json\", \"mxl\": \"./mxl/16/54/QmYy2zxw7yUmmVdd829VST47xKz348vZeN11c14Pjdsf7f.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4768076\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/4768076.json\", \"mxl\": \"./mxl/16/8/QmY9UaFwqJpRjp6gWJgYNgcudBCeCeN6FiYBGzRgG8ngHq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5967644\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fur Elise; measures=[151, 151, 151, 151]; parts=Soprano Saxophone, Alto Saxophone, Tenor Saxophone, Baritone Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/2/5967644.json\", \"mxl\": \"./mxl/10/52/QmSxVDEtQdVRwWEtp3FDwbwUNMqXnGQkMALPGExgsgs25W.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5985023\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5985023.json\", \"mxl\": \"./mxl/10/41/QmSRL1fv9KFFQDSwKMLnxBm4Mbnukk2ZmZNGkQF5AFh437.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5613538\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fur Elise; measures=[106]; parts=Grand Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5613538.json\", \"mxl\": \"./mxl/9/11/QmRb9w5Hth9UUno1achrFVFXJct9akRjWr4BV9Cw84B3ao.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5036717\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fur Elise; measures=[106]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5036717.json\", \"mxl\": \"./mxl/9/14/QmRChN12tY2yeGtMsns9hCLa8tLVufrP2XkHUGryLe9R4Z.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6351765\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/6351765.json\", \"mxl\": \"./mxl/4/51/QmeW2FPUGkPnmn8e7eE7GQcqSg5MRW13id5f4S5tyGYjkn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4053926\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/4053926.json\", \"mxl\": \"./mxl/4/26/QmejNxQRaxmuxkt6khpdU54TKFybehBpATV42wHUNVpfs4.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1633406\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/1633406.json\", \"mxl\": \"./mxl/0/22/QmaG4vR4XJuZCdBvYvUpCxaPW2kLmKuqbMXehuVCPcXcsX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4117586\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Für Elise; measures=[106, 106]; parts=Piano, Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/4/4117586.json\", \"mxl\": \"./mxl/0/9/QmaaP5iEA7EKyMpD2padbK96VYihBpWPYmQk4ohCW2JTm5.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4911910\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=F\\\"ur Elise; measures=[106, 106]; parts=, \nPer-score licence facts: {\"metadata\": \"./metadata/6/4911910.json\", \"mxl\": \"./mxl/0/57/QmaZKMa4PZSSZ1n78od4X7FkMqqb4kg9KmDP1SNCnWfRmN.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4272331\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Für Elise; measures=[106]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/4272331.json\", \"mxl\": \"./mxl/17/18/QmZEUwFXKjxSQ149ZQBZV8Ef3XrbY946o8QxYDo2iq5Wqb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2605291\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/2605291.json\", \"mxl\": \"./mxl/17/21/QmZgFA2oLefZibspEMu9qVNZApD8Ux1eLqhcUeJca3UNeY.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/225871\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[23, 23, 23, 23, 23, 23, 23, 23]; parts=Piano, Flute, C Trumpet, Drumset, Tubular Bells, Vibraphone, Violin, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/1/225871.json\", \"mxl\": \"./mxl/11/23/QmThWWP7qHXRVwXKG7EKDLTJo1J8PLF9x6vEa9NKMSJBCV.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5968987\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5968987.json\", \"mxl\": \"./mxl/13/12/QmVBG8ELe1EDgw5fdovdBG1CdK4BwvPianQJxBw5oqYQiN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5887545\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5887545.json\", \"mxl\": \"./mxl/15/5/QmX6C54b9pHxe5p9WDcUQJvTRqxYe2cvi8KpjLQHuHEjmh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2059\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: different instrumentation/arrangement; not the requested original\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/beethoven-fur-elise.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "up:", "measure": 45, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 45, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 45, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 45,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 45, "what": "onset moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 45, "what": "end moved by 14.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 45,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 45, "what": "onset moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 45, "what": "end moved by 12.125 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 46, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 47, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 47,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 47, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 47, "what": "end moved by 12 ticks" },
+      { "kind": "dropped", "part": "up:", "measure": 47, "what": "duplicate simultaneous note 81" },
+      { "kind": "approximated", "part": "up:", "measure": 48, "what": "end moved by 1.375 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 48,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 48,
+        "what": "onset moved by 1.375 ticks"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 48, "what": "end moved by 8.125 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 49, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 49, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 49, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 49,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 49, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 49, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 52,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 52,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 52, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 53, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 54,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 54,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 54,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 54, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 55,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 55,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 55,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 55, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 56,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 56,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 56,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 56, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 57, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 57, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 57, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 57,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 57, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 57, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 57, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 104, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 104, "what": "onset moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "Für Elise",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Für Elise, WoO 59 · NEEDS REVIEW", "to": "Für Elise, WoO 59" },
+    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" }
+  ]
+}

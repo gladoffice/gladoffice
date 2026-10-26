@@ -14,7 +14,7 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import type { LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
-import { STYLE_GROUPS } from '../src/catalog'
+import { CLASSICAL_PERIODS, STYLE_GROUPS } from '../src/catalog'
 import { PLACELESS_WORLD_STYLES, STYLE_PLACES, slug } from '../src/places'
 
 /** what the generator wrote beside each piece */
@@ -353,6 +353,15 @@ export function sortStyles(styles: LibraryStyle[]): LibraryStyle[] {
   return [...styles].sort((a, b) => {
     const [ga, ra] = rank(a)
     const [gb, rb] = rank(b)
-    return ga! - gb! || ra! - rb! || a.name.localeCompare(b.name, 'en')
+    const period = (style: LibraryStyle) =>
+      CLASSICAL_PERIODS.indexOf(
+        style.id.replace('classical:', '') as (typeof CLASSICAL_PERIODS)[number],
+      )
+    return (
+      ga! - gb! ||
+      ra! - rb! ||
+      (a.group === 'classical' ? period(a) - period(b) : 0) ||
+      a.name.localeCompare(b.name, 'en')
+    )
   })
 }

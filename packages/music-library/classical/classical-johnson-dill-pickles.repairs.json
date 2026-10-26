@@ -1,0 +1,212 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dill Pickles Rag",
+  "composer": "Charles L. Johnson",
+  "composerDeath": "1950-12-28",
+  "firstPublicationYear": 1906,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Dill_Pickles_(Johnson,_Charles_Leslie)",
+      "https://imslp.org/wiki/Category:Johnson,_Charles_Leslie"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Johnson,_Charles_Leslie",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1906.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Dill_Pickles_(Johnson,_Charles_Leslie)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1906,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "early-20th-century",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/20932",
+    "license": "CC0",
+    "edition": "PDMX per-score 20932",
+    "score_id": "20932",
+    "archive_member": "./mxl/2/39/QmcQqVepLCAL3ShM4H5U8CKSDPhsXnkL4catYNjaF6Rf5J.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Charles L. Johnson", "PDMX per-score 20932", "https://musescore.com/score/20932"],
+  "sourceRecord": "Dill Pickles Rag\nCharles L. Johnson\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1950-12-28; reference: https://imslp.org/wiki/Category:Johnson,_Charles_Leslie\nFirst musical publication / documented published-by date: 1906; reference: https://imslp.org/wiki/Dill_Pickles_(Johnson,_Charles_Leslie)\nPublication statement: IMSLP work catalogue: 1906.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/20932\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 20932\",\n  \"score_id\": \"20932\",\n  \"archive_member\": \"./mxl/2/39/QmcQqVepLCAL3ShM4H5U8CKSDPhsXnkL4catYNjaF6Rf5J.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/johnson-dill-pickles/johnson-dill-pickles.mxl\nSelection: Encoded measure ordinals 1–86 of 86; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 2,\n  \"pdmx_files_inspected\": 2,\n  \"pdmx_score_ids\": [\n    \"20932\",\n    \"4951649\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"20932\",\n  \"url\": \"https://musescore.com/score/20932\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/2/39/QmcQqVepLCAL3ShM4H5U8CKSDPhsXnkL4catYNjaF6Rf5J.mxl\",\n  \"title\": \"Dill Pickles\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    86\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4951649\",\n  \"url\": \"https://musescore.com/score/4951649\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/15/8/QmX9EU8ZM8Bvo3Rrge9jZuFUkHngG6ssQyBGk21oAkwBNS.mxl\",\n  \"title\": \"Dill Pickles\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    22\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Dill_Pickles_(Johnson,_Charles_Leslie)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP637175-Johnson,_Charlies_Leslie_-_Dill_Pickler_(bw).pdf\",\n  \"file_name\": \"PMLP637175-Johnson,_Charlies_Leslie_-_Dill_Pickler_(bw).pdf\",\n  \"description\": \"Complete Score (black and white)\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P||Carl Hoffman Music|Kansas City|1906|||}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Dill_Pickles_(Johnson,_Charles_Leslie)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP637175-Johnson,_Charlies_Leslie_-_Dill_Pickler_(bw).pdf\",\n    \"file_name\": \"PMLP637175-Johnson,_Charlies_Leslie_-_Dill_Pickler_(bw).pdf\",\n    \"description\": \"Complete Score (black and white)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Carl Hoffman Music|Kansas City|1906|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Dill_Pickles_(Johnson,_Charles_Leslie)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP637175-Johnson,_Charlies_Leslie_-_Dill_Pickler_(colour).pdf\",\n    \"file_name\": \"PMLP637175-Johnson,_Charlies_Leslie_-_Dill_Pickler_(colour).pdf\",\n    \"description\": \"Complete Score (colour)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Carl Hoffman Music|Kansas City|1906|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Dill_Pickles_(Johnson,_Charles_Leslie)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP637175-SheetMusic_37171.pdf\",\n    \"file_name\": \"PMLP637175-SheetMusic_37171.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Mills|Mills Music Inc.|New York|1935|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/johnson-dill-pickles.gladmusic",
+    "input": "sources/johnson-dill-pickles/johnson-dill-pickles.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 6,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 10,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 14,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 18,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 39,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 43,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 47,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 47,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 47,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 51,
+        "what": "event with no duration remaining in the bar"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Dill Pickles Rag · NEEDS REVIEW", "to": "Dill Pickles Rag" },
+    { "field": "composer", "from": null, "to": "Charles L. Johnson" }
+  ]
+}

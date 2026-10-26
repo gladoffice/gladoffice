@@ -1,0 +1,718 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Minute Waltz, Op.64 No.1",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1847,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Waltzes,_Op.64_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1847",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1847,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483",
+    "license": "public-domain",
+    "edition": "Edition Peters; Mutopia Mutopia-2015/01/17-483; Piano; conversion: upstream MIDI score already uses applyMusic #unfold-repeats; original MIDI retained"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "Edition Peters; Mutopia Mutopia-2015/01/17-483; Piano; conversion: upstream MIDI score already uses applyMusic #unfold-repeats; original MIDI retained",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483"
+  ],
+  "sourceRecord": "Minute Waltz, Op.64 No.1\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1847; documented publication upper bound: None\nPublication statement: 1847\nDate recheck: {\"publication_year_or_upper_bound\": 1847, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Waltzes,_Op.64_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 156 unexplained importer deviations; source/native comparison 88 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-minute-waltz/chopin-minute-waltz.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483\nEdition: Edition Peters; Mutopia Mutopia-2015/01/17-483; Piano; conversion: upstream MIDI score already uses applyMusic #unfold-repeats; original MIDI retained\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nProgrammatic LilyPond repeat conversion: {\"method\": \"upstream MIDI score already uses applyMusic #unfold-repeats; original MIDI retained\", \"source\": \"sources/chopin-minute-waltz/mutopia/483/chopin_valse_op64_no1-lys.zip\"}\n\nCONVERSION / PLAYBACK\nImported measures: 140\nMain importer report: import-report.jsonl; all 156 entries remain unexplained.\nCategory counts: {\"a\": 3, \"b\": 153, \"total\": 156, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 88 difference rows / 1326 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-minute-waltz.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 280.000933, \"key\": \"Db major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"rh:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"lh:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP975811\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Waltzes,_Op.64_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-minute-waltz/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#975811 - 118.46MB, 21 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 122×⇩ - Feduol PDF scanned by D-B Feduol (2025/6/13) Publisher. Info. Leipzig: Breitkopf und Härtel, n.d.(ca.1860). Plate 7721. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['975811']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5258757\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[140]; parts=Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5258757.json\", \"mxl\": \"./mxl/1/6/Qmb7VEw4RqMqTBimwbkhF83eS2RajgZjhSQVrdBLFfAhKj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5345085\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=VALSE; measures=[194]; parts=Grand Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5345085.json\", \"mxl\": \"./mxl/2/30/QmcLD5nSpk46FHRpSgh3cnPnKGWqJnARZ9si9ZHMUSrkvT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5919201\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Drei Walzer; measures=[154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154]; parts=Trompette, Flûte, Clarinette, Alto,  Ténor, Baryton, Trombone, Basse, Guitare électrique, Piano, Batterie\nPer-score licence facts: {\"metadata\": \"./metadata/6/5919201.json\", \"mxl\": \"./mxl/14/24/QmWHJJfQQkrDfgLtMKB9pKXoXCEUb2sBUm8oWi9Hwu4qCm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4914021\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/4914021.json\", \"mxl\": \"./mxl/3/54/QmdyZ27LcdC89sy9asH8ZoR98nCXSgCrvLrfH7b7EMQYmE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5419746\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5419746.json\", \"mxl\": \"./mxl/16/39/QmYQjd8WWuc9pfxFTpGvS3Ej9QsETbgqvcscaXR1v6Dm9u.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5643663\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Valse; measures=[125]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5643663.json\", \"mxl\": \"./mxl/16/53/QmYXweAByLpL29ZsaqJ3cxT6wNci6pVwuFiaEB6Zejg59c.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4914017\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/4914017.json\", \"mxl\": \"./mxl/10/29/QmSKcxu8qJgHg3TWq4iKpCWbwg881aABMYzq8egJTZeK5n.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6110150\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Waltz in C# Minor; measures=[194]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/6110150.json\", \"mxl\": \"./mxl/10/16/QmSDGxRMt2LhJv5veNu9WtNDKmq86NWPtfp8Pehi4rs2Xt.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/139216\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[140, 140]; parts=rh, lh\nPer-score licence facts: {\"metadata\": \"./metadata/8/139216.json\", \"mxl\": \"./mxl/4/39/QmeQyE8NUzNyMcrKGTfXEzXfkMLyjKUVTybvwzyFjDSMdz.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5305991\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Waltz in D-flat Major  (Op. 64 No.1); measures=[125]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5305991.json\", \"mxl\": \"./mxl/17/24/QmZHPYkrrioRqc9fR6j9PotC9qhoacwS3DR3m1jMvTosu2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6305063\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minute Waltz; measures=[125]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/6305063.json\", \"mxl\": \"./mxl/11/26/QmTjD7qrdZCaNYy77zdiBjVy3NKkS1bbyj4LvTyivfZTPW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5675088\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Valse Op. 64, No. 2; measures=[67]; parts=Viola\nPer-score licence facts: {\"metadata\": \"./metadata/3/5675088.json\", \"mxl\": \"./mxl/15/11/QmXbdBydfoUqDzJHDkGP3DC1LZnZSN5qQRnB8Ldc9JdQr3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4914020\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/4914020.json\", \"mxl\": \"./mxl/15/10/QmXA5GRZwtu5SHqhpGGfEvnrL9NfnmxoGXuoKRX5EvBGqd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Waltzes,_Op.64_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Waltzes,_Op.64_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-minute-waltz.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "rh:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "rh:", "measure": 69, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 69, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 69, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 70, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 70, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 70, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 71, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 71, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 71, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 72, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 72, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 72, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 73, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 73, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 73, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 74, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 74, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 74, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 75, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 75, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 75, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 76, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 76, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 76, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 77, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 77, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 77, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 78, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 78, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 78, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 137, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 138, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 139, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "lh:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 5,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 6,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 7,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 8,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 9,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 10,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 11,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 12,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 13,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 14,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 15,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 16,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 17,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 18,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 19,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 20,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 21,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 22,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 23,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 24,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 26,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 27,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 28,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 34,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 34,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 36,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 37,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 38,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 39,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 40,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 42,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 43,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 44,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 50,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 50,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 54,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 56,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 57,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 58,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 59,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 60,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 61,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 62,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 64,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 65,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 66,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 67,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 69,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 70,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 71,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 72,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 73,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 74,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 75,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 76,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 77,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 78,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 79,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 80,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 81,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 93,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 94,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 95,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 96,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 97,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 98,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 100,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 101,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 102,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 103,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 104,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 105,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 106,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 107,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 108,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 109,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 110,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 111,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 112,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 113,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 114,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 115,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 116,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 122,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 122,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 124,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 125,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 126,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 127,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 128,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 130,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 131,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 132,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 137,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 137,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 139,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 140,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "rh:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "lh:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Minute Waltz, Op.64 No.1 · NEEDS REVIEW",
+      "to": "Minute Waltz, Op. 64 No. 1"
+    },
+    { "field": "composer", "from": null, "to": "Frédéric Chopin" }
+  ]
+}

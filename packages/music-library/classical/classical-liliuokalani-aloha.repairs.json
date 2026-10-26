@@ -1,0 +1,290 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Aloha ʻOe",
+  "composer": "Queen Liliʻuokalani",
+  "composerDeath": "1917-11-11",
+  "firstPublicationYear": 1884,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)",
+      "https://imslp.org/wiki/Category:Liliuokalani",
+      "https://imslp.org/wiki/File:PMLP58215-H_R_H_Liliuokalani-Aloha_Oe.pdf"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Liliuokalani",
+    "composer_death_verified": true,
+    "publication_statement": "Documented printed score by 1884; exact earliest publication not established.",
+    "publication_verified": true,
+    "publication_date_kind": "documented-print-upper-bound",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1884,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "folk-traditional",
+  "source": {
+    "provider": "OpenScore",
+    "url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Liliuokalani%2C_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl",
+    "license": "CC0",
+    "edition": "scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Queen Liliʻuokalani",
+    "scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl",
+    "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Liliuokalani%2C_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl"
+  ],
+  "sourceRecord": "Aloha ʻOe\nQueen Liliʻuokalani\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1917-11-11; reference: https://imslp.org/wiki/Category:Liliuokalani\nFirst musical publication / documented published-by date: 1884; reference: https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\nPublication statement: Documented printed score by 1884; exact earliest publication not established.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"OpenScore\",\n  \"url\": \"https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Liliuokalani%2C_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl\",\n  \"license\": \"CC0\",\n  \"edition\": \"scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nInput: sources/liliuokalani-aloha/liliuokalani-aloha.mxl\nSelection: Encoded measure ordinals 1–23 of 23; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 4,\n  \"pdmx_files_inspected\": 4,\n  \"pdmx_score_ids\": [\n    \"1217896\",\n    \"4710932\",\n    \"5896788\",\n    \"1444871\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"1217896\",\n  \"url\": \"https://musescore.com/score/1217896\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/17/4/QmZ5j9oh23pBPqTMvwYkpS8PzHkxARizYeBddQ8NTMA1CA.mxl\",\n  \"title\": \"Aloha Oe\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Queen Liliuokalani\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Violin\",\n      \"instrument\": \"Violin\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Violin\",\n      \"instrument\": \"Violin\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Viola\",\n      \"instrument\": \"Viola\",\n      \"gm\": \"42\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Violoncello\",\n      \"instrument\": \"Violoncello\",\n      \"gm\": \"43\"\n    }\n  ],\n  \"staves\": [\n    1,\n    2,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    25,\n    25,\n    25,\n    25,\n    25\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4710932\",\n  \"url\": \"https://musescore.com/score/4710932\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/17/1/QmZ2XRr489YtJVYSs5HUV8G89nKjqXbMUUh6o9eZhc5n51.mxl\",\n  \"title\": \"Aloha oe\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Queen Lili'uokalani (1877)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    18\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5896788\",\n  \"url\": \"https://musescore.com/score/5896788\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/4/51/QmeWLjiSHn2PLYyUUpCjCfq7vthTQ675LwARg1ZiMXxbDR.mxl\",\n  \"title\": \"Aloha Oe\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Queen Liliuokalani\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Flute\",\n      \"instrument\": \"Flute\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Flute 2\",\n      \"instrument\": \"Flute\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Flute 3\",\n      \"instrument\": \"Flute\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Flute 4\",\n      \"instrument\": \"Flute\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Bass Flute\",\n      \"instrument\": \"Bass Flute\",\n      \"gm\": \"74\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    22,\n    22,\n    22,\n    22,\n    22\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"1444871\",\n  \"url\": \"https://musescore.com/score/1444871\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/13/50/QmVw4yinj8usvu9Z9Ss3viDwsW5iCvXGoKYqRBQCEtvSpo.mxl\",\n  \"title\": \"Aloha Oe\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Trompette en Si♭\",\n      \"instrument\": \"Trompette en Si♭\",\n      \"gm\": \"57\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    17\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-H_R_H_Liliuokalani-Aloha_Oe.pdf\",\n  \"file_name\": \"PMLP58215-H_R_H_Liliuokalani-Aloha_Oe.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|The Pacific Music Co.||San Francisco|1884|||}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"from [https://de.wikipedia.org/wiki/Aloha_%CA%BBOe Wikipedia (D)], downsized\",\n  \"access_date\": \"2026-10-24\",\n  \"decision\": \"historical Public Domain printed candidate\",\n  \"eligible_for_reference\": true,\n  \"selection_score\": 27,\n  \"file_index\": \"IMSLP786917\",\n  \"download_url\": \"https://s9.imslp.org/files/imglnks/usimg/9/93/IMSLP786917-PMLP58215-H_R_H_Liliuokalani-Aloha_Oe.pdf\",\n  \"local\": \"sources/liliuokalani-aloha/IMSLP786917.pdf\",\n  \"pages\": 4,\n  \"licence_url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n  \"licence_text\": \"Public Domain\",\n  \"licence_listing_text\": \"Complete Score *#786917 - 7.78MB, 4 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 114×⇩ - Stefan Apke PDF scanned by see below Stefan Apke (2022/6/5) Publisher. Info. San Francisco: The Pacific Music Co., 1884. Copyright Public Domain [tag/del] Misc. Notes from Wikipedia (D), downsized Purchase Javascript is required for this feature.JGINITsearchbars['786917']={};\",\n  \"work_page_local\": \"sources/catalogues/Aloha_Oe_Liliuokalani_.html\",\n  \"selection_reason\": \"Highest original-scoring/section match among eligible historical prints; complete-section page selection and print comparison remain to be verified.\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-H_R_H_Liliuokalani-Aloha_Oe.pdf\",\n    \"file_name\": \"PMLP58215-H_R_H_Liliuokalani-Aloha_Oe.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|The Pacific Music Co.||San Francisco|1884|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"from [https://de.wikipedia.org/wiki/Aloha_%CA%BBOe Wikipedia (D)], downsized\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Liliuokalani_AlohaOe.pdf\",\n    \"file_name\": \"PMLP58215-Liliuokalani_AlohaOe.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||W.A. Quincke & Co.|Los Angeles||1912||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-SheetMusic_28803.pdf\",\n    \"file_name\": \"PMLP58215-SheetMusic_28803.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||W.A. Quincke & Co.|Los Angeles|1912|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Frank|Littig|1878|1967}}, ''ukulele and banjo chords''\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-5425k9692.pdf\",\n    \"file_name\": \"PMLP58215-5425k9692.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||The Sydney P. Harris Co.|New York||||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-9z902z875.pdf\",\n    \"file_name\": \"PMLP58215-9z902z875.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|McKinley|McKinley Music Co.|Chicago|1916|||1633-3}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Henry S.|Sawyer|1864|1941}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Music with lyrics by {{LinkLib|J. Will|Callahan|1874|1946}}.<br>Published with a mixed (or male) chorus arrangement for the chorus part by {{LinkArr|Henry S.|Sawyer}}.<br>{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Liliuokalani-Aloha_Oe.pdf\",\n    \"file_name\": \"PMLP58215-Liliuokalani-Aloha_Oe.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Voice, Mixed Chorus and Piano (Lampe)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Jerome H. Remick|Jerome H. Remick & Co.|New York|1912|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jens Bodewalt|Lampe|1869|1929}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-qv33rw66f_content.pdf\",\n    \"file_name\": \"PMLP58215-qv33rw66f_content.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Voice, Mixed Chorus and Piano (Smith)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Les Lorden Music Co.|San Francisco|1914|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Walter|Smith|1885|1968}}\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Aloha_Oe_-_Queen_Liliuokalani_arr_Custance_P_LR.pdf\",\n    \"file_name\": \"PMLP58215-Aloha_Oe_-_Queen_Liliuokalani_arr_Custance_P_LR.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Male Chorus and Piano (Custance)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Part-Song for Mens Voices'', No.12,964<br>{{P|Ditson|Oliver Ditson|Boston|1916|||5-138-71531-3}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arthur F. M.|Custance|1866|1926}}\",\n    \"misc_notes\": \"{{IMC}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-r207tp32d_content.pdf\",\n    \"file_name\": \"PMLP58215-r207tp32d_content.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Voice and Piano (Cunha)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Bergstrom Music Co.|Honolulu|1914|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Sonny|Cunha|1879|1933}}\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-SheetMusic_35444.pdf\",\n    \"file_name\": \"PMLP58215-SheetMusic_35444.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Voice and Piano (Lange)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||The Popular Music Pub. Co.|Philadelphia|1913|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arthur|Lange|1889|1956}}\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-PMLUS01843-SheetMusic_36785.pdf\",\n    \"file_name\": \"PMLP58215-PMLUS01843-SheetMusic_36785.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Voice and Piano (Robinson)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Seidel Music Pub. Co.|Indianapolis||1915||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|J. Russel|Robinson|1892|1963}}\",\n    \"misc_notes\": \"Music with lyrics by {{LinkLib|Noble|Sissle|1889|1975}}.<br>{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Aloha.pdf\",\n    \"file_name\": \"PMLP58215-Aloha.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin and Piano (Kreisler)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer|Charles Foley|New York||1925||23660}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fritz|Kreisler}} (1875-1962)\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Aloha_part.pdf\",\n    \"file_name\": \"PMLP58215-Aloha_part.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin and Piano (Kreisler)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer|Charles Foley|New York||1925||23660}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fritz|Kreisler}} (1875-1962)\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Liliuokalani-Santisteban-Aloha_Oe.pdf\",\n    \"file_name\": \"PMLP58215-Liliuokalani-Santisteban-Aloha_Oe.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Guitar (Santisteban)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Ditson|Oliver Ditson|(Boston, Mass.)|1905|||65552-2-G}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|G. C.|Santisteban|1866|1919}}\",\n    \"misc_notes\": \"in Santisteban: [[30 Compositions and Arrangements for the Guitar (Santisteban, G. C.)|''30 Compositions and Arrangements for the Guitar'']], pp.56-57.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Liliuokalani-Santisteban-Aloha_Oe%2Bmid.pdf\",\n    \"file_name\": \"PMLP58215-Liliuokalani-Santisteban-Aloha_Oe+mid.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Guitar (Santisteban)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Vlotho: Stefan Apke, 2022.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Stefan|Apke|1963|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-g158bh30q.pdf\",\n    \"file_name\": \"PMLP58215-g158bh30q.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Piano (Brown)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||S. Ernest Philpitt|Washington, D.C.|1915|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Billie|Brown|1894/5|1921}}\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-00000002j.pdf\",\n    \"file_name\": \"PMLP58215-00000002j.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Piano (Sawyer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|McKinley|McKinley Music Co.|Chicago|1916|||1653-3}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henry S.|Sawyer|1864|1941}}\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-5138jd856_content.pdf\",\n    \"file_name\": \"PMLP58215-5138jd856_content.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Piano (Thoré)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|R. W. Heffelfinger|Heffelfinger & Hemming|Los Angeles|1911|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Julian|Thoré||}} (fl. 1911)\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Aloha_Oe_(Liliuokalani)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP58215-Liliuokalani_Aloha_Oe.pdf\",\n    \"file_name\": \"PMLP58215-Liliuokalani_Aloha_Oe.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott||Mainz|1933|||B.S.S 34209}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Unknown\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/liliuokalani-aloha.gladmusic",
+    "input": "sources/liliuokalani-aloha/liliuokalani-aloha.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 15
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 17
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 17
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track3",
+        "section": "score",
+        "bar": 17
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 19
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 19
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 21
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 21
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track3",
+        "section": "score",
+        "bar": 21
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 23
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "Women",
+        "measure": 15,
+        "what": "[measure X2] sound dynamics 98.89 disagrees with ff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Men",
+        "measure": 15,
+        "what": "[measure X2] sound dynamics 98.89 disagrees with ff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 15,
+        "what": "[measure X2] sound dynamics 80 disagrees with ff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Voice",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Voice",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Voice",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Women",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Women",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Women",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Men",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Men",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Men",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Aloha ʻOe · NEEDS REVIEW", "to": "Aloha ʻOe" },
+    {
+      "field": "composer",
+      "from": "Queen of the Hawaiian Islands Liliuokalani",
+      "to": "Queen Liliʻuokalani"
+    }
+  ]
+}

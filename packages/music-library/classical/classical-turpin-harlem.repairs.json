@@ -1,0 +1,105 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Harlem Rag",
+  "composer": "Tom Turpin",
+  "composerDeath": "1922-08-13",
+  "firstPublicationYear": 1897,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/The_Harlem_Rag_(Turpin,_Tom)",
+      "https://imslp.org/wiki/Category:Turpin,_Tom",
+      "https://www.loc.gov/collections/ragtime/articles-and-essays/history-of-ragtime/"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Turpin,_Tom",
+    "composer_death_verified": true,
+    "publication_statement": "Harlem Rag published1897 in St Louis, documented in LOC ragtime history.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://www.loc.gov/collections/ragtime/articles-and-essays/history-of-ragtime/",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1897,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=443",
+    "license": "public-domain",
+    "edition": "Jos. Stern & Co.; Mutopia-2015/01/17-443; Piano",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/TurpinT/turpinhar/turpinhar.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Tom Turpin",
+    "Jos. Stern & Co.; Mutopia-2015/01/17-443; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=443"
+  ],
+  "sourceRecord": "Harlem Rag\nTom Turpin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1922-08-13; reference: https://imslp.org/wiki/Category:Turpin,_Tom\nFirst musical publication / documented published-by date: 1897; reference: https://www.loc.gov/collections/ragtime/articles-and-essays/history-of-ragtime/\nPublication statement: Harlem Rag published1897 in St Louis, documented in LOC ragtime history.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=443\",\n  \"license\": \"public-domain\",\n  \"edition\": \"Jos. Stern & Co.; Mutopia-2015/01/17-443; Piano\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/TurpinT/turpinhar/turpinhar.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/turpin-harlem/turpin-harlem.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 0,\n  \"pdmx_files_inspected\": 0,\n  \"pdmx_score_ids\": [],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"443\",\n      \"title\": \"The Harlem Rag\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nMUTOPIA CANDIDATE 443\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=443\nLilyPond: https://www.mutopiaproject.org/ftp/TurpinT/turpinhar/turpinhar.ly\nMIDI: https://www.mutopiaproject.org/ftp/TurpinT/turpinhar/turpinhar.mid\nExact entry/header licence: Public Domain\nPrint source: Jos. Stern & Co.\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/The_Harlem_Rag_(Turpin,_Tom)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1152459-SheetMusic_29987.pdf\",\n  \"file_name\": \"PMLP1152459-SheetMusic_29987.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Arrangements and Transcriptions / For Piano (Tyers, DeLisle)\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Joseph W. Stern|Jos W. Stern & Co.|New York|1899|||1092-3}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"\",\n  \"arranger\": \"{{LinkArr|William H.|Tyers|1876|1924}} ''and/or''<br>{{LinkArr|David Socrates|DeLisle|1864|1921}}<br>\",\n  \"misc_notes\": \"{{SubmissionProject}}\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/The_Harlem_Rag_(Turpin,_Tom)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1152459-SheetMusic_29987.pdf\",\n    \"file_name\": \"PMLP1152459-SheetMusic_29987.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Piano (Tyers, DeLisle)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Joseph W. Stern|Jos W. Stern & Co.|New York|1899|||1092-3}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|William H.|Tyers|1876|1924}} ''and/or''<br>{{LinkArr|David Socrates|DeLisle|1864|1921}}<br>\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/turpin-harlem.gladmusic",
+    "input": "sources/turpin-harlem/turpin-harlem.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up:", "what": "GM Honky-tonk Piano mapped to piano" },
+      { "kind": "approximated", "part": "down:", "what": "GM Honky-tonk Piano mapped to piano" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "down:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "down:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 56,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Harlem Rag · NEEDS REVIEW", "to": "Harlem Rag" },
+    { "field": "composer", "from": null, "to": "Tom Turpin" }
+  ]
+}

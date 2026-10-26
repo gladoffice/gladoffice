@@ -1,0 +1,70 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Two-part Invention No.8 in F, BWV 779",
+  "composer": "Johann Sebastian Bach",
+  "composerDeath": "1750-07-28",
+  "firstPublicationYear": 1801,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Invention_in_F_major,_BWV_779_(Bach,_Johann_Sebastian)",
+      "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian",
+    "composer_death_verified": true,
+    "publication_statement": "1801 in 15 Inventions (No.8)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1801,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61",
+    "license": "public-domain",
+    "edition": "Bach-Gesellschaft; Mutopia Mutopia-2008/06/15-61; Harpsichord, Piano"
+  },
+  "credits": [
+    "Johann Sebastian Bach",
+    "Bach-Gesellschaft; Mutopia Mutopia-2008/06/15-61; Harpsichord, Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61"
+  ],
+  "sourceRecord": "Two-part Invention No.8 in F, BWV 779\nComposer: Johann Sebastian Bach\nComposer dates: 1685-03-21 – 1750-07-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1801; documented publication upper bound: None\nPublication statement: 1801 in 15 Inventions (No.8)\nDate recheck: {\"publication_year_or_upper_bound\": 1801, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Invention_in_F_major,_BWV_779_(Bach,_Johann_Sebastian), https://imslp.org/wiki/Category:Bach,_Johann_Sebastian\n\nSTATUS: needs review — 3 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/bach-invention-8/bach-invention-8.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61\nEdition: Bach-Gesellschaft; Mutopia Mutopia-2008/06/15-61; Harpsichord, Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 34\nMain importer report: import-report.jsonl; all 3 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 2, \"total\": 3, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 598 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/bach-invention-8.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 90.00009, \"key\": \"F major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"one\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-3\", \"name\": \"two\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP00754\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Invention_in_F_major,_BWV_779_(Bach,_Johann_Sebastian)\nLocal scan: sources/bach-invention-8/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#00754 - 0.10MB, 1 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 45474×⇩ - Kryalot PDF scanned by Unknown Kryalot (2006/3/15) Editor Carl Ferdinand Becker (1804–1877) Publisher. Info. Bach-Gesellschaft Ausgabe, Band 3 (pp.10)Leipzig: Breitkopf und Härtel, 1853. Plate B.W. III. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['754']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486223604\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/249461\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[22, 22]; parts=Mandoline, Mandoline\nPer-score licence facts: {\"metadata\": \"./metadata/5/249461.json\", \"mxl\": \"./mxl/2/14/QmcCUC3KGBm88JXkzqCVML969z1SfQoB9H2f2qK4NFpQLG.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/130012\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[34]; parts=Harp\nPer-score licence facts: {\"metadata\": \"./metadata/4/130012.json\", \"mxl\": \"./mxl/16/34/QmYNxrUiRccH5aj7uBuYXsgrit3FygKRba9muXDottyWL1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/738896\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[34]; parts=Harp\nPer-score licence facts: {\"metadata\": \"./metadata/0/738896.json\", \"mxl\": \"./mxl/10/48/QmSvbXo1h6pVkvk7T39mSjZvekokAQeEThh9yoBvaiGoWX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1185556\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[34]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/4/1185556.json\", \"mxl\": \"./mxl/9/39/QmRQ3eoq759Z6aMk6uJxun1gS1AVazFPhuYAyNgxjgsmpd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/169974\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[60]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/169974.json\", \"mxl\": \"./mxl/4/34/QmeNUFmSqon2Whk5CWWA2PaYTAV9MTSMbKeE94HaF6h22b.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5617569\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Two-Part Invention No.8 in F Major; measures=[34]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/5617569.json\", \"mxl\": \"./mxl/17/50/QmZwC4zWei5ivTZDoe3z9V5YTBZWGKYhtNiZQVkyLRpuch.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Invention_in_F_major,_BWV_779_(Bach,_Johann_Sebastian)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Invention_in_F_major,_BWV_779_(Bach,_Johann_Sebastian)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/bach-invention-8.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "one", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "two", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Two-part Invention No.8 in F, BWV 779 · NEEDS REVIEW",
+      "to": "Two-part Invention No. 8 in F, BWV 779"
+    },
+    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+  ]
+}

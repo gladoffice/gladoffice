@@ -14,7 +14,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import type { LibraryPiece, LibraryStyle } from '../src/catalog'
-import { classicalStyleId, pieceFile } from '../src/catalog'
+import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import { libraryFile, pieceEntry, sortStyles, type PieceMeta } from './import-core'
 import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
@@ -23,12 +23,23 @@ export const CLASSICAL_SOURCE = '../music-library/classical'
 
 /** `classical/<id>.json`: the library meta and where the finished score is */
 export interface ClassicalMeta extends PieceMeta {
+  work?: string
+  composer?: string
   /** the `.gladmusic` path under the classical source folder */
   from: string
   /** track id → the name the library shows (presentation only; Classical pieces, Track names) */
   trackNames?: Record<string, string>
   /** section id → the name the library shows (presentation only, as `trackNames`) */
   sectionNames?: Record<string, string>
+}
+
+/** Only the two ready-encoding batches the owner ordered into the library before listening. */
+export interface ReadyEncodingReview {
+  ownerDecision: '2026-10-26'
+  batch: 'top200' | 'top500'
+  status: 'pending'
+  scoreIssues: ReturnType<typeof checkScore>
+  deviations: NonNullable<MusicDoc['meta']['source']>['deviations']
 }
 
 /** A presentation change the repair record lists: a track or section shown under another name. */
@@ -70,15 +81,25 @@ export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown
 }
 
 /** Why a classical score cannot ship, or none (Classical pieces, Gate). */
-export function classicalProblems(doc: MusicDoc): string[] {
-  const problems = checkScore(doc).map((issue) => `check: ${issue.code}`)
+export function classicalProblems(doc: MusicDoc, review?: ReadyEncodingReview): string[] {
+  const pending =
+    review?.ownerDecision === '2026-10-26' &&
+    review.status === 'pending' &&
+    ['top200', 'top500'].includes(review.batch)
+  const issues = checkScore(doc)
+  const problems =
+    pending && JSON.stringify(issues) === JSON.stringify(review.scoreIssues)
+      ? []
+      : issues.map((issue) => `check: ${issue.code}`)
   const source = doc.meta.source
   if (!doc.meta.composer?.trim()) problems.push('no composer')
   if (!source) return [...problems, 'no meta.source']
   for (const license of [source.license, ...(source.others ?? []).map((o) => o.license)])
     if (license !== 'CC0' && license !== 'public-domain') problems.push(`licence ${license}`)
+  const recordedDeviations =
+    pending && JSON.stringify(source.deviations) === JSON.stringify(review.deviations)
   source.deviations.forEach((deviation, i) => {
-    if (!deviation.explained?.trim())
+    if (!deviation.explained?.trim() && !recordedDeviations)
       problems.push(`deviation ${i} unexplained: ${deviation.part ?? ''} ${deviation.what}`)
   })
   return problems
@@ -94,16 +115,23 @@ export function classicalMetas(root = PACKAGE): ClassicalMeta[] {
     .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as ClassicalMeta)
 }
 
-/** Period styles belong exclusively to Classical masterpieces, sharing existing labels. */
+/** Period styles belong exclusively to Classical masterpieces, in historical order. */
 export function classicalStyles(styles: LibraryStyle[], metas: ClassicalMeta[]): LibraryStyle[] {
   const originals = styles.filter((style) => style.group !== 'classical')
-  const periods = [...new Set(metas.map((meta) => meta.style))].map((period) => {
-    const original = originals.find((style) => style.id === period)
-    if (!original) throw new Error(`Unknown classical period style ${period}`)
+  const names = [
+    'Baroque (c. 1600–1750)',
+    'Classical era (c. 1750–1820)',
+    'Romantic (c. 1820–1910)',
+    'Early 20th century',
+    'Folk and traditional',
+  ]
+  for (const meta of metas)
+    if (!(CLASSICAL_PERIODS as readonly string[]).includes(meta.style))
+      throw new Error(`Unknown classical period style ${meta.style}`)
+  const periods = CLASSICAL_PERIODS.map((period, i) => {
     return {
-      ...original,
+      name: names[i]!,
       id: classicalStyleId(period),
-      labelId: original.id,
       group: 'classical' as const,
       region: null,
       places: [],
@@ -130,14 +158,31 @@ export function addClassical(
       throw new Error(`${meta.id}: the name "${meta.name}" is taken`)
     const recordFile = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
     if (!existsSync(recordFile)) throw new Error(`${meta.id}: no repair record`)
+    const record = JSON.parse(readFileSync(recordFile, 'utf8'))
+    const original = parseMusicFile(readFileSync(join(source, meta.from)))
     const doc = renameTracks(
-      parseMusicFile(readFileSync(join(source, meta.from))),
+      {
+        ...original,
+        meta: {
+          ...original.meta,
+          ...(meta.composer ? { composer: meta.composer } : {}),
+          ...(meta.work
+            ? {
+                source: {
+                  ...original.meta.source!,
+                  record: `https://github.com/gladoffice/gladoffice/blob/main/packages/music-library/classical/${meta.id}.repairs.json`,
+                },
+              }
+            : {}),
+        },
+      },
       meta,
-      JSON.parse(readFileSync(recordFile, 'utf8')),
+      record,
     )
-    const problems = classicalProblems(doc)
+    const problems = classicalProblems(doc, record.review)
     if (problems.length) throw new Error(`${meta.id}: ${problems.join('; ')}`)
     ready.push({ meta, doc, composer: doc.meta.composer!.trim() })
+    taken.add(meta.name.trim().toLowerCase())
   }
   const authorNames = [
     ...new Set([

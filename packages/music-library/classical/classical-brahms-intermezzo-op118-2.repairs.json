@@ -1,0 +1,84 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Intermezzo in A, Op.118 No.2",
+  "composer": "Johannes Brahms",
+  "composerDeath": "1897-04-03",
+  "firstPublicationYear": 1893,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/6_Klavierst%C3%BCcke,_Op.118_(Brahms,_Johannes)",
+      "https://imslp.org/wiki/Category:Brahms,_Johannes"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Brahms,_Johannes",
+    "composer_death_verified": true,
+    "publication_statement": "1893 (November) - Berlin: N. Simrock",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1893,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=535",
+    "license": "public-domain",
+    "edition": "N. Simrock, 1892; Mutopia Mutopia-2013/03/23-535; Piano"
+  },
+  "credits": [
+    "Johannes Brahms",
+    "N. Simrock, 1892; Mutopia Mutopia-2013/03/23-535; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=535"
+  ],
+  "sourceRecord": "Intermezzo in A, Op.118 No.2\nComposer: Johannes Brahms\nComposer dates: 1833-05-07 – 1897-04-03\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1893; documented publication upper bound: None\nPublication statement: 1893 (November) - Berlin: N. Simrock\nDate recheck: {\"publication_year_or_upper_bound\": 1893, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/6_Klavierst%C3%BCcke,_Op.118_(Brahms,_Johannes), https://imslp.org/wiki/Category:Brahms,_Johannes\n\nSTATUS: needs review — 4 unexplained importer deviations; source/native comparison 2 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/brahms-intermezzo-op118-2/brahms-intermezzo-op118-2.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=535\nEdition: N. Simrock, 1892; Mutopia Mutopia-2013/03/23-535; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 124\nMain importer report: import-report.jsonl; all 4 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 3, \"total\": 4, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 2 difference rows / 1676 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/brahms-intermezzo-op118-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 80, \"key\": \"A major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"up:UpTop\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"down:DownBottom\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP84700\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/6_Klavierst%C3%BCcke,_Op.118_(Brahms,_Johannes)\nLocal scan: sources/brahms-intermezzo-op118-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (scan) (Preview) *#84700 - 3.27MB, 22 pp. - 0.0/10 2 4 6 8 10 (-) - V/V*/V - 19494×⇩ - piupianissimo PDF scanned by piupianissimo piupianissimo (2010/11/13) Complete Score (filter) (Preview) *#84701 - 2.55MB, 22 pp. - 0.0/10 2 4 6 8 10 (-) - V/V*/V - 20927×⇩ - piupianissimo PDF scanned by piupianissimo piupianissimo (2010/11/13) Editor Eusebius Mandyczewski (1857–1929) Publisher. Info. Sämtliche Werke, Band 14 Leipzig: Breitkopf & Härtel, 1926-27. Plate J.B. 66. Copyright Public Domain [tag/del/mrg] Misc. Notes scan: score scanned at 600dpifilter: score filtered with 2-point algorithm explained in High Quality Scanning. I provide the original scanned version and the filtered, because the filter does some changes (smoothening, sharpening borders) and some portions of the scan get lost sometimes (when they are too small e.g.) - so you can choose your favorite. You may ask me for a manually cleaned version. Purchase Javascript is required for this feature.JGINITsearchbars['84700']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6067369\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Intermezzo; measures=[117]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/6067369.json\", \"mxl\": \"./mxl/3/49/QmdVeJb4QjMx5kcpVHjdd6AQVXwpsMzTUidvPtoo8GfdDn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3378576\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Intermezzo; measures=[117]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/3378576.json\", \"mxl\": \"./mxl/8/6/QmQ7dQTkFbV7E6hpqVgqDa6SuK6nR7NpXEHQMv61cbcwoc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5975198\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Intermezzo Number 2; measures=[125, 125, 125]; parts=Flute, Alto Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5975198.json\", \"mxl\": \"./mxl/15/12/QmXBeJ2YXWW2pTJF2idB326S3nuuW8aJU7ELMU8YgZjMTC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=535\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/6_Klavierst%C3%BCcke,_Op.118_(Brahms,_Johannes)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/6_Klavierst%C3%BCcke,_Op.118_(Brahms,_Johannes)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/brahms-intermezzo-op118-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "up:UpTop",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:DownBottom",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:DownBottom",
+        "measure": 84,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Intermezzo in A, Op.118 No.2 · NEEDS REVIEW",
+      "to": "Intermezzo in A, Op. 118 No. 2"
+    },
+    { "field": "composer", "from": null, "to": "Johannes Brahms" }
+  ]
+}

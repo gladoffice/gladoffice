@@ -1271,7 +1271,12 @@ deviations by rule`) imports, for every kind on the list, a source that produces
   pitches at the same onsets for the same durations; a kind added to the list without
   such a pair fails it.
 
-- **A piece ships only with zero unexplained deviations.** OMR imports also need a
+- **A piece ships only with zero unexplained deviations**, except the two ready-encoding
+  batches the owner explicitly ordered into the library on 2026-10-26 before listening
+  (144 from `top200`, 87 from `top500`; music-library.md, Classical pieces). These keep
+  every existing conversion deviation and score-check issue in their source records,
+  with review pending; they receive no AI note corrections. This exception does not
+  cover the three pending OMR pieces or any deferred piece. OMR imports also need a
   page-by-page comparison of our rendering against the scan.
 - Hand-written fixtures are for unit tests of single format features only, never
   library content.

@@ -1,0 +1,390 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Zadok the Priest, HWV 258",
+  "composer": "George Frideric Handel",
+  "composerDeath": "1759-04-14",
+  "firstPublicationYear": 1743,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)",
+      "https://imslp.org/wiki/Category:Handel,_George_Frideric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Handel,_George_Frideric",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1743.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1743,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "baroque",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/1248731",
+    "license": "CC0",
+    "edition": "PDMX per-score 1248731",
+    "score_id": "1248731",
+    "archive_member": "./mxl/10/43/QmSSPy4PJZT4gMFmc3n74JWZWBc3RQnS8WNNT9zPm8Lzsc.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "George Frideric Handel",
+    "PDMX per-score 1248731",
+    "https://musescore.com/score/1248731"
+  ],
+  "sourceRecord": "Zadok the Priest, HWV 258\nGeorge Frideric Handel\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1759-04-14; reference: https://imslp.org/wiki/Category:Handel,_George_Frideric\nFirst musical publication / documented published-by date: 1743; reference: https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\nPublication statement: IMSLP work catalogue: 1743.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/1248731\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 1248731\",\n  \"score_id\": \"1248731\",\n  \"archive_member\": \"./mxl/10/43/QmSSPy4PJZT4gMFmc3n74JWZWBc3RQnS8WNNT9zPm8Lzsc.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/handel-zadok/handel-zadok.mxl\nSelection: Encoded measure ordinals 1–121 of 121; all source notes preserved\n\nPRINT CROSS-CHECK (only the stated observations; not a full-note approval)\n{\n  \"pages\": [\n    1,\n    26\n  ],\n  \"key\": \"D major\",\n  \"time\": \"common time\",\n  \"bars\": \"121 encoded measures; scan is unnumbered and not independently recounted.\",\n  \"finding\": \"Opening orchestral texture, seven choral roles and final D-major Amen checked. No printed piano reduction imported.\"\n}\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 2,\n  \"pdmx_files_inspected\": 2,\n  \"pdmx_score_ids\": [\n    \"1248731\",\n    \"5874168\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"1248731\",\n  \"url\": \"https://musescore.com/score/1248731\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/10/43/QmSSPy4PJZT4gMFmc3n74JWZWBc3RQnS8WNNT9zPm8Lzsc.mxl\",\n  \"title\": \"Zadok The Priest\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Frederick Handel\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Soprano I\",\n      \"instrument\": \"Soprano\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Soprano II\",\n      \"instrument\": \"Soprano\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Alto I\",\n      \"instrument\": \"Alto\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Alto II\",\n      \"instrument\": \"Alto\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Tenor\",\n      \"instrument\": \"Tenor\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P6\",\n      \"name\": \"Bass I\",\n      \"instrument\": \"Baritone\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P7\",\n      \"name\": \"Bass II\",\n      \"instrument\": \"Bass\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P8\",\n      \"name\": \"Trumpet I. II.\",\n      \"instrument\": \"C Trumpet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P9\",\n      \"name\": \"Trumpet III\",\n      \"instrument\": \"C Trumpet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P10\",\n      \"name\": \"Timpani\",\n      \"instrument\": \"Timpani\",\n      \"gm\": \"48\"\n    },\n    {\n      \"id\": \"P11\",\n      \"name\": \"Oboe I. II.\",\n      \"instrument\": \"Oboe\",\n      \"gm\": \"69\"\n    },\n    {\n      \"id\": \"P12\",\n      \"name\": \"Bassoon I. II.\",\n      \"instrument\": \"Bassoon\",\n      \"gm\": \"71\"\n    },\n    {\n      \"id\": \"P13\",\n      \"name\": \"Violins I\",\n      \"instrument\": \"Violins\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P14\",\n      \"name\": \"Violins II\",\n      \"instrument\": \"Violins\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P15\",\n      \"name\": \"Violins III\",\n      \"instrument\": \"Violins\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P16\",\n      \"name\": \"Violas\",\n      \"instrument\": \"Violas\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P17\",\n      \"name\": \"Violoncellos\",\n      \"instrument\": \"Violoncellos\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P18\",\n      \"name\": \"Contrabasses\",\n      \"instrument\": \"Contrabasses\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P19\",\n      \"name\": \"Continuo\",\n      \"instrument\": \"Contrabasses\",\n      \"gm\": \"49\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121,\n    121\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5874168\",\n  \"url\": \"https://musescore.com/score/5874168\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/0/43/QmaSpMFdrqCGjNiq89xg9dvqcjzbBtFAZpfH63mJLRemTV.mxl\",\n  \"title\": \"Zadok the pries\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Geoge F. Handel\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"58\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    121\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Handel_Zadok_the_Priest.pdf\",\n  \"file_name\": \"PMLP498161-Handel_Zadok_the_Priest.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Full Scores\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{HandelComplete|14|1863|1-26}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{LinkEd|Friedrich|Chrysander|1826|1901}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\",\n  \"decision\": \"historical Public Domain printed candidate\",\n  \"eligible_for_reference\": true,\n  \"selection_score\": 22,\n  \"file_index\": \"IMSLP308033\",\n  \"download_url\": \"https://s9.imslp.org/files/imglnks/usimg/b/bd/IMSLP308033-PMLP498161-Handel_Zadok_the_Priest.pdf\",\n  \"local\": \"sources/handel-zadok/IMSLP308033.pdf\",\n  \"pages\": 26,\n  \"licence_url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n  \"licence_text\": \"Public Domain\",\n  \"licence_listing_text\": \"Complete Score *#308033 - 5.09MB, 26 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 12036×⇩ - Notenschreiber PDF scanned by D-Mbs Notenschreiber (2013/12/23) Editor Friedrich Chrysander (1826–1901) Publisher. Info. Georg Friedrich Händels Werke. Band 14 (pp.1-26)Leipzig: Deutsche Händelgesellschaft, 1863. Plate H.W. 14. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['308033']={};\",\n  \"work_page_local\": \"sources/catalogues/Zadok_the_Priest_HWV_258_Handel_George_Frideric_.html\",\n  \"selection_reason\": \"Highest original-scoring/section match among eligible historical prints; complete-section page selection and print comparison remain to be verified.\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Handel_Zadok_the_Priest.pdf\",\n    \"file_name\": \"PMLP498161-Handel_Zadok_the_Priest.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Full Scores\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{HandelComplete|14|1863|1-26}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Friedrich|Chrysander|1826|1901}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-handel_zadok_the_priest_hwv_258.pdf\",\n    \"file_name\": \"PMLP498161-handel_zadok_the_priest_hwv_258.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Full Scores\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1989-90|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_ob1.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_ob1.pdf\",\n    \"description\": \"Oboe 1\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_ob2.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_ob2.pdf\",\n    \"description\": \"Oboe 2\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_tpt1.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_tpt1.pdf\",\n    \"description\": \"Trumpet 1\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_tpt2.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_tpt2.pdf\",\n    \"description\": \"Trumpet 2\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_tpt3.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_tpt3.pdf\",\n    \"description\": \"Trumpet 3\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_timp.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_timp.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_vn1.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_vn1.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_vn2.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_vn2.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_vn3.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_vn3.pdf\",\n    \"description\": \"Violins III\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_va.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_va.pdf\",\n    \"description\": \"Violas*\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-1_handel_4_coronation_anthems_vc.pdf\",\n    \"file_name\": \"PMLP498161-1_handel_4_coronation_anthems_vc.pdf\",\n    \"description\": \"Cellos/Basses\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"[*] Violas part is incomplete.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-handel_zadok_parts.PDF\",\n    \"file_name\": \"PMLP44439-handel_zadok_parts.PDF\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Attribution No Derivatives 3.0\",\n    \"publisher_information\": \"Copyright © 2005 [[Special:Emailuser/Pml|Philip Legge]].<br>Published at [[cpdl:Zadok the Priest (George Frideric Handel)|CPDL]], 17 January 2006\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Philip|Legge}} (1972*)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Separate parts for: 2 Oboes, 2 Bassoons, 3 high D Trumpets, Timpani, Strings<br>Please see {{CC|by-nd|2.5|au}}&nbsp; for precise copyright terms.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Zadok_the_Priest_-_Trumpet_Parts_in_C_and_Bb.pdf\",\n    \"file_name\": \"PMLP498161-Zadok_the_Priest_-_Trumpet_Parts_in_C_and_Bb.pdf\",\n    \"description\": \"Trumpet 1, 2, 3 (C/B{{flat}})\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Lance Humphrey Cowled, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Lance Humphrey|Cowled|1950|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Zadok_the_Priest_Va.pdf\",\n    \"file_name\": \"PMLP498161-Zadok_the_Priest_Va.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"''George Frideric Handel: 4 Coronation Anthems'', No.1<br>{{P|Oxford University Press||Oxford|1990|||}}<br>John Wiebe, 2026. {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clifford|Bartlett|1939|2019}}<br>{{LinkEd|John|Wiebe}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Missing viola staves transcribed from score and added to OUP Viola Part\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Organo.pdf\",\n    \"file_name\": \"PMLP498161-Organo.pdf\",\n    \"description\": \"Continuo (unrealized)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Ranthoron\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ranthoron}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Zadok_the_Priest_Bass_figured.pdf\",\n    \"file_name\": \"PMLP498161-Zadok_the_Priest_Bass_figured.pdf\",\n    \"description\": \"Continuo (figured)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Philip Fillion\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ranthoron}}<br>{{LinkEd|Philip|Fillion}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"#319484 with errors corrected, and figures copied in from full score #308033\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.24949.48b1-39087011282144Zadock.pdf\",\n    \"file_name\": \"SIBLEY1802.24949.48b1-39087011282144Zadock.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Vocal Scores\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Novello's Octavo Choruses|''Novello's Octavo Choruses, No.149'']] (pp.13-27)<br>{{P|Novello|Novello and Co.|London}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-C404_compressed(2).pdf\",\n    \"file_name\": \"PMLP498161-C404_compressed(2).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Vocal Scores\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LinkWork|Music Performed at the Coronation of King Edward VII||Bridge|Frederick|0}} (pp.43-59)<br>{{P|Novello|Novello and Company|London|1902|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Frederick|Bridge|1844|1924}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{MiscLib|GBLcm|2||{{GB-Lcm|122693|C404}}}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Full_Score.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Full_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Flute_I.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Flute_I.pdf\",\n    \"description\": \"Flute 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Flute_II.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Flute_II.pdf\",\n    \"description\": \"Flute 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Piccolo.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Piccolo.pdf\",\n    \"description\": \"Piccolo\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Oboe.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Oboe.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Clarinet_in_Bb_I.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Clarinet_in_Bb_I.pdf\",\n    \"description\": \"Clarinet 1 (B{{Flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Clarinet_in_Bb_II.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Clarinet_in_Bb_II.pdf\",\n    \"description\": \"Clarinet 2 (B{{Flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Bassoon_I.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Bassoon_I.pdf\",\n    \"description\": \"Bassoon 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Bassoon_II.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Bassoon_II.pdf\",\n    \"description\": \"Bassoon 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Horn_in_F_I.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Horn_in_F_I.pdf\",\n    \"description\": \"Horn 1 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Horn_in_F_II.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Horn_in_F_II.pdf\",\n    \"description\": \"Horn 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Trumpet_in_Bb_I.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Trumpet_in_Bb_I.pdf\",\n    \"description\": \"Trumpet 1 (B{{Flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Trumpet_in_Bb_II.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Trumpet_in_Bb_II.pdf\",\n    \"description\": \"Trumpet 2 (B{{Flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Trombone_I.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Trombone_I.pdf\",\n    \"description\": \"Trombone 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Trombone_II.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Trombone_II.pdf\",\n    \"description\": \"Trombone 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Tuba.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Tuba.pdf\",\n    \"description\": \"Tuba\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Timpani.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Timpani.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Tubular_Bells.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Tubular_Bells.pdf\",\n    \"description\": \"Tubular Bells (optional)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Violin_I.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Violin_I.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Violin_II.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Violin_II.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Viola.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Viola.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Violoncello.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Violoncello.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Zadok_the_Priest_-_Double_Bass.pdf\",\n    \"file_name\": \"PMLP44439-Zadok_the_Priest_-_Double_Bass.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Henderson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 3.0\",\n    \"publisher_information\": \"Isaac Henderson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isaac|Henderson}}\",\n    \"misc_notes\": \"Arranged without choir for instrumentation of the Manawatu Youth Orchestra 2012.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-80c8742a2b49666042ebe90edb759e7d.pdf\",\n    \"file_name\": \"PMLP498161-80c8742a2b49666042ebe90edb759e7d.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Mixed Chorus and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Novello's Octavo Choruses|''Novello's Octavo Choruses, No.822'']]<br>{{P|Novello||London||||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Anonymous (SATB chorus)\",\n    \"misc_notes\": \"From uploader's collection\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-HanHWV258Sco.pdf\",\n    \"file_name\": \"PMLP498161-HanHWV258Sco.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Trumpets, 2 Trombones, Timpani and Organ (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-HanHWV258Atrps.pdf\",\n    \"file_name\": \"PMLP498161-HanHWV258Atrps.pdf\",\n    \"description\": \"Trumpets 1, 2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Trumpets, 2 Trombones, Timpani and Organ (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-HanHWV258Ctrps.pdf\",\n    \"file_name\": \"PMLP498161-HanHWV258Ctrps.pdf\",\n    \"description\": \"Trumpets 1, 2 (C)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Trumpets, 2 Trombones, Timpani and Organ (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-HanHWV258Dtrps.pdf\",\n    \"file_name\": \"PMLP498161-HanHWV258Dtrps.pdf\",\n    \"description\": \"Trumpets 1, 2 (D)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Trumpets, 2 Trombones, Timpani and Organ (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-HanHWV258Trbs.pdf\",\n    \"file_name\": \"PMLP498161-HanHWV258Trbs.pdf\",\n    \"description\": \"Trombones 1, 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Trumpets, 2 Trombones, Timpani and Organ (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-HanHWV258Timps.pdf\",\n    \"file_name\": \"PMLP498161-HanHWV258Timps.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Trumpets, 2 Trombones, Timpani and Organ (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-HanHWV258Org.pdf\",\n    \"file_name\": \"PMLP498161-HanHWV258Org.pdf\",\n    \"description\": \"Organ\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Trumpets, 2 Trombones, Timpani and Organ (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-burrowes-Handel%27s_coronation_anthem,_being_no._2,_of_a_selection_of_chorusses.pdf\",\n    \"file_name\": \"PMLP498161-burrowes-Handel's_coronation_anthem,_being_no._2,_of_a_selection_of_chorusses.pdf\",\n    \"description\": \"Harp, Piano\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Flute (ad.lib), Cello (ad.lib), Harp, Piano (Burrowes)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Chappell||London|n.d.(ca.1822)|||1773}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John Freckleton|Burrowes|1787|1852}}\",\n    \"misc_notes\": \"Flute and cello part missing.<br>{{HarpArch}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-handel_arr_nightingale_G.160.cc.-29.-_Coronation_Anthem_zadok.pdf\",\n    \"file_name\": \"PMLP498161-handel_arr_nightingale_G.160.cc.-29.-_Coronation_Anthem_zadok.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Voice and Keyboard (Nightingale)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Halliday & Co.|London||||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John Charles|Nightingale|1790|1833}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-handel_zadok_arr_organ.pdf\",\n    \"file_name\": \"PMLP44439-handel_zadok_arr_organ.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Organ\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''The Coronation Organ Album'' <br>London: Novello, n.d.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Unknown\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Champions_Leaugue_-_Violin_I.pdf\",\n    \"file_name\": \"PMLP498161-Champions_Leaugue_-_Violin_I.pdf\",\n    \"description\": \"Violin I\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For 2 Violins, Viola and Cello (Britten-Sharipov)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Muhammedjan Sharipov\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Muhammedjan|Sharipov}}<br>after Tony Britten\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Champions_Leaugue_-_Violin_II.pdf\",\n    \"file_name\": \"PMLP498161-Champions_Leaugue_-_Violin_II.pdf\",\n    \"description\": \"Violin II\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For 2 Violins, Viola and Cello (Britten-Sharipov)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Muhammedjan Sharipov\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Muhammedjan|Sharipov}}<br>after Tony Britten\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Champions_Leaugue_-_Viola.pdf\",\n    \"file_name\": \"PMLP498161-Champions_Leaugue_-_Viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For 2 Violins, Viola and Cello (Britten-Sharipov)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Muhammedjan Sharipov\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Muhammedjan|Sharipov}}<br>after Tony Britten\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-Champions_Leaugue_-_Violoncello.pdf\",\n    \"file_name\": \"PMLP498161-Champions_Leaugue_-_Violoncello.pdf\",\n    \"description\": \"Violoncello\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For 2 Violins, Viola and Cello (Britten-Sharipov)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Muhammedjan Sharipov\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Muhammedjan|Sharipov}}<br>after Tony Britten\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP44439-Champions_League.pdf\",\n    \"file_name\": \"PMLP44439-Champions_League.pdf\",\n    \"description\": \"Champion Leagues Theme\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Piano (Britten)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Tony Britten, 1992\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Tony|Britten}}\",\n    \"misc_notes\": \"[[wikipedia:UEFA_Champions_League_Anthem|Wikipedia article]]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-parry_the_blind_harpist_with_an_assistant.pdf\",\n    \"file_name\": \"PMLP498161-parry_the_blind_harpist_with_an_assistant.pdf\",\n    \"description\": \"Extract\",\n    \"section_path\": \"Other / Chorus: God Save the King (No.3)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''John Parry'' [William's father]'', the Blind Harpist, with an Assistant''<br>Oil on canvas, n.d.\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"{{LinkCopy|William|Parry|1743|1791}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Zadok_the_Priest,_HWV_258_(Handel,_George_Frideric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP498161-parry_the_blind_harpist_with_an_assistant_detail.pdf\",\n    \"file_name\": \"PMLP498161-parry_the_blind_harpist_with_an_assistant_detail.pdf\",\n    \"description\": \"Extract (detailed image)\",\n    \"section_path\": \"Other / Chorus: God Save the King (No.3)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''John Parry'' [William's father]'', the Blind Harpist, with an Assistant''<br>Oil on canvas, n.d.\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"{{LinkCopy|William|Parry|1743|1791}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/handel-zadok.gladmusic",
+    "input": "sources/handel-zadok/handel-zadok.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track12",
+        "section": "score",
+        "bar": 8,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track12",
+        "section": "score",
+        "bar": 30,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track6",
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track6",
+        "section": "score",
+        "bar": 84
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "track6",
+        "section": "score",
+        "bar": 84
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 84
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 84
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track6",
+        "section": "score",
+        "bar": 86
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track7",
+        "section": "score",
+        "bar": 86
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track6",
+        "section": "score",
+        "bar": 94
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 94
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 6,
+        "track": "track6",
+        "section": "score",
+        "bar": 96
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 6,
+        "track": "track7",
+        "section": "score",
+        "bar": 96
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track6",
+        "section": "score",
+        "bar": 97
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 97
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Soprano I", "measure": 62, "what": "caesura" },
+      {
+        "kind": "approximated",
+        "part": "Trumpet III",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet III",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Timpani",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Timpani",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violins I",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violins I",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violins II",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violins II",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violins III",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violins III",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violas",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violas",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncellos",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncellos",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabasses",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabasses",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Continuo",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Continuo",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Zadok the Priest, HWV 258 · NEEDS REVIEW",
+      "to": "Zadok the Priest, HWV 258"
+    },
+    { "field": "composer", "from": "Frederick Handel", "to": "George Frideric Handel" }
+  ]
+}

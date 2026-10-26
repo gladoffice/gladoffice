@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { checkScore, durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import { classicalStyleId, type LibraryCatalog } from '../src/catalog'
 import {
   classicalMetas,
@@ -12,6 +12,7 @@ import {
   classicalStyles,
   renameTracks,
 } from '../scripts/classical'
+import { selectReadyEncodings } from '../scripts/classical-batches'
 
 const PACKAGE = join(import.meta.dirname, '..')
 const ID = 'classical-pachelbel-canon'
@@ -32,6 +33,73 @@ const record = JSON.parse(
 }
 
 describe('classical pieces', () => {
+  it('ready encoding selection excludes OMR, deferred, unusable and already imported pieces', () => {
+    const row = (id: string, status = 'needs review') => ({ id, status })
+    expect(
+      selectReadyEncodings('top200', [
+        row('bach-air'),
+        row('pachelbel-canon'),
+        row('traditional-mo-li-hua'),
+        row('okano-furusato'),
+        row('traditional-sakura'),
+        row('vivaldi-spring-1', 'deferred to Beta (cross-check failed)'),
+        row('unavailable', 'no usable source'),
+      ]),
+    ).toEqual([row('bach-air')])
+    expect(
+      selectReadyEncodings('top500', [
+        row('tarrega-lagrima', 'converted; needs review'),
+        row('waiting'),
+        row('blocked', 'source ready (import blocked)'),
+      ]),
+    ).toEqual([row('tarrega-lagrima', 'converted; needs review')])
+  })
+
+  it('ready encodings keep their recorded issues pending without weakening other classical imports', () => {
+    const doc = canon()
+    delete doc.meta.source!.deviations[0]!.explained
+    const review = {
+      ownerDecision: '2026-10-26' as const,
+      batch: 'top200' as const,
+      status: 'pending' as const,
+      scoreIssues: checkScore(doc),
+      deviations: structuredClone(doc.meta.source!.deviations),
+    }
+    expect(classicalProblems(doc, review)).toEqual([])
+    expect(classicalProblems(doc).length).toBeGreaterThan(0)
+    doc.meta.source!.deviations.push({ kind: 'dropped', what: 'new unreviewed loss' })
+    expect(classicalProblems(doc, review).length).toBeGreaterThan(0)
+    const nonFree = canon()
+    nonFree.meta.source!.license = 'CC-BY' as 'CC0'
+    expect(classicalProblems(nonFree, review)).toContain('licence CC-BY')
+    doc.global.bpm = -1
+    expect(classicalProblems(doc, review)).toContain('check: param-range')
+  })
+
+  it('the two ready encoding batches ship 231 scores with work, period and source credits', () => {
+    const metas = classicalMetas().filter((meta) => meta.work)
+    expect(metas).toHaveLength(231)
+    const batches = { top200: 0, top500: 0 }
+    for (const meta of metas) {
+      const doc = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
+      )
+      const sourceRecord = JSON.parse(
+        readFileSync(join(PACKAGE, 'classical', `${meta.id}.repairs.json`), 'utf8'),
+      )
+      batches[sourceRecord.review.batch as keyof typeof batches]++
+      expect(sourceRecord.work).toBe(meta.work)
+      expect(sourceRecord.composer).toBe(doc.meta.composer)
+      expect(sourceRecord.credits.length).toBeGreaterThan(0)
+      expect(sourceRecord.pd.publication_verified).toBe(true)
+      expect(sourceRecord.review.scoreIssues).toEqual(checkScore(doc))
+      expect(sourceRecord.review.deviations).toEqual(doc.meta.source!.deviations)
+      expect(classicalProblems(doc, sourceRecord.review), meta.id).toEqual([])
+      expect(doc.meta.source!.record).toContain(`${meta.id}.repairs.json`)
+      expect(meta.moods!.length).toBeGreaterThan(0)
+    }
+    expect(batches).toEqual({ top200: 144, top500: 87 })
+  })
   it('the Canon parses, names its sources and licences, and has no unexplained deviation', () => {
     const doc = canon()
     const source = doc.meta.source!
@@ -191,7 +259,6 @@ describe('classical pieces', () => {
       })
       expect(catalog.styles.find((style) => style.id === piece.style)).toMatchObject({
         group: 'classical',
-        labelId: meta.style,
       })
       const doc = parseMusicFile(
         readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
