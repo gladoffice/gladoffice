@@ -27,7 +27,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### In progress
 
 - [ ] Translation fit of auto-layout websites and apps: owner decision, no 'taller than the original' rule; fit = no overflow or clipping at 1280/768/390 (Codex running) (2026-10-25)
-- [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (about 139 of 244 done, Codex running) (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
+- [ ] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites (about 199 of 244 done, Codex running) (2026-10-25) — report: packages/templates/reports/auto-layout-dot-b-handfix-prompt.md
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 ### Waiting on the owner
@@ -245,6 +245,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
+- [ ] Translate the template text of the 308 codex-308 templates (zh, fr, es, ja, ko; their `i18n` still holds `EN: ` placeholders): ids in `../b-plan/codex-308/translate-ids.txt`; `node tools/delivery/jobs.mjs prepare tr --ids <that file> --tag codex-308 --jobs <dir>`, then `left`, `merge tr` and `translations.mjs check --fix-sizes` (21 Codex shards running, 6 at a time) (2026-10-26)
 ### Waiting on the owner
 
 - [ ] Fill in `CHROME_STORE_EXTENSION_IDS` once the extension is in the Chrome/Edge stores (2026-10-17)
@@ -254,7 +255,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Codex quota
 
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
-- [ ] Translate the template text of the 308 codex-308 templates (zh, fr, es, ja, ko; their `i18n` still holds `EN: ` placeholders): ids in `../b-plan/codex-308/translate-ids.txt`; `node tools/delivery/jobs.mjs prepare tr --ids <that file> --tag codex-308 --jobs <dir>`, then `left`, `merge tr` and `translations.mjs check --fix-sizes` (2026-10-26)
 
 ### Waiting on Claude quota
 
