@@ -11,7 +11,7 @@ const hiddenKey = 'gladoffice-home-layout'
 
 test('hidden Home items open and restore from one persistent dropdown', async ({ page }) => {
   const menu = page.locator('#home-hidden-items')
-  const trigger = page.getByRole('button', { name: 'Hidden items', exact: true })
+  const trigger = page.getByRole('button', { name: /^Hidden \(/ })
   await expect(trigger).toHaveCount(0)
   for (const id of ['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music']) {
     const slot = page.locator(`.create-card.${id}`).locator('../..')
@@ -47,23 +47,12 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await expect(page.locator('#install-hint')).toBeVisible()
 })
 
-test('Home sections reorder by drag and keyboard and retain their order after reload', async ({
-  page,
-}) => {
+test('Home sections reorder by keyboard and retain their order after reload', async ({ page }) => {
   const sections = page.locator('[data-home-section]')
   await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
-  const handle = page.getByRole('button', { name: 'Reorder Recent files' })
-  await handle.scrollIntoViewIfNeeded()
-  const source = (await handle.boundingBox())!
-  const target = (await page.locator('.templates-section [data-strip-row]').boundingBox())!
-  await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(source.x + source.width / 2 + 10, source.y + source.height / 2, {
-    steps: 3,
-  })
-  await page.mouse.move(target.x + 20, target.y + target.height / 2, { steps: 12 })
-  await page.mouse.move(target.x + 21, target.y + target.height / 2)
-  await page.mouse.up()
+  await expect(page.locator('[data-home-section] [draggable="true"]')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Move Recent files up' }).focus()
+  await page.keyboard.press('Enter')
   await expect(sections.first()).toHaveAttribute('data-home-section', 'recent')
   await page.reload()
   await expect(sections.first()).toHaveAttribute('data-home-section', 'recent')
@@ -75,7 +64,7 @@ test('Home sections reorder by drag and keyboard and retain their order after re
   await page.getByRole('button', { name: 'Hide Recent files', exact: true }).click()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Recent files' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Hidden items', exact: true }).hover()
+  await page.getByRole('button', { name: /^Hidden \(/ }).hover()
   const menu = page.locator('#home-hidden-items')
   await menu
     .getByRole('group', { name: 'Templates', exact: true })
@@ -85,7 +74,7 @@ test('Home sections reorder by drag and keyboard and retain their order after re
   expect(
     await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).hidden, hiddenKey),
   ).toContain('templates')
-  await page.getByRole('button', { name: 'Hidden items', exact: true }).hover()
+  await page.getByRole('button', { name: /^Hidden \(/ }).hover()
   await menu
     .getByRole('group', { name: 'Recent files', exact: true })
     .getByRole('button', { name: 'Restore', exact: true })
@@ -98,7 +87,7 @@ test('Home hiding works by keyboard and touch', async ({ page, browser }) => {
   await hide.focus()
   await expect(hide).toBeVisible()
   await page.keyboard.press('Enter')
-  const trigger = page.getByRole('button', { name: 'Hidden items', exact: true })
+  const trigger = page.getByRole('button', { name: /^Hidden \(/ })
   await trigger.focus()
   await expect(page.locator('#home-hidden-items')).toBeVisible()
   await page.keyboard.press('Enter')
@@ -120,7 +109,7 @@ test('Home hiding works by keyboard and touch', async ({ page, browser }) => {
     '1',
   )
   await phone.getByRole('button', { name: 'Hide Document', exact: true }).tap()
-  await phone.getByRole('button', { name: 'Hidden items', exact: true }).tap()
+  await phone.getByRole('button', { name: /^Hidden \(/ }).tap()
   await expect(phone.locator('#home-hidden-items')).toBeVisible()
   await phone.getByRole('button', { name: 'Restore', exact: true }).tap()
   await expect(phone.locator('.create-card.docs')).toBeVisible()
@@ -293,10 +282,10 @@ test('Home hover menus stay beside their buttons during diagonal pointer travel'
     await page.getByRole('button', { name: /^Open or drop a file/ }).focus()
     await crossMenuGap(
       page,
-      page.getByRole('button', { name: 'Hidden items', exact: true }),
+      page.getByRole('button', { name: /^Hidden \(/ }),
       page.locator('#home-hidden-items'),
     )
-    await page.getByRole('button', { name: 'Hidden items', exact: true }).hover()
+    await page.getByRole('button', { name: /^Hidden \(/ }).hover()
     await page.getByRole('button', { name: 'Restore', exact: true }).click()
   }
 })
@@ -392,4 +381,147 @@ test('Home recent search filters as typed with a plain inset magnifier', async (
   await expect(page.locator('.recent-file-name')).toHaveCount(0)
   await input.clear()
   await expect(page.locator('.recent-file-name')).toHaveText(['meeting.txt', 'budget.txt'])
+})
+
+test('Home cards reorder by keyboard and retain hidden positions after reload', async ({
+  page,
+}) => {
+  const cards = page.locator('.create-card')
+  const order = () =>
+    cards.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-kind')))
+  await expect(page.getByRole('button', { name: 'Move Document left' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Move Music & Scores right' })).toHaveCount(0)
+  const move = page.getByRole('button', { name: 'Move Code & Text left' })
+  await expect(move).toHaveCSS('opacity', '0')
+  await page.locator('.create-card.code').hover()
+  await expect(move).toHaveCSS('opacity', '1')
+  await expect(move).toHaveCSS('cursor', 'pointer')
+  await expect(move).toHaveAttribute('title', 'Move Code & Text left')
+  await page.mouse.move(1, 1)
+  await expect(move).toHaveCSS('opacity', '0')
+  await move.focus()
+  await expect(move).toHaveCSS('opacity', '1')
+  await page.keyboard.press('Enter')
+  await expect(move).toBeFocused()
+  await page.getByRole('button', { name: 'Hide Code & Text' }).click()
+  await page.locator('.create-card.music').hover()
+  await page.getByRole('button', { name: 'Move Music & Scores left' }).click()
+  await page.reload()
+  expect(await order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'music', 'pdf'])
+  await page.getByRole('button', { name: 'Hidden (1)' }).hover()
+  await page.getByRole('button', { name: 'Restore', exact: true }).click()
+  expect(await order()).toEqual([
+    'docs',
+    'sheets',
+    'slides',
+    'design',
+    'web',
+    'code',
+    'music',
+    'pdf',
+  ])
+  const left = page.getByRole('button', { name: 'Move Spreadsheet left' })
+  await left.focus()
+  await page.keyboard.press('Enter')
+  await expect(left).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Move Spreadsheet right' })).toBeFocused()
+  expect((await order())[0]).toBe('sheets')
+})
+
+test('Home card move controls work on touch and mirror in RTL', async ({ page, browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  })
+  const phone = await context.newPage()
+  await phone.goto(page.url())
+  const move = phone.getByRole('button', { name: 'Move Document right' })
+  await expect(move).toHaveCSS('opacity', '1')
+  await move.tap()
+  await expect(phone.locator('.create-card').first()).toHaveAttribute('data-kind', 'sheets')
+  await phone.reload()
+  await expect(phone.locator('.create-card').first()).toHaveAttribute('data-kind', 'sheets')
+  await context.close()
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  const arrow = page.locator('.create-slot').first().locator('.card-move-right svg')
+  await expect(arrow).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)')
+  await expect(arrow).toHaveAttribute('aria-hidden', 'true')
+  await page.locator('.create-slot').first().hover()
+  await page.locator('.create-slot').first().locator('.card-move-right').click()
+  await expect(page.locator('.create-card').first()).toHaveAttribute('data-kind', 'sheets')
+})
+
+test('Home hidden items use a visible labelled pill in both themes', async ({ page }) => {
+  await page.getByRole('button', { name: 'Hide Document' }).focus()
+  await page.keyboard.press('Enter')
+  const trigger = page.getByRole('button', { name: 'Hidden (1)', exact: true })
+  await expect(trigger).toHaveText('Hidden (1)')
+  await expect(trigger).toHaveCSS('cursor', 'pointer')
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(
+      (value) => document.documentElement.setAttribute('data-theme', value),
+      theme,
+    )
+    await expect(trigger).toHaveCSS('border-top-width', '1px')
+    const colours = await trigger.evaluate((element) => {
+      const style = getComputedStyle(element)
+      const surface = document.createElement('span')
+      surface.style.backgroundColor = 'var(--surface)'
+      element.append(surface)
+      const background = getComputedStyle(surface).backgroundColor
+      surface.remove()
+      return { fill: style.backgroundColor, background }
+    })
+    expect(colours.fill).toBe(colours.background)
+    expect((await trigger.boundingBox())!.width).toBeGreaterThan(90)
+    await trigger.hover()
+    await expect(page.getByRole('group', { name: 'Document', exact: true })).toBeVisible()
+    await page.mouse.move(1, 1)
+    await trigger.blur()
+  }
+})
+
+test('Home descriptions use the full card content width below the title row', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const slot of await page.locator('.create-slot').all()) {
+      const card = slot.locator('.create-card')
+      const description = (await card.locator('.card-description').boundingBox())!
+      const heading = (await card.locator('.card-heading').boundingBox())!
+      const bounds = (await card.boundingBox())!
+      const padding = await card.evaluate((element) =>
+        parseFloat(getComputedStyle(element).paddingLeft),
+      )
+      expect(description.x).toBeCloseTo(bounds.x + padding + 1, 0)
+      expect(description.width).toBeCloseTo(bounds.width - padding * 2 - 2, 0)
+      expect(description.y).toBeGreaterThanOrEqual(heading.y + heading.height)
+      const title = (await card.locator('.card-title').boundingBox())!
+      for (const tool of await slot.locator('.design-size-button').all()) {
+        const button = (await tool.boundingBox())!
+        expect(title.x + title.width).toBeLessThanOrEqual(button.x + 1)
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
+})
+
+test('Home See all uses a decorative SVG arrow that mirrors in RTL', async ({ page }) => {
+  const link = page.locator('.templates-section').getByRole('button', { name: /^See all / })
+  await expect(link).toBeVisible()
+  await expect(link).not.toContainText('→')
+  const arrow = link.locator('svg')
+  await expect(arrow).toHaveAttribute('aria-hidden', 'true')
+  await expect(arrow).toHaveAttribute('stroke-width', '1.6')
+  await expect(arrow).toHaveCSS('transform', 'none')
+  await link.click()
+  await expect(page.locator('#template-gallery')).toBeVisible()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('.templates-section [data-see-all] svg')).toHaveCSS('scale', '-1 1')
 })

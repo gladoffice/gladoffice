@@ -256,6 +256,11 @@ tap`, `the Design sizes menu supports keyboard opening, navigation and Escape`
   newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
+  - Home and shell navigation links use inline SVG arrows with the other icons' round
+    strokes, hidden from screen readers and mirrored in RTL; no text arrow is appended
+    to their labels (owner, 2026-10-26). Acceptance: `Home See all uses a decorative SVG
+arrow that mirrors in RTL` (`e2e/web/home-layout.spec.ts`), `See all opens the gallery
+with a decorative SVG arrow` (`packages/artboard/src/gallery/TemplateStrip.test.ts`).
   - **Category order** (owner decision, 2026-10-26). Lists of template categories
     use the full catalogue summary's template counts, largest first, computed when
     the catalogue loads. Equal counts keep the list's previous order: the canonical
@@ -474,15 +479,24 @@ sorted by name and removed on its own`.
 - **Home choices** (owner, 2026-10-26). Each create card has a small Hide button,
   revealed on hover or focus and always visible on phones and coarse pointers. Hidden
   cards, Recent files, Templates and the dismissed install hint collect in one token-based
-  icon button above the cards, absent when nothing is hidden. Its dropdown opens on
+  labelled pill above the cards, absent when nothing is hidden. It shows an eye-slash
+  icon and the localized label "Hidden ({count})", with a locale-formatted count and
+  visible token-based border and background. Its dropdown opens on
   pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus leaving or
   pointer leaving closes it. Every row offers Open and Restore. Open creates the card's
   document, opens the install guide, or reveals and scrolls to the section for this visit;
   Restore returns the item permanently. Opening keeps the saved hidden choice.
-  - Recent files and Templates have heading controls: a drag handle and Move up,
-    Move down and Hide buttons. Dragging the handle onto the other section swaps their
-    order; the move buttons provide the keyboard and touch alternative. Hidden sections
-    keep their position when restored. Controls use localized accessible names.
+  - Recent files and Templates have Move up, Move down and Hide heading buttons.
+    Move buttons are the only section reordering controls. Hidden sections keep their
+    position when restored. Controls use localized accessible names.
+  - Each of the eight create cards has small Move left and Move right icon buttons
+    beside Hide, with localized native tooltips and accessible names. They appear on
+    hover and keyboard focus and stay visible on phones and coarse pointers, like Hide.
+    The first visible card has no Move left; the last has no Move right. The arrows
+    mirror in RTL: left moves toward the list's start and right toward its end. A move
+    swaps adjacent visible cards while hidden cards keep their saved slots; Restore
+    returns a card to its saved place. Keyboard focus stays on the moved card's controls,
+    using the other direction at an end. Card order is saved with the hidden items.
   - All choices use one versioned JSON value in `localStorage['gladoffice-home-layout']`,
     read and written with try/catch. Missing, invalid or unknown-version values use the
     default layout. Storage failure leaves the controls usable for the current visit.
@@ -493,10 +507,16 @@ menu and restores the saved layout after remount`, `hidden Home items open witho
 their saved hidden choice`, `Home sections move and hide with keyboard controls`,
     `Home choices remain usable when browser storage is blocked`, `Home uses its default
 layout when stored choices are invalid`.
+    Card acceptance: `Home cards reorder adjacent visible cards and restore hidden cards
+to their saved places`, `Home card move labels follow live language changes`, `Home hidden
+items show a localized count that follows hiding and restoring`.
   - Browser acceptance (`e2e/web/home-layout.spec.ts`): `hidden Home items open and restore
-from one persistent dropdown`, `Home sections reorder by drag and keyboard and retain their
+from one persistent dropdown`, `Home sections reorder by keyboard and retain their
 order after reload`, `Home hiding works by keyboard and touch`, `Home keeps file picking
 and whole-page drops without the old drop box`.
+    Card acceptance: `Home cards reorder by keyboard and retain hidden positions after
+reload`, `Home card move controls work on touch and mirror in RTL`, `Home hidden items
+use a visible labelled pill in both themes`.
   - The hidden-items dropdown sits 4 px below its button and keeps a 250 ms close
     delay, cancelled when the pointer enters the menu. Browser acceptance:
     `Home hover menus stay beside their buttons during diagonal pointer travel`
@@ -519,6 +539,10 @@ and respects reduced motion`, `Home card hover stays stable at format bubble bot
 for two seconds`, `Home format bubbles share their hovered card border colour`.
   Card titles and descriptions use manual hyphenation, never browser-inserted hyphens.
   Acceptance (`e2e/web/home-layout.spec.ts`): `Home card text never uses automatic hyphenation`.
+  Descriptions span the full content width below the title row; only the title row
+  reserves space for its library and size buttons (owner, 2026-10-26). Acceptance:
+  `Home descriptions use the full card content width below the title row`
+  (`e2e/web/home-layout.spec.ts`).
 - No footer (user decision, 2026-10-14): the licences and notices still ship with the
   site under `licenses/`.
 - Dropping files anywhere opens them. Supported types and the editor that opens each:

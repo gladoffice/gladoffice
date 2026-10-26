@@ -2,15 +2,23 @@
 import { homeCategories } from './file-kind'
 
 export type HomeSection = 'templates' | 'recent'
-export type HomeItem = (typeof homeCategories)[number]['id'] | HomeSection | 'install'
+export type HomeCard = (typeof homeCategories)[number]['id']
+export type HomeItem = HomeCard | HomeSection | 'install'
 export interface HomeLayout {
   version: 1
   hidden: HomeItem[]
   sections: HomeSection[]
+  cards: HomeCard[]
 }
 export const homeLayoutKey = 'gladoffice-home-layout'
 const itemIds = [...homeCategories.map(({ id }) => id), 'templates', 'recent', 'install']
-const defaults = (): HomeLayout => ({ version: 1, hidden: [], sections: ['templates', 'recent'] })
+const cardIds = homeCategories.map(({ id }) => id)
+const defaults = (): HomeLayout => ({
+  version: 1,
+  hidden: [],
+  sections: ['templates', 'recent'],
+  cards: [...cardIds],
+})
 
 export function readHomeLayout(): HomeLayout {
   try {
@@ -23,7 +31,10 @@ export function readHomeLayout(): HomeLayout {
       Array.isArray(saved.sections) &&
       saved.sections.length === 2 &&
       saved.sections.includes('templates') &&
-      saved.sections.includes('recent')
+      saved.sections.includes('recent') &&
+      Array.isArray(saved.cards) &&
+      saved.cards.length === cardIds.length &&
+      cardIds.every((id) => saved.cards.includes(id))
     )
       return saved
   } catch {

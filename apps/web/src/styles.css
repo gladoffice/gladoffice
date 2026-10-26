@@ -416,7 +416,6 @@ h2 {
   container-type: inline-size;
   width: 100%;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: 10px;
   row-gap: 8px;
@@ -430,6 +429,12 @@ h2 {
   box-shadow: var(--gladoffice-shadow);
   transition: border-color 140ms ease;
   position: relative;
+}
+.card-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
 }
 /* The hit area stays still while the card and its tools lift together. */
 .create-slot {
@@ -470,11 +475,11 @@ h2 {
 .create-slot:focus-within .card-formats {
   border-color: var(--file-color);
 }
-.create-slot.has-card-tools .create-card {
-  padding-inline-end: 36px;
+.create-slot.has-card-tools .card-heading {
+  padding-inline-end: 22px;
 }
-.create-slot.has-design-tools .create-card {
-  padding-inline-end: 70px;
+.create-slot.has-design-tools .card-heading {
+  padding-inline-end: 56px;
 }
 .design-sizes > .design-size-button {
   inset-inline-end: 42px;
@@ -629,7 +634,7 @@ h2 {
 }
 /* A narrow card puts its icon above the name, so no name breaks inside a word. */
 @container (max-width: 160px) {
-  .create-card > .file-icon {
+  .card-heading > .file-icon {
     grid-column: 1 / -1;
   }
 }
@@ -1604,6 +1609,24 @@ h2 {
   position: relative;
   z-index: 60;
 }
+.hidden-items-trigger {
+  width: auto;
+  height: 30px;
+  display: inline-flex;
+  gap: 6px;
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.hidden-items-trigger .icon {
+  width: 16px;
+  height: 16px;
+}
 .hidden-items-dropdown {
   position: absolute;
   inset-inline-end: 0;
@@ -1637,19 +1660,31 @@ h2 {
 .hidden-home-item .quiet-button {
   padding: 6px 8px;
 }
-.card-hide {
+.card-actions {
   position: absolute;
   top: -12px;
   inset-inline-start: -6px;
+  display: flex;
+}
+.card-actions .icon-button {
+  flex: 0 0 24px;
   width: 24px;
   height: 24px;
   opacity: 0;
   background: var(--surface);
   border: 1px solid var(--border);
+  cursor: pointer;
 }
-.create-slot:hover .card-hide,
-.create-slot:focus-within .card-hide {
+.card-actions .icon {
+  width: 16px;
+  height: 16px;
+}
+.create-slot:hover .card-actions .icon-button,
+.create-slot:focus-within .card-actions .icon-button {
   opacity: 1;
+}
+[dir='rtl'] .directional-icon {
+  transform: scaleX(-1);
 }
 .home-section-title,
 .home-section-tools {
@@ -1669,14 +1704,8 @@ h2 {
   opacity: 0.3;
   cursor: default;
 }
-.home-section-tools .section-drag {
-  cursor: grab;
-}
-.home-section-tools .section-drag:active {
-  cursor: grabbing;
-}
 @media (max-width: 650px), (pointer: coarse) {
-  .card-hide {
+  .card-actions .icon-button {
     opacity: 1;
   }
 }

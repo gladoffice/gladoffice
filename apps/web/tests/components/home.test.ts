@@ -240,14 +240,16 @@ it('format bubbles show their tooltip on focus or tap and dismiss on blur, leave
 
 it('Home hides every card in one menu and restores the saved layout after remount', async () => {
   let target = showHome()
-  expect(within(target).queryByRole('button', { name: 'Hidden items' })).toBeNull()
+  expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
   for (const card of homeCategories) {
     const slot = target.querySelector(`.create-card.${card.id}`)!.closest('.create-slot')!
     fireEvent.click(within(slot as HTMLElement).getByRole('button', { name: /^Hide / }))
     flushSync()
   }
   expect(target.querySelectorAll('.create-card')).toHaveLength(0)
-  within(target).getByRole('button', { name: 'Hidden items' }).focus()
+  within(target)
+    .getByRole('button', { name: /^Hidden \(/ })
+    .focus()
   flushSync()
   expect(within(target).getAllByRole('group')).toHaveLength(8)
   fireEvent.click(
@@ -271,7 +273,7 @@ it('hidden Home items open without losing their saved hidden choice', () => {
   fireEvent.click(within(target).getByRole('button', { name: 'Hide Code & Text' }))
   fireEvent.click(target.querySelector('#install-hint-dismiss')!)
   flushSync()
-  fireEvent.click(within(target).getByRole('button', { name: 'Hidden items' }))
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
   flushSync()
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Code & Text' })).getByRole('button', {
@@ -280,7 +282,7 @@ it('hidden Home items open without losing their saved hidden choice', () => {
   )
   flushSync()
   expect(createTab).toHaveBeenCalledWith('code')
-  fireEvent.click(within(target).getByRole('button', { name: 'Hidden items' }))
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
   flushSync()
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Install app' })).getByRole('button', {
@@ -296,6 +298,7 @@ it('hidden Home items open without losing their saved hidden choice', () => {
 
 it('Home sections move and hide with keyboard controls', () => {
   const target = showHome()
+  expect(target.querySelector('[draggable="true"]')).toBeNull()
   fireEvent.click(within(target).getByRole('button', { name: 'Move Recent files up' }))
   flushSync()
   expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).sections).toEqual([
@@ -305,7 +308,7 @@ it('Home sections move and hide with keyboard controls', () => {
   fireEvent.click(within(target).getByRole('button', { name: 'Hide Recent files' }))
   flushSync()
   expect(within(target).queryByRole('heading', { name: 'Recent files' })).toBeNull()
-  fireEvent.click(within(target).getByRole('button', { name: 'Hidden items' }))
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
   flushSync()
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Recent files' })).getByRole('button', {
@@ -327,26 +330,41 @@ it('Home choices remain usable when browser storage is blocked', () => {
   const target = showHome()
   fireEvent.click(within(target).getByRole('button', { name: 'Hide Document' }))
   flushSync()
-  within(target).getByRole('button', { name: 'Hidden items' }).focus()
+  within(target)
+    .getByRole('button', { name: /^Hidden \(/ })
+    .focus()
   flushSync()
   fireEvent.click(within(target).getByRole('button', { name: 'Restore' }))
   flushSync()
   expect(target.querySelector('.create-card.docs')).not.toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Hidden items' })).toBeNull()
+  expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
   vi.restoreAllMocks()
 })
 
 it('Home uses its default layout when stored choices are invalid', async () => {
+  const cards = homeCategories.map(({ id }) => id)
   for (const saved of [
     '{unfinished',
-    JSON.stringify({ version: 2, hidden: ['docs'], sections: ['recent', 'templates'] }),
-    JSON.stringify({ version: 1, hidden: ['docs'], sections: [] }),
+    JSON.stringify({ version: 2, hidden: ['docs'], sections: ['recent', 'templates'], cards }),
+    JSON.stringify({ version: 1, hidden: ['docs'], sections: [], cards }),
+    JSON.stringify({
+      version: 1,
+      hidden: ['docs'],
+      sections: ['templates', 'recent'],
+      cards: Array(8).fill('docs'),
+    }),
+    JSON.stringify({
+      version: 1,
+      hidden: ['docs'],
+      sections: ['templates', 'recent'],
+      cards: cards.slice(1),
+    }),
   ]) {
     localStorage.setItem('gladoffice-home-layout', saved)
     const target = showHome()
     expect(target.querySelectorAll('.create-card')).toHaveLength(8)
     expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
-    expect(within(target).queryByRole('button', { name: 'Hidden items' })).toBeNull()
+    expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
     await unmount(component!)
     component = undefined
     target.remove()
@@ -378,4 +396,75 @@ it('Home recent search filters as typed with a plain inset magnifier', () => {
   fireEvent.input(input, { target: { value: '' } })
   flushSync()
   expect(target.querySelectorAll('.recent-file')).toHaveLength(2)
+})
+
+it('Home cards reorder adjacent visible cards and restore hidden cards to their saved places', async () => {
+  let target = showHome()
+  const order = () =>
+    [...target.querySelectorAll<HTMLElement>('.create-card')].map((card) => card.dataset.kind)
+  const click = (name: string) => {
+    fireEvent.click(within(target).getByRole('button', { name }))
+    flushSync()
+  }
+  expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
+  expect(within(target).queryByRole('button', { name: 'Move Music & Scores right' })).toBeNull()
+  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(7)
+  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(7)
+  click('Move Code & Text left')
+  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'pdf', 'music'])
+  click('Hide Code & Text')
+  click('Move Music & Scores left')
+  click('Hidden (1)')
+  click('Restore')
+  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
+  click('Hide Document')
+  expect(within(target).queryByRole('button', { name: 'Move Spreadsheet left' })).toBeNull()
+  await unmount(component!)
+  component = undefined
+  target.remove()
+  target = showHome()
+  expect(order()).toEqual(['sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
+  click('Hidden (1)')
+  click('Restore')
+  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
+})
+
+it('Home card move labels follow live language changes', async () => {
+  const target = showHome()
+  await setLanguage('fr')
+  flushSync()
+  const move = within(target).getByRole('button', { name: 'Déplacer Document vers la droite' })
+  expect(move.title).toBe('Déplacer Document vers la droite')
+  fireEvent.click(move)
+  flushSync()
+  expect(target.querySelector('.create-card')?.getAttribute('data-kind')).toBe('sheets')
+  await setLanguage('en')
+  flushSync()
+  expect(within(target).getByRole('button', { name: 'Move Document left' }).title).toBe(
+    'Move Document left',
+  )
+})
+
+it('Home hidden items show a localized count that follows hiding and restoring', async () => {
+  const target = showHome()
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Document' }))
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Spreadsheet' }))
+  flushSync()
+  const trigger = target.querySelector<HTMLButtonElement>('.hidden-items-trigger')!
+  expect(trigger.textContent?.trim()).toBe('Hidden (2)')
+  await setLanguage('fr')
+  flushSync()
+  expect(trigger.textContent?.trim()).toBe('Masqués (2)')
+  trigger.focus()
+  flushSync()
+  fireEvent.click(within(target).getAllByRole('button', { name: 'Restaurer' })[0])
+  flushSync()
+  expect(trigger.textContent?.trim()).toBe('Masqués (1)')
+  await setLanguage('en')
+  flushSync()
+  trigger.focus()
+  flushSync()
+  fireEvent.click(within(target).getByRole('button', { name: 'Restore' }))
+  flushSync()
+  expect(target.querySelector('.hidden-items-trigger')).toBeNull()
 })
