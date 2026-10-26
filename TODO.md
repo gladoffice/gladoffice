@@ -16,8 +16,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Flow export: drop the `.al-pin` scroll spacer and sticking under `prefers-reduced-motion: reduce` (blank bands on desktop in pin-scrub sites, e.g. website-kiln-tg27) (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md
 - [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
 - [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
-- [ ] 142 auto-layout templates overflow in their website/app export even in the original language (5,703 of the 5,806 remaining fit findings): layout fixes, not translation; list in packages/templates/reports/translation-fit.md (2026-10-26)
-- [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
+- [ ] Repair 28 template export layouts with 1,108 remaining findings across 171 language variants: 25 also fail in the source and 3 depend on translated reading direction; 141 of the previous 142 layout cases no longer fail (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170`; the held source directory `../dot-b-extract/dB07-B10` is missing, so the owner needs to locate the file before application and 1280/768/390 fit checks (2026-10-26)
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
@@ -59,7 +58,9 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
-- [x] codex-308 translations: restored all 53 files rejected across 12 shards, corrected 71 text items without English fallbacks, regenerated zh-TW and rebuilt catalogue names; full-library fit rerun follows below (2026-10-26) — report: packages/templates/reports/translation-fit.md
+- [x] codex-308 translations: restored all 53 files rejected across 12 shards, translated English leftovers and missing text, localized dates and concert titles, regenerated zh-TW and rebuilt catalogue names (2026-10-26) — report: packages/templates/reports/translation-fit.md
+
+- [x] Rerun translation fit across all 9,132 templates and 56,065 available language variants, including all 246 hand-pass templates and translated g32/g33 IDs: 1,738 findings reduced to 1,108 layout findings; every absolute-layout variant passes; 201 templates without translations listed separately (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [x] Flow exports remove reduced-motion pin spacers and sticking, keep Korean words together with an overlong-word fallback, and keep Snowshoe Runners' footer links on one desktop row across all four pages; unit and Chromium export regressions (2026-10-26) — spec: docs/spec/auto-layout.md — report: packages/templates/reports/auto-layout-dot-b.md
 - [x] Auto-layout overflow batch 1: 36 template exports fit in the source and every shipped translation at 1280/768/390; copy and type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-1.md
 
