@@ -114,7 +114,7 @@ export default {
   statusSaved: 'تم الحفظ في ملف',
   statusClean: 'لا توجد تغييرات غير محفوظة',
   unsavedChanges: 'تغييرات غير محفوظة',
-  playingAudio: 'Playing audio',
+  playingAudio: 'جارٍ تشغيل الصوت',
   closeTab: 'إغلاق {name}',
   openingWorkspace: 'جارٍ فتح مساحة العمل…',
   downloadingEditor: 'جارٍ تنزيل المحرر ({name})…',

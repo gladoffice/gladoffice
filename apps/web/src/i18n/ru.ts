@@ -116,7 +116,7 @@ export default {
   statusSaved: 'Сохранено в файл',
   statusClean: 'Нет несохранённых изменений',
   unsavedChanges: 'Несохранённые изменения',
-  playingAudio: 'Playing audio',
+  playingAudio: 'Воспроизводится аудио',
   closeTab: 'Закрыть {name}',
   openingWorkspace: 'Открытие рабочего пространства…',
   downloadingEditor: 'Скачивание редактора ({name})…',

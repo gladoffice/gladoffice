@@ -116,7 +116,7 @@ export default {
   statusSaved: 'Disimpan ke file',
   statusClean: 'Tidak ada perubahan yang belum disimpan',
   unsavedChanges: 'Perubahan belum disimpan',
-  playingAudio: 'Playing audio',
+  playingAudio: 'Sedang memutar audio',
   closeTab: 'Tutup {name}',
   openingWorkspace: 'Membuka ruang kerja Anda…',
   downloadingEditor: 'Mengunduh editor {name}…',

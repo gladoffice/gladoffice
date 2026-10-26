@@ -114,7 +114,7 @@ export default {
   statusSaved: 'נשמר לקובץ',
   statusClean: 'אין שינויים שלא נשמרו',
   unsavedChanges: 'שינויים שלא נשמרו',
-  playingAudio: 'Playing audio',
+  playingAudio: 'מושמע אודיו',
   closeTab: 'סגירת {name}',
   openingWorkspace: 'סביבת העבודה נפתחת…',
   downloadingEditor: 'הורדת העורך ({name})…',
