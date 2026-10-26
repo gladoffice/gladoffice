@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
 - [ ] Flow export: drop the `.al-pin` scroll spacer and sticking under `prefers-reduced-motion: reduce` (blank bands on desktop in pin-scrub sites, e.g. website-kiln-tg27) (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md
 - [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
 - [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
@@ -59,6 +60,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Website export overflow batch 2: repaired 36 layouts; all source exports and 222 shipped translation variants fit at 1280/768/390 without copy or type-size changes; one unrelated baseline run-policy failure recorded (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md — branch: fix/autolayout-overflow-2
 - [x] Music library: imported 231 ready-encoded classical pieces (top200 144, top500 87), kept the Canon (232 total), five exclusive period subcategories and all UI languages; existing conversion issues remain recorded for owner listening (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: classical rows show the composer once and keep the public-domain source summary in the name tooltip (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: the Author facet discovers model names, groups human composers under Not AI, and combines counted selections with search and other filters; labels in all 21 languages (2026-10-26) — spec: docs/spec/music-library.md
