@@ -179,8 +179,11 @@ span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
   - The slogan as the page heading: "Free Office directly in your browser, no account,
-    no tracking."
-  - Note: "Open-source, local (static), optional AI with your own key."
+    no tracking"
+  - Note: "Open-source, purely static & local. Optional AI with your own API key, or
+    Claude / Codex / other AI subscription through MCP"
+  - Neither the heading nor the note ends with a full stop, in any language (owner,
+    2026-10-26)
   - An **Open or drop a file** button (localized, including the owner-specified Simplified Chinese wording) with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
     Hover or keyboard focus folds the front flap fully shut in 120 ms, then opens it
     slowly over 520 ms with ease-out back to its resting, tilted-open shape (owner,

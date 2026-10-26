@@ -16,9 +16,9 @@ export default {
   github: 'GladOffice w serwisie GitHub',
   home: 'Strona główna',
   pageTitle: 'GladOffice: Darmowy pakiet biurowy prosto w przeglądarce',
-  slogan: 'Darmowy pakiet biurowy prosto w przeglądarce, bez konta, bez śledzenia.',
+  slogan: 'Darmowy pakiet biurowy prosto w przeglądarce, bez konta, bez śledzenia',
   sloganNote:
-    'Otwarty kod, w pełni statyczne i lokalne działanie. Opcjonalna AI z własnym kluczem API lub przez MCP z subskrypcją Claude, Codex albo innej AI.',
+    'Otwarty kod, w pełni statyczne i lokalne działanie. Opcjonalna AI z własnym kluczem API lub przez MCP z subskrypcją Claude, Codex albo innej AI',
   openFile: 'Otwórz plik',
   openOrDropFile: 'Otwórz lub upuść plik',
   hiddenHomeItems: 'Ukryte elementy',

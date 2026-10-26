@@ -16,9 +16,9 @@ export default {
   github: 'GitHubのGladOffice',
   home: 'ホーム',
   pageTitle: 'GladOffice：ブラウザーでそのまま使える無料のオフィス',
-  slogan: 'ブラウザーでそのまま使える無料のオフィス。アカウント不要、トラッキングなし。',
+  slogan: 'ブラウザーでそのまま使える無料のオフィス。アカウント不要、トラッキングなし',
   sloganNote:
-    'オープンソース、完全な静的構成でローカル動作。AIは任意で、自分のAPIキーか、MCP経由でClaude・CodexなどのAIサブスクリプションを利用できます。',
+    'オープンソース、完全な静的構成でローカル動作。AIは任意で、自分のAPIキーか、MCP経由でClaude・CodexなどのAIサブスクリプションを利用できます',
   openFile: 'ファイルを開く',
   openOrDropFile: 'ファイルを開くかドロップ',
   hiddenHomeItems: '非表示の項目',

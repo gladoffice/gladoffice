@@ -16,9 +16,9 @@ export default {
   github: 'GladOffice di GitHub',
   home: 'Beranda',
   pageTitle: 'GladOffice: Office gratis langsung di browser Anda',
-  slogan: 'Office gratis langsung di browser Anda, tanpa akun, tanpa pelacakan.',
+  slogan: 'Office gratis langsung di browser Anda, tanpa akun, tanpa pelacakan',
   sloganNote:
-    'Sumber terbuka, sepenuhnya statis dan lokal. AI opsional dengan kunci API Anda sendiri, atau melalui MCP dengan langganan Claude, Codex, atau AI lainnya.',
+    'Sumber terbuka, sepenuhnya statis dan lokal. AI opsional dengan kunci API Anda sendiri, atau melalui MCP dengan langganan Claude, Codex, atau AI lainnya',
   openFile: 'Buka file',
   openOrDropFile: 'Buka atau lepas file',
   hiddenHomeItems: 'Item tersembunyi',
