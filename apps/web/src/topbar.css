@@ -30,7 +30,7 @@
   margin-inline: -6px;
   padding: 4px 6px;
   border-radius: 8px;
-  transition: background-color 0.12s ease;
+  transition: background-color 0.15s ease;
 }
 .brand:hover {
   background: var(--hover);
@@ -86,6 +86,9 @@
   border-radius: 6px;
   background: transparent;
   color: var(--text-secondary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .icon-button:hover {
   background: var(--hover);
