@@ -27,6 +27,14 @@ From the start of the line to the end:
 
 In right-to-left languages the order mirrors.
 
+Every HTTP or HTTPS link to another origin in app chrome, dialogs, help text,
+AI settings, installation instructions and error reports uses `target="_blank"`
+and `rel="noopener noreferrer"`. Same-origin links, `mailto:` links and links
+in user documents, templates and exports keep their own navigation.
+Acceptance: `app UI sources and translated HTML strings keep external anchors safe`
+(`apps/web/tests/external-links.test.ts`), `rendered app links stay safe across
+Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
+
 - **Brand colours** (the logo kit, tokens in `packages/ui/src/tokens.css` and the
   shell's `styles.css`). One brand blue, `#3276CD`, is the shell's accent (selected
   tab, primary buttons including Home's Open, links, focus rings; white text 4.56:1;

@@ -57,6 +57,9 @@ it("the failure panel copies an error report with the editor's stack", async () 
   expect(panel.getByRole('link', { name: 'githubIssues' }).getAttribute('href')).toBe(
     'https://github.com/gladoffice/gladoffice/issues',
   )
+  const issues = panel.getByRole('link', { name: 'githubIssues' }) as HTMLAnchorElement
+  expect(issues.target).toBe('_blank')
+  expect([...issues.relList]).toEqual(['noopener', 'noreferrer'])
   expect(panel.getByRole('link', { name: 'contact@gladoffice.com' }).getAttribute('href')).toBe(
     'mailto:contact@gladoffice.com',
   )

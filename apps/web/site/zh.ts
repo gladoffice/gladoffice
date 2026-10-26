@@ -8,6 +8,7 @@ export default {
   navPrivacy: '隐私',
   navLicenses: '许可与致谢',
   otherLanguages: '此页面的其他语言版本',
+  opensInNewTab: '在新标签页中打开',
 
   // Not found (404.html)
   notFoundTitle: '找不到页面',

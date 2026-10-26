@@ -16,7 +16,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
 - [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
 - [ ] 142 auto-layout templates overflow in their website/app export even in the original language (5,703 of the 5,806 remaining fit findings): layout fixes, not translation; list in packages/templates/reports/translation-fit.md (2026-10-26)
-- [ ] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"` (app UI and site pages; on the About, Privacy, Licences and 404 pages external links also show an external-link icon after the text, theme tokens, hidden from screen readers with an accessible "opens in a new tab" hint; audit every external `<a>`, add a test) — after the site-lang and site-links branches merge (2026-10-26)
 - [ ] Rerun translation fit after the auto-layout pass and the Codex 308 batch: skipped the 246 templates named in `packages/templates/reports/auto-layout-dot-b.md` and 582 numeric IDs matching `g32*` or `g33*`; the full skipped-ID list and 142 checked templates needing layout repair are in the report (2026-10-26) — report: packages/templates/reports/translation-fit.md
 - [ ] After the auto layout hand pass: Dot's French no-break spaces for `website-la-ligne-lente-quebec-g31170` (held file in `dot-b-extract/dB07-B10`) (2026-10-25)
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
@@ -59,6 +58,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"`; About, Privacy, Licences and 404 add theme-aware external-link icons and localized accessible new-tab hints, with app-source and built-page guards (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
 - [x] App and static-site language dropdowns share FontPixel's 200 ms scale-and-opacity opening and closing transition, including native disclosure without JavaScript; reduced motion opens and closes immediately (2026-10-26) — spec: docs/spec/shell.md
 - [x] Home layout: hideable cards and sections, one persistent hidden-items menu, reorder by drag or keyboard, install-hint dismissal, whole-page file drops and localized "Open or drop a file"; Open animates its folder once on hover/focus over 250 ms and transitions colour over 180 ms, with colour only under reduced motion (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] Home searches share a faint bottom border and inset magnifier at the inline end: template search keeps its keyboard-reachable submit button; recent search filters while typing and uses a plain icon; theme tokens only (owner, 2026-10-26) — spec: docs/spec/shell.md
