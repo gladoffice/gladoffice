@@ -31,7 +31,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Package C from the end of the list (local Codex, b-plan/codex-c, 300 rows from seq 1982 up; Dot works from the front): 0 made by local Codex; (2026-10-26)
+- [ ] Package C from the end of the list (local Codex, b-plan/codex-c, 300 rows from seq 1982 up; Dot works from the front): 58 made by local Codex; (2026-10-26)
 - [ ] Two library pieces composed by Claude Opus 5.5 xhigh: rock / indie pop and a playful children's tune, as new styles (feat/claude-music) (2026-10-26)
 - [ ] Benthica fidelity: depth gauge, depth ruler, text under the header, sonar line, plus a fresh section-by-section comparison (Codex, fix/benthica-fidelity) (2026-10-26)
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
