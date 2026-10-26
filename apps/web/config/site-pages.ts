@@ -56,6 +56,84 @@ export function siteLangs(dictionaries = SITE_DICTIONARIES): Lang[] {
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const link = (href: string, text: string) => `<a href="${escape(href)}">${escape(text)}</a>`
+
+// Official homepages and sources from installed package metadata, NOTICE and upstream sites.
+const CREDIT_LINKS: Record<string, string> = {
+  Svelte: 'https://svelte.dev/',
+  GenOffice: 'https://github.com/genspark-ai/genoffice',
+  'Mainfunc, Inc.': 'https://mainfunc.ai/',
+  Genspark: 'https://www.genspark.ai/',
+  Tiptap: 'https://tiptap.dev/',
+  ProseMirror: 'https://prosemirror.net/',
+  Univer: 'https://univer.ai/',
+  React: 'https://react.dev/',
+  IronCalc: 'https://github.com/ironcalc/ironcalc/',
+  Calamine: 'https://github.com/tafia/calamine',
+  PDFium: 'https://pdfium.googlesource.com/pdfium/',
+  'PDF.js': 'https://mozilla.github.io/pdf.js/',
+  'pdf-lib': 'https://pdf-lib.js.org/',
+  Tesseract: 'https://tesseract-ocr.github.io/',
+  QuickJS: 'https://bellard.org/quickjs/',
+  CodeMirror: 'https://codemirror.net/',
+  marked: 'https://marked.js.org/',
+  KaTeX: 'https://katex.org/',
+  Mermaid: 'https://mermaid.js.org/',
+  VexFlow: 'https://vexflow.com/',
+  tonal: 'https://github.com/tonaljs/tonal',
+  Pretext: 'https://github.com/chenglou/pretext',
+  'opentype.js': 'https://github.com/opentypejs/opentype.js',
+  HarfBuzz: 'https://harfbuzz.github.io/',
+  Mediabunny: 'https://mediabunny.dev/',
+  LibreOffice: 'https://www.libreoffice.org/',
+  'MicroType Express': 'https://github.com/umanwizard/libeot',
+  MTX: 'https://github.com/umanwizard/libeot',
+  'Phosphor Icons': 'https://phosphoricons.com/',
+  TheGallery: 'https://github.com/GuyWithTwoCats/TheGallery',
+  OpenScore: 'https://github.com/OpenScore',
+  PDMX: 'https://github.com/pnlong/PDMX',
+  Mutopia: 'https://www.mutopiaproject.org/',
+  MIT: 'https://opensource.org/license/mit/',
+  'Apache License 2.0': 'https://www.apache.org/licenses/LICENSE-2.0',
+  'Apache 2.0': 'https://www.apache.org/licenses/LICENSE-2.0',
+  'Apache-2.0': 'https://www.apache.org/licenses/LICENSE-2.0',
+  'SIL Open Font License': 'https://openfontlicense.org/',
+  OFL: 'https://openfontlicense.org/',
+  'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  'Mozilla Public License 2.0': 'https://www.mozilla.org/MPL/2.0/',
+  'MPL 2.0': 'https://www.mozilla.org/MPL/2.0/',
+  'MPL-2.0': 'https://www.mozilla.org/MPL/2.0/',
+  BSD: 'https://opensource.org/license/bsd-3-clause/',
+  GPL: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  AGPL: 'https://www.gnu.org/licenses/agpl-3.0.html',
+  LGPL: 'https://www.gnu.org/licenses/lgpl-3.0.html',
+  Microsoft: 'https://www.microsoft.com/',
+  Adobe: 'https://www.adobe.com/',
+}
+const creditNames = new RegExp(
+  `(?<!\\w)(?:${Object.keys(CREDIT_LINKS)
+    .sort((a, b) => b.length - a.length)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')})(?!\\w)`,
+  'g',
+)
+
+/** Link escaped body text, leaving trusted markup and existing anchors intact. */
+function linkCredits(html: string): string {
+  return html.replace(/<(p|li|h[1-6])\b[^>]*>[\s\S]*?<\/\1>/g, (block) => {
+    const linked = new Set<string>()
+    return block.replace(/<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>|[^<]+/g, (part: string) => {
+      if (part.startsWith('<')) return part
+      return part.replace(creditNames, (name) => {
+        const url = CREDIT_LINKS[name]!
+        if (linked.has(url)) return name
+        linked.add(url)
+        return `<a href="${url}" rel="noopener noreferrer">${name}</a>`
+      })
+    })
+  })
+}
+
 // hreflang: the region-neutral code, except the two Chinese scripts
 export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
 
@@ -239,7 +317,7 @@ ${css}
 <nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}">${text('openApp')}</a></nav>
 </header>
 <main>
-${body.join('\n')}
+${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
 <footer class="site-footer">
 ${
