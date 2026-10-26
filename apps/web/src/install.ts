@@ -141,21 +141,3 @@ export function installHintVisible(
   if (!installEntryVisible(situation) || situation.dismissed) return false
   return situation.prompt || situation.guide !== 'firefox'
 }
-
-export const installHintKey = 'gladoffice-install-hint'
-
-export function readHintDismissed(storage: () => Storage): boolean {
-  try {
-    return storage().getItem(installHintKey) === 'dismissed'
-  } catch {
-    return false
-  }
-}
-
-export function writeHintDismissed(storage: () => Storage): void {
-  try {
-    storage().setItem(installHintKey, 'dismissed')
-  } catch {
-    // private windows and blocked storage: the hint shows again next time
-  }
-}

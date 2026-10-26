@@ -11,23 +11,14 @@ test.beforeEach(async ({ page }) => {
 
 async function pickFiles(page: Page, paths: string[]): Promise<void> {
   const chooser = page.waitForEvent('filechooser')
-  await page.getByRole('button', { name: 'Open file', exact: false }).click()
+  await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
   await (await chooser).setFiles(paths)
 }
 
 const home = (page: Page) => page.getByRole('button', { name: 'GladOffice home' }).click()
 
-test('the whole drop hint browses for files', async ({ page }) => {
-  const hint = page.getByRole('button', { name: 'Browse files', exact: true })
-  await expect(hint).toHaveAccessibleDescription(/A place for all your files/)
-  // the title, far from the button-like label, opens the picker too
-  const chooser = page.waitForEvent('filechooser')
-  await hint.getByText('A place for all your files').click()
-  expect(await chooser).toBeTruthy()
-  // the hint has no footer of its own (the Home panel's About/Privacy footer is outside it)
-  await expect(hint.locator('footer')).toHaveCount(0)
-})
-
+// The owner removed the drop box; home-layout.spec.ts covers the heading picker
+// and whole-page file drops with actual text files.
 test('recent files: a count, search by name and a no-match state', async ({ page }, testInfo) => {
   const alpha = testInfo.outputPath('alpha notes.txt')
   const beta = testInfo.outputPath('beta.md')

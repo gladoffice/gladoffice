@@ -19,6 +19,13 @@ export default {
   slogan: 'Kostenloses Office direkt im Browser, ohne Konto, ohne Tracking.',
   sloganNote: 'Open Source, lokal (statisch), optionale KI mit Ihrem eigenen Schlüssel.',
   openFile: 'Datei öffnen',
+  openOrDropFile: 'Datei öffnen oder ablegen',
+  hiddenHomeItems: 'Ausgeblendete Elemente',
+  hideHomeItem: '{name} ausblenden',
+  openHiddenItem: 'Öffnen',
+  reorderHomeSection: '{name} neu anordnen',
+  moveHomeSectionUp: '{name} nach oben verschieben',
+  moveHomeSectionDown: '{name} nach unten verschieben',
   startNew: 'Etwas Neues beginnen',
   label_docs: 'Dokument',
   label_sheets: 'Tabelle',
@@ -57,9 +64,6 @@ export default {
     'Erstellen Sie etwas Neues oder öffnen Sie eine Datei. Ihre letzten Arbeiten erscheinen hier.',
   recentUnavailable:
     'Zuletzt verwendete Dateien sind nicht verfügbar. Sie können trotzdem Dateien erstellen oder öffnen.',
-  dropTitle: 'Ein Ort für alle Ihre Dateien',
-  dropText: 'Legen Sie ein Dokument irgendwo ab, um es zu öffnen. {formats}.',
-  browseFiles: 'Dateien durchsuchen',
   clearHistory: 'Verlauf löschen',
   clearHistoryTitle: 'Zuletzt verwendete Dateien löschen?',
   clearHistoryText:

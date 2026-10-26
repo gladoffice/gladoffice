@@ -71,7 +71,7 @@ export async function fileMenuItem(page: Page, name: RegExp): Promise<void> {
 
 export async function openFile(page: Page, path: string): Promise<void> {
   const chooser = page.waitForEvent('filechooser')
-  const home = page.getByRole('button', { name: 'Open file', exact: false })
+  const home = page.getByRole('button', { name: 'Open or drop a file', exact: false })
   if (await home.isVisible()) await home.click()
   else await fileMenuItem(page, /^Open…/)
   await (await chooser).setFiles(path)

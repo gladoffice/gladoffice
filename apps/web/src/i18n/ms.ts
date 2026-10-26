@@ -19,6 +19,13 @@ export default {
   slogan: 'Office percuma terus dalam pelayar anda, tanpa akaun, tanpa penjejakan.',
   sloganNote: 'Sumber terbuka, setempat (statik), AI pilihan dengan kunci anda sendiri.',
   openFile: 'Buka fail',
+  openOrDropFile: 'Buka atau lepaskan fail',
+  hiddenHomeItems: 'Item tersembunyi',
+  hideHomeItem: 'Sembunyikan {name}',
+  openHiddenItem: 'Buka',
+  reorderHomeSection: 'Susun semula {name}',
+  moveHomeSectionUp: 'Alihkan {name} ke atas',
+  moveHomeSectionDown: 'Alihkan {name} ke bawah',
   startNew: 'Mulakan sesuatu yang baharu',
   label_docs: 'Dokumen',
   label_sheets: 'Hamparan',
@@ -56,9 +63,6 @@ export default {
   emptyText:
     'Cipta sesuatu yang baharu atau buka fail. Kerja terkini anda akan dipaparkan di sini.',
   recentUnavailable: 'Fail terkini tidak tersedia. Anda masih boleh mencipta atau membuka fail.',
-  dropTitle: 'Tempat untuk semua fail anda',
-  dropText: 'Lepaskan dokumen di mana-mana untuk membukanya. {formats}.',
-  browseFiles: 'Semak imbas fail',
   clearHistory: 'Kosongkan sejarah',
   clearHistoryTitle: 'Kosongkan fail terkini?',
   clearHistoryText:

@@ -145,7 +145,7 @@ window` (`e2e/web/layout.spec.ts`).
   - The slogan as the page heading: "Free Office directly in your browser, no account,
     no tracking."
   - Note: "Open-source, local (static), optional AI with your own key."
-  - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
+  - An **Open or drop a file** button (localized, including the owner-specified Simplified Chinese wording) with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text, Music ([music.md](music.md)). Cards wrap into fewer columns as the
@@ -452,9 +452,41 @@ sorted by name and removed on its own`.
     `a cached thumbnail is reused until the file changes` (`apps/web/tests/thumbnails.test.ts`);
     acceptance: `a design in Recent files shows a thumbnail of its first page`
     (`e2e/web/design.spec.ts`).
-- **Drop hint.** "A place for all your files": clicking anywhere on it browses for
-  files. Its line names each editor's first format (`dropFormats`: DOCX, XLSX, PPTX,
-  PDF, GLAD and MD), as a list in the interface language (`Intl.ListFormat`). Acceptance: `the whole drop hint browses for files` (`e2e/web/shell-basics.spec.ts`).
+- **Home choices** (owner, 2026-10-26). Each create card has a small Hide button,
+  revealed on hover or focus and always visible on phones and coarse pointers. Hidden
+  cards, Recent files, Templates and the dismissed install hint collect in one token-based
+  icon button above the cards, absent when nothing is hidden. Its dropdown opens on
+  pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus leaving or
+  pointer leaving closes it. Every row offers Open and Restore. Open creates the card's
+  document, opens the install guide, or reveals and scrolls to the section for this visit;
+  Restore returns the item permanently. Opening keeps the saved hidden choice.
+  - Recent files and Templates have heading controls: a drag handle and Move up,
+    Move down and Hide buttons. Dragging the handle onto the other section swaps their
+    order; the move buttons provide the keyboard and touch alternative. Hidden sections
+    keep their position when restored. Controls use localized accessible names.
+  - All choices use one versioned JSON value in `localStorage['gladoffice-home-layout']`,
+    read and written with try/catch. Missing, invalid or unknown-version values use the
+    default layout. Storage failure leaves the controls usable for the current visit.
+  - The old file drop box is removed. The whole page remains a file drop target and
+    the heading button opens the file picker with its platform shortcut.
+  - Acceptance (`apps/web/tests/components/home.test.ts`): `Home hides every card in one
+menu and restores the saved layout after remount`, `hidden Home items open without losing
+their saved hidden choice`, `Home sections move and hide with keyboard controls`,
+    `Home choices remain usable when browser storage is blocked`, `Home uses its default
+layout when stored choices are invalid`.
+  - Browser acceptance (`e2e/web/home-layout.spec.ts`): `hidden Home items open and restore
+from one persistent dropdown`, `Home sections reorder by drag and keyboard and retain their
+order after reload`, `Home hiding works by keyboard and touch`, `Home keeps file picking
+and whole-page drops without the old drop box`.
+- **Template search.** The Home search field has a faint bottom border. A magnifier
+  button inside its inline-end edge submits the same search as Enter; it is keyboard
+  reachable and has a pointer cursor. Acceptance (`e2e/web/home-layout.spec.ts`):
+  `Home template search submits from its inset button and Enter`.
+- **Card hover.** The create slot never moves. Its visible inner card and tools lift
+  together by 3 px on fine-pointer hover or keyboard focus. A pointer resting on the
+  bottom edge keeps the hover. Reduced motion uses shadow only, without translation.
+  Acceptance (`e2e/web/home-layout.spec.ts`): `Home card hover keeps a stable bottom edge
+and respects reduced motion`.
 - No footer (user decision, 2026-10-14): the licences and notices still ship with the
   site under `licenses/`.
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
@@ -803,9 +835,8 @@ docs/spec/architecture.md). The shell shows how, without ever blocking the page.
   (`display-mode: standalone`, `window-controls-overlay`, `minimal-ui` or `fullscreen`,
   or `navigator.standalone` on iOS) or inside the desktop or mobile app
   (`platform.app`). Installing (`appinstalled`) hides them at once.
-- **The hint** has a close button; closing it stores `dismissed` in
-  `localStorage['gladoffice-install-hint']` (read and written in try/catch: without
-  storage it shows again next visit). It never shows where the browser cannot install
+- **The hint** has a close button; closing it puts it in Home's hidden-items dropdown
+  and stores the choice with the Home layout. Restore returns the hint; Open shows the guide. It never shows where the browser cannot install
   (desktop Firefox outside Windows) unless the browser offered its install prompt.
 - **Install button.** Where the browser fires `beforeinstallprompt` (Chrome, Edge, Opera,
   Brave, Samsung Internet), the shell keeps the event from the start and the guide shows
@@ -836,7 +867,7 @@ docs/spec/architecture.md). The shell shows how, without ever blocking the page.
 hints, else the user agent`, `an iPad asking for the desktop page gets the iOS steps`,
   `each browser and system gets its own steps first`, `an installed app or the desktop
 app shows no install entry`, `the hint hides once dismissed and where installing is
-impossible`, `the dismissal survives storage that throws`. Acceptance
+impossible`. Home storage acceptance: `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`). Acceptance
   (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install app opens the
 guide with the reader's steps first`, `the Home install hint opens the guide and stays
 dismissed after a reload`.

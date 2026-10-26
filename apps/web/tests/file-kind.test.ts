@@ -2,7 +2,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
-  dropFormats,
   homeCategories,
   editorKinds,
   editors,
@@ -171,10 +170,6 @@ describe('Home categories', () => {
       // never one the start bubble already names
       for (const format of exports) expect(opensAndSaves).not.toContain(format)
     }
-  })
-
-  it('the drop zone names one format for each editor', () => {
-    expect(dropFormats).toEqual(['DOCX', 'XLSX', 'PPTX', 'PDF', 'GLAD', 'MD', 'GLADMUSIC'])
   })
 })
 

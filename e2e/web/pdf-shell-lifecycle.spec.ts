@@ -44,7 +44,7 @@ test('pdf tabs preserve edits and ask before discarding them', async ({ page }) 
   await closeActive(page)
   await dialog.getByRole('button', { name: 'Discard changes', exact: true }).click()
   await expect(tabs).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open or drop a file', exact: false })).toBeVisible()
 })
 
 test('pdf recent files reopen after reload without native file handles', async ({ page }) => {

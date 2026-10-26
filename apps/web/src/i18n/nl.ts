@@ -19,6 +19,13 @@ export default {
   slogan: 'Gratis Office rechtstreeks in je browser, zonder account, zonder tracking.',
   sloganNote: 'Open source, lokaal (statisch), optionele AI met je eigen sleutel.',
   openFile: 'Bestand openen',
+  openOrDropFile: 'Bestand openen of neerzetten',
+  hiddenHomeItems: 'Verborgen items',
+  hideHomeItem: '{name} verbergen',
+  openHiddenItem: 'Openen',
+  reorderHomeSection: '{name} herschikken',
+  moveHomeSectionUp: '{name} omhoog verplaatsen',
+  moveHomeSectionDown: '{name} omlaag verplaatsen',
   startNew: 'Begin iets nieuws',
   label_docs: 'Document',
   label_sheets: 'Spreadsheet',
@@ -56,9 +63,6 @@ export default {
   emptyText: 'Maak iets nieuws of open een bestand. Je recente werk verschijnt hier.',
   recentUnavailable:
     'Recente bestanden zijn niet beschikbaar. Je kunt nog steeds een bestand maken of openen.',
-  dropTitle: 'Eén plek voor al je bestanden',
-  dropText: 'Zet een document ergens neer om het te openen. {formats}.',
-  browseFiles: 'Bladeren door bestanden',
   clearHistory: 'Geschiedenis wissen',
   clearHistoryTitle: 'Recente bestanden wissen?',
   clearHistoryText:

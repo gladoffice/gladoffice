@@ -153,8 +153,6 @@ export const homeCategories: {
   },
 ]
 
-/** Home's drop zone names each editor's first format: DOCX, XLSX, PPTX, PDF, GLAD, MD, GLADMUSIC */
-export const dropFormats = editorKinds.map((kind) => editors[kind].extensions[0].toUpperCase())
 
 /**
  * The formats an editor opens and writes back: its typical ones, then the format its new
