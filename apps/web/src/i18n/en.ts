@@ -35,7 +35,7 @@ export const en = {
   description_pdf: 'Read, annotate and edit',
   label_code: 'Code & Text',
   action_code: 'New Text',
-  description_code: 'Plain text, Markdown, HTML and code',
+  description_code: 'Plain text, Markdown and other code',
   untitled_code: 'Untitled text',
   label_music: 'Music & Scores',
   action_music: 'New Score',
