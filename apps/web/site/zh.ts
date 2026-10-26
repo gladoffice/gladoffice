@@ -50,15 +50,15 @@ export default {
   permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
   templatesHeading: '模板',
   templatesText:
-    'GladOffice的模板由GladOffice项目借助AI模型制作。其中10个网站模板组成TheGallery系列，改编自Kyle Provost的TheGallery（采用MIT许可证，版权归Kyle Provost所有，2026年），原作也借助AI制作。所有模板均采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
+    'GladOffice的模板由GladOffice项目借助AI模型制作。TheGallery系列的网站模板改编自Kyle Provost的TheGallery（采用MIT许可证，版权归Kyle Provost所有，2026年），原作也借助AI制作。所有模板均采用MIT许可证；使用模板创作的作品同时享有上述额外授权。',
   picturesHeading: '图片',
   picturesText:
-    '大多数图片借助AI制作，其中17,833张采用CC0 1.0通用公共领域贡献。TheGallery网站模板中的55张图片取自这些网站自身的代码，采用MIT许可证：TheGallery，版权归Kyle Provost所有，2026年。在此致谢。完整署名和许可证见{notice}。',
+    'GladOffice的图片由其贡献者借助AI制作，并依照CC0 1.0通用公共领域贡献声明捐献至公共领域。TheGallery网站模板中的图片取自这些网站自身的代码，采用MIT许可证：TheGallery，版权归Kyle Provost所有，2026年。在此致谢。完整署名和许可证见{notice}。',
   iconsHeading: '图标',
   iconsText: 'Phosphor Icons是采用MIT许可证的第三方图标库。完整许可证见{notices}。',
   fontsHeading: '字体',
   fontsText:
-    '409个字体家族采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
+    '字体家族采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
   musicHeading: '音乐与音效',
   musicScores:
     '音乐库提供的是乐谱，不是录音。.gladmusic文件保存音符、节奏和乐器选择等音符数据。原创曲目和古典曲目的乐谱文件均采用CC0 1.0通用公共领域贡献，详见{scoreLicense}。',
@@ -67,7 +67,7 @@ export default {
   musicSynth:
     'GladOffice不附带任何录音。声音由GladOffice的合成器在你的浏览器中生成，合成器代码采用Apache-2.0许可证。乐器音色是合成器的参数文件，属于Apache-2.0软件的一部分；参数由CC0或公共领域录音拟合而来，这些录音不随软件提供。来源见{notice}和{assets}。',
   musicEffects:
-    '22种幻灯片音效均不附带音频文件，每种都由配方合成，配方代码采用Apache-2.0许可证。其中5种配方通过分析参考录音得出，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
+    '幻灯片音效均不附带音频文件，每种都由配方合成，配方代码采用Apache-2.0许可证。部分配方通过分析参考录音得出，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
   musicExports:
     '你导出或放入幻灯片的音乐和音效属于你的作品，适用上述额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
   builtOnHeading: '所用项目',
