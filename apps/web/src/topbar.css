@@ -231,7 +231,6 @@ details.language-menu:not([open]) > .language-list {
   display: flex;
   align-items: center;
   min-height: 34px;
-  line-height: 1.25;
   padding: 7px 10px;
   text-decoration: none;
   border: 0;
@@ -240,6 +239,8 @@ details.language-menu:not([open]) > .language-list {
   color: var(--text);
   text-align: start;
   font: inherit;
+  /* after the font shorthand, which would reset it to each script's own normal */
+  line-height: 1.25;
   cursor: pointer;
 }
 .language-list :is(button, a):hover,
