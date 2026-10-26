@@ -46,6 +46,8 @@ export interface LibraryPiece {
   bytes: number
   /** `classical`: a public-domain or CC0 classical import (Classical masterpieces) */
   collection?: Collection
+  /** Worldwide public familiarity, 0–100; absent means 0 (generated originals). */
+  popularity?: number
 }
 
 export interface LibraryCatalog {

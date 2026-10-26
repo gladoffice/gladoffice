@@ -178,6 +178,22 @@ const value = <T>(reply: Reply<T>): T => {
 }
 
 describe('workspace control', () => {
+  it('music_library_search forwards sort and rejects an unknown sort', async () => {
+    const { host } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const found = value(
+      await dock.call('music_library_search', { sort: 'popularity', limit: 2 }),
+    ) as {
+      pieces: { id: string; popularity: number }[]
+    }
+    expect(found.pieces[0]).toMatchObject({ id: 'classical-beethoven-fur-elise', popularity: 100 })
+    expect(host.musicLibrary).toHaveBeenLastCalledWith({ sort: 'popularity', limit: 2 })
+    expect(await dock.call('music_library_search', { sort: 'random' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+  })
+
   it('music_library_search finds pieces by words and facets', async () => {
     const { host } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })

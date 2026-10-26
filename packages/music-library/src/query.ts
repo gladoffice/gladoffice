@@ -7,7 +7,8 @@ import type { LibraryPiece } from './catalog'
 import { filterPieces, resolveStyles, type Selection } from './facets'
 import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
-import { en, label, loadStrings, styleName, type LibraryKey } from './strings'
+import { sortPieces, type LibrarySort } from './sort'
+import { en, label, loadStrings, styleName, translate, type LibraryKey } from './strings'
 
 export interface LibraryQuery {
   query?: string
@@ -24,6 +25,7 @@ export interface LibraryQuery {
   tempo?: string[]
   length?: string[]
   loop?: boolean
+  sort?: LibrarySort
   limit?: number
 }
 
@@ -45,6 +47,7 @@ export interface LibraryResult {
   author: string
   /** `classical` for a piece of the Classical masterpieces */
   collection?: string
+  popularity: number
 }
 
 export async function queryLibrary(
@@ -59,7 +62,7 @@ export async function queryLibrary(
   ])
   const names = await files.names(lang, catalog.nameLangs).catch(() => null)
   const labels = (key: string) =>
-    key in en ? [...new Set([en[key as LibraryKey], strings[key as LibraryKey]])] : []
+    key in en ? [...new Set([en[key as LibraryKey], translate(strings, key as LibraryKey)])] : []
   const byId = new Map(catalog.pieces.map((piece) => [piece.id, piece]))
   const words = request.query?.trim() ?? ''
   const searched: LibraryPiece[] = words
@@ -86,7 +89,13 @@ export async function queryLibrary(
   }
   // a style filter that names nothing finds nothing, rather than everything
   if (request.style?.length && !selection.style?.length) return { total: 0, pieces: [] }
-  const found = filterPieces(catalog, selection, searched)
+  const found = sortPieces(
+    catalog,
+    filterPieces(catalog, selection, searched),
+    request.sort ?? 'default',
+    lang,
+    names?.pieces,
+  )
   const styles = new Map(catalog.styles.map((style) => [style.id, style]))
   return {
     total: found.length,
@@ -109,6 +118,7 @@ export async function queryLibrary(
         key: piece.key,
         meter: piece.meter,
         author: catalog.authors[piece.author] ?? '',
+        popularity: piece.popularity ?? 0,
         ...(piece.collection ? { collection: piece.collection } : {}),
       }
     }),

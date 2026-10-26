@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { LIBRARY_SORTS, type LibrarySort } from '../../../music-library/src/sort'
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -39,7 +40,7 @@ export const musicCommand: CommandDef = {
   summary:
     'Read, edit, check, create and render GladOffice music (.gladmusic): the score as text, every op of the music editor, the checker, a new song from the starter, WAV, MP3 and FLAC audio, the score as PDF, SVG or PNG, chord suggestions, and the music library (search, open a copy).',
   usage:
-    'music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
+    'music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
   options: [
     {
       name: 'section',
@@ -148,6 +149,11 @@ export const musicCommand: CommandDef = {
       description: 'search: length bands, comma-separated (short, medium, long)',
     },
     { name: 'loop', description: 'search: only pieces that loop seamlessly' },
+    {
+      name: 'sort',
+      value: 'order',
+      description: `search: ${LIBRARY_SORTS.join(', ')} (default: category order, or search relevance)`,
+    },
     { name: 'limit', value: 'n', description: 'search: at most this many pieces (default 20)' },
     {
       name: 'lang',
@@ -517,6 +523,12 @@ async function search(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const limit = intFlag(args, 'limit', 1, 200)
+  const sort = flagString(args, 'sort')
+  if (sort !== undefined && !(LIBRARY_SORTS as readonly string[]).includes(sort))
+    throw new CliError(EXIT.usage, `unknown music library sort: ${sort}`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: `choose --sort ${LIBRARY_SORTS.join(', ')}`,
+    })
   const request = {
     ...(query ? { query } : {}),
     ...Object.fromEntries(
@@ -529,6 +541,7 @@ async function search(
     ),
     ...(flagBool(args, 'loop') ? { loop: true } : {}),
     ...(limit ? { limit } : {}),
+    ...(sort ? { sort: sort as LibrarySort } : {}),
   }
   const { total, pieces } = await searchLibrary(ctx.env, flagString(args, 'lang') ?? 'en', request)
   return {

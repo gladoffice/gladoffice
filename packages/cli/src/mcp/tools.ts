@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { LIBRARY_SORTS } from '../../../music-library/src/sort'
 import { STYLE_PROMPT_KINDS } from '../../../artboard/src/stylepicker/types'
 import { z } from 'zod'
 import type { CommandRegistry, OptionDef } from '../registry'
@@ -731,6 +732,7 @@ export const TOOLS: ToolSpec[] = [
       { key: 'tempo', description: 'slow, medium, quick, fast' },
       { key: 'length', description: 'short, medium, long' },
       { key: 'loop', description: 'only seamless loops' },
+      { key: 'sort', choices: LIBRARY_SORTS },
       'limit',
       { key: 'lang', description: 'names in this language' },
     ],

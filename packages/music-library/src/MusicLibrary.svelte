@@ -17,6 +17,7 @@
   } from './facets'
   import { LibraryFiles } from './files'
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
+  import { LIBRARY_SORTS, sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
   import {
     en,
@@ -69,7 +70,8 @@
   })
   /** The left column: a group, region or style id; null is All music. */
   let scope = $state<string | null>(null)
-  let openFacet = $state<Listed | null>(null)
+  let sort = $state<LibrarySort>('popularity')
+  let openFacet = $state<Listed | 'sort' | null>(null)
   let visible = $state(PAGE)
   let opening = $state<string | null>(null)
   let message = $state<string | null>(null)
@@ -163,7 +165,9 @@
     ...selection,
     ...(scope && catalog ? { style: resolveStyles(catalog, [scope]) } : {}),
   })
-  const shown = $derived(catalog ? filterPieces(catalog, chosen, searched) : [])
+  const shown = $derived(
+    catalog ? sortPieces(catalog, filterPieces(catalog, chosen, searched), sort, lang, names) : [],
+  )
   // the left column's counts follow the search and filters, not its own choice
   const unscoped = $derived<Selection>({ ...chosen, style: [], collection: [] })
   const styleCounts = $derived(
@@ -241,7 +245,7 @@
 
   // a new search, filter or style starts the list from the top
   $effect(() => {
-    void [query, chosen]
+    void [query, chosen, sort]
     untrack(() => {
       visible = PAGE
       list?.scrollTo?.({ top: 0 })
@@ -292,7 +296,7 @@
     }
   }
 
-  function facetKeydown(event: KeyboardEvent, facet: Listed): void {
+  function facetKeydown(event: KeyboardEvent, facet: Listed | 'sort'): void {
     if (event.key !== 'Escape' || openFacet !== facet) return
     event.preventDefault()
     event.stopPropagation()
@@ -373,6 +377,40 @@
   </div>
 
   <div class="ml-filters" role="group" aria-label={t('filters')}>
+    <div class="ml-facet" onkeydown={(event) => facetKeydown(event, 'sort')} role="presentation">
+      <button
+        type="button"
+        class="ml-chip ml-facet-button"
+        data-facet-button="sort"
+        aria-expanded={openFacet === 'sort'}
+        aria-haspopup="true"
+        onclick={() => (openFacet = openFacet === 'sort' ? null : 'sort')}
+        >{t('sortBy')}: {t(`sort_${sort}`)}<svg
+          class="ml-caret"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          ><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
+        ></button
+      >
+      {#if openFacet === 'sort'}
+        <div class="ml-popover" role="group" aria-label={t('sortBy')}>
+          <div class="ml-popover-chips">
+            {#each LIBRARY_SORTS as value (value)}
+              <button
+                type="button"
+                class="ml-chip"
+                aria-pressed={sort === value}
+                onclick={() => {
+                  sort = value
+                  openFacet = null
+                  dialog?.querySelector<HTMLElement>('[data-facet-button="sort"]')?.focus()
+                }}>{t(`sort_${value}`)}</button
+              >
+            {/each}
+          </div>
+        </div>
+      {/if}
+    </div>
     {#each LISTED as facet (facet)}
       {@const count = selection[facet].length}
       <div class="ml-facet" onkeydown={(event) => facetKeydown(event, facet)} role="presentation">
@@ -617,6 +655,7 @@
     flex: none;
   }
   button {
+    cursor: pointer;
     font: inherit;
     color: inherit;
   }

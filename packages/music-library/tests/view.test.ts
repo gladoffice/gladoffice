@@ -9,6 +9,7 @@ import { parseMusicFile } from '@gladoffice/music-core'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
+import { sortPieces } from '../src/sort'
 import { FakePlayer } from './fake-player.svelte'
 
 /** the package's own files, as the view would fetch them */
@@ -20,6 +21,7 @@ const files = () =>
   )
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
 const total = catalog.pieces.length.toLocaleString('en')
+const popular = sortPieces(catalog, catalog.pieces, 'popularity', 'en')
 
 afterEach(cleanup)
 
@@ -40,9 +42,19 @@ const button = (name: string | RegExp) =>
       : name.test(b.textContent ?? ''),
   )!
 
+async function chooseSort(name: string) {
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-facet-button="sort"]')!)
+  const option = [...document.querySelectorAll<HTMLButtonElement>('.ml-popover button')].find(
+    (b) => b.textContent?.trim() === name,
+  )!
+  await fireEvent.click(option)
+}
+
 describe('library view', () => {
-  it('choosing All music shows Classical masterpieces before Background pieces', async () => {
+  it('All music starts by popularity and Default restores category order', async () => {
     await mount()
+    expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toBe('Für Elise, WoO 59')
+    await chooseSort('Default')
     await fireEvent.click(button('Classical masterpieces'))
     await waitFor(() => expect(rows().length).toBe(60))
     await fireEvent.click(button('All music'))
@@ -55,21 +67,80 @@ describe('library view', () => {
     expect(rows()[position]!.querySelector('.ml-col-style')!.textContent).toBe('Ambient')
   })
 
+  it('the sort control reorders filtered search results and keeps its choice across categories', async () => {
+    await mount()
+    await fireEvent.input(document.querySelector('input[type=search]')!, {
+      target: { value: 'Chopin' },
+    })
+    await fireEvent.click(button('Classical masterpieces'))
+    const pieces = catalog.pieces.filter((p) => catalog.authors[p.author] === 'Frédéric Chopin')
+    for (const [name, sort] of [
+      ['Length', 'length'],
+      ['Tempo', 'tempo'],
+      ['Name', 'name'],
+      ['Composer / author', 'author'],
+      ['Popularity', 'popularity'],
+    ] as const) {
+      await chooseSort(name)
+      const expected = sortPieces(catalog, pieces, sort, 'en')
+      await waitFor(() =>
+        expect(rows().map((r) => r.querySelector('.ml-name-text')!.textContent)).toEqual(
+          expected.map((p) => p.name),
+        ),
+      )
+    }
+    await chooseSort('Tempo')
+    await fireEvent.input(document.querySelector('input[type=search]')!, { target: { value: '' } })
+    await fireEvent.click(button('Genres'))
+    expect(document.querySelector('[data-facet-button="sort"]')!.textContent).toContain('Tempo')
+    const originalStyles = new Set(
+      catalog.styles.filter((s) => s.group === 'other').map((s) => s.id),
+    )
+    const expected = sortPieces(
+      catalog,
+      catalog.pieces.filter((p) => originalStyles.has(p.style)),
+      'tempo',
+      'en',
+    )
+    await waitFor(() =>
+      expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toBe(expected[0]!.name),
+    )
+  })
+
+  it('Name sorting updates when the displayed language changes', async () => {
+    const view = await mount()
+    await fireEvent.click(button('Lo-fi'))
+    await chooseSort('Name')
+    const pieces = catalog.pieces.filter((p) => p.style === 'lofi')
+    const english = rows().map((r) => r.querySelector('.ml-name-text')!.textContent)
+    await view.rerender({ lang: 'fr' })
+    const names = JSON.parse(readFileSync(join(root, 'i18n/fr.json'), 'utf8')).pieces
+    const expected = sortPieces(catalog, pieces, 'name', 'fr', names).map(
+      (p) => names[p.id]?.[0] ?? p.name,
+    )
+    expect(expected).not.toEqual(english)
+    await waitFor(() =>
+      expect(rows().map((r) => r.querySelector('.ml-name-text')!.textContent)).toEqual(expected),
+    )
+  })
+
   it('the library lists pieces with style, moods, length, BPM and author', async () => {
     await mount()
-    const first = catalog.pieces[0]!
+    const first = sortPieces(catalog, catalog.pieces, 'popularity', 'en')[0]!
     expect(count()).toBe(`${total} of ${total} pieces`)
     // rows come 60 at a time
     expect(rows().length).toBe(60)
     const row = rows()[0]!
     expect(row.querySelector('.ml-name-text')!.textContent).toBe(first.name)
-    expect(row.querySelector('.ml-col-style')!.textContent).toBe('Baroque (c. 1600–1750)')
+    expect(row.querySelector('.ml-col-style')!.textContent).toBe('Classical era (c. 1750–1820)')
     expect([...row.querySelectorAll('.ml-tag')].map((t) => t.textContent?.toLowerCase())).toEqual(
       first.moods.slice(0, 3),
     )
     const minutes = `${Math.floor(Math.round(first.seconds) / 60)}:${String(Math.round(first.seconds) % 60).padStart(2, '0')}`
     expect(row.textContent).toContain(minutes)
-    expect(row.textContent).toContain(String(first.bpm))
+    expect(row.querySelector('.ml-col-num[title]')!.textContent).toBe(
+      new Intl.NumberFormat('en').format(first.bpm),
+    )
     expect(row.querySelector('.ml-col-author')!.textContent).toBe(catalog.authors[first.author])
     expect(!!row.querySelector('.ml-loop')).toBe(first.loop)
     await fireEvent.click(button('Show more'))
@@ -197,7 +268,7 @@ describe('library view', () => {
       const pieces = catalog.pieces.filter((piece) => piece.style === style.id)
       await waitFor(() => expect(rows()).toHaveLength(Math.min(60, pieces.length)))
       expect(count()).toBe(`${pieces.length} of ${total} pieces`)
-      const first = pieces[0]!
+      const first = sortPieces(catalog, pieces, 'popularity', 'en')[0]!
       await fireEvent.click(rows()[0]!.querySelector<HTMLButtonElement>('[title^="Open a copy"]')!)
       await waitFor(() =>
         expect(onOpen).toHaveBeenLastCalledWith(
@@ -227,7 +298,7 @@ describe('library view', () => {
     await fireEvent.click(button(/^Not AI \d+$/))
     await waitFor(() => expect(rows()).toHaveLength(60))
     expect(rows()[0]!.querySelector('.ml-col-author')!.textContent).toBe(
-      catalog.authors[catalog.pieces[0]!.author],
+      catalog.authors[popular[0]!.author],
     )
     await fireEvent.click(button('Done'))
     const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
@@ -262,25 +333,25 @@ describe('library view', () => {
     const { player } = await mount()
     const [first, second] = rows()
     await fireEvent.click(first!.querySelector('.ml-play')!)
-    expect(player.calls).toEqual([catalog.pieces[0]!.id])
+    expect(player.calls).toEqual([popular[0]!.id])
     await waitFor(() =>
       expect(first!.querySelector('.ml-play')!.getAttribute('aria-label')).toBe(
-        `Stop ${catalog.pieces[0]!.name}`,
+        `Stop ${popular[0]!.name}`,
       ),
     )
-    expect(parseMusicFile(player.loaded[0]!).meta.title).toBe(catalog.pieces[0]!.name)
+    expect(parseMusicFile(player.loaded[0]!).meta.title).toBe(popular[0]!.name)
     await fireEvent.click(second!.querySelector('.ml-play')!)
-    expect(player.calls).toEqual([catalog.pieces[0]!.id, catalog.pieces[1]!.id])
+    expect(player.calls).toEqual([popular[0]!.id, popular[1]!.id])
     await waitFor(() =>
       expect(first!.querySelector('.ml-play')!.getAttribute('aria-label')).toBe(
-        `Play ${catalog.pieces[0]!.name}`,
+        `Play ${popular[0]!.name}`,
       ),
     )
   })
 
   it('Open hands a copy of the piece to the host', async () => {
     const { onOpen } = await mount()
-    const piece = catalog.pieces[3]!
+    const piece = popular[3]!
     await fireEvent.click(rows()[3]!.querySelector('.ml-open')!)
     await waitFor(() => expect(onOpen).toHaveBeenCalledTimes(1))
     const given = onOpen.mock.calls[0]![0] as { id: string; name: string; text: string }

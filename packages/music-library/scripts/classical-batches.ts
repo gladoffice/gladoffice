@@ -5,7 +5,12 @@ import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
 import { checkScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import type { ClassicalPeriod } from '../src/catalog'
-import { CLASSICAL_SOURCE, type ClassicalMeta, type ReadyEncodingReview } from './classical'
+import {
+  CLASSICAL_SOURCE,
+  classicalMetas,
+  type ClassicalMeta,
+  type ReadyEncodingReview,
+} from './classical'
 import { PACKAGE } from './names'
 
 type Batch = 'top200' | 'top500'
@@ -119,6 +124,7 @@ function titleOf(work: string): string {
 export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<Batch, number>> {
   const formatting = { ...(await resolveConfig(join(PACKAGE, 'package.json'))), parser: 'json' }
   const counts = { top200: 0, top500: 0 }
+  const popularity = new Map(classicalMetas().map((meta) => [meta.id, meta.popularity]))
   for (const batch of ['top200', 'top500'] as const) {
     const rows = JSON.parse(readFileSync(join(source, batch, 'list.json'), 'utf8'))
       .pieces as BatchPiece[]
@@ -138,6 +144,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
       }
       const meta: ClassicalMeta = {
         id,
+        popularity: popularity.get(id),
         name: titleOf(row.work),
         work: row.work,
         composer: row.composer,

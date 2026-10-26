@@ -153,6 +153,13 @@ export function addClassical(
   const styles = classicalStyles(catalog.styles, metas)
   const ready: { meta: ClassicalMeta; doc: MusicDoc; composer: string }[] = []
   for (const meta of metas) {
+    if (
+      typeof meta.popularity !== 'number' ||
+      !Number.isInteger(meta.popularity) ||
+      meta.popularity < 0 ||
+      meta.popularity > 100
+    )
+      throw new Error(`${meta.id}: popularity must be an integer from 0 to 100`)
     if (!meta.id.startsWith('classical-')) throw new Error(`${meta.id}: ids start with classical-`)
     if (taken.has(meta.name.trim().toLowerCase()))
       throw new Error(`${meta.id}: the name "${meta.name}" is taken`)

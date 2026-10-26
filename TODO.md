@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Translate the seven music-library sort labels into the 19 translated UI languages and regenerate zh-TW (2026-10-26) — spec: docs/spec/music-library.md
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -21,7 +22,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Music library sort (Default, Popularity, Name, Composer, Length, Tempo; All music opens by Popularity) and popularity scores for the 232 classical pieces (Codex Sol, feat/music-library-sort) (2026-10-26)
 - [ ] Drop the old .gladoffice format; Home card format order per owner; .tsv and .midi save back, .midi hidden from the bubble (chore/drop-gladoffice) (2026-10-26)
 - [ ] Remove Jev completely (code, settings, desktop, CLI/MCP, site pages, specs) (owner, chore/drop-jev) (2026-10-26)
 
@@ -59,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] Home's hidden-items dropdown opens and closes with the language menu's pop motion through one shared `menu-pop` rule in topbar.css; reduced motion is immediate (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] Hiding a Home card, section or the install hint shrinks it into the Hidden pill while the rest slides to close the gap; restoring grows it back out (350 ms View Transition, immediate without support or with reduced motion); queued E2E: `the Design card opens a 1080 × 1080 design at once`, `Shell phone new designs and save formats remain usable`, `Home hover menus stay beside their buttons during diagonal pointer travel`, `Home descriptions use the full card content width below the title row`, `Home card library buttons open their template categories and return with Back`, `e2e/web/topbar-motion.spec.ts` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] Repair 28 template export layouts: 1,108 translation findings cleared; all 199 source/shipped variants fit at 1280/768/390 (1,812 page/viewport checks), including the three ar/he direction cases; copy and base type sizes unchanged (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-5.md
+- [x] Music library: six sort options with Popularity on first open; 232 individually scored classical pieces, AI originals at zero, CLI/MCP sorting (2026-10-26) — spec: docs/spec/music-library.md — report: packages/music-library/reports/popularity.md
 - [x] Idle-machine Lighthouse release measurement: three runs per page/preset with converter; desktop performance 95–100, mobile 70–94, accessibility/best practices/SEO at least 96; removed format-bubble layout reads and closed-palette DOM; remaining mobile startup work listed separately (2026-10-26) — spec: docs/spec/quality.md
 - [x] Music idle-machine synth speed re-run: 82 speed checks pass unchanged limits, 71.18 s full render median 592 ms, one-bar edit median 37 ms, Canon Play median 33 ms; no regression (2026-10-26) — spec: docs/spec/music.md
 - [x] Package C from the end: 58 templates made by local Codex Sol 6.1 xhigh (14 + 44 resumed after the 07:10 stop), batch-checked and fixed (validate and critique clean; batch looks/parallax quotas short); Dot skips these 58 (2026-10-26) — branch: feat/codex-c

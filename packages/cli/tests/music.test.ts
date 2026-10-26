@@ -439,6 +439,27 @@ describe('music command', () => {
     expect(missing.json().error).toBe('target_not_found')
   })
 
+  it('music search sorts the real catalogue and rejects an unknown sort', async () => {
+    const dir = tempDir()
+    const popular = await cli(['music', 'search', '--sort', 'popularity', '--limit', '3'], dir)
+    expect(popular.code, popular.stdout).toBe(0)
+    expect(popular.json().detail.pieces[0]).toMatchObject({
+      id: 'classical-beethoven-fur-elise',
+      popularity: 100,
+    })
+    const slow = await cli(['music', 'search', 'Chopin', '--sort', 'tempo', '--limit', '200'], dir)
+    expect(slow.code, slow.stdout).toBe(0)
+    const bpms = slow.json().detail.pieces.map((p: { bpm: number }) => p.bpm)
+    expect(bpms.length).toBeGreaterThan(10)
+    expect(bpms).toEqual([...bpms].sort((a, b) => a - b))
+    const bad = await cli(['music', 'search', '--sort', 'random'], dir)
+    expect(bad.code).toBe(1)
+    expect(bad.json()).toMatchObject({
+      error: 'invalid_argument',
+      suggestion: expect.stringContaining('popularity'),
+    })
+  })
+
   it('music search finds library pieces by words and facets', async () => {
     const dir = tempDir()
     const r = await cli(['music', 'search', 'Irish', '--limit', '3'], dir)
