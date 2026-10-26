@@ -13,7 +13,7 @@ import {
   timeline,
   type MusicDoc,
 } from '@gladoffice/music-core'
-import type { LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
+import type { LibraryCatalog, LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
 import { CLASSICAL_PERIODS, STYLE_GROUPS } from '../src/catalog'
 import { PLACELESS_WORLD_STYLES, STYLE_PLACES, slug } from '../src/places'
 
@@ -157,26 +157,31 @@ export interface Dropped {
   chords: number
 }
 
+/** The first of `others` the piece is too close to (melody ≥ 0.15 or chords ≥ 0.5). */
+function tooClose(
+  piece: { id: string; print: Fingerprint },
+  others: readonly { id: string; print: Fingerprint }[],
+): Dropped | undefined {
+  for (const other of others) {
+    const melody = jaccard(piece.print.melody, other.print.melody)
+    const chords = jaccard(piece.print.chords, other.print.chords)
+    if (melody >= MELODY_SIMILAR || chords >= CHORDS_SIMILAR)
+      return { id: piece.id, like: other.id, melody, chords }
+  }
+}
+
 /**
  * Within a style, in id order, a piece too close to one already kept is dropped (melody
- * ≥ 0.15 or chords ≥ 0.5).
+ * ≥ 0.15 or chords ≥ 0.5). `kept` seeds the pieces already kept, per style.
  */
 export function nearDuplicates(
   pieces: readonly { id: string; style: string; print: Fingerprint }[],
+  kept = new Map<string, { id: string; print: Fingerprint }[]>(),
 ): Dropped[] {
-  const kept = new Map<string, { id: string; print: Fingerprint }[]>()
   const dropped: Dropped[] = []
   for (const piece of [...pieces].sort((a, b) => a.id.localeCompare(b.id))) {
     const same = kept.get(piece.style) ?? []
-    let match: Dropped | undefined
-    for (const other of same) {
-      const melody = jaccard(piece.print.melody, other.print.melody)
-      const chords = jaccard(piece.print.chords, other.print.chords)
-      if (melody >= MELODY_SIMILAR || chords >= CHORDS_SIMILAR) {
-        match = { id: piece.id, like: other.id, melody, chords }
-        break
-      }
-    }
+    const match = tooClose(piece, same)
     if (match) dropped.push(match)
     else kept.set(piece.style, [...same, piece])
   }
@@ -305,6 +310,95 @@ export function pieceEntry(
     meter: doc.global.timeSig.join('/'),
     bytes,
     ...(collectionOf(doc) ? { collection: collectionOf(doc) } : {}),
+  }
+}
+
+/** A piece of a job that passed the gate, with its author's name. */
+export interface AddedPiece {
+  meta: PieceMeta
+  doc: MusicDoc
+  author: string
+}
+type CatalogLists = Pick<LibraryCatalog, 'authors' | 'styles' | 'pieces'>
+
+/**
+ * Import's `--add` (Adding jobs): the pieces of some jobs join the library as it stands.
+ * Near-duplicates of a library piece of their style (or of an added piece earlier in id
+ * order) are dropped; a name another piece has is an error; a piece already in the
+ * library under its id is replaced. Every other piece keeps its entry and description.
+ */
+export function addPieces(
+  index: { catalog: CatalogLists; descriptions: Record<string, string> },
+  libraryDoc: (id: string) => MusicDoc,
+  added: readonly AddedPiece[],
+  definitions: ReadonlyMap<string, StyleDefinition>,
+): {
+  catalog: CatalogLists
+  descriptions: Record<string, string>
+  files: { id: string; bytes: Uint8Array }[]
+  dropped: Dropped[]
+} {
+  const ids = new Set(added.map(({ meta }) => meta.id))
+  const others = index.catalog.pieces.filter((piece) => !ids.has(piece.id))
+  const styles = new Set(added.map(({ meta }) => meta.style))
+  const kept = new Map<string, { id: string; print: Fingerprint }[]>()
+  for (const piece of others)
+    if (styles.has(piece.style))
+      kept.set(piece.style, [
+        ...(kept.get(piece.style) ?? []),
+        { id: piece.id, print: fingerprint(libraryDoc(piece.id)) },
+      ])
+  const dropped = nearDuplicates(
+    added.map(({ meta, doc }) => ({ id: meta.id, style: meta.style, print: fingerprint(doc) })),
+    kept,
+  )
+  const gone = new Set(dropped.map((entry) => entry.id))
+  const taking = added
+    .filter(({ meta }) => !gone.has(meta.id))
+    .sort((a, b) => a.meta.id.localeCompare(b.meta.id))
+  const taken = new Set(others.map((piece) => nameKey(piece.name)))
+  for (const { meta } of taking) {
+    if (taken.has(nameKey(meta.name)))
+      throw new Error(`${meta.id}: the name "${meta.name.trim()}" is taken`)
+    taken.add(nameKey(meta.name))
+  }
+  const authors = [
+    ...new Set([...index.catalog.authors, ...taking.map(({ author }) => author)]),
+  ].sort()
+  const pieces: LibraryPiece[] = others.map((piece) => ({
+    ...piece,
+    author: authors.indexOf(index.catalog.authors[piece.author]!),
+  }))
+  const descriptions: Record<string, string> = {}
+  for (const piece of others) descriptions[piece.id] = index.descriptions[piece.id] ?? ''
+  const files: { id: string; bytes: Uint8Array }[] = []
+  for (const { meta, doc, author } of taking) {
+    const name = meta.name.trim()
+    const bytes = libraryFile(doc, name, author)
+    files.push({ id: meta.id, bytes })
+    pieces.push(
+      pieceEntry(
+        { ...doc, meta: { ...doc.meta, title: name } },
+        meta,
+        authors.indexOf(author),
+        bytes.length,
+      ),
+    )
+    descriptions[meta.id] = meta.description.trim()
+  }
+  const known = new Set(index.catalog.styles.map((style) => style.id))
+  const newStyles = [...new Set(taking.map(({ meta }) => meta.style))]
+    .filter((id) => !known.has(id))
+    .map((id) => {
+      const definition = definitions.get(id)
+      if (!definition) throw new Error(`Style ${id} has no definition`)
+      return styleEntry(definition)
+    })
+  return {
+    catalog: { authors, styles: sortStyles([...index.catalog.styles, ...newStyles]), pieces },
+    descriptions,
+    files,
+    dropped,
   }
 }
 

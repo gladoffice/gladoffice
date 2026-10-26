@@ -2,22 +2,24 @@
 /**
  * The music library import (docs/spec/music-library.md, Import):
  *
- *   bun scripts/import.ts [--source <dir>]
+ *   bun scripts/import.ts [--source <dir>] [--add <job>[,<job>…]]
  *
  * Reads the generator's output, keeps the pieces that pass the gate, drops near-duplicates,
  * renames duplicate names, and rewrites the generated files in `library/`: the normalised pieces, the
  * catalogue, the search data and the names files of the current translations. The same
  * input gives the same bytes. Prints what it took, dropped and renamed, counts per style
- * and instrument, and the sizes.
+ * and instrument, and the sizes. With `--add`, only the named jobs' pieces join the library
+ * as it stands (Adding jobs); every other piece stays as it is.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import type { MusicDoc } from '@gladoffice/music-core'
+import { parseMusicFile } from '@gladoffice/music-core'
 import type { LibraryPiece } from '../src/catalog'
 import { pieceFile } from '../src/catalog'
 import { LIBRARY_BUDGETS } from './budgets.mjs'
 import {
+  addPieces,
   authorName,
   fingerprint,
   gateReason,
@@ -27,6 +29,7 @@ import {
   renameDuplicates,
   sortStyles,
   styleEntry,
+  type AddedPiece,
   type PieceMeta,
   type PieceReport,
   type StyleDefinition,
@@ -36,30 +39,20 @@ import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
 
 const DEFAULT_SOURCE = '../music-library'
-const STYLE_FILES = ['styles.json', 'styles-2.json', 'styles-3.json']
+const STYLE_FILES = ['styles.json', 'styles-2.json', 'styles-3.json', 'styles-4.json']
 
 const readJson = <T>(path: string): T | undefined =>
   existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : undefined
 
 const kib = (bytes: number) => `${(bytes / 1024).toFixed(1)} KiB`
 
-function main(): void {
-  const args = process.argv.slice(2)
-  const at = args.indexOf('--source')
-  const source = at >= 0 ? args[at + 1]! : DEFAULT_SOURCE
-  const out = join(source, 'out')
-
-  const definitions = new Map<string, StyleDefinition>()
-  for (const file of STYLE_FILES)
-    for (const style of readJson<StyleDefinition[]>(join(source, file)) ?? [])
-      definitions.set(style.id, style)
-
-  // 1. the gate
+/** Step 1, the gate, over some jobs of the generator's output (2. the author). */
+function readJobs(out: string, jobs: string[], definitions: Map<string, StyleDefinition>) {
   const failing: { id: string; reason: string }[] = []
   const notes: string[] = []
-  const passed: { meta: PieceMeta; doc: MusicDoc; author: string }[] = []
+  const passed: AddedPiece[] = []
   const seen = new Set<string>()
-  for (const job of readdirSync(out).sort()) {
+  for (const job of jobs) {
     const folder = join(out, job)
     const model = existsSync(join(folder, 'MODEL'))
       ? readFileSync(join(folder, 'MODEL'), 'utf8').trim()
@@ -94,6 +87,64 @@ function main(): void {
       })
     }
   }
+  return { failing, notes, passed }
+}
+
+function readDefinitions(source: string): Map<string, StyleDefinition> {
+  const definitions = new Map<string, StyleDefinition>()
+  for (const file of STYLE_FILES)
+    for (const style of readJson<StyleDefinition[]>(join(source, file)) ?? [])
+      definitions.set(style.id, style)
+  return definitions
+}
+
+/** `--add`: the named jobs' pieces join the library as it stands (Adding jobs). */
+function add(source: string, jobs: string[]): void {
+  const library = join(PACKAGE, 'library')
+  for (const job of jobs)
+    if (!existsSync(join(source, 'out', job))) throw new Error(`No job ${job} in ${source}/out`)
+  const definitions = readDefinitions(source)
+  const { failing, notes, passed } = readJobs(join(source, 'out'), jobs, definitions)
+  const result = addPieces(
+    readIndex(library),
+    (id) => parseMusicFile(readFileSync(join(library, pieceFile(id)))),
+    passed,
+    definitions,
+  )
+  for (const { id, bytes } of result.files) writeFileSync(join(library, pieceFile(id)), bytes)
+  const sizes = writeIndex(result.catalog, result.descriptions, library)
+  console.log(`Source: ${source}; jobs ${jobs.join(', ')}`)
+  console.log(
+    `Added ${result.files.length}: ${result.files.map((f) => f.id).join(', ') || 'none'}; dropped ${failing.length} failing, ${result.dropped.length} near-duplicates.`,
+  )
+  for (const note of notes) console.log(`  note ${note}`)
+  for (const entry of failing) console.log(`  failing ${entry.id}: ${entry.reason}`)
+  for (const entry of result.dropped)
+    console.log(
+      `  near-duplicate ${entry.id} of ${entry.like}: melody ${entry.melody.toFixed(2)}, chords ${entry.chords.toFixed(2)}`,
+    )
+  console.log(
+    `Library: ${result.catalog.pieces.length} pieces, ${result.catalog.styles.length} styles; catalog.json ${kib(sizes.catalog.brotli)} Brotli, search.json ${kib(sizes.search.brotli)} Brotli.`,
+  )
+  if (
+    failing.length ||
+    sizes.catalog.brotli > LIBRARY_BUDGETS.catalog ||
+    sizes.search.brotli > LIBRARY_BUDGETS.search
+  )
+    process.exitCode = 1
+}
+
+function main(): void {
+  const args = process.argv.slice(2)
+  const at = args.indexOf('--source')
+  const source = at >= 0 ? args[at + 1]! : DEFAULT_SOURCE
+  const out = join(source, 'out')
+  const adding = args.indexOf('--add')
+  if (adding >= 0) return add(source, args[adding + 1]!.split(','))
+
+  const definitions = readDefinitions(source)
+  // 1. the gate
+  const { failing, notes, passed } = readJobs(out, readdirSync(out).sort(), definitions)
 
   // 3. near-duplicates within a style
   const dropped = nearDuplicates(

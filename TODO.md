@@ -31,7 +31,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Two library pieces composed by Claude Opus 5.5 xhigh: rock / indie pop and a playful children's tune, as new styles (feat/claude-music) (2026-10-26)
 - [ ] Benthica fidelity: depth gauge, depth ruler, text under the header, sonar line, plus a fresh section-by-section comparison (Codex, fix/benthica-fidelity) (2026-10-26)
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
@@ -60,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Done
 
 - [x] Music library: imported 231 ready-encoded classical pieces (top200 144, top500 87), kept the Canon (232 total), five exclusive period subcategories and all UI languages; existing conversion issues remain recorded for owner listening (2026-10-26) — spec: docs/spec/music-library.md
+- [x] Music library: two new Genres styles, Rock and indie pop (`rock-indie`) and Children's (`kids`), each with an original piece by Claude Opus 5.5 xhigh ("Sunburst Sprint", 2:13; "Jellybean Jamboree", 1:39), added with `import.ts --add` (the library as it stands, no re-import); style labels translated in all 19 languages, piece names and descriptions in fr/zh/es/ja/ko, zh-TW generated (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: classical rows show the composer once and keep the public-domain source summary in the name tooltip (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: the Author facet discovers model names, groups human composers under Not AI, and combines counted selections with search and other filters; labels in all 21 languages (2026-10-26) — spec: docs/spec/music-library.md
 - [x] Music library: Classical masterpieces is an exclusive top-level category with separate period style ids, unchanged original style names and parent paths wherever names could be confused (2026-10-26) — spec: docs/spec/music-library.md

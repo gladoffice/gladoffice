@@ -327,6 +327,8 @@ export default {
   'style_gospel-organ': 'Госпел и орган',
   style_holiday: 'Праздничная музыка',
   style_suspense: 'Саспенс',
+  'style_rock-indie': 'Рок и инди-поп',
+  style_kids: 'Детская музыка',
   'style_game-adventure': 'Фэнтези-приключения (игры)',
   'style_game-battle': 'Бои и экшен (игры)',
   'style_game-puzzle': 'Казуальные игры и головоломки',

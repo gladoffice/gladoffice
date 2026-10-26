@@ -327,6 +327,8 @@ export default {
   'style_gospel-organ': 'גוספל ועוגב',
   style_holiday: 'חגים',
   style_suspense: 'מתח',
+  'style_rock-indie': 'רוק ואינדי פופ',
+  style_kids: 'לילדים',
   'style_game-adventure': 'הרפתקת פנטזיה (משחק)',
   'style_game-battle': 'קרבות ואקשן (משחק)',
   'style_game-puzzle': 'קז׳ואל ופאזלים (משחק)',

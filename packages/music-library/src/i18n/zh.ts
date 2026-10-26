@@ -327,6 +327,8 @@ export default {
   'style_gospel-organ': '福音与风琴',
   style_holiday: '节日音乐',
   style_suspense: '悬疑',
+  'style_rock-indie': '摇滚与独立流行',
+  style_kids: '儿童音乐',
   'style_game-adventure': '奇幻冒险（游戏）',
   'style_game-battle': '战斗动作（游戏）',
   'style_game-puzzle': '休闲益智（游戏）',

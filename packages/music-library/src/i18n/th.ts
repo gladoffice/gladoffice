@@ -327,6 +327,8 @@ export default {
   'style_gospel-organ': 'กอสเปลและออร์แกน',
   style_holiday: 'เพลงเทศกาล',
   style_suspense: 'ลุ้นระทึก',
+  'style_rock-indie': 'ร็อกและอินดี้ป็อป',
+  style_kids: 'เพลงเด็ก',
   'style_game-adventure': 'ผจญภัยแฟนตาซี (เกม)',
   'style_game-battle': 'ต่อสู้และแอ็กชัน (เกม)',
   'style_game-puzzle': 'แคชชวลและไขปริศนา (เกม)',

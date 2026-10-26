@@ -327,6 +327,8 @@ export default {
   'style_gospel-organ': 'Gospel dan organ',
   style_holiday: 'Liburan',
   style_suspense: 'Ketegangan',
+  'style_rock-indie': 'Rock dan indie pop',
+  style_kids: 'Musik anak',
   'style_game-adventure': 'Petualangan fantasi (game)',
   'style_game-battle': 'Pertempuran dan aksi (game)',
   'style_game-puzzle': 'Kasual dan teka-teki (game)',

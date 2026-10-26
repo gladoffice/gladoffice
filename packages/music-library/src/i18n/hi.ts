@@ -327,6 +327,8 @@ export default {
   'style_gospel-organ': 'गॉस्पेल और ऑर्गन',
   style_holiday: 'त्योहारी',
   style_suspense: 'सस्पेंस',
+  'style_rock-indie': 'रॉक और इंडी पॉप',
+  style_kids: 'बच्चों का संगीत',
   'style_game-adventure': 'फ़ैंटेसी एडवेंचर (गेम)',
   'style_game-battle': 'लड़ाई और एक्शन (गेम)',
   'style_game-puzzle': 'कैज़ुअल और पज़ल (गेम)',
