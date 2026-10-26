@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: MIT
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { brotliCompress, constants } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE_NAME_LANGS } from '../scripts/translations-core.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL } from '../scripts/shelf-core.mjs'
-import { CATALOGUE_BUDGETS, categoryFileBudget, splitLexicon } from '../scripts/catalog-files.mjs'
+import {
+  CATALOGUE_BUDGETS,
+  categoryFileBudget,
+  readNames,
+  splitLexicon,
+} from '../scripts/catalog-files.mjs'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url))
 const brotli = promisify(brotliCompress)
@@ -183,6 +189,21 @@ it(
       }
   },
 )
+
+it('catalogue rebuilds read back the names files, so the shelf keeps its names', () => {
+  // build-lexicon.mjs rewrites shelf.json from the catalogue alone: without the names
+  // files its cards lose their zh-TW, es, ja and ko names
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  const names = readNames(root)
+  expect(Object.keys(names).sort()).toEqual([...CATALOGUE_NAME_LANGS].sort())
+  for (const lang of CATALOGUE_NAME_LANGS)
+    for (const category of SHELF_CATEGORIES) {
+      const file = new URL(`./catalog/${category}.${lang}.json`, import.meta.url)
+      if (!existsSync(file)) continue
+      for (const [id, name] of Object.entries(JSON.parse(readFileSync(file, 'utf8'))))
+        expect(names[lang]![id], `${lang} ${id}`).toBe(name)
+    }
+})
 
 it('Home shelf candidates carry only what a card needs', () => {
   const candidates = json('./shelf.json') as Meta[]

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, shelfPool } from './shelf-core.mjs'
+import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
 
 /**
  * docs/spec/quality.md (Budgets): Brotli (quality 11) ceilings, in bytes, of the files the
@@ -78,6 +79,21 @@ export function readCatalog(root) {
       .flatMap((file) => JSON.parse(readFileSync(join(root, 'src/catalog', file), 'utf8')))
       .sort((a, b) => (a.id < b.id ? -1 : 1))
   )
+}
+
+/**
+ * The names files `writeCatalog` wrote, read back: language → template id → name, for
+ * CATALOGUE_NAME_LANGS. Builds that rewrite the catalogue from `readCatalog`
+ * (build-lexicon.mjs) pass them on, so the shelf keeps its translated names.
+ */
+export function readNames(root) {
+  const names = Object.fromEntries(CATALOGUE_NAME_LANGS.map((lang) => [lang, {}]))
+  for (const file of readdirSync(join(root, 'src/catalog'))) {
+    const lang = /^[a-z-]+\.([a-zA-Z-]+)\.json$/.exec(file)?.[1]
+    if (lang && names[lang])
+      Object.assign(names[lang], JSON.parse(readFileSync(join(root, 'src/catalog', file), 'utf8')))
+  }
+  return names
 }
 
 /**

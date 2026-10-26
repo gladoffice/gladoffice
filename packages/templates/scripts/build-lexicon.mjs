@@ -93,7 +93,7 @@ export function buildLexicon() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { readCatalog, writeCatalog } = await import('./catalog-files.mjs')
+  const { readCatalog, readNames, writeCatalog } = await import('./catalog-files.mjs')
   const root = join(here, '..')
   const metas = readCatalog(root)
   const extras = Object.assign(
@@ -103,7 +103,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         JSON.parse(readFileSync(join(root, 'src/search', `${category}.json`), 'utf8')).extras,
     ),
   )
-  writeCatalog(root, metas, extras, buildLexicon())
+  writeCatalog(root, metas, extras, buildLexicon(), readNames(root))
   const { writeLookLabels } = await import('./style-names.mjs')
   writeLookLabels(root)
 }
