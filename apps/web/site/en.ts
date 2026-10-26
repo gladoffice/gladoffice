@@ -74,12 +74,11 @@ export const en = {
     'The slide sound effects ship no audio files: each is synthesized from a recipe (Apache-2.0 code). Some recipes were analysed from reference recordings that do not ship; see “Sound effects analysed from recordings” in {assets}.',
   musicExports:
     'Music and sounds you export or put in your decks are your works under the additional permission above. This includes MP3, WAV, FLAC, M4A, PDF/PNG/SVG scores and videos.',
-  builtOnHeading: 'Built on',
+  builtOnHeading: 'Built on and source code',
   builtOnText:
     'Thank you to GenOffice (Apache-2.0, by Genspark) for the document, sheet and slide engines.',
   enginesText:
     'GladOffice is built with Svelte and also uses these main third-party engines and libraries, among others: Tiptap and ProseMirror (Docs); Univer, IronCalc and Calamine (Sheets); PDFium, PDF.js, pdf-lib, Tesseract and QuickJS (PDF); CodeMirror, marked, KaTeX and Mermaid (Code & Text); VexFlow and tonal (Music); Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video). Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
-  sourceOffersHeading: 'Source offers',
   mtxText:
     'The MicroType Express (MTX) decoder is under MPL-2.0. Its source is in the repository at {mtx}.',
   trademarksHeading: 'Statement',

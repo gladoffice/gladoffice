@@ -177,7 +177,6 @@ function renderPage(
             h2('builtOnHeading'),
             p(text('builtOnText')),
             p(text('enginesText', { notice, notices })),
-            h2('sourceOffersHeading'),
             p(text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') })),
             p(
               text('converterText', {

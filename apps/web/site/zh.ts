@@ -70,11 +70,10 @@ export default {
     '幻灯片音效均不附带音频文件，每种都由配方合成，配方代码采用Apache-2.0许可证。部分配方通过分析参考录音得出，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
   musicExports:
     '你导出或放入幻灯片的音乐和音效属于你的作品，适用上述额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
-  builtOnHeading: '所用项目',
+  builtOnHeading: '所用项目与源代码',
   builtOnText: '感谢Genspark的GenOffice（Apache-2.0）提供文档、表格和幻灯片引擎。',
   enginesText:
     'GladOffice基于Svelte构建，并使用以下主要的第三方引擎和库（不限于此）：Tiptap和ProseMirror（文档）；Univer、IronCalc和Calamine（表格）；PDFium、PDF.js、pdf-lib、Tesseract和QuickJS（PDF）；CodeMirror、marked、KaTeX和Mermaid（代码与文本）；VexFlow和tonal（音乐）；Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）。其许可证和署名见{notices}，其他致谢见{notice}。',
-  sourceOffersHeading: '源代码获取',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',
   trademarksText:

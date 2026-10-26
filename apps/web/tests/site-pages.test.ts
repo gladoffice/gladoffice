@@ -168,7 +168,7 @@ describe('site pages', () => {
       expect(html, file).toContain(
         `<meta name="description" content="${strings.licensesDescription}">`,
       )
-      expect(html.match(/<h2>/g), file).toHaveLength(12)
+      expect(html.match(/<h2>/g), file).toHaveLength(11)
       for (const label of [
         'MIT',
         'CC0 1.0',
