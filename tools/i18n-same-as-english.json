@@ -58,7 +58,23 @@
   "apps/music/src/i18n|exportFlac": ["it"],
   "apps/music/src/i18n|exportGroup": ["cs"],
   "apps/music/src/i18n|exportM4a": [
-    "ko", "fr", "de", "es", "pt", "it", "nl", "pl", "cs", "ru", "ar", "he", "hi", "th", "vi", "id", "ms"
+    "ko",
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "ru",
+    "ar",
+    "he",
+    "hi",
+    "th",
+    "vi",
+    "id",
+    "ms"
   ],
   "apps/music/src/i18n|exportMidi": "*",
   "apps/music/src/i18n|exportMp3": "*",
@@ -1932,6 +1948,18 @@
   "packages/music-library/src/i18n|region_global": ["de", "es", "pt", "id", "ms"],
   "packages/music-library/src/i18n|region_oceania": ["pt", "it", "pl", "ms"],
   "packages/music-library/src/i18n|regionPeople_global": ["fr", "de"],
+  "packages/music-library/src/i18n|sort_name": ["de"],
+  "packages/music-library/src/i18n|sort_tempo": [
+    "fr",
+    "de",
+    "es",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "id",
+    "ms"
+  ],
   "packages/music-library/src/i18n|style_ambient": [
     "fr",
     "de",
