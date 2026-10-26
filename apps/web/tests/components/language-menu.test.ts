@@ -4,14 +4,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fireEvent } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
+import { LANGS } from '@gladoffice/i18n'
 
 const change = vi.hoisted(() => vi.fn(async () => {}))
-vi.mock('../../src/i18n/runtime.svelte', () => ({
-  t: (key: string) => key,
-  currentLang: () => 'en',
-}))
-vi.mock('../../src/lib/language-switch', () => ({ changeLanguage: change }))
-
 const { default: LanguageMenu } = await import('../../src/components/LanguageMenu.svelte')
 
 let component: ReturnType<typeof mount> | undefined
@@ -22,7 +17,15 @@ beforeEach(() => {
   document.body.append(outside)
   const target = document.createElement('div')
   document.body.append(target)
-  component = mount(LanguageMenu, { target })
+  component = mount(LanguageMenu, {
+    target,
+    props: {
+      lang: 'en',
+      languages: LANGS.map((code) => ({ code, href: '#/home' })),
+      label: 'Language',
+      onChoose: change,
+    },
+  })
   flushSync()
   button = target.querySelector<HTMLButtonElement>('#language-button')!
 })

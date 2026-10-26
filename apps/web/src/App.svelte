@@ -25,7 +25,7 @@
   import AboutDialog from './components/AboutDialog.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
   import CommandPalette from './components/CommandPalette.svelte'
-  import { ui } from './lib/ui.svelte'
+  import { followDialogRoute, ui } from './lib/ui.svelte'
   import { followMusicLibraryRoute, musicLibrary } from './lib/music-library.svelte'
   import { pageBridge } from './lib/page-bridge.svelte'
   import type { ShellToEditor } from './protocol'
@@ -99,6 +99,10 @@
   /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
   function followHash(): void {
     const route = readHashRoute(location.hash)
+    if (followDialogRoute(route)) {
+      activate('home', false)
+      return
+    }
     // the music library shows over whatever is in front (docs/spec/music-library.md, Shell)
     if (followMusicLibraryRoute(route, `#/${workspace.active}`)) return
     // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)

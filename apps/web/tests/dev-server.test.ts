@@ -28,7 +28,8 @@ async function fixture() {
   symlinkSync(resolve(repo, 'packages'), resolve(base, 'packages'), 'junction')
   symlinkSync(resolve(repo, 'apps/web/src'), resolve(root, 'src'), 'junction')
   cpSync(resolve(repo, 'apps/web/site'), resolve(root, 'site'), { recursive: true })
-  cpSync(resolve(repo, 'apps/web/config/site-pages.ts'), resolve(root, 'config/site-pages.ts'))
+  for (const file of ['site-pages.ts', 'topbar-renderer.ts'])
+    cpSync(resolve(repo, `apps/web/config/${file}`), resolve(root, `config/${file}`))
   server = await createServer({
     configFile: false,
     root,

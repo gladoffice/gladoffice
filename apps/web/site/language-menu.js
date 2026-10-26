@@ -2,9 +2,16 @@
 /* global document, window */
 // Enhance the native disclosure with Home's hover and keyboard behaviour.
 ;(() => {
+  document.addEventListener('keydown', (event) => {
+    if (event.key === ' ' && event.target.matches('a[role="button"]')) {
+      event.preventDefault()
+      event.target.click()
+    }
+  })
   const menu = document.querySelector('.language-menu')
   const button = menu.querySelector('summary')
   const links = [...menu.querySelectorAll('.language-list a')]
+  menu.addEventListener('toggle', () => button.setAttribute('aria-expanded', String(menu.open)))
   let pointer = 'mouse'
   let returning = false
   let closeTimer

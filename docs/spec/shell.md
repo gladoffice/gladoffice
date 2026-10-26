@@ -27,6 +27,13 @@ From the start of the line to the end:
 
 In right-to-left languages the order mirrors.
 
+Home and the static About, Privacy, Licences and 404 pages use the same
+`TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
+links and live actions; the app header supplies tabs and connection/agent controls.
+Static links `#/ai-settings` and `#/about` activate Home and open the requested
+dialog on initial load or hash navigation. Ordinary app actions stay unchanged.
+Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars match Home controls and open AI settings and About in the app`.
+
 - **Brand colours** (the logo kit, tokens in `packages/ui/src/tokens.css` and the
   shell's `styles.css`). One brand blue, `#3276CD`, is the shell's accent (selected
   tab, primary buttons including Home's Open, links, focus rings; white text 4.56:1;

@@ -52,8 +52,8 @@ test('About, Privacy and Licences open in English, Chinese and Traditional Chine
   await page.locator('.language-button').click()
   await page.getByRole('link', { name: '简体中文' }).click()
   await expect(page).toHaveURL(/\/zh\/about(?:\.html)?$/)
-  await page.locator('.site-logo').click()
-  await expect(page.getByRole('button', { name: /GladOffice/ }).first()).toBeVisible()
+  await page.locator('.brand').click()
+  await expect(page.locator('header .brand')).toBeVisible()
   expect(
     requests.filter((url) => !url.startsWith('data:') && new URL(url).origin !== origin),
   ).toEqual([])
@@ -342,14 +342,16 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
         for (const path of ['/about', '/zh/privacy', '/licenses', '/zh-TW/404.html']) {
           await page.goto(path)
           await page.locator('html').evaluate((el, dir) => el.setAttribute('dir', dir), dir)
-          const logo = (await page.locator('.site-logo').boundingBox())!
+          const logo = (await page.locator('.brand').boundingBox())!
           const tools = (await page.locator('.shell-tools').boundingBox())!
           expect(
             dir === 'ltr' ? logo.x + logo.width <= tools.x : tools.x + tools.width <= logo.x,
           ).toBe(true)
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
           for (const control of await page
-            .locator('.site-logo, .language-button, #theme-button, #github-link')
+            .locator(
+              '.brand, .language-button, #theme-button, #ai-button, #about-button, #github-link',
+            )
             .all()) {
             await expect(control).toBeVisible()
             const box = (await control.boundingBox())!
@@ -364,4 +366,44 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
       }
     }
   }
+})
+
+test('static top bars match Home controls and open AI settings and About in the app', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const controls = () =>
+    page
+      .locator(
+        'header .brand, header .language-button, header #theme-button, header #ai-button, header #about-button, header #github-link',
+      )
+      .evaluateAll((items) =>
+        items.map((item) => ({
+          name: item.getAttribute('aria-label'),
+          icon: item.querySelector('svg')?.outerHTML,
+          width: item.getBoundingClientRect().width,
+          height: item.getBoundingClientRect().height,
+        })),
+      )
+  const home = await controls()
+  expect(home).toHaveLength(6)
+  for (const path of ['/about', '/privacy', '/licenses', '/404.html']) {
+    await page.goto(path)
+    expect(await controls(), path).toEqual(home)
+    for (const [control, dialog] of [
+      ['#ai-button', '#ai-dialog'],
+      ['#about-button', '#about-dialog'],
+    ]) {
+      await page.goto(path)
+      if (path === '/privacy') await page.locator(control!).press('Space')
+      else await page.locator(control!).click()
+      await expect(page.locator(dialog!)).toBeVisible()
+      await expect(page).toHaveURL(/#\/(?:ai-settings|about)$/)
+    }
+  }
+  await page.goto('/#/home')
+  await page.evaluate(() => {
+    location.hash = '/about'
+  })
+  await expect(page.locator('#about-dialog')).toBeVisible()
 })

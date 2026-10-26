@@ -104,17 +104,6 @@ input:focus-visible {
   height: 100dvh;
   min-height: 360px;
 }
-.tab-strip {
-  align-self: stretch;
-  display: flex;
-  align-items: stretch;
-  flex: 1;
-  min-width: 0;
-  gap: 3px;
-  padding-top: 10px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
 .tab {
   position: relative;
   display: flex;
@@ -170,13 +159,6 @@ input:focus-visible {
 }
 .is-dirty .dirty-dot {
   display: block;
-}
-/* The narrowest phones have no room for every header button: the GitHub link goes, and
-   the About dialog still links the source (docs/spec/shell.md, Header). */
-@media (max-width: 380px) {
-  #github-link {
-    display: none;
-  }
 }
 .command-palette {
   width: min(560px, calc(100vw - 32px));

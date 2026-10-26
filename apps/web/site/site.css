@@ -8,6 +8,9 @@
 }
 body {
   margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg-content);
   color: var(--text);
   font-family: var(--font-ui);
@@ -34,8 +37,10 @@ main {
   margin: 0 auto;
   padding: 0 16px;
 }
-.site-controls {
-  margin-inline-start: auto;
+.site-footer {
+  margin-top: auto;
+  padding-block: 8px 20px;
+  font-size: 14px;
 }
 .site-nav {
   display: flex;
@@ -52,15 +57,12 @@ main {
 .site-nav a[aria-current='page'] {
   text-decoration: underline;
 }
-[hidden],
-#theme-button [data-icon='moon'],
-[data-theme='dark'] #theme-button [data-icon='sun'] {
+[hidden] {
   display: none;
 }
-[data-theme='dark'] #theme-button [data-icon='moon'] {
-  display: block;
-}
 main {
+  width: calc(100% - 32px);
+  margin-block: 32px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-12);

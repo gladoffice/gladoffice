@@ -12,12 +12,13 @@ import { fileURLToPath } from 'node:url'
 import { format, htmlDir, htmlLang, LANGS, type Lang } from '../../../packages/i18n/src/index'
 import type { Plugin } from 'vite'
 import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
-import { nativeLanguageNames } from '../src/language-names'
-import { githubMark, icon } from '../src/icons'
+import { render } from 'svelte/server'
+import { loadTopBar } from './topbar-renderer'
+import type { Component } from 'svelte'
+import { topBarLabels, type TopBarProps } from '../src/topbar'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
 import shellZhTW from '../src/i18n/zh-TW'
-import { gladofficeLogo } from '../src/logo'
 import { sitePagePath, type SitePage } from '../src/site-links'
 
 export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses']
@@ -152,38 +153,39 @@ function linkCredits(html: string): string {
 // hreflang: the region-neutral code, except the two Chinese scripts
 export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
 
-function languageMenu(
+function topbar(
+  component: Component<TopBarProps>,
   page: SitePage | '404',
   lang: Lang,
   langs: Lang[],
-  strings: SiteStrings,
+  version: string,
 ): string {
-  const root = lang === 'en' ? '' : '../'
-  const links = langs.map((other) => {
-    const target = `${other === 'en' ? '' : `${other}/`}${page}.html`
-    const href = page === '404' ? `/${target}` : root + target
-    const local = page === '404' ? ` data-file-href="${root}${target}"` : ''
-    return `<a href="${href}"${local} hreflang="${hreflang(other)}" lang="${htmlLang(other)}" dir="${htmlDir(other)}"${other === lang ? ' aria-current="true"' : ''}>${escape(nativeLanguageNames[other])}</a>`
-  })
-  return `<details class="language-menu">
-<summary class="icon-button language-button" aria-label="${escape(strings.otherLanguages)}" title="${escape(strings.otherLanguages)}">${icon('language')}</summary>
-<nav class="language-list" aria-label="${escape(strings.otherLanguages)}">${links.join('')}</nav>
-</details>`
-}
-
-function topbar(page: SitePage | '404', lang: Lang, langs: Lang[], strings: SiteStrings): string {
   const labels =
     { en: shellEn, zh: shellZh, 'zh-TW': shellZhTW }[lang as 'en' | 'zh' | 'zh-TW'] ?? shellEn
   const root = lang === 'en' ? '' : '../'
   const home = page === '404' ? '/' : root || './'
-  return `<header class="shell-bar site-header">
-<a class="site-logo brand" href="${home}"${fileHref(`${root}index.html`)} aria-label="${escape(strings.openApp)}">${gladofficeLogo}</a>
-<div class="shell-tools site-controls">
-${languageMenu(page, lang, langs, strings)}
-<button class="icon-button" id="theme-button" type="button" hidden data-light-label="${escape(labels.themeIsLight)}" data-dark-label="${escape(labels.themeIsDark)}" data-light-title="${escape(labels.switchToDark)}" data-dark-title="${escape(labels.switchToLight)}">${icon('sun')}${icon('moon')}</button>
-<a class="icon-button" id="github-link" href="${GITHUB}" target="_blank" rel="noopener noreferrer" aria-label="${escape(labels.github)}" title="${escape(labels.github)}">${githubMark()}</a>
-</div>
-</header>`
+  return render(component, {
+    props: {
+      labels: topBarLabels((key) => labels[key]),
+      version,
+      lang,
+      staticPage: true,
+      homeHref: home,
+      homeFileHref: `${root}index.html`,
+      aiHref: `${home}#/ai-settings`,
+      aiFileHref: `${root}index.html#/ai-settings`,
+      aboutHref: `${home}#/about`,
+      aboutFileHref: `${root}index.html#/about`,
+      languages: langs.map((code) => {
+        const target = `${code === 'en' ? '' : `${code}/`}${page}.html`
+        return {
+          code,
+          href: page === '404' ? `/${target}` : root + target,
+          fileHref: page === '404' ? root + target : undefined,
+        }
+      }),
+    },
+  }).body
 }
 
 function renderPage(
@@ -193,6 +195,7 @@ function renderPage(
   strings: SiteStrings,
   options: SiteOptions,
   css: string,
+  component: Component<TopBarProps>,
 ): string {
   const path = sitePagePath(page, lang, langs)
   const root = path.includes('/') ? '../' : ''
@@ -361,11 +364,11 @@ ${css}
 </style>
 </head>
 <body>
-${topbar(page, lang, langs, strings)}
-<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}"${fileHref(`${root}index.html`)}>${text('openApp')}</a></nav>
+${topbar(component, page, lang, langs, options.version)}
 <main>
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
+<footer class="site-footer"><nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}<a href="${root || './'}"${fileHref(`${root}index.html`)}>${text('openApp')}</a></nav></footer>
 ${inlineScript('language-menu')}
 </body>
 </html>
@@ -376,7 +379,14 @@ ${inlineScript('language-menu')}
  * The not-found page (docs/spec/site-pages.md, Not found): Cloudflare Pages serves the
  * nearest `404.html` at any depth, so its links start at the site root.
  */
-function renderNotFound(lang: Lang, langs: Lang[], strings: SiteStrings, css: string): string {
+function renderNotFound(
+  lang: Lang,
+  langs: Lang[],
+  strings: SiteStrings,
+  css: string,
+  component: Component<TopBarProps>,
+  version: string,
+): string {
   const root = lang === 'en' ? '' : '../'
   const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(strings.openApp)}</a>`
   const nav = (page: SitePage, key: SiteKey) =>
@@ -397,13 +407,13 @@ ${css}
 </style>
 </head>
 <body>
-${topbar('404', lang, langs, strings)}
-<nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}</nav>
+${topbar(component, '404', lang, langs, version)}
 <main>
 <h1>${escape(strings.notFoundTitle)}</h1>
 <p class="site-lead">${escape(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
+<footer class="site-footer"><nav class="site-nav">${nav('about', 'navAbout')}${nav('privacy', 'navPrivacy')}${nav('licenses', 'navLicenses')}${home}</nav></footer>
 ${inlineScript('language-menu')}
 </body>
 </html>
@@ -411,20 +421,22 @@ ${inlineScript('language-menu')}
 }
 
 /** the not-found page of every page language: `404.html`, `zh/404.html`, … → HTML */
-export function notFoundFiles(options: SiteOptions): Record<string, string> {
+export async function notFoundFiles(options: SiteOptions): Promise<Record<string, string>> {
+  const component = await loadTopBar()
   const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
   const langs = siteLangs(dictionaries)
   const css = style()
   return Object.fromEntries(
     langs.map((lang) => [
       lang === 'en' ? '404.html' : `${lang}/404.html`,
-      renderNotFound(lang, langs, dictionaries[lang]!, css),
+      renderNotFound(lang, langs, dictionaries[lang]!, css, component, options.version),
     ]),
   )
 }
 
 /** every page of every page language: output path (`zh/about.html`) → HTML */
-export function sitePageFiles(options: SiteOptions): Record<string, string> {
+export async function sitePageFiles(options: SiteOptions): Promise<Record<string, string>> {
+  const component = await loadTopBar()
   const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
   const langs = siteLangs(dictionaries)
   const css = style()
@@ -438,6 +450,7 @@ export function sitePageFiles(options: SiteOptions): Record<string, string> {
         dictionaries[lang]!,
         options,
         css,
+        component,
       )
   return files
 }
@@ -459,7 +472,7 @@ export function sitePages(options: SiteOptions): Plugin {
             resolve(server.config.root, 'config/site-pages.ts'),
           )) as typeof import('./site-pages')
           const file = `${pathname.slice(1).replace(/\.html$/, '')}.html`
-          const html = current.sitePageFiles(options)[file]
+          const html = (await current.sitePageFiles(options))[file]
           if (!html) return next()
           response.setHeader('Content-Type', 'text/html; charset=utf-8')
           response.end(html)
@@ -468,8 +481,8 @@ export function sitePages(options: SiteOptions): Plugin {
         }
       })
     },
-    generateBundle() {
-      const files = { ...sitePageFiles(options), ...notFoundFiles(options) }
+    async generateBundle() {
+      const files = { ...(await sitePageFiles(options)), ...(await notFoundFiles(options)) }
       for (const [fileName, source] of Object.entries(files))
         this.emitFile({ type: 'asset', fileName, source })
     },

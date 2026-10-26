@@ -6,6 +6,8 @@ import { resolve } from 'node:path'
 import { htmlDir, htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 import { JSDOM, type DOMWindow } from 'jsdom'
 import { describe, expect, it } from 'vitest'
+import { render } from 'svelte/server'
+import { loadTopBar } from '../config/topbar-renderer'
 import {
   CLOUDFLARE_PRIVACY,
   CONTACT,
@@ -34,7 +36,8 @@ function mockScheme(window: DOMWindow): void {
 }
 
 const options = { version: '1.2.3 (abc1234)', siteUrl: 'https://gladoffice.com/' }
-const files = sitePageFiles(options)
+const files = await sitePageFiles(options)
+const notFound = await notFoundFiles(options)
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 const attributes = (html: string, name: string) =>
   [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((m) => m[1]!)
@@ -92,9 +95,53 @@ const creditDestinations = [
 ] as const
 
 describe('site pages', () => {
+  it('the static top bar markup equals the shared component server render', async () => {
+    const TopBar = await loadTopBar()
+    for (const page of [...SITE_PAGES, '404'] as const) {
+      const html = (page === '404' ? notFound : files)[`${page}.html`]!
+      const dom = new JSDOM(html)
+      const expected = render(TopBar, {
+        props: {
+          labels: shellEn,
+          version: options.version,
+          homeHref: page === '404' ? '/' : './',
+          homeFileHref: 'index.html',
+          aiHref: `${page === '404' ? '/' : './'}#/ai-settings`,
+          aiFileHref: 'index.html#/ai-settings',
+          aboutHref: `${page === '404' ? '/' : './'}#/about`,
+          aboutFileHref: 'index.html#/about',
+          lang: 'en',
+          languages: siteLangs().map((code) => ({
+            code,
+            href: `${page === '404' ? '/' : ''}${code === 'en' ? '' : `${code}/`}${page}.html`,
+            fileHref: page === '404' ? `${code === 'en' ? '' : `${code}/`}${page}.html` : undefined,
+          })),
+          staticPage: true,
+        },
+      })
+      expect(dom.window.document.querySelector('header')!.outerHTML).toBe(
+        JSDOM.fragment(expected.body).querySelector('header')!.outerHTML,
+      )
+      dom.window.close()
+    }
+  })
+
+  it('static pages put site navigation in a footer after the content', () => {
+    for (const html of Object.values({ ...files, ...notFound })) {
+      const dom = new JSDOM(html)
+      const doc = dom.window.document
+      const footer = doc.querySelector('footer.site-footer')!
+      expect(footer).not.toBeNull()
+      expect(footer.querySelectorAll('a')).toHaveLength(4)
+      expect(doc.querySelector('header')!.nextElementSibling?.tagName).toBe('MAIN')
+      expect(doc.querySelector('main')!.nextElementSibling).toBe(footer)
+      dom.window.close()
+    }
+  })
+
   it('the site CSP allows the exact theme and language scripts without arbitrary inline scripts', () => {
     const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
-    for (const [file, html] of Object.entries({ ...files, ...notFoundFiles(options) })) {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
       expect(scripts, file).toHaveLength(2)
       const policy = headersForPath(rules, `/${file}`)['Content-Security-Policy']!
@@ -111,7 +158,7 @@ describe('site pages', () => {
   it("static pages share Home's top bar, icons and translated theme controls", () => {
     const shared = readFileSync(resolve('src/topbar.css'), 'utf8')
     expect(readFileSync(resolve('src/main.ts'), 'utf8')).toContain("import './topbar.css'")
-    for (const [file, html] of Object.entries({ ...files, ...notFoundFiles(options) })) {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const dom = new JSDOM(html)
       const doc = dom.window.document
       const strings = file.startsWith('zh/')
@@ -149,7 +196,7 @@ describe('site pages', () => {
       expect(bar.querySelector('#github-link')!.getAttribute('aria-label'), file).toBe(
         strings.github,
       )
-      expect(bar.querySelector('#ai-button, #about-button'), file).toBeNull()
+      expect(bar.querySelectorAll('#ai-button, #about-button'), file).toHaveLength(2)
       dom.window.close()
     }
   })
@@ -215,7 +262,7 @@ describe('site pages', () => {
   })
 
   it('all static page external links open safely in a new tab', () => {
-    for (const [file, html] of Object.entries({ ...files, ...notFoundFiles(options) })) {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const dom = new JSDOM(html)
       for (const a of dom.window.document.querySelectorAll<HTMLAnchorElement>(
         'a[href^="https:"], a[href^="mailto:"]',
@@ -237,7 +284,7 @@ describe('site pages', () => {
     }
   })
 
-  it('each page is written once per page language at its clean URL', () => {
+  it('each page is written once per page language at its clean URL', async () => {
     const langs = siteLangs()
     expect(langs[0]).toBe('en')
     expect(langs).toEqual(LANGS.filter((lang) => SITE_DICTIONARIES[lang]))
@@ -249,7 +296,7 @@ describe('site pages', () => {
     expect(files['about.html']).toContain('<html lang="en-US" dir="ltr">')
     expect(files['zh/privacy.html']).toContain('<html lang="zh-CN" dir="ltr">')
     // a language is a dictionary: adding one adds its pages and nothing else
-    const withFrench = sitePageFiles({
+    const withFrench = await sitePageFiles({
       ...options,
       dictionaries: { en, fr: { ...en, navAbout: 'À propos' } },
     })
@@ -342,8 +389,8 @@ describe('site pages', () => {
     }
   })
 
-  it('credit links preserve escaping and existing anchors and link each destination once per paragraph or list item', () => {
-    const rendered = sitePageFiles({
+  it('credit links preserve escaping and existing anchors and link each destination once per paragraph or list item', async () => {
+    const rendered = await sitePageFiles({
       ...options,
       dictionaries: {
         en: {
@@ -422,7 +469,7 @@ describe('site pages', () => {
   })
 
   it("the site language dropdown uses Home's icon and links to the same page in every page language", () => {
-    const allFiles = { ...files, ...notFoundFiles(options) }
+    const allFiles = { ...files, ...notFound }
     for (const [file, html] of Object.entries(allFiles)) {
       const dom = new JSDOM(html, { url: `https://gladoffice.com/${file}` })
       const document = dom.window.document
@@ -435,7 +482,7 @@ describe('site pages', () => {
       ).toBe(true)
       expect(
         document
-          .querySelector('.site-logo')!
+          .querySelector('.brand')!
           .firstElementChild!.isEqualNode(JSDOM.fragment(gladofficeLogo).firstChild),
         file,
       ).toBe(true)
@@ -457,7 +504,7 @@ describe('site pages', () => {
         expect(links[index]!.dir, file).toBe(htmlDir(other))
       }
       expect(menu.querySelectorAll('[aria-current="true"]'), file).toHaveLength(1)
-      expect(document.querySelector('.site-footer'), file).toBeNull()
+      expect(document.querySelector('.site-footer'), file).not.toBeNull()
       dom.window.close()
     }
   })
@@ -505,13 +552,13 @@ describe('site pages', () => {
     )
     expect(menu.open).toBe(false)
     summary.click()
-    document.querySelector<HTMLElement>('.site-logo')!.focus()
+    document.querySelector<HTMLElement>('.brand')!.focus()
     expect(menu.open).toBe(false)
     dom.window.close()
   })
 
   it('the 404 language dropdown resolves local files without changing deployed root links', () => {
-    const pages = notFoundFiles(options)
+    const pages = notFound
     for (const [file, html] of Object.entries(pages)) {
       const dom = new JSDOM(html, {
         url: `file:///site/${file}`,
@@ -529,11 +576,11 @@ describe('site pages', () => {
     }
   })
 
-  it('the site language dropdown supports all app languages and both text directions', () => {
+  it('the site language dropdown supports all app languages and both text directions', async () => {
     const dictionaries = Object.fromEntries(LANGS.map((lang) => [lang, en]))
     const pages = {
-      ...sitePageFiles({ ...options, dictionaries }),
-      ...notFoundFiles({ ...options, dictionaries }),
+      ...(await sitePageFiles({ ...options, dictionaries })),
+      ...(await notFoundFiles({ ...options, dictionaries })),
     }
     for (const [file, html] of Object.entries(pages)) {
       const lang = (file.includes('/') ? file.split('/')[0] : 'en') as Lang
@@ -633,7 +680,7 @@ describe('site pages', () => {
             `href="${lang === 'en' ? '' : '../'}${sitePagePath(target, lang, siteLangs())}"`,
           )
       }
-      expect(notFoundFiles(options)[lang === 'en' ? '404.html' : `${lang}/404.html`]).toContain(
+      expect(notFound[lang === 'en' ? '404.html' : `${lang}/404.html`]).toContain(
         `href="/${sitePagePath('licenses', lang, siteLangs())}"`,
       )
     }
@@ -662,7 +709,7 @@ describe('site pages', () => {
 
   it('each page language has a 404 page with root-absolute links home and noindex', () => {
     const langs = siteLangs()
-    const pages = notFoundFiles(options)
+    const pages = notFound
     expect(Object.keys(pages).sort()).toEqual(
       langs.map((lang) => (lang === 'en' ? '404.html' : `${lang}/404.html`)).sort(),
     )
@@ -673,7 +720,9 @@ describe('site pages', () => {
       for (const raw of [...attributes(html, 'href'), ...attributes(html, 'src')])
         if (raw === GITHUB) continue
         else expect(raw.startsWith('/') && !raw.startsWith('//'), `${file}: ${raw}`).toBe(true)
-      expect(html, file).toContain('<a class="site-logo brand" href="/"')
+      const dom = new JSDOM(html)
+      expect(dom.window.document.querySelector('.brand')!.getAttribute('href'), file).toBe('/')
+      dom.window.close()
       expect(html, file).toContain(
         `<a href="/" data-file-href="${lang === 'en' ? '' : '../'}index.html">${strings.openApp}</a>`,
       )
