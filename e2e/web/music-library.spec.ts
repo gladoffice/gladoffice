@@ -24,12 +24,15 @@ const starts = (page: Page) =>
 test('Classical masterpieces filters every period and opens a ready-encoded score', async ({
   page,
 }) => {
+  const badge = page.locator('.create-card.music .card-templates')
+  await expect(badge).toHaveText(/^[\d,]+ pieces$/)
+  const total = (await badge.textContent())!.replace(/ pieces$/, '')
   await page.getByRole('button', { name: 'Music library', exact: true }).click()
   const library = page.locator('dialog.music-library')
   const nav = library.locator('nav')
   await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
   const count = library.locator('.ml-count')
-  await expect(count).toHaveText('232 of 1,332 pieces')
+  await expect(count).toHaveText(`232 of ${total} pieces`)
   for (const [name, pieces] of [
     ['Baroque (c. 1600–1750)', 32],
     ['Classical era (c. 1750–1820)', 45],
@@ -38,7 +41,7 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
     ['Folk and traditional', 13],
   ] as const) {
     await nav.getByRole('button', { name: `${name} ${pieces}`, exact: true }).click()
-    await expect(count).toHaveText(`${pieces} of 1,332 pieces`)
+    await expect(count).toHaveText(`${pieces} of ${total} pieces`)
     await expect(library.locator('.ml-rows > li .ml-col-style').first()).toHaveText(name)
   }
   await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
@@ -62,8 +65,8 @@ test('the music library aligns every duration, BPM and author cell with its head
   const library = page.locator('dialog.music-library')
   const rows = library.locator('.ml-rows > li')
   await expect(rows.first()).toBeVisible()
-  await library.locator('.ml-list').hover()
-  await page.mouse.wheel(0, 3000)
+  // Firefox clamps a single wheel delta before the end of this long list.
+  await rows.last().scrollIntoViewIfNeeded()
   await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(120)
   for (const direction of ['ltr', 'rtl']) {
     await page.locator('html').evaluate((html, dir) => {

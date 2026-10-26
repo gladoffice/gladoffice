@@ -4,7 +4,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { newScore, serializeText } from '@gladoffice/music-core'
-import { editor, fallbackFileApis, openFile } from './helpers'
+import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis, openFile } from './helpers'
 
 /** A song with an empty melody over two bars of chords and accompaniment. */
 async function emptySong(path: string): Promise<void> {
@@ -44,7 +44,10 @@ async function clickAt(page: Page, music: Locator, n: number, pitch: keyof typeo
   await page.mouse.click(await eventX(music, n), top + STEP[pitch] * half)
 }
 
-test.beforeEach(async ({ page }) => {
+test.use(clipboardTestOptions)
+
+test.beforeEach(async ({ page, context }) => {
+  await allowClipboard(context)
   await fallbackFileApis(page)
   await page.goto('/')
 })

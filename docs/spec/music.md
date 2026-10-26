@@ -2360,7 +2360,8 @@ one left).
   cut is the copy and `delete_notes` in one step; a paste reads our JSON, else MusicXML
   from another application, else the editor's last copy, and runs `paste` at the
   selected event (a bars clip at its bar). Selected bars without notes copy as a bars
-  clip of every notes track.
+  clip of every notes track. These shortcuts reach the native clipboard in Chromium,
+  Firefox and WebKit and return keyboard focus to the score after the operation.
 - **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
   bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
   other voice switches to it.

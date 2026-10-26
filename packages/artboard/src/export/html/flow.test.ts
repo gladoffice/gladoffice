@@ -117,7 +117,7 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       createShape({
         id: 'card',
         y: 300,
-        animation: { effect: 'sticky-stack', trigger: 'scroll', duration: 1000, delay: 0 },
+        animation: { effect: 'sticky-stack', trigger: 'scroll', duration: 1000, delay: 0, order: 0 },
       }),
     ])
     const full = document.createElement('div')

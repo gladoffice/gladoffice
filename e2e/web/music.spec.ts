@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Music (docs/spec/music.md): the sample score opens, plays, takes an edit and exports
 // WAV and gapless MP3; the notation font comes from our own origin.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
 import { editor, fallbackFileApis, fileMenuItem, openFile } from './helpers'
@@ -27,6 +27,20 @@ function thirdParty(page: Page, origin: string): string[] {
 
 const ready = (music: Awaited<ReturnType<typeof editor>>) =>
   expect(music.locator('.music-render-state')).toHaveText('Ready', { timeout: 120_000 })
+
+/** WebKit does not scroll SVG glyphs into view; center the baseline in the score scroller. */
+async function notePoint(note: Locator) {
+  return note.evaluate((node) => {
+    const glyph = node as SVGTextElement
+    const point = new DOMPoint(Number(glyph.getAttribute('x')) + 4, Number(glyph.getAttribute('y')))
+    const score = glyph.closest<HTMLElement>('.music-score')!
+    const box = score.getBoundingClientRect()
+    const before = point.matrixTransform(glyph.getScreenCTM()!)
+    score.scrollTop += before.y - box.top - box.height / 2
+    const screen = point.matrixTransform(glyph.getScreenCTM()!)
+    return { x: screen.x, y: screen.y }
+  })
+}
 
 async function cursorPoint(music: Awaited<ReturnType<typeof editor>>) {
   const cursor = music.locator('.music-cursor-handle')
@@ -294,14 +308,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   }
   // a notehead's glyph baseline is where it sits on the staff; its text box is much taller
   const bassNote = full.locator('[data-staff="bass"] .vf-notehead text').nth(2)
-  await bassNote.scrollIntoViewIfNeeded()
-  const bass = await bassNote.evaluate((text) => {
-    const svg = (text as SVGTextElement).ownerSVGElement!.getBoundingClientRect()
-    return {
-      x: svg.x + Number(text.getAttribute('x')) + 4,
-      y: svg.y + Number(text.getAttribute('y')),
-    }
-  })
+  const bass = await notePoint(bassNote)
   await page.mouse.click(bass.x, bass.y)
   await expect(music.locator('.music-hint')).toContainText('generated from the chords and pattern')
 
@@ -340,9 +347,8 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
     .locator('.music-system-svg')
     .first()
     .locator('[data-track="melody"] .vf-notehead')
-  await notes.nth(2).scrollIntoViewIfNeeded()
-  const box = (await notes.nth(2).boundingBox())!
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  const melody = await notePoint(notes.nth(2).locator('text'))
+  await page.mouse.click(melody.x, melody.y)
   await expect(music.locator('.music-status')).toContainText('A, bar 1, note 1: F#5, Quarter note')
   await page.keyboard.press('ArrowUp')
   await expect(music.locator('.music-status')).toContainText('G5, Quarter note')
@@ -389,7 +395,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   expect(decoded.channels).toBe(2)
   expect(Math.abs(decoded.seconds - seconds)).toBeLessThan(0.001)
   console.info(
-    `Chromium MP3: input ${seconds.toFixed(6)} s, decoded ${decoded.seconds.toFixed(6)} s (${decoded.samples} samples)`,
+    `${testInfo.project.name} MP3: input ${seconds.toFixed(6)} s, decoded ${decoded.seconds.toFixed(6)} s (${decoded.samples} samples)`,
   )
 })
 

@@ -104,9 +104,17 @@
     sync()
     // re-measure when the webfont arrives
     document.fonts?.ready.then(sync).catch(() => undefined)
-    const ro = new ResizeObserver(sync)
+    // Writing the model can resize this box again. Leave the observer delivery first.
+    let frame = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(sync)
+    })
     ro.observe(box)
-    return () => ro.disconnect()
+    return () => {
+      ro.disconnect()
+      cancelAnimationFrame(frame)
+    }
   })
 
   // Shrink text on overflow (docs/spec/editors.md, Text box options): once the text, size

@@ -19,12 +19,12 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
 - [ ] Final `build:web`, `check-web-build` and all-browser E2E, once at the end (2026-10-25)
+- [ ] Session recovery: preserve an early address-bar hash navigation to Home instead of restoring the saved active tab over it (2026-10-26) — spec: docs/spec/shell.md
 - [ ] `SECURITY.md` names `contact@gladoffice.com` once Email Routing works (2026-10-25)
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
 
-- [ ] Firefox and WebKit E2E queue on the current main (2026-10-26)
 - [ ] Lighthouse performance ≥ 95: Home work deferred and PDF opening layout reserved; remaining Sheets/PDF startup blocking and late desktop paint need the final measurement on an idle machine (2026-10-25) — spec: docs/spec/quality.md
 
 ### Waiting on the owner
@@ -50,6 +50,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Done
 
 - [x] Package C from the end: 58 templates made by local Codex Sol 6.1 xhigh (14 + 44 resumed after the 07:10 stop), batch-checked and fixed (validate and critique clean; batch looks/parallax quotas short); Dot skips these 58 (2026-10-26) — branch: feat/codex-c
+- [x] Firefox and WebKit E2E queue on the current main: 23 load flakes; fixed 10 browser cases (native music clipboard, text measurement, catalogue totals/scrolling, SVG clicks, reload setup and release URLs); 88 three-browser regression passes, 2 existing Chromium-only export skips, no new skips (2026-10-26)
 - [x] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
 - [x] Owner reviewed and approved the English and Chinese Privacy and Licences & credits pages (2026-10-26)
 - [x] French hour markers in `website-la-ligne-lente-quebec-g31170` use 15 U+00A0 no-break spaces; all three pages fit at 1280/768/390 px without font-size changes (2026-10-26)

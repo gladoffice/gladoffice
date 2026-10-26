@@ -67,6 +67,7 @@ test('the side panel resizes on its inner edge and keeps its width per kind', as
 
   // the width is kept for designs, across a reload; a website keeps its own
   await page.reload()
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
   frame = await newDocument(page, 'Design')
   panel = await sidePanel(frame)
   expect(await width(panel)).toBe(500)
