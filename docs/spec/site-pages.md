@@ -25,9 +25,11 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   pages; the content; a footer with the page in each other page language (in its own
   script) and, on Privacy, the date it was last changed (`PRIVACY_UPDATED`, a constant
   in the source, never the build date), formatted for the page language.
-- **Links.** Inside the site, links are relative. The only links to other sites are
-  Cloudflare's privacy policy, the GitHub repository (and its `tools/lo-wasm` folder),
-  the LibreOffice source we built from and `mailto:contact@gladoffice.com`.
+- **Links.** Inside the site, links are relative. External links lead to
+  Cloudflare's privacy policy, the GitHub repository (and its source folders),
+  the LibreOffice source we built from, `mailto:contact@gladoffice.com` and, on
+  Licences & credits, the official sites of the named projects, libraries, engines,
+  licences, organisations and sources. These are links only; no external resource loads.
   GenOffice and Genspark appear only as attribution on Licences & credits. The former
   brand and internal project names never appear in public notices or UI.
 
@@ -103,6 +105,15 @@ Source offers link to the MPL-2.0 MTX decoder's `packages/pptx-engine/src/vendor
 repository path, the optional LibreOffice converter's pinned source commit and our
 `tools/lo-wasm` patches and build scripts. The contact uses `CONTACT`.
 
+The renderer applies one name-to-HTTPS-URL map to the escaped Licences body in all
+page languages, without changing dictionaries. It matches whole names, including
+Latin names next to Chinese text, and links only the first mention of each destination
+in a paragraph, list item or heading. Existing anchors and their contents stay intact.
+New external anchors use `rel="noopener noreferrer"` and open in the same tab.
+Official destinations are checked against installed package metadata and NOTICE or
+THIRD-PARTY-NOTICES where possible. TheGallery links to its official GitHub repository;
+Kyle Provost links only if an official personal page can be verified.
+
 The build keeps the page `licenses.html` alongside the `licenses/` directory, without
 an `index.html` inside that directory. Cloudflare Pages serves a matching HTML file at
 its extensionless URL ([Serving Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/));
@@ -125,7 +136,9 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `every page language has every English key with the same placeholders`
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
-- `pages link to no other site except Cloudflare's privacy policy, GitHub, the LibreOffice source and the contact address`
+- `pages link only to official credit destinations and existing site contacts without loading third-party resources`
+- `the Licences page links named projects, licences and organisations to their official sites in every page language`
+- `credit links preserve escaping and existing anchors and link each destination once per paragraph or list item`
 - `the Licences page offers the MTX and LibreOffice sources`
 - `pages need no script and reserve upstream attribution for Licences`
 - `the privacy page ends with its date in the page language`

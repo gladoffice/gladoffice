@@ -33,6 +33,52 @@ const unescape = (text: string) =>
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
 
+const creditDestinations = [
+  ['Svelte', 'https://svelte.dev/'],
+  ['GenOffice', 'https://github.com/genspark-ai/genoffice'],
+  ['Mainfunc, Inc.', 'https://mainfunc.ai/'],
+  ['Genspark', 'https://www.genspark.ai/'],
+  ['Tiptap', 'https://tiptap.dev/'],
+  ['ProseMirror', 'https://prosemirror.net/'],
+  ['Univer', 'https://univer.ai/'],
+  ['React', 'https://react.dev/'],
+  ['IronCalc', 'https://github.com/ironcalc/ironcalc/'],
+  ['Calamine', 'https://github.com/tafia/calamine'],
+  ['PDFium', 'https://pdfium.googlesource.com/pdfium/'],
+  ['PDF.js', 'https://mozilla.github.io/pdf.js/'],
+  ['pdf-lib', 'https://pdf-lib.js.org/'],
+  ['Tesseract', 'https://tesseract-ocr.github.io/'],
+  ['QuickJS', 'https://bellard.org/quickjs/'],
+  ['CodeMirror', 'https://codemirror.net/'],
+  ['marked', 'https://marked.js.org/'],
+  ['KaTeX', 'https://katex.org/'],
+  ['Mermaid', 'https://mermaid.js.org/'],
+  ['VexFlow', 'https://vexflow.com/'],
+  ['tonal', 'https://github.com/tonaljs/tonal'],
+  ['Pretext', 'https://github.com/chenglou/pretext'],
+  ['opentype.js', 'https://github.com/opentypejs/opentype.js'],
+  ['HarfBuzz', 'https://harfbuzz.github.io/'],
+  ['Mediabunny', 'https://mediabunny.dev/'],
+  ['LibreOffice', 'https://www.libreoffice.org/'],
+  ['MicroType Express', 'https://github.com/umanwizard/libeot'],
+  ['Phosphor Icons', 'https://phosphoricons.com/'],
+  ['TheGallery', 'https://github.com/GuyWithTwoCats/TheGallery'],
+  ['OpenScore', 'https://github.com/OpenScore'],
+  ['PDMX', 'https://github.com/pnlong/PDMX'],
+  ['Mutopia', 'https://www.mutopiaproject.org/'],
+  ['MIT', 'https://opensource.org/license/mit/'],
+  ['Apache-2.0', 'https://www.apache.org/licenses/LICENSE-2.0'],
+  ['SIL Open Font License', 'https://openfontlicense.org/'],
+  ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'],
+  ['MPL-2.0', 'https://www.mozilla.org/MPL/2.0/'],
+  ['BSD', 'https://opensource.org/license/bsd-3-clause/'],
+  ['GPL', 'https://www.gnu.org/licenses/gpl-3.0.html'],
+  ['AGPL', 'https://www.gnu.org/licenses/agpl-3.0.html'],
+  ['LGPL', 'https://www.gnu.org/licenses/lgpl-3.0.html'],
+  ['Microsoft', 'https://www.microsoft.com/'],
+  ['Adobe', 'https://www.adobe.com/'],
+] as const
+
 describe('site pages', () => {
   it('every page language has every English key with the same placeholders', () => {
     for (const [lang, strings] of Object.entries(SITE_DICTIONARIES)) {
@@ -90,7 +136,7 @@ describe('site pages', () => {
     }
   })
 
-  it("pages link to no other site except Cloudflare's privacy policy, GitHub, the LibreOffice source and the contact address", () => {
+  it('pages link only to official credit destinations and existing site contacts without loading third-party resources', () => {
     const allowed = new Set([
       CLOUDFLARE_PRIVACY,
       GITHUB,
@@ -106,7 +152,12 @@ describe('site pages', () => {
         const value = unescape(raw)
         if (/^https:\/\/gladoffice\.com\//.test(value)) continue
         if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(value)) {
-          expect(allowed.has(value), `${file}: ${value}`).toBe(true)
+          expect(
+            allowed.has(value) ||
+              (file.endsWith('licenses.html') &&
+                creditDestinations.some(([, url]) => url === value)),
+            `${file}: ${value}`,
+          ).toBe(true)
           continue
         }
         // relative and inside the site
@@ -123,6 +174,73 @@ describe('site pages', () => {
     expect(files['licenses.html']).toContain('href="licenses/THIRD-PARTY-NOTICES.txt"')
     expect(files['zh/licenses.html']).toContain('href="../licenses/THIRD-PARTY-NOTICES.txt"')
     expect(files['zh/about.html']).toContain('href="../"')
+  })
+
+  it('the Licences page links named projects, licences and organisations to their official sites in every page language', () => {
+    for (const lang of siteLangs()) {
+      const file = `${sitePagePath('licenses', lang, siteLangs())}.html`
+      const main = files[file]!.match(/<main>([\s\S]*?)<\/main>/)![1]!
+      for (const [name, url] of creditDestinations) {
+        expect(main, `${file}: ${name}`).toContain(
+          `<a href="${url}" rel="noopener noreferrer">${name}</a>`,
+        )
+      }
+      expect(main, file).toContain(
+        '<a href="https://www.mozilla.org/MPL/2.0/" rel="noopener noreferrer">Mozilla Public License 2.0</a>',
+      )
+      expect(main, file).toContain(
+        '<a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener noreferrer">Apache 2.0</a>',
+      )
+      expect(main, file).not.toMatch(/<a\b[^>]*>[^<]*<a\b|\starget=/)
+    }
+  })
+
+  it('credit links preserve escaping and existing anchors and link each destination once per paragraph or list item', () => {
+    const rendered = sitePageFiles({
+      ...options,
+      dictionaries: {
+        en: {
+          ...en,
+          openSourceText: 'MIT & <React> "Svelte" {license} {github}',
+          licenseLink: 'MIT Svelte',
+          templatesGallery: 'TheGallery, TheGallery; MIT, MIT.',
+          builtOnSvelte: 'Svelte SvelteKit xSvelte Svelte2 _Svelte Svelte.',
+          builtOnDocs: 'Tiptap Tiptap; ProseMirror ProseMirror.',
+          builtOnSheets: 'React Reactivity; MIT MIT Apache License 2.0 Apache-2.0.',
+          builtOnCode: 'CodeMirror; marked unmarked; PDFxjs PDF.js opentypeXjs opentype.js.',
+          builtOnLayout: 'SIL Open Font License (OFL); MPL 2.0 MPL-2.0.',
+          aboutIntro: 'Svelte MIT TheGallery',
+        },
+      },
+    })
+    const html = rendered['licenses.html']!
+    const paragraph = html.match(/<p>[\s\S]*?<\/p>/)![0]!
+    expect(paragraph).toContain(
+      '<a href="https://opensource.org/license/mit/" rel="noopener noreferrer">MIT</a> &amp; &lt;<a href="https://react.dev/" rel="noopener noreferrer">React</a>&gt; &quot;<a href="https://svelte.dev/" rel="noopener noreferrer">Svelte</a>&quot;',
+    )
+    expect(paragraph).toContain('<a href="licenses/LICENSE">MIT Svelte</a>')
+    expect(paragraph).toContain(`<a href="${GITHUB}">${GITHUB.replace('https://', '')}</a>`)
+    expect(html).toContain(
+      '<p><a href="https://github.com/GuyWithTwoCats/TheGallery" rel="noopener noreferrer">TheGallery</a>, TheGallery; <a href="https://opensource.org/license/mit/" rel="noopener noreferrer">MIT</a>, MIT.</p>',
+    )
+    expect(html).toContain(
+      '<li><a href="https://svelte.dev/" rel="noopener noreferrer">Svelte</a> SvelteKit xSvelte Svelte2 _Svelte Svelte.</li>',
+    )
+    expect(html).toContain(
+      '<li><a href="https://tiptap.dev/" rel="noopener noreferrer">Tiptap</a> Tiptap; <a href="https://prosemirror.net/" rel="noopener noreferrer">ProseMirror</a> ProseMirror.</li>',
+    )
+    expect(html).toContain(
+      '<a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener noreferrer">Apache License 2.0</a> Apache-2.0.',
+    )
+    expect(html).toContain(
+      '<a href="https://openfontlicense.org/" rel="noopener noreferrer">SIL Open Font License</a> (OFL); <a href="https://www.mozilla.org/MPL/2.0/" rel="noopener noreferrer">MPL 2.0</a> MPL-2.0.',
+    )
+    expect(html).toContain(
+      'marked</a> unmarked; PDFxjs <a href="https://mozilla.github.io/pdf.js/"',
+    )
+    expect(html).toContain('opentypeXjs <a href="https://github.com/opentypejs/opentype.js"')
+    expect(html).not.toMatch(/<React>|<a\b[^>]*>[^<]*<a\b/)
+    expect(rendered['about.html']).toContain('<p class="site-lead">Svelte MIT TheGallery</p>')
   })
 
   it('the Licences page offers the MTX and LibreOffice sources', () => {
