@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -189,4 +189,207 @@ test('Home card hover keeps a stable bottom edge and respects reduced motion', a
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(card).toHaveCSS('transform', 'none')
   await expect(slot.locator('.create-card')).not.toHaveCSS('box-shadow', shadow)
+})
+
+test('Home card hover stays stable at format bubble bottom edges for two seconds', async ({
+  page,
+}) => {
+  await page.evaluate(() => document.fonts.ready)
+  const slot = page.locator('.create-slot').first()
+  for (const bubble of await slot.locator('.card-formats').all()) {
+    await page.mouse.move(1, 1)
+    await expect(slot.locator('.create-surface')).toHaveCSS('transform', 'none')
+    const bounds = (await bubble.boundingBox())!
+    const before = (await slot.boundingBox())!
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height - 1)
+    const samples = await slot.evaluate(async (element) => {
+      const surface = element.querySelector('.create-surface')!
+      const started = performance.now()
+      const values: { hovered: boolean; lift: number }[] = []
+      await new Promise<void>((resolve) => {
+        const sample = () => {
+          const elapsed = performance.now() - started
+          if (elapsed >= 200)
+            values.push({
+              hovered: element.matches(':hover'),
+              lift: new DOMMatrixReadOnly(getComputedStyle(surface).transform).m42,
+            })
+          if (elapsed < 2200) requestAnimationFrame(sample)
+          else resolve()
+        }
+        requestAnimationFrame(sample)
+      })
+      return values
+    })
+    expect(samples.length).toBeGreaterThan(20)
+    expect(samples.every(({ hovered, lift }) => hovered && lift === -3)).toBe(true)
+    expect(before.y + before.height).toBeGreaterThanOrEqual(bounds.y + bounds.height)
+    expect(await slot.boundingBox()).toEqual(before)
+  }
+})
+
+test('Home format bubbles share their hovered card border colour', async ({ page }) => {
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(
+      (value) => document.documentElement.setAttribute('data-theme', value),
+      theme,
+    )
+    for (const slot of await page.locator('.create-slot').all()) {
+      await page.mouse.move(1, 1)
+      const card = slot.locator('.create-card')
+      const normal = await card.evaluate((element) => getComputedStyle(element).borderTopColor)
+      await card.hover()
+      await card.evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished)),
+      )
+      await expect(card).not.toHaveCSS('border-top-color', normal)
+      const colour = await card.evaluate((element) => getComputedStyle(element).borderTopColor)
+      for (const bubble of await slot.locator('.card-formats').all())
+        await expect(bubble).toHaveCSS('border-top-color', colour)
+    }
+  }
+})
+
+async function crossMenuGap(page: Page, button: Locator, menu: Locator): Promise<void> {
+  await button.hover()
+  await expect(menu).toBeVisible()
+  // Finish the card's lift before measuring the gap, then use real pointer movement.
+  await page.waitForTimeout(180)
+  const start = (await button.boundingBox())!
+  const end = (await menu.boundingBox())!
+  expect(end.y - start.y - start.height).toBeGreaterThanOrEqual(0)
+  expect(end.y - start.y - start.height).toBeLessThanOrEqual(8)
+  expect(end.x).toBeGreaterThanOrEqual(0)
+  expect(end.x + end.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  const from = { x: start.x + start.width / 2, y: start.y + start.height - 1 }
+  const to = { x: end.x + 24, y: end.y + 24 }
+  await page.mouse.move(from.x, from.y)
+  for (let step = 1; step <= 8; step++) {
+    await page.mouse.move(
+      from.x + ((to.x - from.x) * step) / 8,
+      from.y + ((to.y - from.y) * step) / 8,
+    )
+    await page.waitForTimeout(35)
+    expect(await menu.isVisible()).toBe(true)
+  }
+  await page.waitForTimeout(300)
+  await expect(menu).toBeVisible()
+  await page.mouse.move(1, 1)
+  await expect(menu).toBeHidden()
+}
+
+test('Home hover menus stay beside their buttons during diagonal pointer travel', async ({
+  page,
+}) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await crossMenuGap(
+      page,
+      page.getByRole('button', { name: 'More design sizes' }),
+      page.getByRole('menu', { name: 'More design sizes' }),
+    )
+    await page.getByRole('button', { name: 'Hide Document', exact: true }).click()
+    // Pointer opening must work independently of focus opening.
+    await page.getByRole('button', { name: /^Open or drop a file/ }).focus()
+    await crossMenuGap(
+      page,
+      page.getByRole('button', { name: 'Hidden items', exact: true }),
+      page.locator('#home-hidden-items'),
+    )
+    await page.getByRole('button', { name: 'Hidden items', exact: true }).hover()
+    await page.getByRole('button', { name: 'Restore', exact: true }).click()
+  }
+})
+
+test('Home card text never uses automatic hyphenation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const text of await page.locator('.card-title, .card-description').all())
+    await expect(text).toHaveCSS('hyphens', 'manual')
+})
+
+test('Home Open animates its folder once on hover and focus and keeps only colour under reduced motion', async ({
+  page,
+}) => {
+  const button = page.getByRole('button', { name: /^Open or drop a file/ })
+  const flap = button.locator('.folder-front')
+  await flap.evaluate((element) => {
+    element.addEventListener('animationstart', () => {
+      element.setAttribute('data-plays', String(Number(element.getAttribute('data-plays')) + 1))
+      const sample = () => {
+        const transform = getComputedStyle(element).transform
+        if (transform !== 'none' && new DOMMatrixReadOnly(transform).m42 !== 0)
+          element.setAttribute('data-moved', 'true')
+        if (element.getAnimations().length) requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+  })
+  const initial = await button.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await button.hover()
+  await expect(flap).toHaveCSS('animation-duration', '0.25s')
+  await expect(flap).toHaveCSS('animation-iteration-count', '1')
+  await expect(button).not.toHaveCSS('background-color', initial)
+  expect(
+    await button.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        property: style.transitionProperty,
+        duration: style.transitionDuration.split(',').map((value) => parseFloat(value)),
+      }
+    }),
+  ).toEqual({ property: 'background-color, border-color', duration: [0.18, 0.18] })
+  await page.waitForTimeout(300)
+  await expect(flap).toHaveCSS('transform', 'none')
+  await expect(flap).toHaveAttribute('data-plays', '1')
+  await expect(flap).toHaveAttribute('data-moved', 'true')
+  expect(await button.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(
+    0,
+  )
+  await button.evaluate((element) => {
+    element.focus()
+    element.blur()
+  })
+  await page.mouse.move(1, 1)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(flap).toHaveCSS('animation-duration', '0.25s')
+  await expect(button).not.toHaveCSS('background-color', initial)
+  await page.waitForTimeout(300)
+  await expect(flap).toHaveCSS('transform', 'none')
+  await expect(flap).toHaveAttribute('data-plays', '2')
+  await button.evaluate((element) => element.blur())
+  await expect(button).toHaveCSS('background-color', initial)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await button.hover()
+  await expect(flap).toHaveCSS('animation-name', 'none')
+  await expect(flap).toHaveCSS('transform', 'none')
+  await expect(button).not.toHaveCSS('background-color', initial)
+  await page.waitForTimeout(300)
+  await expect(flap).toHaveAttribute('data-plays', '2')
+})
+
+test('Home recent search filters as typed with a plain inset magnifier', async ({ page }) => {
+  for (const name of ['budget.txt', 'meeting.txt']) {
+    await dropFile(page, name, Buffer.from(name), 'text/plain')
+    await editor(page, 'code')
+    await page.getByRole('button', { name: 'GladOffice home' }).click()
+  }
+  const input = page.locator('#recent-search')
+  await input.fill('budget')
+  await expect(page.locator('.recent-file-name')).toHaveText(['budget.txt'])
+  const field = input.locator('..')
+  const template = page.locator('.template-search .search-field')
+  await expect(field).toHaveCSS('border-bottom-width', '1px')
+  const border = await template.evaluate((element) => getComputedStyle(element).borderBottomColor)
+  await input.blur()
+  await expect(field).toHaveCSS('border-bottom-color', border)
+  await expect(field.locator('button')).toHaveCount(0)
+  const bounds = (await field.boundingBox())!
+  const magnifier = (await field.locator('[data-icon="search"]').boundingBox())!
+  expect(magnifier.x).toBeGreaterThan(bounds.x + bounds.width / 2)
+  expect(magnifier.x + magnifier.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+  await input.fill('missing')
+  await expect(page.locator('.recent-file-name')).toHaveCount(0)
+  await input.clear()
+  await expect(page.locator('.recent-file-name')).toHaveText(['meeting.txt', 'budget.txt'])
 })
