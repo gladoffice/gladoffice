@@ -65,7 +65,7 @@ export default {
     'GladOffice包含的所有字体家族均采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
   musicHeading: '音乐与音效',
   musicIntro:
-    'GladOffice包含的音乐与音效均以乐谱或配方代码保存，而不是录音文件。',
+    'GladOffice包含的音乐与音效均以乐谱或合成参数代码保存，而不是录音文件。',
   musicScores:
     '.gladmusic文件保存音符、节奏和乐器选择等音符数据。原创曲目和古典曲目的乐谱文件均采用CC0 1.0通用公共领域贡献，详见{scoreLicense}。',
   musicSources:
@@ -73,11 +73,12 @@ export default {
   musicSynth:
     '声音由GladOffice的合成器在你的浏览器中生成，合成器代码采用Apache-2.0许可证。乐器音色是合成器的参数文件，属于Apache-2.0软件的一部分；参数由CC0或公共领域录音拟合而来，这些录音不随软件提供。来源见{notice}和{assets}。',
   musicEffects:
-    '音效都由配方合成，配方代码采用Apache-2.0许可证。部分配方通过分析参考录音得出，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
+    '音效由合成器按照代码中定义的合成参数实时生成，这些代码采用Apache-2.0许可证。部分音效的参数是通过分析参考录音得出的，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
   musicExports:
     '你导出或放入幻灯片的音乐和音效属于你的作品，适用前述的额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
   builtOnHeading: '所用项目与源代码',
-  builtOnText: '感谢Genspark的GenOffice（Apache-2.0）提供文档、表格和幻灯片引擎。',
+  builtOnText:
+    '感谢Mainfunc, Inc.（Genspark）的GenOffice（Apache-2.0）：GladOffice的文档编辑器，以及Word、Excel和PowerPoint文件的读取、写入与转换引擎，来自GenOffice。',
   enginesText:
     'GladOffice基于Svelte构建，并使用以下主要的第三方引擎和库（不限于此）：Tiptap和ProseMirror（文档）；Univer、IronCalc和Calamine（表格）；PDFium、PDF.js、pdf-lib、Tesseract和QuickJS（PDF）；CodeMirror、marked、KaTeX和Mermaid（代码与文本）；VexFlow和tonal（音乐）；Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）。其许可证和署名见{notices}，其他致谢见{notice}。',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
