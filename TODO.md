@@ -12,7 +12,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Music transport: Play/Pause toggle (Space too; paused cursor stays and can be dragged, Play resumes there); Stop returns to the start or loop start and the cursor stays visible there, draggable; while dragging the cursor, show the bar and beat it will land on (keep the grab handle size) — after fix/music-seek merges (owner, 2026-10-26)
 - [ ] Flow export: drop the `.al-pin` scroll spacer and sticking under `prefers-reduced-motion: reduce` (blank bands on desktop in pin-scrub sites, e.g. website-kiln-tg27) (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md
 - [ ] Flow export: Korean headings break inside words on phones (no `word-break: keep-all` for ko), seen in website-bang-ui-b-myeon-g30905 (2026-10-26)
 - [ ] website-asahikawa-snowshoe-runners-g31258: desktop footer link "Join" wraps to a second line (2026-10-26)
@@ -60,6 +59,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Music transport: Play/Pause toggle (Space too; paused cursor stays and can be dragged, Play resumes there); Stop returns to the start or loop start and the cursor stays visible there, draggable; while dragging the cursor, show the bar and beat it will land on (keep the grab handle size) (2026-10-26) — spec: docs/spec/music.md — commit: 735300bbb8
 - [x] Home format bubbles use two columns and straddle each card's bottom border at every width; Design and Website & App descriptions follow the English source in all 21 languages (2026-10-26) — spec: docs/spec/shell.md
 - [x] Music: seeking and Stop cancel every queued source and pending render handover; repeated seeks keep one playback, with loop, metronome and count-in preserved (2026-10-26) — spec: docs/spec/music.md — commit: bc9186917b
 - [x] Auto layout hand pass for 198 unconverted + 46 converted-with-overflow Dot websites: all 244 converted and pass the done-check at 1280/768/390 (2026-10-26) — report: packages/templates/reports/auto-layout-dot-b.md — branch: feat/autolayout-dot-b
