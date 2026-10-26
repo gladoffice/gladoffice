@@ -21,7 +21,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-- [ ] Drop the old .gladoffice format; Home card format order per owner; .tsv and .midi save back, .midi hidden from the bubble (chore/drop-gladoffice) (2026-10-26)
 
 ### Waiting on the owner
 
@@ -64,7 +63,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] Music library: six sort options with Popularity on first open; 232 individually scored classical pieces, AI originals at zero, CLI/MCP sorting (2026-10-26) — spec: docs/spec/music-library.md — report: packages/music-library/reports/popularity.md
 - [x] Idle-machine Lighthouse release measurement: three runs per page/preset with converter; desktop performance 95–100, mobile 70–94, accessibility/best practices/SEO at least 96; removed format-bubble layout reads and closed-palette DOM; remaining mobile startup work listed separately (2026-10-26) — spec: docs/spec/quality.md
 - [x] Music idle-machine synth speed re-run: 82 speed checks pass unchanged limits, 71.18 s full render median 592 ms, one-bar edit median 37 ms, Canon Play median 33 ms; no regression (2026-10-26) — spec: docs/spec/music.md
-- [x] Package C from the end: 58 templates made by local Codex Sol 6.1 xhigh (14 + 44 resumed after the 07:10 stop), batch-checked and fixed (validate and critique clean; batch looks/parallax quotas short); Dot skips these 58 (2026-10-26) — branch: feat/codex-c
+- [x] Package C from the end: 310 templates (rows 1117–1426 of remaining.json) made by local Codex: 58 + 250 by Sol 6.1 xhigh (9 resumed after a 429 burst at 50 workers, 2 after missing cut-outs) and 2 by Terra 6.1 xhigh as a trial (about 5 min each, tokens like Sol); batch-checked (validate, audit and responsive clean; batch looks and shared-skeleton rules short); Dot does rows 1–1116 only (2026-10-26)
+- [ ] Translate the text of the 310 package-C templates (Codex Sol)
 - [x] Firefox and WebKit E2E queue on the current main: 23 load flakes; fixed 10 browser cases (native music clipboard, text measurement, catalogue totals/scrolling, SVG clicks, reload setup and release URLs); 88 three-browser regression passes, 2 existing Chromium-only export skips, no new skips (2026-10-26)
 - [x] Resolve the existing template run-policy failure in four texts of `website-glyphaus-tg18` and `website-tuesday-night-works-g31282` (2026-10-26) — report: packages/templates/reports/translation-fit-overflow-2.md
 - [x] Owner reviewed and approved the English and Chinese Privacy and Licences & credits pages (2026-10-26)
