@@ -662,6 +662,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 5px;
+  min-width: min-content;
   max-width: calc(50% - 15px);
   padding: 3px 7px;
   border: 1px solid var(--border);
@@ -678,10 +679,12 @@ h2 {
   inset-inline-start: auto;
   inset-inline-end: 10px;
 }
-/* Extensions always read left to right, with their dots first. */
+/* Whole extensions wrap below a clipped first line without layout measurements. */
 .card-format-lines {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  block-size: 1lh;
   min-width: 0;
   overflow: hidden;
   direction: ltr;
@@ -690,9 +693,6 @@ h2 {
 }
 .card-format-lines > span {
   flex-shrink: 0;
-}
-.card-format-lines > [hidden] {
-  display: none;
 }
 .card-format-more {
   display: flex;

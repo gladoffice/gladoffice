@@ -96,11 +96,12 @@
   })
   $effect(() => {
     // Keep the highlight inside the list as the query narrows it.
-    if (selected >= matches.length) selected = Math.max(0, matches.length - 1)
+    if (open && selected >= matches.length) selected = Math.max(0, matches.length - 1)
   })
   $effect(() => {
+    if (!open) return
     const command = matches[selected]
-    if (open && command)
+    if (command)
       dialog?.querySelector(`#command-${command.id}`)?.scrollIntoView({ block: 'nearest' })
   })
 
@@ -121,42 +122,44 @@
   }
 </script>
 
-<dialog
-  id="command-palette"
-  class="shell-dialog command-palette"
-  aria-label={t('commandPalette')}
-  bind:this={dialog}
-  onclose={() => (open = false)}
->
-  <div class="command-heading">
-    <input
-      type="search"
-      class="command-input"
-      placeholder={t('commandSearch')}
-      aria-label={t('commandSearch')}
-      aria-controls="command-list"
-      aria-activedescendant={matches[selected] ? `command-${matches[selected].id}` : undefined}
-      bind:value={query}
-      onkeydown={keydown}
-    />
-    <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-      >{@html icon('close')}</button
-    >
-  </div>
-  <ul id="command-list" role="listbox" aria-label={t('commandPalette')}>
-    {#each matches as command, index (command.id)}
-      <li
-        id="command-{command.id}"
-        role="option"
-        aria-selected={index === selected}
-        onpointermove={() => (selected = index)}
-        onclick={() => run(command)}
-        onkeydown={() => {}}
+{#if open}
+  <dialog
+    id="command-palette"
+    class="shell-dialog command-palette"
+    aria-label={t('commandPalette')}
+    bind:this={dialog}
+    onclose={() => (open = false)}
+  >
+    <div class="command-heading">
+      <input
+        type="search"
+        class="command-input"
+        placeholder={t('commandSearch')}
+        aria-label={t('commandSearch')}
+        aria-controls="command-list"
+        aria-activedescendant={matches[selected] ? `command-${matches[selected].id}` : undefined}
+        bind:value={query}
+        onkeydown={keydown}
+      />
+      <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
+        >{@html icon('close')}</button
       >
-        {command.label}
-      </li>
-    {:else}
-      <li class="command-empty" role="presentation">{t('noCommands')}</li>
-    {/each}
-  </ul>
-</dialog>
+    </div>
+    <ul id="command-list" role="listbox" aria-label={t('commandPalette')}>
+      {#each matches as command, index (command.id)}
+        <li
+          id="command-{command.id}"
+          role="option"
+          aria-selected={index === selected}
+          onpointermove={() => (selected = index)}
+          onclick={() => run(command)}
+          onkeydown={() => {}}
+        >
+          {command.label}
+        </li>
+      {:else}
+        <li class="command-empty" role="presentation">{t('noCommands')}</li>
+      {/each}
+    </ul>
+  </dialog>
+{/if}

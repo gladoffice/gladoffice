@@ -2781,6 +2781,39 @@ play):
 | Main-thread tasks over 50 ms                              | none while editing or playing; three while opening (66-113 ms: loading the chunks and the first systems) |
 | Same render in Node (`bun scripts/bench.ts`), under load  | full render 1.4-9 s, one-bar edit 250-660 ms                                                             |
 
+Idle-machine re-run, **2026-10-26**, branch `fix/release-perf`. Lighthouse finished
+before the synth measurements began; no build or other test ran alongside them.
+One-minute load was 0.78 before the single-worker speed tests, 0.36–0.41 at the
+three score-benchmark starts, and 0.25 before the browser playback measurements
+(0.73 after playback).
+
+- Existing voice speed checks, sequential files and one Vitest worker:
+  `bun run --filter @gladoffice/music-core test tests/instruments -t 'renders within'
+--maxWorkers=1 --no-file-parallelism`. All **82 checks passed** (including the two
+  reference voices in the harness), within their unchanged 20–40 ms per note-second
+  family limits; 18 files passed and one file had no matching test.
+- Existing real-file benchmark, `bun packages/music-core/scripts/bench.ts`, three
+  fresh processes using `fixtures/music/morning-light.gladmusic` (71.18 s of audio):
+
+| What                              | Three-run range | Median | Earlier loaded-machine result / reference target |
+| --------------------------------- | --------------: | -----: | ------------------------------------------------ |
+| `renderScore`, full               |      584–602 ms | 592 ms | 1.4–9 s in Node; full-render target 3 s          |
+| `MusicRenderer`, first update     |      344–354 ms | 354 ms | No separate earlier Node figure                  |
+| One-bar edit, nine edits in total |        32–44 ms |  37 ms | 250–660 ms in Node; edit target 300 ms           |
+
+Every edit rendered exactly one segment. These Node/Bun timings exclude browser
+Worker startup, model downloads and the UI's 60 ms debounce; they do not replace
+the older browser full-render and edit timings above.
+
+Production Chromium playback on port 4291, same converter-bearing build as the
+Lighthouse check: `e2e/web/music-playback.spec.ts`, three sequential repetitions.
+`music Canon plays within a second, shows preparing, and seeks to 1:00` passed all
+three. Play to the first native audio node was **38 / 33 / 26 ms**, median **33 ms**
+(previous production preview: 159–161 ms under load 12–32; first-use target about
+1 s). Seeking while playing to 1:00 and from stopped to 1:30 both kept playing from
+the requested position. No synth regression was found; synthesis code, cache keys
+and speed limits are unchanged.
+
 Bundle (Brotli, `dist/gladoffice-build.json`): the editor with music-core and tonal
 39.5 KiB; VexFlow (`vexflow/core`, the notation chunk, loaded by `import()` after the
 editor) 76.9 KiB; the render Worker 11.9 KiB; CSS 1.8 KiB; together 130.1 KiB for music

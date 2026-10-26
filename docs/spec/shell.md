@@ -201,7 +201,8 @@ window` (`e2e/web/layout.spec.ts`).
     vertical centre sits on the bottom border line, half above and half below, at every
     Home width. Lower-case extensions (`.pptx`) sit on one compact line, without a
     leading icon, ending in a small three-dots icon. Only whole extensions that fit
-    appear; the others are available in the tooltip.
+    appear; the others are available in the tooltip. CSS wraps whole extensions below a
+    clipped first line; mounting and resizing the bubbles never measure layout in JavaScript.
     - **Start bubble, opens and saves**: the formats the
       editor both opens and writes back (Save, Save As or Export), from the list each
       editor opens (`editors` in `apps/web/src/file-kind.ts`): its first few, then the
@@ -233,6 +234,7 @@ window` (`e2e/web/layout.spec.ts`).
     - Acceptance (`apps/web/tests/file-kind.test.ts`): `each card's start bubble lists the
 formats its editor opens and saves`, `each card's end bubble lists formats its editor
 only exports`. Component acceptance (`apps/web/tests/components/home.test.ts`):
+      `format bubbles paint without measuring layout and still explain clipped formats`,
       `format bubbles immediately explain every format on hover and update their language`,
       `format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape`.
       Browser acceptance (`e2e/web/shell.spec.ts`): `format bubbles show full lists on hover
@@ -973,7 +975,10 @@ unused. It offers: new document of each kind, open file (any, or a PDF), About G
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
 and an editor tab is active). Recent files are on Home; editor commands are in each
-editor's own menus.
+editor's own menus. The closed palette creates no command list or dialog DOM;
+commands are first evaluated when it opens. Acceptance (component):
+`the command palette builds commands when opened and runs the chosen command`
+(`apps/web/tests/components/command-palette.test.ts`).
 
 ## Agent dock
 

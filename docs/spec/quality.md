@@ -764,7 +764,81 @@ Home, then created for the first time offline` (`e2e/web/offline.spec.ts`) for D
   (`main > div.relative`). Each needs its own work (splitting the editors' start-up,
   painting the strip's first thumbnails earlier), not a small fix.
 
-- **Startup scheduling** (2026-10-25). Home defers loading its template shelf while
+  **2026-10-26 idle-machine release measurement**, branch `fix/release-perf`,
+  Lighthouse 13.5.0, production build with the 2026-10-15 converter, Vite preview
+  on port 4291. All nine pages and both presets were measured sequentially, with
+  a fresh Chromium profile each time, three runs per score; the table gives the
+  median of the three reported category scores. The extra third run covers every
+  page because the first two varied by more than ten points on some pages.
+  No build, test or other benchmark ran during Lighthouse. One-minute load was
+  0.75 before the final series and 0.70 before the third run (99% CPU idle before
+  both); sampled load during Lighthouse was 1.34–3.27. The first diagnostic pair,
+  before the shell refinements, started at load 0.50.
+
+  | Page    | Preset  | Performance | Accessibility | Best practices | SEO |
+  | ------- | ------- | ----------- | ------------- | -------------- | --- |
+  | home    | mobile  | **93**      | 96            | 100            | 100 |
+  | home    | desktop | 100         | 96            | 96             | 100 |
+  | docs    | mobile  | **81**      | 100           | 100            | 100 |
+  | docs    | desktop | 100         | 100           | 100            | 100 |
+  | sheets  | mobile  | **70**      | 100           | 100            | 100 |
+  | sheets  | desktop | 95          | 100           | 100            | 100 |
+  | slides  | mobile  | **92**      | 100           | 100            | 100 |
+  | slides  | desktop | 100         | 100           | 100            | 100 |
+  | pdf     | mobile  | **94**      | 100           | 100            | 100 |
+  | pdf     | desktop | 100         | 100           | 100            | 100 |
+  | design  | mobile  | **94**      | 100           | 100            | 100 |
+  | design  | desktop | 100         | 100           | 100            | 100 |
+  | website | mobile  | **90**      | 100           | 100            | 100 |
+  | website | desktop | 100         | 100           | 100            | 100 |
+  | code    | mobile  | **92**      | 100           | 100            | 100 |
+  | code    | desktop | 100         | 100           | 100            | 100 |
+  | music   | mobile  | **92**      | 100           | 100            | 100 |
+  | music   | desktop | 100         | 100           | 100            | 100 |
+
+  All accessibility, best-practices and SEO medians meet 95. Home's 96 accessibility
+  comes from label/content-name mismatches; desktop best practices is 96 from a
+  thumbnail's responsive image size. The desktop performance minimum is Sheets at 95.
+
+  Fixed during this pass: Home's format bubbles use CSS to wrap whole extensions
+  below a clipped first line, including enough intrinsic width for `.gladmusic`;
+  they no longer install per-bubble resize observers or read layout at mount.
+  Home's bubble-attributed forced reflow was 36–38 ms in the diagnostic mobile
+  reports and is absent in all three final mobile reports. The closed command
+  palette no longer constructs its dialog and command list. Initial JavaScript is
+  89.2 KiB Brotli (150 KiB limit). The score ranges still overlap the diagnostic
+  pair, so these runs do not establish a general performance-score improvement.
+
+  **Remaining mobile performance work.** Every mobile median is below 95. FCP is
+  about 1.9–2.0 s and LCP about 2.1–2.3 s under the mobile network/CPU preset;
+  blocking at component and editor startup accounts for the remaining loss.
+  The source descriptions are inferred from Lighthouse task attribution and the
+  modules owning the startup paths; some tasks remain unattributed. Median TBT
+  and the three performance scores, in run order:
+
+  | Page    | Scores   | Median TBT (ms) | Startup work that needs splitting                                                                                                                         |
+  | ------- | -------- | --------------: | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | home    | 92/95/93 |             224 | Shared Svelte shell and shelf component mount; a 231 ms shared-UI task in the first final run.                                                            |
+  | docs    | 81/72/81 |             640 | Docs controller and UI bootstrap: a 367 ms unattributed task and a 261 ms shared editor-module task in the first final run.                               |
+  | sheets  | 70/64/73 |            1472 | Univer bootstrap: an 841 ms unattributed task plus 242 ms in the Sheets bundle in the first final run; 2.8 s TBT in the slowest run.                      |
+  | slides  | 92/88/96 |             259 | Artboard/PageRenderer initialization and shared UI; 162 ms renderer and 151 ms shared-runtime tasks in the first final run.                               |
+  | pdf     | 94/97/94 |             190 | PDF/shared UI mounting; a 223 ms shared-UI task in the first final run. CLS stays at 0–0.0021, so the earlier workspace reservation holds.                |
+  | design  | 97/91/94 |             194 | Artboard/PageRenderer initialization and shared UI; a 188 ms renderer task in the first final run.                                                        |
+  | website | 90/95/84 |             315 | Artboard/PageRenderer initialization and shared UI; a 199 ms renderer task in the first final run.                                                        |
+  | code    | 96/92/89 |             248 | Shared Svelte startup dominates the listed tasks (136 and 110 ms in the first final run), before further CodeMirror initialization work.                  |
+  | music   | 93/92/74 |             261 | Shared Svelte mount and initial notation; shared-UI tasks of 163 and 131 ms in the first final run. The slowest run also has a late Speed Index (10.9 s). |
+
+  These remaining changes require restructuring shared component mounting and the
+  editors' synchronous bootstrap into separately scheduled phases. Splitting
+  Univer or the artboard/Docs mount is larger than a local release-check fix;
+  moving the current long task behind a timer would only move the interruption.
+  Keep all nine mobile targets open in TODO.md. Exported website layout is unchanged;
+  no JavaScript layout was added to an export.
+
+- **Startup scheduling** (2026-10-25; shell refinements 2026-10-26). Home format
+  bubbles fit whole extensions with CSS instead of per-bubble layout reads, and the
+  command palette builds its list only when opened (shell.md).
+  Home defers loading its template shelf while
   an editor is active and cancels pending idle loads; returning Home still loads its
   daily cards and opens previews normally. Visible cards start loading their template before the page-renderer
   chunk, and mount live previews in separate tasks after a paint; offscreen cards keep

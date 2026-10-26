@@ -23,25 +23,6 @@
     if (!active) open = false
   })
 
-  /** Measure whole extensions against the space left beside the trailing dots. */
-  function fit(node: HTMLButtonElement) {
-    const line = node.querySelector<HTMLElement>('.card-format-lines')!
-    const items = [...line.querySelectorAll<HTMLElement>('span')]
-    const measure = () => {
-      for (const item of items) item.hidden = false
-      const edge = line.getBoundingClientRect().right
-      let full = false
-      for (const item of items) {
-        full ||= item.getBoundingClientRect().right > edge + 0.5
-        item.hidden = full
-      }
-    }
-    const observer = new ResizeObserver(measure)
-    observer.observe(node.parentElement!)
-    measure()
-    return { destroy: () => observer.disconnect() }
-  }
-
   /** Keep the tip outside the card's transformed stacking context. */
   function tooltip(node: HTMLDivElement) {
     document.body.append(node)
@@ -88,7 +69,6 @@
 
 <button
   bind:this={button}
-  use:fit
   type="button"
   class="card-formats {category}"
   data-formats={type}

@@ -176,6 +176,19 @@ it('a failed music count request leaves the library button working without a fal
   expect(location.hash).toBe('#/music-library')
 })
 
+it('format bubbles paint without measuring layout and still explain clipped formats', () => {
+  const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+  const target = showHome()
+  expect(measure).not.toHaveBeenCalled()
+  measure.mockRestore()
+  const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
+  bubble.focus()
+  flushSync()
+  expect(within(document.body).getByRole('tooltip').textContent).toBe(
+    'Opens and saves: .docx .doc .odt .docm .dotx .dotm .rtf',
+  )
+})
+
 it('format bubbles immediately explain every format on hover and update their language', async () => {
   const target = showHome()
   for (const category of homeCategories) {

@@ -65,14 +65,20 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
         if (box.bottom > grid.bottom)
           found.push(`${label}: bubble extends past the space reserved below the cards`)
         const line = bubble.querySelector('.card-format-lines')!
-        const items = [...line.children].filter((item) => !item.hasAttribute('hidden'))
         const lineBox = line.getBoundingClientRect()
+        const items = [...line.children].filter(
+          (item) => item.getBoundingClientRect().top < lineBox.bottom,
+        )
         if (!items.length) found.push(`${label}: no extension fits`)
         for (const item of items) {
           const r = item.getBoundingClientRect()
           if (Math.abs(r.top - items[0].getBoundingClientRect().top) > 1)
             found.push(`${label}: extensions wrap`)
-          if (r.left < lineBox.left - 1 || r.right > lineBox.right + 1)
+          if (
+            r.left < lineBox.left - 1 ||
+            r.right > lineBox.right + 1 ||
+            r.bottom > lineBox.bottom + 1
+          )
             found.push(`${label}: extension is cut off`)
         }
         if (!bubble.querySelector('.card-format-more svg')) found.push(`${label}: dots missing`)
