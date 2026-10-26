@@ -39,7 +39,7 @@ export const en = {
   untitled_code: 'Untitled text',
   label_music: 'Music & Scores',
   action_music: 'New Score',
-  description_music: 'Scores to play, with chords and instruments',
+  description_music: 'Scores to edit and play, with chords and instruments',
   untitled_music: 'Untitled score',
   musicLibrary: 'Music library',
   musicLibraryLoadFailed: 'The music library could not load: {error}',
