@@ -136,6 +136,64 @@ beforeEach(async () => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
+it.each([
+  ['a Home hash navigation during session recovery stays on Home', false],
+  ['a Home button navigation during session recovery stays on Home', true],
+] as const)('%s', async (_name, updateRoute) => {
+  await platform.settings.set('shell.session', {
+    tabs: [
+      { id: 'report-tab', kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: false },
+    ],
+    active: 'report-tab',
+  })
+  let resume!: () => void
+  const waiting = new Promise<void>((resolve) => (resume = resolve))
+  const getFile = platform.files.get.bind(platform.files)
+  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id) => {
+    await waiting
+    return getFile(id)
+  })
+  const restoring = workspace.restoreSession('report-tab')
+  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report'))
+  // Home is already visible while the file is loading; choosing it still counts.
+  expect(workspace.workspace.active).toBe('home')
+  workspace.activate('home', updateRoute)
+  resume()
+  await restoring
+  expect(workspace.workspace.active).toBe('home')
+  expect(workspace.workspace.tabs.map((tab) => [tab.id, text(tab.file), tab.dirty])).toEqual([
+    ['report-tab', 'v0', false],
+  ])
+})
+
+it('session recovery follows the startup route or saved active tab without navigation', async () => {
+  await storage.write([
+    {
+      store: 'files',
+      key: 'notes',
+      value: { id: 'notes', file: officeFile('notes', 'Notes.txt', 'notes'), accessedAt: 1 },
+    },
+  ])
+  for (const [route, active] of [
+    ['home', 'home'],
+    ['report-tab', 'report-tab'],
+    ['unknown', 'notes-tab'],
+  ] as const) {
+    vi.resetModules()
+    workspace = await import('../src/lib/workspace.svelte')
+    await platform.settings.set('shell.session', {
+      tabs: [
+        { id: 'report-tab', kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: false },
+        { id: 'notes-tab', kind: 'code', fileId: 'notes', title: 'Notes.txt', dirty: false },
+      ],
+      active: 'notes-tab',
+    })
+    await workspace.restoreSession(route)
+    expect(workspace.workspace.active).toBe(active)
+    expect(text(workspace.workspace.tabs[0]!.file)).toBe('v0')
+  }
+})
+
 it('a successful save removes an older recovery copy so a reload opens the saved file', async () => {
   let content = 'v0'
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)

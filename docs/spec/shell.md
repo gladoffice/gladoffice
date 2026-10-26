@@ -807,6 +807,17 @@ and comes back clean`.
     state (after an undo, or while serializing) does not.
   - Open tabs come back after a reload. A tab comes back unsaved only if it was
     unsaved, or its recovery copy differs from its saved file.
+  - Navigating while the session is restoring takes precedence over its saved active
+    tab and startup route. This includes an address-bar hash change, Back or Forward,
+    and a Home button press, even while Home is already visible before the tabs return.
+    Recovery still brings the tabs and their contents back in the background and keeps
+    the navigation's address and history entry. With no intervening navigation, the
+    startup Home or restored-tab route wins; an unknown startup route uses the saved
+    active tab. Tests: `a Home hash navigation during session recovery stays on Home`
+    (`apps/web/tests/workspace-recovery.test.ts`, `e2e/web/session-recovery.spec.ts`),
+    `a Home button navigation during session recovery stays on Home`,
+    `session recovery follows the startup route or saved active tab without navigation`
+    (`apps/web/tests/workspace-recovery.test.ts`).
   - A background capture the editor declines or cancels (it is busy, or edits keep
     landing) is retried later and never shown as an error. Test: `a background
 capture the editor cancels is not reported as a recovery failure`.
