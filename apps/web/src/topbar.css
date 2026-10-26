@@ -8,6 +8,17 @@
 }
 .shell-bar {
   --shell-bar-height: 64px;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: 16px;
+  line-height: normal;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
   display: flex;
   align-items: center;
   gap: 26px;
@@ -72,6 +83,66 @@
   gap: 8px;
   align-items: center;
   flex-shrink: 0;
+}
+.site-navigation > .site-navigation-button {
+  display: none;
+  list-style: none;
+}
+.site-navigation-button::-webkit-details-marker {
+  display: none;
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-inline-end: 12px;
+  font-size: 14px;
+}
+.site-nav a {
+  padding: 6px 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--brand-wordmark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 1051px) {
+  .site-navigation::details-content {
+    content-visibility: visible;
+  }
+}
+@media (max-width: 1050px) {
+  .site-navigation > .site-navigation-button {
+    display: inline-grid;
+  }
+  .site-nav {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline-end: 12px;
+    z-index: 40;
+    display: grid;
+    min-width: 220px;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
+    gap: 2px;
+  }
+  .site-nav a {
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+  .site-nav a:hover,
+  .site-nav a:focus-visible {
+    background: var(--hover);
+  }
 }
 .icon-button {
   display: inline-grid;
@@ -224,4 +295,64 @@ summary.language-button::-webkit-details-marker {
 .icon-button:focus-visible {
   outline: 2px solid var(--color-border-brand);
   outline-offset: 3px;
+}
+
+.tab-strip {
+  align-self: stretch;
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+  padding-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+/* The narrowest phones have no room for every header button: the GitHub link goes, and
+   the About dialog still links the source (docs/spec/shell.md, Header). */
+@media (max-width: 380px) {
+  #github-link {
+    display: none;
+  }
+}
+
+#theme-button [data-icon='moon'],
+[data-theme='dark'] #theme-button [data-icon='sun'] {
+  display: none;
+}
+[data-theme='dark'] #theme-button [data-icon='moon'] {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme-button [data-icon='sun'] {
+    display: none;
+  }
+  :root:not([data-theme]) #theme-button [data-icon='moon'] {
+    display: block;
+  }
+}
+
+/* Theme toggle: the new theme spreads from the button (docs/spec/shell.md); the
+   clip-path is animated from script, which knows where the button is. */
+:root.theme-reveal::view-transition-old(root),
+:root.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.theme-reveal::view-transition-new(root) {
+  z-index: 1;
+}
+/* Tells the script where the button is among the transition's pseudo-elements; it
+   takes no part in the picture. */
+.theme-reveal-origin {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  view-transition-name: theme-origin;
+}
+:root.theme-reveal::view-transition-group(theme-origin) {
+  animation: none;
+  opacity: 0;
 }

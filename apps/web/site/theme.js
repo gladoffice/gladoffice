@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/* global document, window */
+/* global document, window, revealTheme */
 ;(() => {
   const root = document.documentElement
   const scheme = window.matchMedia('(prefers-color-scheme: dark)')
@@ -23,14 +23,21 @@
   scheme.addEventListener('change', apply)
   document.addEventListener('DOMContentLoaded', () => {
     apply()
-    document.getElementById('theme-button').addEventListener('click', () => {
-      choice = root.dataset.theme === 'dark' ? 'light' : 'dark'
-      try {
-        window.localStorage.setItem('gladoffice-theme', choice)
-      } catch {
-        // The toggle still works for this visit.
-      }
-      apply()
+    document.getElementById('theme-button').addEventListener('click', (event) => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
+      revealTheme(
+        next,
+        async () => {
+          choice = next
+          try {
+            window.localStorage.setItem('gladoffice-theme', choice)
+          } catch {
+            // The toggle still works for this visit.
+          }
+          apply()
+        },
+        event.currentTarget,
+      )
     })
   })
 })()

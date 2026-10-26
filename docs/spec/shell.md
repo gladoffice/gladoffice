@@ -27,6 +27,16 @@ From the start of the line to the end:
 
 In right-to-left languages the order mirrors.
 
+Home and the static About, Privacy, Licences and 404 pages use the same
+`TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
+links and live actions; the app header supplies tabs and connection/agent controls.
+Static pages omit AI settings and place their four site links before the language
+button, folding them into a compact disclosure on phones. The static About icon's
+`#/about` link activates Home and opens the dialog on initial load or hash
+navigation. Ordinary app actions stay unchanged.
+Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in the app`,
+`static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`.
+
 Every HTTP or HTTPS link to another origin in app chrome, dialogs, help text,
 AI settings, installation instructions and error reports uses `target="_blank"`
 and `rel="noopener noreferrer"`. Same-origin links, `mailto:` links and links
@@ -145,6 +155,10 @@ moves the focused tab and the order survives a reload`. Test:
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
+  - Home and static site pages share the circular reveal implementation and CSS:
+    520 ms with `cubic-bezier(0.4, 0, 0.2, 1)`. Acceptance (`e2e/web/theme.spec.ts`):
+    `static page themes spread from the toggle with Home timing`,
+    `static page themes switch immediately with reduced motion or without View Transitions`.
   - The new theme spreads from the button in a growing circle (a View Transition, as
     on fontpixel.com), open editors included: the shell waits for the editor frames
     to take the theme before the new picture is taken. From the command palette the

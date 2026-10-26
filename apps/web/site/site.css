@@ -8,6 +8,9 @@
 }
 body {
   margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg-content);
   color: var(--text);
   font-family: var(--font-ui);
@@ -26,18 +29,6 @@ a {
   height: 0.75em;
   margin-inline-start: 0.2em;
 }
-#github-link {
-  position: relative;
-}
-#github-link .site-external-icon {
-  position: absolute;
-  inset-inline-end: 1px;
-  inset-block-end: 1px;
-  width: 0.6em;
-  height: 0.6em;
-  margin: 0;
-  background: var(--surface);
-}
 .site-link-hint {
   position: absolute;
   width: 1px;
@@ -54,39 +45,17 @@ button:focus-visible {
   outline-offset: 2px;
   border-radius: 2px;
 }
-.site-nav,
 main {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 16px;
 }
-.site-controls {
-  margin-inline-start: auto;
-}
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-  padding-block: 20px;
-}
-.site-nav a {
-  text-decoration: none;
-  white-space: nowrap;
-}
-.site-nav a:hover,
-.site-nav a[aria-current='page'] {
-  text-decoration: underline;
-}
-[hidden],
-#theme-button [data-icon='moon'],
-[data-theme='dark'] #theme-button [data-icon='sun'] {
+[hidden] {
   display: none;
 }
-[data-theme='dark'] #theme-button [data-icon='moon'] {
-  display: block;
-}
 main {
+  width: calc(100% - 32px);
+  margin-block: 32px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-12);

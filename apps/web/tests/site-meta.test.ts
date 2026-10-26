@@ -28,7 +28,7 @@ import {
 } from '../config/site-meta'
 
 const SITE = DEFAULT_SITE_URL
-const pageFiles = sitePageFiles({ version: '1.0.0', siteUrl: SITE })
+const pageFiles = await sitePageFiles({ version: '1.0.0', siteUrl: SITE })
 const templatesDir = resolve('../../packages/templates/templates')
 
 describe('JSON-LD', () => {

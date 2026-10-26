@@ -14,7 +14,7 @@ import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage } from './language'
 import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
-import { ui } from './lib/ui.svelte'
+import { followDialogRoute, ui } from './lib/ui.svelte'
 import { followMusicLibraryRoute } from './lib/music-library.svelte'
 import { watchInstall } from './lib/install.svelte'
 import { startErrorReports } from './lib/bug-report'
@@ -44,6 +44,7 @@ import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 watchInstall()
 startErrorReports(() => activeTab()?.kind)
 const startupRoute = readHashRoute(location.hash)
+const startupDialog = followDialogRoute(startupRoute)
 // a template link opens on Home, whatever tab the session had in front
 const startupLink = templateRoute(startupRoute)
 // the motion showcase's address opens its documents once the session is back (motion.md, 9.15)
@@ -134,7 +135,9 @@ void import('@gladoffice/ai-web/settings')
 if (startupLink) ui.templateLink = startupLink
 if (startupMusicLibrary) followMusicLibraryRoute(startupRoute)
 void restoreSession(
-  startupLink || startupShowcase || startupMusicLibrary || startupNew ? 'home' : startupRoute,
+  startupDialog || startupLink || startupShowcase || startupMusicLibrary || startupNew
+    ? 'home'
+    : startupRoute,
 ).then(() => {
   if (startupNew) void import('./lib/new-link.svelte').then((m) => m.openNewLink(startupNew.target))
   if (startupShowcase)

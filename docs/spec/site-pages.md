@@ -21,15 +21,21 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 - **Head.** Each page has a `<title>`, a description, a canonical link to its production
   URL (`GLADOFFICE_SITE_URL`, default `https://gladoffice.com`) and `hreflang`
   alternates for every page language plus `x-default` (English).
-- **Body.** Home's full-width top bar with its GladOffice logo/wordmark linking back
-  to the app and its language, theme and GitHub icon controls at the end; links to all
-  three pages sit below it. AI settings and the About dialog button are omitted: the
-  logo and Open GladOffice link enter the app, and About has its own navigation link.
-  The bar, logo, icon buttons and language menu share CSS with the app, and their SVGs
-  and colour tokens have one source. The bar fits phones and both text directions.
-  Below the navigation are the content and, on Privacy,
-  the date it was last changed (`PRIVACY_UPDATED`, a constant
-  in the source, never the build date), formatted for the page language.
+- **Body.** Home and every static page render the same `TopBar.svelte` component
+  with the brand, language, theme, About and GitHub controls. Static pages have no
+  AI settings button. The build uses `svelte/server`'s `render` with language, theme
+  and link props; there is no second top-bar template or client framework on static
+  pages. Home supplies its live actions and editor tabs. The static About icon
+  enters the app at `#/about`, opening the corresponding dialog on load.
+  The component owns the language disclosure markup too: app choices switch live,
+  static choices link to the same page in another language.
+  About, Privacy, Licences & credits and Open GladOffice sit inside the bar, before
+  the language button, with `aria-current="page"` on the current page. At 1050 px
+  and narrower they fold into a native compact disclosure; keyboard, touch, Escape
+  and outside dismissal work, including native navigation without JavaScript.
+  The bar fits phones and both text directions. Content follows the bar directly,
+  with the Privacy update date (`PRIVACY_UPDATED`, never the build date) formatted
+  for the page language. There is no site navigation footer.
 - **Links.** Inside the site, links are relative. External links lead to
   Cloudflare's privacy policy, the GitHub repository (and its source folders),
   the LibreOffice source we built from, `mailto:contact@gladoffice.com` and, on
@@ -39,9 +45,10 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   brand and internal project names never appear in public notices or UI.
   Every HTTP or HTTPS link to another origin opens with `target="_blank"`
   and `rel="noopener noreferrer"`, including the GitHub control, translated
-  placeholders and the Licences name-to-URL map. Each has a small inline SVG
-  external-link icon after its content (`currentColor`, `aria-hidden="true"`)
-  and the localized accessible description "opens in a new tab". Link colours
+  placeholders and the Licences name-to-URL map. Only text links in page content
+  have a small inline SVG external-link icon after their content (`currentColor`,
+  `aria-hidden="true"`); top-bar icon links keep their single existing icon. Every
+  external link has the localized accessible description "opens in a new tab". Link colours
   inherit the page's theme tokens. Same-origin and `mailto:` links keep their
   existing navigation. This also applies to every localized 404 page.
 
@@ -53,7 +60,11 @@ same translated accessible name and next-action tooltip. Its explicit choice is
 and any static page preserves the choice in both directions. Before a choice, the
 page follows the system, including system changes during the visit. A tiny inline
 script in `<head>`, before styles and body, sets `data-theme` before the first paint
-and handles the toggle. A blocked storage API still allows switching for the visit.
+and handles the toggle. The toggle uses Home's shared circular View Transition:
+520 ms with `cubic-bezier(0.4, 0, 0.2, 1)`, starting at the button and reaching the
+farthest corner. The reveal implementation and CSS are shared with Home; reduced
+motion or no View Transition support switches immediately. A blocked storage API
+still allows switching for the visit.
 Without JavaScript the theme button is hidden and CSS follows the system. No app
 runtime or external script is loaded; only this script and the language-menu script
 run, each allowed by an exact CSP hash. Local files keep working; the language script
@@ -93,8 +104,8 @@ The app's own routes are hash routes, so they never reach it.
   border, shadow, three columns on desktop and two on phones, hover/focus feedback and
   the current language highlighted. Colours come from the shared theme tokens; the
   menu fits a 320 px viewport in light/dark themes and in both text directions,
-  including Arabic and Hebrew when dictionaries are added. Navigation below the bar
-  wraps between links on phones, keeping each label on one line. Every interactive control
+  including Arabic and Hebrew when dictionaries are added. The compact site navigation
+  keeps each label on one line. Every interactive control
   has a pointer cursor. A native `details`/`summary` contains real links to the same
   page in every page language, in the app's language order and each language's own
   script. The existing canonical and `hreflang` alternates stay unchanged. Language
@@ -198,10 +209,12 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `the site language dropdown supports all app languages and both text directions`
 - `the site CSP allows the exact theme and language scripts without arbitrary inline scripts`
 - `static pages share Home's top bar, icons and translated theme controls`
+- `the static top bar markup equals the shared component server render`
+- `static pages put current-page navigation before the language button without an AI control or footer`
 - `the head script applies the saved or system theme before the body and toggles persistently`
 - `the theme toggle works when storage is unavailable`
 - `all static page external links open safely in a new tab`
-- `static page external links have a decorative icon and a localized new-tab hint`
+- `static page external text links have a decorative icon and all external links have a localized new-tab hint`
 - `external-link decoration preserves same-origin and mailto navigation`
 - `the privacy page ends with its date in the page language`
 - `the app links a page in the interface language or else in English`
@@ -220,3 +233,11 @@ Browser (`e2e/web/site-pages.spec.ts`):
 - `static page themes follow the system and share explicit choices with the app`
 - `static page themes paint correctly before content and work from local files`
 - `the shared top bar fits desktop and phone widths in both themes and text directions`
+- `static top bars share Home controls without AI and open About in the app`
+- `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`
+- `static navigation works without JavaScript on desktop and phones`
+
+Theme transitions (`e2e/web/theme.spec.ts`):
+
+- `static page themes spread from the toggle with Home timing`
+- `static page themes switch immediately with reduced motion or without View Transitions`

@@ -1,10 +1,20 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
+  import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
   import { icon } from '../icons'
-  import { nativeLanguageNames } from '../language'
-  import { currentLang, t } from '../i18n/runtime.svelte'
-  import { changeLanguage } from '../lib/language-switch'
+  import { nativeLanguageNames } from '../language-names'
+  import type { LanguageLink } from '../topbar'
+  let {
+    lang,
+    languages,
+    label,
+    onChoose,
+  }: {
+    lang: Lang
+    languages: LanguageLink[]
+    label: string
+    onChoose?: (lang: Lang) => Promise<unknown>
+  } = $props()
 
   // Opens on mouse hover, on tap or click, and on keyboard focus (docs/spec/shell.md).
   let open = $state(false)
@@ -13,7 +23,7 @@
   // set while the menu hands focus back to its button, which must not reopen it
   let returning = false
   let closeTimer: number | undefined
-  let root: HTMLElement
+  let root: HTMLDetailsElement
   let list = $state<HTMLElement>()
 
   function show(focusCurrent = false): void {
@@ -54,7 +64,7 @@
   async function choose(lang: Lang): Promise<void> {
     hide()
     returnFocus()
-    await changeLanguage(lang)
+    await onChoose?.(lang)
   }
   function keydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && open) {
@@ -84,9 +94,10 @@
 
 <svelte:window onpointerdown={outside} onkeydowncapture={() => (pointer = 'keyboard')} />
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<details
   class="language-menu"
+  {open}
   bind:this={root}
   onpointerenter={enter}
   onpointerleave={leave}
@@ -95,34 +106,50 @@
     if (!root.contains(event.relatedTarget as Node)) hide()
   }}
 >
-  <button
+  <!-- Keep the same button role as the app language control. -->
+  <!-- svelte-ignore a11y_no_redundant_roles -->
+  <summary
     class="icon-button language-button"
     id="language-button"
+    role="button"
     aria-haspopup="menu"
-    aria-expanded={open}
+    aria-expanded={onChoose ? open : undefined}
     aria-controls="language-list"
-    aria-label={t('language')}
-    title={t('language')}
+    aria-label={label}
+    title={label}
     onfocus={focused}
-    onclick={press}>{@html icon('language')}</button
+    onclick={(event) => {
+      event.preventDefault()
+      press(event)
+    }}>{@html icon('language')}</summary
   >
   <div
     class="language-list"
     id="language-list"
-    role="menu"
-    aria-label={t('language')}
-    hidden={!open}
-    inert={!open}
+    hidden={onChoose ? !open : undefined}
+    inert={onChoose ? !open : undefined}
+    role={onChoose && open ? 'menu' : undefined}
+    aria-label={label}
     bind:this={list}
   >
-    {#each LANGS as code (code)}
-      <button
-        role="menuitemradio"
-        aria-checked={code === currentLang()}
-        lang={htmlLang(code)}
-        tabindex="-1"
-        onclick={() => choose(code)}>{nativeLanguageNames[code]}</button
+    {#each languages as entry (entry.code)}
+      <a
+        href={entry.href}
+        data-file-href={entry.fileHref}
+        hreflang={entry.code === 'zh' ? 'zh-CN' : entry.code}
+        role={onChoose ? 'menuitemradio' : undefined}
+        aria-checked={onChoose ? entry.code === lang : undefined}
+        aria-current={entry.code === lang ? 'true' : undefined}
+        lang={htmlLang(entry.code)}
+        dir={htmlDir(entry.code)}
+        tabindex={onChoose ? -1 : undefined}
+        onclick={onChoose
+          ? (event) => {
+              event.preventDefault()
+              void choose(entry.code)
+            }
+          : undefined}>{nativeLanguageNames[entry.code]}</a
       >
     {/each}
   </div>
-</div>
+</details>

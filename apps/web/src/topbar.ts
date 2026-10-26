@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { Snippet } from 'svelte'
+import type { Lang } from '@gladoffice/i18n'
+import type { ShellKey } from './i18n/en'
+
+const keys = [
+  'brandHome',
+  'openTabs',
+  'language',
+  'themeIsLight',
+  'themeIsDark',
+  'switchToDark',
+  'switchToLight',
+  'aiSettings',
+  'aiSettingsTip',
+  'aboutGladOffice',
+  'github',
+] as const satisfies readonly ShellKey[]
+export type TopBarLabels = Record<(typeof keys)[number], string>
+export const topBarLabels = (translate: (key: (typeof keys)[number]) => string): TopBarLabels =>
+  Object.fromEntries(keys.map((key) => [key, translate(key)])) as TopBarLabels
+
+export interface LanguageLink {
+  code: Lang
+  href: string
+  fileHref?: string
+}
+export interface SiteLink {
+  label: string
+  href: string
+  fileHref: string
+  current?: boolean
+}
+export interface TopBarProps {
+  labels: TopBarLabels
+  version: string
+  lang: Lang
+  languages: LanguageLink[]
+  effectiveTheme?: 'light' | 'dark'
+  staticPage?: boolean
+  siteLinks?: SiteLink[]
+  homeHref: string
+  homeFileHref?: string
+  aiHref?: string
+  aboutHref: string
+  aboutFileHref?: string
+  homeActive?: boolean
+  onHome?: (event: MouseEvent) => void
+  onLanguage?: (lang: Lang) => Promise<unknown>
+  onTheme?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void
+  onAiSettings?: (event: MouseEvent) => void
+  onAbout?: (event: MouseEvent) => void
+  tabs?: Snippet
+  status?: Snippet
+  agent?: Snippet
+  strip?: HTMLElement
+}

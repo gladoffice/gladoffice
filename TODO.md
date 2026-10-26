@@ -53,13 +53,14 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-
 ### Waiting on Claude quota
 
 ### Done
 
 - [x] All music follows the category display order: Classical masterpieces first, then Background, Genres, Games and World, with style and name order within each category; agent searches without a query share the catalogue order (2026-10-26) — spec: docs/spec/music-library.md
 - [x] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"`; About, Privacy, Licences and 404 add theme-aware external-link icons and localized accessible new-tab hints, with app-source and built-page guards (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
+- [x] Home and static About, Privacy, Licences and 404 pages use one Svelte top bar, server-rendered at build time; static pages omit AI, place current-page site navigation before language with a compact phone menu, and share Home's 520 ms circular theme reveal and reduced-motion fallback; local-file and RTL navigation work without a client framework (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
+- [x] External links everywhere open in a new tab with `target="_blank" rel="noopener noreferrer"`; About, Privacy and Licences body text links add theme-aware external-link icons; all static external links, including 404, get localized accessible new-tab hints, with app-source and built-page guards (2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/shell.md
 - [x] All eight Home create cards reorder with localized Move left / Move right icon buttons beside Hide, on hover/focus and always on phones; browser storage keeps card order and hidden positions, Restore returns each card to its saved place, and RTL mirrors the arrows (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] Home See all uses a decorative inline SVG arrow mirrored in RTL; Home/shell navigation has no text arrows; create-card descriptions span the full content width below the title row (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] App and static-site language dropdowns share FontPixel's 200 ms scale-and-opacity opening and closing transition, including native disclosure without JavaScript; reduced motion opens and closes immediately (2026-10-26) — spec: docs/spec/shell.md
@@ -303,6 +304,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] CLI guard test: g2006's route map is the library picture again, not an inlined copy (2026-10-25) — commit: 3fcb32751f
 - [x] `e2e/web/music.spec.ts` typechecks (2026-10-25) — commit: 4e4a0041f1
 - [x] English source wording: protect tip, new-document notice, column chart, pivot overlap (2026-10-25) — commit: 0b87c24c6a
+
 ## Stable
 
 ### Not started
@@ -314,6 +316,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Codex quota
 
 - [ ] Picture subjects for 4,295 manifest pictures (mostly Dot B, 2,117 `img1-`), so stylepick `picker-subjects` passes: shards, prompts and commands in `../subject-jobs-20261025/RUN.txt` (Codex gpt-6-astra xhigh), then `build-picture-subjects.ts` and `build-library.mjs` (2026-10-25)
+
 ### Waiting on Claude quota
 
 ### Done

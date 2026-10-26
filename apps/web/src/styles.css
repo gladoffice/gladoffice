@@ -104,17 +104,6 @@ input:focus-visible {
   height: 100dvh;
   min-height: 360px;
 }
-.tab-strip {
-  align-self: stretch;
-  display: flex;
-  align-items: stretch;
-  flex: 1;
-  min-width: 0;
-  gap: 3px;
-  padding-top: 10px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
 .tab {
   position: relative;
   display: flex;
@@ -170,13 +159,6 @@ input:focus-visible {
 }
 .is-dirty .dirty-dot {
   display: block;
-}
-/* The narrowest phones have no room for every header button: the GitHub link goes, and
-   the About dialog still links the source (docs/spec/shell.md, Header). */
-@media (max-width: 380px) {
-  #github-link {
-    display: none;
-  }
 }
 .command-palette {
   width: min(560px, calc(100vw - 32px));
@@ -1336,29 +1318,6 @@ h2 {
   .notice:last-child {
     margin-bottom: 8px;
   }
-}
-/* Theme toggle: the new theme spreads from the button (docs/spec/shell.md); the
-   clip-path is animated from script, which knows where the button is. */
-:root.theme-reveal::view-transition-old(root),
-:root.theme-reveal::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-:root.theme-reveal::view-transition-new(root) {
-  z-index: 1;
-}
-/* Tells the script where the button is among the transition's pseudo-elements; it
-   takes no part in the picture. */
-.theme-reveal-origin {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-  view-transition-name: theme-origin;
-}
-:root.theme-reveal::view-transition-group(theme-origin) {
-  animation: none;
-  opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

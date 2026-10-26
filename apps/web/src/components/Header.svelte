@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick } from 'svelte'
-  import { gladofficeLogo, version } from '../brand'
-  import { fileTile, githubMark, icon } from '../icons'
+  import { version } from '../brand'
+  import { fileTile, icon } from '../icons'
   import { tileKind } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme, toggleTheme } from '../lib/theme.svelte'
@@ -17,7 +17,10 @@
   } from '../lib/workspace.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { disconnectPageBridge, pageBridge } from '../lib/page-bridge.svelte'
-  import LanguageMenu from './LanguageMenu.svelte'
+  import TopBar from './TopBar.svelte'
+  import { LANGS } from '@gladoffice/i18n'
+  import { topBarLabels } from '../topbar'
+  import { changeLanguage } from '../lib/language-switch'
 
   let { onAiSettings, onAbout }: { onAiSettings(): void; onAbout(): void } = $props()
 
@@ -28,7 +31,7 @@
       name: new Intl.ListFormat(currentLang(), { type: 'unit' }).format(pageBridge.clients),
     }),
   )
-  let strip: HTMLElement
+  let strip = $state<HTMLElement>()
 
   // Reordering (docs/spec/shell.md, Tabs › Reordering): told to screen readers here.
   let announcement = $state('')
@@ -64,7 +67,7 @@
       button.setPointerCapture(event.pointerId)
     }
     const own = button.getBoundingClientRect()
-    const buttons = [...strip.querySelectorAll<HTMLElement>('[role="tab"]')]
+    const buttons = [...strip!.querySelectorAll<HTMLElement>('[role="tab"]')]
     for (const [index, other] of buttons.entries()) {
       if (other === button) continue
       const rect = other.getBoundingClientRect()
@@ -106,7 +109,7 @@
       return
     }
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-    const buttons = [...strip.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const buttons = [...strip!.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
     const index = buttons.indexOf(event.currentTarget as HTMLButtonElement)
     if (index < 0) return
     event.preventDefault()
@@ -131,15 +134,33 @@
   onpointercancel={pointerup}
 />
 
-<header class="shell-bar">
-  <button
-    class="brand"
-    aria-label={t('brandHome')}
-    title="GladOffice {version}"
-    aria-current={workspace.active === 'home' ? 'page' : undefined}
-    onclick={() => activate('home')}>{@html gladofficeLogo}</button
-  >
-  <div class="tab-strip" role="tablist" aria-label={t('openTabs')} bind:this={strip}>
+<TopBar
+  labels={topBarLabels(t)}
+  {version}
+  lang={currentLang()}
+  languages={LANGS.map((code) => ({ code, href: `#/${workspace.active}` }))}
+  effectiveTheme={theme.effective}
+  homeHref="./"
+  aiHref="#/ai-settings"
+  aboutHref="#/about"
+  homeActive={workspace.active === 'home'}
+  onHome={(event) => {
+    event.preventDefault()
+    activate('home')
+  }}
+  onLanguage={changeLanguage}
+  onTheme={(event) => toggleTheme(event.currentTarget)}
+  onAiSettings={(event) => {
+    event.preventDefault()
+    onAiSettings()
+  }}
+  onAbout={(event) => {
+    event.preventDefault()
+    onAbout()
+  }}
+  bind:strip
+>
+  {#snippet tabs()}
     {#each workspace.tabs as tab (tab.id)}
       <button
         id="tab-{tab.id}"
@@ -180,9 +201,9 @@
           >{/if}</button
       >
     {/each}
-  </div>
-  <span class="visually-hidden" role="status">{announcement}</span>
-  <div class="shell-tools">
+  {/snippet}
+  {#snippet status()}
+    <span class="visually-hidden" role="status">{announcement}</span>
     <span
       class="connection"
       class:is-offline={!online}
@@ -203,15 +224,8 @@
         >
       </div>
     {/if}
-    <LanguageMenu />
-    <button
-      class="icon-button"
-      id="theme-button"
-      aria-label={t(theme.effective === 'dark' ? 'themeIsDark' : 'themeIsLight')}
-      title={t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark')}
-      onclick={(event) => toggleTheme(event.currentTarget)}
-      >{@html icon(theme.effective === 'dark' ? 'moon' : 'sun')}</button
-    >
+  {/snippet}
+  {#snippet agent()}
     {#if activeTab() && (ai.available || agentDock.open)}
       <button
         class="icon-button"
@@ -234,29 +248,5 @@
         ></button
       >
     {/if}
-    <button
-      class="icon-button"
-      id="ai-button"
-      aria-label={t('aiSettings')}
-      title={t('aiSettingsTip')}
-      onclick={onAiSettings}>{@html icon('ai')}</button
-    >
-    <button
-      class="icon-button"
-      id="about-button"
-      aria-label={t('aboutGladOffice')}
-      title={t('aboutGladOffice')}
-      aria-haspopup="dialog"
-      onclick={onAbout}>{@html icon('info')}</button
-    >
-    <a
-      class="icon-button"
-      id="github-link"
-      href="https://github.com/gladoffice/gladoffice"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={t('github')}
-      title={t('github')}>{@html githubMark()}</a
-    >
-  </div>
-</header>
+  {/snippet}
+</TopBar>

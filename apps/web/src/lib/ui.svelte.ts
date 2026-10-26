@@ -7,3 +7,11 @@ export const ui = $state<{
   /** a template link to show on Home: a template's id, or none for the gallery */
   templateLink: { id?: string; category?: string } | undefined
 }>({ aiOpen: false, paletteOpen: false, aboutOpen: false, templateLink: undefined })
+
+/** Static site controls enter Home and open the same dialogs as the live header. */
+export function followDialogRoute(route: string): boolean {
+  if (route !== 'ai-settings' && route !== 'about') return false
+  ui.aiOpen = route === 'ai-settings'
+  ui.aboutOpen = route === 'about'
+  return true
+}

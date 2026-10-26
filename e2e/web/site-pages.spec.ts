@@ -31,8 +31,16 @@ test('built site pages keep every external link safe and describe the new tab', 
       expect(await links.count()).toBeGreaterThan(0)
       for (const a of await links.all()) {
         await expect(a).toHaveAccessibleDescription(SITE_DICTIONARIES[lang as Lang]!.opensInNewTab)
-        await expect(a.locator('svg.site-external-icon')).toHaveAttribute('aria-hidden', 'true')
-        await expect(a.locator('svg.site-external-icon')).toHaveAttribute('stroke', 'currentColor')
+        if (await a.evaluate((link) => Boolean(link.closest('main')))) {
+          await expect(a.locator('svg.site-external-icon')).toHaveAttribute('aria-hidden', 'true')
+          await expect(a.locator('svg.site-external-icon')).toHaveAttribute(
+            'stroke',
+            'currentColor',
+          )
+        } else {
+          await expect(a.locator('svg.site-external-icon')).toHaveCount(0)
+          await expect(a.locator('svg')).toHaveCount(1)
+        }
       }
     }
   }
@@ -135,8 +143,8 @@ test('About, Privacy and Licences open in English, Chinese and Traditional Chine
   await page.locator('.language-button').click()
   await page.getByRole('link', { name: '简体中文' }).click()
   await expect(page).toHaveURL(/\/zh\/about(?:\.html)?$/)
-  await page.locator('.site-logo').click()
-  await expect(page.getByRole('button', { name: /GladOffice/ }).first()).toBeVisible()
+  await page.locator('.brand').click()
+  await expect(page.locator('header .brand')).toBeVisible()
   expect(
     requests.filter((url) => !url.startsWith('data:') && new URL(url).origin !== origin),
   ).toEqual([])
@@ -313,12 +321,18 @@ test('the site language dropdown fits phone screens in both themes and text dire
         document.documentElement.lang = lang
         document.documentElement.dir = lang === 'ar' || lang === 'he' ? 'rtl' : 'ltr'
       }, lang)
+      await page.locator('.site-navigation summary').click()
       for (const link of await page.locator('.site-nav a').all()) {
         expect(
-          (await link.boundingBox())!.height,
+          await link.evaluate((element) => {
+            const text = document.createRange()
+            text.selectNodeContents(element)
+            return text.getClientRects().length
+          }),
           `${lang}: ${await link.textContent()}`,
-        ).toBeLessThan(27)
+        ).toBe(1)
       }
+      await page.locator('.site-navigation summary').click()
       await page.locator('.language-button').press('Enter')
       const list = page.locator('.language-list')
       await expect(list).toBeVisible()
@@ -427,14 +441,14 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
         for (const path of ['/about', '/zh/privacy', '/licenses', '/zh-TW/404.html']) {
           await page.goto(path)
           await page.locator('html').evaluate((el, dir) => el.setAttribute('dir', dir), dir)
-          const logo = (await page.locator('.site-logo').boundingBox())!
+          const logo = (await page.locator('.brand').boundingBox())!
           const tools = (await page.locator('.shell-tools').boundingBox())!
           expect(
             dir === 'ltr' ? logo.x + logo.width <= tools.x : tools.x + tools.width <= logo.x,
           ).toBe(true)
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
           for (const control of await page
-            .locator('.site-logo, .language-button, #theme-button, #github-link')
+            .locator('.brand, .language-button, #theme-button, #about-button, #github-link')
             .all()) {
             await expect(control).toBeVisible()
             const box = (await control.boundingBox())!
@@ -449,4 +463,109 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
       }
     }
   }
+})
+
+test('static top bars share Home controls without AI and open About in the app', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const controls = () =>
+    page
+      .locator(
+        'header .brand, header .language-button, header #theme-button, header #about-button, header #github-link',
+      )
+      .evaluateAll((items) =>
+        items.map((item) => ({
+          name: item.getAttribute('aria-label'),
+          icon: item.querySelector('svg')?.outerHTML,
+          width: item.getBoundingClientRect().width,
+          height: item.getBoundingClientRect().height,
+        })),
+      )
+  const home = await controls()
+  expect(home).toHaveLength(5)
+  for (const path of ['/about', '/privacy', '/licenses', '/404.html']) {
+    await page.goto(path)
+    expect(await controls(), path).toEqual(home)
+    await expect(page.locator('#ai-button')).toHaveCount(0)
+    if (path === '/privacy') await page.locator('#about-button').press('Space')
+    else await page.locator('#about-button').click()
+    await expect(page.locator('#about-dialog')).toBeVisible()
+    await expect(page).toHaveURL(/#\/about$/)
+  }
+  await page.goto('/#/home')
+  await page.evaluate(() => {
+    location.hash = '/about'
+  })
+  await expect(page.locator('#about-dialog')).toBeVisible()
+})
+
+test('static top bar navigation works on desktop and folds into a keyboard and touch menu on phones', async ({
+  page,
+  browser,
+}) => {
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      for (const dir of ['ltr', 'rtl']) {
+        await page.goto('/privacy')
+        await page.locator('html').evaluate((el, dir) => el.setAttribute('dir', dir), dir)
+        const nav = page.locator('header .site-nav')
+        const menu = page.locator('.site-navigation')
+        const button = menu.locator('summary')
+        if (width < 1051) {
+          await expect(nav).toBeHidden()
+          await button.press('Enter')
+        } else await expect(button).toBeHidden()
+        await expect(nav).toBeVisible()
+        await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toHaveAttribute(
+          'aria-current',
+          'page',
+        )
+        const bounds = (await nav.boundingBox())!
+        expect(bounds.x).toBeGreaterThanOrEqual(0)
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+        if (width < 1051) {
+          await button.press('ArrowDown')
+          await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toBeFocused()
+          await page.keyboard.press('Escape')
+          await expect(nav).toBeHidden()
+          await expect(button).toBeFocused()
+          await button.click()
+          await page.mouse.click(4, 400)
+          await expect(nav).toBeHidden()
+          await button.click()
+        }
+        await nav.getByRole('link', { name: 'Licences & credits', exact: true }).click()
+        await expect(page).toHaveURL(/\/licenses$/)
+        await expect(page.locator('h1')).toHaveText('Licences & credits')
+      }
+    }
+  }
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  const phone = await touch.newPage()
+  await phone.goto(new URL('/privacy', page.url()).href)
+  await phone.locator('.site-navigation summary').tap()
+  await phone.locator('header .site-nav').getByRole('link', { name: 'About', exact: true }).tap()
+  await expect(phone.locator('h1')).toHaveText('About GladOffice')
+  await touch.close()
+})
+
+test('static navigation works without JavaScript on desktop and phones', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto(`${baseURL}/privacy`)
+    if (width === 390) await page.locator('.site-navigation summary').click()
+    await page.locator('header .site-nav').getByRole('link', { name: 'About', exact: true }).click()
+    await expect(page.locator('h1')).toHaveText('About GladOffice')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+  await context.close()
 })

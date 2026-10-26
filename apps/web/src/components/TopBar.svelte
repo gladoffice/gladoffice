@@ -1,0 +1,146 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { gladofficeLogo } from '../logo'
+  import { githubMark, icon } from '../icons'
+  import type { TopBarProps } from '../topbar'
+  import LanguageMenu from './LanguageMenu.svelte'
+
+  let {
+    labels,
+    version,
+    lang,
+    languages,
+    effectiveTheme = 'light',
+    staticPage = false,
+    siteLinks,
+    homeHref,
+    homeFileHref,
+    aiHref,
+    aboutHref,
+    aboutFileHref,
+    homeActive,
+    onHome,
+    onLanguage,
+    onTheme,
+    onAiSettings,
+    onAbout,
+    tabs,
+    status,
+    agent,
+    strip = $bindable(),
+  }: TopBarProps = $props()
+</script>
+
+<header class="shell-bar">
+  <a
+    class="brand"
+    role="button"
+    onkeydown={(event) => {
+      if (event.key === ' ') {
+        event.preventDefault()
+        event.currentTarget.click()
+      }
+    }}
+    href={homeHref}
+    data-file-href={homeFileHref}
+    aria-label={labels.brandHome}
+    title="GladOffice {version}"
+    aria-current={homeActive ? 'page' : undefined}
+    onclick={onHome}>{@html gladofficeLogo}</a
+  >
+  <div class="tab-strip" role="tablist" aria-label={labels.openTabs} bind:this={strip}>
+    {@render tabs?.()}
+  </div>
+  <div class="shell-tools">
+    {@render status?.()}
+    {#if siteLinks}
+      <details class="site-navigation">
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <summary
+          class="icon-button site-navigation-button"
+          role="button"
+          aria-controls="site-navigation-list"
+          aria-label={siteLinks.map((link) => link.label).join(', ')}
+        >
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg
+          >
+        </summary>
+        <nav class="site-nav" id="site-navigation-list">
+          {#each siteLinks as link (link.href)}
+            <a
+              href={link.href}
+              data-file-href={link.fileHref}
+              aria-current={link.current ? 'page' : undefined}>{link.label}</a
+            >
+          {/each}
+        </nav>
+      </details>
+    {/if}
+    <LanguageMenu {lang} {languages} label={labels.language} onChoose={onLanguage} />
+    <button
+      class="icon-button"
+      id="theme-button"
+      type="button"
+      hidden={staticPage}
+      data-light-label={labels.themeIsLight}
+      data-dark-label={labels.themeIsDark}
+      data-light-title={labels.switchToDark}
+      data-dark-title={labels.switchToLight}
+      aria-label={effectiveTheme === 'dark' ? labels.themeIsDark : labels.themeIsLight}
+      title={effectiveTheme === 'dark' ? labels.switchToLight : labels.switchToDark}
+      onclick={onTheme}>{@html icon('sun')}{@html icon('moon')}</button
+    >
+    {@render agent?.()}
+    {#if !staticPage}
+      <a
+        class="icon-button"
+        id="ai-button"
+        role="button"
+        onkeydown={(event) => {
+          if (event.key === ' ') {
+            event.preventDefault()
+            event.currentTarget.click()
+          }
+        }}
+        href={aiHref}
+        aria-label={labels.aiSettings}
+        title={labels.aiSettingsTip}
+        onclick={onAiSettings}>{@html icon('ai')}</a
+      >
+    {/if}
+    <a
+      class="icon-button"
+      id="about-button"
+      role="button"
+      onkeydown={(event) => {
+        if (event.key === ' ') {
+          event.preventDefault()
+          event.currentTarget.click()
+        }
+      }}
+      href={aboutHref}
+      data-file-href={aboutFileHref}
+      aria-label={labels.aboutGladOffice}
+      title={labels.aboutGladOffice}
+      aria-haspopup="dialog"
+      onclick={onAbout}>{@html icon('info')}</a
+    >
+    <a
+      class="icon-button"
+      id="github-link"
+      href="https://github.com/gladoffice/gladoffice"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
+      aria-label={labels.github}
+      title={labels.github}>{@html githubMark()}</a
+    >
+  </div>
+</header>

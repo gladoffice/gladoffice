@@ -3,6 +3,16 @@ import { expect, test } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import type { Template } from '../../packages/artboard/src/types'
+
+declare global {
+  interface Window {
+    __exportHtml: (
+      template: Template,
+      options?: { responsive?: boolean },
+    ) => Promise<{ kind: string; pages: string[] }>
+  }
+}
 
 test.beforeEach(async ({ page }, info) => {
   const { inlineAssetsForRender } = await import(
