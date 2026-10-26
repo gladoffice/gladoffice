@@ -49,6 +49,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Done
 
 - [x] Translate 47 new UI keys in all 19 translated languages, including picture-download errors, bug reports, file limits and Code & Text search; update Music & Scores names and regenerate zh-TW (2026-10-25)
+- [x] Home format bubbles: the dots follow the last visible extension at the normal 5 px gap again (the CSS-only clip from the release-performance pass left the unwrapped width as empty space); one shared ResizeObserver reads each first line after layout and sizes the clipped line, no forced layout at mount; queued E2E: `format bubbles stay centred on card borders in one line at <width> px`, `format bubble dots follow the last visible extension after resizing and in right-to-left` (owner report, 2026-10-26) — spec: docs/spec/shell.md
 - [x] A tab whose document makes sound shows a speaker after its title: Music playback, Slides/Design clips (editing and Present) and effect sounds report through `EditorContext.onPlaying` (owner, 2026-10-26) — spec: docs/spec/shell.md
 - [x] The Music editor's toolbar library button draws Home's Music library icon from one shared source, `@gladoffice/music-library/icon` (owner, 2026-10-26) — spec: docs/spec/music.md
 - [x] Session recovery: early Home hash navigation stays selected while tabs restore; 485 web unit tests, 1 Chromium recovery E2E and web typecheck pass (2026-10-26) — spec: docs/spec/shell.md

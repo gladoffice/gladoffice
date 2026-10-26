@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { fitFormats } from '../format-fit'
+
   let {
     category,
     type,
@@ -85,7 +87,9 @@
   onclick={() => (open = true)}
 >
   <span class="card-format-lines" aria-hidden="true">
-    {#each formats as format (format)}<span>{format}</span>{/each}
+    <span class="card-format-list" use:fitFormats>
+      {#each formats as format (format)}<span>{format}</span>{/each}
+    </span>
   </span>
   <span class="card-format-more" aria-hidden="true">
     <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

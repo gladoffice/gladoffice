@@ -215,8 +215,14 @@ window` (`e2e/web/layout.spec.ts`).
     vertical centre sits on the bottom border line, half above and half below, at every
     Home width. Lower-case extensions (`.pptx`) sit on one compact line, without a
     leading icon, ending in a small three-dots icon. Only whole extensions that fit
-    appear; the others are available in the tooltip. CSS wraps whole extensions below a
-    clipped first line; mounting and resizing the bubbles never measure layout in JavaScript.
+    appear; the others are available in the tooltip. The dots follow the last visible
+    extension at the bubble's normal 5 px gap, with no empty space, in every language, in
+    right-to-left and at every width, including after a resize (owner report, 2026-10-26).
+    CSS wraps whole extensions below a clipped first line at the width left beside the
+    dots (the card's surface is a size container); one ResizeObserver shared by all bubbles
+    (`apps/web/src/format-fit.ts`) then reads where that first line ends, after layout,
+    reading every bubble before writing any, and gives the clipped line that width.
+    Mounting never forces a layout.
     - **Start bubble, opens and saves**: the formats the
       editor both opens and writes back (Save, Save As or Export), from the list each
       editor opens (`editors` in `apps/web/src/file-kind.ts`): its first few, then the
@@ -250,9 +256,14 @@ formats its editor opens and saves`, `each card's end bubble lists formats its e
 only exports`. Component acceptance (`apps/web/tests/components/home.test.ts`):
       `format bubbles paint without measuring layout and still explain clipped formats`,
       `format bubbles immediately explain every format on hover and update their language`,
-      `format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape`.
+      `format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape`;
+      `format bubble fit ends at the last extension on the first line`, `format bubbles share
+one observer that reads every list before writing any width`
+      (`apps/web/tests/components/format-fit.test.ts`).
       Browser acceptance (`e2e/web/shell.spec.ts`): `format bubbles show full lists on hover
-without leading icons`, `format bubbles stay centred on card borders in one line at <width> px`,
+without leading icons`, `format bubbles stay centred on card borders in one line at <width> px`
+      (which also checks the gap before the dots), `format bubble dots follow the last visible
+extension after resizing and in right-to-left`,
       `format tooltips flip and shift inside the viewport`, `format tooltips open by keyboard
 and touch`. Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
       that bubbles never overlap another card or the template strip.

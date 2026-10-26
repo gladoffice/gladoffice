@@ -441,6 +441,8 @@ h2 {
 }
 .create-surface {
   position: relative;
+  /* the format bubbles' maximum width (.card-format-list) */
+  container-type: inline-size;
   display: grid;
   transition: transform 140ms ease;
 }
@@ -610,19 +612,27 @@ h2 {
   inset-inline-start: auto;
   inset-inline-end: 10px;
 }
-/* Whole extensions wrap below a clipped first line without layout measurements. */
+/* Whole extensions wrap below a clipped first line at the width left beside the dots;
+   the line then takes the first line's width (format-fit.ts), so the dots follow the
+   last visible extension at the normal gap. */
 .card-format-lines {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 6px;
+  flex: none;
+  inline-size: var(--format-line-width, auto);
   block-size: 1lh;
-  min-width: 0;
   overflow: hidden;
   direction: ltr;
   unicode-bidi: isolate;
   white-space: nowrap;
 }
-.card-format-lines > span {
+.card-format-list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  width: max-content;
+  /* the bubble's maximum width less its padding, border, gap and dots */
+  max-width: calc(50cqi - 15px - 2 * (7px + 1px) - 5px - 12px);
+}
+.card-format-list > span {
   flex-shrink: 0;
 }
 .card-format-more {
