@@ -73,7 +73,7 @@ export default {
   builtOnHeading: '所用项目',
   builtOnText: '感谢Genspark的GenOffice（Apache-2.0）提供文档、表格和幻灯片引擎。',
   enginesText:
-    'GladOffice还使用PDFium、PDF.js、HarfBuzz、QuickJS、Tesseract等第三方引擎和库。其许可证和署名见{notices}，其他致谢见{notice}。',
+    'GladOffice基于Svelte构建，并使用以下主要的第三方引擎和库（不限于此）：Tiptap和ProseMirror（文档）；Univer、IronCalc和Calamine（表格）；PDFium、PDF.js、pdf-lib、Tesseract和QuickJS（PDF）；CodeMirror、marked、KaTeX和Mermaid（代码与文本）；VexFlow和tonal（音乐）；Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）。其许可证和署名见{notices}，其他致谢见{notice}。',
   sourceOffersHeading: '源代码获取',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',

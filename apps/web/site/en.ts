@@ -78,7 +78,7 @@ export const en = {
   builtOnText:
     'Thank you to GenOffice (Apache-2.0, by Genspark) for the document, sheet and slide engines.',
   enginesText:
-    'GladOffice also uses PDFium, PDF.js, HarfBuzz, QuickJS, Tesseract and other third-party engines and libraries. Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
+    'GladOffice is built with Svelte and also uses these main third-party engines and libraries, among others: Tiptap and ProseMirror (Docs); Univer, IronCalc and Calamine (Sheets); PDFium, PDF.js, pdf-lib, Tesseract and QuickJS (PDF); CodeMirror, marked, KaTeX and Mermaid (Code & Text); VexFlow and tonal (Music); Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video). Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
   sourceOffersHeading: 'Source offers',
   mtxText:
     'The MicroType Express (MTX) decoder is under MPL-2.0. Its source is in the repository at {mtx}.',
