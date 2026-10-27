@@ -543,7 +543,7 @@ h2 {
   line-height: 1.45;
 }
 /* The library count button, on the card's top edge. On hover a light sheen sweeps across
-   the pill, it lifts with a glow in the card's colour and an arrow slides in. */
+   the pill, it lifts with a glow in the card's colour and a ring ripples out once. */
 .card-templates {
   position: absolute;
   inset-inline-start: 50%;
@@ -578,21 +578,13 @@ h2 {
     box-shadow 180ms ease;
 }
 .card-templates::after {
-  content: '→';
-  display: inline-block;
-  max-width: 0;
-  overflow: hidden;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--file-color) 55%, transparent);
   opacity: 0;
-  translate: -4px 0;
-  transition:
-    max-width 220ms ease,
-    margin 220ms ease,
-    opacity 220ms ease,
-    translate 220ms ease;
-}
-[dir='rtl'] .card-templates::after {
-  content: '←';
-  translate: 4px 0;
 }
 .card-templates:hover,
 .card-templates:focus-visible {
@@ -602,10 +594,17 @@ h2 {
 }
 .card-templates:hover::after,
 .card-templates:focus-visible::after {
-  max-width: 1.2em;
-  margin-inline-start: 4px;
-  opacity: 1;
-  translate: 0 0;
+  animation: card-templates-ring 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes card-templates-ring {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--file-color) 55%, transparent);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--file-color) 0%, transparent);
+  }
 }
 .card-templates:active {
   scale: 1.02;
@@ -615,9 +614,12 @@ h2 {
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-templates,
-  .card-templates::after {
+  .card-templates {
     transition: none;
+  }
+  .card-templates:hover::after,
+  .card-templates:focus-visible::after {
+    animation: none;
   }
   .card-templates:hover,
   .card-templates:focus-visible,
