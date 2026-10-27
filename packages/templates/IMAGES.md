@@ -377,8 +377,21 @@ library record`.
 a cloth, a wooden board, a desk scene, background props): the model drops content or leaves
 holes. A picture meant to stand free on the page is *generated* on a transparent ground, or,
 when that is not possible, on a plain white, green or red ground, and then cut out. A picture
-whose ground already blends with the page stays as it is. The near-ground bulk run is
-cancelled; of its 32-picture sample only g20995, g3032 and g5131 were accepted.
+whose ground already blends with the page stays as it is. Of the near-ground 32-picture
+sample only g20995, g3032 and g5131 were accepted (2026-10-25).
+
+**Near-ground bulk run (2026-10-27, owner-reviewed).** `cutout-fix.mjs --check near-ground`
+over today's catalogue: 1,762 pictures through the model (`birefnet-general`, 0 failed), then
+937 placements on 898 pages of 742 templates kept (1,191 skipped: non-ground content dropped,
+only a detail shown, or no clear object). The owner reviewed every page before and after;
+a checked page is accepted, any other page rejected. **Accepted: 433 of 898 pages** (439
+placements in 394 templates, 424 new cut-outs, all on picture site 1 since img0 is full; list:
+`reports/near-ground-bulk-accepted.json`). The apply reran the same rules on the same model
+results, so the edits match the reviewed ones; the cut-outs are cut from the full-size
+originals. Four cut-outs over the size limits were re-encoded from the original pixels and
+their alpha: two at quality 0.74, two scaled to 1,020 and 875 px high. Rejected pages keep
+their pictures; do not run the bulk pass again. Acceptance: `opening an accepted near-ground
+template keeps its cut-out and placement through save and reopen: bulk run`.
 Re-cut those three original pictures at full resolution using the near-ground method
 from `feat/cutout-near-ground`: keep only the part shown by the old element, fade any
 cut side away from the page edge, trim with a 2 % margin and register the result. Apply
