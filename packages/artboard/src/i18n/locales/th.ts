@@ -344,7 +344,7 @@ export default {
   'Long page': 'หน้ายาว',
   'Opening…': 'กำลังเปิด…',
   Categories: 'หมวดหมู่',
-  'All templates': 'เทมเพลตทั้งหมด',
+  'Template library': 'เทมเพลตทั้งหมด',
   'Search by name, tag or style': 'ค้นหาตามชื่อ แท็ก หรือสไตล์',
   Clear: 'ล้าง',
   'No photos needed': 'ไม่ต้องใช้รูปถ่าย',

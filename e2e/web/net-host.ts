@@ -56,6 +56,7 @@ export class TestNetwork {
   stall: ((url: URL) => boolean)[] = []
   /** the origins whose connections are refused at once; every site while `down` */
   private downSites = new Set<string>()
+  private downFiles: ((url: URL) => boolean)[] = []
   down = false
 
   constructor(readonly sites: SiteRoot[]) {}
@@ -67,6 +68,7 @@ export class TestNetwork {
         : []
       const server = createServer((request, response) => {
         const url = new URL(request.url ?? '/', site.origin)
+        if (this.downFiles.some((test) => test(url))) return void response.destroy()
         this.serve(site, rules, url, request.method === 'HEAD', response)
       })
       const origin = new URL(site.origin).origin
@@ -105,9 +107,20 @@ export class TestNetwork {
     this.cut(origins)
   }
 
+  /** Interrupt and refuse matching files while other requests remain available. */
+  goDownFiles(test: (url: URL) => boolean): void {
+    this.downFiles.push(test)
+    for (const [response, url] of this.sending) {
+      if (!test(url)) continue
+      response.destroy()
+      this.sending.delete(response)
+    }
+  }
+
   up(): void {
     this.down = false
     this.downSites.clear()
+    this.downFiles = []
     this.slow = []
     this.stall = []
   }

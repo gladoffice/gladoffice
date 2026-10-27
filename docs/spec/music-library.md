@@ -253,7 +253,7 @@ turns a library file into a URL.
 ## Library view
 
 A modal view over the page, at the address `#/music-library` (Back closes it). It opens
-from the Home Music card's **Music library** button (the card itself still makes a new
+from the Home Music card's piece-count button (the card itself still makes a new
 score) and from the music editor's **File › Music library…**. The view's code is a chunk
 of its own, loaded on first open; nothing of it is in the initial shell.
 
@@ -321,12 +321,14 @@ of its own, loaded on first open; nothing of it is in the initial shell.
 
 ## Shell
 
-- Home's Music card has a **Music library** corner button (like the template library buttons on Presentation, Design and Website & App).
-  Its count badge shows the catalogue's total number of pieces, with a translated
-  label and locale-formatted number, like the other cards' template counts. The
-  catalogue loads in Home's idle task after its first paint; neither the catalogue
-  nor the library view enters the initial bundle. Until it loads, or if it fails,
-  the badge stays absent and the library button still works.
+- Home's Music card has a top-edge piece-count button, separate from the card's
+  new-song button. It opens the Music library and has the native title "Open the music
+  library", keyboard activation, a pointer cursor and the same hover/focus treatment as
+  the template count buttons (shell.md, Home). Its label shows the catalogue's total
+  number of pieces with locale-formatted numbers. The catalogue loads in Home's idle
+  task after its first paint; neither the catalogue nor the library view enters the
+  initial bundle. Until it loads, or if it fails, the button shows "Music library"
+  instead of a count and remains usable.
 - `#/music-library` opens the view over whatever is shown; closing it returns to the
   address before. A page loaded at that address opens Home with the view.
 - The music editor's File menu has **Music library…**, which asks the shell

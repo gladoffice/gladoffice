@@ -233,7 +233,7 @@
         {t('Categories')}
       </p>
       <nav class="flex flex-col gap-0.5">
-        {@render categoryButton(undefined, t('All templates'))}
+        {@render categoryButton(undefined, t('Template library'))}
         {#each categories as id (id)}
           {@render categoryButton(id, categoryName(id))}
         {/each}
@@ -242,7 +242,7 @@
 
     <main class="min-w-0 flex-1">
       <h1 class="text-2xl font-extrabold tracking-tight text-ink-950">
-        {category ? categoryName(category) : t('All templates')}
+        {category ? categoryName(category) : t('Template library')}
       </h1>
 
       <!-- search + filters -->

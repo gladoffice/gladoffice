@@ -24,7 +24,10 @@ const starts = (page: Page) =>
 test('the music library sorts by popularity and keyboard choices on desktop and phone', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  await page
+    .locator('.create-slot:has(.create-card.music)')
+    .getByRole('button', { name: /pieces$/ })
+    .click()
   const library = page.locator('dialog.music-library')
   const names = library.locator('.ml-rows > li .ml-name-text')
   const sort = library.locator('[data-facet-button="sort"]')
@@ -83,10 +86,13 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
 test('Classical masterpieces filters every period and opens a ready-encoded score', async ({
   page,
 }) => {
-  const badge = page.locator('.create-card.music .card-templates')
+  const badge = page.locator('.create-slot:has(.create-card.music) .card-templates')
   await expect(badge).toHaveText(/^[\d,]+ pieces$/)
   const total = (await badge.textContent())!.replace(/ pieces$/, '')
-  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  await page
+    .locator('.create-slot:has(.create-card.music)')
+    .getByRole('button', { name: /pieces$/ })
+    .click()
   const library = page.locator('dialog.music-library')
   const nav = library.locator('nav')
   await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
@@ -122,7 +128,10 @@ test('the music library aligns every duration, BPM and author cell with its head
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  await page
+    .locator('.create-slot:has(.create-card.music)')
+    .getByRole('button', { name: /pieces$/ })
+    .click()
   const library = page.locator('dialog.music-library')
   await library.locator('[data-facet-button=sort]').click()
   await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
@@ -173,10 +182,13 @@ test('the music library searches, filters, previews and opens a piece', async ({
   page.on('request', (request) => {
     if (request.url().includes('/music/')) fetched.push(new URL(request.url()).pathname)
   })
-  const badge = page.locator('.create-card.music .card-templates')
+  const badge = page.locator('.create-slot:has(.create-card.music) .card-templates')
   await expect(badge).toHaveText(/^[\d,]+ pieces$/)
   const homeTotal = (await badge.textContent())!.replace(/ pieces$/, '')
-  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  await page
+    .locator('.create-slot:has(.create-card.music)')
+    .getByRole('button', { name: /pieces$/ })
+    .click()
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
   await expect(page).toHaveURL(/#\/music-library$/)
@@ -293,7 +305,10 @@ test('the music library filters, previews and opens re-orchestrated regional ins
   page.on('request', (request) => {
     if (request.url().includes('guzheng')) modelFiles.push(request.url())
   })
-  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  await page
+    .locator('.create-slot:has(.create-card.music)')
+    .getByRole('button', { name: /pieces$/ })
+    .click()
   const library = page.locator('dialog.music-library')
   await library.getByRole('button', { name: /^Instrument/ }).click()
   await library

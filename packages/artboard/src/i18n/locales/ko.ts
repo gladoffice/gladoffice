@@ -347,7 +347,7 @@ export default {
   'Long page': '긴 페이지',
   'Opening…': '여는 중…',
   Categories: '카테고리',
-  'All templates': '모든 템플릿',
+  'Template library': '모든 템플릿',
   'Search by name, tag or style': '이름, 태그 또는 스타일로 검색',
   Clear: '지우기',
   'No photos needed': '사진 필요 없음',

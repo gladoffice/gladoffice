@@ -58,7 +58,7 @@ const catalogueIndex = /packages\/templates\/src\/index\.json(?:$|\?)/
  * quality.md (Budgets): each file of the template catalogue and search data within its
  * own Brotli ceiling (`categoryFileBudget`), counted per category; `files` as
  * `{ path, brotli }` below the template files (`catalog/…`, `search/…`). No ceiling covers
- * every category: All templates is their sum (`templateDataSizes`).
+ * every category: Template library is their sum (`templateDataSizes`).
  */
 export function templateDataErrors(files) {
   if (!files.some((file) => file.path.startsWith('catalog/')))
@@ -76,7 +76,7 @@ export function templateDataErrors(files) {
 
 /**
  * Each category's catalogue and search file sizes (`{ brotli, gzip }`), the totals that
- * All templates fetches (every category's catalogue, then every category's search file),
+ * Template library fetches (every category's catalogue, then every category's search file),
  * and the per-language lexicon shards; names files are left out (one language's at a time).
  */
 export function templateDataSizes(files) {
@@ -601,7 +601,7 @@ async function main() {
       .map((c) => `  ${c.category}: ${kib(c.catalogue)} / ${kib(c.search)}`)
       .join(
         '\n',
-      )}\nAll templates: catalogue ${kib(sizes.all.catalogue)}, search ${kib(sizes.all.search)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
+      )}\nTemplate library: catalogue ${kib(sizes.all.catalogue)}, search ${kib(sizes.all.search)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
   )
   const musicFolder = resolve(templateRoot, 'music')
   const musicCatalog = resolve(musicFolder, 'catalog.json')

@@ -41,7 +41,6 @@
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
   import { openMusicLibrary } from '../lib/music-library.svelte'
-  import { LIBRARY_ICON } from '@gladoffice/ui/music-library-icon'
   import { createNew } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -283,10 +282,7 @@
     <div class="create-grid">
       {#each cards as category, index (category.id)}
         {@const { id, kind } = category}
-        <div
-          class="create-slot"
-          class:has-card-tools={['slides', 'design', 'web', 'music'].includes(id)}
-        >
+        <div class="create-slot">
           <div class="create-surface">
             <button
               class="create-card {id}"
@@ -299,61 +295,31 @@
                 ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
                   >{t(`label_${id}`)}</span
                 ></span
-              ><span class="card-description">{t(`description_${id}`)}</span>{#if counts[id]}<span
-                  class="card-templates"
-                  >{t('templateCount', { n: number.format(counts[id]) })}</span
-                >{:else if id === 'music' && pieceCount !== undefined}<span class="card-templates"
-                  >{t('pieceCount', { n: number.format(pieceCount) })}</span
-                >{/if}</button
+              ><span class="card-description">{t(`description_${id}`)}</span></button
             >
             {#if id === 'slides' || id === 'design' || id === 'web'}
-              {@const label = t(
-                id === 'slides'
-                  ? 'presentationTemplates'
-                  : id === 'web'
-                    ? 'websiteTemplates'
-                    : 'templateGallery',
-              )}
               <button
-                class="card-tool-button template-library-button {id}"
-                aria-label={label}
-                title={label}
+                type="button"
+                class="card-templates {id}"
+                title={t('openTemplateLibrary')}
                 onclick={() =>
                   (ui.templateLink = {
                     category:
                       id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined,
                   })}
-                ><svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  ><rect x="3" y="3" width="18" height="18" rx="2" /><path
-                    d="M3 9h18M9 9v12"
-                  /></svg
-                ></button
+                >{counts[id] !== undefined
+                  ? t('templateCount', { n: number.format(counts[id]) })
+                  : t('templateGallery')}</button
               >
             {:else if id === 'music'}
-              <!-- the library of ready-made pieces (docs/spec/music-library.md, Shell) -->
               <button
-                class="card-tool-button music-library-button"
-                aria-label={t('musicLibrary')}
-                title={t('musicLibrary')}
+                type="button"
+                class="card-templates music"
+                title={t('openMusicLibrary')}
                 onclick={openMusicLibrary}
-                ><svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true">{@html LIBRARY_ICON}</svg
-                ></button
+                >{pieceCount !== undefined
+                  ? t('pieceCount', { n: number.format(pieceCount) })
+                  : t('musicLibrary')}</button
               >
             {/if}
             {#each bubbles(category) as bubble (bubble.id)}

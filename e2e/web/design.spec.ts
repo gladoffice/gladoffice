@@ -175,7 +175,7 @@ test('Home shows templates in one even row, and category chips open the gallery 
   const [scroll, client] = await row.evaluate((el) => [el.scrollWidth, el.clientWidth])
   expect(scroll).toBeGreaterThan(client)
   await strip.getByRole('button', { name: 'Resume', exact: true }).click()
-  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  const gallery = page.getByRole('dialog', { name: 'Template library' })
   await expect(gallery).toBeVisible()
   await expect(
     gallery.getByRole('button', { name: 'Resume', exact: true }).first(),
@@ -546,7 +546,7 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
     .getByRole('button', { name: 'Presentation', exact: true })
     .click()
   await useTemplate(
-    page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').first(),
+    page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').first(),
   )
   const frame = await designReady(page)
   const rail = frame.locator('[data-slide-rail]')
@@ -593,7 +593,7 @@ test('a deck exports as PowerPoint', async ({ page }, testInfo) => {
     .getByRole('button', { name: 'Presentation', exact: true })
     .click()
   await useTemplate(
-    page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').first(),
+    page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').first(),
   )
   const frame = await designReady(page)
   const slides = await frame.locator('[data-slide-rail] [data-page-thumb]').count()

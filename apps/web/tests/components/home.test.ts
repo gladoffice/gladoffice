@@ -22,7 +22,11 @@ vi.mock('../../src/lib/workspace.svelte', async () => {
 })
 // The template shelf is independent of the music card's real catalogue request.
 vi.mock('../../src/components/TemplateShelf.svelte', () => ({ default: () => {} }))
-vi.mock('@gladoffice/templates', () => ({ templateLibrary: { index: [] } }))
+vi.mock('@gladoffice/templates', () => ({
+  templateLibrary: {
+    index: ['presentation', 'poster', 'website'].map((category) => ({ category })),
+  },
+}))
 
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
@@ -30,6 +34,7 @@ import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
 import { createTab, recent } from '../../src/lib/workspace.svelte'
 import { install } from '../../src/lib/install.svelte'
+import { ui } from '../../src/lib/ui.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
 const pieceCount = JSON.parse(catalogue).pieces.length as number
@@ -52,6 +57,7 @@ beforeEach(() => {
   )
   workspace.active = 'home'
   musicLibrary.open = false
+  ui.templateLink = undefined
   history.replaceState(null, '', '#/home')
   idle = undefined
   vi.stubGlobal(
@@ -107,14 +113,14 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   // Return from an editor: Home paints its cards before its idle work starts.
   workspace.active = 'home'
   flushSync()
-  const badge = () => target.querySelector('.create-card.music .card-templates')
+  const badge = () => target.querySelector('.create-slot:has(.create-card.music) .card-templates')
   expect(target.querySelector('.create-card.music')).not.toBeNull()
-  expect(badge()).toBeNull()
+  expect(badge()?.textContent).toBe('Music library')
   expect(fetcher).not.toHaveBeenCalled()
   runIdle()
   await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1))
   expect(fetcher.mock.calls[0]?.[0]).toMatch(/\/music-library\/library\/catalog\.json$/)
-  expect(badge()).toBeNull()
+  expect(badge()?.textContent).toBe('Music library')
 
   respond(new Response(catalogue))
   await vi.waitFor(() =>
@@ -130,7 +136,11 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   expect(badge()?.textContent).toBe(`${new Intl.NumberFormat('zh-TW').format(pieceCount)}首樂曲`)
   expect(fetcher).toHaveBeenCalledTimes(1)
 
-  await fireEvent.click(within(target).getByRole('button', { name: '音樂庫' }))
+  const button = within(target).getByRole('button', { name: badge()!.textContent! })
+  expect(button.title).toBe('Open the music library')
+  expect(button.closest('.create-card')).toBeNull()
+  await fireEvent.click(button)
+  expect(createTab).not.toHaveBeenCalled()
   expect(musicLibrary.open).toBe(true)
   expect(location.hash).toBe('#/music-library')
 })
@@ -147,21 +157,26 @@ it('leaving Home cancels its pending music catalogue load', () => {
   expect(fetcher).not.toHaveBeenCalled()
 })
 
-it('Home template library labels follow live language changes', async () => {
+it('Home template count buttons open their categories without creating a document', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(catalogue)),
+  )
   const target = showHome()
-  const labels = [
-    ['en', 'Presentation templates', 'All templates', 'Website templates'],
-    ['fr', 'Modèles de présentation', 'Tous les modèles', 'Modèles de sites web'],
-    ['zh-TW', '簡報範本', '全部範本', '網站範本'],
-  ] as const
-  for (const [lang, ...names] of labels) {
-    await setLanguage(lang)
+  runIdle()
+  for (const [id, category] of [
+    ['slides', 'presentation'],
+    ['design', undefined],
+    ['web', 'website'],
+  ] as const) {
+    const slot = target.querySelector(`.create-card.${id}`)!.closest('.create-slot')! as HTMLElement
+    const button = await within(slot).findByRole('button', { name: '1 templates' })
+    expect(button.title).toBe('Open the template library')
+    expect(button.closest('.create-card')).toBeNull()
+    await fireEvent.click(button)
     flushSync()
-    for (const [index, id] of ['slides', 'design', 'web'].entries()) {
-      const slot = target.querySelector(`.create-card[data-kind="${id}"]`)!.closest('.create-slot')!
-      const button = within(slot as HTMLElement).getByRole('button', { name: names[index] })
-      expect(button.title).toBe(names[index])
-    }
+    expect(ui.templateLink).toEqual({ category })
+    expect(createTab).not.toHaveBeenCalled()
   }
 })
 
@@ -171,7 +186,9 @@ it('a failed music count request leaves the library button working without a fal
   const target = showHome()
   runIdle()
   await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1))
-  expect(target.querySelector('.create-card.music .card-templates')).toBeNull()
+  expect(
+    target.querySelector('.create-slot:has(.create-card.music) .card-templates')?.textContent,
+  ).toBe('Music library')
   await fireEvent.click(within(target).getByRole('button', { name: 'Music library' }))
   expect(musicLibrary.open).toBe(true)
   expect(location.hash).toBe('#/music-library')

@@ -127,7 +127,7 @@ async function openWebsiteTemplate(page: Page) {
     .getByRole('button', { name: 'Website', exact: true })
     .click()
   await useTemplate(
-    page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').first(),
+    page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').first(),
   )
 }
 
@@ -361,11 +361,19 @@ test.describe('a download cut half-way', () => {
       page,
     }) => {
       await page.goto('/')
+      await page
+        .locator('.templates-section')
+        .getByRole('button', { name: 'Website', exact: true })
+        .click()
+      const card = page
+        .getByRole('dialog', { name: 'Template library' })
+        .getByTestId('template-card')
+        .first()
+      await expect(card).toBeVisible()
       net.slow = [{ test: pictureFile, rate: 3_000 }]
-      await openWebsiteTemplate(page)
+      await useTemplate(card)
       await expect.poll(() => net.sendingNow(pictureFile, 1_000), { timeout: 60_000 }).toBe(true)
-      // the picture sites only: the editor's own code still loads
-      net.goDown(pictureSites ?? [templateBase])
+      net.goDownFiles(pictureFile)
       const frame = await designReady(page)
       await expect(frame.getByText(/Pictures that could not be downloaded: \d+\./)).toBeVisible({
         timeout: 60_000,

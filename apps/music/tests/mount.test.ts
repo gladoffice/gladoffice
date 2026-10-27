@@ -7,7 +7,6 @@ import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
 import { Player } from '../src/player.svelte'
-import { LIBRARY_ICON } from '@gladoffice/ui/music-library-icon'
 
 // Keep the real notation; jsdom supplies neither fonts nor canvas text metrics.
 vi.mock('../src/notation', async (original) => ({
@@ -337,24 +336,6 @@ describe('music editor', () => {
     // disposed while it sounds: the tab hears it stop
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
     expect(ctx.onPlaying).toHaveBeenCalledTimes(4)
-  })
-
-  it("the toolbar's library button draws Home's library icon", async () => {
-    const host = document.body.appendChild(document.createElement('div'))
-    const handle = await mountEditor(host, context())
-    try {
-      flushSync()
-      const svg = host.querySelector('.music-library-button svg')!
-      expect(svg.getAttribute('viewBox')).toBe('0 0 24 24')
-      const shape = (markup: string) => {
-        const box = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-        box.innerHTML = markup
-        return box.innerHTML
-      }
-      expect(shape(svg.innerHTML)).toBe(shape(LIBRARY_ICON))
-    } finally {
-      handle.dispose()
-    }
   })
 })
 

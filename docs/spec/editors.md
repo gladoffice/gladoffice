@@ -1332,7 +1332,7 @@ the shards of the query's writing system`, `a Latin word that matches nothing lo
 the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - A search reads the search data of the categories in its scope only, one file per
     category (`search/<category>.json`), and each file has its own budget (quality.md,
-    Budgets: per category, no ceiling over all of them). A search in All templates
+    Budgets: per category, no ceiling over all of them). A search in Template library
     reads every category's file, in parallel, and ranks them as one catalogue, so its
     results are those of one index over every template.
   - The catalogue derives search words from each template's pictures, by the kind the
@@ -1379,7 +1379,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       fetched while the catalogue's search data loads and its index builds.
   - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
     1.7 s. On the development machine (2026-10-20), the first results of a French
-    reader's search for "Atlas" in All templates, typed once the gallery has drawn its
+    reader's search for "Atlas" in Template library, typed once the gallery has drawn its
     cards, show after 1.9–2.0 s in WebKit, 2.1–2.5 s in Firefox and 1.4–1.5 s in
     Chromium (before: 29–32 s, 13–15 s and 4.4–4.8 s). Typed at once, while the gallery
     still draws its first cards, they take about 1.5–2 s longer in WebKit. A test run

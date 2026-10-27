@@ -31,7 +31,10 @@ test('category lists follow catalogue counts on Home, in the gallery and in Desi
   await home.getByRole('button', { name: 'Story', exact: true }).click()
   const gallery = page.locator('#template-gallery')
   const categoryLabels = labels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id)))
-  await expect(gallery.locator('aside nav button')).toHaveText(['All templates', ...categoryLabels])
+  await expect(gallery.locator('aside nav button')).toHaveText([
+    'Template library',
+    ...categoryLabels,
+  ])
   await expect(gallery.getByTestId('template-count')).toHaveText(
     `${counts.get('social-story')} templates`,
   )

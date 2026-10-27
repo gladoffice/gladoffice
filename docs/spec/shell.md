@@ -269,21 +269,23 @@ extension after resizing and in right-to-left`,
       `format tooltips flip and shift inside the viewport`, `format tooltips open by keyboard
 and touch`. Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
       that bubbles never overlap another card or the template strip.
-  - A tag on the top edge of Presentation, Design and Website & App counts their templates
-    ("256 templates"): presentations; websites and app screens; every other category.
-    The counts appear once the template catalogue has loaded, after the first paint.
-  - Acceptance: `each create card names its file types in two bubbles, and the template
-editors count their templates` (`e2e/web/shell.spec.ts`), `template counts follow the editor each
-template opens in` (`apps/web/tests/template-counts.test.ts`).
-  - **Template library buttons.** Presentation, Design and Website & App have a top
-    inline-end icon button with the same size, appearance and focus ring as Music's
-    library button. Its native tooltip and accessible name follow the interface
-    language. The buttons use the template strip's existing gallery navigation:
-    Presentation opens the Presentation category, Design opens all templates, and
-    Website & App opens Website. Back returns to Home without creating a document.
-    Acceptance: `Home card library buttons open their template categories and return
-with Back` (`e2e/web/shell.spec.ts`), `Home template library labels follow live language
-changes` (`apps/web/tests/components/home.test.ts`).
+  - **Library count buttons** (owner, 2026-10-27). The top-edge count on
+    Presentation, Design and Website & App ("256 templates") is a native button,
+    separate from the card's new-document button. Counts follow the editor each
+    template opens in: presentations; websites and app screens; every other category.
+    Presentation opens the Presentation category, Design opens the Template library,
+    and Website & App opens Website. Music's piece count opens the Music library.
+    Enter, Space and pointer activation open the library without creating a document;
+    Back returns to Home. Native titles are "Open the template library" and "Open the
+    music library". Buttons have a pointer cursor, a smooth token-based hover underline
+    and a visible focus ring; reduced motion disables the transition. Before a count
+    loads, or if loading fails, the button shows the library name instead of a count.
+    Counts load after the first paint and use locale-formatted numbers and labels.
+    Acceptance: `each create card names its file types in two bubbles, and the template
+editors count their templates`, `Home count buttons open their libraries and return with Back`
+    (`e2e/web/shell.spec.ts`), `template counts follow the editor each template opens in`
+    (`apps/web/tests/template-counts.test.ts`), `Home template count buttons open their
+categories without creating a document` (`apps/web/tests/components/home.test.ts`).
   - **Design card.** The Design card opens a 1080 × 1080 design at once. It has no
     size menu (owner, 2026-10-26): a design changes size with Resize in the editor.
     Acceptance: `the Design card opens a 1080 × 1080 design at once`
@@ -308,7 +310,7 @@ with a decorative SVG arrow` (`packages/artboard/src/gallery/TemplateStrip.test.
     the catalogue loads. Equal counts keep the list's previous order: the canonical
     category order in the gallery, the twelve-category order below for Home's chips,
     and first appearance in the editor's summary for its category menu. Search,
-    language, size and other filters do not reorder categories. All templates / All
+    language, size and other filters do not reorder categories. Template library / All
     categories stays first. This applies to the gallery's sidebar and phone chips,
     Home's category chips and the editors' category controls. The Home strip's cards
     retain the deliberate order below; these cards are recommendations, not a category
@@ -484,7 +486,7 @@ preview's language list redraws the template and opens it in that language`
     link for this site: the preview's own address. Closing a preview or gallery the link
     opened leaves `#/home` in the address bar (the gallery's address when the preview
     was over the gallery); an unknown id shows a notice and an unknown category shows
-    all templates. The
+    the Template library. The
     gallery's own heading names it; the dialog adds only a close button. Tests:
     `template routes name a template or the gallery` (`apps/web/tests/routes.test.ts`);
     acceptance: `a template link opens its preview, and Copy link gives it back`

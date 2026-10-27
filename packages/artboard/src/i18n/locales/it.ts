@@ -349,7 +349,7 @@ export default {
   'Long page': 'Pagina lunga',
   'Opening…': 'Apertura in corso…',
   Categories: 'Categorie',
-  'All templates': 'Tutti i modelli',
+  'Template library': 'Tutti i modelli',
   'Search by name, tag or style': 'Cerca per nome, tag o stile',
   Clear: 'Cancella',
   'No photos needed': 'Nessuna foto necessaria',

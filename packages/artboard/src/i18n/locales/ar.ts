@@ -346,7 +346,7 @@ export default {
   'Long page': 'صفحة طويلة',
   'Opening…': 'جارٍ الفتح…',
   Categories: 'الفئات',
-  'All templates': 'جميع القوالب',
+  'Template library': 'جميع القوالب',
   'Search by name, tag or style': 'ابحث بالاسم أو الوسم أو النمط',
   Clear: 'مسح',
   'No photos needed': 'لا حاجة لصور',

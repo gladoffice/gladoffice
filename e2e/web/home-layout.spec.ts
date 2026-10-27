@@ -17,8 +17,10 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
     const slot = page.locator(`.create-card.${id}`).locator('../..')
     await slot.hover()
     await slot.getByRole('button', { name: /^Hide / }).click()
+    await expect(slot).toHaveCount(0)
   }
   await page.locator('#install-hint-dismiss').click()
+  await expect(page.locator('#install-hint')).toHaveCount(0)
   await page.reload()
   await expect(page.locator('.create-card')).toHaveCount(0)
   await trigger.hover()
@@ -36,12 +38,15 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await expect(guide).toBeVisible()
   await guide.getByRole('button', { name: 'Close', exact: true }).click()
   await trigger.hover()
-  while (await menu.getByRole('group').count())
+  let remaining = await menu.getByRole('group').count()
+  while (remaining > 0) {
     await menu
       .getByRole('group')
       .first()
       .getByRole('button', { name: 'Restore', exact: true })
       .click()
+    await expect(menu.getByRole('group')).toHaveCount(--remaining)
+  }
   await expect(trigger).toHaveCount(0)
   await expect(page.locator('.create-card')).toHaveCount(8)
   await expect(page.locator('#install-hint')).toBeVisible()
@@ -428,16 +433,9 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   expect(await order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'music', 'pdf'])
   await page.getByRole('button', { name: 'Hidden (1)' }).hover()
   await page.getByRole('button', { name: 'Restore', exact: true }).click()
-  expect(await order()).toEqual([
-    'docs',
-    'sheets',
-    'slides',
-    'design',
-    'web',
-    'code',
-    'music',
-    'pdf',
-  ])
+  await expect
+    .poll(order)
+    .toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
   const left = page.getByRole('button', { name: 'Move Spreadsheet left' })
   await left.focus()
   await page.keyboard.press('Enter')
@@ -515,11 +513,6 @@ test('Home descriptions use the full card content width below the title row', as
       expect(description.x).toBeCloseTo(bounds.x + padding + 1, 0)
       expect(description.width).toBeCloseTo(bounds.width - padding * 2 - 2, 0)
       expect(description.y).toBeGreaterThanOrEqual(heading.y + heading.height)
-      const title = (await card.locator('.card-title').boundingBox())!
-      for (const tool of await slot.locator('.card-tool-button').all()) {
-        const button = (await tool.boundingBox())!
-        expect(title.x + title.width).toBeLessThanOrEqual(button.x + 1)
-      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,

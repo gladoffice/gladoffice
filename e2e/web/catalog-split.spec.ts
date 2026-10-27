@@ -61,7 +61,9 @@ test('Home loads shelf candidates without category catalogues', async ({ page })
     page.locator('.templates-section').getByTestId('template-card').first(),
   ).toBeVisible()
   await page.locator('#template-search').focus()
-  await expect(page.locator('.create-card.slides .card-templates')).toContainText(/\d/)
+  await expect(page.locator('.create-slot:has(.create-card.slides) .card-templates')).toContainText(
+    /\d/,
+  )
   expect([...paths]).toEqual([])
 })
 
@@ -140,13 +142,13 @@ test('editor template panels load only their category scope', async ({ page }) =
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   const search = frame.getByPlaceholder('Search templates')
   await expect(search).toBeVisible()
-  await expect(frame.getByRole('button', { name: /^Website \(\d+\)$/ })).toHaveAttribute(
+  await expect(frame.getByRole('button', { name: /^Website \([\d,]+\)$/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
   await expect(frame.locator('button.group[title]').first()).toBeVisible()
   expect([...paths]).toEqual(['/catalog/website.json'])
-  await frame.getByRole('button', { name: /^Mobile App \(\d+\)$/ }).click()
+  await frame.getByRole('button', { name: /^Mobile App \([\d,]+\)$/ }).click()
   await search.fill('app')
   await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
   await expect(frame.locator('button.group[title]').first()).toBeVisible()

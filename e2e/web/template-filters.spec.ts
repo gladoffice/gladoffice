@@ -23,7 +23,7 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
     .locator('.templates-section')
     .getByRole('button', { name: 'Poster', exact: true })
     .click()
-  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  const gallery = page.getByRole('dialog', { name: 'Template library' })
   const all = await count(gallery)
   expect(all).toBeGreaterThan(100)
   // nothing chosen at first, and no restyling in the gallery

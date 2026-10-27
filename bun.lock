@@ -265,7 +265,6 @@
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/templates": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/zip-gate": "*",
         "html2canvas": "1.4.1",
         "svelte": "^5.57.2",

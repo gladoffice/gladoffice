@@ -2460,11 +2460,9 @@ new song from a starter that plays: chords and accompaniment, no melody`
   still start from the C major starter. The File menu keeps **Open the example song**.
 - **Music library**: the toolbar has a library button (label "Library", tooltip "Open a
   piece from the music library") beside the File menu, which asks the shell for the
-  library view as File › Music library… does. Home's Music card already has the
-  library's corner button (music-library.md, Shell), which is its "start from the
-  library" entry. Both buttons draw the same icon, from one source
-  (`@gladoffice/ui/music-library-icon`, kept out of the music library so Home's initial bundle stays free of editor packages; owner, 2026-10-26). Test: `the toolbar's library
-button draws Home's library icon` (`apps/music/tests/mount.test.ts`).
+  library view as File › Music library… does. Home's Music card opens that view
+  through its piece-count button (music-library.md, Shell). The toolbar icon lives
+  beside its only user in `apps/music/src/music-library-icon.ts`.
 
 ### Tracks in the panel
 

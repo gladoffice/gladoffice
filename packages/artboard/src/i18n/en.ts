@@ -546,7 +546,7 @@ export const en = {
   'Long page': 'Long page',
   'Opening…': 'Opening…',
   Categories: 'Categories',
-  'All templates': 'All templates',
+  'Template library': 'Template library',
   'Search by name, tag or style': 'Search by name, tag or style',
   Clear: 'Clear',
   'No photos needed': 'No photos needed',

@@ -22,10 +22,13 @@ test('each create card names its file types in two bubbles, and the template edi
   expect(
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
-  const card = (id: string) => page.locator(`.create-card[data-kind="${id}"]`)
   for (const id of ['slides', 'design', 'web'])
-    await expect(card(id).locator('.card-templates')).toHaveText(/^[\d,]+ templates$/)
-  await expect(page.locator('.create-card:not(.music) .card-templates')).toHaveCount(3)
+    await expect(slot(id).getByRole('button', { name: /templates$/ })).toHaveText(
+      /^[\d,]+ templates$/,
+    )
+  await expect(
+    page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
+  ).toHaveCount(3)
 })
 
 /** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */
@@ -347,58 +350,42 @@ test('the Design card opens a 1080 × 1080 design at once', async ({ page }, tes
   expect(await savedDesignSize(page, testInfo)).toEqual([1080, 1080])
 })
 
-test('Home card library buttons open their template categories and return with Back', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 844 })
+test('Home count buttons open their libraries and return with Back', async ({ page }) => {
   await page.goto('/')
-  const appearance = (element: HTMLElement) => {
-    const style = getComputedStyle(element)
-    return [
-      style.width,
-      style.height,
-      style.borderRadius,
-      style.outlineStyle,
-      style.outlineWidth,
-      style.outlineColor,
-    ]
-  }
-  const music = page.getByRole('button', { name: 'Music library', exact: true })
-  await music.focus()
-  const expected = await music.evaluate(appearance)
-  for (const [id, name, heading, address] of [
-    ['slides', 'Presentation templates', 'Presentation', '#/templates?category=presentation'],
-    ['design', 'All templates', 'All templates', '#/templates'],
-    ['web', 'Website templates', 'Website', '#/templates?category=website'],
-  ]) {
-    const slot = page
-      .locator('.create-slot')
-      .filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
-    const button = slot.getByRole('button', { name, exact: true })
-    await expect(button).toHaveAttribute('title', name)
-    await button.focus()
-    expect(await button.evaluate(appearance)).toEqual(expected)
-    // Measure together while focus lifts the card and its tools in one surface.
-    const offset = await button.evaluate((element) => {
-      const box = element.getBoundingClientRect()
-      const card = element
-        .closest('.create-slot')!
-        .querySelector('.create-card')!
-        .getBoundingClientRect()
-      return { end: card.right - box.right, top: box.top - card.top }
-    })
-    expect(offset.end).toBeCloseTo(8, 0)
-    expect(offset.top).toBeCloseTo(8, 0)
-    await button.press('Enter')
-    const gallery = page.locator('#template-gallery')
-    await expect(gallery).toBeVisible()
-    await expect(page).toHaveURL(new RegExp(address.replace('?', '\\?') + '$'))
-    await expect(gallery.getByRole('heading', { name: heading, exact: true })).toBeVisible()
-    await expect(gallery.getByTestId('template-card').first()).toBeVisible()
-    await expect(page.locator('.tab:not(.home-tab)')).toHaveCount(0)
-    await page.goBack()
-    await expect(gallery).toBeHidden()
-    await expect(page.locator('#home-panel')).toBeVisible()
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const [id, count, heading, address] of [
+      ['slides', /templates$/, 'Presentation', '#/templates?category=presentation'],
+      ['design', /templates$/, 'Template library', '#/templates'],
+      ['web', /templates$/, 'Website', '#/templates?category=website'],
+      ['music', /pieces$/, 'Music library', '#/music-library'],
+    ] as const) {
+      const slot = page.locator(`.create-slot:has(.create-card.${id})`)
+      const button = slot.getByRole('button', { name: count })
+      await expect(button).toHaveAttribute(
+        'title',
+        id === 'music' ? 'Open the music library' : 'Open the template library',
+      )
+      await expect(button).toHaveCSS('cursor', 'pointer')
+      await button.focus()
+      await expect(button).toBeFocused()
+      await expect(button).toHaveCSS('outline-style', 'solid')
+      // Exercise both native keyboard activation keys and pointer activation.
+      if (width === 390) await button.click()
+      else await button.press(id === 'web' ? 'Space' : 'Enter')
+      const library = page.getByRole('dialog', {
+        name: id === 'music' ? 'Music library' : 'Template library',
+        exact: true,
+      })
+      await expect(library).toBeVisible()
+      await expect(page).toHaveURL(new RegExp(address.replace('?', '\\?') + '$'))
+      await expect(library.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+      if (id !== 'music') await expect(library.getByTestId('template-card').first()).toBeVisible()
+      await expect(page.locator('.tab:not(.home-tab)')).toHaveCount(0)
+      await page.goBack()
+      await expect(library).toBeHidden()
+      await expect(page.locator('#home-panel')).toBeVisible()
+    }
   }
 })
 
@@ -426,7 +413,7 @@ test('the gallery has its address: a category in it, Back closes it', async ({ p
   await expect(gallery).toBeVisible()
   await expect(page).toHaveURL(/#\/templates$/)
   // the gallery's own heading is its only title; no language or photo filter
-  await expect(gallery.getByText('All templates', { exact: true })).toHaveCount(2)
+  await expect(gallery.getByText('Template library', { exact: true })).toHaveCount(2)
   await expect(gallery.getByLabel('Language of the design')).toHaveCount(0)
   await expect(gallery.getByText('No photos needed')).toHaveCount(0)
   await gallery.getByRole('button', { name: 'Poster', exact: true }).first().click()

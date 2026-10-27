@@ -345,7 +345,7 @@ export default {
   'Long page': 'עמוד ארוך',
   'Opening…': 'פותח…',
   Categories: 'קטגוריות',
-  'All templates': 'כל התבניות',
+  'Template library': 'כל התבניות',
   'Search by name, tag or style': 'חיפוש לפי שם, תגית או סגנון',
   Clear: 'ניקוי',
   'No photos needed': 'אין צורך בתמונות',

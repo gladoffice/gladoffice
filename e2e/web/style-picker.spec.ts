@@ -17,7 +17,7 @@ async function galleryPicker(page: Page) {
     .getByRole('button', { name: /^See all / })
     .first()
     .click()
-  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  const gallery = page.getByRole('dialog', { name: 'Template library' })
   await gallery.getByRole('button', { name: 'Style', exact: true }).click()
   const picker = gallery.locator('[data-style-picker]')
   await expect(picker.locator('[data-style-card]').first()).toBeVisible({ timeout: 20_000 })

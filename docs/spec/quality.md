@@ -132,6 +132,9 @@ jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser bu
 
 ## Bad networks
 
+Picture-only interruptions in browser tests cut picture requests while keeping catalogue
+and editor requests available, including when a local build shares one origin.
+
 What the app does when a download is cut half-way, crawls at a few KB/s or keeps
 dropping (decided 2026-10-25). Every file GladOffice downloads after the shell is
 covered: an editor's code, a template, its pictures, a font and the converter.
@@ -391,7 +394,7 @@ data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
   `numbered shards preserve phrase, diacritic and unspaced CJK search`,
   `CLI search reads only numbered lexicon shards needed by its query`,
   `Thai gallery search loads only the required numbered shard` (Chromium E2E).
-- **All templates** is the sum of its categories and has no budget of its own: browsing it
+- **Template library** is the sum of its categories and has no budget of its own: browsing it
   fetches the 31 category catalogues, and a search in it the 31 category search files,
   in parallel, only when the reader chooses All or searches from Home (never on Home's
   load or when the search box takes focus); a category file already fetched for a

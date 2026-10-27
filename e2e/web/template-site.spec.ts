@@ -61,7 +61,7 @@ async function openFromGallery(page: Page, category: string, index = 0) {
     .getByRole('button', { name: category, exact: true })
     .click()
   await useTemplate(
-    page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').nth(index),
+    page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').nth(index),
   )
   return designReady(page)
 }
@@ -186,7 +186,7 @@ test('pictures of a further picture site come from that site', async ({ page, re
     .locator('.templates-section')
     .getByRole('button', { name: 'Presentation', exact: true })
     .click()
-  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  const gallery = page.getByRole('dialog', { name: 'Template library' })
   await gallery.getByPlaceholder('Search by name, tag or style').fill(title)
   await useTemplate(gallery.getByTestId('template-card').first(), { timeout: 30_000 })
   expect(await picturesInlined(await designReady(page))).toBeGreaterThan(0)
@@ -223,7 +223,7 @@ test('the gallery style picker loads thumbnails, full-size pictures and guide pi
     .getByRole('button', { name: /^See all / })
     .first()
     .click()
-  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  const gallery = page.getByRole('dialog', { name: 'Template library' })
   await gallery.getByRole('button', { name: 'Style', exact: true }).click()
   const picker = gallery.locator('[data-style-picker]')
   const card = picker.locator('[data-style-card]').first()
@@ -276,7 +276,7 @@ test('gallery previews and opened templates load their pictures from the picture
     .click()
   // gallery previews show pictures straight from the picture site
   const previews = page
-    .getByRole('dialog', { name: 'All templates' })
+    .getByRole('dialog', { name: 'Template library' })
     .locator(`img[src^="${pictureBase}"]`)
   await expect.poll(() => previews.count(), { timeout: 30_000 }).toBeGreaterThan(0)
   await expect
@@ -369,7 +369,7 @@ test.describe('without the service worker', () => {
       .getByRole('button', { name: 'Presentation', exact: true })
       .click()
     await useTemplate(
-      page.getByRole('dialog', { name: 'All templates' }).getByTestId('template-card').first(),
+      page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').first(),
     )
     await expect(page.locator('.editor-error')).toBeVisible({ timeout: 30_000 })
   })

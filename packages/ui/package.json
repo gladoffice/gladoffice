@@ -20,7 +20,6 @@
     "./image-viewer.css": "./src/image-viewer.css",
     "./in-view": "./src/in-view.ts",
     "./markdown.css": "./src/markdown.css",
-    "./music-library-icon": "./src/music-library-icon.ts",
     "./pasted-html": "./src/pasted-html.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",
     "./ribbon-collapse.css": "./src/ribbon-collapse.css",

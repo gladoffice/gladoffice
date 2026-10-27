@@ -469,32 +469,6 @@ h2 {
 .create-slot:focus-within .card-formats {
   border-color: var(--file-color);
 }
-.create-slot.has-card-tools .card-heading {
-  padding-inline-end: 22px;
-}
-.card-tool-button {
-  position: absolute;
-  top: 8px;
-  inset-inline-end: 8px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text-secondary);
-}
-.card-tool-button:hover {
-  background: var(--hover);
-  border-color: var(--file-color);
-  color: var(--text);
-}
-.card-tool-button .icon {
-  width: 16px;
-  height: 16px;
-}
 .recent-sort {
   min-width: 0;
   min-height: 32px;
@@ -568,12 +542,14 @@ h2 {
   color: var(--text-tertiary);
   line-height: 1.45;
 }
-/* The card's template count, on its top edge. */
+/* The library count button, on the card's top edge. */
 .card-templates {
   position: absolute;
   inset-inline-start: 50%;
   padding: 2px 9px;
+  border: 0;
   border-radius: 999px;
+  font-family: inherit;
   font-size: 11px;
   font-weight: 650;
   line-height: 1.4;
@@ -582,6 +558,24 @@ h2 {
   translate: -50% -50%;
   background: var(--file-color);
   color: var(--file-on);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  transition: text-decoration-color 140ms ease;
+}
+.card-templates:hover,
+.card-templates:focus-visible {
+  text-decoration-color: currentColor;
+}
+.card-templates:focus-visible {
+  outline: 2px solid var(--gladoffice-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-templates {
+    transition: none;
+  }
 }
 [dir='rtl'] .card-templates {
   translate: 50% -50%;

@@ -351,7 +351,7 @@ export default {
   'Long page': 'Długa strona',
   'Opening…': 'Otwieranie…',
   Categories: 'Kategorie',
-  'All templates': 'Wszystkie szablony',
+  'Template library': 'Wszystkie szablony',
   'Search by name, tag or style': 'Szukaj według nazwy, tagu lub stylu',
   Clear: 'Wyczyść',
   'No photos needed': 'Zdjęcia niepotrzebne',
