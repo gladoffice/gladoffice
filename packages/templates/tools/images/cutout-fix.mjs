@@ -6,7 +6,7 @@
  *   node tools/images/cutout-fix.mjs --candidates <candidates.json>
  *     --check circled-cutout|masked-object|near-ground --work <dir> [--exclude <list.json>[,…]]
  *     [--alpha-dir <dir>] [--ids a,b] [--limit N] [--model birefnet-general]
- *     [--write] [--render] [--scale 0.25] [--model-only] [--list-only]
+ *     [--write] [--render] [--scale 0.25 | --render-width 1200] [--model-only] [--list-only]
  * circled-cutout: a transparent picture loses its circle and shrinks to its object.
  * masked-object:  the picture is cut out (tools/images/cutout.py, as cutout.mjs does) and
  *                 replaces the masked one where the object showed.
@@ -15,7 +15,7 @@
  * The circle checks delete the circle and ellipse shapes around the picture; near-ground the
  * rectangles behind it. Without --write it only plans (<work>/<check>/plan.json,
  * skipped.json); --render renders the changed pages before and after and writes contact
- * sheets of 24 pages (--scale sets the render scale); --list-only writes the pictures that
+ * sheets of 24 pages (--scale sets the render scale, --render-width a width in pixels); --list-only writes the pictures that
  * pass the checks made before the model (<work>/<check>/eligible.json) and exits; --model-only stops after the model pass (its results are kept in
  * <work>/alpha, or --alpha-dir, and reused by the next run).
  */
@@ -746,50 +746,72 @@ async function decodeAlpha(paths) {
 /** render each changed page (before or after) small; a long page around the changed pictures */
 async function renderAll(side, templateOf) {
   log(`render ${side}: ${renders.length} pages`)
-  await withRenderPage(
-    async (page) => {
-      let last = null
-      let t = null
-      for (const r of renders) {
-        if (r.slug !== last) {
-          t = inlineAssetsForRender(templateOf(r.slug))
-          last = r.slug
-        }
-        const height = t.pages[r.page - 1].height ?? t.height
-        await page.setViewportSize({ width: t.width, height })
-        try {
-          await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx, {}), [t, r.page - 1])
-          const at = await page.locator('#artboard-page').boundingBox()
-          let y = 0
-          let h = height
-          if (height > t.width * 1.6) {
-            // a long page: a window around what changed
-            const top = Math.min(...r.boxes.map((b) => b.y))
-            const bottom = Math.max(...r.boxes.map((b) => b.y + b.height))
-            h = Math.max(t.width * 1.2, bottom - top + 80)
-            y = Math.max(0, Math.min(height - h, (top + bottom) / 2 - h / 2))
-            h = Math.min(h, height - y)
+  // --render-width: each page at the scale (0.25 to 2, in steps of 0.05) that makes it about
+  // that many pixels wide, one render browser per scale; else --scale (0.25 by default)
+  const scaleOf = (slug) =>
+    a['render-width']
+      ? Math.min(
+          2,
+          Math.max(
+            0.25,
+            Math.round((Number(a['render-width']) / templateOf(slug).width) * 20) / 20,
+          ),
+        )
+      : a.scale
+        ? Number(a.scale)
+        : 0.25
+  const byScale = new Map()
+  for (const r of renders) {
+    const k = scaleOf(r.slug)
+    byScale.set(k, [...(byScale.get(k) ?? []), r])
+  }
+  for (const [scale, group] of byScale) await renderGroup(group, scale)
+  async function renderGroup(group, deviceScaleFactor) {
+    await withRenderPage(
+      async (page) => {
+        let last = null
+        let t = null
+        for (const r of group) {
+          if (r.slug !== last) {
+            t = inlineAssetsForRender(templateOf(r.slug))
+            last = r.slug
           }
-          const file = join(renderDir, side, r.slug, `p${r.page}.jpg`)
-          mkdirSync(dirname(file), { recursive: true })
-          await page.screenshot({
-            path: file,
-            type: 'jpeg',
-            quality: 80,
-            clip: {
-              x: at.x,
-              y: at.y + y * (at.height / height),
-              width: at.width,
-              height: h * (at.height / height),
-            },
-          })
-        } catch (err) {
-          log(`${r.slug} p${r.page}: ${err.message}`)
+          const height = t.pages[r.page - 1].height ?? t.height
+          await page.setViewportSize({ width: t.width, height })
+          try {
+            await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx, {}), [t, r.page - 1])
+            const at = await page.locator('#artboard-page').boundingBox()
+            let y = 0
+            let h = height
+            if (height > t.width * 1.6) {
+              // a long page: a window around what changed
+              const top = Math.min(...r.boxes.map((b) => b.y))
+              const bottom = Math.max(...r.boxes.map((b) => b.y + b.height))
+              h = Math.max(t.width * 1.2, bottom - top + 80)
+              y = Math.max(0, Math.min(height - h, (top + bottom) / 2 - h / 2))
+              h = Math.min(h, height - y)
+            }
+            const file = join(renderDir, side, r.slug, `p${r.page}.jpg`)
+            mkdirSync(dirname(file), { recursive: true })
+            await page.screenshot({
+              path: file,
+              type: 'jpeg',
+              quality: 80,
+              clip: {
+                x: at.x,
+                y: at.y + y * (at.height / height),
+                width: at.width,
+                height: h * (at.height / height),
+              },
+            })
+          } catch (err) {
+            log(`${r.slug} p${r.page}: ${err.message}`)
+          }
         }
-      }
-    },
-    { deviceScaleFactor: a.scale ? Number(a.scale) : 0.25 },
-  )
+      },
+      { deviceScaleFactor },
+    )
+  }
 }
 
 /** contact sheets: 24 changed pages each, before beside after */
