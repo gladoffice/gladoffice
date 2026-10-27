@@ -135,8 +135,8 @@ const cases: Case[] = [
       const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
       await expect(cellEditor).toBeAttached()
       await cellEditor.focus()
-      await page.keyboard.press('F2')
-      await page.keyboard.press('ControlOrMeta+a')
+      // typing on the selected cell replaces it (F2 then select-all does not select the
+      // cell editor's text in Linux WebKit)
       await page.keyboard.type(marker)
       await page.keyboard.press('Enter')
       await expect.poll(() => cell(frame, 'A1')).toBe(marker)
