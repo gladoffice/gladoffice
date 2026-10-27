@@ -424,6 +424,24 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   paints above the art it was set on (`z-index: 1`).
 - **Pictures** in flow cover whatever box they get (`object-fit: cover`, the crop pan as
   `object-position`); a crop zoom and PowerPoint crops are not kept.
+- **Pictures cut to a shape** (`mask`, docs/spec/editors.md, Pictures cut to a shape)
+  keep their shape at every width: the canvas's `clip-path: path(…)` is in the designed
+  px and would not follow a box that CSS resizes, so the export clips with a CSS mask
+  instead, an SVG of the outline (`viewBox` of the element's size,
+  `preserveAspectRatio="none"`) stretched over the box (`mask-size: 100% 100%`). The
+  outline is computed per breakpoint from the effective size (a phone override of the
+  width or height gives the phone its own aspect-aware outline) and changes in the media
+  blocks like any other declaration; between and below the designed sizes it stretches
+  with the box. The border is the same outline, stretched the same way
+  (`preserveAspectRatio="none"`) with `vector-effect: non-scaling-stroke`, so it stays on
+  the shape and as wide as designed; a breakpoint with its own outline has its own border
+  drawing, shown only there. Inside a `scaleContent` group the picture scales as one with
+  the group, with the desktop outline. Acceptance (`flow.test.ts`): `a picture cut to a
+  shape exports its outline as a mask stretched over its box`, `a masked picture's border
+  stretches with the mask and keeps its width`, `a masked picture resized at a breakpoint
+  takes that breakpoint's outline`, `a masked picture in scaled content keeps its mask`;
+  e2e (Chromium, `e2e/web/flow-export.spec.ts`): `a masked picture keeps its shape and
+  border at 1280 and 390`.
 - **Soft line breaks**: below desktop, the designer's manual line breaks inside running
   text (`body`, `subtitle`, `caption`, `quote`, `footer`, `attribution`, or no role at
   22 px or less) are spaces when the line before has 20 or more characters, does not end a

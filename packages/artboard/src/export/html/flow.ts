@@ -2,7 +2,8 @@
 // The CSS export of auto layout (docs/spec/auto-layout.md, CSS export): the export's own
 // rendered page, its element nodes restyled as flexbox, absolute children by their
 // constraints, and one media block per breakpoint with what changes there. No script.
-import type { AutoLayout, CanvasElement, GroupElement, Page } from '../../types'
+import type { AutoLayout, CanvasElement, GroupElement, ImageElement, Page } from '../../types'
+import { maskOutline } from '../../utils/mask'
 import { isPlainColor } from '../../text/runs'
 import {
   APP,
@@ -78,6 +79,64 @@ const px = (n: number) => `${Math.round(n * 100) / 100}px`
 const sp = (n: number) => (n ? `calc(${Math.round(n * 100) / 100} * var(--s, 1px))` : '0px')
 const pct = (a: number, b: number) => `${b ? Math.round((a / b) * 1e6) / 1e4 : 0}%`
 const PX = /(-?\d*\.?\d+)px\b/g
+
+type Outline = NonNullable<ReturnType<typeof maskOutline>>
+/** a picture's shape as a CSS mask: the outline stretched over whatever box it gets (the
+ * canvas's `clip-path: path()` is in designed px and would not follow a resized box) */
+function maskDecls(o: Outline, w: number, h: number): Decls {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${o.d}"${o.fillRule ? ` fill-rule="${o.fillRule}"` : ''}/></svg>`
+  const v = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0/100% 100% no-repeat`
+  return { 'clip-path': 'none', '-webkit-mask': v, mask: v }
+}
+
+/**
+ * A picture cut to a shape in flow (docs/spec/auto-layout.md, CSS export): its clip as a
+ * stretched mask and its border as the same outline stretched with it, per breakpoint from
+ * `sizes` (desktop, tablet, phone); one size when the picture scales as one with its group.
+ * Returns the rules a breakpoint changes.
+ */
+function maskPicture(n: HTMLElement, el: ImageElement, sizes: { width: number; height: number }[], sel: string): Rule[] {
+  const outlines = sizes.map((z) => maskOutline({ mask: el.mask, width: z.width, height: z.height }))
+  if (!outlines[0]) return []
+  const decls = outlines.map((o, i) => maskDecls(o!, sizes[i]!.width, sizes[i]!.height))
+  for (const clip of Array.from(n.querySelectorAll<HTMLElement>('[data-image-clip]')))
+    for (const [k, v] of Object.entries(decls[0]!)) clip.style.setProperty(k, v)
+  // shadows drawn from the outline stretch with it too
+  for (const svg of Array.from(n.querySelectorAll('svg[data-shadow]'))) svg.setAttribute('preserveAspectRatio', 'none')
+  const fluid = sizes.length > 1
+  for (const border of Array.from(n.querySelectorAll<SVGElement>('svg[data-image-border]'))) {
+    border.setAttribute('preserveAspectRatio', 'none')
+    // in a box CSS resizes the stroke keeps its designed width (a scaled group scales it)
+    if (fluid) border.querySelector('path')?.setAttribute('vector-effect', 'non-scaling-stroke')
+  }
+  if (!fluid) return []
+  const rules: Rule[] = [{ sel: `${sel} [data-image-clip]`, decls: decls as [Decls, Decls, Decls] }]
+  // a breakpoint with its own outline draws its own border, shown only there
+  const own = outlines.map((o, i) => i > 0 && o!.d !== outlines[i - 1]!.d)
+  if (!own.some(Boolean)) return rules
+  for (const border of Array.from(n.querySelectorAll<SVGElement>('svg[data-image-border]'))) {
+    border.setAttribute('data-bp', '0')
+    let last: SVGElement = border
+    for (const [i, o] of outlines.entries()) {
+      if (!own[i]) continue
+      const copy = border.cloneNode(true) as SVGElement
+      copy.setAttribute('data-bp', String(i))
+      copy.setAttribute('viewBox', `0 0 ${sizes[i]!.width} ${sizes[i]!.height}`)
+      copy.querySelector('path')?.setAttribute('d', o!.d)
+      copy.style.display = 'none'
+      last.after(copy)
+      last = copy
+    }
+  }
+  // each drawing is shown from its breakpoint down to the next one that has its own
+  const shownFrom = own.map((_, i) => Math.max(0, own.lastIndexOf(true, i)))
+  for (const k of [0, ...own.flatMap((b, i) => (b ? [i] : []))])
+    rules.push({
+      sel: `${sel} svg[data-image-border][data-bp="${k}"]`,
+      decls: shownFrom.map((f) => ({ display: f === k ? 'block' : 'none' })) as unknown as [Decls, Decls, Decls],
+    })
+  return rules
+}
 
 /** the flex container of an auto layout */
 function containerDecls(al: AutoLayout): Decls {
@@ -340,10 +399,12 @@ export function flowMarkup(
         rules.push({ sel, decls })
       }
       // pictures cover whatever box they get, panned as their crop
-      if (el.type === 'image' && !scaled)
+      if (el.type === 'image' && !scaled) {
         for (const img of Array.from(n.querySelectorAll<HTMLElement>('img'))) {
           img.style.cssText += `;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:${(el.cropX ?? 0.5) * 100}% ${(el.cropY ?? 0.5) * 100}%;transform:none`
         }
+        rules.push(...maskPicture(n, el, eff, sel))
+      }
       // text: sizes in units of the breakpoint's size; desktop display type is fluid
       if (el.type === 'text' && !scaled) {
         for (const t of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[style*="font-size"]'))]) {
@@ -377,6 +438,13 @@ export function flowMarkup(
         // the content scales as one picture: every length inside in units of its width
         n.style.setProperty('container-type', 'inline-size')
         n.style.setProperty('--u', `calc(100cqw / ${el.width})`)
+        // pictures cut to a shape inside scale with the group, their outline as designed
+        const pictures = (els: CanvasElement[]): ImageElement[] =>
+          els.flatMap((c) => (c.type === 'image' ? [c] : c.type === 'group' ? pictures(c.children) : []))
+        for (const p of pictures((el as GroupElement).children)) {
+          const pn = n.querySelector<HTMLElement>(elSel(p.id))
+          if (pn) maskPicture(pn, p, [p], '')
+        }
         // drawings in px (lines, connectors) scale with their box: a viewBox of their size
         for (const svg of Array.from(n.querySelectorAll('svg:not([viewBox])'))) {
           const w = parseFloat(svg.getAttribute('width') ?? '')

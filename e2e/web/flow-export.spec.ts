@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { ArtboardDocument, CanvasElement, Template } from '../../packages/artboard/src/types'
-import { createDocument } from '../../packages/artboard/src/utils/factory'
+import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { pageSlugs } from '../../packages/artboard/src/export/html/assets'
 
 const exportFolder = () => `flow-export/${test.info().testId.replace(/[^a-z0-9-]/gi, '-')}`
@@ -183,5 +183,68 @@ test('Snowshoe Runners footer links share one desktop row and navigate to Join',
       await expect(shown.locator(`[data-el-id="footer-link-home-${next}"]`)).toBeAttached()
       if (next === 'join') await expect(shown.locator('[data-el-id="join-title"]')).toBeInViewport()
     }
+  }
+})
+
+test('a masked picture keeps its shape and border at 1280 and 390', async ({ page }) => {
+  const blue = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="#0000ff"/></svg>')}`
+  const doc = createDocument({ name: 'Mask', width: 1440, height: 600 })
+  doc.kind = 'site'
+  doc.pages[0]!.background = '#ffffff'
+  doc.pages[0]!.autoLayout = {
+    direction: 'column',
+    gap: 0,
+    padding: { t: 20, r: 0, b: 20, l: 0 },
+    align: 'start',
+    justify: 'start',
+  }
+  doc.pages[0]!.elements = [
+    {
+      ...createImage({ id: 'pic', x: 0, y: 20, width: 1440, height: 400, src: blue }),
+      mask: 'arch',
+      borderWidth: 8,
+      borderColor: '#ff0000',
+      layout: { width: 'fill', height: 'fixed' },
+    } as CanvasElement,
+  ]
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    const shown = await openExport(page, doc)
+    const pic = shown.locator('[data-el-id="pic"]')
+    const box = (await pic.boundingBox())!
+    const shot = (await page.screenshot({ clip: box })).toString('base64')
+    const at = await page.evaluate(async (src) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${src}`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.width
+      c.height = img.height
+      const g = c.getContext('2d')!
+      g.drawImage(img, 0, 0)
+      const { width: w, height: h } = c
+      const name = (x: number, y: number) => {
+        const [r, gg, b] = g.getImageData(x, y, 1, 1).data as unknown as number[]
+        if (r! > 200 && gg! > 200 && b! > 200) return 'white'
+        if (r! > 200 && b! < 80) return 'red'
+        return b! > 200 && r! < 80 ? 'blue' : `${r},${gg},${b}`
+      }
+      const px = (fx: number, fy: number) =>
+        name(Math.round(fx * (w - 1)), Math.round(fy * (h - 1)))
+      // the first colour down the middle: the border along the shape's top
+      let top = 'none'
+      for (let y = 0; y < h && top === 'none'; y++)
+        if (name(Math.round(w / 2), y) !== 'white') top = name(Math.round(w / 2), y)
+      return {
+        corners: [px(0.01, 0.02), px(0.99, 0.02)],
+        bottom: px(0.5, 0.99),
+        inside: px(0.5, 0.8),
+        top,
+      }
+    }, shot)
+    expect(at.corners, `outside the arch at ${width}px`).toEqual(['white', 'white'])
+    expect(at.bottom, `the border along the shape's foot at ${width}px`).toBe('red')
+    expect(at.inside, `the picture inside at ${width}px`).toBe('blue')
+    expect(at.top, `the border along the arch's top at ${width}px`).toBe('red')
   }
 })
