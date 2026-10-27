@@ -474,7 +474,7 @@ export default {
   removeMark: 'Remover',
   showAccompaniment: 'Acompanhamento',
   showAccompanimentTooltip:
-    'Mostrar ou ocultar as faixas de acompanhamento tocadas a partir dos acordes',
+    'Mostrar ou ocultar as faixas de acompanhamento geradas automaticamente a partir das cifras de acordes',
   accompanimentHint:
     '{track}: gerada a partir dos acordes e do padrão. Altere os acordes ou o padrão, ou converta esta faixa em notas para editá-la.',
   convertToNotes: 'Converter em notas',

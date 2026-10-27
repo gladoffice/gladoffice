@@ -457,7 +457,7 @@ export default {
   set: '设置',
   removeMark: '移除',
   showAccompaniment: '伴奏',
-  showAccompanimentTooltip: '显示或隐藏根据和弦演奏的伴奏音轨',
+  showAccompanimentTooltip: '显示或隐藏根据和弦符号自动生成的伴奏音轨',
   accompanimentHint:
     '{track}：由和弦和节奏型生成。修改和弦或节奏型，或将此音轨转换为音符后再编辑。',
   convertToNotes: '转换为音符',

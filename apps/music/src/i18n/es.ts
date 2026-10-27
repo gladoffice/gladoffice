@@ -472,7 +472,7 @@ export default {
   removeMark: 'Quitar',
   showAccompaniment: 'Acompañamiento',
   showAccompanimentTooltip:
-    'Mostrar u ocultar las pistas de acompañamiento que se tocan a partir de los acordes',
+    'Mostrar u ocultar las pistas de acompañamiento generadas automáticamente a partir de los símbolos de acordes',
   accompanimentHint:
     '{track}: generada a partir de los acordes y el patrón. Cambia los acordes o el patrón, o convierte esta pista en notas para editarla.',
   convertToNotes: 'Convertir en notas',

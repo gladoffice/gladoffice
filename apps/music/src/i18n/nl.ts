@@ -471,7 +471,7 @@ export default {
   removeMark: 'Verwijderen',
   showAccompaniment: 'Begeleiding',
   showAccompanimentTooltip:
-    'Toon of verberg de begeleidingssporen die uit de akkoorden worden gespeeld',
+    'Toon of verberg de begeleidingssporen die automatisch uit de akkoordsymbolen worden gegenereerd',
   accompanimentHint:
     '{track}: gegenereerd uit de akkoorden en het patroon. Wijzig de akkoorden of het patroon, of zet dit spoor om in noten om het te bewerken.',
   convertToNotes: 'Omzetten naar noten',

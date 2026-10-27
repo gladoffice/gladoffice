@@ -469,7 +469,8 @@ export default {
   set: 'Ustaw',
   removeMark: 'Usuń',
   showAccompaniment: 'Akompaniament',
-  showAccompanimentTooltip: 'Pokaż lub ukryj ścieżki akompaniamentu odtwarzane z akordów',
+  showAccompanimentTooltip:
+    'Pokaż lub ukryj ścieżki akompaniamentu automatycznie generowane na podstawie symboli akordów',
   accompanimentHint:
     '{track}: wygenerowana z akordów i wzorca. Zmień akordy lub wzorzec albo przekonwertuj tę ścieżkę na nuty, aby ją edytować.',
   convertToNotes: 'Konwertuj na nuty',

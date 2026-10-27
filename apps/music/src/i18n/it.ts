@@ -470,7 +470,8 @@ export default {
   set: 'Imposta',
   removeMark: 'Rimuovi',
   showAccompaniment: 'Accompagnamento',
-  showAccompanimentTooltip: 'Mostra o nascondi le tracce di accompagnamento suonate dagli accordi',
+  showAccompanimentTooltip:
+    'Mostra o nascondi le tracce di accompagnamento generate automaticamente dalle sigle degli accordi',
   accompanimentHint:
     '{track}: generata dagli accordi e dal pattern. Cambia gli accordi o il pattern, oppure converti questa traccia in note per modificarla.',
   convertToNotes: 'Converti in note',

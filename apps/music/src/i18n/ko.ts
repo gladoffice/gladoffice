@@ -461,7 +461,7 @@ export default {
   set: '설정',
   removeMark: '삭제',
   showAccompaniment: '반주',
-  showAccompanimentTooltip: '코드에서 연주되는 반주 트랙을 표시하거나 숨깁니다',
+  showAccompanimentTooltip: '코드 기호를 바탕으로 자동 생성된 반주 트랙을 표시하거나 숨깁니다',
   accompanimentHint:
     '{track}: 코드와 패턴으로 생성되었습니다. 코드나 패턴을 바꾸거나, 이 트랙을 음표로 변환해 편집하세요.',
   convertToNotes: '음표로 변환',

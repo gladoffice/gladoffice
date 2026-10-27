@@ -466,7 +466,7 @@ export default {
   set: '設定',
   removeMark: '削除',
   showAccompaniment: '伴奏',
-  showAccompanimentTooltip: 'コードから演奏される伴奏トラックを表示または非表示にします',
+  showAccompanimentTooltip: 'コード記号から自動生成される伴奏トラックを表示または非表示にします',
   accompanimentHint:
     '{track}：コードとパターンから生成されています。コードまたはパターンを変更するか、このトラックを音符に変換して編集してください。',
   convertToNotes: '音符に変換',

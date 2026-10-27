@@ -463,7 +463,8 @@ export default {
   set: 'Atur',
   removeMark: 'Hapus',
   showAccompaniment: 'Iringan',
-  showAccompanimentTooltip: 'Tampilkan atau sembunyikan trek iringan yang dimainkan dari akor',
+  showAccompanimentTooltip:
+    'Tampilkan atau sembunyikan trek iringan yang dibuat secara otomatis dari simbol akor',
   accompanimentHint:
     '{track}: dibuat dari akor dan pola. Ubah akor atau pola, atau konversi trek ini menjadi not untuk mengeditnya.',
   convertToNotes: 'Konversi ke not',

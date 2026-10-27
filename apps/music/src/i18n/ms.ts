@@ -464,7 +464,8 @@ export default {
   set: 'Tetapkan',
   removeMark: 'Buang',
   showAccompaniment: 'Iringan',
-  showAccompanimentTooltip: 'Tunjuk atau sembunyikan trek iringan yang dimainkan daripada kord',
+  showAccompanimentTooltip:
+    'Tunjuk atau sembunyikan trek iringan yang dijana secara automatik daripada simbol kord',
   accompanimentHint:
     '{track}: dijana daripada kord dan corak. Tukar kord atau corak, atau tukarkan trek ini kepada nota untuk mengeditnya.',
   convertToNotes: 'Tukar kepada nota',

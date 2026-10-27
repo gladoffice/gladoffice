@@ -460,7 +460,7 @@ export default {
   set: 'ตั้งค่า',
   removeMark: 'ลบ',
   showAccompaniment: 'แนวเล่นประกอบ',
-  showAccompanimentTooltip: 'แสดงหรือซ่อนแทร็กเล่นประกอบที่เล่นตามคอร์ด',
+  showAccompanimentTooltip: 'แสดงหรือซ่อนแทร็กเล่นประกอบที่สร้างขึ้นโดยอัตโนมัติจากสัญลักษณ์คอร์ด',
   accompanimentHint:
     '{track}: สร้างจากคอร์ดและแพตเทิร์น เปลี่ยนคอร์ดหรือแพตเทิร์น หรือแปลงแทร็กนี้เป็นโน้ตเพื่อแก้ไข',
   convertToNotes: 'แปลงเป็นโน้ต',

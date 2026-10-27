@@ -460,7 +460,8 @@ export default {
   set: 'تعيين',
   removeMark: 'إزالة',
   showAccompaniment: 'المرافقة',
-  showAccompanimentTooltip: 'إظهار مسارات المرافقة التي تُعزف من الأوتار أو إخفاؤها',
+  showAccompanimentTooltip:
+    'إظهار مسارات المرافقة التي تُولَّد تلقائيًا من رموز التآلفات أو إخفاؤها',
   accompanimentHint:
     '{track}: مُنشأ من الأوتار والنمط. غيّر الأوتار أو النمط، أو حوّل هذا المسار إلى نوتات لتحريره.',
   convertToNotes: 'تحويل إلى نوتات',

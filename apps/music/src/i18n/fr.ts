@@ -473,7 +473,7 @@ export default {
   removeMark: 'Supprimer',
   showAccompaniment: 'Accompagnement',
   showAccompanimentTooltip:
-    'Afficher ou masquer les pistes d’accompagnement jouées à partir des accords',
+    'Afficher ou masquer les pistes d’accompagnement générées automatiquement à partir des symboles d’accords',
   accompanimentHint:
     '{track} : généré à partir des accords et du motif. Modifiez les accords ou le motif, ou convertissez cette piste en notes pour la modifier.',
   convertToNotes: 'Convertir en notes',

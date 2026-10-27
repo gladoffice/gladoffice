@@ -475,7 +475,8 @@ export default {
   set: 'Setzen',
   removeMark: 'Entfernen',
   showAccompaniment: 'Begleitung',
-  showAccompanimentTooltip: 'Aus den Akkorden gespielte Begleitspuren ein- oder ausblenden',
+  showAccompanimentTooltip:
+    'Automatisch aus den Akkordsymbolen erzeugte Begleitspuren ein- oder ausblenden',
   accompanimentHint:
     '{track}: aus den Akkorden und dem Muster erzeugt. Ändere die Akkorde oder das Muster oder wandle diese Spur in Noten um, um sie zu bearbeiten.',
   convertToNotes: 'In Noten umwandeln',

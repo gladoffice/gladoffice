@@ -463,7 +463,7 @@ export default {
   set: 'सेट करें',
   removeMark: 'हटाएँ',
   showAccompaniment: 'संगत',
-  showAccompanimentTooltip: 'कॉर्ड से बजने वाले संगत ट्रैक दिखाएँ या छिपाएँ',
+  showAccompanimentTooltip: 'कॉर्ड चिह्नों से स्वचालित रूप से बनाए गए संगत ट्रैक दिखाएँ या छिपाएँ',
   accompanimentHint:
     '{track}: कॉर्ड और पैटर्न से बनाया गया। कॉर्ड या पैटर्न बदलें, या संपादित करने के लिए इस ट्रैक को नोट्स में बदलें।',
   convertToNotes: 'नोट्स में बदलें',

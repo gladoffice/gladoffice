@@ -467,7 +467,8 @@ export default {
   set: 'Nastavit',
   removeMark: 'Odstranit',
   showAccompaniment: 'Doprovod',
-  showAccompanimentTooltip: 'Zobrazit nebo skrýt doprovodné stopy hrané z akordů',
+  showAccompanimentTooltip:
+    'Zobrazit nebo skrýt doprovodné stopy automaticky vytvořené z akordových značek',
   accompanimentHint:
     '{track}: vytvořeno z akordů a vzoru. Změňte akordy nebo vzor, případně tuto stopu převeďte na noty a upravte ji.',
   convertToNotes: 'Převést na noty',

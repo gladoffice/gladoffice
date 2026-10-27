@@ -461,7 +461,7 @@ export default {
   set: 'קביעה',
   removeMark: 'הסרה',
   showAccompaniment: 'ליווי',
-  showAccompanimentTooltip: 'הצגה או הסתרה של רצועות הליווי המנוגנות מתוך האקורדים',
+  showAccompanimentTooltip: 'הצגה או הסתרה של רצועות הליווי שנוצרות אוטומטית לפי סימוני האקורדים',
   accompanimentHint:
     '{track}: נוצר מהאקורדים והתבנית. שנו את האקורדים או את התבנית, או המירו את הרצועה לתווים כדי לערוך אותה.',
   convertToNotes: 'המרה לתווים',

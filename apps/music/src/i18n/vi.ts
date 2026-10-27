@@ -461,7 +461,7 @@ export default {
   set: 'Đặt',
   removeMark: 'Xóa',
   showAccompaniment: 'Phần đệm',
-  showAccompanimentTooltip: 'Hiện hoặc ẩn các track đệm được chơi từ hợp âm',
+  showAccompanimentTooltip: 'Hiện hoặc ẩn các track đệm được tạo tự động từ ký hiệu hợp âm',
   accompanimentHint:
     '{track}: được tạo từ hợp âm và mẫu đệm. Hãy đổi hợp âm hoặc mẫu đệm, hoặc chuyển track này thành nốt để chỉnh sửa.',
   convertToNotes: 'Chuyển thành nốt',
