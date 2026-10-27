@@ -1,0 +1,109 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Deux arabesques — No.1",
+  "composer": "Claude Debussy",
+  "composerDeath": "1918-03-25",
+  "firstPublicationYear": 1891,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)",
+      "https://imslp.org/wiki/Category:Debussy,_Claude"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Debussy,_Claude",
+    "composer_death_verified": true,
+    "publication_statement": "1891 – Paris: Durand",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1891,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777",
+    "license": "public-domain",
+    "edition": "Durand et Fils (1904); Mutopia Mutopia-2011/10/25-1777; Piano"
+  },
+  "credits": [
+    "Claude Debussy",
+    "Durand et Fils (1904); Mutopia Mutopia-2011/10/25-1777; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777"
+  ],
+  "sourceRecord": "Deux arabesques — No.1\nComposer: Claude Debussy\nComposer dates: 1862-08-22 – 1918-03-25\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1891; documented publication upper bound: None\nPublication statement: 1891 – Paris: Durand\nDate recheck: {\"publication_year_or_upper_bound\": 1891, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude), https://imslp.org/wiki/Category:Debussy,_Claude\n\nSTATUS: needs review — 19 unexplained importer deviations; source/native comparison 26 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/debussy-arabesque-1/debussy-arabesque-1.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777\nEdition: Durand et Fils (1904); Mutopia Mutopia-2011/10/25-1777; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 107\nMain importer report: import-report.jsonl; all 19 entries remain unexplained.\nCategory counts: {\"a\": 4, \"b\": 15, \"total\": 19, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 26 difference rows / 1435 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/debussy-arabesque-1.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 144.00023, \"key\": \"E major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"upper\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-3\", \"name\": \"lower\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP02821\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)\nLocal scan: sources/debussy-arabesque-1/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#02821 - 0.65MB, 11 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 96502×⇩ - Carolus PDF scanned by Unknown Carolus (2006/12/29) Editor First edition (reprint) Publisher. Info. Paris: Durand et Schoenewerk, n.d.[1891]. Plate D.S. 4395-96. Reprinted New York: Dover Publications, 1974. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['2821']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486227715\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5077352\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Premiere Arabesque; measures=[107]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5077352.json\", \"mxl\": \"./mxl/10/25/QmSiufNxXsLotuQDJMEjTj3AbLr5H4K3mfB4LbjeB6UwTm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1198646\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/1198646.json\", \"mxl\": \"./mxl/15/25/QmXiRmqeQHuWovn9Fv2jHc2CZ4eXTeMvbKoCrfkcYBG4TZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/debussy-arabesque-1.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 1, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 2, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "lower", "measure": 3, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 3, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 4, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 4, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 31, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 33, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 73, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 73, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 74, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 74, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 95, "what": "end moved by 4 ticks" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 39,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 63,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 71,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Deux arabesques — No.1 · NEEDS REVIEW",
+      "to": "Arabesque No. 1"
+    },
+    { "field": "composer", "from": null, "to": "Claude Debussy" }
+  ]
+}

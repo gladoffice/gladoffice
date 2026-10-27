@@ -1,0 +1,114 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Suite bergamasque — III Clair de lune",
+  "composer": "Claude Debussy",
+  "composerDeath": "1918-03-25",
+  "firstPublicationYear": 1905,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Suite_bergamasque,_CD_82_(Debussy,_Claude)",
+      "https://imslp.org/wiki/Category:Debussy,_Claude"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Debussy,_Claude",
+    "composer_death_verified": true,
+    "publication_statement": "1905 (June) – Paris: E. Fromont, Plate E. 1404 F., 27 pages.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1905,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778",
+    "license": "public-domain",
+    "edition": "E. Fromont (1905); Mutopia Mutopia-2010/12/21-1778; Piano"
+  },
+  "credits": [
+    "Claude Debussy",
+    "E. Fromont (1905); Mutopia Mutopia-2010/12/21-1778; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778"
+  ],
+  "sourceRecord": "Suite bergamasque — III Clair de lune\nComposer: Claude Debussy\nComposer dates: 1862-08-22 – 1918-03-25\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1905; documented publication upper bound: None\nPublication statement: 1905 (June) – Paris: E. Fromont, Plate E. 1404 F., 27 pages.\nDate recheck: {\"publication_year_or_upper_bound\": 1905, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Suite_bergamasque,_CD_82_(Debussy,_Claude), https://imslp.org/wiki/Category:Debussy,_Claude\n\nSTATUS: needs review — 9 unexplained importer deviations; source/native comparison 6 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/debussy-clair-de-lune/debussy-clair-de-lune.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778\nEdition: E. Fromont (1905); Mutopia Mutopia-2010/12/21-1778; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 72\nMain importer report: import-report.jsonl; all 9 entries remain unexplained.\nCategory counts: {\"a\": 3, \"b\": 6, \"total\": 9, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 6 difference rows / 1465 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/debussy-clair-de-lune.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"Db major\", \"timeSig\": [9, 8]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"upper\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-3\", \"name\": \"lower\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP83536\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Suite_bergamasque,_CD_82_(Debussy,_Claude)\nLocal scan: sources/debussy-clair-de-lune/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#83536 - 6.07MB, 33 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 57794×⇩ - Feduol PDF scanned by US-PRV Feduol (2010/11/1) Editor First edition Engraver Goulon (Paris) Publisher. Info. Paris: E. Fromont, 1905. Plate E. 1404 F. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['83536']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/4833422\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clair de Lune; measures=[72]; parts=グランドピアノ\nPer-score licence facts: {\"metadata\": \"./metadata/4/4833422.json\", \"mxl\": \"./mxl/1/20/QmbFXZxcZDZuVZBMDqRqGwFAf6S5U4ko4Ziky1d5UpWy21.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1419021\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[72]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/1419021.json\", \"mxl\": \"./mxl/2/43/QmcS9UechTguCFmdiscHgNk2DwrEBy5hxeR5wP5uoTW95e.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5976494\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clair de Lune; measures=[73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73]; parts=Piccolo, Flauta Transversal, Clarinete, Oboé, Trompa em F, Trombone, Harpa, Violinos, Violas, Violoncelos, Contrabaixos\nPer-score licence facts: {\"metadata\": \"./metadata/3/5976494.json\", \"mxl\": \"./mxl/16/36/QmYpXYypEBfiLg8HmqWN8MnNbZuov6DdGf5NFwdqJydLZ2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5962875\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clair de Lune; measures=[72, 72, 72, 72]; parts=B♭ Trumpet, B♭ Trumpet, B♭ Trumpet, B♭ Trumpet\nPer-score licence facts: {\"metadata\": \"./metadata/5/5962875.json\", \"mxl\": \"./mxl/16/27/QmYJdoXXDABfCXZjWFHiRHXbdEPrA1hcSBmiXUcZj4WLRx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4794868\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[72]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/4794868.json\", \"mxl\": \"./mxl/10/27/QmSJeDjtEuw3PjP17fheDNXGojcQ76HmntyE2T84D5zJYY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5973139\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clair De Lune; measures=[72]; parts=Flute\nPer-score licence facts: {\"metadata\": \"./metadata/2/5973139.json\", \"mxl\": \"./mxl/4/10/QmeAEFTmKkETELxmMSP95yoSBTERAsBPNQA3FjqZqFfssX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5788726\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5788726.json\", \"mxl\": \"./mxl/4/3/Qme4vMKcBCryBcTMrgbDhQBCD5UdNCwfoRry7H1u54XSHi.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5850961\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clair De Lune; measures=[72, 72, 72, 72, 72, 72, 72, 72]; parts=E♭ Clarinet, 1st Cl, 2nd Cl, 3rd Cl, Bass Cl, Alto Clarinet, Contra-alto Clarinet, Contrabass Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/0/5850961.json\", \"mxl\": \"./mxl/0/2/Qma3usPsza1MPy4Lox2W8YkfMY7Up8qrobYCuvXbKRSHVN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5988308\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clair de Lune for Viola; measures=[72, 72]; parts=Viola, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5988308.json\", \"mxl\": \"./mxl/0/7/Qma8kAVz3CqXzmNYKNQ7PKBmriYCZATLBExWyDcVWsqw6T.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5921846\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=clair de lune; measures=[42]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5921846.json\", \"mxl\": \"./mxl/8/52/QmQxJ4tsA3Xdsym1ZgNNRkGpiX8cT5yaKnPVMfFVvDDsMo.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5937585\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[52, 52, 52]; parts=Part_1, Part_2, Part_3\nPer-score licence facts: {\"metadata\": \"./metadata/4/5937585.json\", \"mxl\": \"./mxl/8/39/QmQQWAnyZuy1NhNHPfTpDhTXawY1aQD16zA4ULcyqhGs2y.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6184900\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La terrasse des audiences du clair de lune; measures=[45]; parts=Grand Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/6184900.json\", \"mxl\": \"./mxl/17/16/QmZDmit9FD5jWx5LbDq8jcY17ArDZRQJLqKrgb733RfQvy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3342031\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Au Clair De La Lune; measures=[32]; parts=Tenor Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/0/3342031.json\", \"mxl\": \"./mxl/11/40/QmTr6ji33VS2PXbewp421UBfWo5finZ6DHvinjuDtHbcji.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5933450\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clair de Lune; measures=[17]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5933450.json\", \"mxl\": \"./mxl/6/54/QmNyaupjnP2L7AgSvjuq5TmDoDhqCJiKhGd8rT9CefbkMY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Suite_bergamasque,_CD_82_(Debussy,_Claude)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Suite_bergamasque,_CD_82_(Debussy,_Claude)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/debussy-clair-de-lune.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 37,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 43,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Suite bergamasque — III Clair de lune · NEEDS REVIEW",
+      "to": "Clair de lune — Suite bergamasque, III"
+    },
+    { "field": "composer", "from": null, "to": "Claude Debussy" }
+  ]
+}

@@ -1,0 +1,608 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Clarinet Quintet, K.581 — I Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1802,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1802.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1802,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "classical-era",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=337",
+    "license": "public-domain",
+    "edition": "Breitkopf und Härtel (1883); Mutopia-2008/06/09-337; Clarinet, 2 Violins, Viola, Cello",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/MozartWA/KV581/k581/k581-lys.zip",
+    "midi_member": "k581-score.mid",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "Breitkopf und Härtel (1883); Mutopia-2008/06/09-337; Clarinet, 2 Violins, Viola, Cello",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=337"
+  ],
+  "sourceRecord": "Clarinet Quintet, K.581 — I Allegro\nWolfgang Amadeus Mozart\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1791-12-05; reference: https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\nFirst musical publication / documented published-by date: 1802; reference: https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\nPublication statement: IMSLP work catalogue: 1802.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=337\",\n  \"license\": \"public-domain\",\n  \"edition\": \"Breitkopf und Härtel (1883); Mutopia-2008/06/09-337; Clarinet, 2 Violins, Viola, Cello\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/MozartWA/KV581/k581/k581-lys.zip\",\n  \"midi_member\": \"k581-score.mid\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/mozart-clarinet-quintet/mozart-clarinet-quintet.mid\nSelection: k581-score.mid\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 4,\n  \"pdmx_files_inspected\": 4,\n  \"pdmx_score_ids\": [\n    \"5964728\",\n    \"108832\",\n    \"5901164\",\n    \"5286255\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"337\",\n      \"title\": \"Clarinet Quintet KV. 581\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5964728\",\n  \"url\": \"https://musescore.com/score/5964728\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/11/35/QmToHNC5fUeZhYF7RsyMxif7PQUbTGH4ZhYRVatZMUPu2x.mxl\",\n  \"title\": \"Clarinet Quintet Scherzo in B flat Major\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"BaccidentalFlat Clarinet\",\n      \"instrument\": \"Bb Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Violin\",\n      \"instrument\": \"Violin\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Violin\",\n      \"instrument\": \"Violin\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Viola\",\n      \"instrument\": \"Viola\",\n      \"gm\": \"42\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Violoncello\",\n      \"instrument\": \"Violoncello\",\n      \"gm\": \"43\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    167,\n    167,\n    167,\n    167,\n    167\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"108832\",\n  \"url\": \"https://musescore.com/score/108832\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/1/48/Qmbvu3CeqdzyXjzqyf1KAcCDVXbbn7FqSxUSErbGyfTmoB.mxl\",\n  \"title\": \"Shanty for a Clarinet Quintet\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"BaccidentalFlat Clarinet\",\n      \"instrument\": \"Bb Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"BaccidentalFlat Clarinet\",\n      \"instrument\": \"Bb Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"BaccidentalFlat Clarinet\",\n      \"instrument\": \"Bb Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"BaccidentalFlat Clarinet\",\n      \"instrument\": \"Bb Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"BaccidentalFlat Clarinet\",\n      \"instrument\": \"Bb Clarinet\",\n      \"gm\": \"72\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    27,\n    27,\n    27,\n    27,\n    27\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5901164\",\n  \"url\": \"https://musescore.com/score/5901164\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/9/41/QmRR83bu1J97YwdDSiq4Snhm4esJ8Pe8YwRmwrNRtrMPec.mxl\",\n  \"title\": \"Love like you\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Rebecca Sugar\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Clarinetto in Si♭\",\n      \"instrument\": \"Clarinetto in Si♭\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Clarinetto in Si♭\",\n      \"instrument\": \"Clarinetto in Si♭\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Clarinetto in Si♭\",\n      \"instrument\": \"B♭ Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Clarinetto in Si♭\",\n      \"instrument\": \"Clarinetto in Si♭\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Clarinetto basso\",\n      \"instrument\": \"Clarinetto basso\",\n      \"gm\": \"72\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    77,\n    77,\n    77,\n    77,\n    77\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5286255\",\n  \"url\": \"https://musescore.com/score/5286255\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/3/52/QmdxBUZ6rFj5Hgs1Ah2z8A13PWtk4Y7EAUBdAiJDBsPFhT.mxl\",\n  \"title\": \"Larghetto, from Clarinet Quintet in A  K 581\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Wolfgang Amadeus Mozart\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Clarinet in A\",\n      \"instrument\": \"A Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Violin 1\",\n      \"instrument\": \"Violins\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Violin 2\",\n      \"instrument\": \"Violins\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Viola\",\n      \"instrument\": \"Viola\",\n      \"gm\": \"42\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Violoncello\",\n      \"instrument\": \"Violoncello\",\n      \"gm\": \"43\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    85,\n    85,\n    85,\n    85,\n    85\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 337\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=337\nLilyPond: https://www.mutopiaproject.org/ftp/MozartWA/KV581/k581/k581-lys.zip\nMIDI: https://www.mutopiaproject.org/ftp/MozartWA/KV581/k581/k581-mids.zip\nExact entry/header licence: Public Domain\nPrint source: Breitkopf und Härtel (1883)\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart-Clarinet_Quintet_K.581.pdf\",\n  \"file_name\": \"PMLP41876-Mozart-Clarinet_Quintet_K.581.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Scores\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{MozartComplete|XIII:<br>Quintette für Streichinstrumente, No.6|581|1883|2-22 (112-132)}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{WAMWmiscEds|XIII}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart-Clarinet_Quintet_K.581.pdf\",\n    \"file_name\": \"PMLP41876-Mozart-Clarinet_Quintet_K.581.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Scores\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MozartComplete|XIII:<br>Quintette für Streichinstrumente, No.6|581|1883|2-22 (112-132)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{WAMWmiscEds|XIII}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Mozart-Clarinetquintet-SCan.pdf\",\n    \"file_name\": \"Mozart-Clarinetquintet-SCan.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Scores\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Eulenburg||Leipzig|n.d.(ca.1925)||||}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"The cover should read \\\"in A major\\\".\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart,_Wofgang_Amadeus-NMA_08_19_2_02_KV_581_scan.pdf\",\n    \"file_name\": \"PMLP41876-Mozart,_Wofgang_Amadeus-NMA_08_19_2_02_KV_581_scan.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Scores\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MozartNMA|VIII|19|/Abt. 1|Abteilung 2: Quintette mit Bläsern|4515|1958|15-38}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ernst Fritz|Schmid|1904|1960}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:K581-score-a4.pdf\",\n    \"file_name\": \"K581-score-a4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Scores\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"{{Mutopia|337|2008}}\",\n    \"image_type\": \"\",\n    \"editor\": \"{{LinkEd|Maurizio|Tomasi}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based upon Breitkopf und Härtel (1883) edition.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7136.ac1a-39087011179522clarinet.pdf\",\n    \"file_name\": \"SIBLEY1802.7136.ac1a-39087011179522clarinet.pdf\",\n    \"description\": \"Clarinet (B{{flat}})\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André|Jean André|Offenbach|n.d.(ca.1820)|||3854}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Transposed to {{K|Bb}}.<br>{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7136.d0f5-39087011179522violin1.pdf\",\n    \"file_name\": \"SIBLEY1802.7136.d0f5-39087011179522violin1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André|Jean André|Offenbach|n.d.(ca.1820)|||3854}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Transposed to {{K|Bb}}.<br>{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7136.2b50-39087011179522violin2.pdf\",\n    \"file_name\": \"SIBLEY1802.7136.2b50-39087011179522violin2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André|Jean André|Offenbach|n.d.(ca.1820)|||3854}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Transposed to {{K|Bb}}.<br>{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7136.87ff-39087011179522viola.pdf\",\n    \"file_name\": \"SIBLEY1802.7136.87ff-39087011179522viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André|Jean André|Offenbach|n.d.(ca.1820)|||3854}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Transposed to {{K|Bb}}.<br>{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7136.66b2-39087011179522cello.pdf\",\n    \"file_name\": \"SIBLEY1802.7136.66b2-39087011179522cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André|Jean André|Offenbach|n.d.(ca.1820)|||3854}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Transposed to {{K|Bb}}.<br>{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_Clarinet_Quintet_in_A_major,_KV_581_-_Clarinet_in_A.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_Clarinet_Quintet_in_A_major,_KV_581_-_Clarinet_in_A.pdf\",\n    \"description\": \"Clarinet (A)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.(ca.1883)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-zarmoqcl.pdf\",\n    \"file_name\": \"PMLP41876-zarmoqcl.pdf\",\n    \"description\": \"Clarinet (A)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1896)|||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Measure numbers added.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-zarmoqvl1.pdf\",\n    \"file_name\": \"PMLP41876-zarmoqvl1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1896)|||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Measure numbers added.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-zarmoqvl2.pdf\",\n    \"file_name\": \"PMLP41876-zarmoqvl2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1896)|||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Measure numbers added.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-zarmoqva.pdf\",\n    \"file_name\": \"PMLP41876-zarmoqva.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1896)|||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Measure numbers added.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-zarmoqvc.pdf\",\n    \"file_name\": \"PMLP41876-zarmoqvc.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1896)|||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Measure numbers added.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-mozart_quintet_k_581_cl.pdf\",\n    \"file_name\": \"PMLP41876-mozart_quintet_k_581_cl.pdf\",\n    \"description\": \"Clarinet (A)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1896)|||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-k581-clarinet.pdf\",\n    \"file_name\": \"PMLP41876-k581-clarinet.pdf\",\n    \"description\": \"Clarinet (A)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"{{Mutopia|337|2008}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Maurizio|Tomasi}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based upon Breitkopf und Härtel (1883) edition.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-k581-violin1.pdf\",\n    \"file_name\": \"PMLP41876-k581-violin1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"{{Mutopia|337|2008}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Maurizio|Tomasi}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based upon Breitkopf und Härtel (1883) edition.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-k581-violin2.pdf\",\n    \"file_name\": \"PMLP41876-k581-violin2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"{{Mutopia|337|2008}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Maurizio|Tomasi}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based upon Breitkopf und Härtel (1883) edition.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-k581-viola.pdf\",\n    \"file_name\": \"PMLP41876-k581-viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"{{Mutopia|337|2008}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Maurizio|Tomasi}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based upon Breitkopf und Härtel (1883) edition.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-k581-cello.pdf\",\n    \"file_name\": \"PMLP41876-k581-cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"{{Mutopia|337|2008}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Maurizio|Tomasi}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based upon Breitkopf und Härtel (1883) edition.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-mozart_quintet581_clarbflat.pdf\",\n    \"file_name\": \"PMLP41876-mozart_quintet581_clarbflat.pdf\",\n    \"description\": \"Clarinet (B{{flat}})\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jean-Pierre Coulon\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jean-Pierre|Coulon|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Clarinet (C) part: low-note octave changes left to the performer<br>Adapt lines 8-9 of the engraving file to obtain either version.<br>There are several mistakes in the transposed part: 1st movt eighth note rest missing at start of meas 1. Minuet missing final E in meas 151, first note of meas 155 should be a C-sh.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-mozart_quintet581_nontransp.pdf\",\n    \"file_name\": \"PMLP41876-mozart_quintet581_nontransp.pdf\",\n    \"description\": \"Clarinet (C) (or Oboe)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jean-Pierre Coulon\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jean-Pierre|Coulon|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Clarinet (C) part: low-note octave changes left to the performer<br>Adapt lines 8-9 of the engraving file to obtain either version.<br>There are several mistakes in the transposed part: 1st movt eighth note rest missing at start of meas 1. Minuet missing final E in meas 151, first note of meas 155 should be a C-sh.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-KV581.Final.IMSLP.pdf\",\n    \"file_name\": \"PMLP41876-KV581.Final.IMSLP.pdf\",\n    \"description\": \"Basset Clarinet (A)\",\n    \"section_path\": \"Parts\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Craig Hill\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Craig|Hill||}}\",\n    \"misc_notes\": \"Reconstructed basset clarinet part.<br>Scholarly edition for use with Bärenreiter or Henle string parts.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_581_arr_Quintetto_pour_fl%C3%BBte.pdf\",\n    \"file_name\": \"PMLP41876-Moz_581_arr_Quintetto_pour_flûte.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, 2 Violins, Viola and Cello\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André||Offenbach||||1723}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Unnamed\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7140.191f-39087009296114oboe.pdf\",\n    \"file_name\": \"SIBLEY1802.7140.191f-39087009296114oboe.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe, 2 Violins, Viola and Cello (Brod)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.|J. Schuberth & Co.|Leipzig|n.d.(ca.1862)|||3773}}<br>''Reissue'' — n.d.(after 1870).\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkArr|Henri|Brod|1799|1838}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7140.d078-39087009296114violin1.pdf\",\n    \"file_name\": \"SIBLEY1802.7140.d078-39087009296114violin1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe, 2 Violins, Viola and Cello (Brod)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.|J. Schuberth & Co.|Leipzig|n.d.(ca.1862)|||3773}}<br>''Reissue'' — n.d.(after 1870).\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkArr|Henri|Brod|1799|1838}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7140.44a9-39087009296114violin2.pdf\",\n    \"file_name\": \"SIBLEY1802.7140.44a9-39087009296114violin2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe, 2 Violins, Viola and Cello (Brod)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.|J. Schuberth & Co.|Leipzig|n.d.(ca.1862)|||3773}}<br>''Reissue'' — n.d.(after 1870).\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkArr|Henri|Brod|1799|1838}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7140.e8ef-39087009296114viola.pdf\",\n    \"file_name\": \"SIBLEY1802.7140.e8ef-39087009296114viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe, 2 Violins, Viola and Cello (Brod)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.|J. Schuberth & Co.|Leipzig|n.d.(ca.1862)|||3773}}<br>''Reissue'' — n.d.(after 1870).\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkArr|Henri|Brod|1799|1838}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.7140.2ad3-39087009296114cello.pdf\",\n    \"file_name\": \"SIBLEY1802.7140.2ad3-39087009296114cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe, 2 Violins, Viola and Cello (Brod)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.|J. Schuberth & Co.|Leipzig|n.d.(ca.1862)|||3773}}<br>''Reissue'' — n.d.(after 1870).\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkArr|Henri|Brod|1799|1838}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-mozartKlarinettenquintettOboedamore.pdf\",\n    \"file_name\": \"PMLP41876-mozartKlarinettenquintettOboedamore.pdf\",\n    \"description\": \"Oboe d'amore (alternate to Clarinet)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe d'amore, 2 Violins, Viola and Cello (Brod)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Bernhard Runge-Mutzke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Bernhard|Runge-Mutzke}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_581_2_va_version.pdf\",\n    \"file_name\": \"PMLP41876-Moz_581_2_va_version.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Violins, 2 Violas and Cello\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Imbault||Paris||||168}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Unnamed\",\n    \"misc_notes\": \"This early 19th c arr is the one printed by Peters (924556,923886)\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_Cl_qnt_Vl_for_cl.pdf\",\n    \"file_name\": \"PMLP41876-Moz_Cl_qnt_Vl_for_cl.pdf\",\n    \"description\": \"Violin 1 (monochrome)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Violins, 2 Violas and Cello\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters||Leipzig||||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"monochrome<br>This Viola 1 part is an arrangement using some of the clarinet part. Violin 1 plays a special part incorporating most of the clarinet part. Violin 2, Viola 2 and Cello use the original Violin 2, Viola and Cello parts.<br>To play in a solo viola and string quartet combination, the 1st viola player can use the clarinet in C part (all treble clef) 551231 or the Vieuxtemps ''Grand Duo'' version (646802, mostly treble clef); Ritter's arrangement of the Larghetto (776910) is all alto clef.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_581_va_for_cl.pdf\",\n    \"file_name\": \"PMLP41876-Moz_581_va_for_cl.pdf\",\n    \"description\": \"Viola 1 (monochrome)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Violins, 2 Violas and Cello\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters||Leipzig||||8286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"monochrome<br>This Viola 1 part is an arrangement using some of the clarinet part. Violin 1 plays a special part incorporating most of the clarinet part. Violin 2, Viola 2 and Cello use the original Violin 2, Viola and Cello parts.<br>To play in a solo viola and string quartet combination, the 1st viola player can use the clarinet in C part (all treble clef) 551231 or the Vieuxtemps ''Grand Duo'' version (646802, mostly treble clef); Ritter's arrangement of the Larghetto (776910) is all alto clef.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_581_va_solo.pdf\",\n    \"file_name\": \"PMLP41876-Moz_581_va_solo.pdf\",\n    \"description\": \"Viola part\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Violins, 2 Violas and Cello (Schalltrichter)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jean-Pierre Coulon, 2018.<br>Uwe Schalltrichter, 2024.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jean-Pierre|Coulon|1958|}}\",\n    \"arranger\": \"{{LinkArr|Uwe|Schalltrichter}}\",\n    \"misc_notes\": \"use original string quartet parts<br> This is the same as 551231, with some sections notated in the alto clef.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart-Schuberth_Cello_obligato.pdf\",\n    \"file_name\": \"PMLP41876-Mozart-Schuberth_Cello_obligato.pdf\",\n    \"description\": \"Cello obbligato\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Violins, Viola and 2 Cellos (Schuberth)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.|J. Schuberth & Co.|Leipzig||||2494}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Carl|Schuberth|1811|1863}}\",\n    \"misc_notes\": \"String parts are the same as for the arrangement with oboe, plate no. 2262b\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP91787-4760.MozartGlossner-K581.pdf\",\n    \"file_name\": \"PMLP91787-4760.MozartGlossner-K581.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Viola, Cello and Piano (Glossner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|n.d.(ca.1909)|||U.E. 2577.2579}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav Adolf|Glossner|1866|}}\",\n    \"misc_notes\": \"{{WyattProjectPF}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.8112.957a-39087009052285piano_score.pdf\",\n    \"file_name\": \"SIBLEY1802.8112.957a-39087009052285piano_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Viola, Cello and Piano (Glossner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|n.d.(ca.1909)|||U.E. 2577.2579}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav Adolf|Glossner|1866|}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.8112.4c06-39087009052285violin.pdf\",\n    \"file_name\": \"SIBLEY1802.8112.4c06-39087009052285violin.pdf\",\n    \"description\": \"Violin\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Viola, Cello and Piano (Glossner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|n.d.(ca.1909)|||U.E. 2577.2579}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav Adolf|Glossner|1866|}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.8112.32d9-39087009052285viola.pdf\",\n    \"file_name\": \"SIBLEY1802.8112.32d9-39087009052285viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Viola, Cello and Piano (Glossner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|n.d.(ca.1909)|||U.E. 2577.2579}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav Adolf|Glossner|1866|}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.8112.9ca8-39087009052285cello.pdf\",\n    \"file_name\": \"SIBLEY1802.8112.9ca8-39087009052285cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Viola, Cello and Piano (Glossner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|n.d.(ca.1909)|||U.E. 2577.2579}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav Adolf|Glossner|1866|}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_Cl_Q_581_arr_pqrt_ed.pdf\",\n    \"file_name\": \"PMLP41876-Moz_Cl_Q_581_arr_pqrt_ed.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Viola, Cello and Piano (Glossner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott||Mainz||||523}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Unknown\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_581_pqt_sc_Lito.pdf\",\n    \"file_name\": \"PMLP41876-Moz_581_pqt_sc_Lito.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Viola, Cello and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Litolff||Braunschweig||||2819}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Unknown\",\n    \"misc_notes\": \"Similar to Glossner's later ed, last page truncated to right<br>No 4 in series of 5: KV 478, KV 493, KV 452 (piano and winds) KV 593 (str quint)\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.17005.1f65-39087004970937score.pdf\",\n    \"file_name\": \"SIBLEY1802.17005.1f65-39087004970937score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Clarinet and Piano (Gleichauf)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André||Offenbach||||11034}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Franz Xaver|Gleichauf||1856}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.17005.adef-39087004970937clarinet.pdf\",\n    \"file_name\": \"SIBLEY1802.17005.adef-39087004970937clarinet.pdf\",\n    \"description\": \"Clarinet Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Clarinet and Piano (Gleichauf)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André||Offenbach||||11034}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Franz Xaver|Gleichauf||1856}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_cl_quitn_arr_cl_or_vl_pno_c_1800.pdf\",\n    \"file_name\": \"PMLP41876-Moz_cl_quitn_arr_cl_or_vl_pno_c_1800.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet or Violin and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Artaria||Vienna|n.d.[1809]|1809||2027}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-CLARINET_QUINTET.pdf\",\n    \"file_name\": \"PMLP41876-CLARINET_QUINTET.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Basset Clarinet and Piano (Falloni)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Matteo Falloni\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Matteo|Falloni}}\",\n    \"misc_notes\": \"There are two bars missing in the Trio II to the Minuet. These bars fall between pages 22 and 23.  The first clarinet G on page 23 belongs in the first of these bars.  These bars are bars 99, 100 on page 19 or the Feldmahler complete score on this page. Also, at the conclusion of the Minuet, both endings contain three beats. Rather obviously, the last beat must be omitted when going to Trio II and at the last iteration of the Minuet.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-MozartVieuxtemsp_Quintett_Piano.pdf\",\n    \"file_name\": \"PMLP41876-MozartVieuxtemsp_Quintett_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Viola and Piano (Vieuxtemps)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.||Leipzig||||2262}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Vieuxtemps|1820|1881}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Clarinet_Quintet_K581_-_Piano_1.pdf\",\n    \"file_name\": \"PMLP41876-Clarinet_Quintet_K581_-_Piano_1.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Babcock)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Gaylon Babcock\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaylon|Babcock}}\",\n    \"misc_notes\": \"each part designed to be printed front and back\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Clarinet_Quintet_K581_-_Piano_2.pdf\",\n    \"file_name\": \"PMLP41876-Clarinet_Quintet_K581_-_Piano_2.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Babcock)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Gaylon Babcock\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaylon|Babcock}}\",\n    \"misc_notes\": \"each part designed to be printed front and back\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_Clarinet_Quintet_A_Major_K581_Pf4h.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_Clarinet_Quintet_A_Major_K581_Pf4h.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano 4 Hands (Ulrich and Wittmann)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Trios, Quartette, Quintette, Concerte und Symphonien (Mozart, Wolfgang Amadeus)|''Quintette für Pianoforte zu 4 Händen, Bd.2'']]<br>{{P|Edition Peters|C.F. Peters|Leipzig||||6848}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Hugo|Ulrich|1822|1872}}<br>{{LinkArr|Robert|Wittmann|1804|18??}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_Clarinet_Quintet.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_Clarinet_Quintet.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Katz)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Richard T. Katz\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Richard T.|Katz|1956|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_581_-_Clarinet_Quintet_A_(2H_P.Wagner)_alt.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_581_-_Clarinet_Quintet_A_(2H_P.Wagner)_alt.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Wagner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schonenberger||Paris||||S. 2388. (16.)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|Wagner|1842|1873}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin1.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For 4 Violins (Saenger)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1900||5864-27}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav|Saenger|1865|1935}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin2.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For 4 Violins (Saenger)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1900||5864-27}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav|Saenger|1865|1935}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin3.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin3.pdf\",\n    \"description\": \"Violin 3\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For 4 Violins (Saenger)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1900||5864-27}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav|Saenger|1865|1935}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin4.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_K581_for_4_Violins_(Saenger)_Violin4.pdf\",\n    \"description\": \"Violin 4\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For 4 Violins (Saenger)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1900||5864-27}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustav|Saenger|1865|1935}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Trio_M_CQ003.pdf\",\n    \"file_name\": \"PMLP41876-Trio_M_CQ003.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin, Cello and Piano (Sitt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Trio-Album (Various)|''Trio-Album'']]<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1893)|||7885}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Hans|Sitt|1850|1922}}\",\n    \"misc_notes\": \"Violin part {{IntVln}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_108-581.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_108-581.pdf\",\n    \"description\": \"Complete Score and Flute Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Flute and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F. Schmidt||Heilbronn||||C.F.S. 831.836.841}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Kleinecke ?\",\n    \"misc_notes\": \"{{BixioColl}}, in C major\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_Bo_581_fl.pdf\",\n    \"file_name\": \"PMLP41876-Moz_Bo_581_fl.pdf\",\n    \"description\": \"Complete Score and Flute Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Flute and Piano (Boehm)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F. Leede||Leipzig||||23126}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Theobald|Boehm|1794|1881}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_LarghettoKV581_Hauser_Violin.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_LarghettoKV581_Hauser_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin and Piano (Hauser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F.W. Siegel||Leipzig|{{HMB|1864|215}}|||2700}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Miska|Hauser|1822|1887}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_Wilhelmj_Larghetto_from_Clarinet_Quintet_Piano.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_Wilhelmj_Larghetto_from_Clarinet_Quintet_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin and Piano (Wilhelmj)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Robert Lienau|Schlesinger (Lienau imprint)|Berlin|{{HMB|1873|308}}|1873||S. 6738}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|August|Wilhelmj|1845|1908}}\",\n    \"misc_notes\": \"This is a conflation of the clarinet and 1st violin parts, with bars 42-6 transposed up an octave.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_Wilhelmj_Larghetto_from_Clarinet_Quintet_Violin.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_Wilhelmj_Larghetto_from_Clarinet_Quintet_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin and Piano (Wilhelmj)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Robert Lienau|Schlesinger (Lienau imprint)|Berlin|{{HMB|1873|308}}|1873||S. 6738}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|August|Wilhelmj|1845|1908}}\",\n    \"misc_notes\": \"This is a conflation of the clarinet and 1st violin parts, with bars 42-6 transposed up an octave.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_Wilehrm_Lar_gor_cl_qui_Mo_arr_vl.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_Wilehrm_Lar_gor_cl_qui_Mo_arr_vl.pdf\",\n    \"description\": \"Complete Score and Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Violin and Piano (Wilhelmj)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|P. Jurgenson||Moscow|n.d.[1886]|1886||11067}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|August|Wilhelmj|1845|1908}}\",\n    \"misc_notes\": \"Cover page included\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_Vogel_Larghetto_v_p_sc_and_pt.pdf\",\n    \"file_name\": \"PMLP41876-Moz_Vogel_Larghetto_v_p_sc_and_pt.pdf\",\n    \"description\": \"Complete Score and Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / *For Violin (or Flute or Cello) and Piano (Vogel/Lefort)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LinkWork|Le concert au salon||Vogel|Charles|0}}, Vol.1 No.15<br>{{P2|Litolff|Henry Litolff's Verlag|Braunschweig|{{HMB|1875|288}}|1875||10115, 10115 A}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Vogel|1808|1892}}<br>{{LinkArr|Narcisse Augustin|Lefort|1852|1933}}\",\n    \"misc_notes\": \"{{IntVln}}<br>This is a conflation of the clarinet and 1st violin parts.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Vieux_moz_Lar_108_va_p_score.pdf\",\n    \"file_name\": \"PMLP41876-Vieux_moz_Lar_108_va_p_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / *For Viola (or Violin) and Piano (Vieuxtemps)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schuberth & Co.||Hamburg||||4885}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Vieuxtemps|1820|1881}}\",\n    \"misc_notes\": \"from [[Souvenir d’Amitié, Op.8bis (Vieuxtemps, Henri)|6 Morceaux de salon]] (1871-2)<br>This is an exact transcription of the clarinet part.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_Larghetto.PDF\",\n    \"file_name\": \"PMLP41876-Mozart_Larghetto.PDF\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Klengel and Reinecke)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Lyrica|''Lyrica'' (No.18)]]<br>{{P|Gebrüder Reinecke||Leipzig||||G. 132 R.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Julius|Klengel|1859|1933}}<br>{{LinkArr|Carl|Reinecke|1824|1910}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_from_Cl_Quintet_(Kummer)_Op.87_cello_piano.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_from_Cl_Quintet_(Kummer)_Op.87_cello_piano.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Kummer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger||Berlin|n.d.(ca.1850)|||S. 3228}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Friedrich August|Kummer|1797|1879}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_from_Quintet_in_A_for_Cello_and_Piano_score.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_from_Quintet_in_A_for_Cello_and_Piano_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Vogel and Guérout)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LinkWork|Le concert au salon||Vogel|Charles|0}}, Vol.1 No.15<br>{{P2|Litolff|Henry Litolff's Verlag|Braunschweig|{{HMB|1875|288}}|1875||10115, 10115 B}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Vogel|1808|1892}}<br>{{LinkArr|Henri|Guérout|1822|1913}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_from_Quintet_in_A_for_Cello_and_Piano_vc.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_from_Quintet_in_A_for_Cello_and_Piano_vc.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Vogel and Guérout)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LinkWork|Le concert au salon||Vogel|Charles|0}}, Vol.1 No.15<br>{{P2|Litolff|Henry Litolff's Verlag|Braunschweig|{{HMB|1875|288}}|1875||10115, 10115 B}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Vogel|1808|1892}}<br>{{LinkArr|Henri|Guérout|1822|1913}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_(Willeke)_for_cello_and_piano.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_(Willeke)_for_cello_and_piano.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano (Willeke)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer||New York||1909||20867}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Willem|Willeke|1879|1950}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozart_-_Larghetto_from_Quintet_for_Cello_and_Piano_score.pdf\",\n    \"file_name\": \"PMLP41876-Mozart_-_Larghetto_from_Quintet_for_Cello_and_Piano_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.(ca.1876)|||V.A. 378}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-39087004911899score.pdf\",\n    \"file_name\": \"PMLP41876-39087004911899score.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Cello and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.(ca.1876)|||V.A. 378}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_ck_quint_pno.pdf\",\n    \"file_name\": \"PMLP41876-Moz_ck_quint_pno.pdf\",\n    \"description\": \"Piano Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Piano and Harmonium (Vilbac)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[L'Harmonium-Concertant (Vilbac, Renaud de)|''L'Harmonium-Concertant'']]<br>{{P|Litolff||Braunschweig||||10694 10694A}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Renaud de|Vilbac|1829|1884}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Cl_quint.pdf\",\n    \"file_name\": \"PMLP41876-Cl_quint.pdf\",\n    \"description\": \"Harmonium Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Piano and Harmonium (Vilbac)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[L'Harmonium-Concertant (Vilbac, Renaud de)|''L'Harmonium-Concertant'']]<br>{{P|Litolff||Braunschweig||||10694 10694A}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Renaud de|Vilbac|1829|1884}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-mozart_quintette_A_major_tr_flute_seule_adagio_k581.pdf\",\n    \"file_name\": \"PMLP41876-mozart_quintette_A_major_tr_flute_seule_adagio_k581.pdf\",\n    \"description\": \"Complete Score (Pasted up)\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Flute (Marcoux)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Jean-François Marcoux\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean-François|Marcoux}}\",\n    \"misc_notes\": \"The interesting melody has been extracted from the original quintet parts.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-52._MOZART_Quintet_K.581.pdf\",\n    \"file_name\": \"PMLP41876-52._MOZART_Quintet_K.581.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Organ (Best)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BestWTarMasters|Vol.|1||2229|247-51}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|William Thomas|Best|1826|1897}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-D2479_031.pdf\",\n    \"file_name\": \"PMLP41876-D2479_031.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Organ (Higgs)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener|Augener & Co.|London|n.d.(ca.1860)|||A. & Co. 554}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|James|Higgs|1829|1902}}\",\n    \"misc_notes\": \"{{MiscLib|GBLcm|2||{{GB-Lcm|371919|D2479/31}}}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_Larg_cl_quint_p.pdf\",\n    \"file_name\": \"PMLP41876-Moz_Larg_cl_quint_p.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Larghetto (No.2) / For Piano (Steinbach)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''{{NoComp|La Musique Classique et Moderne|Various}}, Vol.3''<br>{{P||Le Beau|Paris||||H.L.364}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fritz|Steinbach|1855|1916}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Mozar_Ernst_M_and_Tr_from_Cl_Quint_K581_vp_cmplt.pdf\",\n    \"file_name\": \"PMLP41876-Mozar_Ernst_M_and_Tr_from_Cl_Quint_K581_vp_cmplt.pdf\",\n    \"description\": \"Complete Score and Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Minuetto (No.3) / For Violin and Piano (Ernst)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Thompson & Odell||Boston||1880||442}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Ernst}}\",\n    \"misc_notes\": \"Henri Ernst Gems for violin and piano third series no.63\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_cl_quit_last_movt_v_vc_org_arr_Blanc.pdf\",\n    \"file_name\": \"PMLP41876-Moz_cl_quit_last_movt_v_vc_org_arr_Blanc.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegretto con variazioni (No.4) / For Violin, Cello, Piano and Organ (Blanc)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Lemoine||Paris||||7042 HL}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Adolphe|Blanc|1828|1885}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-b25713462.pdf\",\n    \"file_name\": \"PMLP41876-b25713462.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegretto con variazioni (No.4) / For Piano (Beethoven)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Muir, Wood & Co.|Edinburgh|n.d.[1812]|1812||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ludwig van|Beethoven|1770|1827}}\",\n    \"misc_notes\": \"Arrangement attributed to Beethoven.<br>{{GaylordProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-HenleUrtext-1959-Mozart-Variationen-fur-Klavier-137-6-Variationen-KV581-Beethoven-arr.pdf\",\n    \"file_name\": \"PMLP41876-HenleUrtext-1959-Mozart-Variationen-fur-Klavier-137-6-Variationen-KV581-Beethoven-arr.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegretto con variazioni (No.4) / For Piano (Beethoven)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Variationen für Klavier (Mozart, Wolfgang Amadeus)#1032519|''Variationen für Klavier'']], 17 (pp.137-41)<br>{{P|G. Henle Verlag||München|1959|||HN 116}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ewald|Zimmermann|1910|1998}}, ''editor''<br>{{LinkEd|Walther|Lampe|1872|1964}}, ''fingerings''\",\n    \"arranger\": \"{{LinkArr|Ludwig van|Beethoven|1770|1827}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Clarinet_Quintet_in_A_major,_K.581_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP41876-Moz_581_va_stud.pdf\",\n    \"file_name\": \"PMLP41876-Moz_581_va_stud.pdf\",\n    \"description\": \"1. Allegro\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegretto con variazioni (No.4) / For Viola\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Benoît aîné||Paris|n.d.[1855]|1855||278}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Pierre Auguste|Marque|1781|1868}}\",\n    \"misc_notes\": \"from [[Viola Studies (Marque, Pierre Auguste)]] Vol.2\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/mozart-clarinet-quintet.gladmusic",
+    "input": "sources/mozart-clarinet-quintet/mozart-clarinet-quintet.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-2-2",
+        "section": "score",
+        "bar": 107
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 8,
+        "track": "midi-2-2",
+        "section": "score",
+        "bar": 108
+      }
+    ],
+    "deviations": [
+      { "kind": "approximated", "part": "clarinet", "what": "GM Clarinet mapped to clarinet" },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 17,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 19,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 19,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 19,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 26,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 35,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 35,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 35,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 36,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 37,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 37,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 37,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 124,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 126,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 126,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 126,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 132,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 140,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 140,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 140,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 141,
+        "what": "end moved by 4.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "measure": 143,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "violinI", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 35,
+        "what": "end moved by 4.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 36,
+        "what": "end moved by 8.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 37,
+        "what": "end moved by 4.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 38,
+        "what": "end moved by 8.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 78,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 78,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 78,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "violinI", "measure": 92, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 92,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 92,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "violinI", "measure": 92, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 140,
+        "what": "end moved by 4.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 141,
+        "what": "end moved by 8.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 142,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 142,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 142,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 142,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "violinII", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "viola", "what": "GM Viola mapped to viola" },
+      { "kind": "approximated", "part": "cello", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 19,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 26,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 26,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 26,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 132,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 132,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 132,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "measure": 132,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "clarinet",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violinI",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violinI",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "violinII",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violinII",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "viola",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "viola",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "cello",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "cello",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "clarinet",
+        "measure": 7,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Clarinet Quintet, K.581 — I Allegro · NEEDS REVIEW",
+      "to": "Clarinet Quintet, K. 581, I Allegro"
+    },
+    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" }
+  ]
+}

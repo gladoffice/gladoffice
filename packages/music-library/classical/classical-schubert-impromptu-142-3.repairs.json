@@ -1,0 +1,949 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Impromptu, D.935 Op.142 No.3 (Rosamunde variations)",
+  "composer": "Franz Schubert",
+  "composerDeath": "1828-11-19",
+  "firstPublicationYear": 1839,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)",
+      "https://imslp.org/wiki/Category:Schubert,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schubert,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "D.935 was first issued by Diabelli in 1839.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1839,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1721",
+    "license": "public-domain",
+    "edition": "Breitkopf & Härtel, 1888; Mutopia-2009/11/01-1721; Piano",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/SchubertF/D935/SchubertF-D935-3-Impromptu/SchubertF-D935-3-Impromptu.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Franz Schubert",
+    "Breitkopf & Härtel, 1888; Mutopia-2009/11/01-1721; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1721"
+  ],
+  "sourceRecord": "Impromptu, D.935 Op.142 No.3 (Rosamunde variations)\nFranz Schubert\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1828-11-19; reference: https://imslp.org/wiki/Category:Schubert,_Franz\nFirst musical publication / documented published-by date: 1839; reference: https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\nPublication statement: D.935 was first issued by Diabelli in 1839.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1721\",\n  \"license\": \"public-domain\",\n  \"edition\": \"Breitkopf & Härtel, 1888; Mutopia-2009/11/01-1721; Piano\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/SchubertF/D935/SchubertF-D935-3-Impromptu/SchubertF-D935-3-Impromptu.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/schubert-impromptu-142-3/schubert-impromptu-142-3.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 0,\n  \"pdmx_files_inspected\": 0,\n  \"pdmx_score_ids\": [],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1194\",\n      \"title\": \"Impromptu in f-moll\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1195\",\n      \"title\": \"Impromptu in As-dur\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1721\",\n      \"title\": \"Impromptu in B-dur\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1689\",\n      \"title\": \"Impromptu in f-moll\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nMUTOPIA CANDIDATE 1721\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1721\nLilyPond: https://www.mutopiaproject.org/ftp/SchubertF/D935/SchubertF-D935-3-Impromptu/SchubertF-D935-3-Impromptu.ly\nMIDI: https://www.mutopiaproject.org/ftp/SchubertF/D935/SchubertF-D935-3-Impromptu/SchubertF-D935-3-Impromptu.mid\nExact entry/header licence: Public Domain\nPrint source: Breitkopf & Härtel, 1888\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Schubert_Werke_Breitkopf_Serie_11_No_110_Op_142.pdf\",\n  \"file_name\": \"PMLP02063-Schubert_Werke_Breitkopf_Serie_11_No_110_Op_142.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{SchubertComplete|XI|3|110|1888|58-87}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{LinkEd|Julius|Epstein}} (1832–1926)\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-115649.pdf\",\n    \"file_name\": \"PMLP2063-115649.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"Holograph manuscript, 1827 (December).\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Schubert_Werke_Breitkopf_Serie_11_No_110_Op_142.pdf\",\n    \"file_name\": \"PMLP02063-Schubert_Werke_Breitkopf_Serie_11_No_110_Op_142.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{SchubertComplete|XI|3|110|1888|58-87}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Epstein}} (1832–1926)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Schubert-4Impromptus-Op142-ed-Henle.pdf\",\n    \"file_name\": \"PMLP02063-Schubert-4Impromptus-Op142-ed-Henle.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Special:ReverseLookup/972148|''Schubert: Impromptus and Moments musicaux'']], No.1 (pp.58-95)<br>{{P|G. Henle Verlag||Munich|1948/76|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Walter|Gieseking|1895|1956}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-schubert_4_impromptus_paur_ii.pdf\",\n    \"file_name\": \"PMLP2063-schubert_4_impromptus_paur_ii.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Wiesbaden|n.d.[1987]|1987|4228|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Pauer|1866|1945}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-sibley.1802.1525.schubert.142.pdf\",\n    \"file_name\": \"PMLP02063-sibley.1802.1525.schubert.142.pdf\",\n    \"description\": \"1. Allegro moderato\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Anthology of German Piano Music, Vol. II''<br>{{P|Ditson|Oliver Ditson Co.|Boston||1914||ML-2492-16}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Moritz|Moszkowski}} (1854–1925)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-schubert-Impromptus,_op._142.pdf\",\n    \"file_name\": \"PMLP02063-schubert-Impromptus,_op._142.pdf\",\n    \"description\": \"2. Allegretto\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer||New York||1897||7145}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Giuseppe|Buonamici}} (1846 -1914)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{HarpArch}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-SchubImprtOp142No2.pdf\",\n    \"file_name\": \"PMLP02063-SchubImprtOp142No2.pdf\",\n    \"description\": \"2. Allegretto\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Columbia, SC: [mailto:ejones@richardjohnsoneditions.com Richard Johnson Editions], 2010\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ephraim Hammett|Jones}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based on the most recent urtext editions published by Bärenreiter and Henle.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-SchubImprOp142no3r.pdf\",\n    \"file_name\": \"PMLP02063-SchubImprOp142no3r.pdf\",\n    \"description\": \"3. Theme and 5 variations\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Columbia, SC: [mailto:ejones@richardjohnsoneditions.com Richard Johnson Editions], 2010\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ephraim Hammett|Jones}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Based on the most recent urtext editions published by Bärenreiter and Henle.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Godowsky_APS_57_Schubert_Impromptu_Op.142.pdf\",\n    \"file_name\": \"Godowsky_APS_57_Schubert_Impromptu_Op.142.pdf\",\n    \"description\": \"3. Theme and 5 variations\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Art Publication Society||St. Louis||1927||1112}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Leopold|Godowsky}} (1870–1938)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Impromptu_-_Schubert_-_D935_N%C2%B02_-_violon_et_piano_-_SCORE_AND_PARTS_-_Colette_Mourey.pdf\",\n    \"file_name\": \"PMLP02063-Impromptu_-_Schubert_-_D935_N°2_-_violon_et_piano_-_SCORE_AND_PARTS_-_Colette_Mourey.pdf\",\n    \"description\": \"Complete Score and Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.2 in {{K|Ab}} / For Violin and Piano (Mourey)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Colette Mourey\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Colette|Mourey}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Impromptu_-_Schubert_-_D935_N%C2%B02_-_alto_et_piano_-_SCORE_AND_PARTS_-_Colette_Mourey.pdf\",\n    \"file_name\": \"PMLP02063-Impromptu_-_Schubert_-_D935_N°2_-_alto_et_piano_-_SCORE_AND_PARTS_-_Colette_Mourey.pdf\",\n    \"description\": \"Complete Score and Viola Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.2 in {{K|Ab}} / For Viola and Piano (Mourey)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Colette Mourey\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Colette|Mourey}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Impromptu_-_Schubert_-_D935_N%C2%B02_-_Violoncelle_et_piano_-_SCORE_AND_PARTS_-_Colette_Mourey.pdf\",\n    \"file_name\": \"PMLP02063-Impromptu_-_Schubert_-_D935_N°2_-_Violoncelle_et_piano_-_SCORE_AND_PARTS_-_Colette_Mourey.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.2 in {{K|Ab}} / For Cello and Piano (Mourey)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Colette Mourey\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Colette|Mourey}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-schubert_impromptus_OP142_2_ORGUE.pdf\",\n    \"file_name\": \"PMLP2063-schubert_impromptus_OP142_2_ORGUE.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.2 in {{K|Ab}} / For Organ (Righetti)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Benjamin Righetti, 2013.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Benjamin|Righetti|1982|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Schubert_F-Allegretto_ex_D935_2%2Bmid.pdf\",\n    \"file_name\": \"PMLP2063-Schubert_F-Allegretto_ex_D935_2+mid.pdf\",\n    \"description\": \"Allegretto (without Trio)\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.2 in {{K|Ab}} / For Guitar (Apke)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Vlotho: Stefan Apke, 1997/2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Stefan|Apke|1963|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Impromptu_de_Schubert_GUITARE.pdf\",\n    \"file_name\": \"PMLP02063-Impromptu_de_Schubert_GUITARE.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.2 in {{K|Ab}} / For Guitar (Mourey)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Colette Mourey\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Colette|Mourey}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Score.pdf\",\n    \"file_name\": \"PMLP2063-Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/MBAbHavxwqk YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Vl1.pdf\",\n    \"file_name\": \"PMLP2063-Vl1.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/MBAbHavxwqk YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Vl2.pdf\",\n    \"file_name\": \"PMLP2063-Vl2.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/MBAbHavxwqk YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Va.pdf\",\n    \"file_name\": \"PMLP2063-Va.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/MBAbHavxwqk YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Vc.pdf\",\n    \"file_name\": \"PMLP2063-Vc.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/MBAbHavxwqk YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Cb.pdf\",\n    \"file_name\": \"PMLP2063-Cb.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/MBAbHavxwqk YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2063-Schubert_Impromptu_in_Bb_arranged_for_Flute_quintet_-_Alto_Flute_-_2019-01-20_1302_-_Alto_Flute_(etc).pdf\",\n    \"file_name\": \"PMLP2063-Schubert_Impromptu_in_Bb_arranged_for_Flute_quintet_-_Alto_Flute_-_2019-01-20_1302_-_Alto_Flute_(etc).pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Piccolo, 2 Flutes, Alto Flute and Bass Flute (Cutts)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Liz Cutts, 2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Liz|Cutts|1957|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.10470.e6b9-39087012928612piano_1.pdf\",\n    \"file_name\": \"SIBLEY1802.10470.e6b9-39087012928612piano_1.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For 2 Pianos (Müller-Reuter)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Kistner|Fr. Kistner|Leipzig||||8285}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Theodor|Müller-Reuter}} (1858–1919)\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.10470.469c-39087012928612piano_2.pdf\",\n    \"file_name\": \"SIBLEY1802.10470.469c-39087012928612piano_2.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For 2 Pianos (Müller-Reuter)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Kistner|Fr. Kistner|Leipzig||||8285}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Theodor|Müller-Reuter}} (1858–1919)\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.10470.c8e4-39087012928612color_cover.pdf\",\n    \"file_name\": \"SIBLEY1802.10470.c8e4-39087012928612color_cover.pdf\",\n    \"description\": \"Color Cover\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For 2 Pianos (Müller-Reuter)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Kistner|Fr. Kistner|Leipzig||||8285}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Theodor|Müller-Reuter}} (1858–1919)\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.935_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02063-Schubert-Duvernoy,JB_-_Impromptu_D935_-_ARRpf4h-BDH.pdf\",\n    \"file_name\": \"PMLP02063-Schubert-Duvernoy,JB_-_Impromptu_D935_-_ARRpf4h-BDH.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu No.3 in {{K|Bb}} / For Piano 4 Hands (Duvernoy)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Grus|Léon Grus|Paris|n.d.[1879]|1879||L.G.3555}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean-Baptiste|Duvernoy}} (ca.1802-1880)\",\n    \"misc_notes\": \"{{BdlF|:<br>2e série, 68e année, Nº 40, 4 Octobre 1879, p.618, reg.3517}}\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/schubert-impromptu-142-3.gladmusic",
+    "input": "sources/schubert-impromptu-142-3/schubert-impromptu-142-3.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 2, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 2,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 2,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 2,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 6, "what": "end moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 6, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 6,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 6,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 6,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 10, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 10,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 10,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 10,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 14, "what": "end moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 14, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 14,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 14,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 18, "what": "end moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 18, "what": "end moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 18, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 18, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 18,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 22, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 22,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 22, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 22, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 22, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 22,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 22,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 22, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 22,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 22,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 22,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "upper",
+        "measure": 22,
+        "what": "duplicate simultaneous note 84"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 26, "what": "end moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 26, "what": "end moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 26, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 26,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 26,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 26, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 26,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 26,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 26,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 30, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 30,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 30, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 30, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 30, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 30,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 30,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 30, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 30,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 30,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 30,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "upper",
+        "measure": 30,
+        "what": "duplicate simultaneous note 84"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 69, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 73, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 77, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 81, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 89, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 90, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 90,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 90,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 90, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 90,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 90,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 90,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 91, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 91,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 91,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 91, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 91,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 91,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 91,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 92,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 92,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 92,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 92,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 97, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 98, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 98,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 98,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 98, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 98,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 98,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 98,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 99, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 99,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 99,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 99, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 99,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 99,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 99,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 100,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "end moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 101,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 112, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 112, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 112, "what": "onset moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 113,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 113,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 113,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 113,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 113,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 116, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 116, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 116, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 117, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 117, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 117, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 117, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 117, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 117, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 117, "what": "onset moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 120,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 120,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 120,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 120,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 120,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 125,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 125,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 125,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 125,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 125,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 128,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 128,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 128,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 128,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 128,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 133,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 133,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 133,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 133,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 133,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 141, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 141, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 141, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 141, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 141, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 142, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 142, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 142, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 142, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 143, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 143, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 143, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 143, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 149, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 149, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 149, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 149, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 149, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 150, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 150, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 150, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 150, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 151, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 151, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 151, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 151, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 155, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 155, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 155, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 155, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 159, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 159, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 159, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 159, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 163, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 163, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 163, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 163, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 167, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 167, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 167, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 167, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 211, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 211,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 211, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 211, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 213, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 213,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 213, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 213, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 214, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 214,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "upper", "measure": 214, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "upper", "measure": 214, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 104,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 104,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 104,
+        "what": "onset moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 104,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 108,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 108,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 108,
+        "what": "onset moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 108,
+        "what": "end moved by 2.625 ticks"
+      },
+      { "kind": "approximated", "part": "lower", "measure": 111, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 111, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 117, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 137, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 137, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 137, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 137, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 138, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 138, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 138, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 138, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 139, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 139, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 139, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 139, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 145, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 145, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 145, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 145, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 146, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 146, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 146, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 146, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 147, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 147, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 147, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 147, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 153, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 153, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 153, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 153, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 154, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 154, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 154, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 154, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 157, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 157, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 157, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 157, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 158, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 158, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 158, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 158, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 161, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 161, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 161, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 161, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 162, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 162, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 162, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 162, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 165, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 165, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 165, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 165, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 166, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 166, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 166, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "lower", "measure": 166, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 103,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 137,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 173,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 173,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 173,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Impromptu, D.935 Op.142 No.3 (Rosamunde variations) · NEEDS REVIEW",
+      "to": "Rosamunde Variations — Impromptu, D. 935, Op. 142 No. 3"
+    },
+    { "field": "composer", "from": null, "to": "Franz Schubert" }
+  ]
+}

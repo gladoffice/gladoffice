@@ -1,0 +1,359 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Impromptu, D.899 Op.90 No.3",
+  "composer": "Franz Schubert",
+  "composerDeath": "1828-11-19",
+  "firstPublicationYear": 1857,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)",
+      "https://imslp.org/wiki/Category:Schubert,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schubert,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "1827 (Nos.1-2)1857 (Nos.3-4)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1857,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193",
+    "license": "public-domain",
+    "edition": "Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/11/26-1193; Piano"
+  },
+  "credits": [
+    "Franz Schubert",
+    "Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/11/26-1193; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193"
+  ],
+  "sourceRecord": "Impromptu, D.899 Op.90 No.3\nComposer: Franz Schubert\nComposer dates: 1797-01-31 – 1828-11-19\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1857; documented publication upper bound: None\nPublication statement: 1827 (Nos.1-2)1857 (Nos.3-4)\nDate recheck: {\"publication_year_or_upper_bound\": 1857, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz), https://imslp.org/wiki/Category:Schubert,_Franz\n\nSTATUS: needs review — 56 unexplained importer deviations; source/native comparison 20 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/schubert-impromptu-op90-3/schubert-impromptu-op90-3.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193\nEdition: Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/11/26-1193; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 87\nMain importer report: import-report.jsonl; all 56 entries remain unexplained.\nCategory counts: {\"a\": 13, \"b\": 43, \"total\": 56, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 20 difference rows / 2720 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/schubert-impromptu-op90-3.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"Gb major\", \"timeSig\": [4, 2]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"up:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"upII:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-4-3\", \"name\": \"down:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-5-4\", \"name\": \"downII:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-6-5\", \"name\": \"downIII:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP53592\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\nLocal scan: sources/schubert-impromptu-op90-3/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#53592 - 3.60MB, 30 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 71100×⇩ - piupianissimo PDF scanned by D-Mbs piupianissimo (2010/1/19) Editor Julius Epstein (1832–1926) Publisher. Info. Franz Schubert's Werke, Serie XI, No.2 (pp.28-57)Leipzig: Breitkopf & Härtel, 1888. Plate F.S. 109. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['53592']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486226484\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5232168\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[88]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5232168.json\", \"mxl\": \"./mxl/7/0/QmP1nLUHkY26uZJbZVTbh6sct2ftNUr48tbsKKPwBQVC7t.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5553614\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[9]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5553614.json\", \"mxl\": \"./mxl/4/57/QmeZhRyHWPdEehCG9o16wBPnDWjWJsRhiWQu2RymuAZJi1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5556151\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Impromptu, in C; measures=[204]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5556151.json\", \"mxl\": \"./mxl/17/6/QmZ7WCre5Zr79gdGfJACdL9AZV76FF8ncqwAvaaBkQBuif.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/schubert-impromptu-op90-3.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "upII:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "upII:", "measure": 40, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "upII:", "measure": 40, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 16, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 16,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 16,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 16,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 24, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 24,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 24,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 24,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 70, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 70,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 70,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 70,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 74, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 74,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 74,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 74,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "downII:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "downIII:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "upII:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "down:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "downII:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "downIII:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "up:",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "upII:",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "down:",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "downII:",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "downIII:",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 55,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 86,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 86,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 86,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 86,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII:",
+        "measure": 80,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 80,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 81,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII:",
+        "measure": 81,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII:",
+        "measure": 81,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 81,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 81,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Impromptu, D.899 Op.90 No.3 · NEEDS REVIEW",
+      "to": "Impromptu, D. 899, Op. 90 No. 3"
+    },
+    { "field": "composer", "from": null, "to": "Franz Schubert" }
+  ]
+}

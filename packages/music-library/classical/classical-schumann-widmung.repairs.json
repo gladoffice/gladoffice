@@ -1,0 +1,426 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Myrthen, Op.25 — I Widmung",
+  "composer": "Robert Schumann",
+  "composerDeath": "1856-07-29",
+  "firstPublicationYear": 1840,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)",
+      "https://imslp.org/wiki/Category:Schumann,_Robert"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schumann,_Robert",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1840.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1840,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "OpenScore",
+    "url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Robert/Myrthen%2C_Op.25/01_Widmung/lc6885211.mxl",
+    "license": "CC0",
+    "edition": "scores/Schumann,_Robert/Myrthen,_Op.25/01_Widmung/lc6885211.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Robert Schumann",
+    "scores/Schumann,_Robert/Myrthen,_Op.25/01_Widmung/lc6885211.mxl",
+    "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Robert/Myrthen%2C_Op.25/01_Widmung/lc6885211.mxl"
+  ],
+  "sourceRecord": "Myrthen, Op.25 — I Widmung\nRobert Schumann\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1856-07-29; reference: https://imslp.org/wiki/Category:Schumann,_Robert\nFirst musical publication / documented published-by date: 1840; reference: https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\nPublication statement: IMSLP work catalogue: 1840.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"OpenScore\",\n  \"url\": \"https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Robert/Myrthen%2C_Op.25/01_Widmung/lc6885211.mxl\",\n  \"license\": \"CC0\",\n  \"edition\": \"scores/Schumann,_Robert/Myrthen,_Op.25/01_Widmung/lc6885211.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nInput: sources/schumann-widmung/schumann-widmung.mxl\nSelection: Encoded measure ordinals 1–44 of 44; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 0,\n  \"pdmx_files_inspected\": 0,\n  \"pdmx_score_ids\": [],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"2210\",\n      \"title\": \"Widmung (low voice)\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"588\",\n      \"title\": \"Widmung\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nMUTOPIA CANDIDATE 2210\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2210\nLilyPond: https://www.mutopiaproject.org/ftp/SchumannR/O25/schumann-widmung-low/schumann-widmung-low.ly\nMIDI: https://www.mutopiaproject.org/ftp/SchumannR/O25/schumann-widmung-low/schumann-widmung-low.mid\nExact entry/header licence: Public Domain\nPrint source: The University Society, 1909\nArranger field: \n\nMUTOPIA CANDIDATE 588\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=588\nLilyPond: https://www.mutopiaproject.org/ftp/SchumannR/O25/schumann-widmung/schumann-widmung.ly\nMIDI: https://www.mutopiaproject.org/ftp/SchumannR/O25/schumann-widmung/schumann-widmung.mid\nExact entry/header licence: Public Domain\nPrint source: The University Society, 1909\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann,_Robert_Werke_Breitkopf_Gregg_Serie_13_Band_1_RS_120_Op_25_scan.pdf\",\n  \"file_name\": \"PMLP12732-Schumann,_Robert_Werke_Breitkopf_Gregg_Serie_13_Band_1_RS_120_Op_25_scan.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{SchumannComplete|XIII:<br>Für eine Singstimme, mit Begleitung des Pianoforte|120}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{LinkEd|Clara|Schumann|1819|1896}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann,_Robert_Werke_Breitkopf_Gregg_Serie_13_Band_1_RS_120_Op_25_scan.pdf\",\n    \"file_name\": \"PMLP12732-Schumann,_Robert_Werke_Breitkopf_Gregg_Serie_13_Band_1_RS_120_Op_25_scan.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{SchumannComplete|XIII:<br>Für eine Singstimme, mit Begleitung des Pianoforte|120}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clara|Schumann|1819|1896}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-schumann_myrthen_op25_original_high_voice_peters_9307.pdf\",\n    \"file_name\": \"PMLP12732-schumann_myrthen_op25_original_high_voice_peters_9307.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sämtliche Lieder, Band I: Originalausgabe (Hohe Stimme)''<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.[1908?]||2383a|9307}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Friedlaender|1852|1934}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Schumann_-_Lieder,_Op.25.pdf\",\n    \"file_name\": \"Schumann_-_Lieder,_Op.25.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete / Medium Voice\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sämtliche Lieder, Band I: Ausgabe für mittlere Stimme''<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.[191?]||2383b|8714}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Friedlaender|1852|1934}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-schumann_myrthen_op25_low_voice_peters_9740.pdf\",\n    \"file_name\": \"PMLP12732-schumann_myrthen_op25_low_voice_peters_9740.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete / Low Voice\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sämtliche Lieder, Band I: Ausgabe für tiefe Stimme'' (No.2383c)<br>{{P|Edition Peters|C.F. Peters|Leipzig||n.d.[191?]||9740}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Friedlaender|1852|1934}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-SchumannMyrtenTiefeStimme.pdf\",\n    \"file_name\": \"PMLP12732-SchumannMyrtenTiefeStimme.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete / Low Voice\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|||9307c|7044}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Friedlaender|1852|1934}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann_R_26_M%C3%A9lodies_c%C3%A9l%C3%A8bres_(Ed._Populaire_Fran%C3%A7aise).pdf\",\n    \"file_name\": \"PMLP12732-Schumann_R_26_Mélodies_célèbres_(Ed._Populaire_Française).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete / Low Voice\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P||Edition Populaire Française|Paris|n.d.(ca.1914-18)|||E.P.F. 450}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"An earlier German/French edition (as ''Les Myrtes'') was published by [[Durand|Durand, Schœnewerck et Ce]] in 1875, translated by J. Barbier, V. Wilder and Larmande.<br>{{BdlF|2e série, 64e année, Nº 49, 4 Décembre 1875, p.711, r.3840}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.4.pdf\",\n    \"file_name\": \"PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.4.pdf\",\n    \"description\": \"1. Widmung\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[50 Mélodies (Schumann, Robert)|''Schumann: 50 Mélodies'']], Vol.2, Nos.4, 22-24<br>{{P|Litolff|Henry Litolff's Verlag|Braunschweig|{{HMB|1887|40}}|1887|1696|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.22.pdf\",\n    \"file_name\": \"PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.22.pdf\",\n    \"description\": \"3. Des Nussbaum\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[50 Mélodies (Schumann, Robert)|''Schumann: 50 Mélodies'']], Vol.2, Nos.4, 22-24<br>{{P|Litolff|Henry Litolff's Verlag|Braunschweig|{{HMB|1887|40}}|1887|1696|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.23.pdf\",\n    \"file_name\": \"PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.23.pdf\",\n    \"description\": \"7. Die Lotosblume\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[50 Mélodies (Schumann, Robert)|''Schumann: 50 Mélodies'']], Vol.2, Nos.4, 22-24<br>{{P|Litolff|Henry Litolff's Verlag|Braunschweig|{{HMB|1887|40}}|1887|1696|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.24.pdf\",\n    \"file_name\": \"PMLP12732-SIBLEY1802.14039.235d-39087012014975score_no.24.pdf\",\n    \"description\": \"24. Du bist wie eine Blume\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[50 Mélodies (Schumann, Robert)|''Schumann: 50 Mélodies'']], Vol.2, Nos.4, 22-24<br>{{P|Litolff|Henry Litolff's Verlag|Braunschweig|{{HMB|1887|40}}|1887|1696|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann_A_ma_fiancee.pdf\",\n    \"file_name\": \"PMLP12732-Schumann_A_ma_fiancee.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Widmung (No.1)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{AlbMus|59|1907|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann_Le_Noyer.pdf\",\n    \"file_name\": \"PMLP12732-Schumann_Le_Noyer.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Der Nussbaum (No.3)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{AlbMus|130|1913}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP64678-Schumann-Robert-Lieder-Op25-Nos1-2-3-7-24-transcr-Clara-Schumann.pdf\",\n    \"file_name\": \"PMLP64678-Schumann-Robert-Lieder-Op25-Nos1-2-3-7-24-transcr-Clara-Schumann.pdf\",\n    \"description\": \"Nos.1, 2, 3, 7 and 24\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Piano (Clara Schumann)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Ries & Erler||Berlin||||R. 2962 E}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Clara|Schumann|1819|1896}}\",\n    \"misc_notes\": \"Bogus 1991 copyright notice by Ries & Erler. It was actually published in the 19th century as the scans clearly show\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann_Widmung_arr_Taylor_for_Women%27s_Chorus.pdf\",\n    \"file_name\": \"PMLP12732-Schumann_Widmung_arr_Taylor_for_Women's_Chorus.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Female Chorus and Piano (Taylor)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|J. Fischer & Brother||New York|1917|||J. F. & B. 4379-4}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Deems|Taylor|1885|1966}}\",\n    \"misc_notes\": \"{{IMC}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-AuerWidmung.pdf\",\n    \"file_name\": \"PMLP12732-AuerWidmung.pdf\",\n    \"description\": \"Complete Score and Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Violin and Piano (Auer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna||1920||U.E. 6790}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Auer|1845|1930}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schu_Wid_v_p_Hofmann_psc.pdf\",\n    \"file_name\": \"PMLP12732-Schu_Wid_v_p_Hofmann_psc.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Violin and Piano (Hofmann)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Steingräber Verlag||Leipzig||||814}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Richard|Hofmann|1844|1918}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP10838-Liszt_-_S566_Liebeslied_(MS).pdf\",\n    \"file_name\": \"PMLP10838-Liszt_-_S566_Liebeslied_(MS).pdf\",\n    \"description\": \"Complete Score (S.566)\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Piano (Liszt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MssUA|18|48}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Franz|Liszt|1811|1886}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:S566.pdf\",\n    \"file_name\": \"S566.pdf\",\n    \"description\": \"Complete Score (S.566)\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Piano (Liszt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Kistner|Fr. Kistner|Leipzig|n.d.(1848)|1848||1636}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}}\",\n    \"arranger\": \"{{LinkArr|Franz|Liszt|1811|1886}}\",\n    \"misc_notes\": \"{{danaliszt}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Liszt_Schumann_Widmung.pdf\",\n    \"file_name\": \"Liszt_Schumann_Widmung.pdf\",\n    \"description\": \"Complete Score (S.566)\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Piano (Liszt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer|G. Schirmer|New York||1884||||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|William|Scharfenberg|1819|1895}}\",\n    \"arranger\": \"{{LinkArr|Franz|Liszt|1811|1886}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Liszt_Klavierwerke_Peters_Sauer_Band_9_20_Schumann_Liebeslied_scan.pdf\",\n    \"file_name\": \"PMLP12732-Liszt_Klavierwerke_Peters_Sauer_Band_9_20_Schumann_Liebeslied_scan.pdf\",\n    \"description\": \"Complete Score (S.566)\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Piano (Liszt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LisztKlavierwerkePeters|9:<br>Lieder-Bearbeitungen für Klavier zu zwei Händen|3602a|9885|1918|120-25}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Emil von|Sauer|1862|1942}}\",\n    \"arranger\": \"{{LinkArr|Franz|Liszt|1811|1886}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP10838-Liszt_-_S566_Widmung_Liebeslied_(russian).pdf\",\n    \"file_name\": \"PMLP10838-Liszt_-_S566_Widmung_Liebeslied_(russian).pdf\",\n    \"description\": \"Complete Score (S.566)\",\n    \"section_path\": \"Arrangements and Transcriptions / Widmung (No.1) / For Piano (Liszt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Franz|Liszt|1811|1886}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.25906.a725-39087013498664walnut.pdf\",\n    \"file_name\": \"SIBLEY1802.25906.a725-39087013498664walnut.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Der Nussbaum (No.3) / For Female Chorus, Harp, Violin and Piano (Saar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer|G. Schirmer|New York||1910||21999}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis Victor|Saar|1868|1937}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-SchumannAuer_Nussbaum_Piano.pdf\",\n    \"file_name\": \"PMLP12732-SchumannAuer_Nussbaum_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Der Nussbaum (No.3) / For Violin and Piano (Auer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Wien|1919|||U.E. 6789}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Auer|1845|1930}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-SchumannAuer_Nussbaum_Violin.pdf\",\n    \"file_name\": \"PMLP12732-SchumannAuer_Nussbaum_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Der Nussbaum (No.3) / For Violin and Piano (Auer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Wien|1919|||U.E. 6789}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Auer|1845|1930}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann-_Der_Nussbaum.pdf\",\n    \"file_name\": \"PMLP12732-Schumann-_Der_Nussbaum.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Der Nussbaum (No.3) / For Harp (Hasselmans)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris|n.d.(ca.1891)|||D. & F.30001}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Alphonse|Hasselmans|1845|1912}}\",\n    \"misc_notes\": \"No.3 of 3 melodies de R. Schumann by A. Hasselmans {{HarpArch}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Myrthen.pdf\",\n    \"file_name\": \"PMLP12732-Myrthen.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Der Nussbaum (No.3) / For Piano (Alston)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ray|Alston||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.20287.f243-39087012866044score.pdf\",\n    \"file_name\": \"SIBLEY1802.20287.f243-39087012866044score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Der Nussbaum (No.3) / For Piano (Reinecke)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Kistner|Fr. Kistner|Leipzig||||4436}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Carl|Reinecke|1824|1910}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann-_Die_Lotosblume.pdf\",\n    \"file_name\": \"PMLP12732-Schumann-_Die_Lotosblume.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Die Lotosblume (No.7) / For Harp (Hasselmans)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Trois melodies de R. Schumann'', No.2<br>{{P|Durand||Paris|n.d.(ca.1891)|||D. & F.30001}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Alphonse|Hasselmans|1845|1912}}\",\n    \"misc_notes\": \"{{HarpArch}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann_Lied_der_Suleika_Op.25-9_Arr._for_piano.pdf\",\n    \"file_name\": \"PMLP12732-Schumann_Lied_der_Suleika_Op.25-9_Arr._for_piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Lied der Suleika (No.9) / For Piano\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Yasushi Ozawa, 2024.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Yasushi|Ozawa}}\",\n    \"misc_notes\": \"Arranged for solo piano based on the Robert Schumann's Werke, Serie XIII, No.2: Myrthen, Op.25 (IMSLP #270905, Public Domain). <br>This score only indicates some of the pedal markings, but is arranged so that even those with hands of 20 cm spanning can play it by using pedals appropriately.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Godowsky_APS_63_Schumann_2_Lieder.pdf\",\n    \"file_name\": \"Godowsky_APS_63_Schumann_2_Lieder.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Lied der Braut II (No.12) / For Piano (Godowsky)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Art Publication Society||St. Louis||1915||447}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Godowsky|1870|1938}}\",\n    \"misc_notes\": \"File also includes ''Dearest Beloved'', Op.24/4.<br>{{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-highlandcradlesong.pdf\",\n    \"file_name\": \"PMLP12732-highlandcradlesong.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Hochländisches Wiegenlied (No.14) / For Piano (Godowsky)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer|G. Schirmer|New York|1937|||37397 c}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Godowsky|1870|1938}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Godowsky_-_Trans_-_A_Flower_to_me_Thou_Seemest_(Schumann).pdf\",\n    \"file_name\": \"Godowsky_-_Trans_-_A_Flower_to_me_Thou_Seemest_(Schumann).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Du Bist wie eine Blume (No.24) / For Piano (Godowsky)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1921||CC 22092}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Godowsky|1870|1938}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann_Aus_den_ostlichen_Rosen_Op.25-25_Arr._for_piano.pdf\",\n    \"file_name\": \"PMLP12732-Schumann_Aus_den_ostlichen_Rosen_Op.25-25_Arr._for_piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Aus den östlichen Rosen (No.25) / For Piano (Ozawa)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Yasushi Ozawa, 2026.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Yasushi|Ozawa||}}\",\n    \"misc_notes\": \"Arranged for solo piano based on the Robert Schumann's Werke, Serie XIII, No.2: Myrthen, Op.25 (IMSLP #270905, Public Domain). <br>This score only indicates some of the pedal markings, but is arranged so that even those with hands of 20 cm spanning can play it by using pedals appropriately.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Myrthen,_Op.25_(Schumann,_Robert)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP12732-Schumann_Zum_Schluss_Op.25-26_Arr._for_piano.pdf\",\n    \"file_name\": \"PMLP12732-Schumann_Zum_Schluss_Op.25-26_Arr._for_piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Zum Schluss (No.26) / For Piano (Ozawa)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Yasushi Ozawa, 2026.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Yasushi|Ozawa||}}\",\n    \"misc_notes\": \"Arranged for solo piano based on the Robert Schumann's Werke, Serie XIII, No.2: Myrthen, Op.25 (IMSLP #270905, Public Domain). <br>This score indicates no pedal marking, but is arranged so that even those with hands of 20 cm spanning can play it by using pedals appropriately.\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\nAlternative/independent encoding differences only: independent-encoding-differences.json. See each comparison’s provenance and repeat/play-order scope.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/schumann-widmung.gladmusic",
+    "input": "sources/schumann-widmung/schumann-widmung.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 2 has no end",
+        "track": "track2",
+        "note": 4,
+        "value": 2,
+        "section": "score",
+        "bar": 33,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 1 has no end",
+        "track": "track2",
+        "note": 7,
+        "value": 1,
+        "section": "score",
+        "bar": 43,
+        "voice": 3
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 26,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Myrthen, Op.25 — I Widmung · NEEDS REVIEW",
+      "to": "Widmung — Myrthen, Op. 25, I"
+    }
+  ]
+}

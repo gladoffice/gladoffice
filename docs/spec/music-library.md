@@ -97,7 +97,8 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   entries `traditional-mo-li-hua`, `okano-furusato`, `traditional-sakura`, and the 87
   `top500` entries marked `converted; needs review`. Deferred and unusable entries stay
   out. `scripts/classical-batches.ts` selects those entries and writes their metadata
-  and source records. This specific batch may retain its existing score-check issues
+  and source records, preserving existing curated names and popularity scores when
+  rerun. This specific batch may retain its existing score-check issues
   and unexplained conversion deviations while the owner's listening remains pending;
   both lists are kept verbatim in each repair record's `review`, with the decision date
   and batch. The gate accepts only those recorded issues and deviations, never a new
@@ -116,7 +117,7 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   shares; `reports/popularity.md` lists every id, name, score and short reason, highest
   first (catalogue order breaks ties). Generated originals omit the source field and
   have popularity 0; an absent catalogue field also means 0.
-  Report titles retain the catalogue's original spelling, including non-Latin titles;
+  Report titles match the current catalogue names, including non-Latin titles;
   the reasons and other report prose remain English.
 - **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model.
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
@@ -129,8 +130,19 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   played on piano, shows as "Piano (Violin I)" and its one section, "Canon in D
   restored" in the restoration, as "Canon" (owner, 2026-10-25); the other parts keep
   their names.
-- **Names.** The Canon is "Pachelbel's Canon" (owner, 2026-10-25); its translated names
-  use each language's established name for the piece.
+- **Names (owner, 2026-10-27).** Every classical piece uses its best-known name.
+  A famous popular name comes first, followed by an em dash and the formal work:
+  "Ode to Joy — Symphony No. 9, Op. 125, IV", "Air on the G String — Orchestral
+  Suite No. 3, BWV 1068, II", "Moonlight Sonata — Piano Sonata No. 14, Op. 27 No. 2, I"
+  and "Clair de lune — Suite bergamasque, III". Use the title English-speaking
+  listeners know, retaining an original-language title when customary (Für Elise,
+  Eine kleine Nachtmusik, Ave Maria). A well-known formal title stays short, as in
+  "Canon in D" or "Goldberg Variations, BWV 988 — Aria". Without a popular name,
+  keep the formal title and catalogue numbers, with movements after a comma
+  (", I" or ", II Largo"). Carols and hymns lead with their familiar title
+  ("O Holy Night (Cantique de Noël)", "Silent Night"). Do not include composers,
+  edition credits or publication details in list names; source records retain them.
+  The catalogue, opened score title and popularity report use the same name.
 - The script replaces the piece's entry in `library/` (file, catalogue, search text)
   and leaves every other piece as it is.
 - **The Canon's structure** is checked in the tests: Violin II repeats Violin I four
@@ -359,7 +371,8 @@ Classical names use the established title in each language's recordings, concert
 programmes and score editions (owner, 2026-10-27). Keep the original-language title
 when that is the usual local form; carols, hymns and folk songs use established local
 titles where available. Keys and opus labels follow local conventions, while catalogue
-numbers stay unchanged. Do not add a composer unless the English name includes one.
+numbers stay unchanged. Put the name listeners in that language know best first,
+then the formal title with the language's usual punctuation. Do not include a composer in the name.
 Descriptions preserve the English content in the existing translations' register.
 The generated originals' title-length and unchanged-English checks do not apply to
 classical titles: an established original title may match the English and catalogue
@@ -499,7 +512,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the two ready encoding batches ship 231 scores with work, period and source credits`
 - `the Canon is a strict canon over the ground except its final cadence`
 - `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
-- `the Canon is Pachelbel's Canon, its section Canon and its piano track keeps Violin I in its name`
+- `the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name`
 
 Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.ts`):
 
@@ -550,6 +563,7 @@ Preview (`packages/music-library/tests/preview.test.ts`):
 
 View (`packages/music-library/tests/view.test.ts`, jsdom):
 
+- `searching a famous classical name opens a score with that name first`
 - `All music starts by popularity and Default restores category order`
 - `the sort control reorders filtered search results and keeps its choice across categories`
 - `Name sorting updates when the displayed language changes`

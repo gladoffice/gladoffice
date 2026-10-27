@@ -1,0 +1,463 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gypsy Songs, Op.55 — IV Songs My Mother Taught Me",
+  "composer": "Antonín Dvořák",
+  "composerDeath": "1904-05-01",
+  "firstPublicationYear": 1880,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)",
+      "https://imslp.org/wiki/Category:Dvo%C5%99%C3%A1k,_Anton%C3%ADn"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Dvo%C5%99%C3%A1k,_Anton%C3%ADn",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1880.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1880,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=584",
+    "license": "public-domain",
+    "edition": "The University Society, 1904; Mutopia-2006/12/18-584; Voice and Piano",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/DvorakA/O55/dvorak-als-die-alte-mutter/dvorak-als-die-alte-mutter.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Antonín Dvořák",
+    "The University Society, 1904; Mutopia-2006/12/18-584; Voice and Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=584"
+  ],
+  "sourceRecord": "Gypsy Songs, Op.55 — IV Songs My Mother Taught Me\nAntonín Dvořák\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1904-05-01; reference: https://imslp.org/wiki/Category:Dvo%C5%99%C3%A1k,_Anton%C3%ADn\nFirst musical publication / documented published-by date: 1880; reference: https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\nPublication statement: IMSLP work catalogue: 1880.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=584\",\n  \"license\": \"public-domain\",\n  \"edition\": \"The University Society, 1904; Mutopia-2006/12/18-584; Voice and Piano\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/DvorakA/O55/dvorak-als-die-alte-mutter/dvorak-als-die-alte-mutter.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/dvorak-mother-taught/dvorak-mother-taught.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nPRINT CROSS-CHECK (only the stated observations; not a full-note approval)\n{\n  \"pages\": [\n    11,\n    12\n  ],\n  \"key\": \"D major\",\n  \"time\": \"Voice 2/4 over piano 6/8\",\n  \"bars\": \"Polymetric original; no independent full printed count.\",\n  \"finding\": \"No.4 song and original voice/piano roles; source MIDI performance timing retained, not hand-rebarred.\"\n}\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 2,\n  \"pdmx_files_inspected\": 2,\n  \"pdmx_score_ids\": [\n    \"147487\",\n    \"5660290\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"147487\",\n  \"url\": \"https://musescore.com/score/147487\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/7/1/QmP2KYgqM5DNgNQEqrUknnVfr6ncGWewbynXPeJ7pMvPxX.mxl\",\n  \"title\": \"DvoÅák Songs My Mother Taught Me (piano and solo voice)\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Tenor\",\n      \"instrument\": \"Tenor\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1,\n    2\n  ],\n  \"bars\": [\n    50,\n    50\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5660290\",\n  \"url\": \"https://musescore.com/score/5660290\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/3/46/Qmdui6pfb3V7tNAwFk72xF4R5ttpYnjHpTduiPVrZxtEgD.mxl\",\n  \"title\": \"Songs my mother taught me\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Anton Dvorak transcribed by Stanford King\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    38\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 584\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=584\nLilyPond: https://www.mutopiaproject.org/ftp/DvorakA/O55/dvorak-als-die-alte-mutter/dvorak-als-die-alte-mutter.ly\nMIDI: https://www.mutopiaproject.org/ftp/DvorakA/O55/dvorak-als-die-alte-mutter/dvorak-als-die-alte-mutter.mid\nExact entry/header licence: Public Domain\nPrint source: The University Society, 1904\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:Dvorak_-_Op.55_-_Gypsy_Songs.pdf\",\n  \"file_name\": \"Dvorak_-_Op.55_-_Gypsy_Songs.pdf\",\n  \"description\": \"Complete Score (high voice)\",\n  \"section_path\": \"Videos / Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|N. Simrock||Berlin|n.d.[ca.1881]|1881||8219}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"Modern commercial reprint with all publication information removed. This issue with Czech text came out immediately after the original.\",\n  \"access_date\": \"2026-10-24\",\n  \"decision\": \"historical Public Domain printed candidate\",\n  \"eligible_for_reference\": true,\n  \"selection_score\": 27,\n  \"file_index\": \"IMSLP09416\",\n  \"download_url\": \"https://s9.imslp.org/files/imglnks/usimg/0/09/IMSLP09416-Dvorak_-_Op.55_-_Gypsy_Songs.pdf\",\n  \"local\": \"sources/dvorak-mother-taught/IMSLP09416.pdf\",\n  \"pages\": 22,\n  \"licence_url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n  \"licence_text\": \"Public Domain\",\n  \"licence_listing_text\": \"Complete Score (high voice) *#09416 - 2.17MB, 22 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 33161Ãâ© - Mcroskell PDF scanned by Unknown Mcroskell (2007/7/5) Language German / English / Czech Publisher. Info. Berlin: N. Simrock, n.d.[ca.1881]. Plate 8219. Copyright Public Domain [tag/del] Misc. Notes Modern commercial reprint with all publication information removed. This issue with Czech text came out immediately after the original. Purchase Javascript is required for this feature.JGINITsearchbars['9416']={};\",\n  \"work_page_local\": \"sources/catalogues/Gypsy_Songs_Op.55_Dvořák_Antonín_.html\",\n  \"selection_reason\": \"Highest original-scoring/section match among eligible historical prints; complete-section page selection and print comparison remain to be verified.\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Dvorak_-_Op.55_-_Gypsy_Songs.pdf\",\n    \"file_name\": \"Dvorak_-_Op.55_-_Gypsy_Songs.pdf\",\n    \"description\": \"Complete Score (high voice)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||Berlin|n.d.[ca.1881]|1881||8219}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Modern commercial reprint with all publication information removed. This issue with Czech text came out immediately after the original.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-ADvorak_Gypsy_Songs,_Op.55_NSimrock1909.pdf\",\n    \"file_name\": \"PMLP87717-ADvorak_Gypsy_Songs,_Op.55_NSimrock1909.pdf\",\n    \"description\": \"Complete Score (low voice)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||Hamburg/London||1909|1065|12583}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{Cypsub|ca.300dpi, grayscale jp2|2770 by 3690}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak-Op55.Complete.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak-Op55.Complete.pdf\",\n    \"description\": \"Complete Score (high voice)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||Berlin|1912|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.17454.9ba3-39087011986264score.pdf\",\n    \"file_name\": \"SIBLEY1802.17454.9ba3-39087011986264score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Když mne stará matka (No.4)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer|G. Schirmer|New York|n.d.[ca.1899]|1899||15073}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.17454.7c72-39087011986264color_cover.pdf\",\n    \"file_name\": \"SIBLEY1802.17454.7c72-39087011986264color_cover.pdf\",\n    \"description\": \"Color Cover\",\n    \"section_path\": \"Když mne stará matka (No.4)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer|G. Schirmer|New York|n.d.[ca.1899]|1899||15073}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-fa-spnc-sco_m918_199.pdf\",\n    \"file_name\": \"PMLP87717-fa-spnc-sco_m918_199.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Když mne stará matka (No.4)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Songs with English and German Texts''<br>{{P|Ditson|Oliver Ditson Company|Philadelphia|1902|||ML-89-2}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak_Zigeunerlieder_SCORE.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak_Zigeunerlieder_SCORE.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Voice and Wind Band (Holgersson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Hans-Erik Holgersson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Hans-Erik|Holgersson}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak_Zigeunerlieder_PARTS.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak_Zigeunerlieder_PARTS.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Voice and Wind Band (Holgersson)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Hans-Erik Holgersson\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Hans-Erik|Holgersson}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak_-_1.Mein_lied_ert%C3%B6nt.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak_-_1.Mein_lied_ertönt.pdf\",\n    \"description\": \"1. Mein Lied ertönt (Score)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Voice and Strings (Peters)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Joris Peters, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joris|Peters|1978|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak_-_3._Rings_ist_der_Wald.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak_-_3._Rings_ist_der_Wald.pdf\",\n    \"description\": \"3. Rings ist der Wald (Score)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Voice and Strings (Peters)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Joris Peters, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joris|Peters|1978|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak_-_6._In_den_Weiten.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak_-_6._In_den_Weiten.pdf\",\n    \"description\": \"6. In den weiten (Score)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Voice and Strings (Peters)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Joris Peters, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joris|Peters|1978|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak_-_7._Darf_des_Falken.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak_-_7._Darf_des_Falken.pdf\",\n    \"description\": \"7. Darf des Falken (Score)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Voice and Strings (Peters)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Joris Peters, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joris|Peters|1978|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-01._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Flute.pdf\",\n    \"file_name\": \"PMLP87717-01._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Flute.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-02._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Oboe.pdf\",\n    \"file_name\": \"PMLP87717-02._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Oboe.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-03._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Clarinet_1,_2.pdf\",\n    \"file_name\": \"PMLP87717-03._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Clarinet_1,_2.pdf\",\n    \"description\": \"Clarinet 1, 2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-04._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Bassoon.pdf\",\n    \"file_name\": \"PMLP87717-04._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Bassoon.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-05._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Horn_1,_2.pdf\",\n    \"file_name\": \"PMLP87717-05._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Horn_1,_2.pdf\",\n    \"description\": \"Horn 1, 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-06._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Violins_I.pdf\",\n    \"file_name\": \"PMLP87717-06._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Violins_I.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-07._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Violins_II.pdf\",\n    \"file_name\": \"PMLP87717-07._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Violins_II.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-08._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Violas.pdf\",\n    \"file_name\": \"PMLP87717-08._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Violas.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-09._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Cellos.pdf\",\n    \"file_name\": \"PMLP87717-09._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Cellos.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-10._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Basses.pdf\",\n    \"file_name\": \"PMLP87717-10._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(B)_1_OF_2_-_Basses.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. B major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-01._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Flute.pdf\",\n    \"file_name\": \"PMLP87717-01._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Flute.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-02._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Oboe.pdf\",\n    \"file_name\": \"PMLP87717-02._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Oboe.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-03._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Clarinet_1-2.pdf\",\n    \"file_name\": \"PMLP87717-03._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Clarinet_1-2.pdf\",\n    \"description\": \"Clarinet 1, 2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-04._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Bassoon.pdf\",\n    \"file_name\": \"PMLP87717-04._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Bassoon.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-05._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Horn_1-2.pdf\",\n    \"file_name\": \"PMLP87717-05._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Horn_1-2.pdf\",\n    \"description\": \"Horn 1, 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-06._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Violins_I.pdf\",\n    \"file_name\": \"PMLP87717-06._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Violins_I.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-07._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Violins_II.pdf\",\n    \"file_name\": \"PMLP87717-07._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Violins_II.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-08._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Violas.pdf\",\n    \"file_name\": \"PMLP87717-08._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Violas.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-09._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Cellos.pdf\",\n    \"file_name\": \"PMLP87717-09._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Cellos.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-10._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Basses.pdf\",\n    \"file_name\": \"PMLP87717-10._DVORAK_-_SONGS_MY_MOTHER_TAUGHT_ME,_OP._55.4_(D)_-_Basses.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Theater Orchestra (Krauschaar)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Charles|Krauschaar|1868|1957}}\",\n    \"misc_notes\": \"Parts are 10x13 scan. D major transcription.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-dvorak55_copie.pdf\",\n    \"file_name\": \"PMLP87717-dvorak55_copie.pdf\",\n    \"description\": \"Complete Score and Parts (high voice, piano quartet)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / *For Voice and Piano Quartet or Quintet (Déjardin)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Renaud Déjardin\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Renaud|Déjardin}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-dvorak55_version_5tte_copie.pdf\",\n    \"file_name\": \"PMLP87717-dvorak55_version_5tte_copie.pdf\",\n    \"description\": \"Complete Score and Parts (high voice, piano quintet)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / *For Voice and Piano Quartet or Quintet (Déjardin)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Renaud Déjardin\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Renaud|Déjardin}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-dvorak55.pdf\",\n    \"file_name\": \"PMLP87717-dvorak55.pdf\",\n    \"description\": \"Complete Score and Parts (medium voice, piano quartet)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / *For Voice and Piano Quartet or Quintet (Déjardin)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Renaud Déjardin\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Renaud|Déjardin}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-dvorak55_version_5tte.pdf\",\n    \"file_name\": \"PMLP87717-dvorak55_version_5tte.pdf\",\n    \"description\": \"Complete Score and Parts (medium voice, piano quintet)\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / *For Voice and Piano Quartet or Quintet (Déjardin)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Renaud Déjardin\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Renaud|Déjardin}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-401_Songs_my_mother_taught_me_-_Dvorak_arr_Smith_P_LR.pdf\",\n    \"file_name\": \"PMLP87717-401_Songs_my_mother_taught_me_-_Dvorak_arr_Smith_P_LR.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Male Chorus (Smith)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Arthur P. Schmidt's Octavo Edition: Men's Voices'', No.271<br>{{P|Arthur P. Schmidt||Boston|1928|||A.P.S. 5274-1}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Frank J.|Smith||}} (fl. 1882-1903)\",\n    \"misc_notes\": \"{{IMC}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-----------------------------.pdf\",\n    \"file_name\": \"PMLP87717-----------------------------.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Flute and Piano (Tokumei)\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"Taro Tokumei, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Taro|Tokumei|1960|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvo-%C3%A1k_-_Song_My_Mother_Taught_Me_(Arr._Fritz_Kreisler_for_Violin_%26_Piano).pdf\",\n    \"file_name\": \"PMLP87717-Dvo-ák_-_Song_My_Mother_Taught_Me_(Arr._Fritz_Kreisler_for_Violin_&_Piano).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Violin and Piano (Kreisler)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||London|n.d.(1929)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fritz|Kreisler|1875|1962}}\",\n    \"misc_notes\": \"Should anyone who has better quality version of the scores, please upload here and replace mine. And let me know if you have spotted any mistakes within. Thank You.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvo_songs_VP.pdf\",\n    \"file_name\": \"PMLP87717-Dvo_songs_VP.pdf\",\n    \"description\": \"Complete Score and Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Violin and Piano (Persinger)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1917||19858}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Persinger|1887|1966}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.11604.80d8-39087009595028songs_score.pdf\",\n    \"file_name\": \"SIBLEY1802.11604.80d8-39087009595028songs_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Violin and Piano (Powell)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||New York||1917||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Maud|Powell|1867|1920}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.11604.b24a-39087009595028songs_violin.pdf\",\n    \"file_name\": \"SIBLEY1802.11604.b24a-39087009595028songs_violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Violin and Piano (Powell)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||New York||1917||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Maud|Powell|1867|1920}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.11604.e23f-39087009595028songs_color_cover.pdf\",\n    \"file_name\": \"SIBLEY1802.11604.e23f-39087009595028songs_color_cover.pdf\",\n    \"description\": \"Color Cover\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Violin and Piano (Powell)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||New York||1917||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Maud|Powell|1867|1920}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvorak_Songs_my_Mother_Taught_Me_Op55_No4_Cello_Paino.pdf\",\n    \"file_name\": \"PMLP87717-Dvorak_Songs_my_Mother_Taught_Me_Op55_No4_Cello_Paino.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Cello and Piano (Grünfeld)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||Berlin||1906||12157}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Heinrich|Grünfeld|1855|1931}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Dvorak-Limskov_-_Melody_(cello_and_piano).pdf\",\n    \"file_name\": \"Dvorak-Limskov_-_Melody_(cello_and_piano).pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Cello and Piano (Kreisler-Limsky)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz|Muzyka|Moscow||n.d.[ca.1937]||15553}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Lev|Limsky}}  (a.k.a. Lev Semyonovich Yerusalimsky) (???)\",\n    \"misc_notes\": \"First part of Fritz Kreisler's 1911-14 ''Slavonic Fantasy'', arranged for cello and piano.<br>Also called ''Melody'' or ''Gypsy Song'' \\\"Limsky\\\" possibly an alias of Kreisler's?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-2024-03-16-6-37-20-01.PDF\",\n    \"file_name\": \"PMLP87717-2024-03-16-6-37-20-01.PDF\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Cello and Piano (Sandby)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|The Boston Music Company||Boston|1916|||B.M.Co. 5332}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Herman|Sandby|1881|1965}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP87717-Dvo-%C3%A1k_-_Song_My_Mother_Taught_Me_(Arr._Max_Laistner_for_Piano).pdf\",\n    \"file_name\": \"PMLP87717-Dvo-ák_-_Song_My_Mother_Taught_Me_(Arr._Max_Laistner_for_Piano).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Piano (Laistner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||London|n.d.(1913)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Max|Laistner|1853|1917}}\",\n    \"misc_notes\": \"Should anyone who has better quality version of the scores, please upload here and replace mine. And let me know if you have spotted any mistakes within. Thank You.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Gypsy_Songs,_Op.55_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Schutt-Dvorak_-_Mutter_Op.55_No.4.pdf\",\n    \"file_name\": \"Schutt-Dvorak_-_Mutter_Op.55_No.4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Songs My Mother Taught Me (No.4) / For Piano (Schütt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||Berlin||1921||13880}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Eduard|Schütt|1856|1933}}\",\n    \"misc_notes\": \"Free transcription\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/dvorak-mother-taught.gladmusic",
+    "input": "sources/dvorak-mother-taught/dvorak-mother-taught.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "melStaff",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "melStaff",
+        "measure": 44,
+        "what": "end moved by 1.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "melStaff",
+        "measure": 44,
+        "what": "onset moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "melStaff",
+        "measure": 44,
+        "what": "end moved by 3.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "melStaff",
+        "measure": 45,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "melStaff",
+        "measure": 45,
+        "what": "onset moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "melStaff",
+        "measure": 45,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 1,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 1,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 2,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 2,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 3,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 3,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 4,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 4,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 5,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 5,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 6,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 6,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 7,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 7,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 23,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 23,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 24,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 24,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 25,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 26,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 26,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 31,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 31,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 31,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 32,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 32,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 32,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 35,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 35,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 35,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 36,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 36,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 36,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 39,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 39,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 40,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 40,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 41,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 41,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 42,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 43,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 45,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 45,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 46,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 46,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 47,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 48,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rightHand",
+        "measure": 48,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "leftHand",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 5",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "melStaff",
+        "measure": 9,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 3",
+        "measure": 9,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "rightHand",
+        "measure": 40,
+        "what": "unmatched note off for pitch 79"
+      },
+      {
+        "kind": "dropped",
+        "part": "rightHand",
+        "measure": 41,
+        "what": "unmatched note off for pitch 78"
+      },
+      {
+        "kind": "dropped",
+        "part": "rightHand",
+        "measure": 42,
+        "what": "unmatched note off for pitch 75"
+      },
+      {
+        "kind": "dropped",
+        "part": "rightHand",
+        "measure": 43,
+        "what": "unmatched note off for pitch 74"
+      },
+      {
+        "kind": "dropped",
+        "part": "rightHand",
+        "measure": 44,
+        "what": "unmatched note off for pitch 73"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Gypsy Songs, Op.55 — IV Songs My Mother Taught Me · NEEDS REVIEW",
+      "to": "Songs My Mother Taught Me — Gypsy Songs, Op. 55, IV"
+    },
+    { "field": "composer", "from": null, "to": "Antonín Dvořák" }
+  ]
+}

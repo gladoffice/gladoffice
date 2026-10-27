@@ -1,0 +1,69 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Radetzky March, Op.228 — composer’s piano version — piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848)",
+  "composer": "Johann Strauss I",
+  "composerDeath": "1849-09-25",
+  "firstPublicationYear": 1848,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Radetzky-Marsch,_Op.228_(Strauss_Sr.,_Johann)",
+      "https://imslp.org/wiki/Category:Strauss_Sr.,_Johann"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Strauss_Sr.,_Johann",
+    "composer_death_verified": true,
+    "publication_statement": "1848 - Vienna: Haslinger",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1848,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://noctavepiano.com/en/sheet-music/strauss-marche-de-radetzky/",
+    "license": "CC0",
+    "edition": "Noctave CC0 encoding; piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848)"
+  },
+  "pianoVersion": {
+    "arranger": "Johann Strauss I",
+    "arranger_death_year": 1849,
+    "arrangement_publication_year": 1848,
+    "edition": "Tobias Haslinger, T.H.10996, 1848",
+    "local": "sources/strauss-radetzky/piano-version/IMSLP322630.pdf",
+    "title_label": "piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848)"
+  },
+  "credits": [
+    "Johann Strauss I",
+    "Noctave CC0 encoding; piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848)",
+    "https://noctavepiano.com/en/sheet-music/strauss-marche-de-radetzky/"
+  ],
+  "sourceRecord": "Radetzky March, Op.228 — composer’s piano version — piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848)\nComposer: Johann Strauss I\nComposer dates: 1804-03-14 – 1849-09-25\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1848; documented publication upper bound: None\nPublication statement: 1848 - Vienna: Haslinger\nDate recheck: {\"publication_year_or_upper_bound\": 1848, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Radetzky-Marsch,_Op.228_(Strauss_Sr.,_Johann), https://imslp.org/wiki/Category:Strauss_Sr.,_Johann\n\nSTATUS: needs review — 0 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/strauss-radetzky/strauss-radetzky.mxl\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://noctavepiano.com/en/sheet-music/strauss-marche-de-radetzky/\nEdition: Noctave CC0 encoding; piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848)\nSelection: Whole ready encoding, unchanged bytes; no note, rest, repeat, tempo or mark corrections.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"scan\": \"sources/strauss-radetzky/piano-version/IMSLP322630.pdf\",\n  \"finding\": \"Composer piano version; D major, 4/4. Printed music starts PDF3 (PDF2 is blank); ending PDF7. Opening and closing march/trio figures checked. Interrupted OMR output was already discarded; no recognition used.\",\n  \"printed_bar_count\": \"Independent full printed tally pending; encoding count is recorded separately.\",\n  \"human_approval\": false\n}\n\nCONVERSION / PLAYBACK\nImported measures: 144\nMain importer report: import-report.jsonl; all 0 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 0, \"total\": 0, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 2114 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/strauss-radetzky.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 112, \"key\": \"D major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP322630\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Radetzky-Marsch,_Op.228_(Strauss_Sr.,_Johann)\nLocal scan: sources/strauss-radetzky/IMSLP322630.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/0/06/IMSLP322630-PMLP68787-Strauss,_Johann_Vater-Op_228_Haslinger_10,996.pdf\nBibliographic listing: Complete Score (scan) (Preview) *#322630 - 0.64MB, 7 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 4506×⇩ - Piupianissimo PDF scanned by Piupianissimo Piupianissimo (2014/4/21) Arranger Composer Editor First edition Publisher. Info. Vienna: Tobias Haslinger, n.d. Plate T. H. 10,996. Copyright Public Domain [tag/del] Misc. Notes scan: score scanned at 600dpi (High Quality Scanning) Purchase Javascript is required for this feature.JGINITsearchbars['322630']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/4910608\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=RADETZKY MARSCH; measures=[141, 141]; parts=Orgona, Orgona\nPer-score licence facts: {\"metadata\": \"./metadata/0/4910608.json\", \"mxl\": \"./mxl/1/25/QmbibrjSVsZysd2Qq7MausEdczw4Z8jR9NABUqEvDoLFwQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5928168\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5928168.json\", \"mxl\": \"./mxl/14/41/QmWRTbS6kWVHj41o963kZZhdsQ7yPZPCew9Sx4xexFcRrW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5962167\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Radetsky March; measures=[144, 144, 144]; parts=Flute, B♭ Clarinet, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/7/5962167.json\", \"mxl\": \"./mxl/14/14/QmWCvH2nnDn4axGgPm8GKeXw8H2zrSaCUZsoKKTJXZX5aY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/153800\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[38, 38, 38, 38, 38, 38, 38, 38]; parts=Flute, Flute, BaccidentalFlat Clarinet, BaccidentalFlat Clarinet, Alto Saxophone, Alto Saxophone, Euphonium, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/153800.json\", \"mxl\": \"./mxl/3/37/QmdPyeLgh7LAnjn9F3PATUGBnn2So5vF81iMSLZFEK2cDJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5924516\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=radetzky; measures=[25, 25]; parts=Guitare classique, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5924516.json\", \"mxl\": \"./mxl/10/18/QmSEzLTi6rAPZK6h2VY374RtwUjEzoK83uN4URxupKxMh7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/45821\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[88]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/45821.json\", \"mxl\": \"./mxl/15/35/QmXoyqoicW7nxZHoHhpKVWKEL7zJvDov5mk1P8ceJYibGR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4873493\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/4873493.json\", \"mxl\": \"./mxl/15/18/QmXEX4PRkSRKpgibvKQTEkiErGaDjeYoEZvPQfas2Rs7Dy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier5 IMSLP composer piano version, first edition: https://imslp.org/wiki/Radetzky-Marsch,_Op.228_(Strauss_Sr.,_Johann)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/IMSLP:Public_Domain\nDecision: Selected for source inspection: IMSLP322630, arranger Composer, firstedition Vienna TobiasHaslinger PlateT.H.10996, seven-page scan. Historical composer piano version is an explicitly listed alternative; no modern or agent arrangement. Original orchestral fullscore not located; salon/band arrangements and simplified PDMX piano rejected.\nTier5 Noctave: https://noctavepiano.com/en/sheet-music/strauss-marche-de-radetzky/\nLicence text: CC0 1.0 Universal; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Selected whole ready CC0 encoding of the documented historical piano version; printed endpoints checked; no corrections made in this batch.\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/strauss-radetzky.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": []
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Radetzky March, Op.228 — composer’s piano version — piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848) · NEEDS REVIEW",
+      "to": "Radetzky March, Op. 228"
+    },
+    { "field": "composer", "from": "Johann Strauss père", "to": "Johann Strauss I" }
+  ]
+}

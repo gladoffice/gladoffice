@@ -1,0 +1,107 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ellens Gesang III Ave Maria, D.839",
+  "composer": "Franz Schubert",
+  "composerDeath": "1828-11-19",
+  "firstPublicationYear": 1826,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Ave_Maria,_D.839_(Schubert,_Franz)",
+      "https://imslp.org/wiki/Category:Schubert,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schubert,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "1826",
+    "publication_verified": true,
+    "other_contributors": [
+      {
+        "name": "Adam Storck",
+        "death_year": 1822,
+        "role": "German text",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      },
+      {
+        "name": "Walter Scott",
+        "death_year": 1832,
+        "role": "text",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      }
+    ],
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1826,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl",
+    "license": "CC0",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl; source measure ordinals 1-17 of 17"
+  },
+  "credits": [
+    "Franz Schubert",
+    "OpenScore Lieder; scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl; source measure ordinals 1-17 of 17",
+    "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl"
+  ],
+  "sourceRecord": "Ellens Gesang III Ave Maria, D.839\nComposer: Franz Schubert\nComposer dates: 1797-01-31 – 1828-11-19\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1826; documented publication upper bound: None\nPublication statement: 1826\nDate recheck: {\"publication_year_or_upper_bound\": 1826, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Ave_Maria,_D.839_(Schubert,_Franz), https://imslp.org/wiki/Category:Schubert,_Franz\n\nSTATUS: needs review — 12 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/schubert-ave-maria/schubert-ave-maria.mxl\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nSource URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl\nEdition: OpenScore Lieder; scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl; source measure ordinals 1-17 of 17\nSelection: source measure ordinals 1-17 of 17; retained measure XML verified unchanged\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 17\nMain importer report: import-report.jsonl; all 12 entries remain unexplained.\nCategory counts: {\"a\": 12, \"b\": 0, \"total\": 12, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 876 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 265 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/schubert-ave-maria.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 44, \"key\": \"Bb major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Singstimme Voice\", \"preset\": \"choir\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Pianoforte 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track3\", \"name\": \"Pianoforte 2\", \"preset\": \"piano\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP62384\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Ave_Maria,_D.839_(Schubert,_Franz)\nLocal scan: sources/schubert-ave-maria/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#62384 - 0.49MB, 2 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 65351×⇩ - Feduol PDF scanned by D-Mbs Feduol (2010/4/23) Editor Eusebius Mandyczewski (1857–1929) Publisher. Info. Schubert's Werke, Serie XX, Band 8. 1823-27, No.474 (pp.90-91)Leipzig: Breitkopf & Härtel, 1895. Plate F.S. 833. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['62384']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier1 OpenScore Lieder: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nDecision: chosen: CC0 at the exact repository licence; correct original work/section; retained measure XML verified unchanged\nTier3 PDMX: https://musescore.com/score/5766926\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17, 17]; parts=MusicXML Part, MusicXML Part\nPer-score licence facts: {\"metadata\": \"./metadata/5/5766926.json\", \"mxl\": \"./mxl/1/0/Qmb17FGEp1ncbesjvZ2a71HNGEDPxr7YewCeispRvdfmqa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5074865\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5074865.json\", \"mxl\": \"./mxl/1/49/QmbV4YzYeFrNzqkEbF3Co5qiKYFeDCHpmsR42SkRBBVYSV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5869263\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5869263.json\", \"mxl\": \"./mxl/14/28/QmWkvjEfXH43QWggnHznD6w7mDmBCuj8FeVmrnujs4Li1m.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/191296\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[28]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/191296.json\", \"mxl\": \"./mxl/10/42/QmSsP2AJGBE7X3RQKPjPEqAQNVMwGWtFCckBUNjjwwRLqd.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/108610\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[23, 23]; parts=Tenor Saxophone, Alto Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/9/108610.json\", \"mxl\": \"./mxl/12/13/QmUcF7NLHr2niwGZsTkrd48dbvbkQMKJd4WhrpDExV9ooX.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/329071\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[28, 28]; parts=Flugelhorn, Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/5/329071.json\", \"mxl\": \"./mxl/12/45/QmUThamomHVRUS7py4VdaFfLgMnFx9YiiwESdA4aG6SBWY.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5872177\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria - Franz Schubert; measures=[33, 33]; parts=Violino, Violoncelo\nPer-score licence facts: {\"metadata\": \"./metadata/3/5872177.json\", \"mxl\": \"./mxl/11/57/QmTZ3diLig66us6pC3dEBi6ifyEZiqoWHHUVngsY87XtLK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6389103\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/6389103.json\", \"mxl\": \"./mxl/13/46/QmVurbt56VqWfL3DfLHMCvHN5WUEnfGEfSW2wGNG6s69aS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5832534\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria; measures=[65]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5832534.json\", \"mxl\": \"./mxl/13/14/QmVCq9vkLWJBG96TmSRNyBCBcZmTFA6fi3QqT4uXDhodBk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4272096\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria; measures=[17, 17, 17, 17]; parts=Violin I, Violin II, Viola, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/3/4272096.json\", \"mxl\": \"./mxl/6/17/QmNebQvjeiU7PZKX5SZcq93SSJX2g5HUEhMCDTDCF4i4c2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1054\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Ave_Maria,_D.839_(Schubert,_Franz)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Ave_Maria,_D.839_(Schubert,_Franz)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/schubert-ave-maria.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track2",
+        "note": 2,
+        "section": "score",
+        "bar": 16
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 1 has no end",
+        "track": "track2",
+        "note": 20,
+        "value": 1,
+        "section": "score",
+        "bar": 2
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 3, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 4, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 5, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 6, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 7, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 8, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 9, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 10, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 11, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 12, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 13, "what": "lyrics" },
+      { "kind": "dropped", "part": "Singstimme Voice", "measure": 14, "what": "lyrics" }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Ellens Gesang III Ave Maria, D.839 · NEEDS REVIEW",
+      "to": "Ave Maria — Ellens Gesang III, D. 839"
+    }
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude Raindrop, Op.28 No.15",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1839,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Preludes,_Op.28_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1839",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1839,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471",
+    "license": "public-domain",
+    "edition": "Edition Peters; Mutopia Mutopia-2015/01/16-471; Piano"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "Edition Peters; Mutopia Mutopia-2015/01/16-471; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471"
+  ],
+  "sourceRecord": "Prelude Raindrop, Op.28 No.15\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1839; documented publication upper bound: None\nPublication statement: 1839\nDate recheck: {\"publication_year_or_upper_bound\": 1839, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Preludes,_Op.28_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 145 unexplained importer deviations; source/native comparison 88 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-raindrop/chopin-raindrop.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471\nEdition: Edition Peters; Mutopia Mutopia-2015/01/16-471; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 89\nMain importer report: import-report.jsonl; all 145 entries remain unexplained.\nCategory counts: {\"a\": 5, \"b\": 140, \"total\": 145, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 88 difference rows / 1474 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-raindrop.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 80, \"key\": \"Db major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"rh:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"lh:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP85374\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Preludes,_Op.28_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-raindrop/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#85374 - 4.44MB, 39 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 143843×⇩ - piupianissimo PDF scanned by US-Cum piupianissimo (2010/11/21) Editor First edition (German) Publisher. Info. Leipzig: Breitkopf & Härtel, n.d.(ca.1839). Plate 6088. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['85374']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/1156331\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/1156331.json\", \"mxl\": \"./mxl/1/23/QmbhMmMyNWBy78m64CWtuHfjNWA858UCUxf8AeZBpVHXRh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6271427\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[27]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/9/6271427.json\", \"mxl\": \"./mxl/1/14/QmbCcVno3eFsJuRY2w1EGxk9cV6uMqQBGe5P7Ltxn6QbEa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6279391\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[13]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/6/6279391.json\", \"mxl\": \"./mxl/2/13/QmccyTuSVcX3X4QAgMqXVEhXdkGEfEebqXMQpFXYFxqqKk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6279607\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[59]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/7/6279607.json\", \"mxl\": \"./mxl/2/17/QmcepMidRgva8Yr2wZJvT91C5g4vgezDW4WJbBrfC55gdd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6254698\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[46]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/6/6254698.json\", \"mxl\": \"./mxl/2/39/QmcQoygH7hjNEjjC1zEwfc6AZm9tAGMrb2wbxLiCphymsP.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/51879\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/51879.json\", \"mxl\": \"./mxl/2/45/QmcT4XJRRw11e565vDSkAVYY4UcJ3QN3h7oATBeXXASwG5.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5911434\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prélude opus 18 No. 15; measures=[89]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5911434.json\", \"mxl\": \"./mxl/2/12/QmcBaSHudKKowgpZpEpf57baYWkcGmQFuRSJwNsvjMZdEv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6273002\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[38]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/1/6273002.json\", \"mxl\": \"./mxl/14/31/QmWmMyfKw9NUYiYJwTqCDkj9S7UtSGsjtKTHWs4dmPBkZ7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6105025\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/6105025.json\", \"mxl\": \"./mxl/14/56/QmWzdYRuqYAjtEC5D79a6Dj9KM4Lu3A5YY6Br536XH7S6n.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5621003\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prélude n°4 Opus 28 en Mi mineur; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5621003.json\", \"mxl\": \"./mxl/7/32/QmPMz5JDxxaTcP1niToyM4tWFv48S9KV4RdvZa32uGdV1A.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6279915\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[22]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/9/6279915.json\", \"mxl\": \"./mxl/7/47/QmPUyKD5Kmw2KAExu3bqXJCffS3UUaPtU1erBRwJZyaRAT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5898962\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[13]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5898962.json\", \"mxl\": \"./mxl/3/24/QmdHbV5ya1MwSJnJNdSXw4UmKNU4JjtrBpSiFKMRS4F3rc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6264429\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[34]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/5/6264429.json\", \"mxl\": \"./mxl/3/39/QmdQgcUE3nWW1Me7dgoyS8bd8RG5isKffWyvF7qLYNGSfp.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/32031\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/32031.json\", \"mxl\": \"./mxl/3/34/QmdNrP9hfC1oLck9ZPVcNbvAWcQumSRrAqXuzrXtsYoaw6.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5943580\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[48]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5943580.json\", \"mxl\": \"./mxl/16/10/QmYAaHyJR5KG365fEWPsN6ZsKE3XaagCWNpZphHeNwaTxk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6278427\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[21]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/4/6278427.json\", \"mxl\": \"./mxl/16/26/QmYjdUUpTqFVfu1LJinznWrRhCryfkDk8LPMGtLAnKnEcg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5892140\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[46]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5892140.json\", \"mxl\": \"./mxl/16/24/QmYHrEhSqKGvNNwQ6j8M6m39EYp7aUDD6NNRT1FkqZ665e.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6280030\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[77]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/0/6280030.json\", \"mxl\": \"./mxl/10/54/QmSyFyHyR7wyybQihCaSFAViRhm4zRVy9WCEXW9ivGa2LK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6278519\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[68]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/5/6278519.json\", \"mxl\": \"./mxl/10/16/QmSDxPNzWjpaDfL2BFjjJ2gdpA5NQHDBXkvmFKYSxAekXD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6352878\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/6352878.json\", \"mxl\": \"./mxl/12/39/QmUQ75JcQThntgW5gwKHwZAjR3wVYt7Vi61G2CxFF7UvwM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2504991\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[26, 26]; parts=B♭ Trumpet, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/2504991.json\", \"mxl\": \"./mxl/9/4/QmR5iZGNBfoWoYmvmxcaaRNKWVWUPbNLviU9F2z9ukbdFG.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6264321\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[17]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/4/6264321.json\", \"mxl\": \"./mxl/9/37/QmRP9W9te4eDqVnrabcdgvNuQAkT1A8w2RrAdjJjGuARwd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5664123\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5664123.json\", \"mxl\": \"./mxl/9/15/QmRdaucqDLh7YrGuyTqA43gnsXeKWpN6dhT177BweZo2qV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/42636\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/42636.json\", \"mxl\": \"./mxl/9/7/QmR85jrhUo2v9QcpHMzENA6z7z3RKb2JkC3Ks2aHe1NCZt.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/865356\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[34]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/865356.json\", \"mxl\": \"./mxl/4/13/QmecdkkSeqYbyHJYP8m1s2sNV2Un2c5P1kX7D6NR5ykG8z.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/32152\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/32152.json\", \"mxl\": \"./mxl/4/55/QmeYrQDb5hPB7APVYJkWbvePmXykwdFBPMJpEGep22a1vT.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6272693\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[81]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/0/6272693.json\", \"mxl\": \"./mxl/4/1/Qme2p6FB8XxVyrWPk4bcggeTNh7QW28tukHSeJGCZaXyZY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4818752\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/4818752.json\", \"mxl\": \"./mxl/0/17/Qmaej71cef7XHxx5PtNX1rk3onqMdRojphJhurMPbmE41Z.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6261482\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[26]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/1/6261482.json\", \"mxl\": \"./mxl/0/33/QmanzCS7875c3wuXfewZKx3qARMdn6GvcwJfQ15QGmxQ6n.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5971748\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude in Em; measures=[26, 26, 26, 26, 26]; parts=Elektrische Gitarre, Elektrische Gitarre, Elektrischer Bass, Klavier, Schlagzeug\nPer-score licence facts: {\"metadata\": \"./metadata/6/5971748.json\", \"mxl\": \"./mxl/17/54/QmZyBexcajmKkFAmNHsN5B2neCd9orpPbmwN6SL9v9Jqos.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/151627\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[89]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/151627.json\", \"mxl\": \"./mxl/17/50/QmZwC9qKex93RitcGJWA3fZt8dEJze5GEFfukbqpqQcayu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6260040\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude; measures=[33]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/0/6260040.json\", \"mxl\": \"./mxl/11/5/QmT6K7ER9YD8LgZpsR7NhGM69UpFWwosuv3tdCd5oe8r8p.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1098156\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Chopin Prelude: Op. 28 No. 20; measures=[13]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/1098156.json\", \"mxl\": \"./mxl/11/15/QmTdWdv8SDSC62Hnxm4gCoDbFsJ4vcSwnWbEAbnY7f3kvz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6113583\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=24 Préludes; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/6113583.json\", \"mxl\": \"./mxl/13/44/QmVtCzoQ8DvvFtnwf4PGJkowjKmRUQF2YtMyqN4SLYbMBC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5896233\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[77]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5896233.json\", \"mxl\": \"./mxl/13/4/QmV5V9W12c8brbJD256pnnx8nzh8bE1BTyaee4xVxuMNNf.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2793561\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prelude in C Minor, Op. 28, No. 20; measures=[13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13]; parts=Flute, B♭ Clarinet 1, B♭ Clarinet 2, B♭ Clarinet 3, Alto Saxophone 1, Alto Saxophone 2, Baritone Saxophone, B♭ Trumpet 1, B♭ Trumpet 2, Trombone 1, Trombone 2, Trombone 3, Euphonium\nPer-score licence facts: {\"metadata\": \"./metadata/9/2793561.json\", \"mxl\": \"./mxl/13/47/QmVUPitcLnkfSrSixMroyUsa3SxtKzjRAuDzvEdBJeDpsj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5975689\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prélude e-moll; measures=[25]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5975689.json\", \"mxl\": \"./mxl/13/34/QmVNPk5kTQna4fCJ7XzRiRhCwT2c5319rMGWtHBAxDiTio.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5828624\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[956]; parts=No. 1 C Major\nPer-score licence facts: {\"metadata\": \"./metadata/5/5828624.json\", \"mxl\": \"./mxl/5/32/QmfM3JtYkeZXaQbaDJrJV3V54mujUrEcGLBEn1djBtaUHM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/221651\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[50, 50, 50, 50, 50]; parts=Violins 1, Violins 2, Violas, Violoncellos, Contrabasses\nPer-score licence facts: {\"metadata\": \"./metadata/2/221651.json\", \"mxl\": \"./mxl/15/49/QmXVU4qUGq4J2q3q6Qe67fxxrkCa1pugvxo83R3vi3KjRZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1141321\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/1141321.json\", \"mxl\": \"./mxl/15/7/QmX8vPWgtgQapKMw2n1EkUJ8Y6ir21WPKuKB5pFCpdHD3b.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Preludes,_Op.28_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Preludes,_Op.28_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-raindrop.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "rh:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 1.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "onset moved by 1.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "onset moved by 2.375 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 3.625 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 4,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "onset moved by 3.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 4.75 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "onset moved by 3.375 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 2.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "onset moved by 2.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 1 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "onset moved by 1.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 4, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "end moved by 0.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "onset moved by 0.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 11,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 11,
+        "what": "onset moved by 2.875 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 15, "what": "end moved by 0.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 15, "what": "onset moved by 0.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 15, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 15,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 15,
+        "what": "onset moved by 2.875 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 15, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 15, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 15, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 17, "what": "end moved by 0.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 17, "what": "onset moved by 0.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 17, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 17,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 17,
+        "what": "onset moved by 2.875 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 17, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 17, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 17, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "end moved by 1.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "onset moved by 1.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 23,
+        "what": "onset moved by 2.375 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "end moved by 3.625 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "onset moved by 3.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "end moved by 4.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 23,
+        "what": "onset moved by 3.375 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "end moved by 2.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "onset moved by 2.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "end moved by 1 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 23,
+        "what": "onset moved by 1.125 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 23, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 3.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "onset moved by 3.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 6.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "onset moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 1.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "onset moved by 1.625 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 4.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "onset moved by 3.125 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 3.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "onset moved by 3.25 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 6.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "onset moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 1.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "onset moved by 1.625 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 4.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 79,
+        "what": "onset moved by 3.125 ticks"
+      },
+      { "kind": "approximated", "part": "rh:", "measure": 79, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "lh:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "lh:", "measure": 38, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "lh:", "measure": 38, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "lh:", "measure": 38, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "lh:", "measure": 38, "what": "end moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "lh:", "measure": 54, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "lh:", "measure": 54, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "lh:", "measure": 54, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "lh:", "measure": 54, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 3,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 3,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 3,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 3,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 3,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 4,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 7,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 7,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 7,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 7,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 7,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 8,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 9,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 11,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 15,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 22,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 22,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 22,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 22,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 22,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 23,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 26,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 26,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 36,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 40,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 40,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 42,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 44,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 52,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 56,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 57,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 58,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 60,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 60,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 61,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 65,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 66,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 68,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 70,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 71,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 73,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 73,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 73,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 74,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 75,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 78,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 78,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 78,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 78,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 78,
+        "what": "pedal mark moved to the nearest event start"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 79,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 85,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "rh:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "lh:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "lh:",
+        "measure": 28,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 28,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "measure": 76,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Prelude Raindrop, Op.28 No.15 · NEEDS REVIEW",
+      "to": "Raindrop Prelude — Op. 28 No. 15"
+    },
+    { "field": "composer", "from": null, "to": "Frédéric Chopin" }
+  ]
+}

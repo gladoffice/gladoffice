@@ -1,0 +1,209 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Impromptu, D.899 Op.90 No.2",
+  "composer": "Franz Schubert",
+  "composerDeath": "1828-11-19",
+  "firstPublicationYear": 1827,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)",
+      "https://imslp.org/wiki/Category:Schubert,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schubert,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "1827 (Nos.1-2)1857 (Nos.3-4)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1827,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1551",
+    "license": "public-domain",
+    "edition": "Breitkopf & Härtel, 1888; Mutopia Mutopia-2008/09/28-1551; Piano"
+  },
+  "credits": [
+    "Franz Schubert",
+    "Breitkopf & Härtel, 1888; Mutopia Mutopia-2008/09/28-1551; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1551"
+  ],
+  "sourceRecord": "Impromptu, D.899 Op.90 No.2\nComposer: Franz Schubert\nComposer dates: 1797-01-31 – 1828-11-19\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1827; documented publication upper bound: None\nPublication statement: 1827 (Nos.1-2)1857 (Nos.3-4)\nDate recheck: {\"publication_year_or_upper_bound\": 1827, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz), https://imslp.org/wiki/Category:Schubert,_Franz\n\nSTATUS: needs review — 28 unexplained importer deviations; source/native comparison 6 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/schubert-impromptu-op90-2/schubert-impromptu-op90-2.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1551\nEdition: Breitkopf & Härtel, 1888; Mutopia Mutopia-2008/09/28-1551; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 288\nMain importer report: import-report.jsonl; all 28 entries remain unexplained.\nCategory counts: {\"a\": 10, \"b\": 18, \"total\": 28, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 6 difference rows / 3142 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/schubert-impromptu-op90-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 160, \"key\": \"C major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"up\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-3\", \"name\": \"down\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP53592\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\nLocal scan: sources/schubert-impromptu-op90-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#53592 - 3.60MB, 30 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 71100×⇩ - piupianissimo PDF scanned by D-Mbs piupianissimo (2010/1/19) Editor Julius Epstein (1832–1926) Publisher. Info. Franz Schubert's Werke, Serie XI, No.2 (pp.28-57)Leipzig: Breitkopf & Härtel, 1888. Plate F.S. 109. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['53592']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486226484\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5232168\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[88]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5232168.json\", \"mxl\": \"./mxl/7/0/QmP1nLUHkY26uZJbZVTbh6sct2ftNUr48tbsKKPwBQVC7t.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5553614\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[9]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5553614.json\", \"mxl\": \"./mxl/4/57/QmeZhRyHWPdEehCG9o16wBPnDWjWJsRhiWQu2RymuAZJi1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5556151\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Impromptu, in C; measures=[204]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5556151.json\", \"mxl\": \"./mxl/17/6/QmZ7WCre5Zr79gdGfJACdL9AZV76FF8ncqwAvaaBkQBuif.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1551\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/schubert-impromptu-op90-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "up", "measure": 79, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 247, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 282, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "what": "GM Bright Acoustic Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up",
+        "measure": 4,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up",
+        "measure": 4,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "down",
+        "measure": 4,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "down",
+        "measure": 4,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 166,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 168,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 270,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 271,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 272,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 273,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 274,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 275,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 276,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 285,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 286,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 4,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 86,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 86,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 86,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 172,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 172,
+        "what": "key change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 172,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Impromptu, D.899 Op.90 No.2 · NEEDS REVIEW",
+      "to": "Impromptu, D. 899, Op. 90 No. 2"
+    },
+    { "field": "composer", "from": null, "to": "Franz Schubert" }
+  ]
+}

@@ -1,0 +1,2161 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Peer Gynt Suite No.1, Op.46 — IV In the Hall of the Mountain King — piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888)",
+  "composer": "Edvard Grieg",
+  "composerDeath": "1907-09-04",
+  "firstPublicationYear": 1888,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)",
+      "https://imslp.org/wiki/Category:Grieg,_Edvard"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Grieg,_Edvard",
+    "composer_death_verified": true,
+    "publication_statement": "1888 - Leipzig: C.F. Peters, Plate 7188-89.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1888,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888",
+    "license": "public-domain",
+    "edition": "piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888); Mutopia1888, Public Domain; The University Society 1918, source IMSLP00581; composer piano version"
+  },
+  "pianoVersion": {
+    "arranger": "Edvard Grieg",
+    "arranger_death_year": 1907,
+    "arrangement_publication_year": 1888,
+    "edition": "composer piano version, Peters 1888; University Society reprint 1918",
+    "print": {
+      "file_index": "IMSLP00581",
+      "href": "/images/3/3b/Grieg_-_In_the_Hall_of_the_Mountain_King.pdf",
+      "licence": "Public Domain",
+      "is_scanned": true,
+      "tab": null,
+      "file_description": "4. In the Hall of the Mountain King *#00581 - 0.23MB, 4 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 9695×⇩ - Feldmahler PDF scanned by Unknown Feldmahler (2006/3/01)",
+      "listing_text": "3. Anitra’s Dance *#00580 - 0.22MB, 3 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 3190×⇩ - Feldmahler PDF scanned by Unknown Feldmahler (2006/3/01) 4. In the Hall of the Mountain King *#00581 - 0.23MB, 4 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 9695×⇩ - Feldmahler PDF scanned by Unknown Feldmahler (2006/3/01) Editor Alexander Pero Publisher. Info. New York: The University Society, 1918. Plate 1136-4-CB. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['580']={};"
+    },
+    "local": "sources/grieg-mountain-king/piano-version/IMSLP00581.pdf",
+    "scan_url": "https://s9.imslp.org/files/imglnks/usimg/3/3b/IMSLP00581-Grieg_-_In_the_Hall_of_the_Mountain_King.pdf",
+    "listing_url": "https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)",
+    "licence": "Public Domain",
+    "title_label": "piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888)",
+    "search_date": "2026-10-25"
+  },
+  "credits": [
+    "Edvard Grieg",
+    "piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888); Mutopia1888, Public Domain; The University Society 1918, source IMSLP00581; composer piano version",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888"
+  ],
+  "sourceRecord": "Peer Gynt Suite No.1, Op.46 — IV In the Hall of the Mountain King — piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888)\nComposer: Edvard Grieg\nComposer dates: 1843-06-15 – 1907-09-04\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1888; documented publication upper bound: None\nPublication statement: 1888 - Leipzig: C.F. Peters, Plate 7188-89.\nDate recheck: {\"publication_year_or_upper_bound\": 1888, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard), https://imslp.org/wiki/Category:Grieg,_Edvard\n\nSTATUS: needs review — 620 unexplained importer deviations; source/native comparison 1028 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/grieg-mountain-king/grieg-mountain-king.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888\nEdition: piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888); Mutopia1888, Public Domain; The University Society 1918, source IMSLP00581; composer piano version\nSelection: Complete upstream MIDI of the composer piano version. Original LilyPond and MIDI retained unchanged; no note, repeat or tempo edits.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPrinted reference comparison (findings only; not approval): {\n  \"reference\": \"IMSLP00581 / University Society1918\",\n  \"full_comparison\": \"pending\"\n}\n\nCONVERSION / PLAYBACK\nImported measures: 88\nMain importer report: import-report.jsonl; all 620 entries remain unexplained.\nCategory counts: {\"a\": 2, \"b\": 618, \"total\": 620, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 1028 difference rows / 939 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/grieg-mountain-king.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 138.000193, \"key\": \"B minor\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"right:solo\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"left:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP912194\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)\nLocal scan: sources/grieg-mountain-king/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#912194 - 13.65MB, 44 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 1358×⇩ - Feduol PDF scanned by archive.org Feduol (2024/4/30) Editor First edition (reprint) Publisher. Info. Leipzig: Edition Peters, No. 2433, n.d.[1888]. Plate 7188. Reprinted Frankfurt: Edition Peters, n.d. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['912194']={};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/grieg-mountain-king/scan.pdf\nOriginal sheet range: 26-41\nOMR input: sources/grieg-mountain-king/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-16\nSelection: Complete original orchestral InTheHallOfTheMountainKing; publisher advertisements start physicalp42\nLicence: Public Domain\nListing: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/grieg-mountain-king/scan.pdf\", \"original_pages\": \"26-41\", \"longest_edge_pixels\": 4800, \"method\": \"Poppler whole printed CropBox rasterization, JPEG quality96, then Pillow PDF; no custom cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/1354051\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/1354051.json\", \"mxl\": \"./mxl/14/42/QmWsqnyqgpTvxHUrMhbmKPT8mgW5Me7p7CQyVoDhpLA9Hv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6330843\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[45]; parts=Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/3/6330843.json\", \"mxl\": \"./mxl/14/56/QmWzypSPYKE2TRY32TPVGbKKBCFWyUMdMC4QwjgKwVxzpT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3908001\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[83, 83, 83, 83]; parts=Trompeta en Do, SmartMusic SoftSynth, Trombón, SmartMusic SoftSynth, Trombón, SmartMusic SoftSynth, Trombón, SmartMusic SoftSynth\nPer-score licence facts: {\"metadata\": \"./metadata/0/3908001.json\", \"mxl\": \"./mxl/16/17/QmYe6duXgkkAcFkJbPB78PRH3Vfm6fCrrqCiiGZGy9L9gz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5571174\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In the Hall of the Mountain King; measures=[35, 35, 35]; parts=Flute, Trompet in B♭, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5571174.json\", \"mxl\": \"./mxl/16/9/QmYaWJ319drdzvHWSa3DZsgnFCRPuD9wV4TgGpYiJr4VAE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5918214\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5918214.json\", \"mxl\": \"./mxl/10/23/QmSham5oUp4k6FZ8yeduMkJyfgvWCZh3RVC1Wswsy3MCY5.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5981252\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In The Hall of the Mountain King; measures=[87, 87, 87, 87]; parts=B♭ Trumpet, B♭ Trumpet, Horn in F, Tenor Trombone\nPer-score licence facts: {\"metadata\": \"./metadata/4/5981252.json\", \"mxl\": \"./mxl/12/43/QmUSArB5Yw9Hsf9RkqwHXHyYJsYSFVnQXx6dRfh4femfrL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5606916\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In the Hall of the Mountain King; measures=[88, 88, 88, 88, 88, 88]; parts=Flute, Flute, Flute, Flute, Alto Flute, Bass Flute\nPer-score licence facts: {\"metadata\": \"./metadata/1/5606916.json\", \"mxl\": \"./mxl/12/50/QmUwD2uL5BnffMksxEiVaazyCrLPKV5DLYRf8TSNHwpkaR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5899596\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17, 17]; parts=Альтовый саксофон, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5899596.json\", \"mxl\": \"./mxl/9/9/QmRaoA85DMZcCrCkFV5ehBCX2RLCH73qcfJTTjqFs6dypC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/195515\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[24]; parts=Viola\nPer-score licence facts: {\"metadata\": \"./metadata/7/195515.json\", \"mxl\": \"./mxl/9/45/QmRTWPHsmohLA5st7zMzdmeth38RCyytHroPkA2pCDLSCA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5919438\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=В пещере горного короля; measures=[88, 88, 88, 88]; parts=Фортепиано, Фортепиано, Фортепиано, Фортепиано\nPer-score licence facts: {\"metadata\": \"./metadata/2/5919438.json\", \"mxl\": \"./mxl/4/6/Qme7zppVEWGhpmGXbx7qhr4caMeFGvMGc7s9ax64ZPzKYU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5823732\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In The Hall Of The Mountain King; measures=[63, 63, 63, 63]; parts=Flute, Alto Saxophone, B♭ Trumpet, Concert Bass Drum\nPer-score licence facts: {\"metadata\": \"./metadata/5/5823732.json\", \"mxl\": \"./mxl/4/57/QmeZVLT2WtZismicbFQeuAPk9Xoi3YihyEKNQPVBauJEXu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5886802\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Morning Mood; measures=[87]; parts=Violín\nPer-score licence facts: {\"metadata\": \"./metadata/3/5886802.json\", \"mxl\": \"./mxl/0/35/QmaoTg2HDUBohMRFjjDrmGJGmo9HzEa76VoKEx4oZnYNH3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5950172\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=W Grocie Króla Gór; measures=[88]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5950172.json\", \"mxl\": \"./mxl/0/40/Qmarn23wxuAwp96rU5fZaJvBgCvoojie8LYeaQbi1Ad11x.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6333927\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[88]; parts=Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/4/6333927.json\", \"mxl\": \"./mxl/0/48/QmavFWkrgv8umqrQaFek2rSyU3YQHrzMyeva5YLMgWjMXQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5888000\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In the Hall of the Mountain King; measures=[85, 85, 85, 85, 85]; parts=Viola, Violoncelo, Contrabaixo, Contrabaixo, Fagote\nPer-score licence facts: {\"metadata\": \"./metadata/5/5888000.json\", \"mxl\": \"./mxl/0/25/Qmai6Z8LmsYhydvBb4D4teRjBdwVREjNoFGC8UufwPnLZP.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5595942\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[23]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5595942.json\", \"mxl\": \"./mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/87724\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[40, 40, 40, 40]; parts=Guitar, Guitar, Guitar, Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/6/87724.json\", \"mxl\": \"./mxl/8/40/QmQrg56jbDfDTR3DKE7ai13rqB89pVsHKRkdg981uwrjaR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5825500\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5825500.json\", \"mxl\": \"./mxl/17/50/QmZwEf2x1aTzU4eLV6EaE1oanEN9zEc8784JZG1M4Whmii.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6202453\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Aase's Death; measures=[45, 45, 45, 45, 45, 45, 45, 45, 45]; parts=Soprano Saxophone I, Soprano Saxophone II, Alto Saxophone I, Alto Saxophone II, Tenor Saxophone I, Tenor Saxophone II, Baritone Saxophone I, Baritone Saxophone II, Bass Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/3/6202453.json\", \"mxl\": \"./mxl/11/29/QmTKrNxqjJwdmqspaa8CXNx7r2YwykbRHGV3cSZnZPMoSG.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3631331\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In the Hall of the Mountain King from 'Peer Gynt'; measures=[27, 27, 27]; parts=Piano, Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/3631331.json\", \"mxl\": \"./mxl/11/4/QmT5K8dfnQoqbTSjkBgotv56Vt29WSpiP8L5pbMJEPaJhU.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5842106\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rīts; measures=[88, 88, 88]; parts=Accordion, Alto Saxophone, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5842106.json\", \"mxl\": \"./mxl/13/24/QmVHzhRfP7v4UWWHcMw9z6K13ixmZXFFdV26SkBNpXNdVz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5971070\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5971070.json\", \"mxl\": \"./mxl/13/15/QmVdSgAbAUJqSPaZPcQ7PETkZ8oaERCWfwpaxhtCNhnhYx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5842107\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Kalnu karaļa alā; measures=[88, 88, 88]; parts=Accordion, Alto Saxophone, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5842107.json\", \"mxl\": \"./mxl/6/26/QmNjgUgefNAtAy4FnYbqAZsyQuMN1Wf45RkdMqgbjsBVjr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5919098\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In Hall of Mountain King; measures=[88, 88, 88, 88, 88]; parts=Soprano Saxophone, Alto Saxophone, Alto Saxophone, Tenor Saxophone, Baritone Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/9/5919098.json\", \"mxl\": \"./mxl/15/42/QmXsyvch6aRTUJFTrtUV2zjcdecStbwiigNzXkEyafCwA4.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4836471\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=In the Hall of the Mountain King; measures=[87]; parts=Фортепиано\nPer-score licence facts: {\"metadata\": \"./metadata/3/4836471.json\", \"mxl\": \"./mxl/15/53/QmXXdTmXQW5jKbHEHgHuZFuW57wNrtApiba8WidW76APCp.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: Not selected asprimary: Mutopia1888 is Griegownpianosolo arrangement fromUniversitySociety1918, PublicDomain; the available original orchestral score is preferred. No arrangement imported.\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/grieg-mountain-king.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 29,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 29,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 30,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 30,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 31,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 31,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 32,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 33,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 33,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 33,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 34,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 34,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 34,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 34,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 35,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 35,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 35,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 35,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 35,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 35,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 36,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 36,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 36,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 36,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 37,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 37,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 37,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 37,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 37,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 41,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 41,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 45,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 45,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 46,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 46,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 46,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 47,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 47,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 47,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 48,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 48,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 50,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 54,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 55,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 55,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 58,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 58,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 58,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 58,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 58,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 58,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 59,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 60,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 60,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 60,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 60,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 60,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 60,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 61,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 61,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 61,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 61,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 61,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 61,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 62,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 62,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 62,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 62,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 62,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 62,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 63,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 64,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 64,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 64,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 64,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 64,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 64,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 65,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 65,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 65,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 65,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 65,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 65,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 66,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 66,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 67,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 67,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 70,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 70,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 73,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "end moved by 12.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 74,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 75,
+        "what": "end moved by 12.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 77,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "end moved by 12.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 78,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 79,
+        "what": "end moved by 12.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 81,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "end moved by 12.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 82,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "end moved by 12.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 83,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 8.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 8.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 8.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 5.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 2.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 84,
+        "what": "end moved by 8.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 3.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 3.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 12.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 0.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 10 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 8.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 0.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 6.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 1.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 6.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 3.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 3.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 9 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 85,
+        "what": "end moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "end moved by 6.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "end moved by 3.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "onset moved by 3.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "end moved by 9 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "right:solo",
+        "measure": 88,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 26, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 26, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 26, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 27, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 27, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 28, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 28, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 29, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 29, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 30, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 30, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 31, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 31, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 32, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 32, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 33, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 33, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 34, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 34, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 35, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 35, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 36, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 36, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 37, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 37, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 38, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 38, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 39, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 39, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 40, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 40, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 41, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 41, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 48, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 48, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 48, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 74, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 74, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 75, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 75, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 78, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 78, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 79, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 79, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 82, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 82, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 83, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 83, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 84, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 84, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 88, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "left:", "measure": 88, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 34,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 35,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 50,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 51,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 52,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 53,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 54,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 58,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 58,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 59,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 60,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 64,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 65,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 66,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 67,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 71,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 71,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 72,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 73,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "right:solo",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "left:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "left:",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Peer Gynt Suite No.1, Op.46 — IV In the Hall of the Mountain King — piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888) · NEEDS REVIEW",
+      "to": "In the Hall of the Mountain King — Peer Gynt Suite No. 1, Op. 46, IV"
+    },
+    { "field": "composer", "from": null, "to": "Edvard Grieg" }
+  ]
+}

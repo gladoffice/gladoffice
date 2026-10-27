@@ -1,0 +1,65 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sonatina in C major, Op.20 No.1 — I",
+  "composer": "Friedrich Kuhlau",
+  "composerDeath": "1832-03-12",
+  "firstPublicationYear": 1820,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)",
+      "https://imslp.org/wiki/Category:Kuhlau,_Friedrich"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Kuhlau,_Friedrich",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1820.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1820,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "classical-era",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/6091038",
+    "license": "CC0",
+    "edition": "PDMX per-score 6091038",
+    "score_id": "6091038",
+    "archive_member": "./mxl/8/41/QmQR6PUBEzWWcB7AYyPja37sh6Djg9RPgiPhFHr7jBQrrL.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Friedrich Kuhlau", "PDMX per-score 6091038", "https://musescore.com/score/6091038"],
+  "sourceRecord": "Sonatina in C major, Op.20 No.1 — I\nFriedrich Kuhlau\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1832-03-12; reference: https://imslp.org/wiki/Category:Kuhlau,_Friedrich\nFirst musical publication / documented published-by date: 1820; reference: https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)\nPublication statement: IMSLP work catalogue: 1820.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/6091038\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 6091038\",\n  \"score_id\": \"6091038\",\n  \"archive_member\": \"./mxl/8/41/QmQR6PUBEzWWcB7AYyPja37sh6Djg9RPgiPhFHr7jBQrrL.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/kuhlau-sonatina-20-1/kuhlau-sonatina-20-1.mxl\nSelection: Encoded measure ordinals 1–80 of 80; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 3,\n  \"pdmx_files_inspected\": 3,\n  \"pdmx_score_ids\": [\n    \"6091038\",\n    \"167583\",\n    \"180906\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6091038\",\n  \"url\": \"https://musescore.com/score/6091038\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/8/41/QmQR6PUBEzWWcB7AYyPja37sh6Djg9RPgiPhFHr7jBQrrL.mxl\",\n  \"title\": \"Sonatine Op. 20 Nr. 1\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Friedrich Kuhlau\\n(1786–1832)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"P1\",\n      \"instrument\": \"Piano (2)\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    80\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"167583\",\n  \"url\": \"https://musescore.com/score/167583\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/0/10/QmaAHDLBG6x1tgFyuhHgFP5aTzS4TqwAQVSPDRhDzpWJ1C.mxl\",\n  \"title\": \"Piano Sonatina in C major Op 20 No 1 by Friedrich Kuhlau\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    80\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"180906\",\n  \"url\": \"https://musescore.com/score/180906\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/6/46/QmNuMFLZBmAN91oEYHViYAEj9c6zbHL47sSNMaEvJ8vB63.mxl\",\n  \"title\": \"Piano Sonatina in C major Op.20 No.1 - Friedrich Kuhlau\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    18\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 232\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=232\nLilyPond: https://www.mutopiaproject.org/ftp/KuhlauF/O20/sonatine-1-allegro/sonatine-1-allegro.ly\nMIDI: https://www.mutopiaproject.org/ftp/KuhlauF/O20/sonatine-1-allegro/sonatine-1-allegro.mid\nExact entry/header licence: Public Domain\nPrint source: B. Schott's Söhnen, 19th Century\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP08954-kuhl_op020.pdf\",\n  \"file_name\": \"PMLP08954-kuhl_op020.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.[1820]|||4465}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP08954-kuhl_op020.pdf\",\n    \"file_name\": \"PMLP08954-kuhl_op020.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.[1820]|||4465}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP8954-kuhlausonatinasforthepianovol.IOp.20.pdf\",\n    \"file_name\": \"PMLP8954-kuhlausonatinasforthepianovol.IOp.20.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{KuhlauSchirmer|I|Nos.1-3|10380-10382|3-21}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ludwig|Klee|1846|1920}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"#481779: 600 dpi. Page size is 8.46 x 11.67 inches.<br>#10161: {{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Kuhlau_-_Op.20_-_3_Sonatinas.pdf\",\n    \"file_name\": \"Kuhlau_-_Op.20_-_3_Sonatinas.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{KuhlauSchirmer|I|Nos.1-3|10380-10382|3-21}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ludwig|Klee|1846|1920}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"#481779: 600 dpi. Page size is 8.46 x 11.67 inches.<br>#10161: {{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Sonatinas,_Op.20_(Kuhlau,_Friedrich)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP08954-Kuhlau-Riedel_Sonatinas_v._I.pdf\",\n    \"file_name\": \"PMLP08954-Kuhlau-Riedel_Sonatinas_v._I.pdf\",\n    \"description\": \"Complete Score (Op.18)\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Pianos (Riedel)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C. F. Peters|Frankfort|1927|||10561a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Walter|Niemann|1876|1953}}\",\n    \"arranger\": \"{{LinkArr|Fürchtegott Ernst August|Riedel}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\nAlternative/independent encoding differences only: independent-encoding-differences.json. See each comparison’s provenance and repeat/play-order scope.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/kuhlau-sonatina-20-1.gladmusic",
+    "input": "sources/kuhlau-sonatina-20-1/kuhlau-sonatina-20-1.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": []
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Sonatina in C major, Op.20 No.1 — I · NEEDS REVIEW",
+      "to": "Sonatina in C major, Op. 20 No. 1, I"
+    },
+    { "field": "composer", "from": "Friedrich Kuhlau\n(1786–1832)", "to": "Friedrich Kuhlau" }
+  ]
+}

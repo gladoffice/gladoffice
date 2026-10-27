@@ -1,0 +1,580 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Petite suite — I En bateau",
+  "composer": "Claude Debussy",
+  "composerDeath": "1918-03-25",
+  "firstPublicationYear": 1889,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)",
+      "https://imslp.org/wiki/Category:Debussy,_Claude"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Debussy,_Claude",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1889.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1889,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/5260998",
+    "license": "CC0",
+    "edition": "PDMX per-score 5260998; complete original piano duet movement",
+    "score_id": "5260998",
+    "archive_member": "./mxl/2/26/QmcjeEgVcoWu1P6Dq2VqJJc948XeS3Efk66QLZKeRZuqkY.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Claude Debussy",
+    "PDMX per-score 5260998; complete original piano duet movement",
+    "https://musescore.com/score/5260998"
+  ],
+  "sourceRecord": "Petite suite — I En bateau\nClaude Debussy\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1918-03-25; reference: https://imslp.org/wiki/Category:Debussy,_Claude\nFirst musical publication / documented published-by date: 1889; reference: https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\nPublication statement: IMSLP work catalogue: 1889.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/5260998\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 5260998; complete original piano duet movement\",\n  \"score_id\": \"5260998\",\n  \"archive_member\": \"./mxl/2/26/QmcjeEgVcoWu1P6Dq2VqJJc948XeS3Efk66QLZKeRZuqkY.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: cc-zero\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/debussy-boat/debussy-boat.musicxml\nSelection: Encoded measure ordinals 1–109 of 433; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 1,\n  \"pdmx_files_inspected\": 1,\n  \"pdmx_score_ids\": [\n    \"5260998\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5260998\",\n  \"url\": \"https://musescore.com/score/5260998\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/2/26/QmcjeEgVcoWu1P6Dq2VqJJc948XeS3Efk66QLZKeRZuqkY.mxl\",\n  \"title\": \"PETITE SUITE\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Claude Debussy(1862-1918)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Primo\\t\",\n      \"instrument\": \"グランドピアノ\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Secondo\",\n      \"instrument\": \"グランドピアノ\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2,\n    2\n  ],\n  \"bars\": [\n    433,\n    433\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-debussy_suite4h_bnf.pdf\",\n  \"file_name\": \"PMLP11272-debussy_suite4h_bnf.pdf\",\n  \"description\": \"Complete Parts\",\n  \"section_path\": \"Scores and Parts\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Durand|Durand & Schoenewerk|Paris|1889|||D.S. 4030}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-BnF_btv1b52501056f.pdf\",\n    \"file_name\": \"PMLP11272-BnF_btv1b52501056f.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Scores and Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MssAu|18|89}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-debussy_suite4h_bnf.pdf\",\n    \"file_name\": \"PMLP11272-debussy_suite4h_bnf.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Scores and Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Schoenewerk|Paris|1889|||D.S. 4030}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-LOEB_7343496.pdf\",\n    \"file_name\": \"PMLP11272-LOEB_7343496.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Scores and Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris|1904|1904||D. & F. 4030}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (reprint)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-LOEB_7343496_mono.pdf\",\n    \"file_name\": \"PMLP11272-LOEB_7343496_mono.pdf\",\n    \"description\": \"Complete Parts (monochrome)\",\n    \"section_path\": \"Scores and Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris|1904|1904||D. & F. 4030}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (reprint)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-debussy_petite_suite.pdf\",\n    \"file_name\": \"PMLP11272-debussy_petite_suite.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Scores and Parts\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{DebussyKlavierwerkePetersKlemm|VIII|1973|9078h|12548a|11-43}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Eberhardt|Klemm|1929|1991}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{Fingremoved}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00099-debussypetitesuitefullscore.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00099-debussypetitesuitefullscore.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1907||D. & F. 8486}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00100-debussypetitesuitescore_I.EnBateau.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00100-debussypetitesuitescore_I.EnBateau.pdf\",\n    \"description\": \"1. En Bateau\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1907||D. & F. 8486}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00101-debussypetitesuitescore_II.Cortege.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00101-debussypetitesuitescore_II.Cortege.pdf\",\n    \"description\": \"2. Cortège\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1907||D. & F. 8486}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00102-debussypetitesuitescore_III.Menuet.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00102-debussypetitesuitescore_III.Menuet.pdf\",\n    \"description\": \"3. Menuet\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1907||D. & F. 8486}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00103-debussypetitesuitescore_IV.Ballet.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00103-debussypetitesuitescore_IV.Ballet.pdf\",\n    \"description\": \"4. Ballet\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1907||D. & F. 8486}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00803-orchestra.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00803-orchestra.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|A. Durand & Fils|Paris||1907||D. & F. 8486}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 4 September 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00804-1flutes.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00804-1flutes.pdf\",\n    \"description\": \"Flute 1/2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00805-2oboes.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00805-2oboes.pdf\",\n    \"description\": \"Oboe 1/2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00806-3clarinets.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00806-3clarinets.pdf\",\n    \"description\": \"Clarinet 1/2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00807-4bassoons.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00807-4bassoons.pdf\",\n    \"description\": \"Bassoon 1/2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00808-5horns.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00808-5horns.pdf\",\n    \"description\": \"Horn 1/2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00809-6trumpets.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00809-6trumpets.pdf\",\n    \"description\": \"Trumpet 1/2 (C)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00810-7timpanis.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00810-7timpanis.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00811-8percussion.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00811-8percussion.pdf\",\n    \"description\": \"Cymbals, Triangle, Tambourine\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00812-9harps.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00812-9harps.pdf\",\n    \"description\": \"Harp\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00813-10violins1.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00813-10violins1.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00814-11violins2.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00814-11violins2.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00815-12violas.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00815-12violas.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00816-13cellos.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00816-13cellos.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00817-14basses.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00817-14basses.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Cie|Paris||1907||D. & F. 6949}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 24 August 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02951-00._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Piano_Conductor.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02951-00._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Piano_Conductor.pdf\",\n    \"description\": \"Condensed Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02952-01._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Flute.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02952-01._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Flute.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02953-02._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Oboe.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02953-02._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Oboe.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02954-03._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Clarinet_1-2.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02954-03._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Clarinet_1-2.pdf\",\n    \"description\": \"Clarinet 1 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02955-04._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Bassoon.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02955-04._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Bassoon.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02956-05._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Horn_1-2.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02956-05._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Horn_1-2.pdf\",\n    \"description\": \"Horn 1/2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02957-06._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Trumpet_1-2.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02957-06._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Trumpet_1-2.pdf\",\n    \"description\": \"Trumpet 1/2 (C)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02958-07._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Timpani,_Tambourine,_Triangle.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02958-07._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Timpani,_Tambourine,_Triangle.pdf\",\n    \"description\": \"Timpani, Tambourine, Triangle\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02959-08._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Violins_I.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02959-08._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Violins_I.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02960-09._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Violins_II.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02960-09._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Violins_II.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02961-10._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Violas.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02961-10._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Violas.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02962-11._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Cellos.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02962-11._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Cellos.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS02963-12._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Basses.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS02963-12._DEBUSSY_-_PETITE_SUITE_(BUSSER_MOUTON)_-_Basses.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||n.d||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}<br>{{LinkArr|Hubert|Mouton|1872|1954}}\",\n    \"misc_notes\": \"Condensed Score and Parts are 10x13 scans.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00802-c201-PMLP11272-Cortege_Clarinets_in_A.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00802-c201-PMLP11272-Cortege_Clarinets_in_A.pdf\",\n    \"description\": \"Clarinet 1/2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Small Orchestra (Busser and Mouton)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Yanko Sheiritov, 2018.<br>from {{P|Durand|A. Durand & Fils|Paris||1907||D. & F. 8486}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Yanko|Sheiretov}}\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Orchestra part of II. Cortège, transposed for clarinets in A.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Full_Score.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Full_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Oboe_1.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Oboe_1.pdf\",\n    \"description\": \"Oboe 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Oboe_2.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Oboe_2.pdf\",\n    \"description\": \"Oboe 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Clarinet_1_in_Bb.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Clarinet_1_in_Bb.pdf\",\n    \"description\": \"Clarinet 1 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Clarinet_2_in_Bb.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Clarinet_2_in_Bb.pdf\",\n    \"description\": \"Clarinet 2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Bassoon.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Bassoon.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Contrabassoon.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Contrabassoon.pdf\",\n    \"description\": \"Contrabassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Horn_1_in_F.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Horn_1_in_F.pdf\",\n    \"description\": \"Horn 1 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Horn_2_in_F.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Horn_2_in_F.pdf\",\n    \"description\": \"Horn 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Oboes, 2 Clarinets, Bassoon, Contrabassoon and 2 Horns (Clarke)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"John Clarke\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|John|Clarke|1951|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Compl_Score.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Compl_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 7 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2002. Moli 242007\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Sop.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Sop.pdf\",\n    \"description\": \"Soprano Saxophone (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 7 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2002. Moli 242007\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Alt_1-2.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Alt_1-2.pdf\",\n    \"description\": \"Alto Saxophone 1, 2 (E{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 7 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2002. Moli 242007\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Ten_1-2.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Ten_1-2.pdf\",\n    \"description\": \"Tenor Saxophone 1, 2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 7 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2002. Moli 242007\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Bar_1-2.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Bar_1-2.pdf\",\n    \"description\": \"Baritone Saxophone 1, 2 (E{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 7 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2002. Moli 242007\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00818-piano1.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00818-piano1.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos 8 hands (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|A. Durand & Fils|Paris||1910||D. & F. 7422}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 4 September 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00819-piano2.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00819-piano2.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos 8 hands (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|A. Durand & Fils|Paris||1910||D. & F. 7422}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 4 September 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Petite_Suite_for_Flute_and_Piano_-_FULL_SCORE.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_Petite_Suite_for_Flute_and_Piano_-_FULL_SCORE.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute and Piano (Nakano)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Yukio Nakano\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Yukio|Nakano}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Petite_Suite_for_Flute_and_Piano_-_FLUTE_PART.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_Petite_Suite_for_Flute_and_Piano_-_FLUTE_PART.pdf\",\n    \"description\": \"Flute Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute and Piano (Nakano)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Yukio Nakano\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Yukio|Nakano}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Petite_Suite_for_Oboe_and_Piano_-_FULL_SCORE.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_Petite_Suite_for_Oboe_and_Piano_-_FULL_SCORE.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe and Piano (Nakano)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Yukio Nakano\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Yukio|Nakano}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Petite_Suite_for_Oboe_and_Piano_-_OBOE_PART.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_Petite_Suite_for_Oboe_and_Piano_-_OBOE_PART.pdf\",\n    \"description\": \"Oboe Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Oboe and Piano (Nakano)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Yukio Nakano\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Yukio|Nakano}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-PMLUS00820-pianos12score.pdf\",\n    \"file_name\": \"PMLP11272-PMLUS00820-pianos12score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Büsser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|A. Durand & Fils|Paris||1908||D. & F. 7153}}\",\n    \"image_type\": \"\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henri|Büsser|1872|1973}}\",\n    \"misc_notes\": \"Originally submitted by [[User:Daphnis|Daphnis]] on 4 September 2011.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Claude_Debussy_Petite_Suite_A_Clarinet.pdf\",\n    \"file_name\": \"PMLP11272-Claude Debussy Petite Suite A Clarinet.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Clarinets (Brablec)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Vladimir Brablec, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Vladimir|Brablec||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Debussy-Durand_-_L.65_-_Petite_Suite_(piano_solo).pdf\",\n    \"file_name\": \"Debussy-Durand_-_L.65_-_Petite_Suite_(piano_solo).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Durand)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6679, 6792, 6663, 6791}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Durand|1865|1928}}\",\n    \"misc_notes\": \"{{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Petite_Suite_piano_seul.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_Petite_Suite_piano_seul.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Durand)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6679, 6792, 6663, 6791}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Durand|1865|1928}}\",\n    \"misc_notes\": \"{{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_-_Petite_suite.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_-_Petite_suite.pdf\",\n    \"description\": \"Nos.1, 3-4\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Clarinet (Brablec)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Vladimir Brablec, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Vladimir|Brablec||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_suite.pdf\",\n    \"file_name\": \"PMLP11272-Petite_suite.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Strings (Dournes)\",\n    \"licence\": \"Public Domain (dedicated)\",\n    \"publisher_information\": \"Arthur Dournes, 2024.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arthur|Dournes|2009|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Claude_Debussy_Harp.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Claude_Debussy_Harp.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Flute, Harp and Viola (Pacamah)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Pacamah\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Pacamah|||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Claude_Debussy_Flute.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Claude_Debussy_Flute.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Flute, Harp and Viola (Pacamah)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Pacamah\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Pacamah|||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Petite_Suite_-_Claude_Debussy_Viola.pdf\",\n    \"file_name\": \"PMLP11272-Petite_Suite_-_Claude_Debussy_Viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Flute, Harp and Viola (Pacamah)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Pacamah\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Pacamah|||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-DebussyChoisnel_Bateau_Piano.pdf\",\n    \"file_name\": \"PMLP11272-DebussyChoisnel_Bateau_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Violin and Piano (Choisnel)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6742}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaston|Choisnel|1857|1921}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-DebussyChoisnel_Bateau_Violin.pdf\",\n    \"file_name\": \"PMLP11272-DebussyChoisnel_Bateau_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Violin and Piano (Choisnel)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6742}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaston|Choisnel|1857|1921}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-158c-Debussy-PetiteSuite-Cello-Piano-1-EnBateau.pdf\",\n    \"file_name\": \"PMLP11272-158c-Debussy-PetiteSuite-Cello-Piano-1-EnBateau.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Cello and Piano (Gurt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1909||D. & F. 7280}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean Jacques Antoine|Gurt|1869|1946}}\",\n    \"misc_notes\": \"Piano Part by Gaston Choisnel (Plate D. & F. 6742)\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-En_bateau.pdf\",\n    \"file_name\": \"PMLP11272-En_bateau.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Harp (Renié)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||1908||D. & F.7110}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Henriette|Renié|1875|1956}}\",\n    \"misc_notes\": \"{{HarpArch}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy,_Claude-Album_Durand_8246_02_En_Bateau_scan.pdf\",\n    \"file_name\": \"PMLP11272-Debussy,_Claude-Album_Durand_8246_02_En_Bateau_scan.pdf\",\n    \"description\": \"Complete Score (scan)\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Piano (Durand)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6679}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (reissue)\",\n    \"arranger\": \"{{LinkArr|Jacques|Durand|1865|1928}}\",\n    \"misc_notes\": \"{{PiupianissimoScanType}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy,_Claude-Album_Durand_8246_02_En_Bateau_filter.pdf\",\n    \"file_name\": \"PMLP11272-Debussy,_Claude-Album_Durand_8246_02_En_Bateau_filter.pdf\",\n    \"description\": \"Complete Score (filter)\",\n    \"section_path\": \"Arrangements and Transcriptions / En Bateau (No.1) / For Piano (Durand)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6679}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (reissue)\",\n    \"arranger\": \"{{LinkArr|Jacques|Durand|1865|1928}}\",\n    \"misc_notes\": \"{{PiupianissimoScanType}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Roques_Cortege_Piano.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_Roques_Cortege_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Cortège (No.2) / For Violin and Piano (Roques)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 7521}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Léon|Roques|1839|1923}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Roques_Cortege_Violin.pdf\",\n    \"file_name\": \"PMLP11272-Debussy_Roques_Cortege_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Cortège (No.2) / For Violin and Piano (Roques)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 7521}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Léon|Roques|1839|1923}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy_Cortege.PDF\",\n    \"file_name\": \"PMLP11272-Debussy_Cortege.PDF\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Cortège (No.2) / For Cello and Piano (Roques)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|A. Durand & Fils|Paris|1904-10|||Plate D. & F. 7521}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Léon|Roques|1839|1923}}\",\n    \"misc_notes\": \"Complete Score has a Violin Part instead written.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-2024-03-16-11-42-17-01.PDF\",\n    \"file_name\": \"PMLP11272-2024-03-16-11-42-17-01.PDF\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Menuet (No.3) / For Violin and Piano (Choisnel)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6745}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaston|Choisnel|1857|1921}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-DebussyChoisnel_Menuet_Piano.pdf\",\n    \"file_name\": \"PMLP11272-DebussyChoisnel_Menuet_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Menuet (No.3) / For Violin and Piano (Choisnel)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6745}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaston|Choisnel|1857|1921}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-DebussyChoisnel_Menuet_Violin.pdf\",\n    \"file_name\": \"PMLP11272-DebussyChoisnel_Menuet_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Menuet (No.3) / For Violin and Piano (Choisnel)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6745}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaston|Choisnel|1857|1921}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Vc_DEb_arr_Menuet.pdf\",\n    \"file_name\": \"PMLP11272-Vc_DEb_arr_Menuet.pdf\",\n    \"description\": \"Cello Part (color)\",\n    \"section_path\": \"Arrangements and Transcriptions / Menuet (No.3) / For Cello and Piano (Gurt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1909||D. & F. 7279}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean Jacques Antoine|Gurt|1869|1946}}\",\n    \"misc_notes\": \"color scan\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-2024-03-16-11-42-17-01_-_Cello_Part.pdf\",\n    \"file_name\": \"PMLP11272-2024-03-16-11-42-17-01_-_Cello_Part.pdf\",\n    \"description\": \"Cello Part (monochrome)\",\n    \"section_path\": \"Arrangements and Transcriptions / Menuet (No.3) / For Cello and Piano (Gurt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1909||D. & F. 7279}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean Jacques Antoine|Gurt|1869|1946}}\",\n    \"misc_notes\": \"color scan\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy,_Claude-Album_Durand_8246_03_Menuet_scan.pdf\",\n    \"file_name\": \"PMLP11272-Debussy,_Claude-Album_Durand_8246_03_Menuet_scan.pdf\",\n    \"description\": \"Complete Score (scan)\",\n    \"section_path\": \"Arrangements and Transcriptions / Menuet (No.3) / For Piano (Durand)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6663}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (reissue)\",\n    \"arranger\": \"{{LinkArr|Jacques|Durand|1865|1928}}\",\n    \"misc_notes\": \"{{PiupianissimoScanType}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy,_Claude-Album_Durand_8246_03_Menuet_filter.pdf\",\n    \"file_name\": \"PMLP11272-Debussy,_Claude-Album_Durand_8246_03_Menuet_filter.pdf\",\n    \"description\": \"Complete Score (filter)\",\n    \"section_path\": \"Arrangements and Transcriptions / Menuet (No.3) / For Piano (Durand)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1906||D. & F. 6663}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (reissue)\",\n    \"arranger\": \"{{LinkArr|Jacques|Durand|1865|1928}}\",\n    \"misc_notes\": \"{{PiupianissimoScanType}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-debussy_ballet_Violin_1.pdf\",\n    \"file_name\": \"PMLP11272-debussy_ballet_Violin_1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Ballet (No.4) / For 2 Violins, Viola and Cello (Jones)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Steve Jones\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Steve|Jones}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-debussy_ballet_Violin_2.pdf\",\n    \"file_name\": \"PMLP11272-debussy_ballet_Violin_2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Ballet (No.4) / For 2 Violins, Viola and Cello (Jones)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Steve Jones\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Steve|Jones}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-debussy_ballet_Viola.pdf\",\n    \"file_name\": \"PMLP11272-debussy_ballet_Viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / Ballet (No.4) / For 2 Violins, Viola and Cello (Jones)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Steve Jones\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Steve|Jones}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-debussy_ballet_Cello.pdf\",\n    \"file_name\": \"PMLP11272-debussy_ballet_Cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Arrangements and Transcriptions / Ballet (No.4) / For 2 Violins, Viola and Cello (Jones)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Steve Jones\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Steve|Jones}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Gall_Debu_arr_PT.pdf\",\n    \"file_name\": \"PMLP11272-Gall_Debu_arr_PT.pdf\",\n    \"description\": \"Complete Score and Violin/Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Ballet (No.4) / *For Violin or Cello and Piano (Roques)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris|1910|||D. & F. 7522}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Léon|Roques|1839|1923}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.11697.4b9a-39087012068534organ.pdf\",\n    \"file_name\": \"SIBLEY1802.11697.4b9a-39087012068534organ.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Ballet (No.4) / For Organ (Roques)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Durand & Fils|Paris||1911||D. & F. 7999}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Léon|Roques|1839|1923}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Petite_suite,_CD_71_(Debussy,_Claude)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP11272-Debussy-PetiteSuite.pdf\",\n    \"file_name\": \"PMLP11272-Debussy-PetiteSuite.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Ballet (No.4) / For Piano Duet\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|United Music Publishers Ltd.||London|1904|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"unknown\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/debussy-boat.gladmusic",
+    "input": "sources/debussy-boat/debussy-boat.musicxml",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 1 has no end",
+        "track": "track4",
+        "note": 1,
+        "value": 1,
+        "section": "score",
+        "bar": 90,
+        "voice": 2
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "Primo",
+        "measure": 21,
+        "what": "sound dynamics 71.11 disagrees with mf"
+      },
+      {
+        "kind": "dropped",
+        "part": "Primo",
+        "measure": 31,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Primo",
+        "measure": 61,
+        "what": "sound dynamics 71.11 disagrees with mf"
+      },
+      {
+        "kind": "dropped",
+        "part": "Secondo",
+        "measure": 21,
+        "what": "sound dynamics 61.11 disagrees with mf"
+      },
+      {
+        "kind": "dropped",
+        "part": "Secondo",
+        "measure": 31,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Secondo",
+        "measure": 35,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Secondo",
+        "measure": 59,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Secondo",
+        "measure": 61,
+        "what": "sound dynamics 61.11 disagrees with mf"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 1,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 1,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 2,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 2,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 7,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 9,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 13,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 19,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 24,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 24,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 26,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 53,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 53,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 57,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 57,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 77,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 77,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 78,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 78,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 79,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 79,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 81,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 81,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 82,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 82,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 83,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 83,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 84,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 84,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 85,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 85,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 87,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 87,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 89,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 89,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 90,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 90,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Secondo",
+        "measure": 11,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Petite suite — I En bateau · NEEDS REVIEW",
+      "to": "En bateau — Petite suite, I"
+    },
+    { "field": "composer", "from": "Claude Debussy(1862-1918)", "to": "Claude Debussy" }
+  ]
+}

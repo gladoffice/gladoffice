@@ -66,7 +66,9 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
   }
   await sort.click()
   await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
-  await expect(names.first()).toHaveText('Brandenburg Concerto No. 3, BWV 1048 — I')
+  await expect(names.first()).toHaveText(
+    'Air on the G String — Orchestral Suite No. 3, BWV 1068, II',
+  )
   await page.setViewportSize({ width: 1280, height: 900 })
   await sort.click()
   await library.locator('.ml-popover').getByRole('button', { name: 'Length', exact: true }).click()
@@ -102,15 +104,17 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
     await expect(library.locator('.ml-rows > li .ml-col-style').first()).toHaveText(name)
   }
   await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
-  await library.getByRole('searchbox', { name: 'Search music' }).fill('Für Elise')
+  await library.getByRole('searchbox', { name: 'Search music' }).fill('Ode to Joy')
   const row = library.locator('.ml-rows > li')
   await expect(row).toHaveCount(1)
   await expect(row.locator('.ml-col-author')).toHaveText('Ludwig van Beethoven')
   await row
-    .getByRole('button', { name: 'Open a copy of Für Elise, WoO 59 in the music editor' })
+    .getByRole('button', {
+      name: 'Open a copy of Ode to Joy — Symphony No. 9, Op. 125, IV in the music editor',
+    })
     .click()
   const music = await editor(page, 'music')
-  await expect(music.locator('.music-title')).toHaveText('Für Elise, WoO 59')
+  await expect(music.locator('.music-title')).toHaveText('Ode to Joy — Symphony No. 9, Op. 125, IV')
   await expect(music.locator('.music-system-svg .vf-notehead').first()).toBeVisible()
 })
 

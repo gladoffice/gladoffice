@@ -1,0 +1,71 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Well-Tempered Clavier I — Prelude in D minor, BWV 851",
+  "composer": "Johann Sebastian Bach",
+  "composerDeath": "1750-07-28",
+  "firstPublicationYear": 1801,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)",
+      "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian",
+    "composer_death_verified": true,
+    "publication_statement": "1801 - Wien: Hoffmeister & Co., Plate 53 (see also here)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1801,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=538",
+    "license": "public-domain",
+    "edition": "Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-538; Harpsichord, Piano"
+  },
+  "credits": [
+    "Johann Sebastian Bach",
+    "Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-538; Harpsichord, Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=538"
+  ],
+  "sourceRecord": "Well-Tempered Clavier I — Prelude in D minor, BWV 851\nComposer: Johann Sebastian Bach\nComposer dates: 1685-03-21 – 1750-07-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1801; documented publication upper bound: None\nPublication statement: 1801 - Wien: Hoffmeister & Co., Plate 53 (see also here)\nDate recheck: {\"publication_year_or_upper_bound\": 1801, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian), https://imslp.org/wiki/Category:Bach,_Johann_Sebastian\n\nSTATUS: needs review — 4 unexplained importer deviations; source/native comparison 2 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/bach-wtc1-prelude-6/bach-wtc1-prelude-6.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=538\nEdition: Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-538; Harpsichord, Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 26\nMain importer report: import-report.jsonl; all 4 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 3, \"total\": 4, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 2 difference rows / 783 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/bach-wtc1-prelude-6.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 66.000066, \"key\": \"D minor\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"one\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"two\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP173661\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)\nLocal scan: sources/bach-wtc1-prelude-6/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#173661 - 8.87MB, 126 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 78117×⇩ - gus PDF scanned by Unknown gus (2012/1/2) Editor Franz Kroll (1820–1877) Publisher. Info. Bach-Gesellschaft Ausgabe, Band 14 Leipzig: Breitkopf und Härtel, 1866. Plate B.W. XIV. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['173661']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486245322\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier2 Open WTC / Open Goldberg: https://musescore.com/opengoldberg/sets/openwtc\nLicence text: CC0 statement found at project / score; exact machine-readable file not yet retrieved; licence URL: https://musescore.com/opengoldberg/sets/openwtc\nDecision: CC0 project/score statement located; original machine-readable download could not be retrieved; official MuseScore page requires a human verification challenge\nTier3 PDMX: https://musescore.com/score/1179601\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[71]; parts=ハープシーコード\nPer-score licence facts: {\"metadata\": \"./metadata/6/1179601.json\", \"mxl\": \"./mxl/7/47/QmPUSXELhESTXL6w7sutcGdLzD29Q5HPG4c9U7dsFaXBHL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/130840\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[44]; parts=Harp\nPer-score licence facts: {\"metadata\": \"./metadata/5/130840.json\", \"mxl\": \"./mxl/9/34/QmRNMhvq9zZyoSPbzU8HGaeU7grZVKunccmNSwyV6fHQys.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/716816\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[71]; parts=Harp\nPer-score licence facts: {\"metadata\": \"./metadata/0/716816.json\", \"mxl\": \"./mxl/0/39/QmaQCifjNsLJB4kr7xNpVuhZL7fix3mS5bDVVPGfXA4V89.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=538\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/bach-wtc1-prelude-6.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "one", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "two", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "two", "measure": 23, "what": "end moved by 4 ticks" },
+      {
+        "kind": "dropped",
+        "part": "Track 0",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Well-Tempered Clavier I — Prelude in D minor, BWV 851 · NEEDS REVIEW",
+      "to": "Prelude in D minor — The Well-Tempered Clavier I, BWV 851"
+    },
+    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Minuet in G minor, BWV Anh.115 (formerly attributed to Bach)",
+  "composer": "Christian Petzold",
+  "composerDeath": "1733-06-02",
+  "firstPublicationYear": null,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Category:Pezold,_Christian",
+      "https://imslp.org/wiki/Bach-Gesellschaft_Ausgabe"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Pezold,_Christian",
+    "composer_death_verified": true,
+    "publication_statement": "Documented publication no later than 1894; exact first publication year not established in this audit.",
+    "publication_verified": true,
+    "draft_first_publication_year": 1880,
+    "published_by_year": 1894,
+    "publication_evidence": "Mutopia identifies Bach-Gesellschaft as source. IMSLP lists Bach-Gesellschaft volume 43.2, Notebooks for Anna Magdalena Bach, edited by Paul Waldersee, 1894. The bound is inferred from this identified source edition.",
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1894,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76",
+    "license": "public-domain",
+    "edition": "Bach-Gesellschaft; Mutopia Mutopia-2015/08/21-76; Harpsichord, Piano, Clavichord"
+  },
+  "credits": [
+    "Christian Petzold",
+    "Bach-Gesellschaft; Mutopia Mutopia-2015/08/21-76; Harpsichord, Piano, Clavichord",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76"
+  ],
+  "sourceRecord": "Minuet in G minor, BWV Anh.115 (formerly attributed to Bach)\nComposer: Christian Petzold\nComposer dates: 1677 – 1733-06-02\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: None; documented publication upper bound: 1894\nPublication statement: Documented publication no later than 1894; exact first publication year not established in this audit.\nDate recheck: {\"publication_year_or_upper_bound\": 1894, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Category:Pezold,_Christian, https://imslp.org/wiki/Bach-Gesellschaft_Ausgabe\n\nSTATUS: needs review — 5 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/petzold-minuet-gminor/petzold-minuet-gminor.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76\nEdition: Bach-Gesellschaft; Mutopia Mutopia-2015/08/21-76; Harpsichord, Piano, Clavichord\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 32\nMain importer report: import-report.jsonl; all 5 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 4, \"total\": 5, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 199 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/petzold-minuet-gminor.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 140.00014, \"key\": \"G minor\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"one:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"two:\", \"preset\": \"piano\", \"pan\": 0}]\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5896442\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minuet; measures=[33]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5896442.json\", \"mxl\": \"./mxl/14/35/QmWoaHKnaX867pqk9RDKPUYwvNryENh95w78MLJXY1NFc1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6382600\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minuet in G minor; measures=[32, 32]; parts=B♭ Clarinet, Bass Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/7/6382600.json\", \"mxl\": \"./mxl/10/26/QmSj82BENA4ZpnHEn1yqttCb3fQbq2bkYPtLKzFkcrV22T.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/29850\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[18]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/29850.json\", \"mxl\": \"./mxl/10/14/QmSCiwAKoRY8r6EsmBqzJhvdyYTP5EqQnN3gdNAMfELbzw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6261350\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minuet in G Minor; measures=[32]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/6261350.json\", \"mxl\": \"./mxl/9/35/QmRoSjGbegnLzhnjX4MbD1FdbMbMdJK8VBtYLtCYodwryU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2086136\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/2086136.json\", \"mxl\": \"./mxl/9/8/QmR9qkc7iS6jhYcJBamXYEgeaqxPjbsdsTWm5Hh6emgBxe.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5945627\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Menuett in G Moll; measures=[32, 32]; parts=B♭ Clarinet, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/7/5945627.json\", \"mxl\": \"./mxl/4/20/QmeFS9K5sto9zcUP8GwKKfnPqSznGcrmHEGvKLEAxL4eog.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5948367\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minuet in G minor; measures=[32, 32]; parts=Piyano, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/2/5948367.json\", \"mxl\": \"./mxl/4/16/QmeDCWgyh8wyu71Uq2yGEHfVvjP9M696RkeYPk849dynkj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6180412\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Menuet in G; measures=[32]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/6180412.json\", \"mxl\": \"./mxl/4/57/QmeZGCq4yEPgFQahrVwV5AsP1bvLtv8zwaxRhD7tBwPRJH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5907053\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minuet BWV 115; measures=[32]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5907053.json\", \"mxl\": \"./mxl/13/51/QmVWM6wbvpu5KUmBMSMconXZsAM3AAay5LdxCNFzKpQt7g.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5836081\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minueto en Sol Menor - Parte I; measures=[16]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5836081.json\", \"mxl\": \"./mxl/13/19/QmVf6RECC5ZyPeEffyXEZtr1eBi6Ljj99NYNfYJC7iBVsv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5843349\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Minuet in G Minor; measures=[32, 32, 32]; parts=Violín, Violín, Violonchelo\nPer-score licence facts: {\"metadata\": \"./metadata/4/5843349.json\", \"mxl\": \"./mxl/5/20/QmfFt8NAUyy9yKVe1g15zKWHXUrpxovQGxe1b46Q4w4qyW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5515128\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5515128.json\", \"mxl\": \"./mxl/15/17/QmXepnRgJEqgTSxRdxGLQxtF7tWc2b1g3PgV4nU4ExkShH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1619\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/petzold-minuet-gminor.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "one:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "two:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "one:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "two:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Minuet in G minor, BWV Anh.115 (formerly attributed to Bach) · NEEDS REVIEW",
+      "to": "Minuet in G minor, BWV Anh. 115"
+    },
+    { "field": "composer", "from": null, "to": "Christian Petzold" }
+  ]
+}

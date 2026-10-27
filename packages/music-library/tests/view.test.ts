@@ -51,6 +51,22 @@ async function chooseSort(name: string) {
 }
 
 describe('library view', () => {
+  it('searching a famous classical name opens a score with that name first', async () => {
+    const { onOpen } = await mount()
+    const name = 'Air on the G String — Orchestral Suite No. 3, BWV 1068, II'
+    await fireEvent.click(button('Classical masterpieces'))
+    await fireEvent.input(document.querySelector('input[type=search]')!, {
+      target: { value: 'Air on the G String' },
+    })
+    await waitFor(() => expect(rows()).toHaveLength(1))
+    await waitFor(() => expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toBe(name))
+    await fireEvent.click(rows()[0]!.querySelector<HTMLButtonElement>('.ml-open')!)
+    await waitFor(() => expect(onOpen).toHaveBeenCalledOnce())
+    const opened = onOpen.mock.calls[0]![0]
+    expect(opened.name).toBe(name)
+    expect(parseMusicFile(opened.text).meta.title).toBe(name)
+  })
+
   it('All music starts by popularity and Default restores category order', async () => {
     await mount()
     expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toBe('Für Elise, WoO 59')
@@ -149,7 +165,7 @@ describe('library view', () => {
 
   it('translated classical names can be searched and opened after a live language switch', async () => {
     const view = await mount()
-    const id = 'classical-beethoven-fur-elise'
+    const id = 'classical-beethoven-symphony-9-4'
     const piece = catalog.pieces.find((piece) => piece.id === id)!
     for (const lang of ['zh', 'fr', 'es', 'ja', 'ko']) {
       const translations = JSON.parse(
@@ -241,7 +257,7 @@ describe('library view', () => {
     const pieces = catalog.pieces.filter((p) => p.collection === 'classical')
     await waitFor(() => expect(rows().length).toBe(Math.min(60, pieces.length)))
     expect(classical.getAttribute('aria-pressed')).toBe('true')
-    const canon = rows().find((row) => row.textContent?.includes("Pachelbel's Canon"))!
+    const canon = rows().find((row) => row.textContent?.includes('Canon in D'))!
     expect(canon.querySelector('.ml-col-style')!.textContent).toBe('Baroque (c. 1600–1750)')
     expect(canon.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
     expect(canon.querySelector('.ml-source')).toBeNull()
@@ -272,7 +288,7 @@ describe('library view', () => {
     await fireEvent.click(period)
     const expected = catalog.pieces.filter((p) => p.style === 'classical:baroque')
     await waitFor(() => expect(rows()).toHaveLength(Math.min(60, expected.length)))
-    expect(rows().some((row) => row.textContent?.includes("Pachelbel's Canon"))).toBe(true)
+    expect(rows().some((row) => row.textContent?.includes('Canon in D'))).toBe(true)
     expect(
       rows().every(
         (row) => row.querySelector('.ml-col-style')!.textContent === 'Baroque (c. 1600–1750)',
@@ -280,7 +296,7 @@ describe('library view', () => {
     ).toBe(true)
     await fireEvent.click(original)
     await waitFor(() => expect(rows().length).toBeGreaterThan(1))
-    expect(rows().some((row) => row.textContent?.includes("Pachelbel's Canon"))).toBe(false)
+    expect(rows().some((row) => row.textContent?.includes('Canon in D'))).toBe(false)
     expect(
       rows().every(
         (row) => row.querySelector('.ml-col-style')!.textContent === 'Baroque and classical',

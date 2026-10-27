@@ -1,0 +1,662 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Kinderszenen, Op.15 — VII Träumerei",
+  "composer": "Robert Schumann",
+  "composerDeath": "1856-07-29",
+  "firstPublicationYear": 1839,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)",
+      "https://imslp.org/wiki/Category:Schumann,_Robert"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schumann,_Robert",
+    "composer_death_verified": true,
+    "publication_statement": "1839 – Leipzig: Breitkopf und Härtel",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1839,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504",
+    "license": "public-domain",
+    "edition": "Leichte Stucke, 1900; Mutopia Mutopia-2005/12/27-504; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed"
+  },
+  "credits": [
+    "Robert Schumann",
+    "Leichte Stucke, 1900; Mutopia Mutopia-2005/12/27-504; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504"
+  ],
+  "sourceRecord": "Kinderszenen, Op.15 — VII Träumerei\nComposer: Robert Schumann\nComposer dates: 1810-06-08 – 1856-07-29\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1839; documented publication upper bound: None\nPublication statement: 1839 – Leipzig: Breitkopf und Härtel\nDate recheck: {\"publication_year_or_upper_bound\": 1839, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert), https://imslp.org/wiki/Category:Schumann,_Robert\n\nSTATUS: needs review — 116 unexplained importer deviations; source/native comparison 32 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/schumann-traumerei/schumann-traumerei.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504\nEdition: Leichte Stucke, 1900; Mutopia Mutopia-2005/12/27-504; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nProgrammatic LilyPond repeat conversion: {\"tool\": \"LilyPond 2.24.4\", \"method\": \"prefix each score music expression with \\\\unfoldRepeats; no source note text changed\", \"source\": \"sources/schumann-traumerei/mutopia/504/SchumannOp15No07.ly\", \"derived_lilypond\": \"sources/schumann-traumerei/lilypond-unfolded/SchumannOp15No07.ly\", \"midi\": \"sources/schumann-traumerei/lilypond-unfolded/rendered.midi\", \"log\": \"sources/schumann-traumerei/lilypond-unfolded/process.log\", \"documentation\": \"https://lilypond.org/doc/v2.24/Documentation/notation/using-repeats-with-midi\"}\n\nCONVERSION / PLAYBACK\nImported measures: 25\nMain importer report: import-report.jsonl; all 116 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 115, \"total\": 116, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 32 difference rows / 328 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/schumann-traumerei.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"F major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"up:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"down:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP732571\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)\nLocal scan: sources/schumann-traumerei/scan.pdf\nScan download: None\nBibliographic listing: 7. Träumerei *#732571 - 0.32MB, 1 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 660×⇩ - Feduol PDF scanned by US-SVu Feduol (2021/9/17) 8. Am Kamin *#732572 - 0.63MB, 2 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 212×⇩ - Feduol PDF scanned by US-SVu Feduol (2021/9/17) Publisher. Info. Edition de LuxeNew York: Armstrong Music Pub Co., n.d. Copyright Public Domain [tag/del/mrg] Misc. Notes This file is part of the Submission Project. Purchase Javascript is required for this feature.JGINITsearchbars['732571']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/4778176\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Kinderszenen Nos. 7 and 8; measures=[339]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/4778176.json\", \"mxl\": \"./mxl/1/45/QmbT7X3bFmM9tEJYaRAoRP1Gr2B2RSttYS6LU3avyVPYcy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/106874\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21, 21, 21, 21]; parts=Flauta, Oboe, BaccidentalFlat Clarinete, Fagot\nPer-score licence facts: {\"metadata\": \"./metadata/5/106874.json\", \"mxl\": \"./mxl/2/5/Qmc6Z4fa3zQrEbaVCn7EEck3kMXgPnbaFUNLzuivnaHBCa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/650491\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[32]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/650491.json\", \"mxl\": \"./mxl/3/28/QmdkkfuvTVkCwG7ZxqeqzBW11LKiYNPzSECCdx2XCWmgfc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1189536\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[25, 25]; parts=Klavier, Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/0/1189536.json\", \"mxl\": \"./mxl/9/44/QmRtsEZDmeDTM57muWxMPNxfN5b7j8gX9PcEEe2JAUFTCE.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6348202\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Four Hands; measures=[22]; parts=Primo\n\n\n\n\n\n\nSecondo\nPer-score licence facts: {\"metadata\": \"./metadata/6/6348202.json\", \"mxl\": \"./mxl/0/43/QmaSRoKJkWSvr47Ab9QBhAiX78Pqi4dm1MREmWgCrciVga.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5916073\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Träumerei; measures=[25, 25, 25, 25, 25]; parts=Violin I, Violin II, Viola, Violoncello, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/9/5916073.json\", \"mxl\": \"./mxl/15/5/QmX6LYrmyGGKU8MjcNJcsA4Cxp1K6EWX1rSKJioEjfmjKo.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/schumann-traumerei.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 4,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 8, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 8, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 8, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 10,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 10,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 11,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 12,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 14,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 15,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 16,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "up:", "measure": 17, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 17, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 17, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 24,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 1, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 1, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 2, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 2, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 2,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 2, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 4,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 4,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 4,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 5, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 5, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 6, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 6, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 6,
+        "what": "onset moved by 2.75 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 6, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 10,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 12,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 14,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 17, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 17, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 18,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 18,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 18,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 18,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "dropped",
+        "part": "Kinderscenen",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 25,
+        "what": "tempo 19.000004433334368 BPM clamped to 20 BPM"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 25,
+        "what": "tempo 18.00000180000018 BPM clamped to 20 BPM"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 25,
+        "what": "tempo 17.000003683334132 BPM clamped to 20 BPM"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 1,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 1,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 1,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 8,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 9,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 9,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 9,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 9,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 9,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 9,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 16,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 17,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 17,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 17,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 17,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 17,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 17,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 22,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 22,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 22,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 23,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 24,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 25,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 25,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 25,
+        "what": "tempo change mid-bar moved to the bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Kinderscenen",
+        "measure": 25,
+        "what": "multiple tempo changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Kinderszenen, Op.15 — VII Träumerei · NEEDS REVIEW",
+      "to": "Träumerei — Kinderszenen, Op. 15, VII"
+    },
+    { "field": "composer", "from": null, "to": "Robert Schumann" }
+  ]
+}
