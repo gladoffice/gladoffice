@@ -1331,6 +1331,14 @@ h2 {
     gap: 6px;
     padding-inline: 12px;
   }
+  /* the buttons (Copy error details, Dismiss) wrap below a message they would squeeze */
+  .notice {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .notice > span {
+    flex: 1 1 14em;
+  }
   .notice:first-child {
     margin-top: 8px;
   }

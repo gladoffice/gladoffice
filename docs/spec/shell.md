@@ -966,8 +966,9 @@ note stays as written`.
   page flow, so it never covers an editor. An editor's dialogs live inside its frame and
   cannot move out of the way of something the shell draws over the frame; the strip
   shrinks the frame instead. The strip takes at most a quarter of the window's height
-  and scrolls when more notices stack up. Header menus (Language and the others) open
-  over the strip, never under it.
+  and scrolls when more notices stack up; a notice's buttons wrap below its message when
+  they would squeeze it, so a single notice fits whole. Header menus (Language and the
+  others) open over the strip, never under it.
 - Acceptance: `shell notices never cover an editor dialog at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every button of a
   Docs dialog (Font) and a Sheets dialog (Format Cells) is on screen and the point a
