@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Lãng mạn (khoảng 1820–1910)',
   'style_classical:early-20th-century': 'Đầu thế kỷ 20',
   'style_classical:folk-traditional': 'Dân gian và truyền thống',
-  fromPublicDomain: '{composer} · từ bản nhạc thuộc phạm vi công cộng',
   columnName: 'Tên',
   columnStyle: 'Thể loại',
   columnMood: 'Tâm trạng',

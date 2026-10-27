@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Romantiek (ca. 1820–1910)',
   'style_classical:early-20th-century': 'Begin 20e eeuw',
   'style_classical:folk-traditional': 'Volksmuziek en traditionele muziek',
-  fromPublicDomain: '{composer} · uit een partituur in het publiek domein',
   columnName: 'Naam',
   columnStyle: 'Stijl',
   columnMood: 'Sfeer',

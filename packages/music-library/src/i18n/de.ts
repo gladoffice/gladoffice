@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Romantik (ca. 1820–1910)',
   'style_classical:early-20th-century': 'Frühes 20. Jahrhundert',
   'style_classical:folk-traditional': 'Volksmusik und traditionelle Musik',
-  fromPublicDomain: '{composer} · aus einer gemeinfreien Partitur',
   columnName: 'Name',
   columnStyle: 'Stil',
   columnMood: 'Stimmung',

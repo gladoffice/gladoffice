@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Romantyzm (ok. 1820–1910)',
   'style_classical:early-20th-century': 'Początek XX wieku',
   'style_classical:folk-traditional': 'Muzyka ludowa i tradycyjna',
-  fromPublicDomain: '{composer} · z partytury w domenie publicznej',
   columnName: 'Nazwa',
   columnStyle: 'Styl',
   columnMood: 'Nastrój',

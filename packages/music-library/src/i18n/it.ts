@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Romanticismo (ca. 1820–1910)',
   'style_classical:early-20th-century': 'Primo Novecento',
   'style_classical:folk-traditional': 'Musica popolare e tradizionale',
-  fromPublicDomain: '{composer} · da uno spartito di pubblico dominio',
   columnName: 'Nome',
   columnStyle: 'Stile',
   columnMood: 'Atmosfera',

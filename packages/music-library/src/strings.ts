@@ -43,7 +43,6 @@ export const en = {
   'style_classical:romantic': 'Romantic (c. 1820–1910)',
   'style_classical:early-20th-century': 'Early 20th century',
   'style_classical:folk-traditional': 'Folk and traditional',
-  fromPublicDomain: '{composer} · from a public-domain score',
   columnName: 'Name',
   columnStyle: 'Style',
   columnMood: 'Mood',

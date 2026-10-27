@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Romantik (sekitar 1820–1910)',
   'style_classical:early-20th-century': 'Awal abad ke-20',
   'style_classical:folk-traditional': 'Musik rakyat dan tradisional',
-  fromPublicDomain: '{composer} · dari partitur domain publik',
   columnName: 'Nama',
   columnStyle: 'Gaya',
   columnMood: 'Suasana',

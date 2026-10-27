@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'रोमांटिक काल (लगभग 1820–1910)',
   'style_classical:early-20th-century': '20वीं सदी की शुरुआत',
   'style_classical:folk-traditional': 'लोक और पारंपरिक संगीत',
-  fromPublicDomain: '{composer} · सार्वजनिक डोमेन की स्वरलिपि से',
   columnName: 'नाम',
   columnStyle: 'शैली',
   columnMood: 'मूड',

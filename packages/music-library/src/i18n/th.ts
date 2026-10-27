@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'โรแมนติก (ราว ค.ศ. 1820–1910)',
   'style_classical:early-20th-century': 'ต้นคริสต์ศตวรรษที่ 20',
   'style_classical:folk-traditional': 'ดนตรีพื้นบ้านและดนตรีดั้งเดิม',
-  fromPublicDomain: '{composer} · จากโน้ตเพลงที่เป็นสาธารณสมบัติ',
   columnName: 'ชื่อ',
   columnStyle: 'แนวเพลง',
   columnMood: 'อารมณ์',

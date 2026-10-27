@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'العصر الرومانسي (نحو 1820–1910)',
   'style_classical:early-20th-century': 'أوائل القرن العشرين',
   'style_classical:folk-traditional': 'الموسيقى الشعبية والتقليدية',
-  fromPublicDomain: '{composer} · من مدونة موسيقية في الملكية العامة',
   columnName: 'الاسم',
   columnStyle: 'النمط',
   columnMood: 'المزاج',

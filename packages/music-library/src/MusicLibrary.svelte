@@ -574,9 +574,7 @@
                 <span class="ml-name"
                   ><span
                     class="ml-name-text"
-                    title={piece.collection === 'classical'
-                      ? t('fromPublicDomain', { composer: catalog.authors[piece.author] ?? '' })
-                      : name}>{name}</span
+                    title={name}>{name}</span
                   >{#if piece.loop}<span class="ml-loop" title={t('loopTitle')}
                       >{t('loopBadge')}</span
                     >{/if}</span

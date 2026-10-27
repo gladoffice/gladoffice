@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Romantismo (c. 1820–1910)',
   'style_classical:early-20th-century': 'Início do século XX',
   'style_classical:folk-traditional': 'Música folclórica e tradicional',
-  fromPublicDomain: '{composer} · de uma partitura em domínio público',
   columnName: 'Nome',
   columnStyle: 'Estilo',
   columnMood: 'Clima',

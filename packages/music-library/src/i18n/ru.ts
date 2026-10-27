@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Романтизм (ок. 1820–1910)',
   'style_classical:early-20th-century': 'Начало XX века',
   'style_classical:folk-traditional': 'Народная и традиционная музыка',
-  fromPublicDomain: '{composer} · по партитуре из общественного достояния',
   columnName: 'Название',
   columnStyle: 'Стиль',
   columnMood: 'Настроение',

@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'ロマン派（約1820–1910年）',
   'style_classical:early-20th-century': '20世紀初頭',
   'style_classical:folk-traditional': '民俗・伝統音楽',
-  fromPublicDomain: '{composer} · パブリックドメインの楽譜より',
   columnName: '曲名',
   columnStyle: 'ジャンル',
   columnMood: 'ムード',

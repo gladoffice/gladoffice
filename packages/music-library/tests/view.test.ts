@@ -230,7 +230,7 @@ describe('library view', () => {
     )
   })
 
-  it('Classical masterpieces lists the Canon without a source line and keeps its source tooltip', async () => {
+  it('Classical masterpieces lists the Canon without a source line; its name tooltip is the full name', async () => {
     await mount()
     const nav = document.querySelector('nav')!
     const entries = [...nav.querySelectorAll('button')]
@@ -246,9 +246,8 @@ describe('library view', () => {
     expect(canon.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
     expect(canon.querySelector('.ml-source')).toBeNull()
     expect(canon.textContent).not.toContain('public-domain')
-    expect(canon.querySelector('.ml-name-text')!.getAttribute('title')).toBe(
-      'Johann Pachelbel · from a public-domain score',
-    )
+    const canonName = canon.querySelector('.ml-name-text')!
+    expect(canonName.getAttribute('title')).toBe(canonName.textContent)
     // a baroque-style piece composed for the library is not listed
     const baroque = catalog.pieces.find((p) => p.style === 'baroque' && !p.collection)!
     expect(rows().some((row) => row.textContent?.includes(baroque.name))).toBe(false)

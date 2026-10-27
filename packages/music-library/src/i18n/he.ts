@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'התקופה הרומנטית (בערך 1820–1910)',
   'style_classical:early-20th-century': 'ראשית המאה ה־20',
   'style_classical:folk-traditional': 'מוזיקה עממית ומסורתית',
-  fromPublicDomain: '{composer} · מפרטיטורה בנחלת הכלל',
   columnName: 'שם',
   columnStyle: 'סגנון',
   columnMood: 'אווירה',

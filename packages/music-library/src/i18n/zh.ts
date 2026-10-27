@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': '浪漫主义时期（约1820–1910年）',
   'style_classical:early-20th-century': '20世纪初',
   'style_classical:folk-traditional': '民间与传统音乐',
-  fromPublicDomain: '{composer} · 取自公有领域乐谱',
   columnName: '名称',
   columnStyle: '风格',
   columnMood: '情绪',

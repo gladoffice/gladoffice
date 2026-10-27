@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': '낭만주의 시대(약 1820–1910년)',
   'style_classical:early-20th-century': '20세기 초',
   'style_classical:folk-traditional': '민속 및 전통 음악',
-  fromPublicDomain: '{composer} · 퍼블릭 도메인 악보 기반',
   columnName: '이름',
   columnStyle: '스타일',
   columnMood: '분위기',

@@ -269,8 +269,9 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   horizontal row of chips above the list.
 - **Rows:** ▶ preview, the name (a loop badge on loopable pieces), the style, up to three
   mood tags, the length (m:ss), BPM, the author and **Open**. A piece of the Classical
-  masterpieces names its composer in the author column only; its name's native tooltip
-  keeps the public-domain source summary (owner, 2026-10-26). Rows are added 60 at a
+  masterpieces names its composer in the author column only. The name's native tooltip
+  is the full name, so a name cut off by the column can be read on hover; it adds
+  nothing else (owner, 2026-10-27). Rows are added 60 at a
   time as the list scrolls. Header and rows share one desktop column template, including
   fixed widths for length, BPM, author and Open. Numbers align to the inline end with
   tabular numerals; RTL mirrors the columns. The phone's `ml-phone-meta` layout stays.

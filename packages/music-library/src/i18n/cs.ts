@@ -37,7 +37,6 @@ export default {
   'style_classical:romantic': 'Romantismus (cca 1820–1910)',
   'style_classical:early-20th-century': 'Počátek 20. století',
   'style_classical:folk-traditional': 'Lidová a tradiční hudba',
-  fromPublicDomain: '{composer} · z partitury, která je volným dílem',
   columnName: 'Název',
   columnStyle: 'Styl',
   columnMood: 'Nálada',
