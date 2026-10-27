@@ -803,7 +803,12 @@ Auto tracks follow the chord timeline and their effective pattern in each bar:
 - `pad {low}`: one event per chord span, every chord tone at its lowest MIDI pitch at or
   above `low` (the sample: A3 = 57); a span is cut where the pad is silenced.
 - `arp {low, rootLow, order, rate, velocities}`: the tones are the root at or above
-  `rootLow` and the chord tones at or above `low`; one step per `rate` note value, the
+  `rootLow` and the chord tones at or above `low`. A root that lands on a chord tone's
+  pitch moves an octave down, or an octave up when down leaves the track instrument's
+  range, or is left out when both do; so the pool never holds the same pitch twice and
+  every other index keeps its tone (default track, C – G – Am – F: C4 C5 E5 G5, G4 B4
+  D5 G5, A3 A4 C5 E5, F4 A4 C5 F5; before, C and Am started on the same pitch twice).
+  An `order` index past the pool wraps round it. One step per `rate` note value, the
   order restarting at each chord.
 - `bass {low, hits: [{beat, dur, interval}]}`: per chord span the root at or above `low`
   plus `interval` semitones, at `beat` within each bar-long stretch of the span, for hits
@@ -2887,6 +2892,7 @@ Decided by the owner, not built yet:
 - `music ops freeze_track writes the arranger's events and renders bit-identically`
 - `music ops freeze_track rejects off-grid events and bars that differ between passes`
 - `music arrange plays a blended chord as one event`
+- `music arrange arpeggio never plays the same pitch twice in its pool`
 - `music file writes schema 4 for lyrics and blended chords and refuses them in schema 3`
 - `music parse refuses a lyric on a rest, a repeated verse and a blend without a chord`
 - `music clipboard copies a notes range across bars and pastes it over another bar`
