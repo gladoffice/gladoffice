@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
-  import { LIBRARY_ICON } from '@gladoffice/music-library/icon'
+  import { LIBRARY_ICON } from '@gladoffice/ui/music-library-icon'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { onDestroy, untrack } from 'svelte'
   import {

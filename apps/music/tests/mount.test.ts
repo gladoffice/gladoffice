@@ -7,7 +7,7 @@ import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
 import { Player } from '../src/player.svelte'
-import { LIBRARY_ICON } from '@gladoffice/music-library/icon'
+import { LIBRARY_ICON } from '@gladoffice/ui/music-library-icon'
 
 // Keep the real notation; jsdom supplies neither fonts nor canvas text metrics.
 vi.mock('../src/notation', async (original) => ({

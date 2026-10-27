@@ -41,7 +41,7 @@
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
   import { openMusicLibrary } from '../lib/music-library.svelte'
-  import { LIBRARY_ICON } from '@gladoffice/music-library/icon'
+  import { LIBRARY_ICON } from '@gladoffice/ui/music-library-icon'
   import { createNew } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { ui } from '../lib/ui.svelte'
