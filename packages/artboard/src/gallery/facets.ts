@@ -2,7 +2,7 @@
 // Every way to narrow the template catalogue is one facet: how its choices are
 // derived from the catalogue, how a template matches a choice, and what (if
 // anything) a card shows for it. The gallery renders whichever facets the host
-// lists, in that order, so a new "filter by …" is one entry here.
+// lists, so a new "filter by …" is one entry here.
 import type { TemplateMeta } from '../types'
 import { chroma, hue, luminance } from '../utils/color'
 import { catalogLanguages, languageName } from '../utils/lang'
@@ -25,7 +25,6 @@ export interface CardBadge {
   /** tooltip (English) */
   title?: string
   titleParams?: Record<string, string | number>
-  corner: 'start' | 'end'
 }
 
 export interface FacetFilter {
@@ -44,11 +43,11 @@ export interface FacetFilter {
 export interface TemplateFacet {
   id: string
   filter?: FacetFilter
-  /** badges this facet puts on a template card */
+  /** caption items this facet puts on a template card */
   badges?(meta: TemplateMeta): CardBadge[]
 }
 
-/** Which facets a host shows as filters and which as card badges, in order. */
+/** Which facets a host shows as filters and which as card caption items. */
 export interface TemplateView {
   filters: string[]
   badges: string[]
@@ -180,25 +179,23 @@ export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
               raw: true,
               title: 'Made with {author}',
               titleParams: { author: meta.author },
-              corner: 'start',
             },
           ]
         : [],
   },
   pages: {
     id: 'pages',
-    badges: (meta) => [
-      ...(meta.scroll ? [{ text: 'Long page', corner: 'end' as const }] : []),
-      ...((meta.pageCount ?? 1) > 1
-        ? [
-            {
-              text: '{count} pages',
-              params: { count: meta.pageCount ?? 1 },
-              corner: 'end' as const,
-            },
-          ]
-        : []),
-    ],
+    badges: (meta) =>
+      meta.scroll
+        ? [{ text: 'Long page' }]
+        : (meta.pageCount ?? 1) > 1
+          ? [
+              {
+                text: '{count} pages',
+                params: { count: meta.pageCount ?? 1 },
+              },
+            ]
+          : [],
   },
 }
 
@@ -214,11 +211,13 @@ export function filterByFacets(
   return list.filter((meta) => active.every(([filter, value]) => filter!.matches(meta, value)))
 }
 
-/** a card badge's look: on the scrim, in both themes */
+/** Editor panel tile badges: on the scrim, in both themes. */
 export const BADGE_CLASS =
   'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-on-scrim backdrop-blur-sm'
 
-/** The badges a card shows for the host's chosen facets, in that order. */
+/** Caption items for the host's chosen facets, keeping the author last. */
 export function cardBadges(meta: TemplateMeta, ids: string[]): CardBadge[] {
-  return ids.flatMap((id) => TEMPLATE_FACETS[id]?.badges?.(meta) ?? [])
+  return [...ids]
+    .sort((a, b) => Number(a === 'author') - Number(b === 'author'))
+    .flatMap((id) => TEMPLATE_FACETS[id]?.badges?.(meta) ?? [])
 }

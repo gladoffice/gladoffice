@@ -58,13 +58,31 @@ describe('template facets', () => {
     expect(options).toEqual(['all', 'Opus 4.8 xhigh', 'Fable 5 xhigh'])
   })
 
-  it('cards show only the badges the host asks for', () => {
+  it('cards show only the caption facets the host asks for', () => {
     expect(cardBadges(index[0]!, ['author', 'pages']).map((b) => b.text)).toEqual([
-      'Opus 4.8 xhigh',
       '{count} pages',
+      'Opus 4.8 xhigh',
     ])
     expect(cardBadges(index[0]!, ['pages']).map((b) => b.text)).toEqual(['{count} pages'])
     expect(cardBadges(index[2]!, []).length).toBe(0)
     expect(cardBadges(index[2]!, ['pages']).map((b) => b.text)).toEqual(['Long page'])
+  })
+
+  it('card caption items keep the author last and show one page description', () => {
+    expect(cardBadges(index[0]!, DEFAULT_TEMPLATE_VIEW.badges)).toEqual([
+      { text: '{count} pages', params: { count: 6 } },
+      {
+        text: 'Opus 4.8 xhigh',
+        raw: true,
+        title: 'Made with {author}',
+        titleParams: { author: 'Opus 4.8 xhigh' },
+      },
+    ])
+    expect(cardBadges(meta({ scroll: true, pageCount: 7 }), ['pages'])).toEqual([
+      { text: 'Long page' },
+    ])
+    expect(cardBadges(meta({ pageCount: 1 }), ['pages', 'author'])).toEqual([])
+    expect(cardBadges(meta({}), ['pages', 'author'])).toEqual([])
+    expect(cardBadges(index[0]!, ['author']).map((item) => item.text)).toEqual(['Opus 4.8 xhigh'])
   })
 })

@@ -313,9 +313,6 @@
 .gladoffice-artboard .top-1 {
     top: var(--spacing);
   }
-.gladoffice-artboard .top-1\.5 {
-    top: calc(var(--spacing) * 1.5);
-  }
 .gladoffice-artboard .top-1\/2 {
     top: calc(1 / 2 * 100%);
   }
@@ -333,9 +330,6 @@
   }
 .gladoffice-artboard .right-1 {
     right: var(--spacing);
-  }
-.gladoffice-artboard .right-1\.5 {
-    right: calc(var(--spacing) * 1.5);
   }
 .gladoffice-artboard .right-2 {
     right: calc(var(--spacing) * 2);
@@ -366,9 +360,6 @@
   }
 .gladoffice-artboard .left-0\.5 {
     left: calc(var(--spacing) * 0.5);
-  }
-.gladoffice-artboard .left-1\.5 {
-    left: calc(var(--spacing) * 1.5);
   }
 .gladoffice-artboard .left-1\/2 {
     left: calc(1 / 2 * 100%);
@@ -1596,6 +1587,9 @@
   }
 .gladoffice-artboard .text-right {
     text-align: right;
+  }
+.gladoffice-artboard .text-start {
+    text-align: start;
   }
 .gladoffice-artboard .font-mono {
     font-family: var(--font-mono);
