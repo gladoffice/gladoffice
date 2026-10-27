@@ -621,4 +621,48 @@ describe('infer-roles', () => {
     expect(row.role).toBeUndefined()
     expect(row.children.map((c: El) => c.role)).toEqual(['item', 'item', 'item'])
   })
+  it('makes no collection of repeated groups that cannot be items (decoration, pictures, charts)', () => {
+    const g = (id: string, x: number, extra: El) => ({
+      id,
+      type: 'group',
+      x,
+      y: 0,
+      width: 300,
+      height: 200,
+      rotation: 0,
+      opacity: 1,
+      ...extra,
+      children: [text(`${id}-t`, 0, 0, 300, 40, 24, 'Card title')],
+    })
+    const site = {
+      id: 'website-border-test',
+      category: 'website',
+      width: 1440,
+      height: 900,
+      pages: [
+        {
+          id: 'home',
+          elements: [
+            {
+              id: 'band',
+              type: 'group',
+              x: 0,
+              y: 300,
+              width: 1440,
+              height: 200,
+              rotation: 0,
+              opacity: 1,
+              children: [
+                g('border-left', 0, { deco: 'ornament' }),
+                g('chart-a', 400, { role: 'chart' }),
+                g('border-right', 800, { deco: 'ornament' }),
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    const out = applyRoles(site, inferRoles(site))
+    expect(out.pages[0].elements[0].role).not.toBe('collection')
+  })
 })

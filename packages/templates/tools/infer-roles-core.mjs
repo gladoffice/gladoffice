@@ -2426,7 +2426,16 @@ function inferPage(t, page, ctx) {
   for (const node of nodes) {
     if (node.el.type !== 'group') continue
     if (layoutWrapper(node) && insideCollection(node)) continue
-    const kids = (node.el.children ?? []).filter((c) => c.type === 'group')
+    // only groups that can be items: no decoration, no other role
+    const kids = nodes
+      .filter(
+        (n) =>
+          n.parent === node &&
+          n.el.type === 'group' &&
+          n.el.deco === undefined &&
+          [undefined, 'item'].includes(roleOf(n)),
+      )
+      .map((n) => n.el)
     const sig = (g) =>
       g.children
         .map((c) => c.type)
