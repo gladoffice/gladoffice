@@ -378,6 +378,10 @@ tools, never shipped or fetched at run time (packages/templates/IMAGES.md, Cut-o
 The three accepted near-ground cut-outs (g20995, g3032 and g5131, 2026-10-25) use
 the full-size originals, limited to the part each element showed, with cut sides faded
 when away from the page edge; the accepted sample placements are preserved.
+The 424 cut-outs of the near-ground bulk run (2026-10-27, the 433 pages the owner accepted;
+`packages/templates/reports/near-ground-bulk-accepted.json`) are made the same way, on
+picture site 1 (`img1-…-cut.webp`); four were re-encoded more strongly, two of them
+scaled down, to stay within the size limits.
 
 ## Dot's pictures for held templates (package R)
 

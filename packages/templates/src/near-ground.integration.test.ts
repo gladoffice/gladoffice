@@ -57,3 +57,67 @@ describe('accepted near-ground cut-outs', () => {
     },
   )
 })
+
+/** The bulk run's placements the owner accepted (2026-10-27): template, page (from 1),
+ * element id, cut-out and the element's box. */
+const bulk = read('../reports/near-ground-bulk-accepted.json') as [
+  string,
+  number,
+  string,
+  string,
+  number,
+  number,
+  number,
+  number,
+][]
+
+/** the image elements showing `src` anywhere in `node` (pages nest elements in groups and
+ * frames, and opening a template gives elements new ids) */
+const findImages = (node: unknown, src: string, out: ImageElement[] = []): ImageElement[] => {
+  if (!node || typeof node !== 'object') return out
+  const el = node as { src?: unknown; type?: unknown }
+  if (el.type === 'image' && el.src === src) out.push(node as ImageElement)
+  for (const value of Object.values(node)) findImages(value, src, out)
+  return out
+}
+
+describe('accepted near-ground cut-outs of the bulk run', () => {
+  const byTemplate = new Map<string, typeof bulk>()
+  for (const row of bulk) byTemplate.set(row[0], [...(byTemplate.get(row[0]) ?? []), row])
+
+  it('lists the 439 accepted placements on 433 pages of 394 templates', () => {
+    expect(bulk).toHaveLength(439)
+    expect(new Set(bulk.map(([id, page]) => `${id}#${page}`)).size).toBe(433)
+    expect(byTemplate.size).toBe(394)
+  })
+
+  it('opening an accepted near-ground template keeps its cut-out and placement through save and reopen: bulk run', () => {
+    const manifest = read('../assets/manifest.json').assets
+    for (const [id, rows] of byTemplate) {
+      const template = read(`../templates/${id}.json`) as Template
+      const resolved = resolveAssetRefs(template, (name) => `/templates/img/${name}`)
+      const reopened = parseGladOfficeFile(serializeDoc(docFromTemplate(resolved)))
+      for (const [, page, elementId, cut, x, y, width, height] of rows) {
+        const src = `/templates/img/${cut}`
+        const picture = findImages(reopened.pages[page - 1], src).find(
+          (el) => el.x === x && el.y === y,
+        )
+        expect(picture, `${id} p${page} ${elementId}`).toMatchObject({
+          src,
+          x,
+          y,
+          width,
+          height,
+          radius: 0,
+          cropX: 0.5,
+          cropY: 0.5,
+          cropScale: 1,
+        })
+        expect(picture?.mask).toBeUndefined()
+        expect(manifest[cut], cut).toMatchObject({ method: 'cutout' })
+        // img0 is full: every new cut-out lives on picture site 1
+        expect(cut.startsWith('img1-'), cut).toBe(true)
+      }
+    }
+  })
+})

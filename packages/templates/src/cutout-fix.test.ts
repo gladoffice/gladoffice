@@ -5,20 +5,26 @@ import {
   alphaGrid,
   applyEdits,
   assessPlacement,
+  backingsBehind,
   circledEdit,
+  cutoutName,
   cutSides,
   droppedContent,
   editText,
   fadeAlpha,
   flattenPage,
+  hiddenShare,
   lookEdits,
   maskedEdit,
+  nearGroundProblem,
   pictureProblem,
   placementProblem,
   regionCrop,
   ringsAround,
   shapedTagNames,
+  shownPixels,
   sidesToFade,
+  subImage,
 } from '../tools/images/cutout-fix-core.mjs'
 import { deleteAt, setAt } from '../tools/lib/json-text-edit.mjs'
 
@@ -314,6 +320,128 @@ describe('placement', () => {
       /scene/,
     )
     expect(pictureProblem(at({}), 'masked-object', { subject: 'food/bowl', scenes })).toBeNull()
+  })
+})
+
+describe('near-ground', () => {
+  const rect = (over: Record<string, unknown> = {}) =>
+    picture({ radius: 12, naturalAspect: 1.5, ...over })
+  const shape = (id: string, over: Record<string, unknown> = {}): El => ({
+    id,
+    type: 'shape',
+    shapeId: 'rect',
+    x: 100,
+    y: 100,
+    width: 400,
+    height: 400,
+    fill: '#f4efe6',
+    ...over,
+  })
+
+  it('near-ground takes plain rectangular pictures only', () => {
+    const scenes = /^people\//
+    const patterns = /^abstract\//
+    const at = (over: Record<string, unknown>) => ({ el: rect(over), rotated: false })
+    const opts = (subject: string) => ({ subject, scenes, patterns })
+    expect(pictureProblem(at({}), 'near-ground', opts('food/dishes'))).toBeNull()
+    expect(pictureProblem(at({ radius: 'circle' }), 'near-ground', opts(''))).toMatch(/shaped/)
+    expect(pictureProblem(at({ mask: 'blob-1' }), 'near-ground', opts(''))).toMatch(/shaped/)
+    expect(pictureProblem(at({}), 'near-ground', opts('people/portrait'))).toMatch(/scene/)
+    expect(pictureProblem(at({}), 'near-ground', opts('abstract/texture-pattern'))).toMatch(
+      /pattern/,
+    )
+    expect(pictureProblem({ el: rect(), rotated: true }, 'near-ground', opts(''))).toBe('rotated')
+  })
+
+  it('a see-through shape over the picture or text under it is skipped', () => {
+    const problem = (els: El[]) => {
+      const flat = flatOf(template(els))
+      return nearGroundProblem(
+        flat.find((f: { el: El }) => f.el.id === 'pic'),
+        flat,
+      )
+    }
+    expect(problem([rect(), shape('band', { height: 60, fill: '#123456' })])).toBeNull()
+    expect(problem([rect(), shape('scrim', { fill: 'rgba(0,0,0,0.4)' })])).toMatch(/see-through/)
+    expect(problem([rect(), shape('veil', { opacity: 0.5, height: 100 })])).toMatch(/see-through/)
+    expect(
+      problem([rect(), shape('grad', { fill: { type: 'linear', stops: [] }, height: 200 })]),
+    ).toMatch(/see-through/)
+    // a small badge over a corner does not count
+    expect(problem([rect(), shape('dot', { width: 30, height: 30, opacity: 0.5 })])).toBeNull()
+    const text = { id: 'cap', type: 'text', x: 120, y: 300, width: 200, height: 40 }
+    expect(problem([text, rect()])).toMatch(/text cap under/)
+    expect(problem([rect(), text])).toBeNull()
+  })
+
+  it('only the part the element showed is cut out', () => {
+    // a 1500 × 1000 picture in a 400 × 400 box: the middle 1000 × 1000 shows
+    const t = template([rect({ x: 100, y: 100 })])
+    const pic = flatOf(t)[0]
+    expect(shownPixels(pic, 1500, 1000, 1000, 800)).toEqual({
+      x: 250,
+      y: 0,
+      width: 1000,
+      height: 1000,
+    })
+    // the page cuts the box's left 100 px: a quarter of what showed
+    const off = flatOf(template([rect({ x: -100, y: 100 })]))[0]
+    expect(shownPixels(off, 1500, 1000, 1000, 800)).toEqual({
+      x: 500,
+      y: 0,
+      width: 750,
+      height: 1000,
+    })
+    const rgba = new Uint8Array(4 * 4 * 4)
+    for (let i = 0; i < 16; i++) rgba[i * 4] = i
+    const part = subImage(rgba, 4, { x: 1, y: 2, width: 2, height: 2 })
+    expect([...part].filter((_, i) => i % 4 === 0)).toEqual([9, 10, 13, 14])
+  })
+
+  it('a near-ground picture becomes its cut-out inside its old box', () => {
+    const pic = flatOf(template([rect({ borderColor: '#fff', borderWidth: 2 })]))[0]
+    // the shown part is x 250–1250 of 1500; the object's kept box lies inside it
+    const edit = maskedEdit(pic, {
+      name: 'bowl-cut.webp',
+      keep: { x: 450, y: 200, width: 500, height: 600 },
+      imgW: 1500,
+      imgH: 1000,
+      photo: false,
+    })
+    expect(edit.box).toEqual({ x: 180, y: 180, width: 200, height: 240 })
+    expect(edit.set).toMatchObject({ src: 'asset:bowl-cut.webp', radius: 0, cropScale: 1 })
+    expect(edit.unset).toEqual(['borderColor', 'borderWidth'])
+  })
+
+  it("backing rectangles of the picture's size go", () => {
+    const t = template([
+      shape('panel', { x: 0, y: 0, width: 1000, height: 800 }),
+      shape('card', { x: 60, y: 60, width: 480, height: 480 }),
+      shape('back'),
+      shape('echo', { x: 120, y: 120, shapeId: 'rounded-rect' }),
+      shape('named', { role: 'picture' }),
+      shape('dot', { shapeId: 'circle' }),
+      rect(),
+      shape('over'),
+    ])
+    const flat = flatOf(t)
+    const pic = flat.find((f: { el: El }) => f.el.id === 'pic')
+    expect(backingsBehind(pic, flat).map((f: { el: El }) => f.el.id)).toEqual(['back', 'echo'])
+  })
+
+  it('a cut-out name is never taken twice', () => {
+    expect(cutoutName('bowl.webp', new Set())).toBe('bowl-cut.webp')
+    expect(cutoutName('bowl.webp', new Set(['bowl-cut.webp']))).toBe('bowl-cut-2.webp')
+    expect(cutoutName('bowl.png', new Set(['bowl-cut.webp', 'bowl-cut-2.webp']))).toBe(
+      'bowl-cut-3.webp',
+    )
+  })
+
+  it('the object outside the shown part counts as hidden', () => {
+    const alpha = block(10, 0, 0, 10, 4)
+    expect(hiddenShare(alpha, 10, 10, { x: 0, y: 0, width: 10, height: 10 })).toBe(0)
+    expect(hiddenShare(alpha, 10, 10, { x: 0, y: 0, width: 5, height: 10 })).toBe(0.5)
+    expect(hiddenShare(new Uint8Array(100), 10, 10, { x: 0, y: 0, width: 5, height: 5 })).toBe(0)
   })
 })
 
