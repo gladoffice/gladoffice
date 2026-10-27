@@ -32,16 +32,6 @@
 .docs-ribbon-slot:empty {
   display: none;
 }
-.docs-ribbon .gladoffice-file-menu-panel {
-  left: auto;
-  right: auto;
-  inset-inline-start: 0;
-  min-width: min(230px, calc(100vw - 12px));
-  max-width: calc(100vw - 12px);
-  max-height: calc(100vh - 80px);
-  box-sizing: border-box;
-  overflow: auto;
-}
 .docs-ribbon .ribbon-body {
   min-width: 0;
   max-width: 100%;

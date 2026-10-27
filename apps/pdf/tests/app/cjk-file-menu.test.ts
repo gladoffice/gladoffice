@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { readFileSync } from 'node:fs';
-import { compile } from 'svelte/compiler';
 import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
@@ -76,7 +74,6 @@ it('PDF Svelte file controls preserve preference and focus across live language 
 it('PDF file menu uses logical placement in LTR and RTL without changing keyboard routes', async () => {
   await initI18n();
   const originalDir = document.documentElement.dir;
-  const stylesheet = document.createElement('style');
   try {
     for (const [lang, dir] of [
       ['en', 'ltr'],
@@ -88,21 +85,24 @@ it('PDF file menu uses logical placement in LTR and RTL without changing keyboar
       const trigger = within(
         view.container.querySelector<HTMLElement>('.pdf-file-menu')!,
       ).getByRole('button', { name: lang === 'en' ? 'File' : /./ });
+      // jsdom has no layout; the browser matrix checks actual top-layer geometry.
+      trigger.style.direction = dir;
+      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+        left: 400,
+        right: 470,
+        top: 26,
+        bottom: 54,
+        width: 70,
+        height: 28,
+      } as DOMRect);
+      const panel = view.container.querySelector<HTMLElement>('.gladoffice-file-menu-panel')!;
+      Object.defineProperty(panel, 'offsetWidth', { value: 230 });
       fireEvent.click(trigger);
       flushSync();
       const menu = await view.findByRole('menu');
-      // Vitest omits extracted CSS. Apply the real compiled component stylesheet,
-      // scoped to the production wrapper, plus its shared base declarations.
-      const scope = [...view.container.querySelector('.pdf-file-menu')!.classList].find((name) =>
-        name.startsWith('svelte-'),
-      )!;
-      const source = readFileSync('src/web-svelte/PdfFileMenu.svelte', 'utf8');
-      const css = compile(source, { cssHash: () => scope }).css!.code;
-      stylesheet.textContent = readFileSync('../../packages/ui/src/file-menu.css', 'utf8') + css;
-      document.head.append(stylesheet);
-      const style = getComputedStyle(menu);
-      expect(style.left).toBe('auto');
-      expect(style.insetInlineStart).toBe('0px');
+      expect(menu.getAttribute('popover')).toBe('manual');
+      expect(menu.style.left).toBe(dir === 'ltr' ? '400px' : '240px');
+      expect(menu.style.top).toBe('58px');
       const enabled = view
         .getAllByRole('menuitem')
         .filter((item) => !item.hasAttribute('disabled'));
@@ -120,7 +120,6 @@ it('PDF file menu uses logical placement in LTR and RTL without changing keyboar
       await view.unmount();
     }
   } finally {
-    stylesheet.remove();
     document.documentElement.dir = originalDir;
   }
 });

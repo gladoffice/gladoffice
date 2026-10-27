@@ -478,28 +478,6 @@
   outline-offset: 2px;
 }
 
-/* The shared File menu (@gladoffice/ui) in the editor's kind colors. The suite's chrome
-   tokens are not loaded in this frame, so the menu's tokens map onto the theme here,
-   and the trigger outranks the scoped Tailwind reset of button backgrounds. */
-.gladoffice-file-menu {
-  --accent: var(--color-brand-600);
-  --accent-dark: var(--color-brand-700);
-  --surface: var(--color-surface);
-  --text: var(--color-ink-900);
-  --text-dim: var(--color-ink-500);
-  --border: var(--color-ink-100);
-  --hover: var(--color-ink-50);
-  --shadow-menu: 0 12px 32px -8px color-mix(in srgb, var(--ab-shadow) 28%, transparent);
-}
-.gladoffice-file-menu-trigger {
-  background: var(--accent);
-  color: var(--color-on-brand);
-}
-.gladoffice-file-menu-trigger:hover,
-.gladoffice-file-menu-trigger.open {
-  background: var(--accent-dark);
-}
-
 /* Keep both ends of overflowing preview navigation reachable. */
 .template-preview-pages > :first-child {
   margin-inline-start: auto;

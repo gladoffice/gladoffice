@@ -9,5 +9,5 @@ export default defineConfig({
   resolve: { conditions: ['browser'] },
   // a test's first import of a big module (charts, icons, the style picker) is transformed
   // inside the test; on a loaded machine that alone passes the 5 s default
-  test: { testTimeout: 30_000 },
+  test: { setupFiles: ['../ui/tests/setup-popover.ts'], testTimeout: 30_000 },
 })

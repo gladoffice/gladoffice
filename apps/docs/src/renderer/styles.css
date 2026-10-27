@@ -422,7 +422,6 @@ button {
 }
 
 .ribbon-tabs button,
-.ribbon-tabs .file-tab-wrap,
 .ribbon-tabs .qa-btn {
   -webkit-app-region: no-drag;
 }
@@ -488,64 +487,6 @@ html.gladoffice-popover-open .ribbon-tabs {
   height: 2.5px;
   border-radius: 1px;
   background: var(--word-blue);
-}
-
-.ribbon-tab-file {
-  color: var(--docs-on-accent);
-  background: var(--word-blue);
-  border-radius: 4px;
-  padding: 6px 16px;
-  margin-right: 6px;
-}
-
-.ribbon-tab-file:hover,
-.ribbon-tab-file.open {
-  background: var(--word-blue-dark);
-}
-
-.file-tab-wrap {
-  position: relative;
-}
-
-.file-menu {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 0;
-  z-index: 60;
-  min-width: 210px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  box-shadow: var(--docs-shadow-menu);
-  padding: 5px;
-}
-
-.file-menu button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  border: none;
-  background: none;
-  padding: 8px 12px;
-  font-size: 13px;
-  border-radius: 4px;
-  cursor: pointer;
-  color: var(--text);
-}
-
-.file-menu button:hover:not(:disabled) {
-  background: var(--hover);
-}
-
-.file-menu button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.file-menu-key {
-  color: var(--text-dim);
-  font-size: 12px;
 }
 
 .ribbon-tabs-spacer {

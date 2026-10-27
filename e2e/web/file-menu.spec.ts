@@ -19,6 +19,7 @@ const created: { kind: Kind; action: string }[] = [
   { kind: 'slides', action: 'New Slides' },
   { kind: 'code', action: 'New Text' },
   { kind: 'design', action: 'New Design' },
+  { kind: 'music', action: 'New Score' },
 ]
 
 for (const [platform, open, saveAs] of [
@@ -67,3 +68,235 @@ test('File > Open asks for a file from inside an editor', async ({ page }) => {
   await frame.getByRole('menuitem', { name: /^Open…/ }).click()
   expect(await chooser).toBeTruthy()
 })
+
+for (const width of [1280, 768, 390])
+  for (const theme of ['light', 'dark'])
+    for (const direction of ['ltr', 'rtl'])
+      test(`File menus match Docs and stay topmost at ${width}px in ${theme} ${direction}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await fallbackFileApis(page)
+        await page.addInitScript(
+          ({ theme }) => {
+            localStorage.setItem('gladoffice-theme', theme)
+          },
+          { theme },
+        )
+        await page.goto('/')
+        let docsMetrics: unknown
+        let docsEffects: unknown
+        let docsSeparator: unknown
+        // Website & App shares the design frame, with its own kind colour.
+        for (const kind of [
+          'docs',
+          'sheets',
+          'slides',
+          'design',
+          'web',
+          'pdf',
+          'code',
+          'music',
+        ] as const) {
+          await page.getByRole('button', { name: 'GladOffice home' }).click()
+          await page.locator(`.create-card[data-kind="${kind}"]`).click()
+          const frame = await editor(page, kind === 'web' ? 'design' : kind)
+          // Keep the page-editor trigger addressable after Home hides its panel.
+          const trigger = (
+            kind === 'code' || kind === 'music'
+              ? page.locator(`.editor-page[data-editor-kind="${kind}"]`).last()
+              : frame
+          ).locator('.gladoffice-file-menu-trigger')
+          await trigger.evaluate((el, dir) => {
+            el.ownerDocument.documentElement.dir = dir
+            // Docs also carries its language direction on the ribbon itself.
+            for (let ancestor: Element | null = el; ancestor; ancestor = ancestor.parentElement) {
+              if (ancestor.hasAttribute('dir')) ancestor.setAttribute('dir', dir)
+            }
+          }, direction)
+          await expect(trigger).toHaveCSS('direction', direction)
+          if (kind === 'docs')
+            await expect(trigger).toHaveCSS(
+              'background-color',
+              theme === 'light' ? 'rgb(24, 90, 189)' : 'rgb(74, 158, 255)',
+            )
+          await trigger.click()
+          const menu = frame.getByRole('menu', { name: 'File', exact: true })
+          await expect(menu).toBeVisible()
+          // Docs opens immediately; measure the native popover after it is shown.
+          await menu.evaluate(async (el) => {
+            await Promise.all(el.getAnimations().map((animation) => animation.finished))
+          })
+          const result = await menu.evaluate((el) => {
+            const doc = el.ownerDocument
+            const button = el.parentElement!.querySelector('.gladoffice-file-menu-trigger')!
+            const panel = el.getBoundingClientRect()
+            const anchor = button.getBoundingClientRect()
+            const metrics = (element: Element, button = false) => {
+              const style = getComputedStyle(element)
+              const properties = [
+                'display',
+                'appearance',
+                'columnGap',
+                'animationName',
+                'animationDuration',
+                'fontFamily',
+                'fontSize',
+                'fontWeight',
+                'fontStyle',
+                'lineHeight',
+                'letterSpacing',
+                'padding',
+                'margin',
+                'borderWidth',
+                'borderStyle',
+                'borderColor',
+                'borderRadius',
+                'color',
+                'boxSizing',
+                'boxShadow',
+                'transition',
+                'cursor',
+                'textAlign',
+                'outlineWidth',
+                'outlineStyle',
+                'outlineColor',
+                'outlineOffset',
+                'filter',
+                'opacity',
+              ] as const
+              return {
+                ...Object.fromEntries(properties.map((key) => [key, style[key]])),
+                width: element.getBoundingClientRect().width,
+                ...(button ? { height: element.getBoundingClientRect().height } : {}),
+              }
+            }
+            const items = [...el.querySelectorAll('[role^="menuitem"]')]
+            return {
+              topmost: el.contains(
+                doc.elementFromPoint(panel.x + panel.width / 2, panel.y + panel.height / 2),
+              ),
+              corners: [
+                [panel.left + 10, panel.top + 10],
+                [panel.right - 10, panel.bottom - 10],
+              ].every(([x, y]) => el.contains(doc.elementFromPoint(x!, y!))),
+              inViewport:
+                panel.left >= 0 &&
+                panel.right <= doc.defaultView!.innerWidth &&
+                panel.bottom <= doc.defaultView!.innerHeight,
+              gap: panel.top - anchor.bottom,
+              alignment:
+                getComputedStyle(button).direction === 'rtl'
+                  ? panel.right - anchor.right
+                  : panel.left - anchor.left,
+              metrics: {
+                button: metrics(button, true),
+                menu: { ...metrics(el), background: getComputedStyle(el).backgroundColor },
+                item: metrics(items[0]!),
+                itemHeight: items[0]!.getBoundingClientRect().height,
+              },
+              checked: items
+                .filter((item) => item.getAttribute('role') === 'menuitemcheckbox')
+                .map((item) => ({
+                  height: item.getBoundingClientRect().height,
+                  metrics: metrics(item),
+                })),
+              separators: [...el.querySelectorAll('[role="separator"]')].map((item) => ({
+                width: item.getBoundingClientRect().width,
+                height: item.getBoundingClientRect().height,
+                margin: getComputedStyle(item).margin,
+                background: getComputedStyle(item).backgroundColor,
+              })),
+            }
+          })
+          expect(result.topmost, kind).toBe(true)
+          expect(result.corners, kind).toBe(true)
+          expect(result.inViewport, kind).toBe(true)
+          expect(result.gap, kind).toBe(4)
+          expect(result.alignment, kind).toBe(0)
+          if (kind === 'docs') {
+            // Preserve the original Docs appearance, rather than letting the shared
+            // implementation redefine the reference in every editor at once.
+            await expect(trigger).toHaveText('File')
+            await expect(trigger.locator('svg')).toHaveCount(0)
+            await expect(trigger).toHaveCSS(
+              'font-family',
+              '"Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+            )
+            await expect(trigger).toHaveCSS('line-height', 'normal')
+            await expect(trigger).toHaveCSS('padding', '5px 14px')
+            await expect(trigger).toHaveCSS('border-radius', '4px')
+            await expect(trigger).toHaveCSS(
+              'color',
+              theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(30, 30, 30)',
+            )
+            await expect(trigger).toHaveCSS('transition-duration', '0s')
+            await expect(menu).toHaveCSS('width', '230px')
+            await expect(menu).toHaveCSS('border-radius', '8px')
+            await expect(menu).toHaveCSS('transform', 'none')
+            await expect(menu).toHaveCSS('animation-name', 'none')
+            await expect(menu).toHaveCSS('transition-duration', '0s')
+            await expect(menu.getByRole('menuitem').first()).toHaveCSS('column-gap', '24px')
+            await expect(menu.getByRole('menuitem').first()).toHaveCSS('line-height', 'normal')
+            docsMetrics = result.metrics
+            docsSeparator = result.separators[0]
+            expect(docsSeparator).toBeDefined()
+          } else expect(result.metrics, `${kind} matches Docs`).toEqual(docsMetrics)
+          for (const item of result.checked) {
+            expect(item.height, kind).toBe(result.metrics.itemHeight)
+            expect(item.metrics, kind).toEqual(result.metrics.item)
+          }
+          for (const separator of result.separators)
+            expect(separator, `${kind} separator matches Docs`).toEqual(docsSeparator)
+          await page.keyboard.press('End')
+          await expect(menu.locator('button:not(:disabled)').last()).toBeFocused()
+          await page.keyboard.press('Home')
+          await expect(menu.getByRole('menuitem').first()).toBeFocused()
+          await expect(menu.getByRole('menuitem').first()).toHaveCSS('box-shadow', 'none')
+          await page.keyboard.press('Escape')
+          await expect(menu).toHaveCount(0)
+          await expect(trigger).toBeFocused()
+          const effects = () =>
+            trigger.evaluate(async (element) => {
+              await Promise.all(element.getAnimations().map((animation) => animation.finished))
+              const style = getComputedStyle(element)
+              return {
+                filter: style.filter,
+                outline: style.outline,
+                outlineOffset: style.outlineOffset,
+                shadow: style.boxShadow,
+                transition: style.transition,
+                color: style.color,
+                cursor: style.cursor,
+              }
+            })
+          const focusEffect = await effects()
+          if (kind === 'docs') {
+            expect(focusEffect.outline).toContain('auto 1px')
+            expect(focusEffect.outlineOffset).toBe('0px')
+            expect(focusEffect.filter).toBe('none')
+          }
+          await page.keyboard.press('ArrowUp')
+          await expect(menu.locator('button:not(:disabled)').last()).toBeFocused()
+          await page.keyboard.press('Tab')
+          await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+          await expect(trigger).not.toBeFocused()
+          await trigger.hover()
+          const hoverEffect = await effects()
+          if (kind === 'docs')
+            await expect(trigger).toHaveCSS(
+              'background-color',
+              theme === 'light' ? 'rgb(18, 74, 158)' : 'rgb(58, 142, 239)',
+            )
+          await page.mouse.down()
+          const activeEffect = await effects()
+          await page.mouse.up()
+          const buttonEffects = { focus: focusEffect, hover: hoverEffect, active: activeEffect }
+          if (kind === 'docs') docsEffects = buttonEffects
+          else expect(buttonEffects, `${kind} effects match Docs`).toEqual(docsEffects)
+          await expect(menu).toBeVisible()
+          await page.getByRole('button', { name: 'GladOffice home' }).click()
+          await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+          await expect(menu).toHaveCount(0)
+        }
+      })

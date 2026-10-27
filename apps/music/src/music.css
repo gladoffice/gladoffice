@@ -19,9 +19,6 @@
   font-size: var(--text-md);
   position: relative;
 }
-.gladoffice-music .gladoffice-file-menu-trigger {
-  color: var(--music-on-accent);
-}
 .gladoffice-music button,
 .gladoffice-music select,
 .gladoffice-music [role='button'],

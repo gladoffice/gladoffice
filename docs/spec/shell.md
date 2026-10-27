@@ -75,7 +75,8 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
-  and `#18191D` in the dark one. The rule: the base colour is for tiles and graphics with
+  and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
+  text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
   no text on them; text on an accent and the accent as text reach 4.5:1 (WCAG AA) in both
   themes, on panels and on the accent's light tint; thin indicators reach 3:1, so where a
   base colour falls below 3:1 on white the indicator takes the accent shade. Slides' light
@@ -1144,6 +1145,48 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   for a composer selection the user removes, and for every queued selection on New
   chat. A selection used by an accepted Send is not released: "Use last prompt" can
   restore it.
+
+## Shared editor File menu
+
+Owner decision, 2026-10-27: Docs, Sheets, Slides, Design, Website & App, PDF,
+Code & Text and Music use `packages/ui/src/FileMenu.svelte` and its single
+`file-menu.css`. The reference is Docs' File menu
+(`apps/docs/src/web-svelte/DocumentMenu.svelte` and its styles): preserve its original
+look rather than redesigning Docs during unification. Every other editor matches
+Docs' button, menu, item/submenu treatment, states and keyboard behaviour.
+Editor wrappers supply commands only. Only the trigger's background colours vary by editor, through
+`--file-menu-background` and `--file-menu-background-hover`.
+The shared component owns the font, size, padding, radius, border, text colour,
+hover/active/focus effects, transitions, opening and closing motion, positioning,
+menu width, item height, separators, checked items and keyboard behaviour. No editor
+overrides these styles. Menu command lists may differ; there are currently no nested
+File menus, and any future submenu must be implemented in this shared component.
+
+The menu opens in the browser top layer, above the ribbon, formula bar, grid and
+panels, outside ancestor clipping and stacking contexts. It aligns to the trigger's
+inline start with a 4 px gap and stays inside the viewport, scrolling when needed.
+These rules apply at desktop, tablet and phone widths, in both themes and directions.
+Enter, Space or ArrowDown opens at the first enabled item; ArrowUp opens at the last.
+Up/Down wrap past disabled items; Home/End select the first/last enabled item. Escape
+closes and returns focus to File; Tab closes and continues normal focus traversal;
+outside presses, window blur and shell chrome presses close it. Selecting an item
+closes before dispatching its command. As in the Docs reference, the trigger is plain
+text without a caret, the menu opens and closes immediately, and hover/active/focus
+changes have no added motion. The original Docs font stack, natural line heights,
+24 px item gap, theme surface text on the trigger and 230 px menu width are shared.
+While open, the menu keeps its navigation keys even if the editor controller
+programmatically refocuses its own input.
+
+Acceptance:
+
+- `File preserves the Docs plain text trigger and opens its document commands`
+  (`apps/docs/tests/svelte-file-menu.test.ts`).
+- `every editor mounts the shared File menu` (`packages/ui/tests/file-menu.test.ts`).
+- `File keyboard navigation skips disabled items and returns focus to the trigger`
+  (`apps/docs/tests/svelte-file-menu.test.ts`).
+- `File menus match Docs and stay topmost at <width>px in <theme> <direction>`
+  (`e2e/web/file-menu.spec.ts`), covering all eight editor kinds at 1280, 768 and
+  390 px, light/dark and LTR/RTL, including checked items and separators.
 
 ## Acceptance (test names)
 
