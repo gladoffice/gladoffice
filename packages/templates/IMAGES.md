@@ -492,7 +492,7 @@ check per run:
 node tools/images/cutout-fix.mjs --candidates candidates.json \
   --check circled-cutout|masked-object|near-ground --work <dir> [--exclude <list.json>[,<list.json>]] \
   [--alpha-dir <dir>] [--ids a,b] [--limit N] [--model birefnet-general] [--write] [--render] \
-  [--model-only]
+  [--scale 0.25] [--model-only] [--list-only]
 ```
 
 - **Which pictures**: those the report flags with the check, still as scanned (the same
@@ -557,6 +557,10 @@ node tools/images/cutout-fix.mjs --candidates candidates.json \
 - Without `--write` it only plans (`<work>/<check>/plan.json`). `--render` renders each changed
   page before and after at scale 0.25 (a long page around the changed pictures) and writes
   contact sheets of 24 pages, before beside after (`<work>/<check>/sheet-NN.jpg`).
+  `--scale` sets the render scale (0.25 by default; a review page wants about 0.5).
+  `--list-only` stops before the model: it writes the pictures that pass the checks made
+  before the model (`<work>/<check>/eligible.json`: template, category, page, element,
+  picture, its ΔE to the ground, bytes and library subject) and exits.
   `--model-only` stops after the model pass; its results stay in `<work>/alpha` (or
   `--alpha-dir`, which several passes may share: the model's result depends only on the
   picture) and later runs reuse them. Rebuild the picture library afterwards (`node scripts/build-library.mjs`).

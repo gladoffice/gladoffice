@@ -6,7 +6,7 @@
  *   node tools/images/cutout-fix.mjs --candidates <candidates.json>
  *     --check circled-cutout|masked-object|near-ground --work <dir> [--exclude <list.json>[,…]]
  *     [--alpha-dir <dir>] [--ids a,b] [--limit N] [--model birefnet-general]
- *     [--write] [--render] [--model-only]
+ *     [--write] [--render] [--scale 0.25] [--model-only] [--list-only]
  * circled-cutout: a transparent picture loses its circle and shrinks to its object.
  * masked-object:  the picture is cut out (tools/images/cutout.py, as cutout.mjs does) and
  *                 replaces the masked one where the object showed.
@@ -15,7 +15,8 @@
  * The circle checks delete the circle and ellipse shapes around the picture; near-ground the
  * rectangles behind it. Without --write it only plans (<work>/<check>/plan.json,
  * skipped.json); --render renders the changed pages before and after and writes contact
- * sheets of 24 pages; --model-only stops after the model pass (its results are kept in
+ * sheets of 24 pages (--scale sets the render scale); --list-only writes the pictures that
+ * pass the checks made before the model (<work>/<check>/eligible.json) and exits; --model-only stops after the model pass (its results are kept in
  * <work>/alpha, or --alpha-dir, and reused by the next run).
  */
 import { execFileSync } from 'node:child_process'
@@ -111,7 +112,13 @@ for (const page of report.pages) {
     continue
   }
   if (!wanted.has(page.template)) wanted.set(page.template, [])
-  for (const p of pics) wanted.get(page.template).push({ page: page.page, id: p.id, src: p.src })
+  for (const p of pics)
+    wanted.get(page.template).push({
+      page: page.page,
+      id: p.id,
+      src: p.src,
+      de: p.metrics?.groundDeltaE ?? null,
+    })
 }
 const slugs = [...wanted.keys()].sort().slice(0, a.limit ? Number(a.limit) : undefined)
 const skipped = []
@@ -143,12 +150,27 @@ for (const slug of slugs) {
         patterns: PATTERN_SUBJECTS,
       }) ?? (check === 'near-ground' ? nearGroundProblem(pic, flat) : null)
     if (problem) skip(w, problem)
-    else fixes.push({ slug, t, page: w.page, pic, flat, src: w.src })
+    else fixes.push({ slug, t, page: w.page, pic, flat, src: w.src, de: w.de })
   }
 }
 log(
   `${check}: ${fixes.length} pictures in ${slugs.length} templates; ${skipped.length} skipped; ${excluded} pages excluded`,
 )
+if (a['list-only']) {
+  const eligible = fixes.map((f) => ({
+    template: f.slug,
+    category: f.t.category,
+    page: f.page,
+    id: f.pic.el.id,
+    src: f.src,
+    de: f.de,
+    bytes: manifest[f.src]?.bytes ?? null,
+    subject: library[f.src]?.subject ?? '',
+  }))
+  writeFileSync(join(work, 'eligible.json'), `${JSON.stringify(eligible, null, 1)}\n`)
+  writeFileSync(join(work, 'skipped.json'), `${JSON.stringify(skipped, null, 1)}\n`)
+  process.exit(0)
+}
 
 /* ---- 2. pixels: the object's box and alpha for each picture ---- */
 const accepted = [] // { fix, set, unset, box, rings, metrics }
@@ -766,7 +788,7 @@ async function renderAll(side, templateOf) {
         }
       }
     },
-    { deviceScaleFactor: 0.25 },
+    { deviceScaleFactor: a.scale ? Number(a.scale) : 0.25 },
   )
 }
 
