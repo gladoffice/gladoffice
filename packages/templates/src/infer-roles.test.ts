@@ -557,4 +557,68 @@ describe('infer-roles', () => {
       expect(refreshRoles(after, authored)).toBe(after)
     }
   })
+
+  it("leaves an auto layout's role-less row inside an authored collection to the validator", () => {
+    // Dot's websites wrap a collection's items in a role-less auto-layout row; the validator
+    // counts items through such rows, so the row itself must not become a second collection
+    const card = (id: string, x: number) => ({
+      id,
+      type: 'group',
+      role: 'item',
+      x,
+      y: 0,
+      width: 300,
+      height: 200,
+      rotation: 0,
+      opacity: 1,
+      children: [
+        text(`${id}-t`, 0, 0, 300, 40, 24, 'Card title'),
+        text(`${id}-b`, 0, 60, 300, 80, 16, 'A short line of body copy here.'),
+      ],
+    })
+    const site = {
+      id: 'website-cards-row-test',
+      category: 'website',
+      width: 1440,
+      height: 900,
+      pages: [
+        {
+          id: 'home',
+          elements: [
+            {
+              id: 'cards',
+              type: 'group',
+              role: 'collection',
+              x: 90,
+              y: 300,
+              width: 1260,
+              height: 200,
+              rotation: 0,
+              opacity: 1,
+              autoLayout: { direction: 'column', gap: 0 },
+              children: [
+                {
+                  id: 'cards-row',
+                  type: 'group',
+                  x: 0,
+                  y: 0,
+                  width: 1260,
+                  height: 200,
+                  rotation: 0,
+                  opacity: 1,
+                  autoLayout: { direction: 'row', gap: 30 },
+                  children: [card('c0', 0), card('c1', 330), card('c2', 660)],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    const out = applyRoles(site, inferRoles(site))
+    const row = out.pages[0].elements[0].children[0]
+    expect(row.id).toBe('cards-row')
+    expect(row.role).toBeUndefined()
+    expect(row.children.map((c: El) => c.role)).toEqual(['item', 'item', 'item'])
+  })
 })
