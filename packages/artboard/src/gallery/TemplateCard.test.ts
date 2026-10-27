@@ -36,18 +36,52 @@ afterEach(cleanup)
 const { default: TemplateCard } = await import('./TemplateCard.svelte')
 const { setLang } = await import('../i18n')
 
-function renderCard() {
+function renderCard(overrides: Partial<TemplateMeta> = {}, badges?: string[]) {
+  const cardMeta = { ...meta, ...overrides }
   const library: TemplateLibrary = {
-    index: [meta],
-    loadCategory: async () => [meta],
+    index: [cardMeta],
+    loadCategory: async () => [cardMeta],
+    categoryLabel: () => 'Poster',
     load: vi.fn(async () => template),
   }
   const onPreview = vi.fn()
-  render(TemplateCard, { meta, library, onPreview })
-  return { onPreview, library }
+  const result = render(TemplateCard, { meta: cardMeta, library, onPreview, badges })
+  return { onPreview, library, ...result }
 }
 
 describe('TemplateCard', () => {
+  it('shows category, pages and author in a tight caption below a clean preview', async () => {
+    const { onPreview } = renderCard({ author: 'Opus 4.8 xhigh', pageCount: 7 })
+    const card = screen.getByRole('button', { name: 'T' })
+    const caption = card.querySelector('[data-card-caption]')!
+    expect([...caption.children].map((line) => line.textContent?.trim())).toEqual([
+      'T',
+      'Poster · 7 pages · Opus 4.8 xhigh',
+    ])
+    expect(card.querySelector('[data-card-frame]')!.textContent?.trim()).toBe('')
+    expect(card.querySelectorAll('p')).toHaveLength(0)
+    expect(card.getAttribute('title')).toBe('T — Poster')
+    expect(screen.getByTitle('Made with Opus 4.8 xhigh').closest('[data-card-caption]')).toBe(
+      caption,
+    )
+    await fireEvent.click(caption)
+    expect(onPreview).toHaveBeenCalledWith(expect.objectContaining({ pageCount: 7 }))
+  })
+
+  it('caption facets follow the host selection and omit single-page information', async () => {
+    const { rerender } = renderCard({ author: 'Opus 4.8 xhigh', pageCount: 1 })
+    const line = () => screen.getByTestId('template-card').querySelector('[data-card-meta]')!
+    expect(line().textContent?.trim()).toBe('Poster · Opus 4.8 xhigh')
+    await rerender({
+      meta: { ...meta, author: 'Opus 4.8 xhigh', scroll: true, pageCount: 7 },
+      badges: ['pages'],
+    })
+    expect(line().textContent?.trim()).toBe('Poster · Long page')
+    expect(screen.queryByTitle('Made with Opus 4.8 xhigh')).toBeNull()
+    await rerender({ badges: [] })
+    expect(line().textContent?.trim()).toBe('Poster')
+  })
+
   it('at a fixed height takes its width from the template, within limits', () => {
     const library: TemplateLibrary = {
       index: [],
@@ -78,7 +112,7 @@ describe('TemplateCard', () => {
     expect(card.getAttribute('aria-haspopup')).toBe('dialog')
     await fireEvent.click(card)
     expect(onPreview).toHaveBeenCalledWith(meta)
-    // the preview loads the template itself; the card has no caption or button of its own
+    // The preview loads the template itself; the card has no separate edit button.
     expect(library.load).not.toHaveBeenCalled()
     expect(screen.queryByText('Click to edit')).toBeNull()
     expect(card.querySelector('button')).toBeNull()
@@ -86,10 +120,17 @@ describe('TemplateCard', () => {
 
   it('previews from the keyboard', async () => {
     const { onPreview } = renderCard()
-    const card = screen.getByTestId('template-card')
-    await fireEvent.keyDown(card, { key: 'Enter' })
-    await fireEvent.keyDown(card, { key: ' ' })
-    expect(onPreview).toHaveBeenCalledTimes(2)
+    const parentKeydown = vi.fn()
+    window.addEventListener('keydown', parentKeydown)
+    try {
+      const card = screen.getByTestId('template-card')
+      await fireEvent.keyDown(card, { key: 'Enter' })
+      await fireEvent.keyDown(card, { key: ' ' })
+      expect(onPreview).toHaveBeenCalledTimes(2)
+      expect(parentKeydown).not.toHaveBeenCalled()
+    } finally {
+      window.removeEventListener('keydown', parentKeydown)
+    }
   })
 
   it('translated thumbnails: loads the template in the UI language, and again after a switch', async () => {

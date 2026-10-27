@@ -45,6 +45,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Template cards on Home and in the Template library keep previews clear, with two tight lines for the name and category/page/author details, host facet choices, native titles, whole-line ellipsis and RTL alignment; keyboard activation opens only the preview and keeps its shortcuts usable (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [x] Home format bubbles open a filtered file picker or create the card's new document; short taps act, touch/pen long presses explain without acting, with action hints and accessible labels; six English keys await translation (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [x] Sheets saves opened CSV/TSV back in their own format, warns only for lost workbook features, offers XLSX Save As and remembers keeping text; five dialog keys translated into all 19 translated UI languages, with zh-TW generated (owner, 2026-10-27) — spec: docs/spec/editors.md
 

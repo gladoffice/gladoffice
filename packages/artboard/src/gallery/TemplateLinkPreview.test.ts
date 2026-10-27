@@ -30,6 +30,29 @@ afterEach(cleanup)
 const { default: TemplateLinkPreview } = await import('./TemplateLinkPreview.svelte')
 
 describe('TemplateLinkPreview', () => {
+  it('the preview takes focus, keeps Enter usable and returns focus on close', async () => {
+    const trigger = document.createElement('button')
+    document.body.append(trigger)
+    trigger.focus()
+    const onOpen = vi.fn(async () => {})
+    const { unmount } = render(TemplateLinkPreview, {
+      meta,
+      library: { index: [meta], loadCategory: async () => [meta], load: async () => template },
+      onOpen,
+      onClose: vi.fn(),
+    })
+    try {
+      const dialog = screen.getByRole('dialog', { name: 'Linked poster' })
+      expect(document.activeElement).toBe(dialog)
+      await fireEvent.keyDown(dialog, { key: 'Enter' })
+      expect(onOpen).toHaveBeenCalledWith(meta, 'und')
+      unmount()
+      expect(document.activeElement).toBe(trigger)
+    } finally {
+      trigger.remove()
+    }
+  })
+
   it('Use this template opens once on a double click, and again after the host is done', async () => {
     const library: TemplateLibrary = {
       index: [meta],

@@ -154,7 +154,7 @@
 
   /** A card was chosen: its preview, at the template's own address. */
   function showPreview(meta: TemplateMeta): void {
-    // the card keeps the focus under its preview: a key there is the preview's
+    // Keep the current preview while the user acts on it.
     if (linked) return
     history.pushState(null, '', templateLinkRoute(meta.id))
     previewEntry = true

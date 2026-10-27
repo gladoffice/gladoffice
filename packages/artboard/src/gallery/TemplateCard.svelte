@@ -8,7 +8,7 @@
   import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
   import { cachedTemplate, fetchTemplate, templateLang } from './templateCache'
-  import { BADGE_CLASS, DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
+  import { DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
@@ -26,7 +26,7 @@
     library: TemplateLibrary
     /** show the template's preview (the host decides how) */
     onPreview: (meta: TemplateMeta) => void
-    /** facet ids whose badges the card shows (see facets.ts) */
+    /** facet ids whose caption items the card shows (see facets.ts) */
     badges?: string[]
     /**
      * a fixed card height in px (a row of cards); the width follows the template,
@@ -41,6 +41,7 @@
 
   const shown = $derived(cardBadges(meta, badges))
   const badgeText = (badge: CardBadge) => (badge.raw ? badge.text : t(badge.text, badge.params))
+  const separator = ' · '
 
   const loc = $derived(localized(meta, locale.current))
   const category = $derived(t(library.categoryLabel?.(meta.category) ?? meta.category))
@@ -105,11 +106,12 @@
     onkeydown={(e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
+        e.stopPropagation()
         onPreview(meta)
       }
     }}
     data-testid="template-card"
-    class="group block cursor-pointer text-left focus-visible:outline-none {height
+    class="group block min-w-0 cursor-pointer text-start focus-visible:outline-none {height
       ? 'w-max'
       : 'w-full'}"
     title="{loc.name} — {category}"
@@ -145,30 +147,20 @@
             '#ddd'})"
         ></div>
       {/if}
-      {#each ['start', 'end'] as const as corner (corner)}
-        {#if shown.some((badge) => badge.corner === corner)}
-          <span
-            class="pointer-events-none absolute top-1.5 flex gap-1 {corner === 'start'
-              ? 'left-1.5'
-              : 'right-1.5'}"
-          >
-            {#each shown.filter((badge) => badge.corner === corner) as badge (badge.text)}
-              <span
-                class={BADGE_CLASS}
-                title={badge.title ? t(badge.title, badge.titleParams) : undefined}
-                >{badgeText(badge)}</span
-              >
-            {/each}
-          </span>
-        {/if}
-      {/each}
     </div>
     <div
+      data-card-caption
       class="mt-1.5 px-0.5"
       style:max-width={height ? `${Math.round(height * ratio)}px` : undefined}
     >
-      <p class="truncate text-[13px] font-medium text-ink-800">{loc.name}</p>
-      <p class="text-[11px] text-ink-500">{category}</p>
+      <div class="truncate text-[13px] font-medium leading-4 text-ink-800">{loc.name}</div>
+      <div data-card-meta class="mt-0.5 truncate text-[11px] leading-4 text-ink-500">
+        <span dir="auto">{category}</span>{#each shown as badge (badge.text)}{separator}<span
+            dir="auto"
+            title={badge.title ? t(badge.title, badge.titleParams) : undefined}
+            >{badgeText(badge)}</span
+          >{/each}
+      </div>
     </div>
   </div>
 </div>

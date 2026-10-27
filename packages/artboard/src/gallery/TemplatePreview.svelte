@@ -94,10 +94,16 @@
   }}
 >
   <div
+    {@attach (node) => {
+      const before = document.activeElement as HTMLElement | null
+      node.focus()
+      return () => before?.focus()
+    }}
     role="dialog"
+    tabindex="-1"
     aria-modal="true"
     aria-label={loc.name}
-    class="template-preview flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-2xl bg-surface shadow-2xl md:flex-row"
+    class="template-preview flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-2xl bg-surface shadow-2xl outline-none md:flex-row"
   >
     <!-- stage -->
     <div class="template-preview-stage flex min-h-0 flex-1 flex-col bg-ink-100/60 p-4">

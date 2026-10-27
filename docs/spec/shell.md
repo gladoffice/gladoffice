@@ -324,6 +324,24 @@ categories without creating a document` (`apps/web/tests/components/home.test.ts
   newly visible card; individual scroll steps stay below 400 ms.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
+  - **Card captions** (owner decision, 2026-10-27). Home's strip and the Template
+    library keep their previews free of badges. Below each preview, a single-line
+    template name (13px, medium) is followed by one muted 11px line:
+    category · page information · author. Page information is "Long page" for a
+    scrolling template, otherwise "{count} pages" for more than one page; a single
+    page adds nothing. The host's `badges` facet list still chooses which information
+    appears, with the author always last. Reuse the existing translation keys and
+    keep the author's native "Made with {author}" title and the card's title.
+    Each line truncates as a whole with an ellipsis within the card width, with
+    text aligned to the inline start in LTR and RTL. Captions use div/span elements,
+    never paragraphs, with 6px before the name and 2px between lines so dialog
+    paragraph margins cannot spread them out. Acceptance: `shows category, pages
+and author in a tight caption below a clean preview`, `caption facets follow the
+host selection and omit single-page information`
+    (`packages/artboard/src/gallery/TemplateCard.test.ts`), `card caption items keep
+the author last and show one page description`
+    (`packages/artboard/src/gallery/facets.test.ts`), `template captions stay tight
+on Home and in the library in LTR and RTL` (`e2e/web/template-card-caption.spec.ts`).
   - Home and shell navigation links use inline SVG arrows with the other icons' round
     strokes, hidden from screen readers and mirrored in RTL; no text arrow is appended
     to their labels (owner, 2026-10-26). Acceptance: `Home See all uses a decorative SVG
@@ -443,7 +461,13 @@ before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
     template and marked as opening a dialog; it has no hover caption and no separate
     preview button. Clicking it, or Enter or Space on it, opens the template's preview
     (every page, its facts, **Use this template** and **Copy link**); only Use this
-    template opens the template as a new design. A card's preview and a link's preview
+    template opens the template as a new design. The card consumes its activation
+    key so the same Enter cannot also choose Use this template in the new preview.
+    The preview takes keyboard focus while open and returns it when closed;
+    a later Enter in the preview still uses the template. Acceptance: `the preview
+takes focus, keeps Enter usable and returns focus on close`
+    (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
+    A card's preview and a link's preview
     are the same preview. A preview whose template fails to load stops its spinner and
     keeps Use this template enabled: opening it then says it could not open, with Try
     again (Files › Opening, below), instead of leaving a preview that can do nothing.
