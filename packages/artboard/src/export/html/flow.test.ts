@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, AutoLayout, CanvasElement } from '../../types'
 import { setOverride } from '../../layout/breakpoints'
-import { createDocument, createShape, createText } from '../../utils/factory'
+import { createDocument, createImage, createShape, createText } from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
 
 const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
@@ -144,5 +144,60 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toContain(
       '.al-page [data-el-type="text"]:lang(ko),.al-page [data-el-type="text"]:lang(ko) [style*="word-break"]{word-break:keep-all!important;overflow-wrap:anywhere}',
     )
+  })
+})
+
+describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS export)', () => {
+  const PNG = 'data:image/png;base64,iVBORw0KGgo='
+  const pic = (more: object = {}) =>
+    createImage({ id: 'pic', width: 600, height: 400, mask: 'arch', borderWidth: 6, borderColor: '#ff0000', src: PNG, ...more })
+  const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
+  const maskSvg = (v: string) => decodeURIComponent(/url\("data:image\/svg\+xml,([^"]*)"\)/.exec(v)![1]!)
+
+  it('a picture cut to a shape exports its outline as a mask stretched over its box', () => {
+    const d = parse(page(site([pic()])))
+    const clip = d.querySelector<HTMLElement>('[data-el-id="pic"] [data-image-clip]')!
+    expect(clip.style.clipPath).not.toContain('path(')
+    const mask = clip.style.getPropertyValue('mask')
+    expect(mask).toContain('100% 100%')
+    expect(clip.style.getPropertyValue('-webkit-mask')).toBe(mask)
+    const svg = maskSvg(mask)
+    expect(svg).toContain('viewBox="0 0 600 400"')
+    expect(svg).toContain('preserveAspectRatio="none"')
+    expect(svg).toContain('d="M0 400V300A300 300 0 0 1 600 300V400Z"')
+  })
+
+  it("a masked picture's border stretches with the mask and keeps its width", () => {
+    const d = parse(page(site([pic()])))
+    const borders = d.querySelectorAll('[data-el-id="pic"] svg[data-image-border]')
+    expect(borders.length).toBe(1)
+    expect(borders[0]!.getAttribute('preserveAspectRatio')).toBe('none')
+    const path = borders[0]!.querySelector('path')!
+    expect(path.getAttribute('vector-effect')).toBe('non-scaling-stroke')
+    expect(path.getAttribute('stroke-width')).toBe('12')
+  })
+
+  it('a masked picture resized at a breakpoint takes that breakpoint\'s outline', () => {
+    const html = page(site([setOverride(pic(), 'phone', { width: 300, height: 400 })]))
+    const phone = html.slice(html.lastIndexOf('@media (max-width:639.98px){'))
+    const rule = /\[data-el-id="pic"\] \[data-image-clip\]\{([^}]*)\}/.exec(phone)
+    expect(rule).not.toBeNull()
+    const svg = maskSvg(rule![1]!)
+    expect(svg).toContain('viewBox="0 0 300 400"')
+    // the phone's own border drawing, shown only there
+    const d = parse(html)
+    const borders = Array.from(d.querySelectorAll<SVGElement>('[data-el-id="pic"] svg[data-image-border]'))
+    expect(borders.length).toBe(2)
+    const own = borders.find((b) => b.getAttribute('viewBox') === '0 0 300 400')!
+    expect(own.style.display).toBe('none')
+    expect(phone).toMatch(/svg\[data-image-border\]\[data-bp="2"\]\{display:block!important/)
+  })
+
+  it('a masked picture in scaled content keeps its mask', () => {
+    const g = group('art', [pic({ x: 0, y: 0 })], { width: 600, height: 400, scaleContent: true })
+    const d = parse(page(site([g])))
+    const clip = d.querySelector<HTMLElement>('[data-el-id="pic"] [data-image-clip]')!
+    expect(clip.style.clipPath).not.toContain('path(')
+    expect(maskSvg(clip.style.getPropertyValue('mask'))).toContain('viewBox="0 0 600 400"')
   })
 })

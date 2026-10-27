@@ -3105,6 +3105,8 @@ and distance and angle`, `a perspective shadow draws a transformed silhouette`.
   the shape's silhouette and an inner one is cast inside the shape, as for shapes.
   Selection and handles stay on the box. The SVG export clips the picture to the same
   path and draws the border and shadows the same way.
+  The responsive web export, where CSS resizes the box, clips with the outline as a
+  stretched CSS mask instead (docs/spec/auto-layout.md, CSS export).
 - **The Crop to shape menu** (picture toolbar, beside Radius; replaces the Circle crop
   button): None (a rectangle), then a curated grid of shape thumbnails (`MASKS` in
   `utils/mask.ts`): rounded rectangle and circle (written as `radius`), squircle, pill,
