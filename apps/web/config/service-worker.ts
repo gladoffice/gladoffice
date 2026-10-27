@@ -84,8 +84,9 @@ async function warnCacheUnavailable() {
 }
 // A response cut mid-body fails its cache write too, and nothing is stored: that is the
 // network, not the cache, and the page reports it (docs/spec/quality.md, Bad networks).
+// Firefox rejects with a bare network error code (NS_ERROR_NET_PARTIAL_TRANSFER).
 function cacheWriteFailed(error) {
-  if (error && ['TypeError', 'NetworkError', 'AbortError'].includes(error.name)) return;
+  if (error && (['TypeError', 'NetworkError', 'AbortError'].includes(error.name) || /^NS_ERROR_(?:NET_|OFFLINE$|ABORT$)/.test(error.name))) return;
   return warnCacheUnavailable();
 }
 // Templates: stale-while-revalidate, a cached copy answers at once (offline too) and the
