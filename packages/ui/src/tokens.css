@@ -104,6 +104,10 @@ html {
   --success-bg: #eaf7ef;
   --success-border: #c8e8d4;
   --warning: #92400e;
+  /* Home's library count buttons light up in vivid yellow on hover. */
+  --count-highlight: #ffd60a;
+  --count-highlight-sheen: #fff6b8;
+  --count-highlight-on: #1c1917;
   /* PDF viewing controls and overlays; never saved into the document. */
   --pdf-search-hit: rgb(250 204 21 / 40%);
   --pdf-search-hit-active: rgb(249 115 22 / 45%);
@@ -246,6 +250,9 @@ html {
   --success-bg: #20342a;
   --success-border: #33543f;
   --warning: #fbbf24;
+  --count-highlight: #ffd60a;
+  --count-highlight-sheen: #fff3a0;
+  --count-highlight-on: #1c1917;
   --pdf-search-hit: rgb(250 204 21 / 48%);
   --pdf-search-hit-active: rgb(251 146 60 / 45%);
   --pdf-search-hit-outline: #fb923c;
@@ -343,6 +350,9 @@ html {
     --success-bg: #20342a;
     --success-border: #33543f;
     --warning: #fbbf24;
+    --count-highlight: #ffd60a;
+    --count-highlight-sheen: #fff3a0;
+    --count-highlight-on: #1c1917;
     --pdf-search-hit: rgb(250 204 21 / 48%);
     --pdf-search-hit-active: rgb(251 146 60 / 45%);
     --pdf-search-hit-outline: #fb923c;
