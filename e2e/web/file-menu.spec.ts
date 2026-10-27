@@ -228,9 +228,11 @@ for (const width of [1280, 768, 390])
             // implementation redefine the reference in every editor at once.
             await expect(trigger).toHaveText('File')
             await expect(trigger.locator('svg')).toHaveCount(0)
-            await expect(trigger).toHaveCSS(
-              'font-family',
-              '"Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+            // WebKit serialises family names without quotes
+            expect(
+              (await trigger.evaluate((el) => getComputedStyle(el).fontFamily)).replace(/"/g, ''),
+            ).toBe(
+              'Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif',
             )
             await expect(trigger).toHaveCSS('line-height', 'normal')
             await expect(trigger).toHaveCSS('padding', '5px 14px')
@@ -281,7 +283,8 @@ for (const width of [1280, 768, 390])
             })
           const focusEffect = await effects()
           if (kind === 'docs') {
-            expect(focusEffect.outline).toContain('auto 1px')
+            // the browser's own focus ring (Chromium: auto 1px; WebKit: 3px auto)
+            expect(focusEffect.outline).toMatch(/\bauto\b/)
             expect(focusEffect.outlineOffset).toBe('0px')
             expect(focusEffect.filter).toBe('none')
           }

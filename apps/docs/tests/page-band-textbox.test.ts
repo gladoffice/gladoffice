@@ -29,6 +29,27 @@ function render(box: TextboxDisplay): HTMLElement {
   return DOMSerializer.renderSpec(document, spec).dom as HTMLElement
 }
 
+/** The band's style attribute as the node's DOM spec writes it */
+function bandStyle(box: TextboxDisplay): string {
+  const node = editor.schema.nodes.docProtected.create({
+    blockType: 'passthrough',
+    label: 'Textbox',
+    textboxes: [box],
+  })
+  const find = (spec: unknown): string | undefined => {
+    if (!Array.isArray(spec)) return undefined
+    const attrs = spec[1] as { class?: string; style?: string } | undefined
+    if (attrs && typeof attrs === 'object' && attrs.class === 'doc-textbox-band') return attrs.style
+    for (const child of spec) {
+      const found = find(child)
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+  const spec = editor.schema.nodes.docProtected.spec.toDOM!(node) as unknown
+  return find(Array.isArray(spec) ? spec : (spec as { dom?: unknown }).dom) ?? ''
+}
+
 const card: TextboxDisplay = {
   paras: [],
   widthPx: 300,
@@ -48,7 +69,12 @@ describe('page-band textbox rendering', () => {
     const band = el.querySelector(':scope > .doc-textbox-band') as HTMLElement
     expect(band.style.float).toBe('left')
     expect(band.style.width).toBe('100%')
-    expect(band.style.marginTop).toContain('--tblp-dy')
+    // a downward shift is padding (WebKit places shape-outside without the top margin);
+    // only a negative shift, hanging above the anchor line, is a margin
+    // jsdom drops max()/min() of var(), so read the band's style from the DOM spec
+    const css = bandStyle(card)
+    expect(css).toContain('padding-top:max(0px,var(--tblp-dy,0px))')
+    expect(css).toContain('margin-top:min(0px,var(--tblp-dy,0px))')
     // the box keeps its X inside the band
     expect(band.style.getPropertyValue('--band-x')).toBe('10.0px')
     // the anchor paragraph's own line follows the float in source

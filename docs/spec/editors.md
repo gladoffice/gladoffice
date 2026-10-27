@@ -128,6 +128,13 @@ declares the language of a Chinese, an Arabic and an English document`.
   editor surface. Disposal removes listeners and cancels pending measurement,
   font reflow and diagnostic animation callbacks; a late font-ready promise cannot
   update a closed editor or restart its timers.
+  A page-anchored top-and-bottom text box over the body is a column-wide float in its
+  anchor paragraph, pushed down to the box's page Y by top padding (only a negative
+  shift, a box hanging above its anchor line, uses a negative top margin): WebKit
+  places a float's `shape-outside` without its top margin, so a margin push would let
+  the body text run under the box in Safari. Acceptance: `a page-anchored
+top-and-bottom card over the body keeps its page Y and the text flows around it`
+  (E2E, every browser).
 - **Ribbon.** Preserve Home, Insert, Draw, Design, Layout, References, Review and
   View, plus contextual table, picture, shape and header/footer tools. Use the
   shared File menu and existing translated labels. Controls operate on the active

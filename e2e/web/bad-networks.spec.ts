@@ -294,8 +294,29 @@ test.describe('a download cut half-way', () => {
     page,
   }) => {
     await controlledShell(page)
+    // The preview (and the gallery's cards) load the template at full speed; Use then
+    // downloads it again for the editor, slowly, with no copy left in the caches.
+    await page
+      .locator('.templates-section')
+      .getByRole('button', { name: 'Website', exact: true })
+      .click()
+    await page
+      .getByRole('dialog', { name: 'Template library' })
+      .getByTestId('template-card')
+      .first()
+      .click()
+    const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
+    await expect(use).toBeEnabled({ timeout: 60_000 })
+    await page.evaluate(async () => {
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name)
+        for (const request of await cache.keys())
+          if (/\/templates\/[^/]+\.json$/.test(new URL(request.url).pathname))
+            await cache.delete(request)
+      }
+    })
     net.slow = [{ test: templateFile, rate: 2_000 }]
-    await openWebsiteTemplate(page)
+    await use.click()
     await expect.poll(() => net.sendingNow(templateFile, 1_000), { timeout: 60_000 }).toBe(true)
     net.goDown()
     const failure = failurePanel(page)

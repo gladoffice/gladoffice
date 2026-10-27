@@ -200,6 +200,11 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
           }),
         )
     })
+    // the code the page fetches from here on, all through the worker
+    const code = new Set<string>()
+    page.on('requestfinished', (request) => {
+      if (/\/assets\/[^/]+\.js$/.test(new URL(request.url()).pathname)) code.add(request.url())
+    })
     await openCategory(page)
     await searchPosters(page)
     const count = await gallery(page).getByTestId('template-count').textContent()
@@ -216,6 +221,17 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
             )
           },
           lexiconPaths('海报', ['zh']),
+        ),
+      )
+      .toBe(true)
+    // the gallery's own code may still be on its way (WebKit fetches the cards' renderer
+    // late): the category is loaded once nothing is in flight and the worker kept it
+    await page.waitForLoadState('networkidle')
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async (urls) => (await Promise.all(urls.map((url) => caches.match(url)))).every(Boolean),
+          [...code],
         ),
       )
       .toBe(true)

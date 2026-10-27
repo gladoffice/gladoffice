@@ -4351,7 +4351,10 @@ function pageBandBoxSpec(box: TextboxDisplay): DomSpec {
     {
       class: 'doc-textbox-band',
       style:
-        'float:left;width:100%;margin-top:var(--tblp-dy,0px);' +
+        // the downward push is padding: WebKit places shape-outside without the top
+        // margin, so a margin push lets the text run under the box in Safari
+        'float:left;width:100%;padding-top:max(0px,var(--tblp-dy,0px));' +
+        'margin-top:min(0px,var(--tblp-dy,0px));' +
         'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)' +
         (Math.abs(x) >= 0.05 ? `;--band-x:${x.toFixed(1)}px` : ''),
     },
