@@ -25,9 +25,6 @@ export default {
   exportSvg: 'Partituurafbeelding (SVG)…',
   exportPng: 'Partituurafbeelding (PNG)…',
   exportAccompaniment: 'Begeleidingssporen opnemen',
-  flacUnavailable: 'Deze browser kan de FLAC-encoder niet uitvoeren. Kies WAV.',
-  opusUnavailable: 'Deze browser kan Ogg Opus niet coderen. Kies MP3 of WAV.',
-  mp3Unavailable: 'Deze browser kan de MP3-encoder niet uitvoeren. Kies WAV.',
   importFailed:
     'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML- of MIDI-bestand.',
   exportFailed: 'Kan dit nummer niet exporteren: {reason}. Probeer een ander exportformaat.',

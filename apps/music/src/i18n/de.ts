@@ -25,12 +25,6 @@ export default {
   exportSvg: 'Partiturbild (SVG)…',
   exportPng: 'Partiturbild (PNG)…',
   exportAccompaniment: 'Begleitspuren einbeziehen',
-  flacUnavailable:
-    'Dieser Browser kann den FLAC-Encoder nicht ausführen. Wählen Sie stattdessen WAV.',
-  opusUnavailable:
-    'Dieser Browser kann nicht in Ogg Opus kodieren. Wählen Sie stattdessen MP3 oder WAV.',
-  mp3Unavailable:
-    'Dieser Browser kann den MP3-Encoder nicht ausführen. Wählen Sie stattdessen WAV.',
   importFailed:
     '„{name}“ konnte nicht importiert werden: {reason}. Versuchen Sie eine andere MusicXML- oder MIDI-Datei.',
   exportFailed:

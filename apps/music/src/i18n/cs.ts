@@ -25,9 +25,6 @@ export default {
   exportSvg: 'Obrázek partitury (SVG)…',
   exportPng: 'Obrázek partitury (PNG)…',
   exportAccompaniment: 'Zahrnout doprovodné stopy',
-  flacUnavailable: 'Tento prohlížeč nemůže spustit kodér FLAC. Zvolte WAV.',
-  opusUnavailable: 'Tento prohlížeč nepodporuje kódování Ogg Opus. Zvolte MP3 nebo WAV.',
-  mp3Unavailable: 'Tento prohlížeč nemůže spustit kodér MP3. Zvolte WAV.',
   importFailed:
     'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML nebo MIDI.',
   exportFailed: 'Tuto skladbu se nepodařilo exportovat: {reason}. Zkuste jiný formát exportu.',

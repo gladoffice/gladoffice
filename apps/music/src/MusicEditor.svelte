@@ -892,15 +892,7 @@
     onkeyup={() =>
       editor.querySelector<HTMLElement>('.music-score')!.focus({ preventScroll: true })}></textarea>
   <div class="music-toolbar">
-    <div
-      title={[
-        MP3_EXPORT_ENABLED && !audioFormats.includes('mp3') ? t('mp3Unavailable') : '',
-        !audioFormats.includes('ogg') ? t('opusUnavailable') : '',
-        !audioFormats.includes('flac') ? t('flacUnavailable') : '',
-      ]
-        .filter(Boolean)
-        .join(' ') || undefined}
-    >
+    <div>
       <FileMenu
         {lang}
         {onOpen}
@@ -914,29 +906,19 @@
           { label: t('exportAbc'), onSelect: () => void onExport('abc') },
           { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
           { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
-          ...(MP3_EXPORT_ENABLED
-            ? [
-                {
-                  label: t('exportMp3'),
-                  disabled: !audioFormats.includes('mp3'),
-                  onSelect: () => void onExport('mp3'),
-                },
-              ]
+          // a compressed format this browser cannot encode is left out (owner, 2026-10-27)
+          ...(MP3_EXPORT_ENABLED && audioFormats.includes('mp3')
+            ? [{ label: t('exportMp3'), onSelect: () => void onExport('mp3') }]
             : []),
-          {
-            label: t('exportOgg'),
-            disabled: !audioFormats.includes('ogg'),
-            onSelect: () => void onExport('ogg'),
-          },
-          // hidden, not disabled, where the browser has no AAC encoder (Firefox)
+          ...(audioFormats.includes('ogg')
+            ? [{ label: t('exportOgg'), onSelect: () => void onExport('ogg') }]
+            : []),
           ...(audioFormats.includes('m4a')
             ? [{ label: t('exportM4a'), onSelect: () => void onExport('m4a') }]
             : []),
-          {
-            label: t('exportFlac'),
-            disabled: !audioFormats.includes('flac'),
-            onSelect: () => void onExport('flac'),
-          },
+          ...(audioFormats.includes('flac')
+            ? [{ label: t('exportFlac'), onSelect: () => void onExport('flac') }]
+            : []),
           { label: t('exportPdf'), onSelect: () => void onExport('pdf') },
           { label: t('exportSvg'), onSelect: () => void onExport('svg') },
           { label: t('exportPng'), onSelect: () => void onExport('png') },

@@ -24,9 +24,6 @@ export default {
   exportSvg: 'स्वरलिपि छवि (SVG)…',
   exportPng: 'स्वरलिपि छवि (PNG)…',
   exportAccompaniment: 'संगत ट्रैक शामिल करें',
-  flacUnavailable: 'यह ब्राउज़र FLAC एन्कोडर नहीं चला सकता। इसके बजाय WAV चुनें।',
-  opusUnavailable: 'यह ब्राउज़र Ogg Opus में एन्कोड नहीं कर सकता। इसके बजाय MP3 या WAV चुनें।',
-  mp3Unavailable: 'यह ब्राउज़र MP3 एन्कोडर नहीं चला सकता। इसके बजाय WAV चुनें।',
   importFailed:
     '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML या MIDI फ़ाइल आज़माएँ।',
   exportFailed: 'यह गीत निर्यात नहीं किया जा सका: {reason}। कोई दूसरा निर्यात प्रारूप आज़माएँ।',

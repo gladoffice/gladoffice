@@ -322,17 +322,16 @@ it('replaces the score when the host cannot open a new tab and displays export r
   )
 })
 
-it('disables unavailable audio formats with a reason and keeps the example song', async () => {
+it('leaves out audio formats this browser cannot encode and keeps the example song', async () => {
   audio.audioExportFormats.mockResolvedValueOnce([])
   const app = await editor()
   app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
   flushSync()
-  const buttons = [...app.host.querySelectorAll<HTMLButtonElement>('[role=menuitem]')]
-  const ogg = buttons.find((button) => button.textContent?.trim() === 'Ogg (Opus)…')!
-  expect(ogg.disabled).toBe(true)
-  expect(ogg.closest('[title]')?.getAttribute('title')).toContain('WAV')
-  expect(
-    buttons.find((button) => button.textContent?.trim() === 'FLAC (lossless)…')!.disabled,
-  ).toBe(true)
-  expect(buttons.find((button) => button.textContent?.trim() === en.openExample)).toBeDefined()
+  const labels = [...app.host.querySelectorAll<HTMLButtonElement>('[role=menuitem]')].map(
+    (button) => button.textContent?.trim(),
+  )
+  expect(labels).not.toContain('Ogg (Opus)…')
+  expect(labels).not.toContain('FLAC (lossless)…')
+  expect(app.host.querySelector('.music-toolbar [title*="WAV"]')).toBeNull()
+  expect(labels).toContain(en.openExample)
 })

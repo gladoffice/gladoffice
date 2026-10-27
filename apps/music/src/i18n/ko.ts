@@ -23,9 +23,6 @@ export default {
   exportSvg: '악보 이미지(SVG)…',
   exportPng: '악보 이미지(PNG)…',
   exportAccompaniment: '반주 트랙 포함',
-  flacUnavailable: '이 브라우저에서는 FLAC 인코더를 실행할 수 없습니다. WAV를 선택하세요.',
-  opusUnavailable: '이 브라우저에서는 Ogg Opus로 인코딩할 수 없습니다. MP3 또는 WAV를 선택하세요.',
-  mp3Unavailable: '이 브라우저에서는 MP3 인코더를 실행할 수 없습니다. WAV를 선택하세요.',
   importFailed:
     '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML 또는 MIDI 파일로 다시 시도하세요.',
   exportFailed: '이 곡을 내보낼 수 없습니다: {reason}. 다른 내보내기 형식으로 다시 시도하세요.',

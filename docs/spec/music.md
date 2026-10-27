@@ -1875,8 +1875,9 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 - Both compressed encoders run in a same-origin module Worker, terminated after
   success or failure. PCM is cloned, so export never detaches playback samples.
   Without Worker, compressed export is disabled. MP3 requires WebAssembly;
-  Ogg requires the supported native Opus configuration. Unavailable formats are
-  disabled with a reason in the File menu tooltip. WAV is always the fallback.
+  Ogg requires the supported native Opus configuration. A format this browser cannot
+  encode is left out of the File menu, with no explanation (owner, 2026-10-27). WAV is
+  always the fallback.
 - [AudioEncoder browser data](https://github.com/mdn/browser-compat-data/blob/main/api/AudioEncoder.json)
   lists Chromium 94+, Firefox 130+ and Safari 26+ (checked 2026-10-24). Native
   codec availability still varies; runtime configuration checks decide whether Ogg

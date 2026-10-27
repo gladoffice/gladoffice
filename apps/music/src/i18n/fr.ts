@@ -25,9 +25,6 @@ export default {
   exportSvg: 'Image de la partition (SVG)…',
   exportPng: 'Image de la partition (PNG)…',
   exportAccompaniment: 'Inclure les pistes d’accompagnement',
-  flacUnavailable: 'Ce navigateur ne peut pas exécuter l’encodeur FLAC. Choisissez plutôt WAV.',
-  opusUnavailable: 'Ce navigateur ne peut pas encoder en Ogg Opus. Choisissez plutôt MP3 ou WAV.',
-  mp3Unavailable: 'Ce navigateur ne peut pas exécuter l’encodeur MP3. Choisissez plutôt WAV.',
   importFailed:
     'Impossible d’importer « {name} » : {reason}. Essayez un autre fichier MusicXML ou MIDI.',
   exportFailed:

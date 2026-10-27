@@ -25,9 +25,6 @@ export default {
   exportSvg: 'Imagem da partitura (SVG)…',
   exportPng: 'Imagem da partitura (PNG)…',
   exportAccompaniment: 'Incluir faixas de acompanhamento',
-  flacUnavailable: 'Este navegador não pode executar o codificador FLAC. Escolha WAV.',
-  opusUnavailable: 'Este navegador não pode codificar em Ogg Opus. Escolha MP3 ou WAV.',
-  mp3Unavailable: 'Este navegador não pode executar o codificador MP3. Escolha WAV.',
   importFailed:
     'Não foi possível importar “{name}”: {reason}. Tente outro arquivo MusicXML ou MIDI.',
   exportFailed:

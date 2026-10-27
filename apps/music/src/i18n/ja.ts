@@ -25,10 +25,6 @@ export default {
   exportSvg: '楽譜画像（SVG）…',
   exportPng: '楽譜画像（PNG）…',
   exportAccompaniment: '伴奏トラックを含める',
-  flacUnavailable: 'このブラウザーではFLACエンコーダーを実行できません。WAVを選んでください。',
-  opusUnavailable:
-    'このブラウザーではOgg Opusをエンコードできません。MP3またはWAVを選んでください。',
-  mp3Unavailable: 'このブラウザーではMP3エンコーダーを実行できません。WAVを選んでください。',
   importFailed:
     '「{name}」を読み込めませんでした：{reason}。別のMusicXMLまたはMIDIファイルを試してください。',
   exportFailed: 'この曲を書き出せませんでした：{reason}。別の書き出し形式を試してください。',
