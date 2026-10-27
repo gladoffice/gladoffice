@@ -1304,9 +1304,9 @@ h2 {
   }
 }
 .template-dialog {
-  width: min(1180px, calc(100vw - 32px));
+  width: min(1600px, calc(100vw - 32px));
   max-width: none;
-  height: min(860px, calc(100vh - 48px));
+  height: min(1000px, calc(100vh - 48px));
   padding: 0;
 }
 .template-dialog[open] {

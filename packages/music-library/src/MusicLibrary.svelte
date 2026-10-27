@@ -627,9 +627,9 @@
 
 <style>
   .music-library {
-    width: min(1280px, calc(100vw - 32px));
+    width: min(1600px, calc(100vw - 32px));
     max-width: none;
-    height: min(900px, calc(100dvh - 48px));
+    height: min(1000px, calc(100dvh - 48px));
     max-height: none;
     padding: 0;
     border: 1px solid var(--border);
