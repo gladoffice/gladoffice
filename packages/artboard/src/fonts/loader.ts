@@ -126,6 +126,15 @@ const faceKey = (
     .map((value) => value.replace(/\s/g, '').toLowerCase())
     .join('|')
 
+let retries = 0
+
+/**
+ * An @font-face rule re-declared for retry `n`. Firefox keeps the failed face of an
+ * identical rule, so every src URL gets a fresh fragment, which changes no request.
+ */
+export const retryRule = (cssText: string, n: number) =>
+  cssText.replace(/url\("([^"#]*)(?:#[^"]*)?"\)/g, (_, url: string) => `url("${url}#retry-${n}")`)
+
 /** Re-create failed CSS faces: calling load() on an errored FontFace never retries it. */
 export async function retryDocumentFonts(doc: { pages: Page[] }): Promise<string[]> {
   await fontsSettled()
@@ -151,7 +160,7 @@ export async function retryDocumentFonts(doc: { pages: Page[] }): Promise<string
         unicodeRange: style.getPropertyValue('unicode-range') || 'U+0-10FFFF',
       })
       if (!failed.has(key)) continue
-      const text = rule.cssText
+      const text = retryRule(rule.cssText, ++retries)
       sheet.deleteRule(i)
       sheet.insertRule(text, i)
     }

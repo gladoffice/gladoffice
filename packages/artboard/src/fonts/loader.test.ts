@@ -4,7 +4,7 @@
 import { resetDeviceFonts } from '@gladoffice/fonts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createText } from '../utils/factory'
-import { ensureFont, retryDocumentFonts, unavailableFamilies } from './loader'
+import { ensureFont, retryDocumentFonts, retryRule, unavailableFamilies } from './loader'
 import {
   confirmExportFonts,
   finishDialog,
@@ -110,6 +110,13 @@ describe('export fonts', () => {
     const { fonts, failed, loaded, unused, otherWeight, replacement, inserted } = failedFaces(true)
     expect(await retryDocumentFonts(doc('Lora', 'Inter'))).toEqual([])
     expect(inserted).toHaveBeenCalledTimes(1)
+    // a src of its own, so a browser that keeps one face per identical rule (Firefox)
+    // makes a new face; the fragment changes no request (jsdom drops src from cssText)
+    const rule =
+      '@font-face { font-family: Lora; src: url("/lora.woff2") format("woff2"), url("/lora.woff#retry-1"); }'
+    expect(retryRule(rule, 2)).toBe(
+      '@font-face { font-family: Lora; src: url("/lora.woff2#retry-2") format("woff2"), url("/lora.woff#retry-2"); }',
+    )
     expect(replacement.load).toHaveBeenCalledOnce()
     expect(fonts.has(failed)).toBe(false)
     expect(fonts.has(loaded)).toBe(true)

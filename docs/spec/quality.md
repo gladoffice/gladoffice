@@ -142,7 +142,9 @@ covered: an editor's code, a template, its pictures, a font and the converter.
 - **Nothing half-done is kept.** A response cut mid-body is never stored by the service
   worker, in any of its caches; the next use downloads it again. A cut is a network
   failure, not a cache failure: it never shows "Offline caching is unavailable", which
-  stays for a cache that is full or cannot be opened.
+  stays for a cache that is full or cannot be opened. A cut is told by the cache
+  write's error: `TypeError`, `NetworkError` or `AbortError`, or Firefox's bare
+  network codes (`NS_ERROR_NET_…`, `NS_ERROR_OFFLINE`, `NS_ERROR_ABORT`).
 - **The user is told, in the current language.** An editor whose code did not arrive
   shows the failure panel with "The editor could not load. Check your connection and
   try again." and Try again, never the browser's own error text; a template that did not
@@ -175,7 +177,9 @@ covered: an editor's code, a template, its pictures, a font and the converter.
 - **Export retries failed fonts.** Before Design, Website & App or Slides exports a PDF,
   PNG or JPEG (including Copy image and the workspace export), inspect `document.fonts`
   for failed faces in the document's families and script fallbacks. Re-declare just
-  those CSS faces and load them once more. If any still fail, name the families and ask
+  those CSS faces and load them once more; each re-declared `src` URL carries a new
+  `#retry-N` fragment, since Firefox keeps the failed face of an identical rule (the
+  fragment changes no request). If any still fail, name the families and ask
   the user to check the connection and retry or explicitly export with fallback fonts.
   Cancel leaves the document and export dialog open. The new warning stays English
   until the translation pass.

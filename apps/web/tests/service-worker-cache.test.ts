@@ -332,6 +332,15 @@ describe('service worker across a release', () => {
     expect(assets.entries.size).toBe(0)
     expect(fonts.entries.size).toBe(0)
     expect(next.messages).toEqual([])
+    // Firefox rejects the write with a bare XPCOM error, not a DOMException
+    assets.put = async (_request: Request | string, response: Response) => {
+      await response.arrayBuffer().catch(() => undefined)
+      throw { name: 'NS_ERROR_NET_PARTIAL_TRANSFER', message: '' }
+    }
+    next.network.mockImplementationOnce(async () => cutResponse('basic'))
+    await expect((await next.respond('assets/sheets-NEW2.js'))!.text()).rejects.toThrow()
+    expect(assets.entries.size).toBe(0)
+    expect(next.messages).toEqual([])
     // a cache that is full still says so
     assets.put = async () => {
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')

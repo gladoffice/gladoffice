@@ -98,10 +98,16 @@ function record(page: Page): string[] {
 async function waitForLanguageMenu(page: Page): Promise<void> {
   const list = page.locator('.language-list')
   await expect(list).toBeVisible()
-  // Let the real entrance finish before native-link clicks with scripts disabled.
-  await list.evaluate((element) =>
-    Promise.all(element.getAnimations().map((animation) => animation.finished)),
-  )
+  // Let the real entrance finish before native-link clicks with scripts disabled. Poll:
+  // with scripts disabled, Firefox never settles a page promise such as `finished`.
+  await expect
+    .poll(() =>
+      list.evaluate(
+        (element) =>
+          element.getAnimations().filter((animation) => animation.playState !== 'finished').length,
+      ),
+    )
+    .toBe(0)
 }
 
 const pages = siteLanguages.flatMap((lang) =>

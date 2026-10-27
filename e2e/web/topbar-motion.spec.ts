@@ -91,8 +91,25 @@ for (const { subject, path, javaScriptEnabled } of [
       expect(opened.opacity).toBe(1)
       expect(opened.scale).toBe(1)
 
+      // A browser that cannot transition display (Firefox 153) closes the menu at once.
+      const exitMotion = await popup.evaluate((element) => {
+        const probe = document.createElement('div')
+        probe.style.transition = 'display 1s allow-discrete'
+        element.parentElement!.append(probe)
+        getComputedStyle(probe).display
+        probe.style.display = 'none'
+        const running = probe.getAnimations().length > 0
+        probe.remove()
+        return running
+      })
       if (javaScriptEnabled) await page.keyboard.press('Escape')
       else await button.press('Enter')
+      if (!exitMotion) {
+        await expect(popup).toBeHidden()
+        expect(await popup.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+        await expect(button).toBeFocused()
+        return
+      }
       await expect
         .poll(() => popup.evaluate((element) => element.getAnimations().length))
         .toBeGreaterThanOrEqual(2)
