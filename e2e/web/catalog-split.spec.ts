@@ -200,10 +200,11 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
           }),
         )
     })
-    // what the page fetches from here on goes through the worker
-    const controlledFrom = await page.evaluate(
-      () => performance.getEntriesByType('resource').length,
-    )
+    // the code the page fetches from here on, all through the worker
+    const code = new Set<string>()
+    page.on('requestfinished', (request) => {
+      if (/\/assets\/[^/]+\.js$/.test(new URL(request.url()).pathname)) code.add(request.url())
+    })
     await openCategory(page)
     await searchPosters(page)
     const count = await gallery(page).getByTestId('template-count').textContent()
@@ -228,15 +229,10 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
     await page.waitForLoadState('networkidle')
     await expect
       .poll(() =>
-        page.evaluate(async (from) => {
-          const loaded = performance
-            .getEntriesByType('resource')
-            .slice(from)
-            .map((entry) => entry.name)
-            .filter((url) => /\/assets\/[^/]+\.js$/.test(new URL(url).pathname))
-          const kept = await Promise.all(loaded.map((url) => caches.match(url)))
-          return kept.every(Boolean)
-        }, controlledFrom),
+        page.evaluate(
+          async (urls) => (await Promise.all(urls.map((url) => caches.match(url)))).every(Boolean),
+          [...code],
+        ),
       )
       .toBe(true)
     await stop()
