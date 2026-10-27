@@ -55,7 +55,7 @@ test('Code phone Go to Line moves the caret and closes', async ({ page }) => {
   await expectChromeRegion(panel)
   await inspectControls(panel)
   await panel.locator('input[name="line"]').fill('4')
-  await clickReachable(panel.getByRole('button', { name: 'go', exact: true }))
+  await clickReachable(panel.getByRole('button', { name: 'Go', exact: true }))
   await expect(panel).toBeHidden()
   await expect(code.locator('.code-status')).toContainText('Ln 4, Col 1')
   await expect(code.locator('.cm-content')).toBeFocused()

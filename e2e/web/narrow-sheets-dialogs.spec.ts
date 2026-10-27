@@ -237,7 +237,7 @@ test('Sheets phone tables pivots slicers and timelines remain operable', async (
   await clickReachable(pivot.getByRole('button', { name: 'Create', exact: true }))
   await expect(pivot).toBeHidden()
   // Pivot filter panels use the saved OOXML definitions; reopen the real export.
-  const saved = await saveDownload(page, test.info(), 'phone-pivot.xlsx')
+  const saved = await saveDownload(page, test.info(), 'phone-pivot.xlsx', 'xlsx')
   await dropFile(
     page,
     'Phone pivot.xlsx',

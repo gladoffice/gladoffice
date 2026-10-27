@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Spreadsheet formats beyond xlsx (docs/spec/architecture.md, File formats): xlsm keeps
-// its macros; xls, ods, csv and tsv open as converted workbooks that save as xlsx. On a
-// build with the office converter xls and ods go through it and stay themselves, so
-// xlsx is chosen in Save As (sheets-converter.spec.ts).
+// its macros; xls and ods open as converted workbooks that save as xlsx. On a build with
+// the office converter xls and ods go through it and stay themselves, so xlsx is chosen
+// in Save As (sheets-converter.spec.ts). csv and tsv save back as text, so xlsx is
+// chosen in Save As too.
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -82,7 +83,7 @@ test('csv and tsv open as workbooks', async ({ page }, testInfo) => {
     const frame = await openSheet(page, path)
     await expect.poll(() => cell(frame, 'A2')).toBe('Apples')
     await expect.poll(() => cell(frame, 'B2')).toBe(3)
-    const saved = await saveDownload(page, testInfo, name.replace(/\.\w+$/, '.xlsx'))
+    const saved = await saveDownload(page, testInfo, name.replace(/\.\w+$/, '.xlsx'), 'xlsx')
     expect(saved.download.suggestedFilename()).toBe(name.replace(/\.\w+$/, '.xlsx'))
     await closeActive(page)
   }
