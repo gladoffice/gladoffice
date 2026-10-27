@@ -116,6 +116,8 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   shares; `reports/popularity.md` lists every id, name, score and short reason, highest
   first (catalogue order breaks ties). Generated originals omit the source field and
   have popularity 0; an absent catalogue field also means 0.
+  Report titles retain the catalogue's original spelling, including non-Latin titles;
+  the reasons and other report prose remain English.
 - **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model.
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
   owner approved it; the score is only normalised (title set, `serialize`). Neither
@@ -352,6 +354,19 @@ Nobody translates in the coordinating session (AGENTS.md). Prepared for the tran
   `translations/<lang>.json`, rebuilds `library/i18n/` and generates zh-TW. A
   translation keeps the English source's hash, so a renamed piece is offered again.
 
+Classical names use the established title in each language's recordings, concert
+programmes and score editions (owner, 2026-10-27). Keep the original-language title
+when that is the usual local form; carols, hymns and folk songs use established local
+titles where available. Keys and opus labels follow local conventions, while catalogue
+numbers stay unchanged. Do not add a composer unless the English name includes one.
+Descriptions preserve the English content in the existing translations' register.
+The generated originals' title-length and unchanged-English checks do not apply to
+classical titles: an established original title may match the English and catalogue
+or movement information may make it longer. Names remain short, without surrounding
+quotation marks; internal quotes around a nickname or subtitle are allowed. The 231
+ready-encoded additions have names and descriptions in
+zh, fr, es, ja and ko; zh-TW is generated from zh.
+
 ## Re-orchestration
 
 The owner-approved plan replaces the original eleven stand-in voices using the real
@@ -520,6 +535,12 @@ Translations (`packages/music-library/tests/translations.test.ts`):
 
 - `a translation is served only for the English it was made from, and zh-TW is generated`
 - `a finished batch entry is checked before it is applied`
+- `classical translations accept established original titles with movement and catalogue information`
+- `every classical piece has current names and descriptions in all six served languages`
+
+Report titles (`tools/tests/check-english-comments.test.mjs`):
+
+- `the English guard permits original music titles but checks report prose`
 
 Preview (`packages/music-library/tests/preview.test.ts`):
 
@@ -531,6 +552,7 @@ View (`packages/music-library/tests/view.test.ts`, jsdom):
 - `All music starts by popularity and Default restores category order`
 - `the sort control reorders filtered search results and keeps its choice across categories`
 - `Name sorting updates when the displayed language changes`
+- `translated classical names can be searched and opened after a live language switch`
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
 - `a style on the left limits the list`

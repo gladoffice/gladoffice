@@ -9,6 +9,7 @@
 // the language-switcher line that names those translations, the maintainer's
 // own progress ledger (TODO.md) and the
 // language table in docs/spec/i18n.md, which names each language in itself.
+// Music catalogue titles keep their original spelling; report prose stays English.
 // Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,8 +38,15 @@ for (const file of git.stdout.trim().split('\n')) {
   if (!isCode && !isHashCode && !isDoc) continue
   const lines = readFileSync(join(root, file), 'utf8').split('\n')
   lines.forEach((line, index) => {
+    const docLine =
+      file === 'packages/music-library/reports/popularity.md' && line.startsWith('| classical-')
+        ? line
+            .split('|')
+            .filter((_, column) => column !== 2)
+            .join('|')
+        : line
     const text = isDoc
-      ? line
+      ? docLine
       : isHashCode
         ? line.match(/(?:^|[^'"])#(.*)$/)?.[1]
         : (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??

@@ -147,6 +147,34 @@ describe('library view', () => {
     expect(rows().length).toBe(120)
   })
 
+  it('translated classical names can be searched and opened after a live language switch', async () => {
+    const view = await mount()
+    const id = 'classical-beethoven-fur-elise'
+    const piece = catalog.pieces.find((piece) => piece.id === id)!
+    for (const lang of ['zh', 'fr', 'es', 'ja', 'ko']) {
+      const translations = JSON.parse(
+        readFileSync(join(root, '..', 'translations', `${lang}.json`), 'utf8'),
+      )
+      const { name } = translations.pieces[id]
+      await view.rerender({ lang })
+      await fireEvent.input(document.querySelector('input[type=search]')!, {
+        target: { value: name },
+      })
+      await waitFor(() => expect(rows()).toHaveLength(1))
+      await waitFor(() => expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toBe(name))
+      await fireEvent.click(rows()[0]!.querySelector('.ml-open')!)
+      await waitFor(() =>
+        expect(view.onOpen).toHaveBeenLastCalledWith({
+          id,
+          name: piece.name,
+          text: expect.any(String),
+        }),
+      )
+      const opened = view.onOpen.mock.lastCall![0]
+      expect(parseMusicFile(opened.text).meta.title).toBe(piece.name)
+    }
+  })
+
   it('a search narrows the list and a chip filters it', async () => {
     await mount()
     const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
