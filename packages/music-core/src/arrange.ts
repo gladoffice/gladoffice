@@ -19,6 +19,8 @@ import {
   timeVoice,
   voiceEvents,
   voicesIn,
+  PRESETS,
+  type ArpPattern,
   type AutoPattern,
   type Bar,
   type MusicDoc,
@@ -866,6 +868,21 @@ export function beatAt(arrangement: Pick<Arrangement, 'tempo'>, seconds: number)
 const voicing = (chord: ChordInfo, low: number) =>
   chord.tones.map((pc) => lowestAtOrAbove(pc, low)).sort((a, b) => a - b)
 
+/**
+ * An arpeggio's pool: the root at or above `rootLow`, then the chord voicing. A root on
+ * a chord tone's pitch moves an octave down, or up when down leaves the instrument's
+ * range, or is left out when both do, so the pool never holds a pitch twice.
+ */
+function arpTones(chord: ChordInfo, p: ArpPattern, track: Track): number[] {
+  const voiced = voicing(chord, p.low)
+  const root = lowestAtOrAbove(chord.root, p.rootLow)
+  if (!voiced.includes(root)) return [root, ...voiced]
+  const [lo, hi] = PRESETS[track.instrument.preset]?.range ?? [0, 127]
+  if (root - 12 >= lo) return [root - 12, ...voiced]
+  if (root + 12 <= hi) return [root + 12, ...voiced]
+  return voiced
+}
+
 /** The pieces of a span inside each bar, with that bar's pattern. */
 function pieces(span: ChordSpan, bars: TimelineBar[], track: Track) {
   const out: { start: number; end: number; bar: number; pattern: AutoPattern }[] = []
@@ -941,7 +958,7 @@ function autoEvents(
         const p = part.pattern
         if (p.role !== 'arp') continue
         const step = 4 / p.rate
-        const tones = [lowestAtOrAbove(chord.root, p.rootLow), ...voicing(chord, p.low)]
+        const tones = arpTones(chord, p, track)
         for (
           let k = Math.ceil((part.start - span.start) / step - 1e-9);
           span.start + k * step < part.end - 1e-9;

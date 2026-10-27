@@ -239,6 +239,8 @@ describe('re-orchestration', () => {
     invalid.tracks[0]!.instrument.preset = 'violin'
     expect(() => reorchestrate(invalid, 'mariachi-01', 'mariachi')).toThrow(/polyphonic/)
     track.role = 'arp'
+    // the arpeggio pool depends on the instrument's range (a doubled root moves an octave)
+    track.instrument.preset = 'flute'
     track.pattern = {
       role: 'arp',
       low: 60,

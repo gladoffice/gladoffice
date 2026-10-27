@@ -24,6 +24,28 @@ describe('music arrange', () => {
     expect(arrangement.secondsPerBeat).toBeCloseTo(0.625)
   })
 
+  it('music arrange arpeggio never plays the same pitch twice in its pool', () => {
+    // C G Am F with the default arp (root at or above D4, chord tones at or above A4)
+    const doc = newScore()
+    doc.sections[0]!.bars = ['C', 'G', 'Am', 'F'].map((symbol) => ({
+      chords: [{ beat: 1, symbol }],
+      notes: {},
+    }))
+    const arp = events(doc, 'arp')
+    const bar = (i: number) => arp.filter((e) => e.bar === i).map((e) => e.pitches[0])
+    // the root moves down an octave when it would double a chord tone
+    expect(bar(0)).toEqual([60, 72, 76, 79, 76, 72, 76, 79])
+    expect(bar(1)).toEqual([67, 71, 74, 79, 74, 71, 74, 79])
+    expect(bar(2)).toEqual([57, 69, 72, 76, 72, 69, 72, 76])
+    expect(bar(3)).toEqual([65, 69, 72, 77, 72, 69, 72, 77])
+    for (let i = 0; i < 4; i++)
+      for (let k = 1; k < 8; k++) expect(bar(i)[k]).not.toBe(bar(i)[k - 1])
+    // on a flute (C4 and up) A3 is out of range, so the Am root goes up an octave instead
+    doc.tracks.find((t) => t.id === 'arp')!.instrument.preset = 'flute'
+    const flute = events(doc, 'arp').filter((e) => e.bar === 2)
+    expect(flute.map((e) => e.pitches[0])).toEqual([81, 69, 72, 76, 72, 69, 72, 76])
+  })
+
   it('music arrange expands auto tracks from chords and patterns', () => {
     const doc = sample()
     const pad = events(doc, 'pad')
