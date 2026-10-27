@@ -213,9 +213,10 @@ describe('site pages', () => {
         expect(new URL((current as HTMLAnchorElement).href).pathname).toBe(
           `/${file.replace(/\.html$/, '')}`,
         )
-      expect(bar.querySelector('.site-navigation')!.nextElementSibling).toBe(
-        bar.querySelector('.language-menu'),
-      )
+      // the nav sits beside the disclosure, not inside it (docs/spec/shell.md)
+      expect(nav.closest('details'), file).toBeNull()
+      expect(bar.querySelector('.site-navigation')!.nextElementSibling).toBe(nav)
+      expect(nav.nextElementSibling).toBe(bar.querySelector('.language-menu'))
       expect(bar.querySelector('#ai-button')).toBeNull()
       expect(doc.querySelector('footer')).toBeNull()
       expect(bar.nextElementSibling?.tagName).toBe('MAIN')

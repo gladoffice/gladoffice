@@ -16,9 +16,12 @@
   let returning = false
   let closeTimer
 
+  // the links' nav sits beside the disclosure (docs/spec/shell.md)
   const navigation = document.querySelector('.site-navigation')
   const navigationButton = navigation.querySelector('summary')
-  const navigationLinks = [...navigation.querySelectorAll('a')]
+  const navigationList = document.getElementById('site-navigation-list')
+  const navigationLinks = [...navigationList.querySelectorAll('a')]
+  const inNavigation = (node) => navigation.contains(node) || navigationList.contains(node)
   navigationButton.setAttribute('aria-expanded', 'false')
   navigation.addEventListener('toggle', () => {
     navigationButton.setAttribute('aria-expanded', String(navigation.open))
@@ -27,7 +30,7 @@
   menu.addEventListener('toggle', () => {
     if (menu.open) navigation.open = false
   })
-  navigation.addEventListener('keydown', (event) => {
+  const navigationKeys = (event) => {
     if (event.key === 'Escape' && navigation.open) {
       event.preventDefault()
       navigation.open = false
@@ -51,12 +54,15 @@
             : (index + (event.key === 'ArrowDown' ? 1 : -1) + navigationLinks.length) %
               navigationLinks.length
     navigationLinks[next].focus()
-  })
-  navigation.addEventListener('focusout', (event) => {
-    if (!navigation.contains(event.relatedTarget)) navigation.open = false
-  })
+  }
+  navigation.addEventListener('keydown', navigationKeys)
+  navigationList.addEventListener('keydown', navigationKeys)
+  for (const part of [navigation, navigationList])
+    part.addEventListener('focusout', (event) => {
+      if (!inNavigation(event.relatedTarget)) navigation.open = false
+    })
   document.addEventListener('pointerdown', (event) => {
-    if (!navigation.contains(event.target)) navigation.open = false
+    if (!inNavigation(event.target)) navigation.open = false
   })
 
   // A deployed 404 can be served at any depth; local files have a known parent.
