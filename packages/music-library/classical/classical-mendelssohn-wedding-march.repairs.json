@@ -1,0 +1,249 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "A Midsummer Night's Dream, Op.61 — Wedding March — piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version)",
+  "composer": "Felix Mendelssohn",
+  "composerDeath": "1847-11-04",
+  "firstPublicationYear": 1844,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/A_Midsummer_Night%27s_Dream,_incidental_music,_Op.61_(Mendelssohn,_Felix)",
+      "https://imslp.org/wiki/Category:Mendelssohn,_Felix"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mendelssohn,_Felix",
+    "composer_death_verified": true,
+    "publication_statement": "1844, 1848 - Leipzig: Breitkopf und Härtel Vocal Score - Plate 7040, 115 pages (1844) Full Score - Plate 7774, 177 pages (1848)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1844,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://noctavepiano.com/en/sheet-music/mendelssohn-marche-nuptiale/",
+    "license": "CC0",
+    "edition": "Noctave CC0 encoding; piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version)"
+  },
+  "pianoVersion": {
+    "arranger": "Felix Mendelssohn",
+    "arranger_death_year": 1847,
+    "arrangement_publication_year": 1844,
+    "edition": "Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version",
+    "local": "sources/mendelssohn-wedding-march/piano-version/IMSLP988930.pdf",
+    "title_label": "piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version)"
+  },
+  "credits": [
+    "Felix Mendelssohn",
+    "Noctave CC0 encoding; piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version)",
+    "https://noctavepiano.com/en/sheet-music/mendelssohn-marche-nuptiale/"
+  ],
+  "sourceRecord": "A Midsummer Night's Dream, Op.61 — Wedding March — piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version)\nComposer: Felix Mendelssohn\nComposer dates: 1809-02-03 – 1847-11-04\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1844; documented publication upper bound: None\nPublication statement: 1844, 1848 - Leipzig: Breitkopf und Härtel Vocal Score - Plate 7040, 115 pages (1844) Full Score - Plate 7774, 177 pages (1848)\nDate recheck: {\"publication_year_or_upper_bound\": 1844, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/A_Midsummer_Night%27s_Dream,_incidental_music,_Op.61_(Mendelssohn,_Felix), https://imslp.org/wiki/Category:Mendelssohn,_Felix\n\nSTATUS: needs review — 30 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP935149 pages137-149\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null\"\n  ],\n  \"result\": \"Whole-section OMR failed: java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/mendelssohn-wedding-march/mendelssohn-wedding-march.mxl\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://noctavepiano.com/en/sheet-music/mendelssohn-marche-nuptiale/\nEdition: Noctave CC0 encoding; piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version)\nSelection: Whole ready encoding, unchanged bytes; no note, rest, repeat, tempo or mark corrections.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"scan\": \"sources/mendelssohn-wedding-march/piano-version/IMSLP988930.pdf\",\n  \"finding\": \"Composer piano version; C major, common time, Allegro vivace. PDF2-6 / printed3-7; cover explicitly arranged by composer. Opening fanfare, trio/reprise instructions and closing C-major fermata chord checked. Publisher describes print-based reprise/trio/coda corrections to PDMX6038688; its ready CC0 file is retained unchanged. Independent aggregate comparison reports differences only.\",\n  \"printed_bar_count\": \"Independent full printed tally pending; encoding count is recorded separately.\",\n  \"human_approval\": false\n}\n\nCONVERSION / PLAYBACK\nImported measures: 137\nMain importer report: import-report.jsonl; all 30 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 30, \"total\": 30, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 2641 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 4618 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mendelssohn-wedding-march.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 116, \"key\": \"C major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP935149\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/A_Midsummer_Night%27s_Dream,_incidental_music,_Op.61_(Mendelssohn,_Felix)\nLocal scan: sources/mendelssohn-wedding-march/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#935149 - 28.85MB, 177 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 373×⇩ - Carolus PDF scanned by CDN-Tu Carolus (2024/10/5) Editor First edition Language German / English Publisher. Info. Leipzig: Breitkopf und Härtel, n.d.[1848]. Plate 7774. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['935149']={};\nSelected printed-section findings (not approval): {\n  \"reference\": \"IMSLP935149, Breitkopf1848 firstedition Plate7774\",\n  \"section\": \"CompleteNo9 Hochzeitsmarsch physical137-149; No10 funeralmarch begins150. Stage directions and written repeat/navigation retained.\",\n  \"opening_key_time\": \"Cmajor andcommon time in the printed concert-pitch opening; transposing parts retain their written keys. Rawrecognition comparison pending.\",\n  \"printed_bar_count\": \"Independent full count and first/last note-event comparison pending.\",\n  \"human_approval\": false\n}\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/mendelssohn-wedding-march/scan.pdf\nOriginal sheet range: 137-149\nOMR input: sources/mendelssohn-wedding-march/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-13\nSelection: Complete No9 WeddingMarch, original1848 Breitkopf orchestral score Plate7774; nextNo10 FuneralMarch starts physical150\nLicence: Public Domain\nListing: https://imslp.org/wiki/A_Midsummer_Night%27s_Dream,_incidental_music,_Op.61_(Mendelssohn,_Felix)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/mendelssohn-wedding-march/scan.pdf\", \"original_pages\": \"137-149\", \"longest_edge_pixels\": 4800, \"method\": \"Poppler whole printed CropBox rasterization, JPEG quality96, then Pillow PDF; no custom cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/4384641\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/4384641.json\", \"mxl\": \"./mxl/1/3/Qmb4ysqcWPMfbJjkM81WDTCHNh1vZYthMvfDFamFZyJePZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6335457\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Marcia Nuziale; measures=[161]; parts=Organo a canne\nPer-score licence facts: {\"metadata\": \"./metadata/7/6335457.json\", \"mxl\": \"./mxl/14/9/QmWaPB4wkeLD71HBHRGgfpNSiuyvH6ktNMutJLnZECiTZM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6054434\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=A Midsummer Night's Dream - Scherzo; measures=[504]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/6054434.json\", \"mxl\": \"./mxl/3/23/QmdhPd95WGmVEs35kR49JKbPqMH2EtnpTs5hMm2AYahGEd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3862631\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Marcha Nupcial; measures=[41, 41, 41, 41]; parts=Saxofone Tenor B, Saxofone Tenor A, Trompete Bb, Trombone\nPer-score licence facts: {\"metadata\": \"./metadata/2/3862631.json\", \"mxl\": \"./mxl/10/44/QmStAYobCJd4fitiA3744sdTT13ntStUQeLERQZpHbWuqQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2451451\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Wedding March; measures=[34, 34, 34]; parts=1e B♭, 2e B♭, Org.\nPer-score licence facts: {\"metadata\": \"./metadata/0/2451451.json\", \"mxl\": \"./mxl/10/49/QmSVqhfLjQvighfcZWfqwYXDq5ynR9EAQk74u6ADezG4xb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2744781\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Wedding March; measures=[23, 23, 23]; parts=Dwarsfluit, Dwarsfluit, Klarinet in B♭\nPer-score licence facts: {\"metadata\": \"./metadata/8/2744781.json\", \"mxl\": \"./mxl/0/30/QmaLwAx8K55iBgGC3V8uoWjNGjzRwfjzwPMdwtz8SygFwe.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6038688\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Wedding March; measures=[161]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/6038688.json\", \"mxl\": \"./mxl/0/6/Qma77qqWqEbxmUmx6qkwevfLLo56u5T1ZGUqZqjrfkiHCF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/228856\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[29, 29, 29, 29, 29]; parts=Violins 1, Violins 2, Violas, Violoncellos, Contrabasses\nPer-score licence facts: {\"metadata\": \"./metadata/6/228856.json\", \"mxl\": \"./mxl/17/32/QmZMZnQMPNmbZPePetdQkrAbkRRHSBDSXmRCqHzGMWbk4R.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2886001\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Intermezzo; measures=[350, 350]; parts=Piano I, Piano II\nPer-score licence facts: {\"metadata\": \"./metadata/0/2886001.json\", \"mxl\": \"./mxl/13/23/QmVh9cKxEyx3vaEtwai1QTWc8ppR3qytpnWN8D2z5FpeCz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5857001\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Wedding March; measures=[34]; parts=Violino\nPer-score licence facts: {\"metadata\": \"./metadata/4/5857001.json\", \"mxl\": \"./mxl/5/34/QmfNX9G34F6Tfo6sMNrypWaWocnGiGjAYhNYHnnvirPg1V.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/A_Midsummer_Night%27s_Dream,_incidental_music,_Op.61_(Mendelssohn,_Felix)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/A_Midsummer_Night%27s_Dream,_incidental_music,_Op.61_(Mendelssohn,_Felix)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\nTier5 Noctave: https://noctavepiano.com/en/sheet-music/mendelssohn-marche-nuptiale/\nLicence text: CC0 1.0 Universal; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Selected whole ready CC0 encoding of the documented historical piano version; printed endpoints checked; no corrections made in this batch.\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mendelssohn-wedding-march.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 46,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 47,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 47,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 82,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 133,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "A Midsummer Night's Dream, Op.61 — Wedding March — piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version) · NEEDS REVIEW",
+      "to": "Wedding March — A Midsummer Night's Dream, Op. 61"
+    }
+  ]
+}

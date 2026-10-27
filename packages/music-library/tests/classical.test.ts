@@ -218,9 +218,9 @@ describe('classical pieces', () => {
     expect(lowest(113, 'Continuo LH', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
   })
 
-  it("the Canon is Pachelbel's Canon, its section Canon and its piano track keeps Violin I in its name", () => {
+  it('the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name', () => {
     const doc = canon()
-    expect(doc.meta.title).toBe("Pachelbel's Canon")
+    expect(doc.meta.title).toBe('Canon in D')
     expect(doc.tracks.map((track) => track.name)).toEqual([
       'Piano (Violin I)',
       'Violin II',

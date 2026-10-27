@@ -1,0 +1,352 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude Aeolian Harp, Op.25 No.1",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1837,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1837 - Paris: Maurice Schlesinger",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1837,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=489",
+    "license": "public-domain",
+    "edition": "Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2013/03/23-489; Piano"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2013/03/23-489; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=489"
+  ],
+  "sourceRecord": "Étude Aeolian Harp, Op.25 No.1\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1837; documented publication upper bound: None\nPublication statement: 1837 - Paris: Maurice Schlesinger\nDate recheck: {\"publication_year_or_upper_bound\": 1837, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 67 unexplained importer deviations; source/native comparison 54 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-aeolian-harp/chopin-aeolian-harp.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=489\nEdition: Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2013/03/23-489; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 50\nMain importer report: import-report.jsonl; all 67 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 66, \"total\": 67, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 54 difference rows / 2186 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-aeolian-harp.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 104.000014, \"key\": \"Ab major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"up:rechts\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"down:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP447366\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-aeolian-harp/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#447366 - 32.16MB, 66 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 2713×⇩ - PMac PDF scanned by PL-Wu PMac (2016/11/13) Publisher. Info. Leipzig: Breitkopf und Härtel, n.d.[1870]. Plate 12281. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['447366']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6033733\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 11; measures=[96]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/1/6033733.json\", \"mxl\": \"./mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5876576\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5876576.json\", \"mxl\": \"./mxl/14/53/QmWXK2X8Dvr5JJ7EM71gc2KwAte8wKRLDCWDD3jTD3NGRq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5464432\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Douze Etudes VII; measures=[69]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5464432.json\", \"mxl\": \"./mxl/7/15/QmPdqsxuBprBRUSz3igmkhup8qYB6xu9pRHvC3EFtcqj18.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3884596\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Etude Op 25 No 12; measures=[83]; parts=24\nPer-score licence facts: {\"metadata\": \"./metadata/8/3884596.json\", \"mxl\": \"./mxl/16/21/QmYg5bwKQbtmMK7Vwvwy5TzhmCe4VdANi4EcLZ2wZsnanA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6071170\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 3 in F major; measures=[73]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/1/6071170.json\", \"mxl\": \"./mxl/16/21/QmYgtP78cxBzv4eFgaaDVYaiG7fib6Xhcoos45oSFpnbUC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6036358\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 6 in G♯ minor; measures=[63]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/2/6036358.json\", \"mxl\": \"./mxl/16/2/QmY31zbcQUaNEUZH8A5JKxU3JucV4g14cY2NYSbKjqXLFU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5981144\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[94]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5981144.json\", \"mxl\": \"./mxl/12/28/QmUkD6wP1EPZxe1mpMMgQeTVsMi427XzpC1EmKQp828Dpn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5143166\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5143166.json\", \"mxl\": \"./mxl/12/1/QmU2hVFHtCy2aAzg7uD1bADvZrDBQoL15RjmEsHf5qzA7c.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/3884591\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Etude Op 25 No 1; measures=[50]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/3884591.json\", \"mxl\": \"./mxl/12/14/QmUCZacprHobHBkecWFpsv2s4JpqcCcjNj33ASzZqLUzWV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5862979\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5862979.json\", \"mxl\": \"./mxl/4/35/QmeoQbX6EjVU1nwHU527kQT83kZVxepbGzunnX4BEte2ou.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6064729\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 7 in C♯ minor; measures=[69]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/9/6064729.json\", \"mxl\": \"./mxl/4/40/QmerVs9RdDLF7i4AiYCh8FrXb7TK9R6nw6WooKXn8NkyQk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4889411\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Etude Op, 25. Nº12. \"Ocean\"; measures=[83]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/4889411.json\", \"mxl\": \"./mxl/0/41/QmaRsE5c9hRzcbbzPKArb2pXW1FXR7qPG4VzF1iTQpteEn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6197074\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 2 in F minor; measures=[70]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/7/6197074.json\", \"mxl\": \"./mxl/8/9/QmQagsBqLF4aH3h6PqPQyphvusDzyvv6WUffymN5mx8MUE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6049668\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 8 in D♭ major; measures=[36]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/7/6049668.json\", \"mxl\": \"./mxl/17/19/QmZff9fTcDAENh43naGPWS3mKEXGMWprjpmkvmrmiqU8ED.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5801576\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 5 in E minor; measures=[139]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/9/5801576.json\", \"mxl\": \"./mxl/11/39/QmTQrdp4Qbpxz9pV5jcCebAvG1GnFzRKHhYhYwDqiGXG9q.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5678534\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Douze Etudes; measures=[66]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5678534.json\", \"mxl\": \"./mxl/13/22/QmVGb4n5v8NcEAG8MN6kPgwWobvrWk4hAYevVgoWh4j7Jz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2448231\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fr. Chopin Op. 10 No. 25; measures=[50]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/2448231.json\", \"mxl\": \"./mxl/13/25/QmViZKrrZmogpjfxgNEMi2QGhwbrsbBgbfZTr2jQBNfLHh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5505932\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Douze Etudes op. 25; measures=[919]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5505932.json\", \"mxl\": \"./mxl/15/6/QmX7FqRKaQ9rxcr6jHhSxUVnvwCPhssmEKuxRu1rmWsoEw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=489\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-aeolian-harp.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 17, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 17, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 22, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 22, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 29, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 29, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 30, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 30, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 32, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 32, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 33, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 33, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 33, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 33, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 34, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 34, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 34, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 34, "what": "onset moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "end moved by 1.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "end moved by 1.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "end moved by 1.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "onset moved by 2.875 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 48, "what": "end moved by 8.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "onset moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 48, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 49, "what": "end moved by 1.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 49,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 49,
+        "what": "onset moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 49,
+        "what": "end moved by 6.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 49,
+        "what": "onset moved by 1.25 ticks"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 49, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 4,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 6,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 7,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 8,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 11,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 13,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 14,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 17,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 18,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 18,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 20,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 22,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 23,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 24,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 25,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 26,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 28,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 28,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 29,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 30,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 33,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 33,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 34,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 35,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 37,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 38,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 40,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 42,
+        "what": "coincident pedal marks replaced by the last state"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up:rechts",
+        "measure": 17,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Étude Aeolian Harp, Op.25 No.1 · NEEDS REVIEW",
+      "to": "Aeolian Harp Étude — Op. 25 No. 1"
+    },
+    { "field": "composer", "from": null, "to": "Frédéric Chopin" }
+  ]
+}

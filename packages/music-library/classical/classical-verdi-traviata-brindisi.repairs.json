@@ -1,0 +1,180 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "La traviata — Libiamo ne' lieti calici — piano transcription (N. Toledo, 1857–1869)",
+  "composer": "Giuseppe Verdi",
+  "composerDeath": "1901-01-27",
+  "firstPublicationYear": 1853,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)",
+      "https://imslp.org/wiki/Category:Verdi,_Giuseppe"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Verdi,_Giuseppe",
+    "composer_death_verified": true,
+    "publication_statement": "1853 - Milan: Ricordi, Plates 25092-25109 (vocal score)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1853,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "other_contributors": [
+      {
+        "name": "Francesco Maria Piave",
+        "birth_year": 1810,
+        "death_year": 1876,
+        "role": "librettist",
+        "reference_url": "https://imslp.org/wiki/Category:Piave,_Francesco_Maria"
+      },
+      {
+        "name": "N. Toledo",
+        "role": "piano transcriber",
+        "death_date": null,
+        "death_date_verified": false,
+        "reference_url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1215",
+        "owner_decision_2026_10_25": {
+          "date": "2026-10-25",
+          "scope": "Only verdi-traviata-brindisi, Mutopia 1215, N. Toledo piano transcription printed 1857–1869; no general relaxation of the contributor rule.",
+          "accepted": true,
+          "arranger_death_date_verified": false,
+          "rationale": "The owner accepts this source despite the unverified death date: the transcriber would have had to live past 1955 for it to be protected. This records the owner decision, not a verified death date or a general copyright conclusion."
+        }
+      }
+    ],
+    "owner_exception_2026_10_25": {
+      "date": "2026-10-25",
+      "scope": "Only verdi-traviata-brindisi, Mutopia 1215, N. Toledo piano transcription printed 1857–1869; no general relaxation of the contributor rule.",
+      "accepted": true,
+      "arranger_death_date_verified": false,
+      "rationale": "The owner accepts this source despite the unverified death date: the transcriber would have had to live past 1955 for it to be protected. This records the owner decision, not a verified death date or a general copyright conclusion."
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1215",
+    "license": "public-domain",
+    "edition": "Calcografía de la 'Nueva Biblioteca Musical Económica', 1857-1869; piano transcription (N. Toledo, 1857–1869); Alberto Corella; Mutopia-2008/01/13-1215; LilyPond 2.26.0 events → MusicXML"
+  },
+  "pianoVersion": {
+    "arranger": "N. Toledo",
+    "arranger_death_year": null,
+    "arranger_death_verified": false,
+    "arrangement_publication_year_range": [1857, 1869],
+    "edition": "Calcografía de la 'Nueva Biblioteca Musical Económica', 1857-1869",
+    "title_label": "piano transcription (N. Toledo, 1857–1869)",
+    "local": "sources/verdi-traviata-brindisi/piano-version/IMSLP280103.pdf",
+    "owner_decision": {
+      "date": "2026-10-25",
+      "scope": "Only verdi-traviata-brindisi, Mutopia 1215, N. Toledo piano transcription printed 1857–1869; no general relaxation of the contributor rule.",
+      "accepted": true,
+      "arranger_death_date_verified": false,
+      "rationale": "The owner accepts this source despite the unverified death date: the transcriber would have had to live past 1955 for it to be protected. This records the owner decision, not a verified death date or a general copyright conclusion."
+    }
+  },
+  "credits": [
+    "Giuseppe Verdi",
+    "Calcografía de la 'Nueva Biblioteca Musical Económica', 1857-1869; piano transcription (N. Toledo, 1857–1869); Alberto Corella; Mutopia-2008/01/13-1215; LilyPond 2.26.0 events → MusicXML",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1215"
+  ],
+  "sourceRecord": "La traviata — Libiamo ne' lieti calici — piano transcription (N. Toledo, 1857–1869)\nComposer: Giuseppe Verdi\nComposer dates: 1813-10-10 – 1901-01-27\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1853; documented publication upper bound: None\nPublication statement: 1853 - Milan: Ricordi, Plates 25092-25109 (vocal score)\nDate recheck: {\"publication_year_or_upper_bound\": 1853, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe), https://imslp.org/wiki/Category:Verdi,_Giuseppe\n\nSTATUS: needs review — 41 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP1018489 pages41-57\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"java.lang.NegativeArraySizeException: -1\"\n  ],\n  \"result\": \"Whole-section OMR failed: java.lang.NegativeArraySizeException: -1. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/verdi-traviata-brindisi/verdi-traviata-brindisi.musicxml\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1215\nEdition: Calcografía de la 'Nueva Biblioteca Musical Económica', 1857-1869; piano transcription (N. Toledo, 1857–1869); Alberto Corella; Mutopia-2008/01/13-1215; LilyPond 2.26.0 events → MusicXML\nSelection: Whole Brindisi dell introduzione, all 193 measures / both piano staves; no source music edited.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nKnown, unrepaired source differences: [\"Mutopia omits the printed Italian lyric incipit under the RH on printed p.14 / PDF18, systems 1–2. Piano notes are retained; no lyrics added.\", \"Mutopia re-engraves/re-paginates the section (LilyPond first-page-number 11 versus printed pp.13–19); original page/system layout is not preserved.\", \"Printed/engraved Allegretto quarter=69 is only text markup in the source; LilyPond emits its default MIDI tempo of quarter=60. MusicXML and the native preview retain quarter=60; no tempo correction is made.\", \"The con 8ª passage (RH bar159 to the initial eighth of bar177) is a text spanner in Mutopia, without encoded octave doubling; its two text-span events are omitted by the event-to-MusicXML converter. No extra notes are added.\", \"The native checker reports two dangling after-grace notes in bar188. Their notation survives the XML/native comparison, but the renderer does not play them. No grace-note repair is made.\"]\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"scan\": \"sources/verdi-traviata-brindisi/piano-version/IMSLP280103.pdf\",\n  \"scan_url\": \"https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)\",\n  \"download_url\": \"https://s9.imslp.org/files/imglnks/usimg/0/04/IMSLP280103-PMLP16223-Verdi_-_La_traviata_(2H_Toledo).pdf\",\n  \"licence\": \"Public Domain\",\n  \"file_index\": \"IMSLP280103\",\n  \"pdf_pages\": [\n    17,\n    23\n  ],\n  \"printed_pages\": [\n    13,\n    19\n  ],\n  \"printed_bar_count\": 193,\n  \"count_method\": \"Visual count of barlines on every system, no OMR or note recognition; compared with LilyPond timing events and MusicXML measure count.\",\n  \"bars_per_system_by_page\": [\n    [\n      4,\n      4,\n      4,\n      4,\n      6\n    ],\n    [\n      5,\n      4,\n      5,\n      5,\n      5,\n      5\n    ],\n    [\n      5,\n      5,\n      5,\n      5,\n      6\n    ],\n    [\n      6,\n      5,\n      6,\n      5,\n      6,\n      5\n    ],\n    [\n      5,\n      5,\n      6,\n      5,\n      6,\n      5\n    ],\n    [\n      5,\n      5,\n      5,\n      5,\n      5\n    ],\n    [\n      6,\n      5,\n      6,\n      5,\n      4\n    ]\n  ],\n  \"bars_per_page\": [\n    22,\n    29,\n    26,\n    33,\n    32,\n    25,\n    26\n  ],\n  \"key\": \"B-flat major (two flats); no changed key signature in this section\",\n  \"time\": \"3/8 throughout\",\n  \"first_bars\": \"RH whole-bar rest, then two eighth rests and F4/F5 octave; LH B-flat2 then F3/B-flat3/D4 chords. Printed and encoded openings agree.\",\n  \"last_bars\": \"Four bars of RH alternating sixteenth-note chord figures over repeated LH tonic chords; final B-flat-major chord and two eighth rests, last with fermata and final barline. Printed and encoded endings agree.\",\n  \"tempo\": \"Printed/engraved Allegretto quarter=69 is text markup only; the source emits quarter=60 MIDI. The converted file and preview retain 60 BPM without correction.\",\n  \"full_note_by_note_collation\": false,\n  \"human_approval\": false\n}\n\nCONVERSION / PLAYBACK\nImported measures: 193\nMain importer report: import-report.jsonl; all 41 entries remain unexplained.\nCategory counts: {\"a\": 39, \"b\": 2, \"total\": 41, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 2066 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/verdi-traviata-brindisi.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"Bb major\", \"timeSig\": [3, 8]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP1018489\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)\nLocal scan: sources/verdi-traviata-brindisi/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#1018489 - 26.79MB, 435 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 556×⇩ - M.kowalski49 PDF scanned by M.kowalski49 M.kowalski49 (2026/2/12) Publisher. Info. Milan: G. Ricordi & C., 1914. Plate 113958 (P.R. 157). Copyright Public Domain [tag/del] Misc. Notes 1976 printing Purchase Javascript is required for this feature.JGINITsearchbars['1018489']={};\nSelected printed-section findings (not approval): {\n  \"reference\": \"IMSLP1018489, Ricordi1914 Plate113958(PR157),1976printing\",\n  \"section\": \"Whole Brindisi physical41-57 / printed31-47; Valzer-Duetto starts58. Modern frontmatter outside the musical selection excluded.\",\n  \"printed_bar_count\": \"Independent full count, opening key/time and first/last note-event comparison pending.\",\n  \"human_approval\": false\n}\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/verdi-traviata-brindisi/scan.pdf\nOriginal sheet range: 41-57\nOMR input: sources/verdi-traviata-brindisi/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-17\nSelection: Complete Brindisi section ofNo2, original soloists,chorus,orchestra, Ricordi1914 Plate113958(PR157),1976printing; printedpp31-47; Valzer-Duetto starts physical58\nLicence: Public Domain\nListing: https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/verdi-traviata-brindisi/scan.pdf\", \"original_pages\": \"41-57\", \"longest_edge_pixels\": 4800, \"method\": \"Poppler whole printed CropBox rasterization, JPEG quality96, then Pillow PDF; no custom cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/1214846\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=ASF Brindisi ; measures=[65, 65, 65, 65]; parts=Sopran, Alt, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/0/1214846.json\", \"mxl\": \"./mxl/1/52/QmbxvLVr7VcxJKm7icrnPk2gA6EQxTxKY8kDdoABbPMERB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5444110\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=\"Brindisi\" From La Triviata; measures=[196, 196, 196, 196, 196, 196]; parts=B♭ Clarinet, Alto Saxophone, Euphonium, Bass Trombone, Baritone Saxophone, Concert Snare Drum\nPer-score licence facts: {\"metadata\": \"./metadata/7/5444110.json\", \"mxl\": \"./mxl/16/22/QmYGUzPRUhQEKTkeVHwGwtqjpM2j3D3WsSv1XVYFCgQmcx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5538882\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[42]; parts=Part_1\nPer-score licence facts: {\"metadata\": \"./metadata/7/5538882.json\", \"mxl\": \"./mxl/0/6/Qma7QR7qQB4dv1eqrVSz12FkQD26kWFudj7bGPUNrpmt8W.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4803475\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Not selected: no valid associated MXL inspected for this catalogue match; no permission/download approval is pending.\nPer-score licence facts: {\"metadata\": \"./metadata/2/4803475.json\", \"mxl\": \"./mxl/1/57/QmbZd3bMUcLu3feG8WiN5StE2Eoz8FMy4peDt5vCUjzdd3.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5049509\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Not selected: no valid associated MXL inspected for this catalogue match; no permission/download approval is pending.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5049509.json\", \"mxl\": \"./mxl/6/50/QmNwjToLWphtYbjRKgRCruU8wNMczZNpU47Miyw7bH1h7v.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1215\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: Selected by the explicit owner decision of 2026-10-25, scoped only to this piece. Whole 193-measure historical piano transcription; LilyPond header checked. Arranger death date remains unverified.\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)\nDecision: Original vocal-score scan and failed earlier OMR retained as history; the current piano transcription is compared against Toledo IMSLP280103. No OMR used in this import.\nTier5 Noctave: https://noctavepiano.com/en/sheet-music/verdi-traviata-brindisi/\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: Same Mutopia1215 encoding, not an independent transcription. The owner exception permits the underlying Toledo source; the original Mutopia LilyPond was selected and converted directly.\nTier5 IMSLP Toledo printed scan: https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/La_traviata_(Verdi,_Giuseppe)\nDecision: Selected reference: Brindisi PDF17–23 / printed13–19, complete193 measures; all system bar counts, key/time and endpoints checked. Full note-by-note adjudication pending.\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/verdi-traviata-brindisi.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 188,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 188,
+        "voice": 2
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano", "measure": 0, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 6, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 27, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 28, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 30, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 32, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 33, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 43, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 44, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 45, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 47, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 48, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 49, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 51, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 52, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 55, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 56, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 57, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 59, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 65, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 66, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 67, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 68, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 84, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 110, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 122, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 123, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 127, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 128, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 130, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 140, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 159, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 188, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 189, "what": "fingering" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 188,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 188,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "La traviata — Libiamo ne' lieti calici — piano transcription (N. Toledo, 1857–1869) · NEEDS REVIEW",
+      "to": "Brindisi — La traviata, Libiamo ne' lieti calici"
+    },
+    { "field": "composer", "from": null, "to": "Giuseppe Verdi" }
+  ]
+}

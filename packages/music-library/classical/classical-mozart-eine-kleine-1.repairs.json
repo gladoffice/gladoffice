@@ -1,0 +1,1010 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Eine kleine Nachtmusik, K.525 — I",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1827,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Eine_kleine_Nachtmusik,_K.525_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "1827 ca. – Offenbach: André, Plate 4964 (parts)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1827,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900",
+    "license": "public-domain",
+    "edition": "http://www.imslp.org/; Mutopia Mutopia-2007/01/01-900; String Quartet: Violins, Viola, Cello or Double Bass"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "http://www.imslp.org/; Mutopia Mutopia-2007/01/01-900; String Quartet: Violins, Viola, Cello or Double Bass",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900"
+  ],
+  "sourceRecord": "Eine kleine Nachtmusik, K.525 — I\nComposer: Wolfgang Amadeus Mozart\nComposer dates: 1756-01-27 – 1791-12-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1827; documented publication upper bound: None\nPublication statement: 1827 ca. – Offenbach: André, Plate 4964 (parts)\nDate recheck: {\"publication_year_or_upper_bound\": 1827, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Eine_kleine_Nachtmusik,_K.525_(Mozart,_Wolfgang_Amadeus), https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\n\nSTATUS: needs review — 233 unexplained importer deviations; source/native comparison 288 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mozart-eine-kleine-1/mozart-eine-kleine-1.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900\nEdition: http://www.imslp.org/; Mutopia Mutopia-2007/01/01-900; String Quartet: Violins, Viola, Cello or Double Bass\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 192\nMain importer report: import-report.jsonl; all 233 entries remain unexplained.\nCategory counts: {\"a\": 5, \"b\": 228, \"total\": 233, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 288 difference rows / 5246 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mozart-eine-kleine-1.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 144.00023, \"key\": \"G major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"Violin\", \"preset\": \"violin\", \"pan\": -0.55}, {\"id\": \"midi-3-3\", \"name\": \"Violin\", \"preset\": \"violin\", \"pan\": 0.25}, {\"id\": \"midi-4-4\", \"name\": \"Viola\", \"preset\": \"viola\", \"pan\": 0.55}, {\"id\": \"midi-5-5\", \"name\": \"Cello\", \"preset\": \"cello\", \"pan\": -0.2}]\n\nPRINTED REFERENCE\nFile: IMSLP01776\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Eine_kleine_Nachtmusik,_K.525_(Mozart,_Wolfgang_Amadeus)\nLocal scan: sources/mozart-eine-kleine-1/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#01776 - 3.38MB, 12 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 118877×⇩ - Feldmahler PDF scanned by Unknown Feldmahler (2006/10/14) Complete Score *#914586 - 3.38MB, 12 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 814×⇩ - Feduol PDF scanned by archive.org Feduol (2024/5/14) Editor Series XIII editors (exact editor not specified) Otto Goldschmidt (1829-1907)Joseph Joachim (1831-1907)Carl Reinecke (1824-1910)Ernst Rudorff (1840-1916)Paul Waldersee (1831-1906) Publisher. Info. Mozarts Werke, Serie XIII, No.9 (pp.182-93)Leipzig: Breitkopf & Härtel, 1883. Plate W.A.M. 525. Reprinted Wolfgang Amadeus Mozart: Complete Serenades in Full Score, Series IINew York: Dover Publications, 1990. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['1776']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6103848\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/6103848.json\", \"mxl\": \"./mxl/2/45/QmcTaCqPWACWq2L1LZ5d5gD6nwS1DrbXZwSPKLg3CbtjAL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5979253\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=variorchestra; measures=[104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104]; parts=Flutes, Oboes, Clarinets in B♭, Bassoons, Horns in F, Trumpets in B♭, Timpani, Violins I, Violins II, Violas, Violoncellos, Contrabasses\nPer-score licence facts: {\"metadata\": \"./metadata/7/5979253.json\", \"mxl\": \"./mxl/14/38/QmWqNGnHYuzR2mqSuUzQNGx785NSgkh8JBkytUT6wUBfiK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1476951\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[103, 103, 103]; parts=Violoncello, Violoncello, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/7/1476951.json\", \"mxl\": \"./mxl/16/46/QmYuFeVdC9sCjhyfmnMsvfRaEFkKcXGtqrMzM2Kd2wER3M.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/518971\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256]; parts=Flute 1, Flute 2, Oboe 1, Oboe 2, BaccidentalFlat Clarinet 1, BaccidentalFlat Clarinet 2, Bassoon 1, Bassoon 2, Horn 1 2, Horn 3 4, BaccidentalFlat Trumpet 1, BaccidentalFlat Trumpet 2, Timpani, Violin 1, Violin 2, Viola, Violoncello, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/2/518971.json\", \"mxl\": \"./mxl/16/46/QmYuG1LqvMLVh84vWK6xP3AXtgSZ5Bunbnr3x6XGERbz3M.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5943317\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Eine Kleine Nachtmusik; measures=[137, 137, 137, 137, 137, 137, 137, 137]; parts=E♭ Clarinet, B♭ Clarinet, B♭ Clarinet, B♭ Clarinet, Alto Clarinet, Bass Clarinet, Bass Clarinet, Bassoon\nPer-score licence facts: {\"metadata\": \"./metadata/8/5943317.json\", \"mxl\": \"./mxl/10/12/QmSBWhbxDgJmzJNaaoTgqxd9brsRGMuRCC31Q665YFbPS4.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5668481\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5668481.json\", \"mxl\": \"./mxl/12/2/QmU3tU5BG6dyr633KAPRtkjG9dAEiTkU317gyVDrPmua5Y.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5938176\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Eine Kleine Nachtmusik  1st Mvmt.; measures=[136]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5938176.json\", \"mxl\": \"./mxl/12/56/QmUzPXhCAM7Pn3PEaPrVQHUiuAJpdsG5rHym7dpt8YVBdu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2225101\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Eine Kleine Nachtmusik; measures=[137, 137, 137, 137]; parts=Violin, Violin, Viola, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/6/2225101.json\", \"mxl\": \"./mxl/9/18/QmREUfD1MVJK7bwQ4kxA1CdPCf8iZQW1WU69eKmDUAqdwz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1080491\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Eine Kleine Nachtmusik; measures=[15]; parts=Flute\nPer-score licence facts: {\"metadata\": \"./metadata/1/1080491.json\", \"mxl\": \"./mxl/9/50/QmRwu8AxPxRz95pNGgNb4stEV25XsVqMj39UWJJh7JBCd6.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6297213\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=EINE KLEINE NACHTMUSIK, K. 525; measures=[430, 430, 430, 430]; parts=Marimba I, Marimba II, Marimba III, Marimba IV\nPer-score licence facts: {\"metadata\": \"./metadata/0/6297213.json\", \"mxl\": \"./mxl/4/32/QmeMbPwtPPiSG2atikqZG4vCxPyuuR9bWGmjt5J9rpmv4W.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5944059\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Eine Kleine Nachtmusik - 1st Mvmt.; measures=[136]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5944059.json\", \"mxl\": \"./mxl/4/17/QmeeAn6RHbEm2yy3wgdsW3FDbXkRoPtQHVz52jA5cjS6wZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5982010\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5982010.json\", \"mxl\": \"./mxl/0/24/QmaHpiKsQisbz5CH9DLVvEW9PtaAgEkG2VBPqCf71uRefD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5847303\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Eine Kleine Nachtmusik; measures=[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]; parts=Flutes, Oboes, Clarinets in B♭, Bassoons, Horns in F, Trumpets in B♭, Timpani, Violins I, Violins II, Violas, Violoncellos, Contrabasses\nPer-score licence facts: {\"metadata\": \"./metadata/7/5847303.json\", \"mxl\": \"./mxl/0/31/QmamHaVLfcTARA9f1tbvXNByNQWZdz12cpxysRKLePcF91.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5944056\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5944056.json\", \"mxl\": \"./mxl/8/11/QmQbzVe4tMQHU3sDTbKerCu5mssSoW4GoUZ5vXpoqHDgZR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5878161\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5878161.json\", \"mxl\": \"./mxl/11/34/QmTNZ3auhUsRzvaypuyjn7mz8tbyrdtC8XFoYnVJowAFCK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6016927\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/6016927.json\", \"mxl\": \"./mxl/11/7/QmT8c2YgvK8NuRV7V71D6kijpAeivYNWHhYVio78cQ9qRV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2230\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Eine_kleine_Nachtmusik,_K.525_(Mozart,_Wolfgang_Amadeus)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Eine_kleine_Nachtmusik,_K.525_(Mozart,_Wolfgang_Amadeus)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mozart-eine-kleine-1.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "Track 2", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 8,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 9,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 9,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 9,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 10,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 10,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 11,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 11,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 12,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 12,
+        "what": "end moved by 5.75 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 51, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 51,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 52, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 52,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 53,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 61, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 61,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 61, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 61,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 61,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 61, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 61,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 63, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 63,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 63, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 63,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 63,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 63, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 63,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 64,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 64,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 64,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 65,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 65,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 66,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 66,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 67,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 67,
+        "what": "end moved by 5.75 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 73, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 73,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 73, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 73,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 73,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 73, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 73,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 74, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 74,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 74, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 74,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 74,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 74, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 74,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 106, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 106,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 107, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 107,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 108, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 108,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 12 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 12 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 136, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 136, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 136,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 136,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 136, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 138, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 138, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 138,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 138,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 138, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 139,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 139,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 139,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 140,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 140,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "end moved by 5.75 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 148, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 148,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 148, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 148,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 148,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 148, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 148,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 149, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 149,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 149, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 149,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 149,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 149, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 149,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 179, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 179,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 180, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 180,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 181, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 181,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 11,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 11,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 12,
+        "what": "end moved by 5.75 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 18, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 18,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 18, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 18,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 18,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 18, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 18,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 51, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 52, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 66,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 66,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 67,
+        "what": "end moved by 5.75 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 73, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 73,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 73, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 73,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 73,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 73, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 73,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 74, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 74,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 74, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 74,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 74,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 74, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 74,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 106, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 106,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 107, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 107,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 108, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 108,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 141,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 141,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 142,
+        "what": "end moved by 5.75 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 148, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 148,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 148, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 148,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 148,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 148, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 148,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 149, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 149,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 149, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 149,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 149,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 149, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 149,
+        "what": "onset moved by 2 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 179, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 180, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 181, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "onset moved by 4 ticks"
+      },
+      { "kind": "approximated", "part": "Track 4", "what": "GM Viola mapped to viola" },
+      { "kind": "approximated", "part": "Track 5", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 2",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 2",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 3",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 3",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 4",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 4",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 5",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 5",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Eine kleine Nachtmusik, K.525 — I · NEEDS REVIEW",
+      "to": "Eine kleine Nachtmusik, K. 525, I"
+    },
+    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" }
+  ]
+}

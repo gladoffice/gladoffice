@@ -1,0 +1,884 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Messiah, HWV 56 — Hallelujah",
+  "composer": "George Frideric Handel",
+  "composerDeath": "1759-04-14",
+  "firstPublicationYear": 1767,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Messiah,_HWV_56_(Handel,_George_Frideric)",
+      "https://imslp.org/wiki/Category:Handel,_George_Frideric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Handel,_George_Frideric",
+    "composer_death_verified": true,
+    "publication_statement": "1767* - London: Randall & Abell (complete)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1767,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=459",
+    "license": "public-domain",
+    "edition": "Mutopia459,2015-01-17, combined-score.mid; original SATB choir and orchestra; source edition unspecified by typesetter"
+  },
+  "credits": [
+    "George Frideric Handel",
+    "Mutopia459,2015-01-17, combined-score.mid; original SATB choir and orchestra; source edition unspecified by typesetter",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=459"
+  ],
+  "sourceRecord": "Messiah, HWV 56 — Hallelujah\nComposer: George Frideric Handel\nComposer dates: 1685-02-23 – 1759-04-14\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1767; documented publication upper bound: None\nPublication statement: 1767* - London: Randall & Abell (complete)\nDate recheck: {\"publication_year_or_upper_bound\": 1767, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Messiah,_HWV_56_(Handel,_George_Frideric), https://imslp.org/wiki/Category:Handel,_George_Frideric\n\nSTATUS: needs review — 45 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/handel-hallelujah/handel-hallelujah.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=459\nEdition: Mutopia459,2015-01-17, combined-score.mid; original SATB choir and orchestra; source edition unspecified by typesetter\nSelection: Whole Hallelujah chorus, unmodified combined-score.mid ZIP member; optional Clarinet/Trombone study arrangements are not included by the original combined-score.ly.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nDocumented source timbres for staff order: [\"clarinet\", \"clarinet\", \"trumpet\", \"timpani\", \"violin\", \"violin\", \"viola\", \"cello\", \"choir\", \"choir\", \"choir\", \"choir\"]\nKnown, unrepaired source differences: [\"Original vocal staff MIDI usesflute/oboe/clarinet/bassoon practice timbres. Preview assigns only those four named choir staves tochoir; no notes changed. Two trumpet voices are source-combined onone MIDI staff.\", \"Main music-core has no oboe/bassoon presets; its GM68/70 import mapping isclarinet. The preview retains that supported approximation for the two reed staves. This affects timbre and is not a historical re-instrumentation claim.\"]\n\nCONVERSION / PLAYBACK\nImported measures: 94\nMain importer report: import-report.jsonl; all 45 entries remain unexplained.\nCategory counts: {\"a\": 21, \"b\": 24, \"total\": 45, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 4927 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/handel-hallelujah.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"D major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"Oboes:\", \"preset\": \"clarinet\", \"pan\": -0.55}, {\"id\": \"midi-3-2\", \"name\": \"Bassoon:\", \"preset\": \"clarinet\", \"pan\": -0.45}, {\"id\": \"midi-4-3\", \"name\": \"Trumpets:one\", \"preset\": \"trumpet\", \"pan\": -0.35}, {\"id\": \"midi-5-4\", \"name\": \"Timpani:\", \"preset\": \"timpani\", \"pan\": -0.25}, {\"id\": \"midi-6-5\", \"name\": \"ViolinI:\", \"preset\": \"violin\", \"pan\": -0.15}, {\"id\": \"midi-7-6\", \"name\": \"ViolinII:\", \"preset\": \"violin\", \"pan\": -0.05}, {\"id\": \"midi-8-7\", \"name\": \"Viola:\", \"preset\": \"viola\", \"pan\": 0.05}, {\"id\": \"midi-9-8\", \"name\": \"Cello:\", \"preset\": \"cello\", \"pan\": 0.15}, {\"id\": \"midi-10-9\", \"name\": \":Sop\", \"preset\": \"choir\", \"pan\": 0.25}, {\"id\": \"midi-11-11\", \"name\": \":Alto\", \"preset\": \"choir\", \"pan\": 0.35}, {\"id\": \"midi-12-12\", \"name\": \":Tenor\", \"preset\": \"choir\", \"pan\": 0.45}, {\"id\": \"midi-13-13\", \"name\": \":Bass\", \"preset\": \"choir\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP96461\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Messiah,_HWV_56_(Handel,_George_Frideric)\nLocal scan: sources/handel-hallelujah/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#96461 - 359.70MB, 240 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 51446×⇩ - Feduol PDF scanned by US-CAe Feduol (2011/3/18) Editor First edition (reprint) Publisher. Info. London: Randall & Abell, n.d.[1767]. Reprinted London: Preston, n.d.(ca.1778-89). Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['96461']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5163385\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5163385.json\", \"mxl\": \"./mxl/1/44/QmbtCjgqc3RA8rHy8nt24dcB8gqmiZsr4JcDvRekBKDWAE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5191674\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5191674.json\", \"mxl\": \"./mxl/1/13/QmbcxWcwE5Fy5p72KnqGMoPUkCf3ebH6gugSvkojhDzreE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5880691\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Denn die Herrlichkeit Gottes des Herrn; measures=[138, 138, 138, 138, 138]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5880691.json\", \"mxl\": \"./mxl/1/51/QmbWXg2c9ahwtVS39yMAPTtjEokHxGDbuJf32iF4ocWKNM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5166439\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5166439.json\", \"mxl\": \"./mxl/1/54/Qmbyra6UdSmgJcJKc3RNhRzKdpuxjAWHtV5qTSKaWJ8qDV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5193511\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5193511.json\", \"mxl\": \"./mxl/1/18/QmbEksYx839f9RBzg7SVHYDU3ad17Hq4fvcgj3VaQtiwbr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5200531\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5200531.json\", \"mxl\": \"./mxl/1/42/QmbstnTouFuNpCxToTbU2PA8wna1wjJwfnupmNJ8svhstb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2850676\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[91, 91, 91, 91]; parts=Flute, Flute, Flute, Flute\nPer-score licence facts: {\"metadata\": \"./metadata/2/2850676.json\", \"mxl\": \"./mxl/1/0/Qmb1piPDnhkD71u8Adswa9hesrjbuUYJG7v6jCrchhtQgS.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5882231\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Chorus; measures=[99, 99, 99, 99, 99, 99, 99, 99, 99]; parts=Violine, Violine, Bratsche, Sopran, Alt, Tenor, Bass, Violoncello, Kontrabass\nPer-score licence facts: {\"metadata\": \"./metadata/6/5882231.json\", \"mxl\": \"./mxl/1/2/Qmb3eqxbj2EC9mtX9KGxbGkJuGGdppegCqohVsm1sDU7Xe.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/750296\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159]; parts=Soprano, Alto, Tenor, Bass, C Trumpet I, II, Violins 1, Violins 2, Violas, Violoncellos, Double Basses, Timpani\nPer-score licence facts: {\"metadata\": \"./metadata/4/750296.json\", \"mxl\": \"./mxl/1/7/Qmb8hZoYDqjVuh9AczGaUS2tAJjFpUCJiyvfwH1rtH5QhA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5203223\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5203223.json\", \"mxl\": \"./mxl/2/35/QmcoHq8RQdphNUgQudGLeoWWN9cenit26KSzCJv76xLGZn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5166544\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5166544.json\", \"mxl\": \"./mxl/2/6/Qmc7uq1b37XzuwUYSLqfMFzcV6JSGzwTXdh2js4FWpHdEa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1525146\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51]; parts=Alto Soloist, Soprano, Alto, Tenor, Bass, Oboe, Fagott, Violins, Violins, Trumset, Violoncellos, Cembalo\nPer-score licence facts: {\"metadata\": \"./metadata/4/1525146.json\", \"mxl\": \"./mxl/2/43/QmcSWzgaJLYN4BM2rMJhUdkCsfBwVXdpWvsLheN1MWmbgo.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5880699\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Denn die Herrlichkeit Gottes des Herrn; measures=[138, 138, 138, 138, 138]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5880699.json\", \"mxl\": \"./mxl/2/17/QmceGmydRQ7e4mVtxudthucWnhRAct7BahRQjm2wEcnjNf.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5195666\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5195666.json\", \"mxl\": \"./mxl/2/27/QmcJqPjo5DzAViTWAbEcyAqt8U6XtFtvJmkPu9QRkvwVfW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5203526\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5203526.json\", \"mxl\": \"./mxl/2/16/QmcDBaQoQqQo9b9kExa4YiUGgxkZrX91zTH46f4ybzLPYu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5171539\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5171539.json\", \"mxl\": \"./mxl/2/14/QmcCQGRorVjWEEJzcuu2y2RQZQcTxRETVRRbFQY2sNcxn7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5164424\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5164424.json\", \"mxl\": \"./mxl/2/53/QmcXy3arn1Q1YfbKCVpPJSXyE92daUz9rS7WPCtS1EXRAp.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5880682\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Denn die Herrlichkeit Gottes des Herrn; measures=[138, 138, 138, 138, 138]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5880682.json\", \"mxl\": \"./mxl/14/44/QmWtE3W1HEbwrP5WTjFi2Buxw1HxgaKE5w8rYnn5wx7vYB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5163078\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5163078.json\", \"mxl\": \"./mxl/14/24/QmWHZy4RhyZKRkp2gTbdFusaUvLTGJkXD9m1YgBwh35JiV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5199278\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5199278.json\", \"mxl\": \"./mxl/14/24/QmWHMvrcQn9mz1246PsM6oy7tM4bRFnmjPSxvaNemcS2Su.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5834626\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hallelujah; measures=[200, 200, 200, 200, 200]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5834626.json\", \"mxl\": \"./mxl/14/50/QmWwJEsqCo3biionHMHdYW4KUosKHqdYymcp7xQyV5b6gd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4806055\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/4806055.json\", \"mxl\": \"./mxl/14/19/QmWfwUsvkcBdNBoFJoUw7itQiKqwJ19qgN7Cp2cKQ9qGsX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5166386\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[23, 23, 23, 23, 23, 23, 23, 23]; parts=Violin I, Violin II, Viola, Bass, Violoncello\nContinuo, Cello, Violone, Harpsichord\nPer-score licence facts: {\"metadata\": \"./metadata/0/5166386.json\", \"mxl\": \"./mxl/7/3/QmP44BjKti1FSuTebjAkg6AQS2oXpveoSTyodQWgjWRhjA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5191920\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5191920.json\", \"mxl\": \"./mxl/7/43/QmPSvfL1J4Wdec8RLcJm9rgNwX7meZAhvwMt4WRnfLNicU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5167767\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5167767.json\", \"mxl\": \"./mxl/7/33/QmPnxpAFaiMojnrgJa9jqLAiVSemtwDDfXHEYh1Axsxk4W.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5331752\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hallelujah Chorus; measures=[94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94]; parts=Sing-along, Oboe I.II., Fagotto., Trumpet., Timpani., Violin I., Violin II., Viola., Soprano., Alto., Tenor., Bass., Continuo., Violone., Organ.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5331752.json\", \"mxl\": \"./mxl/7/7/QmP8VeXLGAKxBsxmYhKTrDqJbDuYQ8qzHER9w18GunG4sB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5167834\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5167834.json\", \"mxl\": \"./mxl/7/12/QmPB4MYpAPjZzuF61URQXDJCjpkFRs7g1eAGikfRmUkG8Y.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5193676\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5193676.json\", \"mxl\": \"./mxl/3/48/Qmdv4pytZf31H76bNbdSD62AWx9gxkZU4eeuXu3aq2bPo1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5171692\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5171692.json\", \"mxl\": \"./mxl/3/43/QmdSxhBVeWuyWvfvREisUhJ1WDjc1CK8A3xECBWJJh9TXT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1525351\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[78, 78, 78, 78, 78, 78]; parts=Soprano 1, Soprano II, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/1525351.json\", \"mxl\": \"./mxl/3/19/QmdfHTukNNwMxGA4NpPy8BF3zkCc2pv4HQp7NeYbvUQHQH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5168384\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5168384.json\", \"mxl\": \"./mxl/3/56/Qmdz7VrfUFtqAdU7L64iCKVuact83azXspL5GYD6ZD9xas.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5200136\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5200136.json\", \"mxl\": \"./mxl/16/52/QmYxkSUhA1PZarYKJhDcQbHcxwYJ86EjkEwEsfpHmPzGaH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1313221\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[91, 91, 91, 91]; parts=I, II, III, IV\nPer-score licence facts: {\"metadata\": \"./metadata/7/1313221.json\", \"mxl\": \"./mxl/16/9/QmYaLTqui9onpNCQFmi9UgmzKQ1WJBzpJfqDq3oFFBZFf3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5164523\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5164523.json\", \"mxl\": \"./mxl/16/16/QmYD7HDAfU8GPSQGMcs4vv6cHUzMfM1hBQsnUnpoqYVuR8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5856414\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hallelujah! God Almighty reigns!; measures=[51, 51, 51, 51]; parts=Flute, C Trumpet, Violin, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/7/5856414.json\", \"mxl\": \"./mxl/10/35/QmSoMGnWEyZkRAY2N3XJBtbAVincrgR4CGH65LBoRLZwTB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1528396\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146]; parts=Soprano, Alto, Tenor, Bass, C Trumpet I, II, Violins 1, Violins 2, Violas, Violoncellos, Double Basses, Timpani\nPer-score licence facts: {\"metadata\": \"./metadata/5/1528396.json\", \"mxl\": \"./mxl/10/38/QmSqUJD4b6nyn7rj7En3nw3UCa1MhycWXDZ9C59eKSsdqc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5164200\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5164200.json\", \"mxl\": \"./mxl/10/24/QmSHe7pNAp6rZPE76FCXHt5ZCe4sfErTTfw8Q9pyP5Jrkj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5190738\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5190738.json\", \"mxl\": \"./mxl/10/52/QmSxZUeAg4rSE1vmHcFNgmS1AK2TbKHy1Ewgr5rt1vtTQE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5162338\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5162338.json\", \"mxl\": \"./mxl/10/47/QmSU5sUZBST38Xnwdk3aysp5F2foWvdWdxLSAfLPWdsXyE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5201679\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5201679.json\", \"mxl\": \"./mxl/10/1/QmS2Wdg26cmFsTws1v39xAU15puusbhLMKVAitX8DtaZRs.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1525121\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=No.7 And He Shall Purify; measures=[58, 58, 58, 58, 58]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/1525121.json\", \"mxl\": \"./mxl/10/57/QmSZV3KZ5bx3dpgXLvHbjpHCPpUggUhrpeAWfZcLXL5uYP.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5199512\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5199512.json\", \"mxl\": \"./mxl/10/19/QmSfS1BF2GC6ehKLF269tfRMb8fUJATKMDw136YA4yjRVp.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5186434\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5186434.json\", \"mxl\": \"./mxl/12/20/QmUFGmqNwMFQ24EeKTb76Ts7bhu7r3PcJbFNEPciXfUduF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5177366\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[67, 67, 67, 67, 67, 67, 67, 67, 67]; parts=Violin, Violin, Viola, Viola\nas alto, Cello, Violone, Organ, Organ, Harpsichord\nPer-score licence facts: {\"metadata\": \"./metadata/7/5177366.json\", \"mxl\": \"./mxl/12/52/QmUxsLVtyoR5JGpqmKfLbdJxVPRLV7MPv7XaGiazDFnzrm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5783003\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[92, 92, 92, 92]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/3/5783003.json\", \"mxl\": \"./mxl/12/41/QmURiv1MSzR4aWUds5wXz2eN8iXG23gGuwm3EShJ6HD1wg.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5884812\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Handel GF - He shall feed His flock; measures=[65, 65]; parts=Stem, B.C.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5884812.json\", \"mxl\": \"./mxl/12/1/QmU2S5EGiwV5E5JBKzeh38yfATFdWRMr7FpZg2Te7izdww.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5167505\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5167505.json\", \"mxl\": \"./mxl/12/45/QmUTY6dAxdATpnmbXVkEFZkfehoQBvcRYbXG6rKeGnfwAd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5193399\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5193399.json\", \"mxl\": \"./mxl/12/56/QmUz2dWnHCku2dgE7PfYqNoJNR75Nqfa9ez7GxgRr9SMDS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5880694\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Denn die Herrlichkeit Gottes des Herrn; measures=[138, 138, 138, 138, 138]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5880694.json\", \"mxl\": \"./mxl/9/29/QmRKtsWnMV3KRGmggAmaDhjTSa5HhUuMkTTBmeffDE6aX6.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1527131\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94]; parts=Soprano, Alto, Tenor, Bass, Flute, Oboe, BaccidentalFlat Clarinet, Bassoon, Horn, BaccidentalFlat Trumpet I II, Trombone, C Tuba, Timpani, Violins I, Violins II, Violas, Violoncellos, Contrabasses\nPer-score licence facts: {\"metadata\": \"./metadata/3/1527131.json\", \"mxl\": \"./mxl/9/51/QmRWyqUWwEgrJXGQVxMgBo1XyAu9sVnAfjf7jGWfQjbiiJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2927271\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[94, 94, 94, 94]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/7/2927271.json\", \"mxl\": \"./mxl/9/8/QmR934gV47SXzwV2T4Nv2BhAnNGPs3yGqMM3z4YyW684nU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1525176\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99]; parts=Soprano, Alto, Tenor, Bass, Oboe, Oboe, Fagott, Violins, Violins, Violins, Violoncellos, Cembalo\nPer-score licence facts: {\"metadata\": \"./metadata/5/1525176.json\", \"mxl\": \"./mxl/9/16/QmRDF12N9nsamidXXf3xTcxdMtLiVUatxyipZhx2mDmLXQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5882238\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Chorus; measures=[99, 99, 99, 99, 99, 99, 99, 99, 99]; parts=Violine, Violine, Bratsche, Sopran, Alt, Tenor, Bass, Violoncello, Kontrabass\nPer-score licence facts: {\"metadata\": \"./metadata/8/5882238.json\", \"mxl\": \"./mxl/9/49/QmRVihx9C1xDipmkdobxBkF4niqVYn5grWrC4hEKxumsMW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5158077\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5158077.json\", \"mxl\": \"./mxl/4/5/Qme6Kf2G81jVumsAEZ3XfZqXDdEWTFvFjMR6pR6XRxgAUN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5171575\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5171575.json\", \"mxl\": \"./mxl/4/26/QmejYUU9UD8T6Ko6cg4FJgKYoVJBpRYG7Mwg6SL7THuW5M.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5163351\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5163351.json\", \"mxl\": \"./mxl/4/31/QmemaGQmHjJ6GvWuHxpADoHqCpsL8j7rFh8hBuq9ESVDzM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5191430\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5191430.json\", \"mxl\": \"./mxl/4/31/QmemakV4kQ52kXs6YuerQSqWJxbGEj8kvAkubyxxnbzPQA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5167469\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5167469.json\", \"mxl\": \"./mxl/4/8/Qme97U2P9hXQgDdpPSBUmn39QNp6BnHGHGxXcHn4KrvYDz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5200010\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5200010.json\", \"mxl\": \"./mxl/4/9/Qmea36tSSmKmvV84ia2BTG8QGNgtRgi4YQq9g6iLatn6U4.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5185383\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5185383.json\", \"mxl\": \"./mxl/4/2/Qme3czS9Ph8pyFTUcPouWK64K7fTo8Gwsnc7TAgrERVCJg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5185105\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5185105.json\", \"mxl\": \"./mxl/0/4/Qma5V1g6mkhzwKJrPauQ9YgP5AuKoWMPqgpbgY7RzHbbFD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5193284\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5193284.json\", \"mxl\": \"./mxl/0/23/QmahrQBay86uCR9L31AxnE8yXxwzUeetvHek44QSJJ2V4u.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5186412\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5186412.json\", \"mxl\": \"./mxl/0/28/Qmakz8jUFw41GrhPK7Nq5nnjzPp3gU6rdvZBpE2kUTXV5X.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1525326\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/1525326.json\", \"mxl\": \"./mxl/0/56/QmazvU7isrsLGigfChip6td2s3GAfpXZ3G9owkzzY3eswi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5908942\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[99, 99, 99, 99, 99, 99, 99]; parts=Flute, Flute, B♭ Trumpet, B♭ Trumpet, Trombone, Trombone, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/9/5908942.json\", \"mxl\": \"./mxl/8/35/QmQoxsJkStPnUneKUbBpggpfumeBNNQgz5Ky6Qwc1uhFZU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5164540\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[7, 7, 7, 7, 7]; parts=Alto, Cello, Violone, Hpsi RH, Hpsi LH\nPer-score licence facts: {\"metadata\": \"./metadata/8/5164540.json\", \"mxl\": \"./mxl/8/1/QmQ2pjMmiuDHRRCsXgZxKX44dpP4LxncCXmye3aymaTX5H.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5167441\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[4, 4, 4, 4, 4]; parts=Soprano, Cello, Contrabass, Harpsi, Harpsi\nPer-score licence facts: {\"metadata\": \"./metadata/4/5167441.json\", \"mxl\": \"./mxl/8/0/QmQ1b5KeP9Y7oB9dw6RjAY3TMwoPfe8DyQYdfimSEywC4x.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5882223\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Chorus; measures=[99, 99, 99, 99, 99, 99, 99, 99, 99]; parts=Violine, Violine, Bratsche, Sopran, Alt, Tenor, Bass, Violoncello, Kontrabass\nPer-score licence facts: {\"metadata\": \"./metadata/5/5882223.json\", \"mxl\": \"./mxl/8/0/QmQ1xGuHKPQ2gsT4j51H3QGtmLjA6A7ZRNkcLgtD5VFZmY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5882234\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Chorus; measures=[99, 99, 99, 99, 99, 99, 99, 99, 99]; parts=Violine, Violine, Bratsche, Sopran, Alt, Tenor, Bass, Violoncello, Kontrabass\nPer-score licence facts: {\"metadata\": \"./metadata/7/5882234.json\", \"mxl\": \"./mxl/8/56/QmQzDV18gFJazStjaJnPEvPgFscbdoyq91eEeGRLW3ifbB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5161986\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5161986.json\", \"mxl\": \"./mxl/17/50/QmZws4HmU6oZtNyjSggwD2LnZhPXzk5VHtGmX2e6bbPU14.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5204612\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5204612.json\", \"mxl\": \"./mxl/17/0/QmZ1GEPQstwryqzJCFeWgdqKtkjxB91uozDW53zPAuEhvn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5761392\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[27]; parts=Grand Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5761392.json\", \"mxl\": \"./mxl/17/33/QmZnq3aXRCzMrwHMoKh45P6GvTKLVUv4VRiaVpaJydhLfd.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5170082\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[8, 8, 8, 8, 8]; parts=Alto, Cello, Contrabass, Hpsi RH, Hpsi LH\nPer-score licence facts: {\"metadata\": \"./metadata/2/5170082.json\", \"mxl\": \"./mxl/17/7/QmZ8Zt7dxYGNwhZYPArbrAPCaUzCzFKBAsRt5mV2BDp9hr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5969084\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Handel's enharmonic modulation; measures=[7, 7]; parts=Tenor, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5969084.json\", \"mxl\": \"./mxl/11/11/QmTbQhzwaAsGNNXY3mmCxoxRsPJ8iknXzLmqSxv1z2hQf5.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5782794\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5782794.json\", \"mxl\": \"./mxl/11/22/QmTGncVbiQdrHmH7wasUbF6dJ5UuED6WMmhVgpUUEjcxv5.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5203143\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5203143.json\", \"mxl\": \"./mxl/11/54/QmTyFnaaGoei3VYXnZPvkTW9f5jHqQZBEBb7yqk6YA4ouu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5185133\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5185133.json\", \"mxl\": \"./mxl/11/8/QmT919kwTWYvzjCWf23M3UHeNkSdx5Qm7ShLvbzHk6Fp8P.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5170052\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5170052.json\", \"mxl\": \"./mxl/11/2/QmT3H3S4aj1Y9EPwm73haNp6nNRKr4uhaCm4ctDWD5uHH7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5200593\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5200593.json\", \"mxl\": \"./mxl/13/32/QmVMLESmWx6B3ZXscWLTbaoU2uasM4UnHDYNwQzMczHVjK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5940103\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5940103.json\", \"mxl\": \"./mxl/13/40/QmVrWfwZhqnxT3JWZqNHhwfRkUeuCr6MP9b7JjKjWT7pNu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5196552\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5196552.json\", \"mxl\": \"./mxl/13/37/QmVPE8AmVJUgMru6cH54sCHjWP66ym1qec6WhgCK976poL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5199294\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5199294.json\", \"mxl\": \"./mxl/13/37/QmVPQ1UET7cxtJh2bJQG4cvRQF1Z1fSwZCdkFRQVpyDPzD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5199520\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5199520.json\", \"mxl\": \"./mxl/13/22/QmVG96dbD1MfYRDwFXQobST7Qm8ktd7VPQFEBdgHTv1gN2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5172924\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5172924.json\", \"mxl\": \"./mxl/5/4/Qmf5shYaMRgWVAXPfJtypEiP3ieiy4svrPzFeWhPw44Lmh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2712911\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/2712911.json\", \"mxl\": \"./mxl/5/10/QmfAZsKqUrZ554WjtGeGMP2JKYaTC6JRn4hyeh5GCHDQDB.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5186104\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5186104.json\", \"mxl\": \"./mxl/6/23/QmNhZip9YjbRmpHkYE6FYz3g5ZZBi8Ghd1AYxCZcUkjV5G.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5191462\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5191462.json\", \"mxl\": \"./mxl/6/36/QmNpkFaVPsfwFUnysJPm5PdotzMguQ5Bn9zB2sozFvp8gk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5185980\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5185980.json\", \"mxl\": \"./mxl/6/39/QmNQtznJnkd9GunjtFKAVN2BNcCisSHuGro5nbjk7nf3wm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5951397\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5951397.json\", \"mxl\": \"./mxl/6/56/QmNzyLkjEkVLWAmPGrpr28dUN3WoV2wr36eALWnystkvPa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5185171\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5185171.json\", \"mxl\": \"./mxl/15/13/QmXctCc2H1gzGnbp2p4z8vKKurFxjQsRcmHszs7muqTAip.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5167801\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5167801.json\", \"mxl\": \"./mxl/15/23/QmXhXnq7j9DEkZXyMLAdWnVbdbqWgXJrxxpEcyr57WTSue.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5165621\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5165621.json\", \"mxl\": \"./mxl/15/15/QmXd4U5Vb96wF1gmhH3NhuE6QzEwcWRyzgSymQGZZKpMAq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5166814\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5166814.json\", \"mxl\": \"./mxl/15/21/QmXgDjowzHFk8tq7Pz5L6AYCvsJ7BrzgXUpP8jxAYVpWva.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=459\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1732\nLicence text: Creative Commons Attribution 3.0; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=459\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: Chosen whole original choir/orchestra combined-score; actual LilyPondheader licence and included instrument parts verified. Printed adjudication remains pending.\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Messiah,_HWV_56_(Handel,_George_Frideric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Messiah,_HWV_56_(Handel,_George_Frideric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/handel-hallelujah.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 18
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 18
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 33
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 33
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 33
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 33
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 33
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 40 is outside clarinet's range 50-94",
+        "value": 40,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 6,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 51
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 51
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 51
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 66
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 66
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 69
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 69
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 69
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 70
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 70
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 70
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 71
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 71
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 71
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-13-13",
+        "section": "score",
+        "bar": 71
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 72
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 72
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 72
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 40 is outside clarinet's range 50-94",
+        "value": 40,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 73
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 73
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 93
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 93
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 94
+      }
+    ],
+    "deviations": [
+      { "kind": "approximated", "part": "Oboes:", "what": "GM Oboe mapped to clarinet" },
+      { "kind": "approximated", "part": "Bassoon:", "what": "GM Bassoon mapped to clarinet" },
+      { "kind": "approximated", "part": "Trumpets:one", "what": "GM Trumpet mapped to trumpet" },
+      { "kind": "approximated", "part": "Timpani:", "what": "GM Timpani mapped to timpani" },
+      { "kind": "approximated", "part": "ViolinI:", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "ViolinII:", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "Viola:", "what": "GM Viola mapped to viola" },
+      { "kind": "approximated", "part": "Cello:", "what": "GM Cello mapped to cello" },
+      { "kind": "approximated", "part": ":Sop", "what": "GM Flute mapped to flute" },
+      { "kind": "approximated", "part": ":Alto", "what": "GM Oboe mapped to clarinet" },
+      { "kind": "approximated", "part": ":Tenor", "what": "GM Clarinet mapped to clarinet" },
+      { "kind": "approximated", "part": ":Bass", "what": "GM Bassoon mapped to clarinet" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboes:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboes:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trumpets:one",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trumpets:one",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Timpani:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Timpani:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "ViolinI:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "ViolinI:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "ViolinII:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "ViolinII:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Cello:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Cello:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Sop",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Sop",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Alto",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Alto",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Tenor",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Tenor",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Bass",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Bass",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 14",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 15",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 16",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 17",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 18",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 19",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 20",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 21",
+        "measure": 4,
+        "what": "MIDI meta event 0x5 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Messiah, HWV 56 — Hallelujah · NEEDS REVIEW",
+      "to": "Hallelujah Chorus — Messiah, HWV 56"
+    },
+    { "field": "composer", "from": null, "to": "George Frideric Handel" }
+  ]
+}

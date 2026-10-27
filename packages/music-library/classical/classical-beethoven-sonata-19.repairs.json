@@ -1,0 +1,275 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No.19, Op.49 No.1 — I Andante",
+  "composer": "Ludwig van Beethoven",
+  "composerDeath": "1827-03-26",
+  "firstPublicationYear": 1805,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)",
+      "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1805.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1805,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "classical-era",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=912",
+    "license": "public-domain",
+    "edition": "Breitkopf & Hartel (1862-1865); Mutopia-2017/07/06-912; Piano",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/BeethovenLv/O49/LVB_Sonate_49no1_1/LVB_Sonate_49no1_1.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Ludwig van Beethoven",
+    "Breitkopf & Hartel (1862-1865); Mutopia-2017/07/06-912; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=912"
+  ],
+  "sourceRecord": "Piano Sonata No.19, Op.49 No.1 — I Andante\nLudwig van Beethoven\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1827-03-26; reference: https://imslp.org/wiki/Category:Beethoven,_Ludwig_van\nFirst musical publication / documented published-by date: 1805; reference: https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\nPublication statement: IMSLP work catalogue: 1805.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=912\",\n  \"license\": \"public-domain\",\n  \"edition\": \"Breitkopf & Hartel (1862-1865); Mutopia-2017/07/06-912; Piano\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/BeethovenLv/O49/LVB_Sonate_49no1_1/LVB_Sonate_49no1_1.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/beethoven-sonata-19/beethoven-sonata-19.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 8,\n  \"pdmx_files_inspected\": 8,\n  \"pdmx_score_ids\": [\n    \"4642626\",\n    \"4800549\",\n    \"4950904\",\n    \"56374\",\n    \"4586614\",\n    \"4802085\",\n    \"4654008\",\n    \"4965551\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"912\",\n      \"title\": \"Sonata No. 19 (1st Movement: Andante)\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"913\",\n      \"title\": \"Sonata No. 19 (2nd Movement: Rondo-Allegro)\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"389\",\n      \"title\": \"28 melodische Übungsstücke (No. 1)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"416\",\n      \"title\": \"28 melodische Übungsstücke (No. 10)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"417\",\n      \"title\": \"28 melodische Übungsstücke (No. 11)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"418\",\n      \"title\": \"28 melodische Übungsstücke (No. 12)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"419\",\n      \"title\": \"28 melodische Übungsstücke (No. 13)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"462\",\n      \"title\": \"28 melodische Übungsstücke (No. 14)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"464\",\n      \"title\": \"28 melodische Übungsstücke (No. 15)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"520\",\n      \"title\": \"28 melodische Übungsstücke (No. 16)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"530\",\n      \"title\": \"28 melodische Übungsstücke (No. 17)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"531\",\n      \"title\": \"28 melodische Übungsstücke (No. 18)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"533\",\n      \"title\": \"28 melodische Übungsstücke (No. 19)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    },\n    {\n      \"id\": \"554\",\n      \"title\": \"28 melodische Übungsstücke (No. 21)\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4642626\",\n  \"url\": \"https://musescore.com/score/4642626\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/8/44/QmQtrLLTSTdKBLNFXqYVT6oyP323GftJfJ391vRNL18rMt.mxl\",\n  \"title\": \"Brahms - Lullaby\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Flute\",\n      \"instrument\": \"플루트\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1,\n    2\n  ],\n  \"bars\": [\n    85,\n    85\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4800549\",\n  \"url\": \"https://musescore.com/score/4800549\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/7/34/QmPNDphJzmNpSi63aWLL71Qu7VerxNCahXwKdb8JPtyPYT.mxl\",\n  \"title\": \"Wiegenlied\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (Op.49 No.4 1868)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    17\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4950904\",\n  \"url\": \"https://musescore.com/score/4950904\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/14/36/QmWp8kGykQqu57Vtv4Sx2kk97Faia6w7FDjNhUQeSPWDHE.mxl\",\n  \"title\": \"Wiegenlied Jig\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (Op.49 No.4 1868)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    17\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"56374\",\n  \"url\": \"https://musescore.com/score/56374\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/14/12/QmWBnUoqZ9u4Q6ayUdH8YtWM642CGeDr8kuBNa6haDXBEB.mxl\",\n  \"title\": \"Ludwig van Beethoven: Sonatine Op. 49 Nr.2 für Klavier\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Violine\",\n      \"instrument\": \"Violine\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Horn in F\",\n      \"instrument\": \"Horn in F\",\n      \"gm\": \"61\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Fagott\",\n      \"instrument\": \"Fagott\",\n      \"gm\": \"71\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    244,\n    244,\n    244\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4586614\",\n  \"url\": \"https://musescore.com/score/4586614\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/14/25/QmWikheENT9orh2M7RRhv4aMyAQxKcodkqVj2ufsS7bMra.mxl\",\n  \"title\": \"Wiegenlied\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (Op.49 No.4 1868)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    17\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4802085\",\n  \"url\": \"https://musescore.com/score/4802085\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/10/47/QmSUpUn6pUms7Wxegb4vVUDeAbjCzrfraWNf47M5i1Pzdp.mxl\",\n  \"title\": \"Wiegenlied\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (Op.49 No.4 1868)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    17\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4654008\",\n  \"url\": \"https://musescore.com/score/4654008\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/6/32/QmNMvW1d69hn3ErrPZezRFkZKn2EEYks6ZJAm3EdFtBjUK.mxl\",\n  \"title\": \"Wiegenlied\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (Op.49 No.4 1868)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    17\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4965551\",\n  \"url\": \"https://musescore.com/score/4965551\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/9/38/QmRq9gnf3wgJYk8L5VuzkXxCD6RGQxJKVDiknjXenZZpD5.mxl\",\n  \"title\": \"Wiegenlied\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (Op.49 No.4 1868)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    17\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 912\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=912\nLilyPond: https://www.mutopiaproject.org/ftp/BeethovenLv/O49/LVB_Sonate_49no1_1/LVB_Sonate_49no1_1.ly\nMIDI: https://www.mutopiaproject.org/ftp/BeethovenLv/O49/LVB_Sonate_49no1_1/LVB_Sonate_49no1_1.mid\nExact entry/header licence: Public Domain\nPrint source: Breitkopf & Hartel (1862-1865)\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-Op.49-1.pdf\",\n  \"file_name\": \"PMLP01471-Op.49-1.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"''Deux sonates faciles pour le pianoforte'', No.1 (pp.2-9)<br>{{P|Kunst- und Industrie-Comptoir|Bureau des Arts et d'Industrie|Vienna|n.d.[1805]|||399}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-Op.49-1.pdf\",\n    \"file_name\": \"PMLP01471-Op.49-1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Deux sonates faciles pour le pianoforte'', No.1 (pp.2-9)<br>{{P|Kunst- und Industrie-Comptoir|Bureau des Arts et d'Industrie|Vienna|n.d.[1805]|||399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-D1666-18_001.pdf\",\n    \"file_name\": \"PMLP1471-D1666-18_001.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Tobias Haslinger||Wien|n.d.(ca.1835)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{MiscLib|GBLcm|2||{{GB-Lcm|49602|D1666/18}}}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-420.pdf\",\n    \"file_name\": \"PMLP1471-420.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''2 Leichte Sonaten für das Pianoforte'', No.1<br>{{P|Hallberger|Eduard Hallberger|Stuttgart|n.d.(ca.1860)|||B. XIX}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ignaz|Moscheles|1794|1870}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-Beethoven_Werke_Breitkopf_Serie_16_No_142_Op_49_No_1.pdf\",\n    \"file_name\": \"PMLP01471-Beethoven_Werke_Breitkopf_Serie_16_No_142_Op_49_No_1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BeethovenComplete|16|142|1862|109-16}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Complete Score is 9 x 12 scan, scanned in from newer source at 600dpi (file #994725)\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Beethoven,_L._van_-_19._Sonata_for_Piano_in_G_minor,_Op._49.1.pdf\",\n    \"file_name\": \"PMLP1471-Beethoven,_L._van_-_19._Sonata_for_Piano_in_G_minor,_Op._49.1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BeethovenComplete|16|142|1862|109-16}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Complete Score is 9 x 12 scan, scanned in from newer source at 600dpi (file #994725)\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Sonata_No._19.pdf\",\n    \"file_name\": \"PMLP1471-Sonata_No._19.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''[[Complete_Piano_Sonatas_(Beethoven,_Ludwig_van)|Complete Piano Sonatas]]''<br>{{P|Schirmer|G. Schirmer|New York|n.d.(1895-96)|||12589}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Sigmund|Lebert|1822|1884}}<br>{{LinkEd|Hans von|Bülow|1830|1894}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-120_IMSLP363242-PMLP586489-sonataalbumtwent01lebe_bw.pdf\",\n    \"file_name\": \"PMLP01471-120_IMSLP363242-PMLP586489-sonataalbumtwent01lebe_bw.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BulowLebertAlbumSch|I|11|11622|112-19}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Sigmund|Lebert|1822|1884}}<br>{{LinkEd|Hans von|Bülow|1830|1894}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-beethoven-sonate19-op49n1-dalbert-forberg2811-270x340.pdf\",\n    \"file_name\": \"PMLP01471-beethoven-sonate19-op49n1-dalbert-forberg2811-270x340.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Otto Forberg||Leipzig||1902||2811}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Eugen d'|Albert|1864|1932}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-Beethoven_Sonaten_Piano_Band_1_Peters_9427_19_Op49_No1.pdf\",\n    \"file_name\": \"PMLP01471-Beethoven_Sonaten_Piano_Band_1_Peters_9427_19_Op49_No1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sonaten für Pianoforte solo, Bd.2'' (pp.355-62)<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1910)|||9427}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Louis|Köhler|1820|1886}}<br>{{LinkEd|Adolf|Ruthardt|1849|1934}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-Opus_49_no_1.pdf\",\n    \"file_name\": \"PMLP01471-Opus_49_no_1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BeethPfsonCasella|2|1919|154-63}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfredo|Casella|1883|1947}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Beethoven,_L.v._-_Piano_Sonata_19.pdf\",\n    \"file_name\": \"Beethoven, L.v. - Piano Sonata 19.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|{{WC|1391429356|1922}}|||U.E. 4028}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Heinrich|Schenker|1868|1935}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Beeth_op49_no1_EB4342.pdf\",\n    \"file_name\": \"PMLP1471-Beeth_op49_no1_EB4342.pdf\",\n    \"description\": \"Complete Score (600dpi)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sämtliche Sonaten, Band II'' (pp.65-72)<br>{{P|Breitkopf und Härtel||Leipzig||1923|4342|28727}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Frederic|Lamond|1868|1948}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Beethoven_-_Piano_Sonatas_Lamond_-_19.pdf\",\n    \"file_name\": \"Beethoven_-_Piano_Sonatas_Lamond_-_19.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz|Musytschna Ukraina|Kiev||1969||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Frederic|Lamond|1868|1948}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Btsn49_1.pdf\",\n    \"file_name\": \"Btsn49_1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sonaten für Klavier zu zwei Händen, Bd.2'' (pp.355-62)<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.[1926-27]|||10555}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Pauer|1866|1945}}<br>{{LinkEd|Carl Adolf|Martienssen|1881|1955}}, ''revision''\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-Sonata_in_G_minor_Opus_49_no_1.pdf\",\n    \"file_name\": \"PMLP01471-Sonata_in_G_minor_Opus_49_no_1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sonaten für Klavier zu zwei Händen, Bd.2'' (pp.355-62)<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.[1926-27]|||10555}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Pauer|1866|1945}}<br>{{LinkEd|Carl Adolf|Martienssen|1881|1955}}, ''revision''\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-TA141-Op49n1mt.pdf\",\n    \"file_name\": \"PMLP01471-TA141-Op49n1mt.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Ullstein|Verlag Ullstein A.G.|Berlin||1924-27||T.A. 141}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Artur|Schnabel|1882|1951}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Notes in German, French, English.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Beethoven_(ed._Schnabel)_.49_no.1.pdf\",\n    \"file_name\": \"PMLP1471-Beethoven_(ed._Schnabel)_.49_no.1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Curci||Milan|1949|||E. 4280, 10246 C}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Artur|Schnabel|1882|1951}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Notes in Italian, English and German.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Beethoven_sonata_op_49_.pdf\",\n    \"file_name\": \"PMLP1471-Beethoven_sonata_op_49_.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Curci||Milan|1949|||E. 4280, 10246 C}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Artur|Schnabel|1882|1951}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Notes in Italian, English and German.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-E533779_73-80-Beethoven_Piano-Sonatas_Henle-vol2-excerpts.pdf\",\n    \"file_name\": \"PMLP01471-E533779_73-80-Beethoven_Piano-Sonatas_Henle-vol2-excerpts.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LinkWork|Klaviersonaten||Beethoven|Ludwig van|0}}, ''Band II'' (pp.73-80)<br>{{P|G. Henle Verlag||Munich||1953|1034|}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Bertha Antonia|Wallner|1876|1956}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-beethoven_hoehn_sonata_op.49_no.1.pdf\",\n    \"file_name\": \"PMLP1471-beethoven_hoehn_sonata_op.49_no.1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott|Schott Musik International|Mainz|1956||0239|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Hoehn|1887|1945}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Beethoven.op49no1.sonata.no19.wiener.pdf\",\n    \"file_name\": \"PMLP1471-Beethoven.op49no1.sonata.no19.wiener.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Zongoraszonáták, II'' (pp.146-54)<br>{{P|Editio Musica Budapest||Budapest|n.d.[1959]|||Z. 2347}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Leo|Weiner|1885|1960}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-beethoven_piano-sonata-op49-no1_henle-pp121-128.pdf\",\n    \"file_name\": \"PMLP01471-beethoven_piano-sonata-op49-no1_henle-pp121-128.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Klaviersonaten, Band II'' (pp.121-128)<br>{{P|G. Henle Verlag||Munich||1976||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Hans|Schmidt-Görg|1930|2019}}<br>{{LinkEd|Joseph|Schmidt-Görg|1897|1981}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Score_1_(etc).pdf\",\n    \"file_name\": \"PMLP1471-Score_1_(etc).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"{{plain|https://bit.ly/3jTdZYu|YouTube playlist}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Vl1_1_(etc).pdf\",\n    \"file_name\": \"PMLP1471-Vl1_1_(etc).pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"{{plain|https://bit.ly/3jTdZYu|YouTube playlist}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Vl2_1_(etc).pdf\",\n    \"file_name\": \"PMLP1471-Vl2_1_(etc).pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"{{plain|https://bit.ly/3jTdZYu|YouTube playlist}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Va_1_(etc).pdf\",\n    \"file_name\": \"PMLP1471-Va_1_(etc).pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"{{plain|https://bit.ly/3jTdZYu|YouTube playlist}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Vc_1_(etc).pdf\",\n    \"file_name\": \"PMLP1471-Vc_1_(etc).pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"{{plain|https://bit.ly/3jTdZYu|YouTube playlist}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1471-Cb_1_(etc).pdf\",\n    \"file_name\": \"PMLP1471-Cb_1_(etc).pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"{{plain|https://bit.ly/3jTdZYu|YouTube playlist}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-LvBStreichtrioPart.pdf\",\n    \"file_name\": \"PMLP01471-LvBStreichtrioPart.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin, Viola and Cello (Brinkmann)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Boris Brinkmann\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Boris|Brinkmann}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.19,_Op.49_No.1_(Beethoven,_Ludwig_van)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01471-LvBStreichtrioSt.pdf\",\n    \"file_name\": \"PMLP01471-LvBStreichtrioSt.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin, Viola and Cello (Brinkmann)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Boris Brinkmann\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Boris|Brinkmann}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/beethoven-sonata-19.gladmusic",
+    "input": "sources/beethoven-sonata-19/beethoven-sonata-19.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "up", "measure": 8, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 8,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 8, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 8, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 8.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "onset moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 2.875 ticks" },
+      { "kind": "dropped", "part": "up", "measure": 14, "what": "duplicate simultaneous note 74" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "onset moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 8.125 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "onset moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "onset moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 14, "what": "end moved by 8.125 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 15,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "onset moved by 0.125 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "end moved by 5.5 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "onset moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 15,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "onset moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "end moved by 8.125 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 15, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 42, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 42,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 42, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 42, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 43,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 43,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "end moved by 14.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 43,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "onset moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "end moved by 12.125 ticks" },
+      { "kind": "dropped", "part": "up", "measure": 43, "what": "duplicate simultaneous note 75" },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 43,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 43, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 44,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 44,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "end moved by 14.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 44,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "onset moved by 2.75 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "end moved by 12.125 ticks" },
+      { "kind": "dropped", "part": "up", "measure": 44, "what": "duplicate simultaneous note 77" },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 44,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 44, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 45, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 45,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 45, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 45, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 45, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 45,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 45, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 45, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 71, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 71,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "up", "measure": 71, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "up", "measure": 71, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "down", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "down",
+        "measure": 73,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Sonata No.19, Op.49 No.1 — I Andante · NEEDS REVIEW",
+      "to": "Piano Sonata No. 19, Op. 49 No. 1, I Andante"
+    },
+    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" }
+  ]
+}

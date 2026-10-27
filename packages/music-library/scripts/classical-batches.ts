@@ -124,7 +124,7 @@ function titleOf(work: string): string {
 export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<Batch, number>> {
   const formatting = { ...(await resolveConfig(join(PACKAGE, 'package.json'))), parser: 'json' }
   const counts = { top200: 0, top500: 0 }
-  const popularity = new Map(classicalMetas().map((meta) => [meta.id, meta.popularity]))
+  const existing = new Map(classicalMetas().map((meta) => [meta.id, meta]))
   for (const batch of ['top200', 'top500'] as const) {
     const rows = JSON.parse(readFileSync(join(source, batch, 'list.json'), 'utf8'))
       .pieces as BatchPiece[]
@@ -144,8 +144,8 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
       }
       const meta: ClassicalMeta = {
         id,
-        popularity: popularity.get(id),
-        name: titleOf(row.work),
+        popularity: existing.get(id)?.popularity,
+        name: existing.get(id)?.name ?? titleOf(row.work),
         work: row.work,
         composer: row.composer,
         description: `${row.work}. ${row.original_instrumentation}; ${row.selected_section}. From ${doc.meta.source.edition ?? 'the source encoding'} (${doc.meta.source.license}).`,

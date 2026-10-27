@@ -1,0 +1,6482 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Symphony No.6 Pastoral, Op.68 — I",
+  "composer": "Ludwig van Beethoven",
+  "composerDeath": "1827-03-26",
+  "firstPublicationYear": 1809,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Symphony_No.6,_Op.68_(Beethoven,_Ludwig_van)",
+      "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van",
+    "composer_death_verified": true,
+    "publication_statement": "1809 (April) - parts; 1826 (May) - score Parts, Leipzig: Breitkopf & Härtel, Plate 1337 Score, Leipzig: Breitkopf & Härtel, Plate 4311",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1809,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://github.com/MarkGotham/Hauptstimme/blob/main/data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/1/Beethoven_Op.68_1.mxl",
+    "license": "CC0",
+    "edition": "OpenScore Orchestra / Hauptstimme; Beethoven_Op.68_1.mxl; CC0 score layer only, textual annotation layers excluded"
+  },
+  "credits": [
+    "Ludwig van Beethoven",
+    "OpenScore Orchestra / Hauptstimme; Beethoven_Op.68_1.mxl; CC0 score layer only, textual annotation layers excluded",
+    "https://github.com/MarkGotham/Hauptstimme/blob/main/data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/1/Beethoven_Op.68_1.mxl"
+  ],
+  "sourceRecord": "Symphony No.6 Pastoral, Op.68 — I\nComposer: Ludwig van Beethoven\nComposer dates: 1770-12-16 – 1827-03-26\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1809; documented publication upper bound: None\nPublication statement: 1809 (April) - parts; 1826 (May) - score Parts, Leipzig: Breitkopf & Härtel, Plate 1337 Score, Leipzig: Breitkopf & Härtel, Plate 4311\nDate recheck: {\"publication_year_or_upper_bound\": 1809, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Symphony_No.6,_Op.68_(Beethoven,_Ludwig_van), https://imslp.org/wiki/Category:Beethoven,_Ludwig_van\n\nSTATUS: needs review — 500 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/beethoven-symphony-6-1/beethoven-symphony-6-1.musicxml\nEncoding licence text: CC0 1.0 Universal (scores only; not CC-BY-SA analysis annotations)\nLicence URL: https://github.com/MarkGotham/Hauptstimme#licence\nSource URL: https://github.com/MarkGotham/Hauptstimme/blob/main/data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/1/Beethoven_Op.68_1.mxl\nEdition: OpenScore Orchestra / Hauptstimme; Beethoven_Op.68_1.mxl; CC0 score layer only, textual annotation layers excluded\nSelection: Complete named movement, intact note/rest/rhythm/tempo XML; all lyric and staff-word text excluded to separate the CC0 score from CC-BY-SA analysis.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nCC0 score / excluded non-CC0 analysis text separation: {\"lyric_elements\": 185, \"staff_words\": 231, \"guide\": \"https://github.com/MarkGotham/Hauptstimme/blob/main/docs/annotation.md\"}\nKnown, unrepaired source differences: [\"All textual lyric/staff-word layers excluded; historical sung syllables are also absent. No pitches, durations, bars, transpositions or tempo sound events edited.\"]\n\nCONVERSION / PLAYBACK\nImported measures: 512\nMain importer report: import-report.jsonl; all 500 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 500, \"total\": 500, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 11288 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/beethoven-symphony-6-1.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 132, \"key\": \"F major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Flute 1\", \"preset\": \"flute\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Flute 2\", \"preset\": \"flute\", \"pan\": -0.471429}, {\"id\": \"track3\", \"name\": \"Oboe 1\", \"preset\": \"clarinet\", \"pan\": -0.392857}, {\"id\": \"track4\", \"name\": \"Oboe 2\", \"preset\": \"clarinet\", \"pan\": -0.314286}, {\"id\": \"track5\", \"name\": \"Bb Clarinet 1\", \"preset\": \"clarinet\", \"pan\": -0.235714}, {\"id\": \"track6\", \"name\": \"Bb Clarinet 2\", \"preset\": \"clarinet\", \"pan\": -0.157143}, {\"id\": \"track7\", \"name\": \"Bassoon 1\", \"preset\": \"clarinet\", \"pan\": -0.078571}, {\"id\": \"track8\", \"name\": \"Bassoon 2\", \"preset\": \"clarinet\", \"pan\": 0}, {\"id\": \"track9\", \"name\": \"F Horn 1\", \"preset\": \"frenchHorn\", \"pan\": 0.078571}, {\"id\": \"track10\", \"name\": \"F Horn 2\", \"preset\": \"frenchHorn\", \"pan\": 0.157143}, {\"id\": \"track11\", \"name\": \"Violin 1\", \"preset\": \"violin\", \"pan\": 0.235714}, {\"id\": \"track12\", \"name\": \"Violin 2\", \"preset\": \"violin\", \"pan\": 0.314286}, {\"id\": \"track13\", \"name\": \"Viola\", \"preset\": \"viola\", \"pan\": 0.392857}, {\"id\": \"track14\", \"name\": \"Violoncello\", \"preset\": \"cello\", \"pan\": 0.471429}, {\"id\": \"track15\", \"name\": \"Contrabass\", \"preset\": \"doubleBass\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP46101\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Symphony_No.6,_Op.68_(Beethoven,_Ludwig_van)\nLocal scan: sources/beethoven-symphony-6-1/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#46101 - 13.59MB, 96 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 28600×⇩ - Ivdruiz PDF scanned by D-BNba Ivdruiz (2009/11/13) Editor First edition (score) Publisher. Info. Leipzig: Breitkopf und Härtel, n.d.[1826]. Plate 4311. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['46101']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier1 OpenScore Orchestra, CC0 score layer: https://github.com/MarkGotham/Hauptstimme/blob/main/data/Beethoven,_Ludwig_van/Symphony_No.6,_Op.68/1/Beethoven_Op.68_1.mxl\nLicence text: CC0 1.0 Universal (scores only; not CC-BY-SA analysis annotations); licence URL: https://github.com/MarkGotham/Hauptstimme#licence\nDecision: Chosen complete original movement; non-CC0 analysis text layers excluded programmatically; printed and conversion comparisons pending.\nTier3 PDMX: https://musescore.com/score/2455351\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Symphony No. 6 in F-Major; measures=[157]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/2455351.json\", \"mxl\": \"./mxl/3/52/QmdxdTXrT2zz95tQFLg7Fo1a6fQYMSRpV24avo1rUmeKPr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6184665\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/6184665.json\", \"mxl\": \"./mxl/10/52/QmSx6VWRJRByU6ky3c3Swf2BAxJnKZAcgia1MmzTeoPKRD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2341091\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Symp;hony No. 6 in F Major; measures=[254]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/2341091.json\", \"mxl\": \"./mxl/9/35/QmRo5XVhrdDuHPoAcYvLSMBtD5tRpje7vBNTLMBakGrnyv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5957631\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Pastoral Symphony; measures=[21, 21, 21]; parts=Flute, B♭ Clarinet, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/4/5957631.json\", \"mxl\": \"./mxl/9/49/QmRVhWyqWvAmDSVGj6BufTmnRnz9FMSJ69vSX1UhY6gjBS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2437586\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[264]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/2437586.json\", \"mxl\": \"./mxl/4/15/QmedZsD3dBJCKKRNgMsLiL2C5x65MYfnEtx52bBNLfYCs6.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2322751\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[512]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/2322751.json\", \"mxl\": \"./mxl/4/45/QmeTxzwns2gJcmd9r4qLUfsdSPQWsxa7RiBUUxiBYjDTCP.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5566801\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Beethoven - Symphony No.6. [Mvt.2.] {Professional production full score.}; measures=[60, 60, 60, 60, 60, 60, 60, 60, 60, 60]; parts=2 Flauti, 2 Oboi, 2 Clarinetti in B, 2 Fagotti, 2 Corni in B, Violino I, Violino II, Viola, 2-Solo Violoncelli\ncon Sord., Violoncello\ne Contrabasso\nPer-score licence facts: {\"metadata\": \"./metadata/2/5566801.json\", \"mxl\": \"./mxl/6/17/QmNeages6BhJTNZsfrFm1ux9MzDFijfo58ztQawUQbQNMU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Symphony_No.6,_Op.68_(Beethoven,_Ludwig_van)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Symphony_No.6,_Op.68_(Beethoven,_Ludwig_van)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/beethoven-symphony-6-1.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track7",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track8",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 45
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 45
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 51
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 52
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 105
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 106
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 106
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 106
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 106
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 107
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 107
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 109
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 110
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 110
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 110
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 110
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 111
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 115
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 115
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 116
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 117
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 118
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 119
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 119
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 120
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 121
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 122
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 123
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 123
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 124
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 124
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 125
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 125
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 126
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 126
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 127
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 139
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 140
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 141
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 142
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 147
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 148
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 149
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 150
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 151
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 152
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 153
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 154
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 155
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 156
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 157
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 158
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 159
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 160
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 161
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 162
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside doubleBass's range 28-67",
+        "value": 26,
+        "min": 28,
+        "max": 67,
+        "preset": "doubleBass",
+        "note": 5,
+        "track": "track15",
+        "section": "score",
+        "bar": 175
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside doubleBass's range 28-67",
+        "value": 26,
+        "min": 28,
+        "max": 67,
+        "preset": "doubleBass",
+        "note": 5,
+        "track": "track15",
+        "section": "score",
+        "bar": 176
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside doubleBass's range 28-67",
+        "value": 26,
+        "min": 28,
+        "max": 67,
+        "preset": "doubleBass",
+        "note": 5,
+        "track": "track15",
+        "section": "score",
+        "bar": 177
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside doubleBass's range 28-67",
+        "value": 26,
+        "min": 28,
+        "max": 67,
+        "preset": "doubleBass",
+        "note": 5,
+        "track": "track15",
+        "section": "score",
+        "bar": 178
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside doubleBass's range 28-67",
+        "value": 26,
+        "min": 28,
+        "max": 67,
+        "preset": "doubleBass",
+        "note": 5,
+        "track": "track15",
+        "section": "score",
+        "bar": 179
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside doubleBass's range 28-67",
+        "value": 26,
+        "min": 28,
+        "max": 67,
+        "preset": "doubleBass",
+        "note": 5,
+        "track": "track15",
+        "section": "score",
+        "bar": 181
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 197
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 198
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 199
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 200
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 201
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 202
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 203
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 204
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 205
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 206
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 207
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 208
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 209
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 210
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 211
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 212
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 213
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 214
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 215
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 216
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 217
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 218
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 219
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 220
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 263
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 263
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 264
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 264
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 276
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 277
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 278
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 279
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 296
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 320
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 320
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 321
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 321
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 323
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 323
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 323
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 323
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 325
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 325
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 325
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 325
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 326
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 327
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 336
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 337
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 338
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 339
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 340
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 341
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 365
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 365
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 367
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 367
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 367
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 367
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 371
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 371
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 371
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 371
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 376
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 377
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 377
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 378
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 378
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 379
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 379
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 383
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 383
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 385
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 385
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "track10",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 387
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 387
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 387
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "track10",
+        "section": "score",
+        "bar": 387
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 388
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 388
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 388
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 388
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 388
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "track10",
+        "section": "score",
+        "bar": 388
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 389
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 389
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 389
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 389
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 390
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 390
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 390
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 418
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 419
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 420
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track10",
+        "section": "score",
+        "bar": 421
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 428
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 431
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 432
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 432
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 432
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 433
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 433
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 433
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track8",
+        "section": "score",
+        "bar": 435
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 436
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 439
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 439
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 440
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 441
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 444
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 445
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 470
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 471
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 474
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track8",
+        "section": "score",
+        "bar": 475
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 476
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 476
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 476
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 477
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 477
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 478
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 478
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 479
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 479
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 479
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 479
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 480
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 480
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 480
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 481
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 481
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 482
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 482
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 483
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 483
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 483
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 483
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 484
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 485
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 485
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 485
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 485
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 486
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 487
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track7",
+        "section": "score",
+        "bar": 487
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 487
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 487
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 488
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 489
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 489
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 490
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 490
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 491
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 491
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 492
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 492
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 505
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 505
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 505
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track8",
+        "section": "score",
+        "bar": 505
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 511
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 511
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 512
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track8",
+        "section": "score",
+        "bar": 512
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 112,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 217,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 218,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 219,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 220,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 1",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 112,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 2",
+        "measure": 217,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 2",
+        "measure": 218,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 2",
+        "measure": 219,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 2",
+        "measure": 220,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 2",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 2",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute 2",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 100,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 123,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 212,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 402,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1",
+        "measure": 403,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 1",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 2",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 2",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 100,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 2",
+        "measure": 123,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 2",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 2",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe 2",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 1",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 1",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 1",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 1",
+        "measure": 311,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 1",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 1",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 1",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 2",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 2",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 2",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 2",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 2",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bb Clarinet 2",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 100,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1",
+        "measure": 311,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1",
+        "measure": 476,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1",
+        "measure": 480,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 1",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 2",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 2",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 100,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 2",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 2",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 2",
+        "measure": 476,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 2",
+        "measure": 480,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Bassoon 2",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 1",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 13,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 1",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 1",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 1",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 1",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 1",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 423,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 1",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 2",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 13,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 2",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 2",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 2",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 2",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 2",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 423,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "F Horn 2",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 11,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 13,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 19,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 21,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 36,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 123,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 138,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 146,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 168,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 169,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 170,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 184,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 212,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 213,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 214,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 215,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 216,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 217,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 218,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 219,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 220,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 230,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 311,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 389,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 402,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 403,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 417,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 422,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 464,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 11,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 13,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 19,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 21,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 123,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 138,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 146,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 168,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 169,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 170,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 183,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 184,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 212,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 213,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 214,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 215,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 216,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 217,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 218,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 219,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 220,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 229,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 230,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 275,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 311,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 389,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 402,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 417,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 422,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 464,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 11,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 13,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 19,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 21,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 123,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 138,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 146,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 168,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 169,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 170,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 212,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 213,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 214,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 215,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 216,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 217,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 218,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 219,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 220,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 311,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 328,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 389,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 402,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 417,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 422,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 11,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 13,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 19,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 21,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 123,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 168,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 169,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 170,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 212,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 213,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 214,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 215,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 216,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 217,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 218,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 219,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 220,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 275,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 311,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 389,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 402,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 403,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 422,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 464,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 13,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 19,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 20,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 21,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 37,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 91,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 93,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 96,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 103,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 111,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 123,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 168,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 169,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 170,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 173,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 174,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 212,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 213,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 214,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 215,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 216,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 217,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 218,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 219,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 220,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 275,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 311,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 370,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 371,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 372,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 375,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 382,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 389,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 390,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 402,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 403,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 422,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 440,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 464,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 470,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 474,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 479,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 483,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 485,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 487,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 505,
+        "what": "sound dynamics 87.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 1",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 2",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 1",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "F Horn 2",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bb Clarinet 2",
+        "measure": 291,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Symphony No.6 Pastoral, Op.68 — I · NEEDS REVIEW",
+      "to": "Pastoral Symphony — Symphony No. 6, Op. 68, I"
+    },
+    { "field": "composer", "from": "Beethoven, Ludwig van", "to": "Ludwig van Beethoven" }
+  ]
+}

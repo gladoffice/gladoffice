@@ -295,7 +295,7 @@ describe('music transpose, piano and song settings', () => {
 })
 
 describe('music example and library', () => {
-  it("music Open example opens Pachelbel's Canon from the library", async () => {
+  it("music Open example opens Canon in D from the library", async () => {
     const fetched: string[] = []
     vi.stubGlobal('fetch', async (url: string) => {
       fetched.push(String(url))
@@ -307,7 +307,7 @@ describe('music example and library', () => {
     ui.click(en.openExample)
     await vi.waitFor(() => expect(openNew).toHaveBeenCalled())
     expect(fetched[0]).toMatch(/pieces\/classical-pachelbel-canon\.gladmusic$/)
-    expect(openNew.mock.calls[0]![0].name).toBe("Pachelbel's Canon.gladmusic")
+    expect(openNew.mock.calls[0]![0].name).toBe("Canon in D.gladmusic")
     // the library is a click away in the toolbar
     ui.click(en.libraryTooltip)
     expect(request).toHaveBeenCalledWith('music-library')

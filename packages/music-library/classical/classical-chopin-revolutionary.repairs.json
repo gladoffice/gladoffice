@@ -1,0 +1,780 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude Revolutionary, Op.10 No.12",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1833,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1833",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1833,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743",
+    "license": "public-domain",
+    "edition": "Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2018/05/15-743; Piano"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2018/05/15-743; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743"
+  ],
+  "sourceRecord": "Étude Revolutionary, Op.10 No.12\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1833; documented publication upper bound: None\nPublication statement: 1833\nDate recheck: {\"publication_year_or_upper_bound\": 1833, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 120 unexplained importer deviations; source/native comparison 13 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-revolutionary/chopin-revolutionary.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743\nEdition: Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2018/05/15-743; Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 84\nMain importer report: import-report.jsonl; all 120 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 119, \"total\": 120, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 13 difference rows / 2075 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-revolutionary.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 160, \"key\": \"C minor\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"up:rechts\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"down:links\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP168185\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-revolutionary/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#168185 - 7.77MB, 46 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 25251×⇩ - Cypressdome PDF scanned by US-PRV Cypressdome (2012/1/4) Editor Carl Reinecke (1824–1910) Publisher. Info. Pianoforte-Werke. Ergänzungsband: Etuden Leipzig: Breitkopf und Härtel, n.d.[1879]. Plate V.A. 95. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['168185']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5903185\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Tistesse prelude; measures=[38]; parts=Classical Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/4/5903185.json\", \"mxl\": \"./mxl/2/46/QmcutkSuMS5fQJNTLD3ovRQ67pA2oFit6B4PKTtM9vZDX3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5815407\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 5 in G♭ major; measures=[85]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/1/5815407.json\", \"mxl\": \"./mxl/3/46/Qmdue6NobHzozLzUbzDdzSZ6Wzqic4hxGHbRbMctzUQdDs.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4568191\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=12 ÉTUDES; measures=[83]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/4568191.json\", \"mxl\": \"./mxl/3/37/QmdPjReRn2xf8pU9pyEGDf2k3VqmV7jaQEDAxo2E5rAzKD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6110403\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 8 in F major\t; measures=[96]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/0/6110403.json\", \"mxl\": \"./mxl/3/8/Qmd9krjmxX9dD9aR8S4M2gGMghqyBKFyDGzNgmBvSG7zLU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/102292\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude No 3 transpose; measures=[22]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/1/102292.json\", \"mxl\": \"./mxl/16/38/QmYq4TPtLqHvSSNJTKRqGvco97CGzAhLNV4X8tySxNNAU2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6075555\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 3 in E major; measures=[78]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/3/6075555.json\", \"mxl\": \"./mxl/16/25/QmYiTeBkrGxGFdPLnMQHeZev6pE2VpEH7zuqDXerHEviv7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6173953\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 10 in A♭ major; measures=[78]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/4/6173953.json\", \"mxl\": \"./mxl/16/41/QmYRkChdxsPyL5ZuzZ4Byzkx1ThnqCjFXUHgxR69V8RnKX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6198821\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 6 in E♭ minor; measures=[54]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/8/6198821.json\", \"mxl\": \"./mxl/12/0/QmU13dY4LN95LiDLQpbPbiJWLak2BWJQvHkqMndQHNsT7M.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6054338\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Variations on a Theme by Bach & Chopin; measures=[114]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/6054338.json\", \"mxl\": \"./mxl/9/18/QmREo7b484FAJwBHyiu6SGNp2hFtPNSDTyAehmgUef6goy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6307511\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=12 ÉTUDES; measures=[54]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/6307511.json\", \"mxl\": \"./mxl/4/30/QmeL4DFPXz6yfY3bD9cqVsvqtEPHPFzsRYTVkaF5FFeDLE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5820504\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 4 in C♯ minor; measures=[83]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/2/5820504.json\", \"mxl\": \"./mxl/4/22/QmeGXMTQpSbJ6jE6ftaE9H18khnx9gf3VqWRREphykRe8V.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4628891\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=12 ÉTUDES; measures=[85]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/4628891.json\", \"mxl\": \"./mxl/4/49/QmeVkP7EWTjxJBHryaXqsMjgTkkjk7Eu1pXYXLGCZ2v48o.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5807005\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 12 in C minor; measures=[84]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/0/5807005.json\", \"mxl\": \"./mxl/4/33/QmengDUW7oQwxtxWJ7BqhuXxp9UU5rKPscy9PNeDD4SfDc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/518461\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[36]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/518461.json\", \"mxl\": \"./mxl/0/32/QmaMhcvdpMHRuFGipazAVhd9DCR4UxV3vrQXRAH5UGBe8f.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6043049\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 11 in E♭ major\t; measures=[55]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/4/6043049.json\", \"mxl\": \"./mxl/0/18/QmaEgZXZy9V3eyonPSnvtFCifub5J155xqkyZUU5dRnggY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5756873\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[55]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/5756873.json\", \"mxl\": \"./mxl/0/49/QmaV5rqBXD2utFkc2XYtmscsoqxwcdCwQgwxzwrCDjJWxR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5534218\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Arrangement nach Chopins Etude Op. 10 Nr. 1; measures=[32]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5534218.json\", \"mxl\": \"./mxl/8/40/QmQrbEvcyDSZJZGGc6SCJyUegaYqmZ1SQSGxv7nC8cFs7V.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5978422\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5978422.json\", \"mxl\": \"./mxl/17/54/QmZynAfF8KnCdaum8bxMZLrLA1keF7VEjFEigPhwMux8FC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/24858\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[139]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/24858.json\", \"mxl\": \"./mxl/13/32/QmVMzhCf6uxFaR7dYp6MN17BPfWf4HcNHYtCUDLut1jWmo.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6307507\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=12 ÉTUDES; measures=[78]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/6307507.json\", \"mxl\": \"./mxl/5/55/QmfYhkdqC3bvjB8pF4NYQ7LT5GGjf8zLX5eFuS9A7S3s72.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6275940\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Revolutionary Etude; measures=[84]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/6275940.json\", \"mxl\": \"./mxl/5/39/QmfQKXZf9jRfYbvmZU8usVRg2ktCbtqbsJG6inTLH19D6g.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6040694\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 10 No. 1 in C major; measures=[79]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/3/6040694.json\", \"mxl\": \"./mxl/5/12/QmfBcXne3RYUgUuZPhqQqE4giJfdumupz4r86NE8ZEgdBz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5943000\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5943000.json\", \"mxl\": \"./mxl/15/31/QmXmyTwDEw3ffw6L3Bf7ijfGTCcsSDQPh1WD4s4LZQ57XS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6307509\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=12 ÉTUDES; measures=[83]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/6307509.json\", \"mxl\": \"./mxl/15/19/QmXfsufN6c4bKT27xkebfWYrhuHspwYwV9ysUphZTqppdR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-revolutionary.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 56,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 62,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 62,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 62,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 62,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 62,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 62,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 79,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:rechts",
+        "measure": 79,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 8,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 27,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 27,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 27,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 27,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "down:links",
+        "measure": 27,
+        "what": "duplicate simultaneous note 65"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 46,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 47,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 48,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 83,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 83,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 83,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 84,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:links",
+        "measure": 84,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up:rechts",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "down:links",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Étude Revolutionary, Op.10 No.12 · NEEDS REVIEW",
+      "to": "Revolutionary Étude — Op. 10 No. 12"
+    },
+    { "field": "composer", "from": null, "to": "Frédéric Chopin" }
+  ]
+}

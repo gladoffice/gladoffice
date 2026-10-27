@@ -1,0 +1,204 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Well-Tempered Clavier I — Prelude in C minor, BWV 847",
+  "composer": "Johann Sebastian Bach",
+  "composerDeath": "1750-07-28",
+  "firstPublicationYear": 1801,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)",
+      "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian",
+    "composer_death_verified": true,
+    "publication_statement": "1801 - Wien: Hoffmeister & Co., Plate 53 (see also here)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1801,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=550",
+    "license": "public-domain",
+    "edition": "Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-550; Harpsichord, Piano"
+  },
+  "credits": [
+    "Johann Sebastian Bach",
+    "Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-550; Harpsichord, Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=550"
+  ],
+  "sourceRecord": "Well-Tempered Clavier I — Prelude in C minor, BWV 847\nComposer: Johann Sebastian Bach\nComposer dates: 1685-03-21 – 1750-07-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1801; documented publication upper bound: None\nPublication statement: 1801 - Wien: Hoffmeister & Co., Plate 53 (see also here)\nDate recheck: {\"publication_year_or_upper_bound\": 1801, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian), https://imslp.org/wiki/Category:Bach,_Johann_Sebastian\n\nSTATUS: needs review — 67 unexplained importer deviations; source/native comparison 60 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/bach-wtc1-prelude-2/bach-wtc1-prelude-2.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=550\nEdition: Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-550; Harpsichord, Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 38\nMain importer report: import-report.jsonl; all 67 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 66, \"total\": 67, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 60 difference rows / 1060 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/bach-wtc1-prelude-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"C minor\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"one\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"two\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP173661\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)\nLocal scan: sources/bach-wtc1-prelude-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#173661 - 8.87MB, 126 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 78117×⇩ - gus PDF scanned by Unknown gus (2012/1/2) Editor Franz Kroll (1820–1877) Publisher. Info. Bach-Gesellschaft Ausgabe, Band 14 Leipzig: Breitkopf und Härtel, 1866. Plate B.W. XIV. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['173661']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486245322\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier2 Open WTC / Open Goldberg: https://musescore.com/opengoldberg/sets/openwtc\nLicence text: CC0 statement found at project / score; exact machine-readable file not yet retrieved; licence URL: https://musescore.com/opengoldberg/sets/openwtc\nDecision: CC0 project/score statement located; original machine-readable download could not be retrieved; official MuseScore page requires a human verification challenge\nTier3 PDMX: https://musescore.com/score/719626\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[69]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/719626.json\", \"mxl\": \"./mxl/1/19/Qmbfda5RowJHgjva4RjA34oPiZ38G1EjEEgomygxKcqXKi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/34280\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[31, 31, 31]; parts=Piano, Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/34280.json\", \"mxl\": \"./mxl/14/33/QmWn11hSuu3JZ67XCGczYZQsT3xoiJu7hbanuTPT6axTqT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5577413\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[31]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5577413.json\", \"mxl\": \"./mxl/14/7/QmW8gFVCbkr3pxCCh8FsSZgnYLfqfsJXnFT4mpiJ9V2uSz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5881419\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fuge Nr. 2, Wohltemperiertes Klavier I, BWV 847\n; measures=[31, 31, 31]; parts=Klavier, Klavier, Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/3/5881419.json\", \"mxl\": \"./mxl/7/27/QmPJjGtZgA6AERtnRcZTAPggm7honz9bcZf8KoFnmoWRmw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1166421\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[70]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/9/1166421.json\", \"mxl\": \"./mxl/3/6/Qmd76qQCbK6DiSNaPiBKxDDmyvyTvMrRbd75XgXcKexK2q.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/716326\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[70]; parts=Harp\nPer-score licence facts: {\"metadata\": \"./metadata/7/716326.json\", \"mxl\": \"./mxl/4/26/QmejkQZm2ZEwHnRHRcfgBrjLpt7LgB5E4aKmPKAQfxryJE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6113877\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[38]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/6113877.json\", \"mxl\": \"./mxl/8/31/QmQmxCfft8FrQC5YyRdnucv3SypmxbVBrGDm1WwGwAZeoq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2377386\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/2377386.json\", \"mxl\": \"./mxl/8/52/QmQxkMSwQ4njfpLEBBMesp3GnAbcSyx7ipFRGrpJ48exiL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5571711\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[31]; parts=Clavicenvalo\nPer-score licence facts: {\"metadata\": \"./metadata/0/5571711.json\", \"mxl\": \"./mxl/11/26/QmTjSfWYErf2odme6Sg7BBjcjvQMJjRQzWMyMKG3vrxxvd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5574197\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[31]; parts=Clavicémbalo\nPer-score licence facts: {\"metadata\": \"./metadata/6/5574197.json\", \"mxl\": \"./mxl/11/54/QmTyJP8L4pYMJhNSfVZcQRqHDsva878sPAVGaamsTZ3bwF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/130814\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[31]; parts=Harp\nPer-score licence facts: {\"metadata\": \"./metadata/7/130814.json\", \"mxl\": \"./mxl/11/7/QmT83jYFQHYe8copYmUEfVjX8UeMRCV1M9oQE9MS6MZ7B2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5927159\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fugue No 2 in C Minor; measures=[31, 31, 31]; parts=Violin, Viola, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/7/5927159.json\", \"mxl\": \"./mxl/5/37/QmfP91Hzsd1ATnoH9d8JbG7VJYN4QDMSgJ5m4tSkn3Gvhj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=550\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/bach-wtc1-prelude-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "one", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 8 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 5 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 3 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 7 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 1 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 9 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 1 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 3 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 3 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 8 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 5 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 3 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 7 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 1 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 9 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 1 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 2 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 3 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 34,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "onset moved by 3 ticks" },
+      { "kind": "approximated", "part": "one", "measure": 34, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "two", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "dropped",
+        "part": "Track 0",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Well-Tempered Clavier I — Prelude in C minor, BWV 847 · NEEDS REVIEW",
+      "to": "Prelude in C minor — The Well-Tempered Clavier I, BWV 847"
+    },
+    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+  ]
+}

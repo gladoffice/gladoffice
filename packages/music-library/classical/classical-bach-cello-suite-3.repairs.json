@@ -1,0 +1,75 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cello Suite No.3, BWV 1009 — I Prelude",
+  "composer": "Johann Sebastian Bach",
+  "composerDeath": "1750-07-28",
+  "firstPublicationYear": 1824,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Cello_Suite_No.3_in_C_major,_BWV_1009_(Bach,_Johann_Sebastian)",
+      "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian",
+    "composer_death_verified": true,
+    "publication_statement": "1824 in 6 Cello Suites (No.3)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1824,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890",
+    "license": "public-domain",
+    "edition": "Bach Gesellschaft; Mutopia Mutopia-2018/01/29-890; Cello; MIDI member cellosuite3.mid; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed"
+  },
+  "credits": [
+    "Johann Sebastian Bach",
+    "Bach Gesellschaft; Mutopia Mutopia-2018/01/29-890; Cello; MIDI member cellosuite3.mid; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890"
+  ],
+  "sourceRecord": "Cello Suite No.3, BWV 1009 — I Prelude\nComposer: Johann Sebastian Bach\nComposer dates: 1685-03-21 – 1750-07-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1824; documented publication upper bound: None\nPublication statement: 1824 in 6 Cello Suites (No.3)\nDate recheck: {\"publication_year_or_upper_bound\": 1824, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Cello_Suite_No.3_in_C_major,_BWV_1009_(Bach,_Johann_Sebastian), https://imslp.org/wiki/Category:Bach,_Johann_Sebastian\n\nSTATUS: needs review — 3 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/bach-cello-suite-3/bach-cello-suite-3.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890\nEdition: Bach Gesellschaft; Mutopia Mutopia-2018/01/29-890; Cello; MIDI member cellosuite3.mid; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed\nSelection: cellosuite3.mid\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nProgrammatic LilyPond repeat conversion: {\"tool\": \"LilyPond 2.24.4\", \"method\": \"prefix each score music expression with \\\\unfoldRepeats; no source note text changed\", \"source\": \"sources/bach-cello-suite-3/mutopia/890/cellosuite3-lys.zip\", \"derived_lilypond\": \"sources/bach-cello-suite-3/lilypond-unfolded/cellosuite3-lys/cellosuite3.ly\", \"midi\": \"sources/bach-cello-suite-3/lilypond-unfolded/rendered.midi\", \"log\": \"sources/bach-cello-suite-3/lilypond-unfolded/process.log\", \"documentation\": \"https://lilypond.org/doc/v2.24/Documentation/notation/using-repeats-with-midi\"}\n\nCONVERSION / PLAYBACK\nImported measures: 88\nMain importer report: import-report.jsonl; all 3 entries remain unexplained.\nCategory counts: {\"a\": 2, \"b\": 1, \"total\": 3, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1007 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/bach-cello-suite-3.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"C major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"Cello\", \"preset\": \"cello\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP01300\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Cello_Suite_No.3_in_C_major,_BWV_1009_(Bach,_Johann_Sebastian)\nLocal scan: sources/bach-cello-suite-3/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#01300 - 0.43MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 48975×⇩ - shikamoo PDF scanned by Unknown shikamoo (2006/8/25) Editor Alfred Dörffel (1821–1905) Publisher. Info. Bach-Gesellschaft Ausgabe, Band 27.1 (pp.68-73)Leipzig: Breitkopf und Härtel, 1879. Plate B.W. XXVII (1). Reprinted Mineola: Dover Publications, 1988. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['1300']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486256413\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5949577\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5949577.json\", \"mxl\": \"./mxl/14/34/QmWNWkoGvTC2Kn8EJN8txEcYJP7mkDeFoCqjEakjXxWSeT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/98130\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Bouree II; measures=[26]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/7/98130.json\", \"mxl\": \"./mxl/16/14/QmYCnjYW3pdYdxcj5MM19mKuh4Ls6m9mhPMYqSWWPTnDuN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5073022\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5073022.json\", \"mxl\": \"./mxl/12/16/QmUDokwcY68QuGJ85x6e83LHt9rfqEqpSd7CTnacLB2x7Q.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/89239\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[29]; parts=Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/6/89239.json\", \"mxl\": \"./mxl/0/38/QmaqAU4p4DdyxCjMRCKsByyJ2fuAf3gduDLBoC5Cfuc9Su.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5959347\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5959347.json\", \"mxl\": \"./mxl/0/9/QmaaLavBuTtsx9Jc569Kob38pWLwhwS81pwxhXQqZHaZk3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5855070\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Suite III; measures=[390]; parts=Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/3/5855070.json\", \"mxl\": \"./mxl/8/26/QmQjEs2F2PMcUnweYYuFhbnSMDhownT4k242Ajjz7HadZ1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/132847\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[704]; parts=Harp\nPer-score licence facts: {\"metadata\": \"./metadata/5/132847.json\", \"mxl\": \"./mxl/8/15/QmQdSfVdMhXr8mU9SbwB6WygsgTdUk6ZuKjatyTKVaBdCJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5950612\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5950612.json\", \"mxl\": \"./mxl/17/42/QmZsYSETVedpRybL574KdLQtsBymYMxv3JY5irY8azw9VY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5954577\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5954577.json\", \"mxl\": \"./mxl/5/39/QmfQcgsDYeMxKzHkLwZJcsatQ621Dh32Riv7h3LtPgsgeY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4470891\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Suite III; measures=[390]; parts=Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/5/4470891.json\", \"mxl\": \"./mxl/15/24/QmXHU3h85DqjD2HA9VD1EG7U6a9Mb5pMcyQS2U1W9hr9uv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Cello_Suite_No.3_in_C_major,_BWV_1009_(Bach,_Johann_Sebastian)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Cello_Suite_No.3_in_C_major,_BWV_1009_(Bach,_Johann_Sebastian)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/bach-cello-suite-3.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "Track 2", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "dropped",
+        "part": "Suite No. 3 in C Major",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 2",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Cello Suite No.3, BWV 1009 — I Prelude · NEEDS REVIEW",
+      "to": "Cello Suite No. 3, BWV 1009, I Prelude"
+    },
+    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+  ]
+}

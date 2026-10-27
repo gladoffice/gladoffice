@@ -1,0 +1,88 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Kinderszenen, Op.15 — I Von fremden Ländern und Menschen",
+  "composer": "Robert Schumann",
+  "composerDeath": "1856-07-29",
+  "firstPublicationYear": 1839,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)",
+      "https://imslp.org/wiki/Category:Schumann,_Robert"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schumann,_Robert",
+    "composer_death_verified": true,
+    "publication_statement": "1839 – Leipzig: Breitkopf und Härtel",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1839,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=354",
+    "license": "public-domain",
+    "edition": "Leichte Stucke, 1900; Mutopia Mutopia-2006/01/01-354; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed"
+  },
+  "credits": [
+    "Robert Schumann",
+    "Leichte Stucke, 1900; Mutopia Mutopia-2006/01/01-354; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=354"
+  ],
+  "sourceRecord": "Kinderszenen, Op.15 — I Von fremden Ländern und Menschen\nComposer: Robert Schumann\nComposer dates: 1810-06-08 – 1856-07-29\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1839; documented publication upper bound: None\nPublication statement: 1839 – Leipzig: Breitkopf und Härtel\nDate recheck: {\"publication_year_or_upper_bound\": 1839, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert), https://imslp.org/wiki/Category:Schumann,_Robert\n\nSTATUS: needs review — 17 unexplained importer deviations; source/native comparison 22 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/schumann-foreign-lands/schumann-foreign-lands.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=354\nEdition: Leichte Stucke, 1900; Mutopia Mutopia-2006/01/01-354; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nProgrammatic LilyPond repeat conversion: {\"tool\": \"LilyPond 2.24.4\", \"method\": \"prefix each score music expression with \\\\unfoldRepeats; no source note text changed\", \"source\": \"sources/schumann-foreign-lands/mutopia/354/SchumannOp15No01.ly\", \"derived_lilypond\": \"sources/schumann-foreign-lands/lilypond-unfolded/SchumannOp15No01.ly\", \"midi\": \"sources/schumann-foreign-lands/lilypond-unfolded/rendered.midi\", \"log\": \"sources/schumann-foreign-lands/lilypond-unfolded/process.log\", \"documentation\": \"https://lilypond.org/doc/v2.24/Documentation/notation/using-repeats-with-midi\"}\n\nCONVERSION / PLAYBACK\nImported measures: 22\nMain importer report: import-report.jsonl; all 17 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 16, \"total\": 17, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 22 difference rows / 213 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/schumann-foreign-lands.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 72.000029, \"key\": \"G major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"up:\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"down:\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP971705\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)\nLocal scan: sources/schumann-foreign-lands/scan.pdf\nScan download: None\nBibliographic listing: 1. Von fremden Ländern und Menschen *#971705 - 1.03MB, 2 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 47×⇩ - Feduol PDF scanned by D-Dl Feduol (2025/5/19) Publisher. Info. Holograph manuscript, 1845 (February 16). Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['971705']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/4778176\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Kinderszenen Nos. 7 and 8; measures=[339]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/4778176.json\", \"mxl\": \"./mxl/1/45/QmbT7X3bFmM9tEJYaRAoRP1Gr2B2RSttYS6LU3avyVPYcy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/106874\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21, 21, 21, 21]; parts=Flauta, Oboe, BaccidentalFlat Clarinete, Fagot\nPer-score licence facts: {\"metadata\": \"./metadata/5/106874.json\", \"mxl\": \"./mxl/2/5/Qmc6Z4fa3zQrEbaVCn7EEck3kMXgPnbaFUNLzuivnaHBCa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/650491\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[32]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/650491.json\", \"mxl\": \"./mxl/3/28/QmdkkfuvTVkCwG7ZxqeqzBW11LKiYNPzSECCdx2XCWmgfc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1189536\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[25, 25]; parts=Klavier, Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/0/1189536.json\", \"mxl\": \"./mxl/9/44/QmRtsEZDmeDTM57muWxMPNxfN5b7j8gX9PcEEe2JAUFTCE.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6348202\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Four Hands; measures=[22]; parts=Primo\n\n\n\n\n\n\nSecondo\nPer-score licence facts: {\"metadata\": \"./metadata/6/6348202.json\", \"mxl\": \"./mxl/0/43/QmaSRoKJkWSvr47Ab9QBhAiX78Pqi4dm1MREmWgCrciVga.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=354\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Kinderszenen,_Op.15_(Schumann,_Robert)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/schumann-foreign-lands.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "up:", "measure": 2, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 4, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 6, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 14, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 14, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 16, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 18, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "up:", "measure": 20, "what": "onset moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "down:", "measure": 10, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 10, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 12, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 12, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 14, "what": "onset moved by 4 ticks" },
+      { "kind": "approximated", "part": "down:", "measure": 14, "what": "end moved by 4 ticks" },
+      {
+        "kind": "dropped",
+        "part": "Kinderscenen",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Kinderszenen, Op.15 — I Von fremden Ländern und Menschen · NEEDS REVIEW",
+      "to": "Of Foreign Lands and Peoples — Kinderszenen, Op. 15, I"
+    },
+    { "field": "composer", "from": null, "to": "Robert Schumann" }
+  ]
+}

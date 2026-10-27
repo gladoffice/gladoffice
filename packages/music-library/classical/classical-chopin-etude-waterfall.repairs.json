@@ -1,0 +1,941 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude in C major, Op.10 No.1 (Waterfall)",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1833,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1833.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1833,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/6040694",
+    "license": "CC0",
+    "edition": "PDMX per-score 6040694",
+    "score_id": "6040694",
+    "archive_member": "./mxl/5/12/QmfBcXne3RYUgUuZPhqQqE4giJfdumupz4r86NE8ZEgdBz.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Frédéric Chopin", "PDMX per-score 6040694", "https://musescore.com/score/6040694"],
+  "sourceRecord": "Étude in C major, Op.10 No.1 (Waterfall)\nFrédéric Chopin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1849-10-17; reference: https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\nFirst musical publication / documented published-by date: 1833; reference: https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\nPublication statement: IMSLP work catalogue: 1833.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/6040694\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 6040694\",\n  \"score_id\": \"6040694\",\n  \"archive_member\": \"./mxl/5/12/QmfBcXne3RYUgUuZPhqQqE4giJfdumupz4r86NE8ZEgdBz.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/chopin-etude-waterfall/chopin-etude-waterfall.mxl\nSelection: Encoded measure ordinals 1–79 of 79; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 10,\n  \"pdmx_files_inspected\": 10,\n  \"pdmx_score_ids\": [\n    \"6040694\",\n    \"1486201\",\n    \"6348501\",\n    \"6043049\",\n    \"5756873\",\n    \"6054338\",\n    \"5936751\",\n    \"3079026\",\n    \"5965808\",\n    \"6068974\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1796\",\n      \"title\": \"24 Studies for the Guitar, No. 1\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\"\n    },\n    {\n      \"id\": \"1807\",\n      \"title\": \"24 Studies for the Guitar, No. 11\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\"\n    },\n    {\n      \"id\": \"1821\",\n      \"title\": \"24 Studies for the Guitar, No. 21\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 3.0\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6040694\",\n  \"url\": \"https://musescore.com/score/6040694\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/5/12/QmfBcXne3RYUgUuZPhqQqE4giJfdumupz4r86NE8ZEgdBz.mxl\",\n  \"title\": \"Étude Op. 10 No. 1 in C major\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Frédéric Chopin\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"鋼琴\",\n      \"instrument\": \"鋼琴\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    79\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"1486201\",\n  \"url\": \"https://musescore.com/score/1486201\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/11/38/QmTq9HKiN7qhXrZ7K14XuYs6DtAgqwCd8xydzAJwWewPbd.mxl\",\n  \"title\": \"Humoreske\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    56\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6348501\",\n  \"url\": \"https://musescore.com/score/6348501\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/4/25/QmeiQHfME19zDJRRtzk4cWwxtqY4wWMug36kMbrb97gu3S.mxl\",\n  \"title\": \"Ballade No 1\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (1833-1897)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Grand Piano\",\n      \"instrument\": \"Grand Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    73\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6043049\",\n  \"url\": \"https://musescore.com/score/6043049\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/0/18/QmaEgZXZy9V3eyonPSnvtFCifub5J155xqkyZUU5dRnggY.mxl\",\n  \"title\": \"Étude Op. 10 No. 11 in E♭ major\\t\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Frédéric Chopin \"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"鋼琴\",\n      \"instrument\": \"鋼琴\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    55\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5756873\",\n  \"url\": \"https://musescore.com/score/5756873\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/0/49/QmaV5rqBXD2utFkc2XYtmscsoqxwcdCwQgwxzwrCDjJWxR.mxl\",\n  \"title\": \"Etude Op.10 No.11 in e major Arpeggio Chopin\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    55\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6054338\",\n  \"url\": \"https://musescore.com/score/6054338\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/9/18/QmREo7b484FAJwBHyiu6SGNp2hFtPNSDTyAehmgUef6goy.mxl\",\n  \"title\": \"Variations on a Theme by Bach & Chopin\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Hubert Matuszewski\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    114\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5936751\",\n  \"url\": \"https://musescore.com/score/5936751\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/9/38/QmRqYX8h7YU7m6NpdwLHzy82CA5iQbB6EKi9BtUca1NALW.mxl\",\n  \"title\": \"HUMORESQUE\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"A.Dvorak\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Violin\",\n      \"instrument\": \"바이올린\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Cello\",\n      \"instrument\": \"비올론첼로\",\n      \"gm\": \"43\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1\n  ],\n  \"bars\": [\n    64,\n    64\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"3079026\",\n  \"url\": \"https://musescore.com/score/3079026\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/9/17/QmReAFwCejeyHAoBsegKGqiJQDXNkpP2qdvtsXqf6ot1Lz.mxl\",\n  \"title\": \"Piano Sonata No. 1, Op. 10\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Ludwig van Beethoven\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    520\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5965808\",\n  \"url\": \"https://musescore.com/score/5965808\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/2/47/QmcUSHF7CPTohQHXBiUxabMZDdAVZyiXWCYFW8YBbZgCpr.mxl\",\n  \"title\": \"Beyer - No. 38PT\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    16\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6068974\",\n  \"url\": \"https://musescore.com/score/6068974\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/2/47/QmcU5Za3vfowBKfazaTCQwMrwE2fZ7mknFTuV74t5xspdA.mxl\",\n  \"title\": \"Shostakovich Piano Concerto No.2 Orchestra Piano Reduction\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano 1\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano 2\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2,\n    2\n  ],\n  \"bars\": [\n    266,\n    266\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Op._10_-_12_Etudes_(1833_Schlesinger,_FE).pdf\",\n  \"file_name\": \"PMLP01969-Op._10_-_12_Etudes_(1833_Schlesinger,_FE).pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris|n.d.[1833]|1833||M.S. 1399}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}} (French)\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Op._10_-_12_Etudes_(1833_Schlesinger,_FE).pdf\",\n    \"file_name\": \"PMLP01969-Op._10_-_12_Etudes_(1833_Schlesinger,_FE).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris|n.d.[1833]|1833||M.S. 1399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (French)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_op._10_no._1.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_op._10_no._1.pdf\",\n    \"description\": \"Book I (Nos.1-6)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P2|Wessel & Co.||London|n.d.(ca.1834?)|||W. & Co. No.960-61}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julian|Fontana|1810|1865}}<br>{{FE}} (English)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_op._10_no._2.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_op._10_no._2.pdf\",\n    \"description\": \"Book II (Nos.7-12)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P2|Wessel & Co.||London|n.d.(ca.1834?)|||W. & Co. No.960-61}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julian|Fontana|1810|1865}}<br>{{FE}} (English)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-FChopin_Etudes,_Op.10_ReineckeEd.pdf\",\n    \"file_name\": \"PMLP01969-FChopin_Etudes,_Op.10_ReineckeEd.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinReinecke|Ergänzungsband: Etuden|V.A. 95}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Reinecke|1824|1910}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Klavierwerke_Band_2_Peters_Op.10_600dpi.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Klavierwerke_Band_2_Peters_Op.10_600dpi.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|II|6209|1880?|401-39}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_-_Etudes,_Op.10.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_-_Etudes,_Op.10.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKlindworth|2. Etudes|12281(a-l)|41-82}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Karl|Klindworth|1830|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-FChopin_Etudes,_Op.10_BH2.pdf\",\n    \"file_name\": \"PMLP01969-FChopin_Etudes,_Op.10_BH2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|II|{{HMB|1880|}}|II. 1{{EN}}12.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ernst|Rudorff|1840|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etuden_op10_von_B%C3%BClow.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etuden_op10_von_Bülow.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Aibl|Joseph Aibl|München||||R. 2605}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Hans von|Bülow|1830|1894}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-kPiynd.pdf\",\n    \"file_name\": \"PMLP01969-kPiynd.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKullakS|I: Etudes|1883|7286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Theodor|Kullak|1818|1882}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etudes_Schirmer_Mikuli_Op_10_scan.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etudes_Schirmer_Mikuli_Op_10_scan.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|7|1895|11412|xii, 3-58}}<br>''Reissue'' — Vol.8, 1934. Plate 36379.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin-Preludes%26Etudes.DoverReprint.pdf\",\n    \"file_name\": \"PMLP1969-Chopin-Preludes&Etudes.DoverReprint.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|7|1895|11412|xii, 3-58}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin-EtudesOp10.UnivEdComplete.pdf\",\n    \"file_name\": \"PMLP1969-Chopin-EtudesOp10.UnivEdComplete.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|n.d.[1900]|||U.E. 347. 1582}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Raoul|Pugno|1852|1914}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Some handwritten scribbles are present in the last few etudes.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-CHOPIN_Etudes_op._10_Ignaz_FRIEDMAN_Charles_FISCHER_1913.pdf\",\n    \"file_name\": \"PMLP01969-CHOPIN_Etudes_op._10_Ignaz_FRIEDMAN_Charles_FISCHER_1913.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Carl Fischer's Music Library'', No.1045<br>{{P|Breitkopf und Härtel||Leipzig||1913||V.A. 3817}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ignaz|Friedman|1882|1948}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Op10_DF9702.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Op10_DF9702.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand|Éditions Durand|Paris|1915|||D. & F. 9702}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Claude|Debussy|1862|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etudes_Op.10_Ignaz_Friedman_360dpi_OCR_1915_with_Preparatory_Studies.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etudes_Op.10_Ignaz_Friedman_360dpi_OCR_1915_with_Preparatory_Studies.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P2|Breitkopf und Härtel||Leipzig||1915|E. B. 4801-02|27611-12}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ignaz|Friedman|1882|1948}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etudes_op.10_-_Cortot_(french).pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etudes_op.10_-_Cortot_(french).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Maurice Senart||Paris||1915||E.M.S. 5004}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Cortot|1877|1962}}<br>{{LinkEd|Henry|Expert|1863|1952}}, preface\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin-Op10Friedheim.pdf\",\n    \"file_name\": \"PMLP01969-Chopin-Op10Friedheim.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Etudes (Chopin, Frédéric)#967846|''Schirmer's Library of Musical Classics'']], Vol.33 (pp.3-57)<br>{{P|Schirmer|G. Schirmer|New York||1916}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Arthur|Friedheim|1859|1932}}<br>{{LinkEd|James|Huneker|1857|1921}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-51639630-Chopin-Op-10-Etudes-Cortot-Edition.pdf\",\n    \"file_name\": \"PMLP1969-51639630-Chopin-Op-10-Etudes-Cortot-Edition.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Maurice Senart||Paris||1915||E.M.S. 5004}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Cortot|1877|1962}}<br>{{LinkEd|Henry|Expert|1863|1952}}, preface\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-chopin-et-op.10.pdf\",\n    \"file_name\": \"PMLP01969-chopin-et-op.10.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz|Muzyka|Moscow||1967||4332}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Lev|Oborin|1907|1974}}<br>{{LinkEd|Yakov|Milstein|1911|1981}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Op.10_Paderewski.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Op.10_Paderewski.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|2|234|1949|7-62}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinPWMeds}}<br>Twelfth edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etudes_Op.10_HN_FR.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etudes_Op.10_HN_FR.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|G. Henle Verlag||München||1983||124}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ewald|Zimmermann|1910|1998}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Additional editorial fingerings by Hermann Keller removed.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etude_Op_10_FR.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etude_Op_10_FR.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Polskie Wydawnictwo Muzyczne|PWM|Krakow||1990||8613}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Fingerings by Chopin himself and other sources at composer's age. Additional editorial fingerings removed.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-E948543_7-62-Chopin--etudes--Ekier.pdf\",\n    \"file_name\": \"PMLP01969-E948543_7-62-Chopin--etudes--Ekier.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Wydanie_Narodowe_Dzieł_Fryderyka_Chopina_(Chopin,_Frédéric)|''National Edition of the Works of Fryderyk Chopin'']], Series A, Vol.II (pp.13–68)<br>{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków|1999|||FWN 2 A II}}{{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014|}}<br>{{LinkEd|Paweł|Kamiński|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"For notes on fingerings and on critical comments see the link in the Publisher Information above.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op10_Etudes.pdf\",\n    \"file_name\": \"PMLP1969-Op10_Etudes.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Scriptorium, 2025.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Juddson|Demers|2006|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Frederic-Chopin-Op10-Etudes.pdf\",\n    \"file_name\": \"PMLP1969-Frederic-Chopin-Op10-Etudes.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Knute Snortum, 2022.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Knute|Snortum|1960|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etudes_Op_10_Vol_I_1-4.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etudes_Op_10_Vol_I_1-4.pdf\",\n    \"description\": \"Volume I (Nos.1-4)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2022-23.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ray|Alston||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Critical edition including changes of key and time-signatures.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etudes_Op_10_Vol_2_5-8.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etudes_Op_10_Vol_2_5-8.pdf\",\n    \"description\": \"Volume II (Nos.5-8)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2022-23.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ray|Alston||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Critical edition including changes of key and time-signatures.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etudes_Op_10_Vol_3_-_9-12.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etudes_Op_10_Vol_3_-_9-12.pdf\",\n    \"description\": \"Volume III (Nos.9-12)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2022-23.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ray|Alston||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Critical edition including changes of key and time-signatures.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1344019--1_-----.pdf\",\n    \"file_name\": \"PMLP1344019--1_-----.pdf\",\n    \"description\": \"1. Etude in {{K|C}} (Number Score)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"With numbers in the noteheads per the editor's system.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_-1.pdf\",\n    \"file_name\": \"PMLP1969-A4_-1.pdf\",\n    \"description\": \"1. Etude in {{K|C}} (Normal Score)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_----.pdf\",\n    \"file_name\": \"PMLP1969-A4_----.pdf\",\n    \"description\": \"2. Etude in {{K|a}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.3.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.3.pdf\",\n    \"description\": \"3. Etude in {{K|E}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_Op.10_No.4.pdf\",\n    \"file_name\": \"PMLP1969-A4_Op.10_No.4.pdf\",\n    \"description\": \"4. Etude in {{K|c#}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.5.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.5.pdf\",\n    \"description\": \"5. Etude in {{K|Gb}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.6.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.6.pdf\",\n    \"description\": \"6. Etude in {{K|eb}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.7.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.7.pdf\",\n    \"description\": \"7. Etude in {{K|C}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.8.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.8.pdf\",\n    \"description\": \"8. Etude in {{K|F}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.9_--.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.9_--.pdf\",\n    \"description\": \"9. Etude in {{K|f}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.10.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.10.pdf\",\n    \"description\": \"10. Etude in {{K|Ab}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--_Op.10_No.11.pdf\",\n    \"file_name\": \"PMLP1969-A4_--_Op.10_No.11.pdf\",\n    \"description\": \"11. Etude in {{K|Eb}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-A4_--.pdf\",\n    \"file_name\": \"PMLP1969-A4_--.pdf\",\n    \"description\": \"12. Etude in {{K|c}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-chopin_etude_op.10_no.1_cli.pdf\",\n    \"file_name\": \"PMLP1969-chopin_etude_op.10_no.1_cli.pdf\",\n    \"description\": \"1. Etude in C major\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"Manuscript, 1830 (November 2).\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"{{LinkCopy|Józef|Linowski||}} [?]\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{MiscLib|PLWnifc|2||M/190 (D/14)}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op10-manuscript.pdf\",\n    \"file_name\": \"PMLP1969-Op10-manuscript.pdf\",\n    \"description\": \"Nos.2-6, 8-12\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MssAu|18|29-32}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"The Fryderyk Chopin Institut, Warsaw (Nos.3-6, 8–10); Stiftelsen Musikkulturens Främjande, Stockholm (Nos.2, 11, 12).\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-FChopin_Etudes,_Op.10_No.7_ms.pdf\",\n    \"file_name\": \"PMLP01969-FChopin_Etudes,_Op.10_No.7_ms.pdf\",\n    \"description\": \"7. Etude in {{K|C}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MssAu|18||32}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin,_Fr%C3%A9d%C3%A9ric,_Etudes,_Op.10,_Vol.1,_1833_Kistner.pdf\",\n    \"file_name\": \"PMLP01969-Chopin,_Frédéric,_Etudes,_Op.10,_Vol.1,_1833_Kistner.pdf\",\n    \"description\": \"Book I (Nos.1-6)\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Kistner|Fr. Kistner|Leipzig|{{HMB|1833|54}}|1833||1018}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Book II has plate 1019. Possibly a reissue, since the title page has \\\"Nouvelle Edition\\\". Kistner later published an edition of 12 single issues: {{HMBref|1865|191}}.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_Op10_1_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_Op10_1_Pachmann_Edition.pdf\",\n    \"description\": \"1. Etude in {{K|C}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_Op10_3_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_Op10_3_Pachmann_Edition.pdf\",\n    \"description\": \"3. Etude in {{K|E}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_Op10_4_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_Op10_4_Pachmann_Edition.pdf\",\n    \"description\": \"4. Etude in {{K|c#}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_10_5_Pachmann.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_10_5_Pachmann.pdf\",\n    \"description\": \"5. Etude in {{K|Gb}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_Op10_5_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_Op10_5_Pachmann_Edition.pdf\",\n    \"description\": \"5. Etude in {{K|Gb}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_Op10_9_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_Op10_9_Pachmann_Edition.pdf\",\n    \"description\": \"9. Etude in {{K|f}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_Op10_11_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_Op10_11_Pachmann_Edition.pdf\",\n    \"description\": \"11. Etude in {{K|Eb}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_Op10_12_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_Op10_12_Pachmann_Edition.pdf\",\n    \"description\": \"12. Etude in {{K|c}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17379-84,17399}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etudes_op.10,_7-9_ed._Kreutzer.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etudes_op.10,_7-9_ed._Kreutzer.pdf\",\n    \"description\": \"Nos.7-9\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Ullstein||Berlin||1926||T.A. Nr. 173}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Leonid|Kreutzer|1884|1953}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etude_Casella.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etude_Casella.pdf\",\n    \"description\": \"3. Etude in {{K|E}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Curci||Milano||1946||E. 4429 C}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfredo|Casella|1883|1947}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-chopin_etude_10-5.pdf\",\n    \"file_name\": \"PMLP01969-chopin_etude_10-5.pdf\",\n    \"description\": \"5. Etude in {{K|Gb}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer||New York||1902||16075}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Rafael|Joseffy|1852|1915}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-112544.pdf\",\n    \"file_name\": \"PMLP1969-112544.pdf\",\n    \"description\": \"8. Etude in {{K|F}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Frédéric Chopin: Oeuvres de piano'', Vol.4 No.8<br>{{P|Gebethner and Wolff||Warsaw|n.d.[1900]|||G. 325 W}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Kleczyński|1837|1895}}<br>{{LinkEd|Rudolf|Strobl|1831|1915}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-chopin_etude_10-10.pdf\",\n    \"file_name\": \"PMLP01969-chopin_etude_10-10.pdf\",\n    \"description\": \"10. Etude in {{K|Ab}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer||New York||1902||16075}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Rafael|Joseffy|1852|1915}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-SheetMusic_35885.pdf\",\n    \"file_name\": \"PMLP1969-SheetMusic_35885.pdf\",\n    \"description\": \"12. Etude in {{K|c}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Century Music Co.||New York||||2543-5}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Calvin|Grooms||}} (fl.1915-1933)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1600321-Opus_10_Nr_1_-_arr._Lo-hner_(PATER_NOSTER)_-_.pdf\",\n    \"file_name\": \"PMLP1600321-Opus_10_Nr_1_-_arr._Lo-hner_(PATER_NOSTER)_-_.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|C}} (No.1) / For Voice and Piano (Löhner)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Johannes Löhner\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Johannes|Löhner}}\",\n    \"misc_notes\": \"Librettist: Catholic Liturgy\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op.70b_Chopin_Etude_Op.10_No.1_Waterfall_arranged_by_Ram%C3%B3n_Le%C3%B3n_Egea_-_10_String_Guitar.pdf\",\n    \"file_name\": \"PMLP1969-Op.70b_Chopin_Etude_Op.10_No.1_Waterfall_arranged_by_Ramón_León_Egea_-_10_String_Guitar.pdf\",\n    \"description\": \"Complete Score (Op.70b)\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|C}} (No.1) / For 10 String Guitar (León Egea)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Ramón León Egea, 2024.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ramón|León Egea|1975|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op.70a_Chopin_Etude_Op.10_No.1_Waterfall_arranged_by_Ram%C3%B3n_Le%C3%B3n_Egea.pdf\",\n    \"file_name\": \"PMLP1969-Op.70a_Chopin_Etude_Op.10_No.1_Waterfall_arranged_by_Ramón_León_Egea.pdf\",\n    \"description\": \"Complete Score (Op.70a)\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|C}} (No.1) / For Guitar (León Egea)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Ramón León Egea, 2024.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ramón|León Egea|1975|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Etude_Op.10_No.2.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Etude_Op.10_No.2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|a}} (No.2) / For Piano (Martin)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Timothy Nicholas Martin, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Timothy Nicholas|Martin|1954|}}\",\n    \"misc_notes\": \"Simplified version, with RH chords removed and LH rearranged.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Melody_-_Score.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Melody_-_Score.pdf\",\n    \"description\": \"Conductor Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Double-bass and Concert Band (Isaac)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|1952|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Merle John|Isaac|1898|1996}}\",\n    \"misc_notes\": \"{{USA-C-norenewal}}Etude Op. 10, No. 3 for concert band\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_Melody_-_IMSLP_file.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_Melody_-_IMSLP_file.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Double-bass and Concert Band (Isaac)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|1952|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Merle John|Isaac|1898|1996}}\",\n    \"misc_notes\": \"{{USA-C-norenewal}}Etude Op. 10, No. 3 for concert band\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Score.pdf\",\n    \"file_name\": \"PMLP1969-Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Cello and Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/rQKu1w0VAvY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-SVc.pdf\",\n    \"file_name\": \"PMLP1969-SVc.pdf\",\n    \"description\": \"Cello solo\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Cello and Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/rQKu1w0VAvY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Vl1.pdf\",\n    \"file_name\": \"PMLP1969-Vl1.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Cello and Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/rQKu1w0VAvY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Vl2.pdf\",\n    \"file_name\": \"PMLP1969-Vl2.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Cello and Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/rQKu1w0VAvY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Va.pdf\",\n    \"file_name\": \"PMLP1969-Va.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Cello and Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/rQKu1w0VAvY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Vc.pdf\",\n    \"file_name\": \"PMLP1969-Vc.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Cello and Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/rQKu1w0VAvY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Cb.pdf\",\n    \"file_name\": \"PMLP1969-Cb.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Cello and Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/rQKu1w0VAvY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-3_for_string_quartet.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-3_for_string_quartet.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For 2 Violins, Viola and Cello (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"New edition 2012/10/29\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-3_for_string_quartet_Violin_1.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-3_for_string_quartet_Violin_1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For 2 Violins, Viola and Cello (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"New edition 2012/10/29\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-3_for_string_quartet_Violin_2.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-3_for_string_quartet_Violin_2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For 2 Violins, Viola and Cello (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"New edition 2012/10/29\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-3_for_string_quartet_Viola.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-3_for_string_quartet_Viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For 2 Violins, Viola and Cello (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"New edition 2012/10/29\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-3_for_string_quartet_Cello.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-3_for_string_quartet_Cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For 2 Violins, Viola and Cello (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"New edition 2012/10/29\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-3_for_Violin_and_Piano.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-3_for_Violin_and_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Violin and Piano (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-3_for_Violin_and_Piano_Violin.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-3_for_Violin_and_Piano_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Violin and Piano (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Ch_stud_v_pt_and_cov.pdf\",\n    \"file_name\": \"PMLP01969-Ch_stud_v_pt_and_cov.pdf\",\n    \"description\": \"Violin Part and Cover\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Violin and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F. Schmidt||Heilbronn||||C.F.S. 186}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"Unnamed\",\n    \"misc_notes\": \"Use the piano score with the flute part below.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_10-3.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_10-3.pdf\",\n    \"description\": \"Complete Score and Flute Part (color)\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / *For Violin or Flute and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F. Schmidt||Heilbronn||||C.F.S. 184-187.190, 185 (flute)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|Wetzger|1870|1937}}, flute part\",\n    \"misc_notes\": \"{{BixioColl}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-chopinetudeflutepiano.pdf\",\n    \"file_name\": \"PMLP1969-chopinetudeflutepiano.pdf\",\n    \"description\": \"Complete Score (monochrome)\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / *For Violin or Flute and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F. Schmidt||Heilbronn||||C.F.S. 184-187.190, 185 (flute)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|Wetzger|1870|1937}}, flute part\",\n    \"misc_notes\": \"{{BixioColl}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-chopinetudeflute.pdf\",\n    \"file_name\": \"PMLP1969-chopinetudeflute.pdf\",\n    \"description\": \"Flute Part (monochrome)\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / *For Violin or Flute and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F. Schmidt||Heilbronn||||C.F.S. 184-187.190, 185 (flute)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|Wetzger|1870|1937}}, flute part\",\n    \"misc_notes\": \"{{BixioColl}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_F-ex_Et_op10_3%2Bmid.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_F-ex_Et_op10_3+mid.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|E}} (No.3) / For Guitar (Apke)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Vlotho: Stefan Apke, 1997/2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Stefan|Apke|1963|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chop_Et_10_3_sq.pdf\",\n    \"file_name\": \"PMLP1969-Chop_Et_10_3_sq.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|E}} (No.3) / For 2 Violins, Viola and Cello\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|C.F. Schmidt||Heilbronn||||184, 189}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"unnamed\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Tristesse_Op.10_No.3_Vce_%26_pno.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Tristesse_Op.10_No.3_Vce_&_pno.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|E}} (No.3) / For Voice and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bessel|W. Bessel & Cie.|Paris|n.d.(after 1918)|||W. 8224 B}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Pauline|Viardot|1821|1910}}\",\n    \"misc_notes\": \"'''Title''': Грусть ; Trübsal ; Tristesse<br>'''Incipit''': Лето прошло, цвет в полях опал ; Schon ist vorbei der holde Mai ; L'été se meurt ni fruits ni fleurs\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op.222_Chopin_-_Tristesse_arranged_and_carefully_fingered_for_piano_by_Ram%C3%B3n_Le%C3%B3n_Egea.pdf\",\n    \"file_name\": \"PMLP1969-Op.222_Chopin_-_Tristesse_arranged_and_carefully_fingered_for_piano_by_Ramón_León_Egea.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|E}} (No.3) / For Piano (León Egea)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Ramón León Egea, 2025.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ramón|León Egea|1975|}}\",\n    \"misc_notes\": \"simplified for piano\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op.222_Chopin_-_Tristesse_arranged_and_carefully_fingered_for_guitar_by_Ram%C3%B3n_Le%C3%B3n_Egea.pdf\",\n    \"file_name\": \"PMLP1969-Op.222_Chopin_-_Tristesse_arranged_and_carefully_fingered_for_guitar_by_Ramón_León_Egea.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|E}} (No.3) / For Guitar (León Egea)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Ramón León Egea, 2025.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ramón|León Egea|1975|}}\",\n    \"misc_notes\": \"simplified for guitar\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op.222_Chopin_-_Tristesse_arranged_and_carefully_fingered_for_8-string_guitar_by_Ram%C3%B3n_Le%C3%B3n_Egea.pdf\",\n    \"file_name\": \"PMLP1969-Op.222_Chopin_-_Tristesse_arranged_and_carefully_fingered_for_8-string_guitar_by_Ramón_León_Egea.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|E}} (No.3) / For 8-string Guitar (León Egea)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Ramón León Egea, 2025.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ramón|León Egea|1975|}}\",\n    \"misc_notes\": \"simplified for 8-string guitar\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_-_Gaulin_-_%C3%89tude_no_4_opus_10.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_-_Gaulin_-_Étude_no_4_opus_10.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|c#}}, 'Torrent' (No.4) / For 4 Saxophones (Gaulin)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Mathieu Gaulin, 1999.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mathieu|Gaulin|1979|}}\",\n    \"misc_notes\": \"{{YT|VdFlDlsxlnY}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_-_Gaulin_-_%C3%89tude_no_4_opus_10_-_Sax_soprano.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_-_Gaulin_-_Étude_no_4_opus_10_-_Sax_soprano.pdf\",\n    \"description\": \"Soprano Saxophone (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|c#}}, 'Torrent' (No.4) / For 4 Saxophones (Gaulin)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Mathieu Gaulin, 1999.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mathieu|Gaulin|1979|}}\",\n    \"misc_notes\": \"{{YT|VdFlDlsxlnY}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_-_Gaulin_-_%C3%89tude_no_4_opus_10_-_Sax_alto.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_-_Gaulin_-_Étude_no_4_opus_10_-_Sax_alto.pdf\",\n    \"description\": \"Alto Saxophone (E{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|c#}}, 'Torrent' (No.4) / For 4 Saxophones (Gaulin)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Mathieu Gaulin, 1999.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mathieu|Gaulin|1979|}}\",\n    \"misc_notes\": \"{{YT|VdFlDlsxlnY}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_-_Gaulin_-_%C3%89tude_no_4_opus_10_-_Sax_T%C3%A9nor.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_-_Gaulin_-_Étude_no_4_opus_10_-_Sax_Ténor.pdf\",\n    \"description\": \"Tenor Saxophone (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|c#}}, 'Torrent' (No.4) / For 4 Saxophones (Gaulin)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Mathieu Gaulin, 1999.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mathieu|Gaulin|1979|}}\",\n    \"misc_notes\": \"{{YT|VdFlDlsxlnY}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Chopin_-_Gaulin_-_%C3%89tude_no_4_opus_10_-_Sax_Baryton.pdf\",\n    \"file_name\": \"PMLP1969-Chopin_-_Gaulin_-_Étude_no_4_opus_10_-_Sax_Baryton.pdf\",\n    \"description\": \"Baritone Saxophone (E{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|c#}}, 'Torrent' (No.4) / For 4 Saxophones (Gaulin)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Mathieu Gaulin, 1999.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Mathieu|Gaulin|1979|}}\",\n    \"misc_notes\": \"{{YT|VdFlDlsxlnY}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-chopin-Drei_Etuden-_posse-1.pdf\",\n    \"file_name\": \"PMLP01969-chopin-Drei_Etuden-_posse-1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|Gb}} (No.5) / For Harp (Posse)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Zimmermann|Jul. Heinrich Zimmermann|Leipzig||1919||Z. 10582}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wilhelm|Posse|1852|1925}}\",\n    \"misc_notes\": \"{{HarpArch}} From Pratt Harp Collection.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_-_Etude_Op10_No6_(Franchomme)_for_cello_and_piano_manuscript.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_-_Etude_Op10_No6_(Franchomme)_for_cello_and_piano_manuscript.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|eb}} (No.6) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MssAu|18||00s}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Chopin_Etudes_cello.pdf\",\n    \"file_name\": \"Chopin_Etudes_cello.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|eb}} (No.6) / For Cello and Piano (Glazunov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow|n.d.(ca.1960)|||22551}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Glazunov|1865|1935}}\",\n    \"misc_notes\": \"Includes also Op.25 No.7.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-album_of_6_pices_imc_cello_pf_5.pdf\",\n    \"file_name\": \"PMLP1969-album_of_6_pices_imc_cello_pf_5.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|eb}} (No.6) / For Cello and Piano (Glazunov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{NoPubID}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Glazunov|1865|1936}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_-_11a_Canzone_Etude_Op10_No6_for_Cello_and_Piano_(Grutzmacher)_score.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_-_11a_Canzone_Etude_Op10_No6_for_Cello_and_Piano_(Grutzmacher)_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|eb}} (No.6) / For Cello and Piano (Grützmacher)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1880)|||6301}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Friedrich|Grützmacher|1832|1903}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_-_11_Canzone_Etude_Op10_No6_for_Cello_and_Piano_(Grutzmacher)_vc.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_-_11_Canzone_Etude_Op10_No6_for_Cello_and_Piano_(Grutzmacher)_vc.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Étude in {{K|eb}} (No.6) / For Cello and Piano (Grützmacher)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1880)|||6301}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Friedrich|Grützmacher|1832|1903}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-chopin-Drei_Etuden-_posse-2.pdf\",\n    \"file_name\": \"PMLP01969-chopin-Drei_Etuden-_posse-2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|Eb}} (No.11) / For Harp (Posse)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Zimmermann|Jul. Heinrich Zimmermann|Leipzig||1919||Z. 10583}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wilhelm|Posse|1852|1925}}\",\n    \"misc_notes\": \"{{HarpArch}} From Pratt Harp Collection.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Konstantinoff_Etude_n%C2%B0_12.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Konstantinoff_Etude_n°_12.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c}} 'Revolutionary' (No.12) / For Orchestra (Konstantinoff)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial No Derivatives 3.0\",\n    \"publisher_information\": \"[mailto:besset@gmail.com Julian Raoul Besset]\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Julian Raoul|Besset}}\",\n    \"arranger\": \"{{LinkArr|Kostia|Konstantinoff|1903|1947}}\",\n    \"misc_notes\": \"This is an undated and unpublished version for the orchestra (c. 1925-1930) found in Kostia Konstantinoff's archives.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Etude_c_Revolutionary_op_10_no_12.pdf\",\n    \"file_name\": \"PMLP01969-Etude_c_Revolutionary_op_10_no_12.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c}} 'Revolutionary' (No.12) / For Horn and Piano (Schnurrenberger)\",\n    \"licence\": \"Creative Commons Attribution No Derivatives 3.0\",\n    \"publisher_information\": \"Peter Schnurrenberger\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Peter|Schnurrenberger}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-12_for_Vc_and_Pf.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-12_for_Vc_and_Pf.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c}} 'Revolutionary' (No.12) / For Cello and Piano (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-Chopin_Etude_10-12_for_Vc_et_Pf_Cello.pdf\",\n    \"file_name\": \"PMLP01969-Chopin_Etude_10-12_for_Vc_et_Pf_Cello.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c}} 'Revolutionary' (No.12) / For Cello and Piano (Yokoyama)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Shin-Itchiro Yokoyama\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Shin-Itchiro|Yokoyama}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.10_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Op.72_Chopin_Etude_Op.10_No.12_Revolutionary_arranged_by_Ram%C3%B3n_Le%C3%B3n_Egea.pdf\",\n    \"file_name\": \"PMLP1969-Op.72_Chopin_Etude_Op.10_No.12_Revolutionary_arranged_by_Ramón_León_Egea.pdf\",\n    \"description\": \"Complete Score (Op.72)\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c}} 'Revolutionary' (No.12) / For Guitar (León Egea)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Ramón León Egea, 2024.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ramón|León Egea|1975|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/chopin-etude-waterfall.gladmusic",
+    "input": "sources/chopin-etude-waterfall/chopin-etude-waterfall.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 1,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 1,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 2,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 2,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 7,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 13,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 15,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 15,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 19,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 24,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 24,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 30,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 30,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 32,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 32,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 34,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 41,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 41,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 50,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 50,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 52,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 52,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 53,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 53,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 54,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 54,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 61,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 61,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 62,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 62,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 63,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 63,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 64,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 64,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 65,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 65,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 66,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 67,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 67,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 70,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 78,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 78,
+        "what": "voice gap filled with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Étude in C major, Op.10 No.1 (Waterfall) · NEEDS REVIEW",
+      "to": "Waterfall Étude — Op. 10 No. 1"
+    }
+  ]
+}

@@ -55,7 +55,7 @@ describe('translations', () => {
   })
 
   it('classical translations accept established original titles with movement and catalogue information', () => {
-    const name = 'Suite bergamasque — III Clair de lune'
+    const name = 'Clair de lune — Suite bergamasque, III'
     const entry = {
       id: 'classical-debussy-clair-de-lune',
       source: { name, description: 'Piano.' },
@@ -73,7 +73,7 @@ describe('translations', () => {
       'quotes around the name',
     ])
     expect(
-      entryProblems({ ...entry, name: 'Suite bergamasque — III 「Clair de lune」' }, 'ja'),
+      entryProblems({ ...entry, name: '「Clair de lune」 — Suite bergamasque, III' }, 'ja'),
     ).toEqual([])
   })
 

@@ -2566,7 +2566,7 @@ auto tracks`, `music transpose: the whole song by an interval, or the selection`
 `music piano keyboard writes notes at the cursor and adds chord notes with Shift`,
 `music song tab sets the pickup, changes at a bar and the tempo mark toggle`, `music
 score hides the tempo mark unless Show tempo is on`, `music Open example opens
-Pachelbel's Canon from the library`.
+Canon in D from the library`.
 
 ### Editing marks
 

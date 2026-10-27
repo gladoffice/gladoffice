@@ -1,0 +1,270 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No.2 — III Notturno",
+  "composer": "Alexander Borodin",
+  "composerDeath": "1887-02-27",
+  "firstPublicationYear": 1888,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)",
+      "https://imslp.org/wiki/Category:Borodin,_Aleksandr"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Borodin,_Aleksandr",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1888.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1888,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "OpenScore",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Borodin%2C_Alexander/String_Quartet_No.2/sq10675759.mxl",
+    "license": "CC0",
+    "edition": "scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Alexander Borodin",
+    "scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl",
+    "https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Borodin%2C_Alexander/String_Quartet_No.2/sq10675759.mxl"
+  ],
+  "sourceRecord": "String Quartet No.2 — III Notturno\nAlexander Borodin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1887-02-27; reference: https://imslp.org/wiki/Category:Borodin,_Aleksandr\nFirst musical publication / documented published-by date: 1888; reference: https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\nPublication statement: IMSLP work catalogue: 1888.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"OpenScore\",\n  \"url\": \"https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Borodin%2C_Alexander/String_Quartet_No.2/sq10675759.mxl\",\n  \"license\": \"CC0\",\n  \"edition\": \"scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nInput: sources/borodin-nocturne/borodin-nocturne.musicxml\nSelection: Encoded measure ordinals 604–783 of 1455; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 0,\n  \"pdmx_files_inspected\": 0,\n  \"pdmx_score_ids\": [],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin.pdf\",\n  \"file_name\": \"PMLP19373-Borodin.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1055}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"Revised edition\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin.pdf\",\n    \"file_name\": \"PMLP19373-Borodin.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1055}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Borodin_-_String_Quartet_No.2_in_D_Major.pdf\",\n    \"file_name\": \"Borodin_-_String_Quartet_No.2_in_D_Major.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Eulenburg|Ernst Eulenburg|Leipzig|n.d.(ca.1920)|||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.9ef2-Quartetto2_Borodin-komplett.pdf\",\n    \"file_name\": \"WIMA.9ef2-Quartetto2_Borodin-komplett.pdf\",\n    \"description\": \"1. Allegro moderato\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Creative Commons Attribution Non-commercial Share Alike 3.0\",\n    \"publisher_information\": \"{{Knuth}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jürgen|Knuth}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.1dc3-Scherzo2_Borodin.pdf\",\n    \"file_name\": \"WIMA.1dc3-Scherzo2_Borodin.pdf\",\n    \"description\": \"2. Scherzo\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Creative Commons Attribution Non-commercial Share Alike 3.0\",\n    \"publisher_information\": \"{{Knuth}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jürgen|Knuth}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.25061.95d6-39087009296924violin1.pdf\",\n    \"file_name\": \"SIBLEY1802.25061.95d6-39087009296924violin1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.25061.b993-39087009296924violin2.pdf\",\n    \"file_name\": \"SIBLEY1802.25061.b993-39087009296924violin2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.25061.4f36-39087009296924viola.pdf\",\n    \"file_name\": \"SIBLEY1802.25061.4f36-39087009296924viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.25061.5ce6-39087009296924cello.pdf\",\n    \"file_name\": \"SIBLEY1802.25061.5ce6-39087009296924cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_2_I.pdf\",\n    \"file_name\": \"PMLP19373-Borodin_2_I.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_2_II.pdf\",\n    \"file_name\": \"PMLP19373-Borodin_2_II.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_2_viola.pdf\",\n    \"file_name\": \"PMLP19373-Borodin_2_viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_2_cello.pdf\",\n    \"file_name\": \"PMLP19373-Borodin_2_cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_vn1.PDF\",\n    \"file_name\": \"PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_vn1.PDF\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_vn2.PDF\",\n    \"file_name\": \"PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_vn2.PDF\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_va.PDF\",\n    \"file_name\": \"PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_va.PDF\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_vc.PDF\",\n    \"file_name\": \"PMLP19373-Borodin_-_String_Quartet_No.2_in_D_Major_vc.PDF\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Parts / Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1894||1064}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"Revised edition\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-String_Quartet_Number_2_-_Piano_1.pdf\",\n    \"file_name\": \"PMLP19373-String_Quartet_Number_2_-_Piano_1.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Babcock)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Gaylon Babcock\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaylon|Babcock}}\",\n    \"misc_notes\": \"each part designed to be printed front and back\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-String_Quartet_Number_2_-_Piano_2.pdf\",\n    \"file_name\": \"PMLP19373-String_Quartet_Number_2_-_Piano_2.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Babcock)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Gaylon Babcock\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaylon|Babcock}}\",\n    \"misc_notes\": \"each part designed to be printed front and back\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Boro_sq2_p4h.pdf\",\n    \"file_name\": \"PMLP19373-Boro_sq2_p4h.pdf\",\n    \"description\": \"Complete Score (Color)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano 4 hands (Blumenfeld)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||1888||106}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Sigismond|Blumenfeld|1852|1920}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Feinberg_Scherzo.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Feinberg_Scherzo.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Scherzo (No.2) / For Piano (Feinberg)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz|Muzyka|Moscow||1966||4387}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Mikhail|Sokolov}}\",\n    \"arranger\": \"{{LinkArr|Samuil|Feinberg|1890|1962}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373--travelsbypiano-_tbpt75_A.Borodin_String_Quartet_No.2_in_D_-_2._Scherzo_piano_transcription_-B0EA363C-.pdf\",\n    \"file_name\": \"PMLP19373--travelsbypiano-_tbpt75_A.Borodin_String_Quartet_No.2_in_D_-_2._Scherzo_piano_transcription_-B0EA363C-.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Scherzo (No.2) / For Piano (Novegno)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Roberto Novegno\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Roberto|Novegno|1981|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Conductor_Score.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Conductor_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violin_Solo.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violin_Solo.pdf\",\n    \"description\": \"Violin solo\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Flute_1-2.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Flute_1-2.pdf\",\n    \"description\": \"Flute 1, 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Oboe_1-2.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Oboe_1-2.pdf\",\n    \"description\": \"Oboe 1, 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Clarinet_1-2_(A).pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Clarinet_1-2_(A).pdf\",\n    \"description\": \"Clarinet 1, 2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Bassoon_1-2.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Bassoon_1-2.pdf\",\n    \"description\": \"Bassoon 1, 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Horn_1-2_(F).pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Horn_1-2_(F).pdf\",\n    \"description\": \"Horn 1, 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Trumpet_1-2_(A).pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Trumpet_1-2_(A).pdf\",\n    \"description\": \"Trumpet 1, 2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Timpani.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Timpani.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violins_I.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violins_I.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violins_II.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violins_II.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violas.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Violas.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Cellos.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Cellos.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Basses.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Rimsky-Korsakov_3._Nocturne_(String_Quartet_No.2)_-_Basses.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Violin and Orchestra (Rimsky-Korsakov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|M.P. Belaieff||Leipzig||||}}{{MPR}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Nikolay|Rimsky-Korsakov|1844|1908}}\",\n    \"misc_notes\": \"Plate dropped by reprint?\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Notturno-Borodin-score.pdf\",\n    \"file_name\": \"PMLP19373-Notturno-Borodin-score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For 4 Accordions and Bass Accordion (De Bra)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Paul De Bra\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|De Bra|1959|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Notturno-Borodin-parts.pdf\",\n    \"file_name\": \"PMLP19373-Notturno-Borodin-parts.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For 4 Accordions and Bass Accordion (De Bra)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Paul De Bra\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|De Bra|1959|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Notturno-Borodin-part-score.pdf\",\n    \"file_name\": \"PMLP19373-Notturno-Borodin-part-score.pdf\",\n    \"description\": \"Complete Score (Abridged)\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For 4 Accordions and Bass Accordion (De Bra)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Paul De Bra, 2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|De Bra|1959|}}\",\n    \"misc_notes\": \"Like the full arrangement, but with measures 111 to 164 removed (and transition adapted).\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Notturno-Borodin-part-parts.pdf\",\n    \"file_name\": \"PMLP19373-Notturno-Borodin-part-parts.pdf\",\n    \"description\": \"Complete Parts (Abridged)\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For 4 Accordions and Bass Accordion (De Bra)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Paul De Bra, 2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|De Bra|1959|}}\",\n    \"misc_notes\": \"Like the full arrangement, but with measures 111 to 164 removed (and transition adapted).\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/String_Quartet_No.2_(Borodin,_Aleksandr)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP19373-Borodin-Feinberg_Nocturne.pdf\",\n    \"file_name\": \"PMLP19373-Borodin-Feinberg_Nocturne.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Notturno (No.3) / For Piano (Feinberg)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz|Muzyka|Moscow||1966||4387}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Mikhail|Sokolov}}\",\n    \"arranger\": \"{{LinkArr|Samuil|Feinberg|1890|1962}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/borodin-nocturne.gladmusic",
+    "input": "sources/borodin-nocturne/borodin-nocturne.musicxml",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track1",
+        "note": 1,
+        "section": "score",
+        "bar": 179
+      },
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track2",
+        "note": 1,
+        "section": "score",
+        "bar": 179
+      },
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track3",
+        "note": 1,
+        "section": "score",
+        "bar": 179
+      },
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track4",
+        "note": 1,
+        "section": "score",
+        "bar": 179
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Violin 1", "measure": 25, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 26, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 29, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 30, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 33, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 34, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 37, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 38, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 40, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 42, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 73, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 76, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 77, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 112, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 116, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 117, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 120, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 121, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 124, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 125, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 127, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 129, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 134, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 135, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 138, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 139, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 142, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 143, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 146, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 147, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 149, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 151, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 166, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 170, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 171, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 1", "measure": 176, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 24,
+        "what": "sound dynamics 35.56 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 92,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Violin 2", "measure": 134, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 135, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 138, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 139, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 142, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 143, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 146, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 147, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 149, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 151, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violin 2", "measure": 177, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 82,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Viola", "measure": 104, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Viola", "measure": 105, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Viola", "measure": 157, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Viola", "measure": 158, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Viola", "measure": 178, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 2, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 3, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 6, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 7, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 10, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 11, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 14, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 15, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 17, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 19, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 68, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 69, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 112, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 113, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 116, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 117, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 120, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 121, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 124, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 125, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 127, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 129, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 162, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Violoncello", "measure": 163, "what": "detached-legato" },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 52,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 56,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 64,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 94,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 94,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 180,
+        "what": "direction after final voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 43,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 180,
+        "what": "direction after final voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 179,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 180,
+        "what": "direction after final voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 43,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 180,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "String Quartet No.2 — III Notturno · NEEDS REVIEW",
+      "to": "Nocturne — String Quartet No. 2, III"
+    }
+  ]
+}

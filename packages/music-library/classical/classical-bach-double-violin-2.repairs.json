@@ -1,0 +1,274 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Double Violin Concerto, BWV 1043 — II Largo ma non tanto",
+  "composer": "Johann Sebastian Bach",
+  "composerDeath": "1750-07-28",
+  "firstPublicationYear": 1852,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Concerto_for_2_Violins,_BWV_1043_(Bach,_Johann_Sebastian)",
+      "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian",
+    "composer_death_verified": true,
+    "publication_statement": "1852",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1852,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3",
+    "license": "public-domain",
+    "edition": "Bach Gesellschaft zu Leipzig, 1874; Mutopia Mutopia-2015/09/02-3; Violin Duet and String Orchestra: Two Violins, Viola, 'Cello; MIDI member score-1.mid"
+  },
+  "credits": [
+    "Johann Sebastian Bach",
+    "Bach Gesellschaft zu Leipzig, 1874; Mutopia Mutopia-2015/09/02-3; Violin Duet and String Orchestra: Two Violins, Viola, 'Cello; MIDI member score-1.mid",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3"
+  ],
+  "sourceRecord": "Double Violin Concerto, BWV 1043 — II Largo ma non tanto\nComposer: Johann Sebastian Bach\nComposer dates: 1685-03-21 – 1750-07-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1852; documented publication upper bound: None\nPublication statement: 1852\nDate recheck: {\"publication_year_or_upper_bound\": 1852, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Concerto_for_2_Violins,_BWV_1043_(Bach,_Johann_Sebastian), https://imslp.org/wiki/Category:Bach,_Johann_Sebastian\n\nSTATUS: needs review — 40 unexplained importer deviations; source/native comparison 24 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/bach-double-violin-2/bach-double-violin-2.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3\nEdition: Bach Gesellschaft zu Leipzig, 1874; Mutopia Mutopia-2015/09/02-3; Violin Duet and String Orchestra: Two Violins, Viola, 'Cello; MIDI member score-1.mid\nSelection: score-1.mid\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 50\nMain importer report: import-report.jsonl; all 40 entries remain unexplained.\nCategory counts: {\"a\": 7, \"b\": 33, \"total\": 40, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 24 difference rows / 2221 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/bach-double-violin-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 48, \"key\": \"F major\", \"timeSig\": [12, 8]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"Violin\", \"preset\": \"violin\", \"pan\": -0.55}, {\"id\": \"midi-3-2\", \"name\": \":SoloViolinII\", \"preset\": \"violin\", \"pan\": -0.33}, {\"id\": \"midi-4-3\", \"name\": \":ViolinI\", \"preset\": \"violin\", \"pan\": -0.11}, {\"id\": \"midi-5-4\", \"name\": \":ViolinII\", \"preset\": \"violin\", \"pan\": 0.11}, {\"id\": \"midi-6-5\", \"name\": \":Viola\", \"preset\": \"viola\", \"pan\": 0.33}, {\"id\": \"midi-7-6\", \"name\": \":Continuo\", \"preset\": \"cello\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP02300\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Concerto_for_2_Violins,_BWV_1043_(Bach,_Johann_Sebastian)\nLocal scan: sources/bach-double-violin-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#02300 - 2.02MB, 24 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 46427×⇩ - Peter PDF scanned by Unknown Peter (2006/12/05) Editor Wilhelm Rust (1822–1892) Publisher. Info. Bach-Gesellschaft Ausgabe, Band 21 (pp.39-62)Leipzig: Breitkopf und Härtel, 1874. Plate B.W. XXI (1). Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['2300']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5827161\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[295, 295, 295, 295, 295, 295, 295, 295]; parts=B♭ Clarinet, B♭ Clarinet, Violin, Violin I, Violin, Violin II, Violin, Trills, Violoncello, Piano, Contrabass, Piano, Alto Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/7/5827161.json\", \"mxl\": \"./mxl/16/1/QmY23i1imDxYZmgNsGHfsZVLPbPtm1jbNXZ9ArJuZpupdZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5127140\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5127140.json\", \"mxl\": \"./mxl/10/47/QmSUtqWFf3VkEsQyRYds2991akqV6mhs54xt6MUAwTRsgu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5968274\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5968274.json\", \"mxl\": \"./mxl/10/17/QmSehoZxG74Lg1RaTuE1yEuy2papDHuFHEv2Y9uBGXLZ7J.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6110720\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/6110720.json\", \"mxl\": \"./mxl/4/15/Qmedj4u5Kakrct74aDkFHwrexZHxN3f99h9G5wJrN6YpWv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4827386\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Bach Double Concerto for Two Violins BWV 1043 - Bass; measures=[88]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/4827386.json\", \"mxl\": \"./mxl/0/46/Qmau8LET4F5S92eWh4QL6XLz87Jn9rTR4C3RoaLcojbAmB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/130444\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[294, 294, 294, 294]; parts=Harpsichord 1, Harpsichord 2, Harpsichord 3, Harpsichord 4\nPer-score licence facts: {\"metadata\": \"./metadata/5/130444.json\", \"mxl\": \"./mxl/11/55/QmTYQdpiR1TMBtuqueEmSzDGYYQsUj3EXFAXrbbG14ZX42.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5827157\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[295, 295, 295, 295, 295, 295, 295, 295]; parts=B♭ Clarinet, B♭ Clarinet, Violin, Violin I, Violin, Violin II, Violin, Trills, Violoncello, Piano, Contrabass, Piano, Alto Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/6/5827157.json\", \"mxl\": \"./mxl/13/35/QmVoMeFvj5uE7ynMJRW5UXtNQp6hsCAgN7mWnGvH8ZS1De.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Concerto_for_2_Violins,_BWV_1043_(Bach,_Johann_Sebastian)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Concerto_for_2_Violins,_BWV_1043_(Bach,_Johann_Sebastian)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/bach-double-violin-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "Track 2", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 30,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 30,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 30,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 38,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 38,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 38,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": ":SoloViolinII", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 23,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 23,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 23,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 38,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 38,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 38,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 38,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 39,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 39,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "measure": 39,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": ":ViolinI",
+        "what": "GM Harpsichord mapped to harpsichord"
+      },
+      {
+        "kind": "approximated",
+        "part": ":ViolinII",
+        "what": "GM Harpsichord mapped to harpsichord"
+      },
+      { "kind": "approximated", "part": ":Viola", "what": "GM Harpsichord mapped to harpsichord" },
+      {
+        "kind": "approximated",
+        "part": ":Continuo",
+        "what": "GM Harpsichord mapped to harpsichord"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 2",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":SoloViolinII",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":ViolinI",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":ViolinII",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Viola",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Continuo",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Continuo",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 2",
+        "measure": 47,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":SoloViolinII",
+        "measure": 47,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":ViolinI",
+        "measure": 47,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":ViolinII",
+        "measure": 47,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":Viola",
+        "measure": 47,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Double Violin Concerto, BWV 1043 — II Largo ma non tanto · NEEDS REVIEW",
+      "to": "Double Violin Concerto, BWV 1043, II Largo ma non tanto"
+    },
+    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+  ]
+}

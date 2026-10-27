@@ -1,0 +1,72 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les contes d’Hoffmann — Barcarolle — piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881)",
+  "composer": "Jacques Offenbach",
+  "composerDeath": "1880-10-05",
+  "firstPublicationYear": 1881,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": ["https://imslp.org/wiki/Les_contes_d%27Hoffmann_(Offenbach,_Jacques)"],
+    "composer_death_verified": true,
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1881,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "publication_statement": "1881 - Paris: Choudens Père et fils vocal score - Plate A.C. 5100, 242 pagesfull score - Plate A.C. 5100, 366 pages (lithographed from manuscript)full score - Plate A.C. 5303, 354 pages (engraved, probably ca.1882), later eds. 374, 395 pagesparts - Plate A.C. 5285 (lithographed)",
+    "composer_source_url": "https://imslp.org/wiki/Category:Offenbach,_Jacques"
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://noctavepiano.com/en/sheet-music/offenbach-barcarolle/",
+    "license": "CC0",
+    "edition": "Noctave CC0 encoding; piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881)"
+  },
+  "pianoVersion": {
+    "arranger": "Renaud de Vilbac",
+    "arranger_death_year": 1884,
+    "arrangement_publication_year": 1881,
+    "edition": "Choudens, A.C.5163, 1881",
+    "local": "sources/offenbach-barcarolle/piano-version/IMSLP833496.pdf",
+    "title_label": "piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881)"
+  },
+  "credits": [
+    "Jacques Offenbach",
+    "Noctave CC0 encoding; piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881)",
+    "https://noctavepiano.com/en/sheet-music/offenbach-barcarolle/"
+  ],
+  "sourceRecord": "Les contes d’Hoffmann — Barcarolle — piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881)\nComposer: Jacques Offenbach\nComposer dates: 1819-06-20 – 1880-10-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1881; documented publication upper bound: None\nPublication statement: 1881 - Paris: Choudens Père et fils vocal score - Plate A.C. 5100, 242 pagesfull score - Plate A.C. 5100, 366 pages (lithographed from manuscript)full score - Plate A.C. 5303, 354 pages (engraved, probably ca.1882), later eds. 374, 395 pagesparts - Plate A.C. 5285 (lithographed)\nDate recheck: {\"publication_year_or_upper_bound\": 1881, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Les_contes_d%27Hoffmann_(Offenbach,_Jacques)\n\nSTATUS: needs review — 1 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP19929 pages1-6\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null\"\n  ],\n  \"result\": \"Whole-section OMR failed: java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/offenbach-barcarolle/offenbach-barcarolle.mxl\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://noctavepiano.com/en/sheet-music/offenbach-barcarolle/\nEdition: Noctave CC0 encoding; piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881)\nSelection: Whole ready encoding, unchanged bytes; no note, rest, repeat, tempo or mark corrections.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"scan\": \"sources/offenbach-barcarolle/piano-version/IMSLP833496.pdf\",\n  \"finding\": \"Vilbac historical piano version; D major, 6/8, Moderato, No13. Printed72-73 / PDF74-75; next Couplets starts PDF76. Two introductory bars, final ppp tremolos and D-major fermata/rests checked. Publisher describes five corrections against this historical print; this run uses its ready file unchanged, makes no corrections and does not adjudicate every note.\",\n  \"printed_bar_count\": \"Independent full printed tally pending; encoding count is recorded separately.\",\n  \"human_approval\": false\n}\n\nCONVERSION / PLAYBACK\nImported measures: 60\nMain importer report: import-report.jsonl; all 1 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 1, \"total\": 1, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 783 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/offenbach-barcarolle.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 78, \"key\": \"D major\", \"timeSig\": [6, 8]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP19929\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Les_contes_d%27Hoffmann_(Offenbach,_Jacques)\nLocal scan: sources/offenbach-barcarolle/scan.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/f/f3/IMSLP19929-PMLP06710-Contesd'Hoffmann-FSa4.1.pdf\nBibliographic listing: Act I *#19926 - 12.74MB, 92 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 20039×⇩ - Carolus PDF scanned by Unknown Carolus (2008/7/30) ⇒ 4 more: Act II • Act III • Act IV: Tableau 1 • Act IV: Tableau 2, Finale Act II *#19927 - 15.19MB, 99 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 17386×⇩ - Carolus PDF scanned by Unknown Carolus (2008/7/30) Act III *#19928 - 12.13MB, 80 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 16848×⇩ - Carolus PDF scanned by Unknown Carolus (2008/7/30) Act IV: Tableau 1 *#19929 - 13.82MB, 90 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 17929×⇩ - Carolus PDF scanned by Unknown Carolus (2008/7/30) Act IV: Tableau 2, Finale *#19930 - 4.75MB, 34 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 10969×⇩ - Carolus PDF scanned by Unknown Carolus (2008/7/30) Arranger Ernest Guiraud (1837–1892), completion Publisher. Info. Paris: Choudens Fils, 1907. Plate A.C. 5303. Reprinted Boca Raton: E.F. Kalmus, n.d.(1990). Catalog A2321. Copyright Public Domain [tag/del/mrg] Misc. Notes 1907 version (with Dapertutto's aria and Septuor) Purchase Javascript is required for this feature.JGINITsearchbars['19926']={};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/offenbach-barcarolle/scan.pdf\nOriginal sheet range: 1-6\nOMR input: sources/offenbach-barcarolle/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-6\nSelection: ActIV opening Entr’acte/Barcarolle; next Scène starts physicalp7\nLicence: Public Domain\nListing: https://imslp.org/wiki/Les_contes_d%27Hoffmann_(Offenbach,_Jacques)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/offenbach-barcarolle/scan.pdf\", \"original_pages\": \"1-6\", \"longest_edge_pixels\": 3600, \"method\": \"Poppler whole-page rasterization, JPEG quality96, then Pillow PDF; no cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5915491\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5915491.json\", \"mxl\": \"./mxl/3/28/QmdkPgeA91ytLMDZukmxa5P6RapqFvJVZrQzRELsq9qUrH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2356411\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/2356411.json\", \"mxl\": \"./mxl/3/28/QmdkZRnBcYKLexjUC1j7Z1A18uoKwBEQbCBHkQkpuMSH2g.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6201397\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Barcarolle; measures=[56, 56]; parts=Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/6201397.json\", \"mxl\": \"./mxl/9/12/QmRBQBiGTH33W3BG6xswjKXdR7o2y6rawLdfrKczRJQqrr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2242756\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/2242756.json\", \"mxl\": \"./mxl/4/46/QmeuBYZsVbuCMEp4fY678ZWa19jx8LukSS2C7hrjyycDVB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6065240\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/6065240.json\", \"mxl\": \"./mxl/0/22/QmaGvQKg3h5zaWE5ugvrA5UGrfApbqtZuaZWrWvhUU4kMX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/88960\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[61, 61]; parts=Pan Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/88960.json\", \"mxl\": \"./mxl/11/48/QmTveZPMpV8rQVwiBaVyyNCsJvvrcKohgSQBmp45fBbQGX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5481954\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=BARCAROLLE; measures=[91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91]; parts=Flûte 1, Flûte 2, Hautbois 1, Hautbois 2, Basson, Clarinette en Mi♭, Clarinette en Si♭ 1, Clarinette en Si♭ 2, Clarinette en Si♭ 3, Clarinette Basse, Saxophone Alto 1, Saxophone Alto 2, Saxophone Ténor, Saxophone Baryton, Cor en Fa 1, Cor en Fa 2, Bugle, Trompette/cornet 1 en Si♭, Trompette/cornet 2 en Si♭, Trombone 1, Trombone 2, Euphonium, Tuba, Contrebasse, Timbales, Triangle\nPer-score licence facts: {\"metadata\": \"./metadata/8/5481954.json\", \"mxl\": \"./mxl/5/5/Qmf6Tz98uqu6y5jeZ3DfaUJAUUkqjVxN5Ce7zAc65BRv2x.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 Noctave: https://noctavepiano.com/en/sheet-music/offenbach-barcarolle/\nLicence text: CC0 1.0 Universal; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Selected whole ready CC0 encoding of the documented historical piano version; printed endpoints checked; no corrections made in this batch.\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/offenbach-barcarolle.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Les contes d’Hoffmann — Barcarolle — piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881) · NEEDS REVIEW",
+      "to": "Barcarolle — The Tales of Hoffmann"
+    }
+  ]
+}
