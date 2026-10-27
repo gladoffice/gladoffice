@@ -16,6 +16,7 @@ export default defineConfig({
     },
   },
   test: {
+    setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',
     // KaTeX's stylesheet is read as text for the preview frame.

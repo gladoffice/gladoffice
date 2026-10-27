@@ -154,7 +154,9 @@ describe('Sheets chrome follows language and theme live', () => {
     flushSync()
     expect(document.querySelector('.excel-header')).toBe(header)
     expect(tabButtons()[0]!.textContent).toBe('Accueil')
-    expect(document.querySelector('.gladoffice-file-menu-trigger')!.textContent).toBe('Fichier')
+    expect(document.querySelector('.gladoffice-file-menu-trigger')!.textContent?.trim()).toBe(
+      'Fichier',
+    )
     // The open tab stays open.
     expect(tabButtons().find((button) => button.classList.contains('active'))!.textContent).toBe(
       'Données',

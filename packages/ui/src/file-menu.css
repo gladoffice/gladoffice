@@ -1,73 +1,147 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Base look for the shared File menu. Docs and Slides layer their own File
-   tab classes on top; the others use this. Each editor's accent fills the
-   trigger, with that editor's on-accent text colour. */
+/* All File chrome lives here. Only the trigger background varies by editor. */
 .gladoffice-file-menu {
   position: relative;
   display: inline-flex;
   align-items: center;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  font: 400 13px/18px var(--font-ui);
+  letter-spacing: normal;
+  text-transform: none;
 }
-.gladoffice-file-menu-trigger {
-  border: 0;
+.gladoffice-file-menu > .gladoffice-file-menu-trigger {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  width: auto;
+  min-width: 0;
+  margin-inline: 0 6px;
+  border: 0 solid transparent;
   border-radius: 4px;
   padding: 5px 14px;
-  margin-inline-end: 6px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font: 600 13px/18px var(--font-ui);
+  letter-spacing: normal;
+  text-align: center;
+  white-space: nowrap;
+  text-transform: none;
+  box-shadow: none;
   cursor: pointer;
-  background: var(--accent);
-  color: var(
-    --sheets-on-accent,
-    var(--md-on-accent, var(--hx-on-accent, var(--pdf-on-accent, var(--surface))))
-  );
+  background: var(--file-menu-background);
+  color: var(--kind-code-on-accent);
+  transition:
+    filter 100ms ease,
+    box-shadow 100ms ease;
 }
-.gladoffice-file-menu-trigger:hover,
-.gladoffice-file-menu-trigger.open {
-  background: var(--accent-dark);
+.gladoffice-file-menu > .gladoffice-file-menu-trigger:hover,
+.gladoffice-file-menu > .gladoffice-file-menu-trigger.open {
+  filter: brightness(0.9);
 }
-.gladoffice-file-menu-panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  inset-inline-start: 0;
-  z-index: 1000;
-  min-width: 230px;
+.gladoffice-file-menu > .gladoffice-file-menu-trigger:active {
+  filter: brightness(0.8);
+}
+.gladoffice-file-menu > .gladoffice-file-menu-trigger:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.gladoffice-file-menu-caret {
+  display: block;
+  flex: 0 0 auto;
+}
+.gladoffice-file-menu > .gladoffice-file-menu-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(230px, calc(100vw - 12px));
+  min-width: 0;
   padding: 4px;
+  overflow: auto;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: var(--shadow-menu);
+  font: 400 13px/18px var(--font-ui);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: start;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity 100ms ease,
+    transform 100ms ease,
+    display 100ms allow-discrete,
+    overlay 100ms allow-discrete;
 }
-.gladoffice-file-menu-panel [role='menuitem'] {
+.gladoffice-file-menu-panel:popover-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+@starting-style {
+  .gladoffice-file-menu-panel:popover-open {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+.gladoffice-file-menu-panel::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.gladoffice-file-menu > .gladoffice-file-menu-panel > button {
+  appearance: none;
+  box-sizing: border-box;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
   width: 100%;
-  border: 0;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  border: 0 solid transparent;
   border-radius: 5px;
   padding: 7px 10px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/18px var(--font-ui);
+  letter-spacing: normal;
+  text-transform: none;
   text-align: start;
+  box-shadow: none;
   cursor: pointer;
+  transition: background-color 100ms ease;
 }
-.gladoffice-file-menu-panel [role='menuitem']:hover:not(:disabled),
-.gladoffice-file-menu-panel [role='menuitem']:focus-visible {
+.gladoffice-file-menu > .gladoffice-file-menu-panel > button:hover:not(:disabled),
+.gladoffice-file-menu > .gladoffice-file-menu-panel > button:focus-visible {
   background: var(--hover);
   outline: none;
+  box-shadow: none;
 }
-.gladoffice-file-menu-panel [role='menuitem']:disabled {
+.gladoffice-file-menu > .gladoffice-file-menu-panel > button:active:not(:disabled) {
+  background: var(--hover);
+  filter: none;
+  transform: none;
+}
+.gladoffice-file-menu > .gladoffice-file-menu-panel > button:disabled {
   opacity: 0.45;
-  cursor: default;
+  cursor: not-allowed;
+}
+.gladoffice-file-menu-label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .gladoffice-file-menu-key {
+  flex: 0 0 auto;
   color: var(--text-dim);
-  font-size: 12px;
+  font: 400 12px/18px var(--font-ui);
 }
 .gladoffice-file-menu-separator {
   height: 1px;
@@ -76,5 +150,12 @@
 }
 .gladoffice-file-menu-check {
   display: inline-block;
-  width: 1.25em;
+  flex: 0 0 1.25em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gladoffice-file-menu > .gladoffice-file-menu-trigger,
+  .gladoffice-file-menu > .gladoffice-file-menu-panel,
+  .gladoffice-file-menu > .gladoffice-file-menu-panel > button {
+    transition: none;
+  }
 }

@@ -45,6 +45,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] One shared File menu in all eight editors: only the button background varies; browser top layer, common metrics, motion, checked rows and keyboard routing; 17 Chromium cases pass across desktop/tablet/phone, light/dark and LTR/RTL; occasional Sheets batch and PDF timestamp test failures pass in isolation (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [x] Home format bubbles open a filtered file picker or create the card's new document; short taps act, touch/pen long presses explain without acting, with action hints and accessible labels; six English keys await translation (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [x] Sheets saves opened CSV/TSV back in their own format, warns only for lost workbook features, offers XLSX Save As and remembers keeping text; five dialog keys translated into all 19 translated UI languages, with zh-TW generated (owner, 2026-10-27) — spec: docs/spec/editors.md
 

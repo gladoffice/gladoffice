@@ -26,6 +26,7 @@ export default defineConfig({
     ],
   },
   test: {
+    setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     // The chrome's jsdom tests compile Svelte chunks on first use; 5 s is too short while the

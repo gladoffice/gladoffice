@@ -1121,6 +1121,39 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   chat. A selection used by an accepted Send is not released: "Use last prompt" can
   restore it.
 
+## Shared editor File menu
+
+Owner decision, 2026-10-27: Docs, Sheets, Slides, Design, Website & App, PDF,
+Code & Text and Music use `packages/ui/src/FileMenu.svelte` and its single
+`file-menu.css`. Editor wrappers supply commands only. The only editor-specific
+appearance is the trigger's background, supplied through `--file-menu-background`.
+The shared component owns the font, size, padding, radius, border, caret, text colour,
+hover/active/focus effects, transitions, opening and closing motion, positioning,
+menu width, item height, separators, checked items and keyboard behaviour. No editor
+overrides these styles. Menu command lists may differ; there are currently no nested
+File menus, and any future submenu must be implemented in this shared component.
+
+The menu opens in the browser top layer, above the ribbon, formula bar, grid and
+panels, outside ancestor clipping and stacking contexts. It aligns to the trigger's
+inline start with a 4 px gap and stays inside the viewport, scrolling when needed.
+These rules apply at desktop, tablet and phone widths, in both themes and directions.
+Enter, Space or ArrowDown opens at the first enabled item; ArrowUp opens at the last.
+Up/Down wrap past disabled items; Home/End select the first/last enabled item. Escape
+closes and returns focus to File; Tab closes and continues normal focus traversal;
+outside presses, window blur and shell chrome presses close it. Selecting an item
+closes before dispatching its command. Reduced motion opens and closes immediately.
+While open, the menu keeps its navigation keys even if the editor controller
+programmatically refocuses its own input.
+
+Acceptance:
+
+- `every editor mounts the shared File menu` (`packages/ui/tests/file-menu.test.ts`).
+- `File keyboard navigation skips disabled items and returns focus to the trigger`
+  (`apps/docs/tests/svelte-file-menu.test.ts`).
+- `File menus stay topmost and share metrics at <width>px in <theme> <direction>`
+  (`e2e/web/file-menu.spec.ts`), covering all eight editor kinds at 1280, 768 and
+  390 px, light/dark and LTR/RTL, including checked items and separators.
+
 ## Acceptance (test names)
 
 - `home lists the eight categories in order`

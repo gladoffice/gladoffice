@@ -76,20 +76,3 @@
 {#if cjkOpen}
   <CjkRegionMenu {lang} {preference} {onPreference} onClose={closeCjk} />
 {/if}
-
-<style>
-  .pdf-file-menu {
-    height: 100%;
-  }
-  .pdf-file-menu :global(.gladoffice-file-menu) {
-    height: 100%;
-  }
-  .pdf-file-menu :global(.gladoffice-file-menu-panel) {
-    left: auto;
-    inset-inline-start: 0;
-  }
-  .pdf-file-menu :global(.gladoffice-file-menu-trigger) {
-    height: 100%;
-    border-radius: 0;
-  }
-</style>

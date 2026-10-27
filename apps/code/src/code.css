@@ -55,9 +55,6 @@
   background: var(--surface);
   color: var(--text);
 }
-.gladoffice-code .gladoffice-file-menu-trigger {
-  color: var(--code-on-accent);
-}
 .code-toolbar {
   position: relative;
   display: flex;
