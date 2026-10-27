@@ -281,9 +281,7 @@ export function measureBlocks(
             ...(pageBand
               ? {
                   pageBand: true,
-                  pageBandHeightPx:
-                    (el.querySelector(':scope > .doc-textbox-band')?.getBoundingClientRect()
-                      .height ?? 0) / zoomFactor,
+                  pageBandHeightPx: bandBoxHeight(el) / zoomFactor,
                 }
               : {}),
             pageRelVyPx: relVy,
@@ -613,4 +611,14 @@ export function applyBlockMeta(
       }
     }
   }
+}
+
+/** A page band float's box height: its border box less the top padding that pushes it down */
+function bandBoxHeight(el: HTMLElement): number {
+  const band = el.querySelector<HTMLElement>(':scope > .doc-textbox-band')
+  if (!band) return 0
+  const rect = band.getBoundingClientRect()
+  const box = band.firstElementChild?.getBoundingClientRect()
+  // from the box's top (below the padding), in the same zoomed units as the band
+  return box ? rect.bottom - box.top : rect.height
 }
