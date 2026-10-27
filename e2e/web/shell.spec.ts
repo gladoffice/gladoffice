@@ -143,7 +143,12 @@ test('format bubbles show full lists on hover without leading icons', async ({ p
       await expect(bubble.locator('.card-format-more svg')).toBeVisible()
       await bubble.hover()
       const tip = page.getByRole('tooltip')
-      await expect(tip).toHaveText(`${prefix} ${formats.join(' ')}`)
+      await expect(tip.locator('.card-format-tooltip-label')).toHaveText(
+        `${prefix} ${formats.join(' ')}`,
+      )
+      await expect(tip.locator('.card-format-tooltip-hint')).toHaveText(
+        type === 'opensAndSaves' ? 'Click to open a file' : 'Click to create a new file',
+      )
       await expect(bubble).toHaveAttribute('aria-describedby', (await tip.getAttribute('id'))!)
       await page.mouse.move(0, 0)
       await expect(tip).toHaveCount(0)
@@ -182,7 +187,7 @@ test('format tooltips flip and shift inside the viewport', async ({ page }) => {
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await bubble.focus()
-  await expect(tip).toHaveText(
+  await expect(tip.locator('.card-format-tooltip-label')).toHaveText(
     `فتح وحفظ: ${homeCategories.find((category) => category.id === 'code')!.opensAndSaves.join(' ')}`,
   )
   await expect(tip.locator('bdi')).toHaveAttribute('dir', 'ltr')
@@ -196,7 +201,9 @@ test('format tooltips flip and shift inside the viewport', async ({ page }) => {
   expect(rtl!.y + rtl!.height).toBeLessThanOrEqual(472)
 })
 
-test('format tooltips open by keyboard and touch', async ({ page, browser }) => {
+test('format tooltips open by keyboard and bubble actions work with Enter and Space', async ({
+  page,
+}) => {
   await page.goto('/')
   const bubble = page.locator('.card-formats.docs[data-formats="opensAndSaves"]')
   await page.locator('.create-card.docs').focus()
@@ -206,21 +213,102 @@ test('format tooltips open by keyboard and touch', async ({ page, browser }) => 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('tooltip')).toHaveText('Exports: .pdf .html .png')
+  await expect(page.getByRole('tooltip')).toContainText('Exports: .pdf .html .png')
   await page.keyboard.press('Tab')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 
+  for (const key of ['Enter', 'Space']) {
+    await bubble.focus()
+    const chooser = page.waitForEvent('filechooser')
+    await page.keyboard.press(key)
+    await (await chooser).setFiles([])
+    await page.locator('.card-formats.code[data-formats="exportsOnly"]').focus()
+    await page.keyboard.press(key)
+    await expect((await editor(page, 'code')).locator('.cm-content').first()).toHaveText('')
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled text')
+    await closeActive(page)
+  }
+})
+
+test('start bubbles filter the picker and open the chosen file', async ({ page }) => {
+  await page.goto('/')
+  for (const category of homeCategories) {
+    const chooser = page.waitForEvent('filechooser')
+    const bubble = page.locator(`.card-formats.${category.id}[data-formats="opensAndSaves"]`)
+    await expect(bubble).toHaveAccessibleName(`Open a file: ${category.opensAndSaves.join(' ')}`)
+    await bubble.click()
+    const picker = await chooser
+    expect(await picker.element().getAttribute('accept')).toBe(
+      [...category.opensAndSaves, ...(category.id === 'music' ? ['.midi'] : [])].join(','),
+    )
+    if (category.id === 'code') {
+      await picker.setFiles({
+        name: 'bubble-note.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from('# Opened from a bubble\n'),
+      })
+      await expect((await editor(page, 'code')).locator('.cm-content').first()).toContainText(
+        'Opened from a bubble',
+      )
+      await expect(page.locator('.tab[aria-selected="true"]')).toContainText('bubble-note.md')
+      await page.getByRole('button', { name: 'GladOffice home' }).click()
+    } else await picker.setFiles([])
+  }
+})
+
+test('touch bubble taps act and long presses explain without acting', async ({ page, browser }) => {
+  test.skip(browser.browserType().name() !== 'chromium', 'Held touch input uses Chromium CDP')
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
   })
   const phone = await context.newPage()
-  await phone.goto(new URL('/', page.url()).href)
-  await phone.locator('.card-formats.docs[data-formats="exportsOnly"]').tap()
-  await expect(phone.getByRole('tooltip')).toHaveText('Exports: .pdf .html .png')
-  await phone.locator('.home-heading h1').tap()
-  await expect(phone.getByRole('tooltip')).toHaveCount(0)
-  await context.close()
+  try {
+    await fallbackFileApis(phone)
+    await page.goto('/')
+    await phone.goto(new URL('/', page.url()).href)
+    const client = await context.newCDPSession(phone)
+    let pickers = 0
+    phone.on('filechooser', () => pickers++)
+    for (const type of ['opensAndSaves', 'exportsOnly']) {
+      const bubble = phone.locator(`.card-formats.docs[data-formats="${type}"]`)
+      await bubble.scrollIntoViewIfNeeded()
+      const box = (await bubble.boundingBox())!
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+      })
+      await expect(phone.getByRole('tooltip')).toBeVisible()
+      await expect(phone.getByRole('tooltip').locator('.card-format-tooltip-hint')).toHaveText(
+        type === 'opensAndSaves' ? 'Tap to open a file' : 'Tap to create',
+      )
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await expect(phone.getByRole('tooltip')).toBeVisible()
+      expect(pickers).toBe(0)
+      await expect(phone.locator('.tab:not(.home-tab)')).toHaveCount(0)
+      await phone.locator('.home-heading h1').tap()
+      await expect(phone.getByRole('tooltip')).toHaveCount(0)
+    }
+    const chooser = phone.waitForEvent('filechooser')
+    await phone.locator('.card-formats.code[data-formats="opensAndSaves"]').tap()
+    await (
+      await chooser
+    ).setFiles({
+      name: 'touch.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Opened with a short tap'),
+    })
+    await expect((await editor(phone, 'code')).locator('.cm-content').first()).toHaveText(
+      'Opened with a short tap',
+    )
+    await phone.getByRole('button', { name: 'GladOffice home' }).tap()
+    await phone.locator('.card-formats.web[data-formats="exportsOnly"]').tap()
+    await editor(phone, 'design')
+    await expect(phone.locator('.tab[aria-selected="true"]')).toContainText('Untitled website')
+    await expect(phone.getByRole('tooltip')).toHaveCount(0)
+  } finally {
+    await context.close()
+  }
 })
 
 test('home is an immediately useful suite without accounts or external requests', async ({

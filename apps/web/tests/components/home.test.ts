@@ -30,9 +30,9 @@ vi.mock('@gladoffice/templates', () => ({
 
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
-import { setLanguage } from '../../src/i18n/runtime.svelte'
+import { setLanguage, t } from '../../src/i18n/runtime.svelte'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
-import { createTab, recent } from '../../src/lib/workspace.svelte'
+import { createTab, openFiles, recent } from '../../src/lib/workspace.svelte'
 import { install } from '../../src/lib/install.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 
@@ -80,6 +80,7 @@ afterEach(async () => {
   component = undefined
   document.body.replaceChildren()
   vi.unstubAllGlobals()
+  vi.useRealTimers()
   await setLanguage('en')
 })
 
@@ -137,7 +138,7 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   expect(fetcher).toHaveBeenCalledTimes(1)
 
   const button = within(target).getByRole('button', { name: badge()!.textContent! })
-  expect(button.title).toBe('Open the music library')
+  expect(button.title).toBe(t('openMusicLibrary'))
   expect(button.closest('.create-card')).toBeNull()
   await fireEvent.click(button)
   expect(createTab).not.toHaveBeenCalled()
@@ -202,9 +203,10 @@ it('format bubbles paint without measuring layout and still explain clipped form
   const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
   bubble.focus()
   flushSync()
-  expect(within(document.body).getByRole('tooltip').textContent).toBe(
-    'Opens and saves: .docx .docm .dotx .dotm .doc .odt .rtf',
-  )
+  expect(
+    within(document.body).getByRole('tooltip').querySelector('.card-format-tooltip-label')
+      ?.textContent,
+  ).toBe('Opens and saves: .docx .docm .dotx .dotm .doc .odt .rtf')
 })
 
 it('format bubbles immediately explain every format on hover and update their language', async () => {
@@ -221,7 +223,12 @@ it('format bubbles immediately explain every format on hover and update their la
       fireEvent.pointerEnter(bubble)
       flushSync()
       const tip = within(document.body).getByRole('tooltip')
-      expect(tip.textContent).toBe(`${prefix} ${formats.join(' ')}`)
+      expect(tip.querySelector('.card-format-tooltip-label')?.textContent).toBe(
+        `${prefix} ${formats.join(' ')}`,
+      )
+      expect(tip.querySelector('.card-format-tooltip-hint')?.textContent).toBe(
+        type === 'opensAndSaves' ? 'Click to open a file' : 'Click to create a new file',
+      )
       expect(bubble.getAttribute('aria-describedby')).toBe(tip.id)
       fireEvent.pointerLeave(bubble)
       flushSync()
@@ -233,9 +240,10 @@ it('format bubbles immediately explain every format on hover and update their la
   flushSync()
   await setLanguage('fr')
   flushSync()
-  expect(within(document.body).getByRole('tooltip').textContent).toBe(
-    'Ouvre et enregistre : .docx .docm .dotx .dotm .doc .odt .rtf',
-  )
+  expect(
+    within(document.body).getByRole('tooltip').querySelector('.card-format-tooltip-label')
+      ?.textContent,
+  ).toBe('Ouvre et enregistre : .docx .docm .dotx .dotm .doc .odt .rtf')
   await setLanguage('ar')
   flushSync()
   const formats = within(document.body).getByRole('tooltip').querySelector('bdi')!
@@ -243,7 +251,7 @@ it('format bubbles immediately explain every format on hover and update their la
   expect(formats.textContent).toBe('.docx .docm .dotx .dotm .doc .odt .rtf')
 })
 
-it('format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape', () => {
+it('format bubbles show their tooltip on focus and dismiss on blur, leave or Escape', () => {
   const target = showHome()
   const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
   const tip = () => within(document.body).queryByRole('tooltip')
@@ -261,12 +269,151 @@ it('format bubbles show their tooltip on focus or tap and dismiss on blur, leave
   bubble.blur()
   flushSync()
   expect(tip()).toBeNull()
-  fireEvent.click(bubble)
+  fireEvent.pointerEnter(bubble)
   flushSync()
   expect(tip()).not.toBeNull()
   fireEvent.pointerDown(target)
   flushSync()
   expect(tip()).toBeNull()
+})
+
+it('start bubbles open the file picker with their displayed formats and aliases', () => {
+  const target = showHome()
+  for (const category of homeCategories) {
+    const bubble = target.querySelector<HTMLButtonElement>(
+      `.card-formats.${category.id}[data-formats="opensAndSaves"]`,
+    )!
+    expect(bubble.getAttribute('aria-label')).toBe(
+      `Open a file: ${category.opensAndSaves.join(' ')}`,
+    )
+    fireEvent.click(bubble)
+    expect(openFiles).toHaveBeenLastCalledWith([
+      ...category.opensAndSaves,
+      ...(category.id === 'music' ? ['.midi'] : []),
+    ])
+  }
+  expect(openFiles).toHaveBeenCalledTimes(8)
+  expect(createTab).not.toHaveBeenCalled()
+})
+
+it('end bubbles create the same new document as their cards', () => {
+  const target = showHome()
+  for (const category of homeCategories) {
+    fireEvent.click(target.querySelector(`.create-card.${category.id}`)!)
+    const cardCall = vi.mocked(createTab).mock.calls.at(-1)
+    const bubble = target.querySelector<HTMLButtonElement>(
+      `.card-formats.${category.id}[data-formats="exportsOnly"]`,
+    )!
+    expect(bubble.getAttribute('aria-label')).toContain(`(exports: ${category.exports.join(' ')})`)
+    fireEvent.click(bubble)
+    expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
+  }
+  expect(createTab).toHaveBeenCalledTimes(16)
+  expect(openFiles).not.toHaveBeenCalled()
+})
+
+/** jsdom does not implement PointerEvent's pointerType and coordinates. */
+function pointer(node: HTMLElement, type: string, pointerType = 'touch', x = 20, y = 20) {
+  fireEvent(
+    node,
+    Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+      pointerType,
+      pointerId: 1,
+      button: 0,
+      clientX: x,
+      clientY: y,
+    }),
+  )
+  flushSync()
+}
+
+it('short touch and pen taps perform the bubble action', () => {
+  vi.useFakeTimers()
+  const target = showHome()
+  for (const pointerType of ['touch', 'pen']) {
+    for (const type of ['opensAndSaves', 'exportsOnly']) {
+      const bubble = target.querySelector<HTMLButtonElement>(
+        `.card-formats.docs[data-formats="${type}"]`,
+      )!
+      pointer(bubble, 'pointerenter', pointerType)
+      pointer(bubble, 'pointerdown', pointerType)
+      bubble.focus()
+      flushSync()
+      expect(within(document.body).queryByRole('tooltip')).toBeNull()
+      vi.advanceTimersByTime(449)
+      pointer(bubble, 'pointerup', pointerType)
+      fireEvent.click(bubble, { detail: 1 })
+      vi.advanceTimersByTime(500)
+      flushSync()
+      expect(within(document.body).queryByRole('tooltip')).toBeNull()
+      bubble.blur()
+    }
+  }
+  expect(openFiles).toHaveBeenCalledTimes(2)
+  expect(createTab).toHaveBeenCalledTimes(2)
+})
+
+it('long presses show the action hint without opening or creating a file', () => {
+  vi.useFakeTimers()
+  const target = showHome()
+  for (const pointerType of ['touch', 'pen']) {
+    for (const type of ['opensAndSaves', 'exportsOnly']) {
+      const bubble = target.querySelector<HTMLButtonElement>(
+        `.card-formats.docs[data-formats="${type}"]`,
+      )!
+      pointer(bubble, 'pointerdown', pointerType)
+      vi.advanceTimersByTime(450)
+      flushSync()
+      const tip = within(document.body).getByRole('tooltip')
+      expect(tip.querySelector('.card-format-tooltip-hint')?.textContent).toBe(
+        type === 'opensAndSaves' ? 'Tap to open a file' : 'Tap to create',
+      )
+      const contextMenu = new Event('contextmenu', { bubbles: true, cancelable: true })
+      fireEvent(bubble, contextMenu)
+      expect(contextMenu.defaultPrevented).toBe(true)
+      pointer(bubble, 'pointerup', pointerType)
+      pointer(bubble, 'pointerleave', pointerType)
+      fireEvent.click(bubble, { detail: 1 })
+      flushSync()
+      expect(within(document.body).getByRole('tooltip')).toBe(tip)
+      pointer(target, 'pointerdown')
+      flushSync()
+      expect(within(document.body).queryByRole('tooltip')).toBeNull()
+      bubble.blur()
+    }
+  }
+  expect(openFiles).not.toHaveBeenCalled()
+  expect(createTab).not.toHaveBeenCalled()
+})
+
+it('moving, cancelling, blurring or leaving Home cancels a pending long press', () => {
+  vi.useFakeTimers()
+  const target = showHome()
+  const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
+  for (const cancel of [
+    () => pointer(bubble, 'pointermove', 'touch', 31, 20),
+    () => pointer(bubble, 'pointercancel'),
+    () => bubble.blur(),
+    () => {
+      workspace.active = 'doc-1'
+      flushSync()
+    },
+  ]) {
+    pointer(bubble, 'pointerdown')
+    bubble.focus()
+    vi.advanceTimersByTime(200)
+    cancel()
+    vi.advanceTimersByTime(500)
+    pointer(bubble, 'pointerup')
+    fireEvent.click(bubble, { detail: 1 })
+    flushSync()
+    expect(within(document.body).queryByRole('tooltip')).toBeNull()
+    bubble.blur()
+    workspace.active = 'home'
+    flushSync()
+  }
+  expect(openFiles).not.toHaveBeenCalled()
+  expect(createTab).not.toHaveBeenCalled()
 })
 
 it('Home hides every card in one menu and restores the saved layout after remount', async () => {

@@ -241,13 +241,29 @@ window` (`e2e/web/layout.spec.ts`).
       `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
       most five, never one the start bubble names. A category without such formats shows
       only the start bubble.
-    - Hover, keyboard focus or a touch tap immediately shows a custom tooltip with
+    - **Actions** (owner, 2026-10-27): clicking, pressing Enter or Space, or a short
+      touch/pen tap on the start bubble opens the system file picker through the
+      existing File > Open flow. Its `accept` list is exactly the tooltip's formats
+      plus the editor's aliases (including `.midi`); the selected file opens as it
+      would through File > Open. The end bubble creates a new document exactly like
+      its card, including Website & App's website canvas. Accessible names describe
+      the action: "Open a file: {formats}" or "{action} (exports: {formats})".
+    - Mouse hover or keyboard focus immediately shows a custom tooltip with
       the full list from `homeCategories`: "Opens and saves: .docx .doc .odt …" or
       "Exports: .pdf .html …" in the interface language. Extensions stay untranslated,
       separated by spaces and read left to right. Language switching updates an open tip.
-      There is no native `title` or timer. The tooltip has `role="tooltip"` and its
-      trigger references it through `aria-describedby` while open. Pointer leave, blur,
-      Escape or a tap outside dismisses it. A touch tip stays open after the finger lifts.
+      There is no native `title` or hover delay. The tooltip has `role="tooltip"` and its
+      trigger references it through `aria-describedby` while open. Mouse leave, blur,
+      Escape or a tap outside dismisses it.
+    - A touch/pen long press of 450 ms shows the tooltip without performing the action
+      (owner, 2026-10-27). Moving more than 10 px, lifting early or pointer cancellation
+      cancels the long press. A long-press tip stays open after lifting until an outside
+      tap, Escape or blur. Native long-press context menus, text selection and selection
+      callouts are suppressed on bubbles. Short taps perform the action.
+    - Each tooltip has a small second line describing the action (owner, 2026-10-27):
+      "Click to open a file" / "Click to create a new file" for mouse and keyboard;
+      "Tap to open a file" / "Tap to create" for a triggering touch/pen pointer.
+      These action hints and accessible names use English i18n keys, pending translation.
     - Bubbles are keyboard-focusable buttons with `cursor: pointer`. Bubbles and tips use
       theme tokens. Tips flip above their bubble when there is insufficient space below
       and shift inside the viewport edges, including on phones and in RTL languages.
@@ -258,7 +274,12 @@ formats its editor opens and saves`, `each card's end bubble lists formats its e
 only exports`. Component acceptance (`apps/web/tests/components/home.test.ts`):
       `format bubbles paint without measuring layout and still explain clipped formats`,
       `format bubbles immediately explain every format on hover and update their language`,
-      `format bubbles show their tooltip on focus or tap and dismiss on blur, leave or Escape`;
+      `format bubbles show their tooltip on focus and dismiss on blur, leave or Escape`,
+      `start bubbles open the file picker with their displayed formats and aliases`,
+      `end bubbles create the same new document as their cards`,
+      `short touch and pen taps perform the bubble action`,
+      `long presses show the action hint without opening or creating a file`,
+      `moving, cancelling, blurring or leaving Home cancels a pending long press`;
       `format bubble fit ends at the last extension on the first line`, `format bubbles share
 one observer that reads every list before writing any width`
       (`apps/web/tests/components/format-fit.test.ts`).
@@ -266,8 +287,11 @@ one observer that reads every list before writing any width`
 without leading icons`, `format bubbles stay centred on card borders in one line at <width> px`
       (which also checks the gap before the dots), `format bubble dots follow the last visible
 extension after resizing and in right-to-left`,
-      `format tooltips flip and shift inside the viewport`, `format tooltips open by keyboard
-and touch`. Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
+      `format tooltips flip and shift inside the viewport`,
+      `format tooltips open by keyboard and bubble actions work with Enter and Space`,
+      `start bubbles filter the picker and open the chosen file`,
+      `touch bubble taps act and long presses explain without acting`.
+      Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
       that bubbles never overlap another card or the template strip.
   - **Library count buttons** (owner, 2026-10-27). The top-edge count on
     Presentation, Design and Website & App ("256 templates") is a native button,

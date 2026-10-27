@@ -1,18 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { fitFormats } from '../format-fit'
+  import { t } from '../i18n/runtime.svelte'
 
   let {
     category,
     type,
     formats,
     label,
+    actionLabel,
+    onAction,
     active,
   }: {
     category: string
     type: 'opensAndSaves' | 'exportsOnly'
     formats: string[]
     label: string
+    actionLabel: string
+    onAction: () => void
     active: boolean
   } = $props()
 
@@ -21,9 +26,64 @@
   const formatStart = $derived(label.indexOf(formatText))
   let button: HTMLButtonElement
   let open = $state(false)
+  let touch = $state(false)
+  const hint = $derived(
+    t(
+      type === 'opensAndSaves'
+        ? touch
+          ? 'formatsOpenTapHint'
+          : 'formatsOpenClickHint'
+        : touch
+          ? 'formatsCreateTapHint'
+          : 'formatsCreateClickHint',
+    ),
+  )
+  let press: { id: number; x: number; y: number } | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let suppressClick = false
+
+  function cancelPress() {
+    clearTimeout(timer)
+    timer = undefined
+    if (press) suppressClick = true
+    press = undefined
+  }
   $effect(() => {
-    if (!active) open = false
+    if (!active) {
+      open = false
+      cancelPress()
+    }
+    return cancelPress
   })
+
+  function pointerDown(event: PointerEvent) {
+    cancelPress()
+    suppressClick = false
+    touch = event.pointerType === 'touch' || event.pointerType === 'pen'
+    if (!touch || event.button !== 0) return
+    open = false
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    timer = setTimeout(() => {
+      suppressClick = true
+      button.focus({ preventScroll: true })
+      open = true
+    }, 450)
+  }
+
+  function pointerMove(event: PointerEvent) {
+    if (
+      press?.id === event.pointerId &&
+      Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10
+    )
+      cancelPress()
+  }
+
+  function pointerUp(event: PointerEvent) {
+    if (press?.id !== event.pointerId) return
+    clearTimeout(timer)
+    timer = undefined
+    press = undefined
+  }
 
   /** Keep the tip outside the card's transformed stacking context. */
   function tooltip(node: HTMLDivElement) {
@@ -41,7 +101,10 @@
       node.style.top = `${Math.max(8, Math.min(top, innerHeight - box.height - 8))}px`
     }
     const dismiss = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') open = false
+      if (event.key === 'Escape') {
+        open = false
+        cancelPress()
+      }
     }
     const outside = (event: PointerEvent) => {
       if (!button.contains(event.target as Node)) open = false
@@ -69,22 +132,43 @@
   }
 </script>
 
+<svelte:window onpointermove={pointerMove} onpointerup={pointerUp} onpointercancel={cancelPress} />
+
 <button
   bind:this={button}
   type="button"
   class="card-formats {category}"
   data-formats={type}
-  aria-label={label}
+  aria-label={actionLabel}
   aria-describedby={open ? tooltipId : undefined}
   onpointerenter={(event) => {
-    if (event.pointerType !== 'touch') open = true
+    if (event.pointerType === 'touch' || event.pointerType === 'pen') return
+    touch = false
+    open = true
   }}
   onpointerleave={(event) => {
-    if (event.pointerType !== 'touch') open = false
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') open = false
   }}
-  onfocus={() => (open = true)}
-  onblur={() => (open = false)}
-  onclick={() => (open = true)}
+  onpointerdown={pointerDown}
+  onfocus={() => {
+    if (press) return
+    touch = false
+    open = true
+  }}
+  onblur={() => {
+    open = false
+    cancelPress()
+  }}
+  oncontextmenu={(event) => event.preventDefault()}
+  onclick={(event) => {
+    if (suppressClick && event.detail !== 0) {
+      event.preventDefault()
+      suppressClick = false
+      return
+    }
+    open = false
+    onAction()
+  }}
 >
   <span class="card-format-lines" aria-hidden="true">
     <span class="card-format-list" use:fitFormats>
@@ -99,8 +183,11 @@
 </button>
 {#if open}
   <div use:tooltip id={tooltipId} class="card-format-tooltip" role="tooltip">
-    {label.slice(0, formatStart)}<bdi dir="ltr">{formatText}</bdi>{label.slice(
-      formatStart + formatText.length,
-    )}
+    <span class="card-format-tooltip-label"
+      >{label.slice(0, formatStart)}<bdi dir="ltr">{formatText}</bdi>{label.slice(
+        formatStart + formatText.length,
+      )}</span
+    >
+    <span class="card-format-tooltip-hint">{hint}</span>
   </div>
 {/if}
