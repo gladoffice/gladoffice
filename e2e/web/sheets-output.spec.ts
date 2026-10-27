@@ -146,7 +146,7 @@ test('Insert › Screenshot inserts the captured screen as a picture', async ({
   await frame.getByRole('button', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Screenshot' }).click()
   await expect(frame.locator('.status-msg')).toContainText('Picture inserted')
-  const saved = await saveDownload(page, testInfo, 'shot.xlsx')
+  const saved = await saveDownload(page, testInfo, 'shot.xlsx', 'xlsx')
   const zip = await JSZip.loadAsync(saved.bytes)
   const media = Object.keys(zip.files).filter((name) => name.startsWith('xl/media/'))
   expect(media).toHaveLength(1)
