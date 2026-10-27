@@ -43,7 +43,7 @@ export const en = {
   loadingScore: 'Loading the score…',
   scoreView: 'Score view',
   showAccompaniment: 'Accompaniment',
-  showAccompanimentTooltip: 'Show or hide the accompaniment tracks played from the chords',
+  showAccompanimentTooltip: 'Show or hide the accompaniment tracks generated from the chord symbols',
   accompanimentHint:
     '{track}: generated from the chords and pattern. Change the chords or the pattern, or convert this track to notes to edit it.',
   convertToNotes: 'Convert to notes',
