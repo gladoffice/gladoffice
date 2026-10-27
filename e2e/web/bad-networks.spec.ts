@@ -273,19 +273,30 @@ test.describe('a download cut half-way', () => {
     context,
     browserName,
   }) => {
-    test.skip(browserName === 'webkit', 'Offline emulation in Playwright WebKit (offline.spec.ts)')
+    // The browser goes offline, then the host drops the connection: Firefox's offline
+    // emulation does not cut a download already under way. Playwright's WebKit cannot load
+    // anything after setOffline (offline.spec.ts), so there the page itself reports offline.
+    const setOnline = async (online: boolean) => {
+      if (browserName !== 'webkit') return context.setOffline(!online)
+      await page.evaluate((online) => {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online })
+        window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+      }, online)
+    }
     await controlledShell(page)
     net.slow = [{ test: assetFile, rate: 400_000 }]
     await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
     await expect.poll(() => net.sendingNow(assetFile, 200_000), { timeout: 60_000 }).toBe(true)
-    await context.setOffline(true)
+    await setOnline(false)
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
+    net.goDown()
     const failure = failurePanel(page)
     await expect(failure).toBeVisible({ timeout: 60_000 })
     await expect(failure).toContainText('Check your connection')
     await expect(cacheWarning(page)).toHaveCount(0)
     await cachedWhole(page, (url) => url.startsWith(`${main}/assets/`))
     net.up()
-    await context.setOffline(false)
+    await setOnline(true)
     await failure.getByRole('button', { name: 'Try again' }).click()
     await editor(page, 'sheets')
   })

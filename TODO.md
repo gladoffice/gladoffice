@@ -35,6 +35,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Provide a key for one AI provider and test the in-app AI end to end (DeepSeek or OpenRouter) (2026-10-24)
 - [ ] Try the Claude Code connection: MCP file mode and live mode (2026-10-24)
 - [ ] Manual checks: native saving in Chrome/Edge, Safari (macOS, iOS) (2026-10-15)
+- [ ] Check the top-bar language menus' open/close motion by hand in real Safari; headless WebKit skips `topbar-motion.spec.ts` (2026-10-27)
 - [ ] Check in PowerPoint: hand-drawn lines, SVG fills, empty picture frames, new transitions and animations (2026-10-22)
 - [ ] When there is time, listen to the comparison page of all synthesized sounds and mark each OK or redo (2026-10-24)
 

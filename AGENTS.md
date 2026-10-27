@@ -100,16 +100,28 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   ```
 
 - The picture-site mode (`docs/spec/architecture.md` → Pictures site) works the same
-  way, with its own server on port 4177; set it together with the template site, as a
-  deploy does:
+  way, with two picture sites on ports 4177 and 4178; set it together with the template
+  site, as a deploy does:
 
   ```bash
-  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/ bun run build:web
+  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ \
+    GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ bun run build:web
   node tools/serve-static.mjs dist-tmpl 4175 &
   node tools/serve-static.mjs dist-img 4177 &
-  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/ \
+  node tools/serve-static.mjs dist-img1 4178 &
+  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ \
+    GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ \
     GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
+  ```
+
+- `e2e/web/flow-export*` and `e2e/web/gallery-benthica*` need the artboard render
+  harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
+
+  ```bash
+  (cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1 &)
+  GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts e2e/web/gallery-benthica.spec.ts
   ```
 
 - Keep runs short: `--max-failures`, one project first, then the other engines.
