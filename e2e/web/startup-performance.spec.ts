@@ -38,15 +38,24 @@ test('a new PDF paints its page without first painting the welcome screen', asyn
     const seen = window as unknown as { welcomeSeen: boolean; stageWidths: number[] }
     seen.welcomeSeen = false
     seen.stageWidths = []
-    const measure = () => {
-      const stage = document.querySelector('main > div.relative')
-      if (stage) seen.stageWidths.push(Math.round(stage.getBoundingClientRect().width))
+    const watched = new WeakSet<Document>()
+    const watch = () => {
+      if (watched.has(document)) return
+      watched.add(document)
+      const measure = () => {
+        const stage = document.querySelector('main > div.relative')
+        if (stage) seen.stageWidths.push(Math.round(stage.getBoundingClientRect().width))
+        requestAnimationFrame(measure)
+      }
       requestAnimationFrame(measure)
+      new MutationObserver(() => {
+        seen.welcomeSeen ||= document.querySelector('[data-testid="welcome"]') !== null
+      }).observe(document, { childList: true, subtree: true })
     }
-    requestAnimationFrame(measure)
-    new MutationObserver(() => {
-      seen.welcomeSeen ||= document.querySelector('[data-testid="welcome"]') !== null
-    }).observe(document, { childList: true, subtree: true })
+    watch()
+    // Firefox keeps an iframe's initial about:blank window for the editor document and
+    // runs this script only for the first one: watch the document that replaces it too.
+    window.addEventListener('DOMContentLoaded', watch, true)
   })
   await page.goto('/#/new/pdf')
   const frame = await editor(page, 'pdf')
