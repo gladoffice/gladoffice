@@ -342,7 +342,7 @@ export default {
   'Long page': '长页面',
   'Opening…': '打开中…',
   Categories: '类别',
-  'Template library': '全部模板',
+  'Template library': '模板库',
   'Search by name, tag or style': '按名称、标签或风格搜索',
   Clear: '清除',
   'No photos needed': '无需添加照片',

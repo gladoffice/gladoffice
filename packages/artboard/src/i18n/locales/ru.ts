@@ -350,7 +350,7 @@ export default {
   'Long page': 'Длинная страница',
   'Opening…': 'Открытие…',
   Categories: 'Категории',
-  'Template library': 'Все шаблоны',
+  'Template library': 'Библиотека шаблонов',
   'Search by name, tag or style': 'Поиск по названию, тегу или стилю',
   Clear: 'Очистить',
   'No photos needed': 'Фото не нужны',

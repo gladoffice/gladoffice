@@ -348,7 +348,7 @@ export default {
   'Long page': 'Lange Seite',
   'Opening…': 'Wird geöffnet…',
   Categories: 'Kategorien',
-  'Template library': 'Alle Vorlagen',
+  'Template library': 'Vorlagenbibliothek',
   'Search by name, tag or style': 'Nach Name, Tag oder Stil suchen',
   Clear: 'Zurücksetzen',
   'No photos needed': 'Keine Fotos nötig',

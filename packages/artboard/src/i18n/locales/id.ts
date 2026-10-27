@@ -347,7 +347,7 @@ export default {
   'Long page': 'Halaman panjang',
   'Opening…': 'Membuka…',
   Categories: 'Kategori',
-  'Template library': 'Semua template',
+  'Template library': 'Pustaka template',
   'Search by name, tag or style': 'Cari berdasarkan nama, tag, atau gaya',
   Clear: 'Hapus',
   'No photos needed': 'Tanpa perlu foto',

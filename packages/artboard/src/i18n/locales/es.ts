@@ -351,7 +351,7 @@ export default {
   'Long page': 'Página larga',
   'Opening…': 'Abriendo…',
   Categories: 'Categorías',
-  'Template library': 'Todas las plantillas',
+  'Template library': 'Biblioteca de plantillas',
   'Search by name, tag or style': 'Buscar por nombre, etiqueta o estilo',
   Clear: 'Borrar',
   'No photos needed': 'No requiere fotos',

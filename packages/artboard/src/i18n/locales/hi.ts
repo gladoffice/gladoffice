@@ -348,7 +348,7 @@ export default {
   'Long page': 'लंबा पेज',
   'Opening…': 'खुल रहा है…',
   Categories: 'श्रेणियाँ',
-  'Template library': 'सभी टेम्पलेट',
+  'Template library': 'टेम्पलेट लाइब्रेरी',
   'Search by name, tag or style': 'नाम, टैग या स्टाइल से खोजें',
   Clear: 'साफ़ करें',
   'No photos needed': 'फ़ोटो की ज़रूरत नहीं',

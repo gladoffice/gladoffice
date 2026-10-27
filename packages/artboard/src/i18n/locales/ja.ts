@@ -349,7 +349,7 @@ export default {
   'Long page': '縦長ページ',
   'Opening…': '開いています…',
   Categories: 'カテゴリ',
-  'Template library': 'すべてのテンプレート',
+  'Template library': 'テンプレートライブラリ',
   'Search by name, tag or style': '名前、タグ、スタイルで検索',
   Clear: 'クリア',
   'No photos needed': '写真は不要',

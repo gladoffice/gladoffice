@@ -348,7 +348,7 @@ export default {
   'Long page': 'Dlouhá stránka',
   'Opening…': 'Otevírá se…',
   Categories: 'Kategorie',
-  'Template library': 'Všechny šablony',
+  'Template library': 'Knihovna šablon',
   'Search by name, tag or style': 'Hledat podle názvu, štítku nebo stylu',
   Clear: 'Vymazat',
   'No photos needed': 'Fotografie nejsou potřeba',

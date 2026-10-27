@@ -347,7 +347,7 @@ export default {
   'Long page': 'Trang dài',
   'Opening…': 'Đang mở…',
   Categories: 'Danh mục',
-  'Template library': 'Tất cả mẫu',
+  'Template library': 'Thư viện mẫu',
   'Search by name, tag or style': 'Tìm theo tên, thẻ hoặc phong cách',
   Clear: 'Xóa',
   'No photos needed': 'Không cần ảnh',

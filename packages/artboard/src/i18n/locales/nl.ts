@@ -351,7 +351,7 @@ export default {
   'Long page': 'Lange pagina',
   'Opening…': 'Openen…',
   Categories: 'Categorieën',
-  'Template library': 'Alle sjablonen',
+  'Template library': 'Sjablonenbibliotheek',
   'Search by name, tag or style': 'Zoeken op naam, tag of stijl',
   Clear: 'Wissen',
   'No photos needed': 'Geen foto’s nodig',
