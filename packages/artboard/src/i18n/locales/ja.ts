@@ -186,7 +186,6 @@ export default {
     'HTMLファイル、画像、デザイントークン、READMEを収めたzipです。index.htmlを開いて確認するか、開発者やAIエージェントに渡して制作を進められます。',
   Quality: '品質',
   'Transparent background': '背景を透明にする',
-  // TODO(translate): English placeholder
   'Exact layout': '元のレイアウトを保持',
   'Current page': '現在のページ',
   'All ({count})': 'すべて（{count}）',
@@ -250,7 +249,6 @@ export default {
   'Speaker notes': 'スピーカーノート',
   'Click to add speaker notes': 'クリックしてスピーカーノートを追加',
   'Resize speaker notes': 'スピーカーノートのサイズを変更',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'スライドのサムネイルのサイズを変更',
   'Resize side panel': 'サイドパネルのサイズを変更',
   'Show notes': 'ノートを表示',
@@ -1552,7 +1550,6 @@ export default {
   'The first picture': '1枚目の画像',
   'The second picture': '2枚目の画像',
   'Start again': 'もう一度',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'テンプレートの元のデザインに戻す',
   'Another template’s layout; your content stays.':
     '内容を保ったまま、別のテンプレートのレイアウトに変更します。',
@@ -2286,7 +2283,7 @@ export default {
   'Always animate': '常にアニメーションを再生',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'この設定を無視します。点滅は毎秒3回未満に抑えられ、ループには一時停止ボタンが引き続き表示されます。',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': '描画中・Escで停止',
   'Select tool (put the pen down)': '選択ツール（ペンを置く）',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

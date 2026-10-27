@@ -185,7 +185,6 @@ export default {
     'Tệp zip gồm các tệp HTML, hình ảnh, biến thiết kế và README — mở index.html hoặc đưa cho lập trình viên hay tác tử AI để xây dựng tiếp.',
   Quality: 'Chất lượng',
   'Transparent background': 'Nền trong suốt',
-  // TODO(translate): English placeholder
   'Exact layout': 'Giữ nguyên bố cục',
   'Current page': 'Trang hiện tại',
   'All ({count})': 'Tất cả ({count})',
@@ -250,7 +249,6 @@ export default {
   'Speaker notes': 'Ghi chú của người thuyết trình',
   'Click to add speaker notes': 'Bấm để thêm ghi chú của người thuyết trình',
   'Resize speaker notes': 'Đổi kích thước ghi chú của người thuyết trình',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Đổi kích thước hình thu nhỏ của trang chiếu',
   'Resize side panel': 'Đổi kích thước thanh bên',
   'Show notes': 'Hiện ghi chú',
@@ -1551,7 +1549,6 @@ export default {
   'The first picture': 'Hình thứ nhất',
   'The second picture': 'Hình thứ hai',
   'Start again': 'Bắt đầu lại',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Về thiết kế gốc của mẫu',
   'Another template’s layout; your content stays.':
     'Dùng bố cục của mẫu khác và giữ nguyên nội dung của bạn.',
@@ -2288,7 +2285,7 @@ export default {
   'Always animate': 'Luôn phát hiệu ứng chuyển động',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Bỏ qua cài đặt đó. Tần suất nhấp nháy vẫn dưới 3 lần mỗi giây và các chuyển động lặp lại vẫn có nút tạm dừng.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Đang vẽ · Esc để dừng',
   'Select tool (put the pen down)': 'Công cụ chọn (đặt bút xuống)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

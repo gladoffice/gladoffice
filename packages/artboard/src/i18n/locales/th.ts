@@ -184,7 +184,6 @@ export default {
     'ไฟล์ zip ที่มีไฟล์ HTML รูปภาพ design token และ README — เปิด index.html หรือส่งต่อให้นักพัฒนาหรือ AI เอเจนต์เพื่อสร้างต่อได้',
   Quality: 'คุณภาพ',
   'Transparent background': 'พื้นหลังโปร่งใส',
-  // TODO(translate): English placeholder
   'Exact layout': 'เค้าโครงตรงต้นฉบับ',
   'Current page': 'หน้าปัจจุบัน',
   'All ({count})': 'ทั้งหมด ({count})',
@@ -248,7 +247,6 @@ export default {
   'Speaker notes': 'บันทึกย่อของผู้บรรยาย',
   'Click to add speaker notes': 'คลิกเพื่อเพิ่มบันทึกย่อของผู้บรรยาย',
   'Resize speaker notes': 'ปรับขนาดบันทึกย่อของผู้บรรยาย',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'ปรับขนาดรูปขนาดย่อของสไลด์',
   'Resize side panel': 'ปรับขนาดแผงด้านข้าง',
   'Show notes': 'แสดงบันทึกย่อ',
@@ -1543,7 +1541,6 @@ export default {
   'The first picture': 'รูปแรก',
   'The second picture': 'รูปที่สอง',
   'Start again': 'เริ่มใหม่',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'กลับไปใช้ดีไซน์เดิมของเทมเพลต',
   'Another template’s layout; your content stays.':
     'ใช้เค้าโครงจากเทมเพลตอื่น โดยคงเนื้อหาของคุณไว้',
@@ -2253,7 +2250,7 @@ export default {
   'Always animate': 'เล่นแอนิเมชันเสมอ',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'ไม่ยึดตามการตั้งค่านั้น การกะพริบยังคงน้อยกว่า 3 ครั้งต่อวินาที และแอนิเมชันวนซ้ำยังมีปุ่มหยุดชั่วคราว',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'กำลังวาด · กด Esc เพื่อหยุด',
   'Select tool (put the pen down)': 'เครื่องมือเลือก (วางปากกา)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

@@ -184,7 +184,6 @@ export default {
     'קובץ zip עם קובצי HTML, תמונות, אסימוני עיצוב (design tokens) וקובץ README — פתח את index.html, או העבר אותו למפתח או לסוכן AI כדי לבנות על בסיסו.',
   Quality: 'איכות',
   'Transparent background': 'רקע שקוף',
-  // TODO(translate): English placeholder
   'Exact layout': 'פריסה מדויקת',
   'Current page': 'העמוד הנוכחי',
   'All ({count})': 'הכול ({count})',
@@ -248,7 +247,6 @@ export default {
   'Speaker notes': 'הערות דובר',
   'Click to add speaker notes': 'לחצו כדי להוסיף הערות דובר',
   'Resize speaker notes': 'שינוי גודל הערות הדובר',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'שינוי גודל התמונות הממוזערות של השקופיות',
   'Resize side panel': 'שינוי גודל החלונית הצדדית',
   'Show notes': 'הצגת הערות',
@@ -1542,7 +1540,6 @@ export default {
   'The first picture': 'התמונה הראשונה',
   'The second picture': 'התמונה השנייה',
   'Start again': 'התחלה מחדש',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'חזרה לעיצוב התבנית',
   'Another template’s layout; your content stays.': 'פריסה של תבנית אחרת, עם התוכן שלך.',
   'Change layout': 'שינוי פריסה',
@@ -2235,7 +2232,7 @@ export default {
   'Always animate': 'תמיד להנפיש',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'מתעלם מהגדרה זו. יש פחות משלושה הבהובים בשנייה, וללולאות נשאר כפתור השהיה.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'מצב ציור · Esc לעצירה',
   'Select tool (put the pen down)': 'כלי בחירה (הנחת העט)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

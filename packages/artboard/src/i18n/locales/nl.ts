@@ -187,7 +187,6 @@ export default {
     'Een zip met HTML-bestanden, afbeeldingen, design tokens en een README — open index.html, of geef het aan een ontwikkelaar of AI-agent om mee te bouwen.',
   Quality: 'Kwaliteit',
   'Transparent background': 'Transparante achtergrond',
-  // TODO(translate): English placeholder
   'Exact layout': 'Exacte indeling',
   'Current page': 'Huidige pagina',
   'All ({count})': 'Alle ({count})',
@@ -252,7 +251,6 @@ export default {
   'Speaker notes': 'Sprekersnotities',
   'Click to add speaker notes': 'Klik om sprekersnotities toe te voegen',
   'Resize speaker notes': 'Grootte van sprekersnotities aanpassen',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Grootte van diaminiaturen aanpassen',
   'Resize side panel': 'Grootte van het zijpaneel aanpassen',
   'Show notes': 'Notities tonen',
@@ -1556,7 +1554,6 @@ export default {
   'The first picture': 'De eerste afbeelding',
   'The second picture': 'De tweede afbeelding',
   'Start again': 'Opnieuw beginnen',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Terug naar het ontwerp van het sjabloon',
   'Another template’s layout; your content stays.':
     'De indeling van een ander sjabloon; je inhoud blijft behouden.',
@@ -2322,7 +2319,7 @@ export default {
   'Always animate': 'Altijd animeren',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Negeert die instelling. Er zijn minder dan drie flitsen per seconde en herhalende animaties behouden hun pauzeknop.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Tekenen · Esc om te stoppen',
   'Select tool (put the pen down)': 'Selectiegereedschap (pen neerleggen)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

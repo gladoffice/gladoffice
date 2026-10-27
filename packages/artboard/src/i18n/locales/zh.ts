@@ -183,7 +183,6 @@ export default {
     '包含HTML文件、图片、设计令牌和README的zip压缩包。打开index.html即可查看，也可以交给开发者或AI智能体继续开发。',
   Quality: '质量',
   'Transparent background': '透明背景',
-  // TODO(translate): English placeholder
   'Exact layout': '精确布局',
   'Current page': '当前页',
   'All ({count})': '全部（{count}）',
@@ -247,7 +246,6 @@ export default {
   'Speaker notes': '演讲者备注',
   'Click to add speaker notes': '单击以添加演讲者备注',
   'Resize speaker notes': '调整演讲者备注大小',
-  // English placeholder, to be translated
   'Resize slide thumbnails': '调整幻灯片缩略图大小',
   'Resize side panel': '调整侧边栏大小',
   'Show notes': '显示备注',
@@ -1535,7 +1533,6 @@ export default {
   'The first picture': '第一张图片',
   'The second picture': '第二张图片',
   'Start again': '重新开始',
-  // English placeholders until the translator's pass
   'Back to the template’s design': '恢复模板的原始设计',
   'Another template’s layout; your content stays.': '使用另一个模板的版式，保留你的内容。',
   'Change layout': '更换版式',
@@ -2205,7 +2202,7 @@ export default {
   'Always animate': '始终播放动画',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     '忽略该设置。每秒闪烁仍少于3次，循环动画仍有暂停按钮。',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': '绘图中 · 按Esc停止',
   'Select tool (put the pen down)': '选择工具（放下笔）',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

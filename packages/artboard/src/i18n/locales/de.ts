@@ -186,7 +186,6 @@ export default {
     'Eine ZIP-Datei mit HTML-Dateien, Bildern, Design-Tokens und einer README — öffnen Sie index.html oder geben Sie die Datei als Grundlage an einen Entwickler oder KI-Agenten weiter.',
   Quality: 'Qualität',
   'Transparent background': 'Transparenter Hintergrund',
-  // TODO(translate): English placeholder
   'Exact layout': 'Exaktes Layout',
   'Current page': 'Aktuelle Seite',
   'All ({count})': 'Alle ({count})',
@@ -250,7 +249,6 @@ export default {
   'Speaker notes': 'Referentennotizen',
   'Click to add speaker notes': 'Klicken, um Referentennotizen hinzuzufügen',
   'Resize speaker notes': 'Größe der Referentennotizen ändern',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Größe der Folienminiaturen ändern',
   'Resize side panel': 'Größe der Seitenleiste ändern',
   'Show notes': 'Notizen anzeigen',
@@ -1557,7 +1555,6 @@ export default {
   'The first picture': 'Das erste Bild',
   'The second picture': 'Das zweite Bild',
   'Start again': 'Neu starten',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Zurück zum Vorlagendesign',
   'Another template’s layout; your content stays.':
     'Layout einer anderen Vorlage; Ihre Inhalte bleiben erhalten.',
@@ -2335,7 +2332,7 @@ export default {
   'Always animate': 'Immer animieren',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignoriert diese Einstellung. Es gibt weiterhin weniger als drei Lichtblitze pro Sekunde, und Schleifen behalten ihre Pausentaste.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Zeichnen · Esc zum Beenden',
   'Select tool (put the pen down)': 'Auswahlwerkzeug (Stift ablegen)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

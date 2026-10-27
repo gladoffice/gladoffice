@@ -185,7 +185,6 @@ export default {
     'Un file zip con file HTML, immagini, design token e un README — apri index.html oppure consegnalo a uno sviluppatore o a un agente AI come base di lavoro.',
   Quality: 'Qualità',
   'Transparent background': 'Sfondo trasparente',
-  // TODO(translate): English placeholder
   'Exact layout': 'Layout esatto',
   'Current page': 'Pagina corrente',
   'All ({count})': 'Tutte ({count})',
@@ -250,7 +249,6 @@ export default {
   'Speaker notes': 'Note del relatore',
   'Click to add speaker notes': 'Fai clic per aggiungere note del relatore',
   'Resize speaker notes': 'Ridimensiona le note del relatore',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Ridimensiona le miniature delle diapositive',
   'Resize side panel': 'Ridimensiona il pannello laterale',
   'Show notes': 'Mostra note',
@@ -1558,7 +1556,6 @@ export default {
   'The first picture': 'La prima immagine',
   'The second picture': 'La seconda immagine',
   'Start again': 'Ricomincia',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Torna al design del modello',
   'Another template’s layout; your content stays.':
     'Il layout di un altro modello, mantenendo i tuoi contenuti.',
@@ -2332,7 +2329,7 @@ export default {
   'Always animate': 'Anima sempre',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignora questa impostazione. La frequenza dei flash resta inferiore a tre al secondo e le animazioni in loop mantengono il pulsante di pausa.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Disegno in corso · Esc per interrompere',
   'Select tool (put the pen down)': 'Strumento di selezione (posare la penna)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

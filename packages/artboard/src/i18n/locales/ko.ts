@@ -185,7 +185,6 @@ export default {
     'HTML 파일, 그림, 디자인 토큰, README가 담긴 zip입니다. index.html을 열거나 개발자 또는 AI 에이전트에게 전달해 제작에 활용하세요.',
   Quality: '품질',
   'Transparent background': '투명 배경',
-  // TODO(translate): English placeholder
   'Exact layout': '레이아웃 유지',
   'Current page': '현재 페이지',
   'All ({count})': '모두({count})',
@@ -249,7 +248,6 @@ export default {
   'Speaker notes': '발표자 노트',
   'Click to add speaker notes': '클릭하여 발표자 노트 추가',
   'Resize speaker notes': '발표자 노트 크기 조절',
-  // English placeholder, to be translated
   'Resize slide thumbnails': '슬라이드 축소판 크기 조절',
   'Resize side panel': '사이드 패널 크기 조절',
   'Show notes': '노트 표시',
@@ -1552,7 +1550,6 @@ export default {
   'The first picture': '첫 번째 이미지',
   'The second picture': '두 번째 이미지',
   'Start again': '다시 시작',
-  // English placeholders until the translator's pass
   'Back to the template’s design': '템플릿 디자인으로 되돌리기',
   'Another template’s layout; your content stays.':
     '내용은 유지하고 다른 템플릿의 레이아웃을 적용합니다.',
@@ -2284,7 +2281,7 @@ export default {
   'Always animate': '항상 애니메이션 재생',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     '해당 설정을 무시합니다. 깜박임은 초당 3회 미만으로 유지되며 반복 애니메이션에는 일시 중지 버튼이 계속 표시됩니다.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': '그리기 중 · Esc로 중지',
   'Select tool (put the pen down)': '선택 도구(펜 내려놓기)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

@@ -186,7 +186,6 @@ export default {
     'Archiv ZIP se soubory HTML, obrázky, návrhovými tokeny a souborem README — otevřete index.html nebo jej předejte vývojáři či AI agentovi, aby podle něj web vytvořil.',
   Quality: 'Kvalita',
   'Transparent background': 'Průhledné pozadí',
-  // TODO(translate): English placeholder
   'Exact layout': 'Přesné rozvržení',
   'Current page': 'Aktuální stránka',
   'All ({count})': 'Vše ({count})',
@@ -250,7 +249,6 @@ export default {
   'Speaker notes': 'Poznámky řečníka',
   'Click to add speaker notes': 'Kliknutím přidejte poznámky řečníka',
   'Resize speaker notes': 'Změnit velikost poznámek řečníka',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Změnit velikost miniatur snímků',
   'Resize side panel': 'Změnit velikost postranního panelu',
   'Show notes': 'Zobrazit poznámky',
@@ -1550,7 +1548,6 @@ export default {
   'The first picture': 'První obrázek',
   'The second picture': 'Druhý obrázek',
   'Start again': 'Začít znovu',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Zpět k původnímu vzhledu šablony',
   'Another template’s layout; your content stays.':
     'Rozložení jiné šablony; váš obsah zůstane zachován.',
@@ -2299,7 +2296,7 @@ export default {
   'Always animate': 'Vždy animovat',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignoruje toto nastavení. Záblesky se objevují méně než třikrát za sekundu a opakující se animace mají nadále tlačítko pro pozastavení.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Kreslení · Esc pro ukončení',
   'Select tool (put the pen down)': 'Nástroj výběru (odložit pero)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

@@ -185,7 +185,6 @@ export default {
     'File zip berisi file HTML, gambar, token desain, dan README — buka index.html, atau serahkan ke developer atau agen AI sebagai bahan pembuatan.',
   Quality: 'Kualitas',
   'Transparent background': 'Latar belakang transparan',
-  // TODO(translate): English placeholder
   'Exact layout': 'Tata letak persis',
   'Current page': 'Halaman saat ini',
   'All ({count})': 'Semua ({count})',
@@ -250,7 +249,6 @@ export default {
   'Speaker notes': 'Catatan pembicara',
   'Click to add speaker notes': 'Klik untuk menambahkan catatan pembicara',
   'Resize speaker notes': 'Ubah ukuran catatan pembicara',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Ubah ukuran gambar mini slide',
   'Resize side panel': 'Ubah ukuran panel samping',
   'Show notes': 'Tampilkan catatan',
@@ -1554,7 +1552,6 @@ export default {
   'The first picture': 'Gambar pertama',
   'The second picture': 'Gambar kedua',
   'Start again': 'Mulai lagi',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Kembali ke desain asli template',
   'Another template’s layout; your content stays.':
     'Tata letak dari template lain; konten Anda tetap.',
@@ -2319,7 +2316,7 @@ export default {
   'Always animate': 'Selalu tampilkan animasi',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Mengabaikan pengaturan tersebut. Kilatan tetap kurang dari tiga kali per detik, dan perulangan tetap memiliki tombol jeda.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Menggambar · Esc untuk berhenti',
   'Select tool (put the pen down)': 'Alat pilih (letakkan pena)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

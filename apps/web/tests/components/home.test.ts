@@ -31,6 +31,7 @@ vi.mock('@gladoffice/templates', () => ({
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
+import { en } from '../../src/i18n/en'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
 import { createTab, openFiles, recent } from '../../src/lib/workspace.svelte'
 import { install } from '../../src/lib/install.svelte'
@@ -249,6 +250,56 @@ it('format bubbles immediately explain every format on hover and update their la
   const formats = within(document.body).getByRole('tooltip').querySelector('bdi')!
   expect(formats.dir).toBe('ltr')
   expect(formats.textContent).toBe('.docx .docm .dotx .dotm .doc .odt .rtf')
+})
+
+it('format bubble action labels and pointer hints follow a live language switch', async () => {
+  const target = showHome()
+  const category = homeCategories.find(({ id }) => id === 'docs')!
+  for (const [type, labelKey, clickKey, tapKey, formats] of [
+    [
+      'opensAndSaves',
+      'formatsOpenLabel',
+      'formatsOpenClickHint',
+      'formatsOpenTapHint',
+      category.opensAndSaves,
+    ],
+    [
+      'exportsOnly',
+      'formatsCreateLabel',
+      'formatsCreateClickHint',
+      'formatsCreateTapHint',
+      category.exports,
+    ],
+  ] as const) {
+    const bubble = target.querySelector<HTMLButtonElement>(
+      `.card-formats.docs[data-formats="${type}"]`,
+    )!
+    const hint = () =>
+      within(document.body).getByRole('tooltip').querySelector('.card-format-tooltip-hint')
+        ?.textContent
+    fireEvent.pointerEnter(bubble)
+    flushSync()
+    expect(hint()).toBe(en[clickKey])
+    await setLanguage('fr')
+    flushSync()
+    expect(bubble.getAttribute('aria-label')).toBe(
+      t(labelKey, { action: t('action_docs'), formats: formats.join(' ') }),
+    )
+    expect(hint()).toBe(t(clickKey))
+    expect(hint()).not.toBe(en[clickKey])
+    expect(t(labelKey)).not.toBe(en[labelKey])
+    vi.useFakeTimers()
+    pointer(bubble, 'pointerdown')
+    vi.advanceTimersByTime(450)
+    flushSync()
+    expect(hint()).toBe(t(tapKey))
+    expect(hint()).not.toBe(en[tapKey])
+    pointer(bubble, 'pointerup')
+    bubble.blur()
+    pointer(target, 'pointerdown')
+    vi.useRealTimers()
+    await setLanguage('en')
+  }
 })
 
 it('format bubbles show their tooltip on focus and dismiss on blur, leave or Escape', () => {

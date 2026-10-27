@@ -186,7 +186,6 @@ export default {
     'Une archive ZIP avec les fichiers HTML, les images, les variables de design et un README — ouvrez index.html ou confiez-la à un développeur ou à un agent IA pour poursuivre le développement.',
   Quality: 'Qualité',
   'Transparent background': 'Arrière-plan transparent',
-  // TODO(translate): English placeholder
   'Exact layout': 'Disposition exacte',
   'Current page': 'Page actuelle',
   'All ({count})': 'Toutes ({count})',
@@ -250,7 +249,6 @@ export default {
   'Speaker notes': 'Notes du présentateur',
   'Click to add speaker notes': 'Cliquez pour ajouter des notes du présentateur',
   'Resize speaker notes': 'Redimensionner les notes du présentateur',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Redimensionner les miniatures des diapositives',
   'Resize side panel': 'Redimensionner le panneau latéral',
   'Show notes': 'Afficher les notes',
@@ -1559,7 +1557,6 @@ export default {
   'The first picture': 'La première image',
   'The second picture': 'La deuxième image',
   'Start again': 'Recommencer',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Rétablir l’aspect du modèle',
   'Another template’s layout; your content stays.':
     'La disposition d’un autre modèle, en conservant votre contenu.',
@@ -2340,7 +2337,7 @@ export default {
   'Always animate': 'Toujours animer',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignore ce réglage. Les flashs restent limités à moins de trois par seconde et les animations en boucle conservent leur bouton de pause.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Dessin en cours · Échap pour arrêter',
   'Select tool (put the pen down)': 'Outil de sélection (poser le stylo)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

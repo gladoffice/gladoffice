@@ -264,7 +264,8 @@ window` (`e2e/web/layout.spec.ts`).
     - Each tooltip has a small second line describing the action (owner, 2026-10-27):
       "Click to open a file" / "Click to create a new file" for mouse and keyboard;
       "Tap to open a file" / "Tap to create" for a triggering touch/pen pointer.
-      These action hints and accessible names use English i18n keys, pending translation.
+      These action hints and accessible names follow the interface language, including
+      an open tooltip during a live language switch.
     - Bubbles are keyboard-focusable buttons with `cursor: pointer`. Bubbles and tips use
       theme tokens. Tips flip above their bubble when there is insufficient space below
       and shift inside the viewport edges, including on phones and in RTL languages.
@@ -275,6 +276,7 @@ formats its editor opens and saves`, `each card's end bubble lists formats its e
 only exports`. Component acceptance (`apps/web/tests/components/home.test.ts`):
       `format bubbles paint without measuring layout and still explain clipped formats`,
       `format bubbles immediately explain every format on hover and update their language`,
+      `format bubble action labels and pointer hints follow a live language switch`,
       `format bubbles show their tooltip on focus and dismiss on blur, leave or Escape`,
       `start bubbles open the file picker with their displayed formats and aliases`,
       `end bubbles create the same new document as their cards`,

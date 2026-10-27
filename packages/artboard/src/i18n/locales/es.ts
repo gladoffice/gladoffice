@@ -187,7 +187,6 @@ export default {
     'Un zip con archivos HTML, imágenes, tokens de diseño y un README — abre index.html o entrégaselo a un desarrollador o agente de IA para que lo construya.',
   Quality: 'Calidad',
   'Transparent background': 'Fondo transparente',
-  // TODO(translate): English placeholder
   'Exact layout': 'Diseño exacto',
   'Current page': 'Página actual',
   'All ({count})': 'Todas ({count})',
@@ -252,7 +251,6 @@ export default {
   'Speaker notes': 'Notas del orador',
   'Click to add speaker notes': 'Haz clic para añadir notas del orador',
   'Resize speaker notes': 'Cambiar el tamaño de las notas del orador',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Cambiar el tamaño de las miniaturas de diapositivas',
   'Resize side panel': 'Cambiar el tamaño del panel lateral',
   'Show notes': 'Mostrar notas',
@@ -1560,7 +1558,6 @@ export default {
   'The first picture': 'La primera imagen',
   'The second picture': 'La segunda imagen',
   'Start again': 'Volver a empezar',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Volver al diseño de la plantilla',
   'Another template’s layout; your content stays.':
     'La distribución de otra plantilla; tu contenido se conserva.',
@@ -2335,7 +2332,7 @@ export default {
   'Always animate': 'Animar siempre',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignora ese ajuste. Los destellos se mantienen por debajo de tres por segundo y las animaciones en bucle conservan el botón de pausa.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Dibujando · Esc para detener',
   'Select tool (put the pen down)': 'Herramienta de selección (dejar el lápiz)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

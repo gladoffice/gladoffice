@@ -3,6 +3,9 @@
 // switches the shell, open editors and the AI settings live, without a reload.
 import { expect, test, type Page } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
+import arStrings from '../../apps/web/src/i18n/ar'
+import deStrings from '../../apps/web/src/i18n/de'
+import zhStrings from '../../apps/web/src/i18n/zh'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 
@@ -26,9 +29,7 @@ test.describe('a Chinese browser', () => {
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      '直接在浏览器中使用的免费办公套件，无需账号，没有追踪。',
-    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(zhStrings.slogan)
     const frame = await newDocFile(page, '新建文档')
     await expect(frame.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(frame.locator('.gladoffice-file-menu-trigger')).toHaveText('文件')
@@ -48,9 +49,7 @@ test.describe('an Arabic browser', () => {
   test('lays the interface out right to left', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'حزمة مكتبية مجانية مباشرة في متصفحك، بلا حساب وبلا تتبع.',
-    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(arStrings.slogan)
     // The brand starts the header on the right; the tools end it on the left.
     const brand = await page.locator('.brand').boundingBox()
     const tools = await page.locator('.shell-tools').boundingBox()
@@ -83,9 +82,7 @@ test('a chosen language switches live and is remembered', async ({ page }) => {
     () => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1),
   )
   await chooseLanguage(page, 'Deutsch')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Kostenloses Office direkt im Browser, ohne Konto, ohne Tracking.',
-  )
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(deStrings.slogan)
   await expect(page.locator('html')).toHaveAttribute('lang', 'de-DE')
   expect(
     await page.evaluate(() => (window as Window & { gladofficeMarker?: number }).gladofficeMarker),

@@ -187,7 +187,6 @@ export default {
     'Archiwum zip z plikami HTML, obrazami, tokenami projektowymi i plikiem README — otwórz index.html lub przekaż je programiście albo agentowi AI jako podstawę do pracy.',
   Quality: 'Jakość',
   'Transparent background': 'Przezroczyste tło',
-  // TODO(translate): English placeholder
   'Exact layout': 'Dokładny układ',
   'Current page': 'Bieżąca strona',
   'All ({count})': 'Wszystkie ({count})',
@@ -252,7 +251,6 @@ export default {
   'Speaker notes': 'Notatki prelegenta',
   'Click to add speaker notes': 'Kliknij, aby dodać notatki prelegenta',
   'Resize speaker notes': 'Zmień rozmiar notatek prelegenta',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Zmień rozmiar miniatur slajdów',
   'Resize side panel': 'Zmień rozmiar panelu bocznego',
   'Show notes': 'Pokaż notatki',
@@ -1560,7 +1558,6 @@ export default {
   'The first picture': 'Pierwszy obraz',
   'The second picture': 'Drugi obraz',
   'Start again': 'Zacznij od nowa',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Przywróć wygląd szablonu',
   'Another template’s layout; your content stays.':
     'Układ z innego szablonu; Twoja treść pozostaje.',
@@ -2324,7 +2321,7 @@ export default {
   'Always animate': 'Zawsze animuj',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignoruje to ustawienie. Błyski występują rzadziej niż trzy razy na sekundę, a zapętlone animacje nadal mają przycisk wstrzymania.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Rysowanie · Esc, aby zakończyć',
   'Select tool (put the pen down)': 'Narzędzie zaznaczania (odłóż pióro)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

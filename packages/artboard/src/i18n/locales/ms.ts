@@ -185,7 +185,6 @@ export default {
     'Fail zip berisi fail HTML, gambar, token reka bentuk dan README — buka index.html, atau serahkan kepada pembangun atau ejen AI untuk dijadikan asas pembinaan.',
   Quality: 'Kualiti',
   'Transparent background': 'Latar belakang lut sinar',
-  // TODO(translate): English placeholder
   'Exact layout': 'Susun atur tepat',
   'Current page': 'Halaman semasa',
   'All ({count})': 'Semua ({count})',
@@ -249,7 +248,6 @@ export default {
   'Speaker notes': 'Nota penceramah',
   'Click to add speaker notes': 'Klik untuk menambah nota penceramah',
   'Resize speaker notes': 'Ubah saiz nota penceramah',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Ubah saiz imej kecil slaid',
   'Resize side panel': 'Ubah saiz panel sisi',
   'Show notes': 'Tunjukkan nota',
@@ -1554,7 +1552,6 @@ export default {
   'The first picture': 'Imej pertama',
   'The second picture': 'Imej kedua',
   'Start again': 'Mula semula',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Kembali ke reka bentuk templat',
   'Another template’s layout; your content stays.':
     'Susun atur templat lain; kandungan anda dikekalkan.',
@@ -2323,7 +2320,7 @@ export default {
   'Always animate': 'Sentiasa mainkan animasi',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Mengabaikan tetapan tersebut. Kilatan berlaku kurang daripada tiga kali sesaat, dan animasi berulang masih mempunyai butang jeda.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Sedang melukis · Esc untuk berhenti',
   'Select tool (put the pen down)': 'Alat pemilihan (letakkan pen)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

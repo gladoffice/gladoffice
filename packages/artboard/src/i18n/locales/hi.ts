@@ -185,7 +185,6 @@ export default {
     'HTML फ़ाइलों, तस्वीरों, डिज़ाइन टोकन और README वाली एक zip — index.html खोलें, या इसे किसी डेवलपर या AI एजेंट को सौंप दें ताकि वह इसके आधार पर बना सके।',
   Quality: 'गुणवत्ता',
   'Transparent background': 'पारदर्शी बैकग्राउंड',
-  // TODO(translate): English placeholder
   'Exact layout': 'सटीक लेआउट',
   'Current page': 'वर्तमान पेज',
   'All ({count})': 'सभी ({count})',
@@ -249,7 +248,6 @@ export default {
   'Speaker notes': 'स्पीकर नोट्स',
   'Click to add speaker notes': 'स्पीकर नोट्स जोड़ने के लिए क्लिक करें',
   'Resize speaker notes': 'स्पीकर नोट्स का आकार बदलें',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'स्लाइड थंबनेल का आकार बदलें',
   'Resize side panel': 'साइड पैनल का आकार बदलें',
   'Show notes': 'नोट्स दिखाएँ',
@@ -1553,7 +1551,6 @@ export default {
   'The first picture': 'पहली इमेज',
   'The second picture': 'दूसरी इमेज',
   'Start again': 'फिर से शुरू करें',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'टेम्पलेट का मूल डिज़ाइन वापस लाएँ',
   'Another template’s layout; your content stays.':
     'दूसरे टेम्पलेट का लेआउट; आपकी सामग्री बनी रहेगी।',
@@ -2293,7 +2290,7 @@ export default {
   'Always animate': 'हमेशा एनिमेट करें',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'उस सेटिंग को अनदेखा करता है। प्रति सेकंड तीन से कम फ़्लैश होते हैं और लूप में विराम बटन बना रहता है।',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'ड्रॉ मोड · रोकने के लिए Esc',
   'Select tool (put the pen down)': 'चयन टूल (पेन रख दें)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

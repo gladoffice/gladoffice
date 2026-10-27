@@ -186,7 +186,6 @@ export default {
     'ZIP-архив с файлами HTML, изображениями, дизайн-токенами и README — откройте index.html или передайте разработчику либо ИИ-агенту для сборки.',
   Quality: 'Качество',
   'Transparent background': 'Прозрачный фон',
-  // TODO(translate): English placeholder
   'Exact layout': 'Точная компоновка',
   'Current page': 'Текущая страница',
   'All ({count})': 'Все ({count})',
@@ -251,7 +250,6 @@ export default {
   'Speaker notes': 'Заметки докладчика',
   'Click to add speaker notes': 'Нажмите, чтобы добавить заметки докладчика',
   'Resize speaker notes': 'Изменить размер заметок докладчика',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'Изменить размер миниатюр слайдов',
   'Resize side panel': 'Изменить размер боковой панели',
   'Show notes': 'Показать заметки',
@@ -1554,7 +1552,6 @@ export default {
   'The first picture': 'Первая картинка',
   'The second picture': 'Вторая картинка',
   'Start again': 'Начать заново',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'Вернуться к дизайну шаблона',
   'Another template’s layout; your content stays.':
     'Макет другого шаблона с сохранением вашего содержимого.',
@@ -2310,7 +2307,7 @@ export default {
   'Always animate': 'Всегда воспроизводить анимацию',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Игнорирует эту настройку. Вспышки происходят реже трёх раз в секунду, а у зацикленных анимаций остаётся кнопка паузы.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Рисование · Esc для завершения',
   'Select tool (put the pen down)': 'Инструмент выделения (отложить перо)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)

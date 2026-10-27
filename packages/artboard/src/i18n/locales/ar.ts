@@ -185,7 +185,6 @@ export default {
     'ملف مضغوط (zip) يضم ملفات HTML وصورًا وقيم التصميم وملف README — افتح index.html، أو سلّمه إلى مطوّر أو وكيل ذكاء اصطناعي ليبني عليه.',
   Quality: 'الجودة',
   'Transparent background': 'خلفية شفافة',
-  // TODO(translate): English placeholder
   'Exact layout': 'تخطيط مطابق',
   'Current page': 'الصفحة الحالية',
   'All ({count})': 'الكل ({count})',
@@ -249,7 +248,6 @@ export default {
   'Speaker notes': 'ملاحظات المتحدث',
   'Click to add speaker notes': 'انقر لإضافة ملاحظات المتحدث',
   'Resize speaker notes': 'تغيير حجم ملاحظات المتحدث',
-  // English placeholder, to be translated
   'Resize slide thumbnails': 'تغيير حجم الصور المصغرة للشرائح',
   'Resize side panel': 'تغيير حجم اللوحة الجانبية',
   'Show notes': 'إظهار الملاحظات',
@@ -1545,7 +1543,6 @@ export default {
   'The first picture': 'الصورة الأولى',
   'The second picture': 'الصورة الثانية',
   'Start again': 'البدء من جديد',
-  // English placeholders until the translator's pass
   'Back to the template’s design': 'العودة إلى تصميم القالب',
   'Another template’s layout; your content stays.': 'تخطيط قالب آخر مع الاحتفاظ بمحتواك.',
   'Change layout': 'تغيير التخطيط',
@@ -2248,7 +2245,7 @@ export default {
   'Always animate': 'التحريك دائمًا',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'يتجاهل ذلك الإعداد. تظل الومضات أقل من ثلاث في الثانية، وتحتفظ التأثيرات المتكررة بزر الإيقاف المؤقت.',
-  // the Draw tab and the select tool — English placeholders, to translate
+  // the Draw tab and the select tool
   'Drawing · Esc to stop': 'جارٍ الرسم · Esc للإيقاف',
   'Select tool (put the pen down)': 'أداة التحديد (وضع القلم جانبًا)',
   // ── auto layout and breakpoints (websites; docs/spec/editors.md)
