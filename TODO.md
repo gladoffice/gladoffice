@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Translate the six Home format-bubble action keys (formatsOpenLabel, formatsCreateLabel, formatsOpenClickHint, formatsOpenTapHint, formatsCreateClickHint, formatsCreateTapHint) in all 19 translated UI languages, then regenerate zh-TW (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -44,6 +45,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Home format bubbles open a filtered file picker or create the card's new document; short taps act, touch/pen long presses explain without acting, with action hints and accessible labels; six English keys await translation (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [x] Sheets saves opened CSV/TSV back in their own format, warns only for lost workbook features, offers XLSX Save As and remembers keeping text; five dialog keys translated into all 19 translated UI languages, with zh-TW generated (owner, 2026-10-27) — spec: docs/spec/editors.md
 
 - [x] Picture subjects for all 19,256 manifest pictures: 4,295 labelled by Codex Astra (2026-10-25) and 1,371 newer ones by Codex Sol; stylepick `picker-subjects` passes; library rebuilt (2026-10-26)
