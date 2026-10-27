@@ -85,8 +85,11 @@ export function readCatalog(root) {
  * The names files `writeCatalog` wrote, read back: language → template id → name, for
  * CATALOGUE_NAME_LANGS. Builds that rewrite the catalogue from `readCatalog`
  * (build-lexicon.mjs) pass them on, so the shelf keeps its translated names.
+ * @param {string} root
+ * @returns {Record<string, Record<string, string>>}
  */
 export function readNames(root) {
+  /** @type {Record<string, Record<string, string>>} */
   const names = Object.fromEntries(CATALOGUE_NAME_LANGS.map((lang) => [lang, {}]))
   for (const file of readdirSync(join(root, 'src/catalog'))) {
     const lang = /^[a-z-]+\.([a-zA-Z-]+)\.json$/.exec(file)?.[1]
