@@ -57,7 +57,8 @@ function bubbleProblems(page: Page) {
       const line = bubble.querySelector('.card-format-lines')!
       const lineBox = line.getBoundingClientRect()
       const items = [...line.querySelector('.card-format-list')!.children].filter(
-        (item) => item.getBoundingClientRect().top < lineBox.bottom,
+        // the second line starts at the clip's bottom edge, give or take rounding noise
+        (item) => item.getBoundingClientRect().top < lineBox.bottom - 0.5,
       )
       if (!items.length) found.push(`${label}: no extension fits`)
       // the dots follow the last visible extension at the normal gap, with no empty space
