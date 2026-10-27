@@ -44,6 +44,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Near-ground cut-outs, bulk run: the owner reviewed all 898 pages and accepted 433; 439 placements in 394 templates show 424 new full-size cut-outs on picture site 1, rejected pages unchanged (owner, 2026-10-27) — spec: packages/templates/IMAGES.md#13-cut-outs — commit: 2e0623078a
 - [x] Translate the six Home format-bubble action keys (formatsOpenLabel, formatsCreateLabel, formatsOpenClickHint, formatsOpenTapHint, formatsCreateClickHint, formatsCreateTapHint) in all 19 translated UI languages (114 strings), with zh-TW generated (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [x] Template cards on Home and in the Template library keep previews clear, with two tight lines for the name and category/page/author details, host facet choices, native titles, whole-line ellipsis and RTL alignment; keyboard activation opens only the preview and keeps its shortcuts usable (owner, 2026-10-27) — spec: docs/spec/shell.md
 - [x] One shared File menu in all eight editors, using Docs as the reference: original plain text button, font stack, natural rows, native focus and immediate open/close; only normal/hover button backgrounds vary; top-layer placement and keyboard routing preserved; 17 Chromium cases compare every editor with Docs across desktop/tablet/phone, light/dark and LTR/RTL (owner follow-up, 2026-10-27) — spec: docs/spec/shell.md
@@ -136,7 +137,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [x] Bad networks, fonts: PDF/PNG/JPEG export retries failed used faces and asks before exporting with fallback fonts; English warning key listed in the commit (2026-10-25) — spec: docs/spec/quality.md#bad-networks — commit: cce9ccb0c4
 
-- [x] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25) — spec: packages/templates/IMAGES.md#13-cut-outs — commit: 8c873537f4
+- [x] Near-ground cut-outs: apply only the three the owner accepted (g20995, g3032, g5131), cut again at full size with the near-ground method; the bulk run is cancelled (owner, 2026-10-25; later reviewed and applied in part, 2026-10-27) — spec: packages/templates/IMAGES.md#13-cut-outs — commit: 8c873537f4
 
 - [x] Classical OMR cross-check against independent typeset references: of 37 pieces only Mo Li Hua, Sakura and Furusato pass (corrected from the PD prints); 34 go to Beta, removed from the listening page (2026-10-25) — report: music-library/classical/top200/sources/crosscheck-summary-1.md (-2, -3)
 - [x] 21-language layout matrix (`tools/i18n-matrix.mjs`, 924 screens): layout fixes in Music, the side rail, the phone top bar, the File menu in RTL, Code & Text search panels translated; follow-ups for Codex (2026-10-25) — spec: docs/spec/quality.md
