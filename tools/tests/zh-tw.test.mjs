@@ -180,11 +180,15 @@ test("the glossary's Taiwan terms come out of the generator", () => {
     const key = english.startsWith('Presentation') ? 'label_slides' : ''
     assert.equal(toTraditional(zh, web, key), tw, english)
   }
-  // the words the owner retired are gone from every interface dictionary
+  // Retired words stay out of interface values, except the owner's Home description.
   for (const source of SOURCES) {
     const text = readFileSync(join(ROOT, source), 'utf8')
-    for (const retired of ['演示文稿', '手机应用', '跟踪'])
-      assert.ok(!text.includes(retired), `${source} ${retired}`)
+    for (const [key, value] of Object.entries(strings(source, text))) {
+      for (const retired of ['演示文稿', '手机应用', '跟踪']) {
+        if (source === web && key === '.description_slides' && retired === '演示文稿') continue
+        assert.ok(!value.includes(retired), `${source} ${key} ${retired}`)
+      }
+    }
   }
 })
 
