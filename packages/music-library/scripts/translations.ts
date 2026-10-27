@@ -42,6 +42,7 @@ export const RULES = [
   'Chinese and Japanese: no space between CJK characters and Latin letters or digits. Simplified Chinese quotes with “ ” and ‘ ’; Japanese uses 「」. Write Simplified Chinese only; Traditional Chinese is generated.',
   'French: a non-breaking space (U+00A0) before : ; ! ? and inside « ».',
   'Style and moods are context only; do not add them to the name.',
+  "Classical pieces use the established local title, retaining the original-language title when usual. Localize keys and opus labels, keep catalogue numbers and movement distinctions, and add no composer unless the English includes one. Classical titles may equal the source and exceed the generated originals' title-length limits.",
 ]
 
 interface BatchEntry {
@@ -116,10 +117,12 @@ export function entryProblems(entry: BatchEntry, lang: string): string[] {
   if (!name) problems.push('empty name')
   if (!description) problems.push('empty description')
   if (/[\n\r]/.test(name + description)) problems.push('a line break')
-  if (/^["“«「]|["”»」]$/.test(name)) problems.push('quotes around the name')
+  if (/^["“«「].*["”»」]$/.test(name)) problems.push('quotes around the name')
   const cjk = lang === 'zh' || lang === 'ja' || lang === 'ko'
-  if ([...name].length > (cjk ? 24 : 60)) problems.push('name too long')
-  if (name === entry.source.name && lang !== 'en') problems.push('name left in English')
+  const classical = entry.id.startsWith('classical-')
+  if (!classical && [...name].length > (cjk ? 24 : 60)) problems.push('name too long')
+  if (!classical && name === entry.source.name && lang !== 'en')
+    problems.push('name left in English')
   return problems
 }
 

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Translated names and descriptions (docs/spec/music-library.md, Translations).
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { namesFiles, sourceHash } from '../scripts/names'
+import { namesFiles, PACKAGE, sourceHash } from '../scripts/names'
 import { entryProblems } from '../scripts/translations'
 
 let root: string | undefined
@@ -52,5 +52,54 @@ describe('translations', () => {
     expect(entryProblems(entry('Paper Boats'), 'fr')).toEqual(['name left in English'])
     expect(entryProblems(entry('«Bateaux»'), 'fr')).toEqual(['quotes around the name'])
     expect(entryProblems(entry('纸船'.repeat(13)), 'zh')).toEqual(['name too long'])
+  })
+
+  it('classical translations accept established original titles with movement and catalogue information', () => {
+    const name = 'Suite bergamasque — III Clair de lune'
+    const entry = {
+      id: 'classical-debussy-clair-de-lune',
+      source: { name, description: 'Piano.' },
+      context: { style: 'Early 20th century', moods: [] },
+      name,
+      description: 'A translated description.',
+    }
+    expect(entryProblems(entry, 'fr')).toEqual([])
+    expect(entryProblems(entry, 'ja')).toEqual([])
+    expect(entryProblems({ ...entry, name: '', description: '' }, 'fr')).toEqual([
+      'empty name',
+      'empty description',
+    ])
+    expect(entryProblems({ ...entry, name: '「Clair de lune」' }, 'ja')).toEqual([
+      'quotes around the name',
+    ])
+    expect(
+      entryProblems({ ...entry, name: 'Suite bergamasque — III 「Clair de lune」' }, 'ja'),
+    ).toEqual([])
+  })
+
+  it('every classical piece has current names and descriptions in all six served languages', () => {
+    const catalog = JSON.parse(readFileSync(join(PACKAGE, 'library/catalog.json'), 'utf8'))
+    const { descriptions } = JSON.parse(readFileSync(join(PACKAGE, 'library/search.json'), 'utf8'))
+    const classical = catalog.pieces.filter(
+      (piece: { collection?: string }) => piece.collection === 'classical',
+    ) as { id: string; name: string }[]
+    const english = new Map(
+      classical.map((piece) => [
+        piece.id,
+        { name: piece.name, description: descriptions[piece.id] },
+      ]),
+    )
+    const current = namesFiles(english)
+    expect(classical).toHaveLength(232)
+    for (const lang of ['zh', 'zh-TW', 'fr', 'es', 'ja', 'ko']) {
+      const names = current.get(lang)!.pieces
+      const served = JSON.parse(readFileSync(join(PACKAGE, `library/i18n/${lang}.json`), 'utf8'))
+      expect(Object.keys(names), lang).toHaveLength(classical.length)
+      for (const { id } of classical) {
+        expect(names[id]![0].trim(), `${lang}: ${id} name`).not.toBe('')
+        expect(names[id]![1].trim(), `${lang}: ${id} description`).not.toBe('')
+        expect(served.pieces[id], `${lang}: ${id}`).toEqual(names[id])
+      }
+    }
   })
 })
