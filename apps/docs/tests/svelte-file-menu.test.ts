@@ -11,6 +11,28 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
+it('File preserves the Docs plain text trigger and opens its document commands', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  const onOpen = vi.fn()
+  const component = mount(FileMenu, {
+    target,
+    props: { lang: 'en', onOpen, onSave: vi.fn(), onSaveAs: vi.fn() },
+  })
+  dispose.push(() => unmount(component))
+  flushSync()
+  const trigger = target.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!
+  expect(trigger.textContent).toBe('File')
+  expect(trigger.querySelector('svg')).toBeNull()
+  trigger.click()
+  await tick()
+  const open = target.querySelector<HTMLButtonElement>('[role="menuitem"]')!
+  expect(open.textContent).toContain('Open…')
+  open.click()
+  await tick()
+  expect(onOpen).toHaveBeenCalledOnce()
+  expect(trigger.getAttribute('aria-expanded')).toBe('false')
+})
+
 it.each([true, false])(
   'Docs Svelte File menu dispatches the shared document commands (loaded=%s)',
   async (loaded) => {

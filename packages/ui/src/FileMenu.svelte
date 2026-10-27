@@ -29,6 +29,7 @@
     canSaveAs = true,
     extraItems = [],
     background = 'var(--accent)',
+    backgroundHover = 'var(--accent-dark)',
   }: {
     lang: string
     onOpen: () => void
@@ -38,6 +39,7 @@
     canSaveAs?: boolean
     extraItems?: FileMenuItem[]
     background?: string
+    backgroundHover?: string
   } = $props()
 
   let open = $state(false)
@@ -134,7 +136,12 @@
   }
 </script>
 
-<div class="gladoffice-file-menu" bind:this={root} style:--file-menu-background={background}>
+<div
+  class="gladoffice-file-menu"
+  bind:this={root}
+  style:--file-menu-background={background}
+  style:--file-menu-background-hover={backgroundHover}
+>
   <button
     bind:this={trigger}
     type="button"
@@ -149,24 +156,8 @@
       open = !open
     }}
   >
-    {labels.file}
-    <svg
-      class="gladoffice-file-menu-caret"
-      width="10"
-      height="10"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="m6 9 6 6 6-6"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  </button>
+    {labels.file}</button
+  >
   <div
     bind:this={panel}
     id={menuId}

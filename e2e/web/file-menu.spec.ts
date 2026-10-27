@@ -72,7 +72,7 @@ test('File > Open asks for a file from inside an editor', async ({ page }) => {
 for (const width of [1280, 768, 390])
   for (const theme of ['light', 'dark'])
     for (const direction of ['ltr', 'rtl'])
-      test(`File menus stay topmost and share metrics at ${width}px in ${theme} ${direction}`, async ({
+      test(`File menus match Docs and stay topmost at ${width}px in ${theme} ${direction}`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height: 900 })
@@ -84,8 +84,9 @@ for (const width of [1280, 768, 390])
           { theme },
         )
         await page.goto('/')
-        let baseline: unknown
-        let baselineEffects: unknown
+        let docsMetrics: unknown
+        let docsEffects: unknown
+        let docsSeparator: unknown
         // Website & App shares the design frame, with its own kind colour.
         for (const kind of [
           'docs',
@@ -114,10 +115,15 @@ for (const width of [1280, 768, 390])
             }
           }, direction)
           await expect(trigger).toHaveCSS('direction', direction)
+          if (kind === 'docs')
+            await expect(trigger).toHaveCSS(
+              'background-color',
+              theme === 'light' ? 'rgb(24, 90, 189)' : 'rgb(74, 158, 255)',
+            )
           await trigger.click()
           const menu = frame.getByRole('menu', { name: 'File', exact: true })
           await expect(menu).toBeVisible()
-          // Wait for the real shared open transition to finish before measuring.
+          // Docs opens immediately; measure the native popover after it is shown.
           await menu.evaluate(async (el) => {
             await Promise.all(el.getAnimations().map((animation) => animation.finished))
           })
@@ -129,6 +135,11 @@ for (const width of [1280, 768, 390])
             const metrics = (element: Element, button = false) => {
               const style = getComputedStyle(element)
               const properties = [
+                'display',
+                'appearance',
+                'columnGap',
+                'animationName',
+                'animationDuration',
                 'fontFamily',
                 'fontSize',
                 'fontWeight',
@@ -161,7 +172,6 @@ for (const width of [1280, 768, 390])
               }
             }
             const items = [...el.querySelectorAll('[role^="menuitem"]')]
-            const caret = button.querySelector('svg')!
             return {
               topmost: el.contains(
                 doc.elementFromPoint(panel.x + panel.width / 2, panel.y + panel.height / 2),
@@ -182,12 +192,6 @@ for (const width of [1280, 768, 390])
               metrics: {
                 button: metrics(button, true),
                 menu: { ...metrics(el), background: getComputedStyle(el).backgroundColor },
-                caret: {
-                  width: caret.getBoundingClientRect().width,
-                  height: caret.getBoundingClientRect().height,
-                  color: getComputedStyle(caret).color,
-                  path: caret.innerHTML,
-                },
                 item: metrics(items[0]!),
                 itemHeight: items[0]!.getBoundingClientRect().height,
               },
@@ -197,9 +201,12 @@ for (const width of [1280, 768, 390])
                   height: item.getBoundingClientRect().height,
                   metrics: metrics(item),
                 })),
-              separators: [...el.querySelectorAll('[role="separator"]')].map((item) =>
-                metrics(item),
-              ),
+              separators: [...el.querySelectorAll('[role="separator"]')].map((item) => ({
+                width: item.getBoundingClientRect().width,
+                height: item.getBoundingClientRect().height,
+                margin: getComputedStyle(item).margin,
+                background: getComputedStyle(item).backgroundColor,
+              })),
             }
           })
           expect(result.topmost, kind).toBe(true)
@@ -207,13 +214,40 @@ for (const width of [1280, 768, 390])
           expect(result.inViewport, kind).toBe(true)
           expect(result.gap, kind).toBe(4)
           expect(result.alignment, kind).toBe(0)
-          if (baseline) expect(result.metrics, kind).toEqual(baseline)
-          else baseline = result.metrics
+          if (kind === 'docs') {
+            // Preserve the original Docs appearance, rather than letting the shared
+            // implementation redefine the reference in every editor at once.
+            await expect(trigger).toHaveText('File')
+            await expect(trigger.locator('svg')).toHaveCount(0)
+            await expect(trigger).toHaveCSS(
+              'font-family',
+              '"Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+            )
+            await expect(trigger).toHaveCSS('line-height', 'normal')
+            await expect(trigger).toHaveCSS('padding', '5px 14px')
+            await expect(trigger).toHaveCSS('border-radius', '4px')
+            await expect(trigger).toHaveCSS(
+              'color',
+              theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(30, 30, 30)',
+            )
+            await expect(trigger).toHaveCSS('transition-duration', '0s')
+            await expect(menu).toHaveCSS('width', '230px')
+            await expect(menu).toHaveCSS('border-radius', '8px')
+            await expect(menu).toHaveCSS('transform', 'none')
+            await expect(menu).toHaveCSS('animation-name', 'none')
+            await expect(menu).toHaveCSS('transition-duration', '0s')
+            await expect(menu.getByRole('menuitem').first()).toHaveCSS('column-gap', '24px')
+            await expect(menu.getByRole('menuitem').first()).toHaveCSS('line-height', 'normal')
+            docsMetrics = result.metrics
+            docsSeparator = result.separators[0]
+            expect(docsSeparator).toBeDefined()
+          } else expect(result.metrics, `${kind} matches Docs`).toEqual(docsMetrics)
           for (const item of result.checked) {
             expect(item.height, kind).toBe(result.metrics.itemHeight)
             expect(item.metrics, kind).toEqual(result.metrics.item)
           }
-          for (const separator of result.separators) expect(separator.width, kind).toBe(208)
+          for (const separator of result.separators)
+            expect(separator, `${kind} separator matches Docs`).toEqual(docsSeparator)
           await page.keyboard.press('End')
           await expect(menu.locator('button:not(:disabled)').last()).toBeFocused()
           await page.keyboard.press('Home')
@@ -237,6 +271,11 @@ for (const width of [1280, 768, 390])
               }
             })
           const focusEffect = await effects()
+          if (kind === 'docs') {
+            expect(focusEffect.outline).toContain('auto 1px')
+            expect(focusEffect.outlineOffset).toBe('0px')
+            expect(focusEffect.filter).toBe('none')
+          }
           await page.keyboard.press('ArrowUp')
           await expect(menu.locator('button:not(:disabled)').last()).toBeFocused()
           await page.keyboard.press('Tab')
@@ -244,12 +283,17 @@ for (const width of [1280, 768, 390])
           await expect(trigger).not.toBeFocused()
           await trigger.hover()
           const hoverEffect = await effects()
+          if (kind === 'docs')
+            await expect(trigger).toHaveCSS(
+              'background-color',
+              theme === 'light' ? 'rgb(18, 74, 158)' : 'rgb(58, 142, 239)',
+            )
           await page.mouse.down()
           const activeEffect = await effects()
           await page.mouse.up()
           const buttonEffects = { focus: focusEffect, hover: hoverEffect, active: activeEffect }
-          if (baselineEffects) expect(buttonEffects, kind).toEqual(baselineEffects)
-          else baselineEffects = buttonEffects
+          if (kind === 'docs') docsEffects = buttonEffects
+          else expect(buttonEffects, `${kind} effects match Docs`).toEqual(docsEffects)
           await expect(menu).toBeVisible()
           await page.getByRole('button', { name: 'GladOffice home' }).click()
           await expect(trigger).toHaveAttribute('aria-expanded', 'false')

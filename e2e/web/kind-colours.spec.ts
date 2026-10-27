@@ -54,7 +54,7 @@ for (const scheme of ['light', 'dark'] as const)
       await expect(trigger, kind.id).toHaveCSS('background-color', kind[scheme])
       await expect(trigger, kind.id).toHaveCSS(
         'color',
-        scheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(24, 25, 29)',
+        scheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(30, 30, 30)',
       )
     }
   })

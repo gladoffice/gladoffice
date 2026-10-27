@@ -57,6 +57,7 @@
     {@const request = config.request}
     <FileMenu
       background="var(--color-brand-600)"
+      backgroundHover="var(--color-brand-700)"
       lang={locale.current}
       onOpen={() => request('open')}
       onSave={() => request('save')}
