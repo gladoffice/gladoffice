@@ -84,8 +84,11 @@
   align-items: center;
   flex-shrink: 0;
 }
-.site-navigation > .site-navigation-button {
+/* desktop shows the links themselves; the disclosure only exists on phones */
+.site-navigation {
   display: none;
+}
+.site-navigation > .site-navigation-button {
   list-style: none;
 }
 .site-navigation-button::-webkit-details-marker {
@@ -110,14 +113,15 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-@media (min-width: 1051px) {
-  .site-navigation::details-content {
-    content-visibility: visible;
-  }
-}
 @media (max-width: 1050px) {
+  .site-navigation {
+    display: block;
+  }
   .site-navigation > .site-navigation-button {
     display: inline-grid;
+  }
+  .site-navigation:not([open]) + .site-nav {
+    display: none;
   }
   .site-nav {
     position: absolute;

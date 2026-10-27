@@ -72,16 +72,17 @@
             aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg
           >
         </summary>
-        <nav class="site-nav" id="site-navigation-list">
-          {#each siteLinks as link (link.href)}
-            <a
-              href={link.href}
-              data-file-href={link.fileHref}
-              aria-current={link.current ? 'page' : undefined}>{link.label}</a
-            >
-          {/each}
-        </nav>
       </details>
+      <!-- beside the disclosure, not inside it: docs/spec/shell.md -->
+      <nav class="site-nav" id="site-navigation-list">
+        {#each siteLinks as link (link.href)}
+          <a
+            href={link.href}
+            data-file-href={link.fileHref}
+            aria-current={link.current ? 'page' : undefined}>{link.label}</a
+          >
+        {/each}
+      </nav>
     {/if}
     <LanguageMenu {lang} {languages} label={labels.language} onChoose={onLanguage} />
     <button

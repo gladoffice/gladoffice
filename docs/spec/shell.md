@@ -31,7 +31,11 @@ Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
 Static pages omit AI settings and place their four site links before the language
-button, folding them into a compact disclosure on phones. The static About icon's
+button, folding them into a compact disclosure on phones. The links' `nav` follows the
+disclosure's `summary` as a sibling, not inside the `details`: content of a closed
+`details` stays hidden (and out of the accessibility tree) wherever `::details-content`
+is not supported, such as Safari before 18.4, so desktop shows the `nav` directly and
+phones show it while the disclosure is open. The static About icon's
 `#/about` link activates Home and opens the dialog on initial load or hash
 navigation. Ordinary app actions stay unchanged.
 Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in the app`,
