@@ -6,11 +6,11 @@
  */
 import {
   DRUM_PRESETS,
-  barBeats,
+  arrange,
   checkScore,
   parseMusicFile,
+  secondsAt,
   serialize,
-  timeline,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
@@ -271,10 +271,36 @@ export function instrumentsOf(doc: MusicDoc): string[] {
   ]
 }
 
-/** the form's length at the score's tempo, without the reverb tail, to 0.1 s */
+/**
+ * the form's length through the score's tempo map (bar tempos, ramps, mid-bar changes,
+ * fermatas) and its bars' own meters, without the reverb tail, to 0.1 s
+ */
 export function secondsOf(doc: MusicDoc): number {
-  const beats = timeline(doc).length * barBeats(doc.global.timeSig)
-  return Math.round((beats * 600) / doc.global.bpm) / 10
+  const arrangement = arrange(doc)
+  return Math.round(secondsAt(arrangement, arrangement.totalBeats) * 10) / 10
+}
+
+/**
+ * The piece's main tempo: the BPM (to a whole number) that holds for the most beats of the
+ * form, so a slow introduction does not name a fast movement's tempo; the score's opening
+ * tempo for a piece without changes.
+ */
+export function bpmOf(doc: MusicDoc): number {
+  const { tempo, totalBeats } = arrange(doc)
+  const beats = new Map<number, number>()
+  tempo.forEach((segment, i) => {
+    const end = Math.min(tempo[i + 1]?.beat ?? totalBeats, totalBeats)
+    const bpm = Math.round(60 / segment.spb)
+    if (end > segment.beat) beats.set(bpm, (beats.get(bpm) ?? 0) + end - segment.beat)
+  })
+  let main = Math.round(doc.global.bpm)
+  let most = 0
+  for (const [bpm, count] of beats)
+    if (count > most + 1e-9) {
+      main = bpm
+      most = count
+    }
+  return main
 }
 
 /**
@@ -305,7 +331,7 @@ export function pieceEntry(
     uses: unique((meta.uses ?? []).map(normalizeUse).filter(Boolean)),
     instruments: instrumentsOf(doc),
     loop: meta.loopable === true,
-    bpm: doc.global.bpm,
+    bpm: bpmOf(doc),
     seconds: secondsOf(doc),
     key: doc.global.key,
     meter: doc.global.timeSig.join('/'),

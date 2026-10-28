@@ -1,0 +1,1535 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude in C minor, Op.25 No.12 (Ocean)",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1837,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1837.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1837,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/3884596",
+    "license": "CC0",
+    "edition": "PDMX per-score 3884596",
+    "score_id": "3884596",
+    "archive_member": "./mxl/16/21/QmYg5bwKQbtmMK7Vwvwy5TzhmCe4VdANi4EcLZ2wZsnanA.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Frédéric Chopin", "PDMX per-score 3884596", "https://musescore.com/score/3884596"],
+  "sourceRecord": "Étude in C minor, Op.25 No.12 (Ocean)\nFrédéric Chopin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1849-10-17; reference: https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\nFirst musical publication / documented published-by date: 1837; reference: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\nPublication statement: IMSLP work catalogue: 1837.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/3884596\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 3884596\",\n  \"score_id\": \"3884596\",\n  \"archive_member\": \"./mxl/16/21/QmYg5bwKQbtmMK7Vwvwy5TzhmCe4VdANi4EcLZ2wZsnanA.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/chopin-etude-ocean/chopin-etude-ocean.mxl\nSelection: Encoded measure ordinals 1–83 of 83; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 2,\n  \"pdmx_files_inspected\": 2,\n  \"pdmx_score_ids\": [\n    \"3884596\",\n    \"4889411\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"3884596\",\n  \"url\": \"https://musescore.com/score/3884596\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/16/21/QmYg5bwKQbtmMK7Vwvwy5TzhmCe4VdANi4EcLZ2wZsnanA.mxl\",\n  \"title\": \"Etude Op 25 No 12\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Chopin\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"24\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    83\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4889411\",\n  \"url\": \"https://musescore.com/score/4889411\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/0/41/QmaRsE5c9hRzcbbzPKArb2pXW1FXR7qPG4VzF1iTQpteEn.mxl\",\n  \"title\": \"Etude Op, 25. Nº12. \\\"Ocean\\\"\",\n  \"creators\": [\n    [\n      \"arranger\",\n      \"Daniel Porcel Chalup\"\n    ],\n    [\n      \"composer\",\n      \"F. Chopin\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    83\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"2\",\n        \"2\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopin_etudes_op.25_fe.pdf\",\n  \"file_name\": \"PMLP1970-chopin_etudes_op.25_fe.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris|n.d.[1837]|1837||M.S. 2427}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}} (French)\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopin_op25.pdf\",\n    \"file_name\": \"PMLP1970-chopin_op25.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"Manuscript, n.d.(between 1835-37).\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"Holograph manuscript: Nos.1, 8<br>{{LinkCopy|Adolf|Gutmann|1819|1882}}: Nos.2, 3, 7, 9-11<br>{{LinkCopy|Julian|Fontana|1810|1865}}: Nos.4-6, 12\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Biblioteka Narodowa, Warszawa (PL-Wn): {{RISM|300040304|Mus.217 Cim}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopin_etudes_op.25_fe.pdf\",\n    \"file_name\": \"PMLP1970-chopin_etudes_op.25_fe.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris|n.d.[1837]|1837||M.S. 2427}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (French)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_F_-_Douze_etudes_Op.25.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_F_-_Douze_etudes_Op.25.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.[1870]|1870||12281}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopin_douze_etudes_op.25.pdf\",\n    \"file_name\": \"PMLP1970-chopin_douze_etudes_op.25.pdf\",\n    \"description\": \"Cahier 1 (Nos. 1–6)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.[1875]|1875||5832}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-FChopin_Etudes,_Op.25_Scholtz.pdf\",\n    \"file_name\": \"PMLP01970-FChopin_Etudes,_Op.25_Scholtz.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|II|6209|1879||440-83}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-FChopin_Etudes,_Op.25_BH2.pdf\",\n    \"file_name\": \"PMLP01970-FChopin_Etudes,_Op.25_BH2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|II|{{HMB|1879|}}|II. 13{{EN}}24.|44-93}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ernst|Rudorff|1840|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_-_OP25_1_(etc).pdf\",\n    \"file_name\": \"PMLP1970-Chopin_-_OP25_1_(etc).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKlindworth|2: Etudes|12282|83-128}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Karl|Klindworth|1830|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-2.pdf\",\n    \"file_name\": \"PMLP01970-2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKullakS|I: Etudes|1883|7286}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Theodor|Kullak|1818|1882}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin-von_B%C3%BClow_Etuden_op25.pdf\",\n    \"file_name\": \"PMLP1970-Chopin-von_Bülow_Etuden_op25.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Aibl|Jos. Aibl|München||||R. 2606}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Hans von|Bülow|1830|1894}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etudes_Schirmer_Mikuli_Op_25_scan.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etudes_Schirmer_Mikuli_Op_25_scan.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|7|1895|11413|58-115}}<br>''Reissue'' — Vol.8, 1934. Plate 36379\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin-Preludes%26Etudes.DoverReprint.pdf\",\n    \"file_name\": \"PMLP1970-Chopin-Preludes&Etudes.DoverReprint.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|7|1895|11413|58-115}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin-Etudes.UnivEdComplete.pdf\",\n    \"file_name\": \"PMLP1970-Chopin-Etudes.UnivEdComplete.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Universal Edition||Vienna|n.d.[1900]|||U.E. 347. 1582}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Raoul|Pugno|1852|1914}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etudes_Op.25_Ignaz_Friedman_360dpi_OCR_1915_with_Preparatory_Studies.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etudes_Op.25_Ignaz_Friedman_360dpi_OCR_1915_with_Preparatory_Studies.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig||1915|4803-4804|27613-27614}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ignaz|Friedman|1882|1948}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-FChopin_Etudes,_Op.25_Friedheim_edition.pdf\",\n    \"file_name\": \"PMLP01970-FChopin_Etudes,_Op.25_Friedheim_edition.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Etudes (Chopin, Frédéric)#967846|''Schirmer's Library of Musical Classics'', Vol.33]] (pp.58-115)<br>{{P|Schirmer|G. Schirmer|New York||1916}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Arthur|Friedheim|1859|1932}}<br>{{LinkEd|James|Huneker|1857|1921}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etudes_opus_25_-_Cortot_(french).pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etudes_opus_25_-_Cortot_(french).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Maurice Senart||Paris||1916||E.M.S. 5065}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Cortot|1877|1962}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-14182891-Cortot-Chopin-Etudes-Op-25-Student-s-Edition.pdf\",\n    \"file_name\": \"PMLP1970-14182891-Cortot-Chopin-Etudes-Op-25-Student-s-Edition.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Salabert||Paris||||E. M. S. 5065 A}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Cortot|1877|1962}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-CHOPIN_ETUDES_op25_IGNAZ_FRIEDMAN_B%26H_Carl_Fischer_New_York_1913.pdf\",\n    \"file_name\": \"PMLP01970-CHOPIN_ETUDES_op25_IGNAZ_FRIEDMAN_B&H_Carl_Fischer_New_York_1913.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig||1913||V.A. 3817}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ignaz|Friedman|1882|1948}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_Op.25_Paderewski.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_Op.25_Paderewski.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|II:Studies|234|1949}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ignacy Jan|Paderewski|1860|1941}}<br>{{LinkEd|Ludwik|Bronarski|1890|1975}}<br>{{LinkEd|Józef|Turczyński|1884|1953}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-chopin-et-op.25.pdf\",\n    \"file_name\": \"PMLP01970-chopin-et-op.25.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Unidentified Collection'' (pp.62-135)<br>{{P|Muzgiz|Muzyka|Moscow|n.d.(ca.1967)|||4332}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_Etude_Op_25_FR.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_Etude_Op_25_FR.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Polskie Wydawnictwo Muzyczne|PWM|Krakow||1990||8613}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Fingerings by Chopin himself and other sources at composer's age. Additional editorial fingerings removed.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01969-E948543_63-121-Chopin--etudes--Ekier.pdf\",\n    \"file_name\": \"PMLP01969-E948543_63-121-Chopin--etudes--Ekier.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Wydanie_Narodowe_Dzieł_Fryderyka_Chopina_(Chopin,_Frédéric)|''National Edition of the Works of Fryderyk Chopin'']], Series A, Vol.II (pp.69–127)<br>{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków|1999|||FWN 2 A II}}{{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014|}}<br>{{LinkEd|Paweł|Kamiński|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-twelve-etudes-op25-book.pdf\",\n    \"file_name\": \"PMLP1970-twelve-etudes-op25-book.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Knute Snortum, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Knute|Snortum|1960|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.1.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.1.pdf\",\n    \"description\": \"1. Etude in {{K|Ab}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.2.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.2.pdf\",\n    \"description\": \"2. Etude in {{K|f}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_--.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_--.pdf\",\n    \"description\": \"3. Etude in {{K|F}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.4.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.4.pdf\",\n    \"description\": \"4. Etude in {{K|a}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.5.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.5.pdf\",\n    \"description\": \"5. Etude in {{K|e}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--.pdf\",\n    \"file_name\": \"PMLP1970-A4_--.pdf\",\n    \"description\": \"6. Etude in {{K|g#}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.7.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.7.pdf\",\n    \"description\": \"7. Etude in {{K|c#}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.8.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.8.pdf\",\n    \"description\": \"8. Etude in {{K|Db}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_Op.25_No.9.pdf\",\n    \"file_name\": \"PMLP1970-A4_Op.25_No.9.pdf\",\n    \"description\": \"9. Etude in {{K|Gb}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970---_---.pdf\",\n    \"file_name\": \"PMLP1970---_---.pdf\",\n    \"description\": \"9. Etude in {{K|Gb}} (Numbered Score)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.10.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.10.pdf\",\n    \"description\": \"10. Etude in {{K|b}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_Op.25_No.11.pdf\",\n    \"file_name\": \"PMLP1970-A4_Op.25_No.11.pdf\",\n    \"description\": \"11. Etude in {{K|a}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-A4_--_Op.25_No.12.pdf\",\n    \"file_name\": \"PMLP1970-A4_--_Op.25_No.12.pdf\",\n    \"description\": \"12. Etude in {{K|c}}\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Jiaju He\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jiaju|He|1991|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_Etudes_Op_25_Vol_I_-_1-4.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_Etudes_Op_25_Vol_I_-_1-4.pdf\",\n    \"description\": \"Volume I (Nos.1-4)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ray|Alston||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Critical edition including changes of key and time-signatures.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_E-tudes_Op_25_Vol_2_-_5-8.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_E-tudes_Op_25_Vol_2_-_5-8.pdf\",\n    \"description\": \"Volume II (Nos.5-8)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ray|Alston||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Critical edition including changes of key and time-signatures.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopin-op-25-vol-3.pdf\",\n    \"file_name\": \"PMLP1970-chopin-op-25-vol-3.pdf\",\n    \"description\": \"Volume III (Nos.9-12)\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ray|Alston||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Critical edition including changes of key and time-signatures.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopin_douze_etudes_op_25.pdf\",\n    \"file_name\": \"PMLP1970-chopin_douze_etudes_op_25.pdf\",\n    \"description\": \"Nos.7-12\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.[1875]|||5833}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_1_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_1_Pachmann_Edition.pdf\",\n    \"description\": \"1. Etude in {{K|Ab}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_2_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_2_Pachmann_Edition.pdf\",\n    \"description\": \"2. Etude in {{K|f}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_3_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_3_Pachmann_Edition.pdf\",\n    \"description\": \"3. Etude in {{K|F}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_5_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_5_Pachmann_Edition.pdf\",\n    \"description\": \"5. Etude in {{K|e}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_6_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_6_Pachmann_Edition.pdf\",\n    \"description\": \"6. Etude in {{K|g#}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_8_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_8_Pachmann_Edition.pdf\",\n    \"description\": \"8. Etude in {{K|Db}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_9_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_9_Pachmann_Edition.pdf\",\n    \"description\": \"9. Etude in {{K|Gb}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_11_Pachmann_Edition.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_11_Pachmann_Edition.pdf\",\n    \"description\": \"11. Etude in {{K|a}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||1934||17389-17396}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}<br>{{LinkEd|Marguerite|Labori|1864|1952}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_6_Schott_Edited_by_Pachmann.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_6_Schott_Edited_by_Pachmann.pdf\",\n    \"description\": \"6. Etude in {{K|g#}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott||Mainz||1904||27584-27585}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Etude_Op25_8_Schott_Edited_by_Pachmann.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Etude_Op25_8_Schott_Edited_by_Pachmann.pdf\",\n    \"description\": \"8. Etude in {{K|Db}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott||Mainz||1904||27584-27585}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Vladimir de|Pachmann|1848|1933}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_Etude_Op25_No2.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_Etude_Op25_No2.pdf\",\n    \"description\": \"2. Etude in {{K|f}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{AlbMus|134|1913}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Isidor|Philipp|1863|1958}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-254282.pdf\",\n    \"file_name\": \"PMLP1970-254282.pdf\",\n    \"description\": \"7. Etude in {{K|c#}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Oeuvres de Fr. Chopin: Etudes''<br>{{P|Gebethner and Wolff||Warsaw|n.d.(ca.1870)|||G. 341 W}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_F_-_Etude_Op._25._No_7.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_F_-_Etude_Op._25._No_7.pdf\",\n    \"description\": \"7. Etude in {{K|c#}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Robert Forberg|Rob. Forberg|Leipzig||1908||6116}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Eugen d'|Albert|1864|1932}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-chopin_etude_25-8.pdf\",\n    \"file_name\": \"PMLP01970-chopin_etude_25-8.pdf\",\n    \"description\": \"8. Etude in {{K|Db}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer|G. Schirmer|New York||1902||16075}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Rafael|Joseffy|1852|1915}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-E-tude_Op.25,_no_8_Dans_toutes_les_tonalite-s.pdf\",\n    \"file_name\": \"PMLP1970-E-tude_Op.25,_no_8_Dans_toutes_les_tonalite-s.pdf\",\n    \"description\": \"8. Etude in {{K|Db}}\",\n    \"section_path\": \"Selections\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Cazt, 2025.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Cazt}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_Etudes_cello.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_Etudes_cello.pdf\",\n    \"description\": \"Complete Score (Nos.6-7)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Cello and Piano (Glazunov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||||22551}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Glazunov|1865|1936}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970------.pdf\",\n    \"file_name\": \"PMLP1970------.pdf\",\n    \"description\": \"Cello Part (Nos.6-7)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections / For Cello and Piano (Glazunov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||||22551}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Glazunov|1865|1936}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.3566.b5d7-39087011954452.pdf\",\n    \"file_name\": \"SIBLEY1802.3566.b5d7-39087011954452.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|Ab}} (No.1) / For 2 Pianos (Ockleston-Lippa)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|New York||1896}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkArr|Kate|Ockleston-Lippa|1855|1940}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-chopin-Drei_Etuden-_posse-3.pdf\",\n    \"file_name\": \"PMLP01970-chopin-Drei_Etuden-_posse-3.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|Ab}} (No.1) / For Harp (Posse)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Zimmermann|Jul. Heinrich Zimmermann|Leipzig||1919||Z. 10584}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wilhelm|Posse|1852|1925}}\",\n    \"misc_notes\": \"{{HarpArch}} From Pratt Harp Collection.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin-Cassado_-_Etude_Op_25_No_1_VLC.pdf\",\n    \"file_name\": \"PMLP01970-Chopin-Cassado_-_Etude_Op_25_No_1_VLC.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|Ab}} (No.1) / For Cello (Cassadó)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|International Music Company||New York||1949||1156}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaspar|Cassadó|1897|1966}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Sehnsucht.pdf\",\n    \"file_name\": \"PMLP1970-Sehnsucht.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|f}} (No.2) / For 2 Voices and Piano (Leschetizky)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig||||10269}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Theodor|Leschetizky|1830|1915}}\",\n    \"misc_notes\": \"With a new Moderato introduction.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Briccialdi_Estudio_sobre_chopin_Pno.pdf\",\n    \"file_name\": \"PMLP1969-Briccialdi_Estudio_sobre_chopin_Pno.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|f}} (No.2) / For Flute and Piano (Briccialdi)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott||Mainz}} ?\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Giulio|Briccialdi|1818|1881}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1969-Briccialdi_Estudio_sobre_chopin_Fl.pdf\",\n    \"file_name\": \"PMLP1969-Briccialdi_Estudio_sobre_chopin_Fl.pdf\",\n    \"description\": \"Flute Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|f}} (No.2) / For Flute and Piano (Briccialdi)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott||Mainz}} ?\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Giulio|Briccialdi|1818|1881}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Cho_25_ed_lee.pdf\",\n    \"file_name\": \"PMLP1970-Cho_25_ed_lee.pdf\",\n    \"description\": \"Complete Score and Flute Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|f}} (No.2) / For Flute and Piano (Leeuwen)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Zimmermann||Leipzig||||Z4742}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ary van|Leeuwen|1875|1953}}\",\n    \"misc_notes\": \"color\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_EtudeOp25No2_Dounis_Piano.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_EtudeOp25No2_Dounis_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|f}} (No.2) / For Violin and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Mills||New York|1946|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Demetrius Constantine|Dounis|1886|1954}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_EtudeOp25No2_Dounis_Violin.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_EtudeOp25No2_Dounis_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|f}} (No.2) / For Violin and Piano\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Mills||New York|1946|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Demetrius Constantine|Dounis|1886|1954}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_-_cello.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_-_cello.pdf\",\n    \"description\": \"Cello solo\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello, 2 Violins and Viola (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''[[Breitkopf & Härtels Kammermusik-Bibliothek]]'' Nr.1601<br/>{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig|||601|12581a-b}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_violin1.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_violin1.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello, 2 Violins and Viola (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''[[Breitkopf & Härtels Kammermusik-Bibliothek]]'' Nr.1601<br/>{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig|||601|12581a-b}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_violin2.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_violin2.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello, 2 Violins and Viola (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''[[Breitkopf & Härtels Kammermusik-Bibliothek]]'' Nr.1601<br/>{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig|||601|12581a-b}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_viola.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_(Franchomme)_-_Etude_No7_Op25_Cello_e_2Vln_Vla_-_viola.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello, 2 Violins and Viola (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''[[Breitkopf & Härtels Kammermusik-Bibliothek]]'' Nr.1601<br/>{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig|||601|12581a-b}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_-_Etude_Op25_No7_for_Cello_and_Piano_(Franchomme)_score.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_-_Etude_Op25_No7_for_Cello_and_Piano_(Franchomme)_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig||||12581a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_-_Etude_Op25_No7_for_Cello_and_Piano_(Franchomme)_cello.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_-_Etude_Op25_No7_for_Cello_and_Piano_(Franchomme)_cello.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig||||12581a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_-_Etude_No.7_Op25_(Franchomme)_for_Cello_and_Piano.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_-_Etude_No.7_Op25_(Franchomme)_for_Cello_and_Piano.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|J. Meissonnier||Paris||||C.M.11,020}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"C.M. is a plate prefix used by [[J. Meissonnier]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopinetudepiano.pdf\",\n    \"file_name\": \"PMLP1970-chopinetudepiano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|J. Meissonnier||Paris||||C.M.11,020}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"C.M. is a plate prefix used by [[J. Meissonnier]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-chopinetudecello.pdf\",\n    \"file_name\": \"PMLP1970-chopinetudecello.pdf\",\n    \"description\": \"Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (Franchomme)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|J. Meissonnier||Paris||||C.M.11,020}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Auguste|Franchomme|1808|1884}}\",\n    \"misc_notes\": \"C.M. is a plate prefix used by [[J. Meissonnier]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-album_of_6_pices_imc_cello_pf_1.pdf\",\n    \"file_name\": \"PMLP1970-album_of_6_pices_imc_cello_pf_1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (Glazunov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{NoPubID}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Glazunov|1865|1936}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Chopin_Etude_Op.25_No.7_Cello-piano.pdf\",\n    \"file_name\": \"Chopin Etude Op.25 No.7 Cello-piano.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (de Swert)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott|B. Schott's Söhne|Mainz|n.d.[ca.1878]|||23236}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jules de|Swert|1843|1891}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Chopin_Cello.pdf\",\n    \"file_name\": \"PMLP01970-Chopin_Cello.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|c#}} (No.7) / For Cello and Piano (Tarnowski)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig|{{HMB|1874|137}}|1874||13711}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"L. Tarnowski\",\n    \"arranger\": \"{{LinkArr|Władysław|Tarnowski|1836|1878}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_EtudeOp25No8_Dounis_Piano.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_EtudeOp25No8_Dounis_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|Db}} (No.8) / For Violin and Piano (Dounis)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Mills||New York|1946|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Demetrius Constantine|Dounis|1886|1954}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-Chopin_EtudeOp25No8_Dounis_Violin.pdf\",\n    \"file_name\": \"PMLP1970-Chopin_EtudeOp25No8_Dounis_Violin.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|Db}} (No.8) / For Violin and Piano (Dounis)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Mills||New York|1946|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Demetrius Constantine|Dounis|1886|1954}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.29814.a139-39087032390892score.pdf\",\n    \"file_name\": \"SIBLEY1802.29814.a139-39087032390892score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|Db}} (No.8) / For 2 Pianos (Sutro)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|John Church Co. ||Cincinnati|1928|||19198-6}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ottilie|Sutro|1872|1970|}}\",\n    \"misc_notes\": \"Transposed to {{K|Bb}}. {{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1970-CHOPIN_Etude_op.25_n.11_pf_quartet.pdf\",\n    \"file_name\": \"PMLP1970-CHOPIN_Etude_op.25_n.11_pf_quartet.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|a}} (No.11) / For 2 Violins, Viola, Cello, Double Bass and Piano (Sauter)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Louis Sauter, 2017.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Sauter|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01970-Leo,_Gustave_-_Arrangement_-Chopin_-_Etude_Op.25_No.11_LH.pdf\",\n    \"file_name\": \"PMLP01970-Leo,_Gustave_-_Arrangement_-Chopin_-_Etude_Op.25_No.11_LH.pdf\",\n    \"description\": \"Complete Score (For the left hand)\",\n    \"section_path\": \"Arrangements and Transcriptions / Etude in {{K|a}} (No.11) / For Piano (Leo)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bessel|B. Bessel & Co.|Petersburg|{{HMB|1888|547}}|1888||1711}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gustave|Leo}} ({{fl}}1888)\",\n    \"misc_notes\": \"Dedicated to {{LinkName|Sophie|Menter}} (1846–1918)\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/chopin-etude-ocean.gladmusic",
+    "input": "sources/chopin-etude-ocean/chopin-etude-ocean.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 1,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 2,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 3,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 4,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 5,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 6,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 7,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 8,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 9,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 10,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 11,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 12,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 13,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 14,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 15,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 16,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 17,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 18,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 19,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 20,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 21,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 22,
+        "what": "note velocity clamped to 0–1"
+      },
+      { "kind": "dropped", "part": "24", "measure": 22, "what": "non-arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 23,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 24,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 25,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 26,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 27,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 28,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 29,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 30,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 31,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 32,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 33,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 34,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 35,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 36,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 37,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 38,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 39,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 40,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 41,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 42,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 43,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 44,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 45,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 46,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 47,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 48,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 49,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 50,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 51,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 52,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 53,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 54,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 55,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 56,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 57,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 58,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 59,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 60,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 61,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 62,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 63,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 64,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 65,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 66,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 67,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 68,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 69,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 70,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 71,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 72,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 73,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 74,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 75,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 76,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 77,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 78,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 79,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 80,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 81,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 82,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 83,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 7,
+        "what": "overfull measure lengthened to 300 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 53,
+        "what": "overfull measure lengthened to 300 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 54,
+        "what": "overfull measure lengthened to 204 ticks to keep its notes"
+      },
+      { "kind": "approximated", "part": "24", "measure": 1, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 1,
+        "what": "underfull voice padded with rests"
+      },
+      { "kind": "approximated", "part": "24", "measure": 2, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 2,
+        "what": "underfull voice padded with rests"
+      },
+      { "kind": "approximated", "part": "24", "measure": 3, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      { "kind": "approximated", "part": "24", "measure": 4, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      { "kind": "approximated", "part": "24", "measure": 5, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      { "kind": "approximated", "part": "24", "measure": 6, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      { "kind": "approximated", "part": "24", "measure": 7, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 7,
+        "what": "underfull voice padded with rests"
+      },
+      { "kind": "approximated", "part": "24", "measure": 8, "what": "voice gap filled with rests" },
+      { "kind": "approximated", "part": "24", "measure": 9, "what": "voice gap filled with rests" },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 10,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 10,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 13,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 15,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 15,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 19,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 24,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 24,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 26,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 29,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 29,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 30,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 30,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 32,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 32,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 33,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 33,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 34,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 37,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 41,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 41,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 42,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 43,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 44,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 46,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 47,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 47,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 48,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 49,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 49,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 50,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 50,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 51,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 51,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 52,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 52,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 53,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 53,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 54,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 54,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 56,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 56,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 57,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 57,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 58,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 58,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 59,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 59,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 60,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 60,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 61,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 61,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 62,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 62,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 63,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 63,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 65,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 65,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 66,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 67,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 67,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 70,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 72,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 73,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 73,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 74,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 74,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 75,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 75,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 76,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 76,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 77,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 77,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 78,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 78,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 79,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 79,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 81,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 81,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 82,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 82,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 83,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 83,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 31,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 46,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "24",
+        "measure": 81,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Étude in C minor, Op.25 No.12 (Ocean) · NEEDS REVIEW",
+      "to": "Ocean Étude — Op. 25 No. 12"
+    },
+    { "field": "composer", "from": "Chopin", "to": "Frédéric Chopin" },
+    { "field": "key", "from": "Eb major", "to": "C minor", "why": "the Ocean Étude is in C minor" }
+  ]
+}

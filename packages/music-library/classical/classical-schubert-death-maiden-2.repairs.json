@@ -1,0 +1,145 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet Death and the Maiden, D.810 — II",
+  "composer": "Franz Schubert",
+  "composerDeath": "1828-11-19",
+  "firstPublicationYear": 1831,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/String_Quartet_in_D_minor,_D.810_(Schubert,_Franz)",
+      "https://imslp.org/wiki/Category:Schubert,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schubert,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "1831 – Vienna: Josef Czerny, plate 2686 (parts) Monatsbericht (1831), p.53",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1831,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl",
+    "license": "CC0",
+    "edition": "OpenScore StringQuartets; scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl; source measure ordinals 342-521 of 1445"
+  },
+  "credits": [
+    "Franz Schubert",
+    "OpenScore StringQuartets; scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl; source measure ordinals 342-521 of 1445",
+    "https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl"
+  ],
+  "sourceRecord": "String Quartet Death and the Maiden, D.810 — II\nComposer: Franz Schubert\nComposer dates: 1797-01-31 – 1828-11-19\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1831; documented publication upper bound: None\nPublication statement: 1831 – Vienna: Josef Czerny, plate 2686 (parts) Monatsbericht (1831), p.53\nDate recheck: {\"publication_year_or_upper_bound\": 1831, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/String_Quartet_in_D_minor,_D.810_(Schubert,_Franz), https://imslp.org/wiki/Category:Schubert,_Franz\n\nSTATUS: needs review — 13 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/schubert-death-maiden-2/schubert-death-maiden-2.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nSource URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl\nEdition: OpenScore StringQuartets; scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl; source measure ordinals 342-521 of 1445\nSelection: source measure ordinals 342-521 of 1445; retained measure XML verified unchanged\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 180\nMain importer report: import-report.jsonl; all 13 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 13, \"total\": 13, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 4280 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/schubert-death-maiden-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 94, \"key\": \"Bb major\", \"timeSig\": [2, 2]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Violin 1\", \"preset\": \"violin\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Violin 2\", \"preset\": \"violin\", \"pan\": 0.25}, {\"id\": \"track3\", \"name\": \"Viola\", \"preset\": \"viola\", \"pan\": 0.55}, {\"id\": \"track4\", \"name\": \"Violoncello\", \"preset\": \"cello\", \"pan\": -0.2}]\n\nPRINTED REFERENCE\nFile: IMSLP04047\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/String_Quartet_in_D_minor,_D.810_(Schubert,_Franz)\nLocal scan: sources/schubert-death-maiden-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#04047 - 6.80MB, 36 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 57409×⇩ - Emeraldimp PDF scanned by Gutenberg Emeraldimp (2007/2/22) Editor Joseph Hellmesberger Sr. (1828–1893)Eusebius Mandyczewski (1857–1929) Publisher. Info. Franz Schubert's Werke, Serie V, No.14 (pp.215-250)Leipzig: Breitkopf & Härtel, 1890. Plate F.S. 36. Reprinted New York: Dover Publications, 1965. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['4047']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:048621463X\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier1 OpenScore StringQuartets: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nDecision: chosen: CC0 at the exact repository licence; correct original work/section; retained measure XML verified unchanged\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/String_Quartet_in_D_minor,_D.810_(Schubert,_Franz)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/String_Quartet_in_D_minor,_D.810_(Schubert,_Franz)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/schubert-death-maiden-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 100,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 112,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 100,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 144,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 144,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 138,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 138,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 144,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 144,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 100,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 112,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 144,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 144,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "String Quartet Death and the Maiden, D.810 — II · NEEDS REVIEW",
+      "to": "Death and the Maiden — String Quartet No. 14, D. 810, II"
+    },
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "the variations movement of Death and the Maiden is in G minor"
+    }
+  ]
+}

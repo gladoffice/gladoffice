@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: Apache-2.0
+// A music workflow over the real MCP server, as an outside agent drives it
+// (docs/spec/music.md, Command line and MCP; Score PDF and image).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { defaultRegistry } from '../src/cli'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { tempDir } from './helpers'
+
+/** The x extent of every point in a group's SVG path data. */
+function xRange(svg: string, group: string): [number, number] {
+  const at = svg.indexOf(`class="${group}"`)
+  expect(at, group).toBeGreaterThan(0)
+  const end = svg.indexOf('</g>', at)
+  const xs = [...svg.slice(at, end).matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
+    [...m[1]!.matchAll(/(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g)].map((p) => Number(p[1])),
+  )
+  return [Math.min(...xs), Math.max(...xs)]
+}
+
+describe('mcp music workflow', () => {
+  let ctx: McpContext
+  let client: Client
+  let dir: string
+
+  beforeAll(async () => {
+    dir = tempDir()
+    ctx = createContext({
+      cwd: dir,
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    client = new Client({ name: 'test', version: '0' })
+    await client.connect(b)
+  })
+
+  afterAll(async () => {
+    await client.close()
+    disposeContext(ctx)
+  })
+
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const r = await client.callTool({ name, arguments: args })
+    const content = r.content as { type: string; text?: string }[]
+    const text = content.find((c) => c.type === 'text')?.text ?? ''
+    return { isError: r.isError === true, text, json: () => JSON.parse(text) }
+  }
+  const ok = async (name: string, args: Record<string, unknown>) => {
+    const r = await call(name, args)
+    expect(r.isError, `${name}: ${r.text}`).toBe(false)
+    return r.json()
+  }
+
+  it('mcp music workflow: write, harmonize, check, hear, engrave and exchange a song', async () => {
+    const song = join(dir, 'tune.gladmusic')
+    await ok('create_music', {
+      out: song,
+      title: 'Lantern Song',
+      key: 'D major',
+      bpm: 96,
+      chords: 'D A Bm G',
+      style: 'piano',
+    })
+    // the melody, ending on a dotted quarter, an eighth and a half note, then the words
+    const q = (pitch: number, base = 4, dots?: number) => ({
+      pitch,
+      dur: dots ? { base, dots } : { base },
+    })
+    const clip = {
+      format: 'gladmusic-clip',
+      version: 1,
+      kind: 'notes',
+      events: [
+        q(74),
+        q(76, 8),
+        q(78, 8),
+        q(81, 2),
+        q(76),
+        q(73),
+        q(69, 2),
+        q(71),
+        q(74),
+        q(78),
+        q(74),
+        q(79, 4, 1),
+        q(78, 8),
+        q(74, 2),
+      ],
+    }
+    const applied = await ok('music_apply', {
+      file: song,
+      ops: [
+        { op: 'paste', section: 'a', bar: 1, track: 'melody', clip },
+        {
+          op: 'set_lyrics',
+          section: 'a',
+          bar: 1,
+          track: 'melody',
+          text: 'Here we go a-gain to-day, sing a-long the hap-py way',
+        },
+      ],
+    })
+    expect(applied.detail.check.errors).toBe(0)
+    const read = await ok('music_read', { file: song })
+    expect(read.detail.text).toContain('D major')
+
+    const harmony = await ok('music_harmonize', { file: song, section: 'a' })
+    expect(harmony.detail.chords.map((c: { symbol: string }) => c.symbol).slice(0, 1)).toEqual([
+      'D',
+    ])
+    const check = await ok('music_check', { file: song })
+    expect(check.detail.counts.error).toBe(0)
+
+    const wav = await ok('music_render', { file: song, out: join(dir, 'tune.wav'), end: 2 })
+    expect(wav.detail.silent).toBe(false)
+    expect(readFileSync(join(dir, 'tune.wav')).subarray(0, 4).toString()).toBe('RIFF')
+
+    // the score: key signature after the clef, the dot, the stems on their heads, the words
+    await ok('music_render', { file: song, out: join(dir, 'tune.svg'), no_accompaniment: true })
+    const svg = readFileSync(join(dir, 'tune.svg'), 'utf8')
+    const clef = xRange(svg, 'vf-clef')
+    const key = xRange(svg, 'vf-keysignature')
+    expect(key[0]).toBeGreaterThan(clef[1])
+    const heads = [...svg.matchAll(/class="vf-notehead"[^>]*>((?:<path[^>]*\/>)+)<\/g>/g)]
+    // one notehead group holds its head and the augmentation dot
+    expect(heads.filter((h) => h[1]!.match(/music-glyph/g)!.length === 2)).toHaveLength(1)
+    for (const m of svg.matchAll(
+      /class="vf-stavenote"[^>]*><g class="vf-stem"[^>]*><path[^>]* d="M([\d.]+) [^"]*"\/><\/g><g class="vf-notehead"[^>]*><path[^>]* d="M([\d.]+)/g,
+    ))
+      // a stem stands on its notehead's left or right edge, never beside it
+      expect(Math.abs(Number(m[1]) - Number(m[2]))).toBeLessThan(16)
+    for (const word of ['Here', 'gain', 'hap', 'py', 'way'])
+      expect(svg).toContain(`>${word}</text>`)
+    expect(svg).toContain('>-</text>')
+    const pdf = await ok('music_render', { file: song, out: join(dir, 'tune.pdf') })
+    expect(pdf.detail.pages).toBe(1)
+    const { pdfToText } = await import('../../file-parse/src/index')
+    const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'tune.pdf'))))
+    expect(text).toContain('Lantern Song')
+    expect(text).toContain('hap')
+
+    // interchange: out and back with the notes and the words
+    for (const to of ['musicxml', 'mid', 'abc']) {
+      await ok('convert', { file: song, to })
+      const back = join(dir, `back-${to}.gladmusic`)
+      await ok('convert', { file: join(dir, `tune.${to}`), to: 'gladmusic', out: back })
+      const again = await ok('music_read', { file: back })
+      expect(again.detail.bars).toBeGreaterThanOrEqual(4)
+      if (to !== 'mid') expect(again.detail.text).toContain('hap')
+    }
+  })
+
+  it('mcp music library: a classical piece names its composer and its corrected key', async () => {
+    const found = await ok('music_library_search', { query: 'moonlight', limit: 5 })
+    const moonlight = found.detail.pieces.find(
+      (p: { id: string }) => p.id === 'classical-beethoven-moonlight-1',
+    )
+    expect(moonlight).toBeDefined()
+    expect(moonlight.key).toMatch(/C# minor|C♯ minor/)
+    const out = join(dir, 'moonlight.gladmusic')
+    await ok('music_library_open', { id: 'classical-beethoven-moonlight-1', out })
+    const doc = JSON.parse(readFileSync(out, 'utf8'))
+    expect(JSON.stringify(doc.meta)).not.toMatch(/GPT|Astra|xhigh|Claude|Opus|Sonnet/i)
+    const read = await ok('music_read', { file: out })
+    expect(read.detail.key).toBe('C# minor')
+  })
+})

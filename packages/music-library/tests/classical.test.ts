@@ -268,4 +268,46 @@ describe('classical pieces', () => {
     }
     expect(classicalStyles(catalog.styles, metas)).toEqual(catalog.styles)
   })
+
+  it('classical key corrections are listed in the record and change no notes', () => {
+    const catalog = JSON.parse(
+      readFileSync(join(PACKAGE, 'library', 'catalog.json'), 'utf8'),
+    ) as LibraryCatalog
+    const keyOf = (id: string) => catalog.pieces.find((p) => p.id === id)!.key
+    expect(keyOf('classical-beethoven-moonlight-1')).toBe('C# minor')
+    expect(keyOf('classical-beethoven-moonlight-3')).toBe('C# minor')
+    expect(keyOf('classical-chopin-prelude-20')).toBe('C minor')
+    expect(keyOf('classical-satie-gymnopedie-1')).toBe('D major')
+    const corrected = classicalMetas().filter((meta) => meta.key)
+    expect(corrected.length).toBeGreaterThan(50)
+    for (const meta of corrected) {
+      const file = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
+      const entry = (
+        JSON.parse(readFileSync(file, 'utf8')) as {
+          presentation: { field?: string; from: string; to: string; why?: string }[]
+        }
+      ).presentation.find((e) => e.field === 'key')!
+      expect(entry, meta.id).toMatchObject({ to: meta.key })
+      expect(entry.why, meta.id).toBeTruthy()
+      expect(keyOf(meta.id)).toBe(meta.key)
+    }
+    // a key the record does not list is refused
+    const moonlight = classicalMetas().find((m) => m.id === 'classical-beethoven-moonlight-1')!
+    const doc = parseMusicFile(
+      readFileSync(join(PACKAGE, 'library', 'pieces', `${moonlight.id}.gladmusic`)),
+    )
+    const listed = {
+      presentation: [
+        { field: 'key', from: 'E major', to: 'C# minor', why: 'four sharps, C# minor' },
+      ],
+    }
+    const before = { ...doc, global: { ...doc.global, key: 'E major' } }
+    const after = renameTracks(before, { ...moonlight, key: 'C# minor' }, listed)
+    expect(after.global.key).toBe('C# minor')
+    // the notes and the later bars are the source's
+    expect(after.sections).toEqual(before.sections)
+    expect(() => renameTracks(before, { ...moonlight, key: 'G# minor' }, listed)).toThrow(
+      /presentation/,
+    )
+  })
 })

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Prepare the two ready-encoding batches (owner decision 2026-10-26), then run classical.ts. */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
 import { checkScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
@@ -12,6 +12,7 @@ import {
   type ReadyEncodingReview,
 } from './classical'
 import { PACKAGE } from './names'
+import { bpmOf } from './import-core'
 
 type Batch = 'top200' | 'top500'
 interface BatchPiece {
@@ -121,6 +122,23 @@ function titleOf(work: string): string {
     .replace(/\(d(?=\d)/g, '(d. ')
 }
 
+/** Broad browsing moods from the main tempo and the mode (Classical pieces). */
+export function derivedMoods(doc: MusicDoc, key = doc.global.key): string[] {
+  const bpm = bpmOf(doc)
+  return [
+    bpm < 80 ? 'calm' : bpm >= 120 ? 'energetic' : 'flowing',
+    /minor/.test(key) ? 'reflective' : 'bright',
+  ]
+}
+
+/** The key correction an earlier run recorded, kept when the record is written again. */
+function keptKeyEntry(id: string): unknown[] {
+  const file = join(PACKAGE, 'classical', `${id}.repairs.json`)
+  if (!existsSync(file)) return []
+  const record = JSON.parse(readFileSync(file, 'utf8')) as { presentation?: { field?: string }[] }
+  return (record.presentation ?? []).filter((entry) => entry.field === 'key')
+}
+
 export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<Batch, number>> {
   const formatting = { ...(await resolveConfig(join(PACKAGE, 'package.json'))), parser: 'json' }
   const counts = { top200: 0, top500: 0 }
@@ -150,14 +168,13 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         composer: row.composer,
         description: `${row.work}. ${row.original_instrumentation}; ${row.selected_section}. From ${doc.meta.source.edition ?? 'the source encoding'} (${doc.meta.source.license}).`,
         style,
-        // No mood tags in the source lists: derive broad browsing moods from their tempo and mode.
-        moods: [
-          doc.global.bpm < 80 ? 'calm' : doc.global.bpm >= 120 ? 'energetic' : 'flowing',
-          /minor/.test(doc.global.key) ? 'reflective' : 'bright',
-        ],
+        // No mood tags in the source lists: derive broad browsing moods from their main
+        // tempo and mode (the corrected key when the meta has one).
+        moods: derivedMoods(doc, existing.get(id)?.key),
         uses: ['background', 'study'],
         loopable: false,
         from,
+        ...(existing.get(id)?.key ? { key: existing.get(id)!.key } : {}),
       }
       const sourceText = readFileSync(
         join(source, batch, row.artifacts.source_record ?? `sources/${row.id}/SOURCE.txt`),
@@ -188,6 +205,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
           ...(doc.meta.composer !== row.composer
             ? [{ field: 'composer', from: doc.meta.composer ?? null, to: row.composer }]
             : []),
+          ...keptKeyEntry(id),
         ],
       }
       for (const [file, value] of [

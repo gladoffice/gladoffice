@@ -21,6 +21,7 @@ import {
   pieceEntry,
   renameDuplicates,
   secondsOf,
+  bpmOf,
   styleEntry,
 } from '../scripts/import-core'
 
@@ -165,6 +166,22 @@ describe('import', () => {
     expect(() => styleEntry({ id: 'new-world', name: 'New', group: 'world', region: 'X' })).toThrow(
       /names no places/,
     )
+  })
+
+  it('import measures length through the tempo map and names the main tempo', () => {
+    // a slow two-bar introduction (40 BPM), then fourteen quick bars in 2/2 at 240 BPM
+    const doc = score([...tune, ...tune, ...tune, ...tune])
+    const bars = doc.sections[0]!.bars
+    bars[2] = { ...bars[2]!, tempo: 240, timeSig: [2, 2] }
+    doc.global.bpm = 40
+    // 2 bars of 4 beats at 40 BPM (12 s) and 14 bars of 4 beats at 240 BPM (14 s)
+    expect(secondsOf(doc)).toBe(26)
+    expect(bpmOf(doc)).toBe(240)
+    expect(pieceEntry(doc, meta, 0, 1)).toMatchObject({ bpm: 240, seconds: 26 })
+    // without changes: the opening tempo, to a whole number
+    const plain = score(tune)
+    plain.global.bpm = 33.000015
+    expect(bpmOf(plain)).toBe(33)
   })
 
   it('import writes files that parse and serialize to the same bytes', () => {

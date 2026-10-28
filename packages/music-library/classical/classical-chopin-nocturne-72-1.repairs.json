@@ -1,0 +1,192 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Nocturne in E minor, Op.72 No.1",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1855,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1855.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1855,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/5037212",
+    "license": "CC0",
+    "edition": "PDMX per-score 5037212",
+    "score_id": "5037212",
+    "archive_member": "./mxl/17/26/QmZjvcr2jKehXfKzwznakmHNVAdwN2zX86NGYD7DHw4Qgz.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Frédéric Chopin", "PDMX per-score 5037212", "https://musescore.com/score/5037212"],
+  "sourceRecord": "Nocturne in E minor, Op.72 No.1\nFrédéric Chopin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1849-10-17; reference: https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\nFirst musical publication / documented published-by date: 1855; reference: https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\nPublication statement: IMSLP work catalogue: 1855.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/5037212\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 5037212\",\n  \"score_id\": \"5037212\",\n  \"archive_member\": \"./mxl/17/26/QmZjvcr2jKehXfKzwznakmHNVAdwN2zX86NGYD7DHw4Qgz.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/chopin-nocturne-72-1/chopin-nocturne-72-1.mxl\nSelection: Encoded measure ordinals 1–57 of 57; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 6,\n  \"pdmx_files_inspected\": 6,\n  \"pdmx_score_ids\": [\n    \"5037212\",\n    \"3671966\",\n    \"6115539\",\n    \"6346491\",\n    \"6353246\",\n    \"6353836\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5037212\",\n  \"url\": \"https://musescore.com/score/5037212\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/17/26/QmZjvcr2jKehXfKzwznakmHNVAdwN2zX86NGYD7DHw4Qgz.mxl\",\n  \"title\": \"Chopin Nocturne in E Minor Op. 72 No. 1\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    57\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"3671966\",\n  \"url\": \"https://musescore.com/score/3671966\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/8/21/QmQgh5FieDx21wumrAaDFSzK6vANwpsT8nQkehcXwWuBDB.mxl\",\n  \"title\": \"Nocturne Op.72. No.1.\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"F.Chopin\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    57\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6115539\",\n  \"url\": \"https://musescore.com/score/6115539\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/14/48/QmWvLCpMM1Lje5Rsap3DUms2tbeqCG8cVsxHwKFC3hrsCw.mxl\",\n  \"title\": \"Chopin Nocturne in E Minor Op. 72 No. 1\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    57\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6346491\",\n  \"url\": \"https://musescore.com/score/6346491\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/16/5/QmY6mqCKaHEkaxGNsPYpUTmNATKcGFjvN8zVjmmAd5oVZo.mxl\",\n  \"title\": \"F. Chopin - Marche funèbre in C Minor Op. 72\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"2\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    76\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6353246\",\n  \"url\": \"https://musescore.com/score/6353246\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/12/0/QmU1tLBw12GvRbwMpYg2B83kEYq1Y9xpJcpn74mSkL4dpr.mxl\",\n  \"title\": \"Slavonic Dances Op.72\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Antonin Dvorak\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piccolo\",\n      \"instrument\": \"Piccolo\",\n      \"gm\": \"73\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Flute 1\",\n      \"instrument\": \"Flute\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Flute 2\",\n      \"instrument\": \"Flute\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Oboe 1\",\n      \"instrument\": \"Oboe\",\n      \"gm\": \"69\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Oboe 2\",\n      \"instrument\": \"Oboe\",\n      \"gm\": \"69\"\n    },\n    {\n      \"id\": \"P6\",\n      \"name\": \"Bassoon 1\",\n      \"instrument\": \"Bassoon\",\n      \"gm\": \"71\"\n    },\n    {\n      \"id\": \"P7\",\n      \"name\": \"Bassoon 2\",\n      \"instrument\": \"Bassoon\",\n      \"gm\": \"71\"\n    },\n    {\n      \"id\": \"P8\",\n      \"name\": \"B♭ Clarinet 1\",\n      \"instrument\": \"B♭ Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P9\",\n      \"name\": \"B♭ Clarinet 2\",\n      \"instrument\": \"B♭ Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P10\",\n      \"name\": \"B♭ Clarinet 3\",\n      \"instrument\": \"B♭ Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P11\",\n      \"name\": \"Bass Clarinet\",\n      \"instrument\": \"Bass Clarinet\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P12\",\n      \"name\": \"Alto Saxophone 1\",\n      \"instrument\": \"Alto Saxophone\",\n      \"gm\": \"66\"\n    },\n    {\n      \"id\": \"P13\",\n      \"name\": \"Alto Saxophone 2\",\n      \"instrument\": \"Alto Saxophone\",\n      \"gm\": \"66\"\n    },\n    {\n      \"id\": \"P14\",\n      \"name\": \"Tenor Saxophone\",\n      \"instrument\": \"Tenor Saxophone\",\n      \"gm\": \"67\"\n    },\n    {\n      \"id\": \"P15\",\n      \"name\": \"Baritone Saxophone\",\n      \"instrument\": \"Baritone Saxophone\",\n      \"gm\": \"68\"\n    },\n    {\n      \"id\": \"P16\",\n      \"name\": \"B♭ Trumpet 1\",\n      \"instrument\": \"B♭ Trumpet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P17\",\n      \"name\": \"B♭ Trumpet 2\",\n      \"instrument\": \"B♭ Trumpet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P18\",\n      \"name\": \"F Horn 1 &amp; 2\",\n      \"instrument\": \"Horn in F\",\n      \"gm\": \"61\"\n    },\n    {\n      \"id\": \"P19\",\n      \"name\": \"F Horn 3 &amp; 4\",\n      \"instrument\": \"Horn in F\",\n      \"gm\": \"61\"\n    },\n    {\n      \"id\": \"P20\",\n      \"name\": \"Trombone 1\",\n      \"instrument\": \"Trombone\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P21\",\n      \"name\": \"Trombone 2\",\n      \"instrument\": \"Trombone\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P22\",\n      \"name\": \"Trombone 3 &amp;\\nBass Trombone\",\n      \"instrument\": \"Trombone\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P23\",\n      \"name\": \"Euphonium\",\n      \"instrument\": \"Euphonium\",\n      \"gm\": \"59\"\n    },\n    {\n      \"id\": \"P24\",\n      \"name\": \"Tuba\",\n      \"instrument\": \"Tuba\",\n      \"gm\": \"59\"\n    },\n    {\n      \"id\": \"P25\",\n      \"name\": \"Double Bass\",\n      \"instrument\": \"Double Bass\",\n      \"gm\": \"44\"\n    },\n    {\n      \"id\": \"P26\",\n      \"name\": \"Timpani in B/F#\",\n      \"instrument\": \"Timpani\",\n      \"gm\": \"48\"\n    },\n    {\n      \"id\": \"P27\",\n      \"name\": \"Glockenspiel\",\n      \"instrument\": \"Glockenspiel\",\n      \"gm\": \"10\"\n    },\n    {\n      \"id\": \"P28\",\n      \"name\": \"Triangle\",\n      \"instrument\": \"Mute Triangle\",\n      \"gm\": \"10\"\n    },\n    {\n      \"id\": \"P29\",\n      \"name\": \"Cymbal\\nBass Drum\",\n      \"instrument\": \"Closed Hi-Hat\",\n      \"gm\": \"49\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229,\n    229\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6353836\",\n  \"url\": \"https://musescore.com/score/6353836\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/2/53/QmcXD4w2xDEomAP7y1cHEae4F65SVyYmgajHQ5djM1pTo9.mxl\",\n  \"title\": \"Transcription 1\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Antonin Dvorak\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2,\n    2\n  ],\n  \"bars\": [\n    128,\n    128\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"3\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"1\",\n      \"time\": [\n        \"3\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-Chopin_Klavierwerke_Band_1_Peters_Nocturne_Op.72_No.1_1200dpi.pdf\",\n  \"file_name\": \"PMLP02313-Chopin_Klavierwerke_Band_1_Peters_Nocturne_Op.72_No.1_1200dpi.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{ChopinScholtzEP|I|6155|1879|276-78}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-Chopin_Klavierwerke_Band_1_Peters_Nocturne_Op.72_No.1_1200dpi.pdf\",\n    \"file_name\": \"PMLP02313-Chopin_Klavierwerke_Band_1_Peters_Nocturne_Op.72_No.1_1200dpi.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|I|6155|1879|276-78}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-FChopin_Nocturne_in_E_minor,_Op.72_No.1_BH13.pdf\",\n    \"file_name\": \"PMLP02313-FChopin_Nocturne_in_E_minor,_Op.72_No.1_BH13.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|XIII|1880|XIII. 31.|88-89}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinWerkeEds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-FChopin_Nocturne_Op72_No1.pdf\",\n    \"file_name\": \"PMLP02313-FChopin_Nocturne_Op72_No1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKullakS|V: Nocturnes|1881|7290(19))}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Theodor|Kullak|1818|1882}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Chopin_-_Nocturne,_Op_72.pdf\",\n    \"file_name\": \"Chopin - Nocturne, Op 72.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinAugener|2: Nocturnes|6094|8081}}\",\n    \"image_type\": \"\",\n    \"editor\": \"{{LinkEd|Karl|Klindworth|1830|1916}}<br>{{LinkEd|Xaver|Scharwenka|1850|1924}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-Chopin_Nocturnes_Schirmer_Mikuli_Op_72.pdf\",\n    \"file_name\": \"PMLP02313-Chopin_Nocturnes_Schirmer_Mikuli_Op_72.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|4|1894|11068|93-96}}<br>''Reissue'' — 1934. Plate 36378.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli}} (1819-1897)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-FChopin_Nocturne,_Op.72_No.1_Joseffy.pdf\",\n    \"file_name\": \"PMLP02313-FChopin_Nocturne,_Op.72_No.1_Joseffy.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinJoseffyEd|4: Nocturnes (LMC 30)|1915|25438|93-96}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Rafael|Joseffy}} (1852-1915)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-Chopin_-_Opus_72_no_1_(Cortot).pdf\",\n    \"file_name\": \"PMLP02313-Chopin_-_Opus_72_no_1_(Cortot).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Maurice Senart||Paris|n.d.(ca.1916-22)|||E.M.S. 5143}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Cortot}} (1877-1962)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02313-chopin_nocturne_op72no1.pdf\",\n    \"file_name\": \"PMLP02313-chopin_nocturne_op72no1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|VII: Nocturnes|238|1951}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinPWMeds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-Chopin_Nocturn_in_e_WN23.pdf\",\n    \"file_name\": \"PMLP2313-Chopin_Nocturn_in_e_WN23.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków||1990||8864}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-chopin_leichte_klavierstucke_und_tanze_12.pdf\",\n    \"file_name\": \"PMLP2313-chopin_leichte_klavierstucke_und_tanze_12.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Frédéric Chopin: Leichte Klavierstücke und Tänze'', No.12<br>{{P|Bärenreiter||Kassel|1996|||BA 6565}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Michael|Töpel|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"This file does not include editorial fingerings.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-Chopin_Nocturne_E_minor_Op_72_No._1_(fh,pf)_-_Full_Score.pdf\",\n    \"file_name\": \"PMLP2313-Chopin_Nocturne_E_minor_Op_72_No._1_(fh,pf)_-_Full_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Horn and Piano (Walter)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Geoff Walter, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Geoff|Walter|1941|}}\",\n    \"misc_notes\": \"The film 'The Two Popes' shows Anthony Hopkins (as Pope Benedict) playing a lovely piano piece 'Bedřich Smetana Lullaby', which is actually not composed by Smetana.  Some controversy exists as to the composer, but their is a thought that there is a large similarity to Chopin's Nocturne E minor Op. 72 No. 1, which is the work here, but arranged for French horn and piano.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-Chopin_Nocturne_E_minor_Op_72_No._1_(fh,pf)_-_Piano.pdf\",\n    \"file_name\": \"PMLP2313-Chopin_Nocturne_E_minor_Op_72_No._1_(fh,pf)_-_Piano.pdf\",\n    \"description\": \"Piano\",\n    \"section_path\": \"Arrangements and Transcriptions / For Horn and Piano (Walter)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Geoff Walter, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Geoff|Walter|1941|}}\",\n    \"misc_notes\": \"The film 'The Two Popes' shows Anthony Hopkins (as Pope Benedict) playing a lovely piano piece 'Bedřich Smetana Lullaby', which is actually not composed by Smetana.  Some controversy exists as to the composer, but their is a thought that there is a large similarity to Chopin's Nocturne E minor Op. 72 No. 1, which is the work here, but arranged for French horn and piano.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-Chopin_Nocturne_E_minor_Op_72_No._1_(fh,pf)_-_Horn_in_F.pdf\",\n    \"file_name\": \"PMLP2313-Chopin_Nocturne_E_minor_Op_72_No._1_(fh,pf)_-_Horn_in_F.pdf\",\n    \"description\": \"Horn (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / For Horn and Piano (Walter)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Geoff Walter, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Geoff|Walter|1941|}}\",\n    \"misc_notes\": \"The film 'The Two Popes' shows Anthony Hopkins (as Pope Benedict) playing a lovely piano piece 'Bedřich Smetana Lullaby', which is actually not composed by Smetana.  Some controversy exists as to the composer, but their is a thought that there is a large similarity to Chopin's Nocturne E minor Op. 72 No. 1, which is the work here, but arranged for French horn and piano.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP89720-Auer_Chopin_Nocturne_op72.pdf\",\n    \"file_name\": \"PMLP89720-Auer_Chopin_Nocturne_op72.pdf\",\n    \"description\": \"Complete Score and Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin and Piano (Auer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1920||21746-48}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Auer}} (1845–1930)\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-Auer_Chopin_Nocturne_op72cs.pdf\",\n    \"file_name\": \"PMLP2313-Auer_Chopin_Nocturne_op72cs.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin and Piano (Auer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1920||21746-48}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Auer}} (1845–1930)\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-Auer_Chopin_Nocturne_op72vp.pdf\",\n    \"file_name\": \"PMLP2313-Auer_Chopin_Nocturne_op72vp.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / For Violin and Piano (Auer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1920||21746-48}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leopold|Auer}} (1845–1930)\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Nocturne_in_E_minor,_Op.72_No.1_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2313-Op.71_Chopin_Nocturne_Op.72_No.1_arranged_by_Ram%C3%B3n_Le%C3%B3n_Egea.pdf\",\n    \"file_name\": \"PMLP2313-Op.71_Chopin_Nocturne_Op.72_No.1_arranged_by_Ramón_León_Egea.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Guitar (León Egea)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Ramón León Egea, 2024.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ramón|León Egea|1975|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/chopin-nocturne-72-1.gladmusic",
+    "input": "sources/chopin-nocturne-72-1/chopin-nocturne-72-1.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 18,
+        "what": "sound dynamics 66.67 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 18,
+        "what": "sound dynamics 54.44 disagrees with mp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 27,
+        "what": "sound dynamics 66.67 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 30,
+        "what": "sound dynamics 66.67 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 31,
+        "what": "sound dynamics 66.67 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "duration 4.4 ticks disagrees with written value 4.363636363636363; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 39,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Nocturne in E minor, Op.72 No.1 · NEEDS REVIEW",
+      "to": "Nocturne in E minor, Op. 72 No. 1"
+    },
+    { "field": "composer", "from": null, "to": "Frédéric Chopin" },
+    {
+      "field": "key",
+      "from": "G major",
+      "to": "E minor",
+      "why": "the Nocturne Op. 72 No. 1 is in E minor"
+    }
+  ]
+}

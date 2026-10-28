@@ -1,0 +1,354 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No.8, K.310 — I Allegro maestoso",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1781,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "Catalogue first edition ca.1781, Paris: Mme Heina; approximate date retained.",
+    "publication_verified": true,
+    "publication_date_kind": "approximate-first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1781,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "classical-era",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/5979450",
+    "license": "CC0",
+    "edition": "PDMX per-score 5979450",
+    "score_id": "5979450",
+    "archive_member": "./mxl/16/28/QmYkwGqdPV2gFv7GS3Lv59K6pvwbH7tzEbp2uPFvzBzFzz.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "PDMX per-score 5979450",
+    "https://musescore.com/score/5979450"
+  ],
+  "sourceRecord": "Piano Sonata No.8, K.310 — I Allegro maestoso\nWolfgang Amadeus Mozart\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1791-12-05; reference: https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\nFirst musical publication / documented published-by date: 1781; reference: https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\nPublication statement: Catalogue first edition ca.1781, Paris: Mme Heina; approximate date retained.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/5979450\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 5979450\",\n  \"score_id\": \"5979450\",\n  \"archive_member\": \"./mxl/16/28/QmYkwGqdPV2gFv7GS3Lv59K6pvwbH7tzEbp2uPFvzBzFzz.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/mozart-k310/mozart-k310.mxl\nSelection: Encoded measure ordinals 1–133 of 133; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 1,\n  \"pdmx_files_inspected\": 1,\n  \"pdmx_score_ids\": [\n    \"5979450\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5979450\",\n  \"url\": \"https://musescore.com/score/5979450\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/16/28/QmYkwGqdPV2gFv7GS3Lv59K6pvwbH7tzEbp2uPFvzBzFzz.mxl\",\n  \"title\": \"Sonata No.8\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    133\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-524821-2.pdf\",\n  \"file_name\": \"PMLP1843-524821-2.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"[[3 Keyboard Sonatas, Op.5 (Mozart, Wolfgang Amadeus)|''3 Sonates por le clavecin ou le forte piano, No.2'']] (pp.10-20)<br>{{P|Götz||Mannheim|n.d.[1784]|||94}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"{{SubmissionProject}}\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-K_310_-_page_01.pdf\",\n    \"file_name\": \"PMLP1843-K_310_-_page_01.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MssAu|17|78}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-524821-2.pdf\",\n    \"file_name\": \"PMLP1843-524821-2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[3 Keyboard Sonatas, Op.5 (Mozart, Wolfgang Amadeus)|''3 Sonates por le clavecin ou le forte piano, No.2'']] (pp.10-20)<br>{{P|Götz||Mannheim|n.d.[1784]|||94}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-Mozart_-_Sonate_pour_le_Clavecin_ou_Piano-Forte_-K310-.pdf\",\n    \"file_name\": \"PMLP01843-Mozart_-_Sonate_pour_le_Clavecin_ou_Piano-Forte_-K310-.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Artaria||Vienna|n.d.(ca.1792)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Sonate_pour_Piano-Forte.pdf\",\n    \"file_name\": \"PMLP1843-Sonate_pour_Piano-Forte.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Johann André|Jean André|Offenbach|n.d.(1807)|||1947}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-Mozart_Werke_Breitkopf_Serie_20_KV310.pdf\",\n    \"file_name\": \"PMLP01843-Mozart_Werke_Breitkopf_Serie_20_KV310.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MozartComplete|XX, No.8|310|1878|78-91}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{WAMWmiscEds|XX}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Originally scanned at 300dpi grayscale, [[Image Conversion|converted to 600dpi monochrome]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Mozart_-_Piano_Sonata,_K_310.pdf\",\n    \"file_name\": \"Mozart - Piano Sonata, K 310.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LinkWork|19 Sonatas for the Piano||Mozart|Wolfgang Amadeus|0}}, ''Sonata XVI'' (pp.238-56)<br>{{P|Schirmer|G. Schirmer|New York||1893||11149}}\",\n    \"image_type\": \"\",\n    \"editor\": \"{{LinkEd|Sigmund|Lebert|1821|1884}}<br>{{LinkEd|William|Scharfenberg|1819|1895}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"editorial comments in English, German\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-93_IMSLP363246-PMLP586489-sonataalbumtwent00lebe_bw.pdf\",\n    \"file_name\": \"PMLP01843-93_IMSLP363246-PMLP586489-sonataalbumtwent00lebe_bw.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BulowLebertAlbumSch|II|22|12589|83-101}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Sigmund|Lebert|1822|1884}}<br>{{LinkEd|Richard|Epstein|1869|1919}}, revision\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-KV_310.pdf\",\n    \"file_name\": \"PMLP01843-KV_310.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Sonaten für Klavier zu zwei Händen'' (pp.111-29)<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1938)|||10817}}{{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl Adolf|Martienssen|1881|1955}}<br>{{LinkEd|Wilhelm|Weismann|1900|1980}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-HenleUrtext-1955-Mozart-Klaviersonaten-Band-I-128-Sonata-No.9-in-C-major-KV310.pdf\",\n    \"file_name\": \"PMLP1843-HenleUrtext-1955-Mozart-Klaviersonaten-Band-I-128-Sonata-No.9-in-C-major-KV310.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Klaviersonaten (Mozart, Wolfgang Amadeus)#1051816|''Klaviersonaten, Band I'']], No.9 (pp.128-45)<br>{{P|G. Henle Verlag||München-Duisburg|1955|||HN 1}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Walther|Lampe|1872|1964}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"600 dpi. ''Neue verbesserte Ausgabe'' (new revised edition) published in 1955 from 1949 plates.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-Mozart,_Wofgang_Amadeus-NMA_09_25_1_09_KV_310_scan.pdf\",\n    \"file_name\": \"PMLP01843-Mozart,_Wofgang_Amadeus-NMA_09_25_1_09_KV_310_scan.pdf\",\n    \"description\": \"Complete Score (scan)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MozartNMA|IX|25|1||4600|1986|122-37}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Wolfgang|Plath|1930|1995}}<br>{{LinkEd|Wolfgang|Rehm|1929|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{PiupianissimoScanType|scan}}<br>DME: This file is mirrored from the [[Wolfgang Amadeus Mozart: Neue Mozart-Ausgabe|Neue Mozart-Ausgabe]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-nma_196_122_137.pdf\",\n    \"file_name\": \"PMLP01843-nma_196_122_137.pdf\",\n    \"description\": \"Complete score (DME)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MozartNMA|IX|25|1||4600|1986|122-37}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Wolfgang|Plath|1930|1995}}<br>{{LinkEd|Wolfgang|Rehm|1929|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{PiupianissimoScanType|scan}}<br>DME: This file is mirrored from the [[Wolfgang Amadeus Mozart: Neue Mozart-Ausgabe|Neue Mozart-Ausgabe]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Score_1_(etc).pdf\",\n    \"file_name\": \"PMLP1843-Score_1_(etc).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://www.youtube.com/playlist?list=PLO4xN_gsnPdoTl0FBs1I8WD1D8hK7gq4e YouTube playlist]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Vl1_1_(etc).pdf\",\n    \"file_name\": \"PMLP1843-Vl1_1_(etc).pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://www.youtube.com/playlist?list=PLO4xN_gsnPdoTl0FBs1I8WD1D8hK7gq4e YouTube playlist]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Vl2_1_(etc).pdf\",\n    \"file_name\": \"PMLP1843-Vl2_1_(etc).pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://www.youtube.com/playlist?list=PLO4xN_gsnPdoTl0FBs1I8WD1D8hK7gq4e YouTube playlist]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Va_1_(etc).pdf\",\n    \"file_name\": \"PMLP1843-Va_1_(etc).pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://www.youtube.com/playlist?list=PLO4xN_gsnPdoTl0FBs1I8WD1D8hK7gq4e YouTube playlist]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Vc_1_(etc).pdf\",\n    \"file_name\": \"PMLP1843-Vc_1_(etc).pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://www.youtube.com/playlist?list=PLO4xN_gsnPdoTl0FBs1I8WD1D8hK7gq4e YouTube playlist]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Cb_1_(etc).pdf\",\n    \"file_name\": \"PMLP1843-Cb_1_(etc).pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://www.youtube.com/playlist?list=PLO4xN_gsnPdoTl0FBs1I8WD1D8hK7gq4e YouTube playlist]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Mozart_Sonate_K300d_310_a-moll.pdf\",\n    \"file_name\": \"PMLP1843-Mozart_Sonate_K300d_310_a-moll.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Besseling)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Peter Besseling, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Peter|Besseling|1953|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Mozart_Sonate_K300d_310_a-moll_Piano_I.pdf\",\n    \"file_name\": \"PMLP1843-Mozart_Sonate_K300d_310_a-moll_Piano_I.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Besseling)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Peter Besseling, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Peter|Besseling|1953|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1843-Mozart_Sonate_K300d_310_a-moll_Piano_II.pdf\",\n    \"file_name\": \"PMLP1843-Mozart_Sonate_K300d_310_a-moll_Piano_II.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Besseling)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Peter Besseling, 2014.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Peter|Besseling|1953|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-K310_1.pdf\",\n    \"file_name\": \"PMLP01843-K310_1.pdf\",\n    \"description\": \"I. Allegro maestoso - Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Bouillet)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Jean-Marc Bouillet\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean-Marc|Bouillet}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-K310_2.pdf\",\n    \"file_name\": \"PMLP01843-K310_2.pdf\",\n    \"description\": \"II. Andante cantabile con expressione - Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Bouillet)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Jean-Marc Bouillet\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean-Marc|Bouillet}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-K310_3.pdf\",\n    \"file_name\": \"PMLP01843-K310_3.pdf\",\n    \"description\": \"III. Presto - Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Bouillet)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Jean-Marc Bouillet\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean-Marc|Bouillet}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Mozart_8.pdf\",\n    \"file_name\": \"Mozart_8.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro maestoso (No.1) / For Orchestra (Tarielashvili)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Luka Tarielashvili\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Luka|Tarielashvili}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Piano_Sonata_No.8_in_A_minor,_K.310%2F300d_(Mozart,_Wolfgang_Amadeus)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01843-Andante_cantabile_para_orquesta_-_Mozart%2BRojas.pdf\",\n    \"file_name\": \"PMLP01843-Andante_cantabile_para_orquesta_-_Mozart+Rojas.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Andante cantabile (No.2) / For Orchestra (Rojas)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Pablo Fernández Rojas\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Pablo Fernández|Rojas}}\",\n    \"misc_notes\": \"Esta obra musical está protegida, gestionada y administrada por SGAE\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/mozart-k310.gladmusic",
+    "input": "sources/mozart-k310/mozart-k310.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 39
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 39
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 115
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 115
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 120
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 120
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 58,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 85,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 85,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 86,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 86,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 94,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 95,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 102,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 103,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 120,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 123,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 125,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 125,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 88,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 116,
+        "what": "colliding dyn; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Sonata No.8, K.310 — I Allegro maestoso · NEEDS REVIEW",
+      "to": "Piano Sonata No. 8, K. 310, I Allegro maestoso"
+    },
+    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" },
+    { "field": "key", "from": "C major", "to": "A minor", "why": "Sonata K. 310 is in A minor" }
+  ]
+}

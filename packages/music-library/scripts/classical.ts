@@ -12,7 +12,7 @@
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { checkScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { checkScore, parseKey, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import type { LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import { libraryFile, pieceEntry, sortStyles, type PieceMeta } from './import-core'
@@ -31,6 +31,11 @@ export interface ClassicalMeta extends PieceMeta {
   trackNames?: Record<string, string>
   /** section id → the name the library shows (presentation only, as `trackNames`) */
   sectionNames?: Record<string, string>
+  /**
+   * the opening key where the source encoding names its signature without the mode, or
+   * lost the signature (Classical pieces, Key); the notes stay as they are
+   */
+  key?: string
 }
 
 /** Only the two ready-encoding batches the owner ordered into the library before listening. */
@@ -42,18 +47,23 @@ export interface ReadyEncodingReview {
   deviations: NonNullable<MusicDoc['meta']['source']>['deviations']
 }
 
-/** A presentation change the repair record lists: a track or section shown under another name. */
+/**
+ * A presentation change the repair record lists: a track or section shown under another
+ * name, or the opening key's name (`field: "key"`, with why).
+ */
 interface Presentation {
   track?: string
   section?: string
-  from: string
+  field?: string
+  from: string | null
   to: string
+  why?: string
 }
 
 /**
- * The score with `trackNames` and `sectionNames` applied; each rename must be in the
- * record's `presentation` with the source's old name, so the record shows it is not a
- * note change.
+ * The score with `trackNames`, `sectionNames` and `key` applied; each must be in the
+ * record's `presentation` with the source's old name (and a key with why), so the record
+ * shows it is not a note change.
  */
 export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown): MusicDoc {
   const listed = (record as { presentation?: Presentation[] }).presentation ?? []
@@ -66,9 +76,21 @@ export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown
     check('track', id, doc.tracks.find((t) => t.id === id)?.name, name)
   for (const [id, name] of Object.entries(meta.sectionNames ?? {}))
     check('section', id, doc.sections.find((s) => s.id === id)?.name, name)
-  if (!meta.trackNames && !meta.sectionNames) return doc
+  if (meta.key !== undefined) {
+    if (!parseKey(meta.key)) throw new Error(`${meta.id}: unknown key "${meta.key}"`)
+    if (
+      !listed.some(
+        (e) => e.field === 'key' && e.from === doc.global.key && e.to === meta.key && e.why?.trim(),
+      )
+    )
+      throw new Error(
+        `${meta.id}: the record's presentation does not list key ${doc.global.key} → "${meta.key}" with why`,
+      )
+  }
+  if (!meta.trackNames && !meta.sectionNames && meta.key === undefined) return doc
   return {
     ...doc,
+    ...(meta.key !== undefined ? { global: { ...doc.global, key: meta.key } } : {}),
     tracks: doc.tracks.map((track) =>
       meta.trackNames?.[track.id] ? { ...track, name: meta.trackNames[track.id]! } : track,
     ),
