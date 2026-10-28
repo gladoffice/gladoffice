@@ -67,6 +67,7 @@ export function editKey(sectionEnd: number, kind: HfKind, variant: HfView): stri
   return variant === 'default' ? `${sectionEnd}:${kind}` : `${sectionEnd}:${kind}:${variant}`
 }
 
+/** @alias the same key, read as "own part deleted" */
 export const linkKey = editKey
 
 export function parseEditKey(key: string): {

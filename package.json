@@ -24,6 +24,7 @@
     "check:theme-colors": "node tools/check-theme-colors.mjs",
     "check:artboard-css": "node packages/artboard/tools/build-css.mjs --check",
     "check:english-comments": "node tools/check-english-comments.mjs",
+    "check:dead-code": "knip --no-progress",
     "stylepick:vocabulary": "bun packages/stylepick/tools/vocabulary.ts",
     "check:skill-version": "node tools/check-skill-version.mjs",
     "lint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
