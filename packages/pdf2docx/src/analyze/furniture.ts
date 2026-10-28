@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 /**
  * Page furniture detection (P6) — document-level pass over the EXTRACTED
  * pages, before per-page analysis. PDF pages repeat the source document's
@@ -12,7 +13,8 @@
  *    style included) at a shared edge distance on ≥2 pages → all go.
  *
  * Text appearing at the top of only one or two pages is content, not a
- * header — the repeat threshold scales with the page count.
+ * header — the repeat threshold scales with the page count; in a two-page
+ * document a line repeated verbatim at the same spot on both pages counts.
  */
 import type { PdfChar } from '../ir'
 import { groupIntoLines, isSpaceCode } from './lines'
@@ -271,7 +273,11 @@ export function detectFurniture(
     }
   }
 
-  const repeatMin = Math.max(REPEAT_MIN_PAGES, Math.ceil(REPEAT_RATIO * textPages.length))
+  // a two-page document repeats its header on both pages: every page is enough there
+  const repeatMin = Math.min(
+    textPages.length,
+    Math.max(REPEAT_MIN_PAGES, Math.ceil(REPEAT_RATIO * textPages.length)),
+  )
   const firstTextPage = textPages[0]!.at
   for (const [bandName, band] of [
     ['top', top],
