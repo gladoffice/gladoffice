@@ -560,6 +560,9 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
     the picture's header (PNG, JPEG, WebP, GIF); vector and generated pictures are
     skipped.
+- **One page.** With `page`, only that page's findings are listed (the validator's
+  findings of other pages too stay out) and the overlay is that page, drawn even when it
+  has no findings (`design check with a page keeps to that page and draws its overlay`).
 - **Overlay.** In the app each listed page with findings (at most 4) is drawn as
   `render` draws it, with rulers, and every finding boxed and numbered in its
   severity's colour (error red, warn orange, info blue), returned as tool-result

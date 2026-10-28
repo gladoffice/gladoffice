@@ -251,7 +251,10 @@ function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     ...(only === undefined ? {} : { pages: [only] }),
   })
   const drafts = [
-    ...checkDesign(doc),
+    // with a page, the validator's findings of other pages stay out
+    ...checkDesign(doc).filter(
+      (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
+    ),
     ...issues.map((i) => ({
       code: i.check,
       level: i.severity === 'warn' ? ('warning' as const) : i.severity,
@@ -269,7 +272,11 @@ function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     const out = outputDirectory(dir, ctx)
     mkdirSync(out, { recursive: true })
     const stem = basename(path).replace(/\.[^.]+$/, '')
-    const pages = [...new Set(issues.map((i) => i.page))].sort((a, b) => a - b).slice(0, 4)
+    // the page asked for is drawn even without findings
+    const pages =
+      only !== undefined
+        ? [only]
+        : [...new Set(issues.map((i) => i.page))].sort((a, b) => a - b).slice(0, 4)
     const files = pages.map((page) => {
       // each file checked itself: a link already at that name may point out of the roots
       const target = assertAllowed(join(out, `${stem}-check-p${page}.png`), ctx.env, 'write')

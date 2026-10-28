@@ -374,6 +374,22 @@ describe('gladoffice design', () => {
     expect(one.json().detail.files).toBeUndefined()
   })
 
+  it('design check with a page keeps to that page and draws its overlay', async () => {
+    const dir = tempDir()
+    const file = await blank(dir, '1920x1080')
+    const added = await apply(file, [
+      { op: 'addPage' },
+      { op: 'addElement', page: 0, element: { type: 'text', text: 'Hi', fontFamily: 'Segoe UI' } },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const all = (await run(['design', 'check', file, '--json'])).json().detail
+    expect(all.issues.some((i: { path: string }) => i.path === 'page 0')).toBe(true)
+    const overlay = join(dir, 'overlay')
+    const one = (await run(['design', 'check', file, '--page', '1', '--overlay', overlay, '--json'])).json().detail
+    expect(one.issues.filter((i: { path: string }) => i.path === 'page 0')).toEqual([])
+    expect(one.files).toEqual([{ page: 1, path: join(overlay, 'poster-check-p1.png') }])
+  })
+
   it('design check never writes an overlay through a link out of the allowed roots', async () => {
     const root = tempDir()
     const outside = join(tempDir(), 'sentinel.txt')
