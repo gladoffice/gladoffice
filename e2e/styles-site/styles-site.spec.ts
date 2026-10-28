@@ -43,10 +43,7 @@ test('a template card links to the app with the template and the page language',
   await page.goto('/ja/woodcut')
   const card = page.locator('.template-use').first()
   const id = await card.getAttribute('data-template')
-  await expect(card).toHaveAttribute(
-    'href',
-    `https://gladoffice.com/new?template=${id}&lang=ja`,
-  )
+  await expect(card).toHaveAttribute('href', `https://gladoffice.com/new?template=${id}&lang=ja`)
   await expect(card).toHaveAttribute('target', '_blank')
   await expect(card).toHaveAttribute('rel', 'noopener noreferrer')
   await expect(page.locator('.template-preview').first()).toHaveAttribute(
@@ -77,7 +74,9 @@ test("the theme toggle switches the style's light and dark colours", async ({ pa
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/vaporwave')
   const ground = () =>
-    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--s-ground').trim())
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--s-ground').trim(),
+    )
   const light = await ground()
   await page.locator('[data-theme-toggle]').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')

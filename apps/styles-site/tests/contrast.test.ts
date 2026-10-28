@@ -12,7 +12,10 @@ it('style text colours meet contrast in both schemes', () => {
     for (const set of [readable(d.palette.light), readable(d.palette.dark)]) {
       for (const role of ['text', 'muted']) {
         expect(contrast(set[role]!, set.ground!), `${id} ${role}`).toBeGreaterThanOrEqual(4.5)
-        expect(contrast(set[role]!, set.surface!), `${id} ${role} on surface`).toBeGreaterThanOrEqual(4.4)
+        expect(
+          contrast(set[role]!, set.surface!),
+          `${id} ${role} on surface`,
+        ).toBeGreaterThanOrEqual(4.4)
       }
       for (const role of ['primary', 'accent'])
         expect(contrast(set[role]!, set.ground!), `${id} ${role}`).toBeGreaterThanOrEqual(3)

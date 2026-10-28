@@ -11,6 +11,7 @@
  * when set, else its own dev server on port 4264.
  *   node scripts/render.mjs [--only id,id] [--limit n] [--skip-thumbs] [--skip-previews]
  */
+/* global window, createImageBitmap, OffscreenCanvas -- code run inside the render page */
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -42,7 +43,9 @@ const heroes = pickHeroes(
   readStyles().map((s) => s.id),
   catalog,
 )
-const heroRenders = new Set([...heroes.values()].filter((h) => h.kind === 'render').map((h) => h.id))
+const heroRenders = new Set(
+  [...heroes.values()].filter((h) => h.kind === 'render').map((h) => h.id),
+)
 const sites = new Set([...heroes.values()].filter((h) => h.kind === 'site').map((h) => h.id))
 
 const manifestPath = join(CACHE, 'renders.json')
@@ -52,7 +55,8 @@ const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 0)
 for (const dir of ['thumbs', 'heroes', 'previews']) mkdirSync(join(CACHE, dir), { recursive: true })
 
 const sourceOf = (id) => readFileSync(join(TEMPLATES, 'templates', `${id}.json`))
-const hashOf = (bytes) => createHash('sha256').update(String(VERSION)).update(bytes).digest('hex').slice(0, 16)
+const hashOf = (bytes) =>
+  createHash('sha256').update(String(VERSION)).update(bytes).digest('hex').slice(0, 16)
 
 /** jobs whose output is missing or older than the template */
 const jobs = []
@@ -106,7 +110,7 @@ try {
     const open = async () => {
       if (page !== first) await page.close().catch(() => undefined)
       page = await context.newPage()
-      await page.goto(new URL('render.html', base).href)
+      await page.goto(new URL('render.html', base).href, { timeout: 300_000 })
       await page.waitForFunction(() => typeof window.__renderPage === 'function', null, {
         timeout: 120_000,
       })
@@ -142,7 +146,11 @@ async function shot(page, id, box, kind) {
   const height = Math.ceil(t.height)
   await page.setViewportSize({ width, height })
   await page.evaluate(([tpl]) => window.__renderPage(tpl, 0), [t])
-  const jpeg = await page.screenshot({ type: 'jpeg', quality: 92, clip: { x: 0, y: 0, width, height } })
+  const jpeg = await page.screenshot({
+    type: 'jpeg',
+    quality: 92,
+    clip: { x: 0, y: 0, width, height },
+  })
   const scale = Math.min(box.width / width, box.height / height, 1)
   const webp = await page.evaluate(
     async ([b64, w, h, q]) => {
@@ -157,12 +165,16 @@ async function shot(page, id, box, kind) {
       const blob = await canvas.convertToBlob({ type: 'image/webp', quality: q })
       const buf = new Uint8Array(await blob.arrayBuffer())
       let s = ''
-      for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+      for (let i = 0; i < buf.length; i += 0x8000)
+        s += String.fromCharCode(...buf.subarray(i, i + 0x8000))
       return btoa(s)
     },
     [jpeg.toString('base64'), Math.round(width * scale), Math.round(height * scale), QUALITY],
   )
-  writeFileSync(join(CACHE, kind === 'thumb' ? 'thumbs' : 'heroes', `${id}.webp`), Buffer.from(webp, 'base64'))
+  writeFileSync(
+    join(CACHE, kind === 'thumb' ? 'thumbs' : 'heroes', `${id}.webp`),
+    Buffer.from(webp, 'base64'),
+  )
 }
 
 /**

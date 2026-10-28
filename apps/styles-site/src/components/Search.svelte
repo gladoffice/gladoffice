@@ -33,10 +33,10 @@
   const results = $derived(query.trim() ? matches(entries, fold(query)).slice(0, 12) : [])
   const count = $derived(
     query.trim()
-      ? (new Intl.PluralRules(lang).select(results.length) === 'one' ? strings.one : strings.other).replace(
-          '{count}',
-          String(results.length),
-        )
+      ? (new Intl.PluralRules(lang).select(results.length) === 'one'
+          ? strings.one
+          : strings.other
+        ).replace('{count}', String(results.length))
       : '',
   )
 

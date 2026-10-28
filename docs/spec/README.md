@@ -31,6 +31,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building            |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                            |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                             |
+| [styles-site.md](styles-site.md)               | styles.gladoffice.com: a page per visual style, templates, live previews |
 
 ## Strategy: new shell, same engines
 

@@ -16,7 +16,8 @@ import { SITE_LANGS, type Design, type SiteData, type SiteLang, type Style } fro
 import { isLoud, variantOf } from './variant'
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
-const readIf = <T>(path: string): T | undefined => (existsSync(path) ? readJson<T>(path) : undefined)
+const readIf = <T>(path: string): T | undefined =>
+  existsSync(path) ? readJson<T>(path) : undefined
 
 /** `zh-TW` from a source's `zh` when it has none of its own */
 function inLang(source: Partial<Record<string, string>> | undefined, lang: SiteLang) {
@@ -112,7 +113,9 @@ export async function buildSiteData(): Promise<SiteData> {
     uses: Named[]
   }>(join(STYLEPICK, 'data', 'taxonomy.json'))
   const subcategory = new Map<string, Named>(
-    taxonomy.categories.flatMap((c) => c.children.map((k): [string, Named] => [`${c.id}/${k.id}`, k])),
+    taxonomy.categories.flatMap((c) =>
+      c.children.map((k): [string, Named] => [`${c.id}/${k.id}`, k]),
+    ),
   )
   const eras = new Map(taxonomy.eras.map((e) => [e.id, e]))
   const uses = new Map(taxonomy.uses.map((u) => [u.id, u]))
@@ -147,7 +150,9 @@ export async function buildSiteData(): Promise<SiteData> {
       const name =
         translated(namesOf(t.category, lang)[t.id]) ??
         translated(t.i18n?.[lang]?.name) ??
-        (lang === 'zh-TW' ? translated(t.i18n?.zh?.name) && toTraditional(t.i18n!.zh!.name!) : undefined)
+        (lang === 'zh-TW'
+          ? translated(t.i18n?.zh?.name) && toTraditional(t.i18n!.zh!.name!)
+          : undefined)
       if (name && name !== t.name) names[lang] = name
     }
     templates[t.id] = {
@@ -166,8 +171,9 @@ export async function buildSiteData(): Promise<SiteData> {
     const dictionary =
       lang === 'en'
         ? {}
-        : ((await import(join(REPO, 'packages', 'artboard', 'src', 'i18n', 'locales', `${lang}.ts`)))
-            .default as Record<string, string>)
+        : ((
+            await import(join(REPO, 'packages', 'artboard', 'src', 'i18n', 'locales', `${lang}.ts`))
+          ).default as Record<string, string>)
     categoryLabels[lang] = Object.fromEntries(
       TEMPLATE_CATEGORIES.map((c) => [c.id, dictionary[c.label] ?? c.label]),
     )

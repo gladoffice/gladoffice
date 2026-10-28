@@ -39,5 +39,10 @@ export function entryOf(
   english: readonly string[],
 ): Entry {
   const second = terms[0] ?? (english[0] !== name ? english[0] : '') ?? ''
-  return [id, name, fold([name, ...terms, ...english, id.replace(/-/g, ' ')].join(' | ')), second ?? '']
+  return [
+    id,
+    name,
+    fold([name, ...terms, ...english, id.replace(/-/g, ' ')].join(' | ')),
+    second ?? '',
+  ]
 }

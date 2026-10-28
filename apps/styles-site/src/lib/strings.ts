@@ -12,9 +12,7 @@ export function stringsFor(lang: SiteLang): Strings {
 
 /** `{name}` placeholders filled in */
 export const fill = (text: string, values: Record<string, string | number>) =>
-  text.replace(/\{(\w+)\}/g, (all, key: string) =>
-    key in values ? String(values[key]) : all,
-  )
+  text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all))
 
 /** A count with the language's plural form: `<key>_one` or `<key>_other`. */
 export function plural(

@@ -24,6 +24,11 @@ export default tseslint.config(
       'packages/xlsx-wasm/results/**',
       'packages/xlsx-wasm/.tools/**',
       '**/coverage/**',
+      // the style site's generated types, renders and output (docs/spec/styles-site.md)
+      'apps/styles-site/.astro/**',
+      'apps/styles-site/.cache/**',
+      'dist-styles/**',
+      'dist-styles-thumb/**',
       '**/test-results/**',
       '**/playwright-report/**',
       'scripts/drivers/**',

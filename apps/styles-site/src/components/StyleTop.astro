@@ -114,6 +114,23 @@ const words = name.split(/\s+/)
     )
   }
 
+  {
+    !hero && style.pictures.length > 0 && (
+      <figure class="top-preview still">
+        <span class="poster">
+          <img
+            src={pictureUrl((style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0]!).name)}
+            alt={caption[(style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0]!).theme]}
+            width="1200"
+            height="800"
+            decoding="async"
+            crossorigin="anonymous"
+          />
+        </span>
+      </figure>
+    )
+  }
+
   <div class="top-about">
     {style.description[lang] && <p class="top-desc">{style.description[lang]}</p>}
     <dl class="facts">

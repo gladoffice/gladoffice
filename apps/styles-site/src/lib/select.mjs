@@ -60,7 +60,9 @@ export function pickHeroes(styleIds, templates) {
   for (const style of [...styleIds].sort()) {
     const list = byStyle.get(style) ?? []
     const only = ONLY_CATEGORY[style]
-    const sites = only ? [] : list.filter((t) => SITE_CATEGORIES.includes(t.category)).sort(order(style))
+    const sites = only
+      ? []
+      : list.filter((t) => SITE_CATEGORIES.includes(t.category)).sort(order(style))
     const site = sites.find((t) => !used.has(t.id)) ?? sites[0]
     if (site) {
       used.add(site.id)

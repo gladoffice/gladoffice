@@ -34,7 +34,11 @@ const hreflang = (lang: string) => (lang === 'zh' ? 'zh-Hans' : lang === 'zh-TW'
 const sample = () => {
   const seen = new Set<string>()
   const out = [data!.styles[0]!, data!.styles.at(-1)!]
-  for (const s of data!.styles) if (!seen.has(s.variant)) seen.add(s.variant) && out.push(s)
+  for (const s of data!.styles)
+    if (!seen.has(s.variant)) {
+      seen.add(s.variant)
+      out.push(s)
+    }
   return out
 }
 
@@ -44,7 +48,8 @@ describe.skipIf(!full)('the built style site', () => {
     for (const lang of SITE_LANGS) {
       expect(have.has(pageFile(lang)), lang).toBe(true)
       expect(have.has(`${lang === 'en' ? '' : `${lang}/`}404.html`), lang).toBe(true)
-      for (const s of data!.styles) expect(have.has(pageFile(lang, s.id)), `${lang} ${s.id}`).toBe(true)
+      for (const s of data!.styles)
+        expect(have.has(pageFile(lang, s.id)), `${lang} ${s.id}`).toBe(true)
     }
   })
 
@@ -55,8 +60,14 @@ describe.skipIf(!full)('the built style site', () => {
         const where = `${lang} ${style ?? 'home'}`
         expect(html, where).toMatch(/<title>[^<]{3,}<\/title>/)
         expect(html, where).toMatch(/<meta name="description" content="[^"]{20,}"/)
-        const path = style ? `${lang === 'en' ? '' : `${lang}/`}${style}` : lang === 'en' ? '' : `${lang}/`
-        expect(html, where).toContain(`<link rel="canonical" href="https://styles.gladoffice.com/${path}"`)
+        const path = style
+          ? `${lang === 'en' ? '' : `${lang}/`}${style}`
+          : lang === 'en'
+            ? ''
+            : `${lang}/`
+        expect(html, where).toContain(
+          `<link rel="canonical" href="https://styles.gladoffice.com/${path}"`,
+        )
         for (const other of SITE_LANGS)
           expect(html, `${where} → ${other}`).toContain(`hreflang="${hreflang(other)}"`)
         expect(html, where).toContain('hreflang="x-default"')
@@ -117,7 +128,9 @@ describe.skipIf(!full)('the built style site', () => {
       expect(html, s.id).toMatch(/<link rel="stylesheet" href="\/f\/[a-z0-9-]+\.css"/)
     }
     const css = read(files.find((f) => /^f\/.*\.css$/.test(f))!)
-    expect(css).toMatch(/@font-face\{font-family:"[^"]+";[^}]*src:url\("https:\/\/font0\.gladoffice\.com\//)
+    expect(css).toMatch(
+      /@font-face\{font-family:"[^"]+";[^}]*src:url\("https:\/\/font0\.gladoffice\.com\//,
+    )
   })
 
   it('the CSP allows the inline scripts by hash', () => {

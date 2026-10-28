@@ -36,7 +36,10 @@ const OUT = join(REPO, 'dist-styles')
 const THUMB_OUT = join(REPO, 'dist-styles-thumb')
 const env = (name, fallback) => process.env[name]?.trim() || fallback
 const slash = (url) => (url.endsWith('/') ? url : `${url}/`)
-const PICTURE_SITES = env('GLADOFFICE_IMAGES_URL', 'https://img0.gladoffice.com/,https://img1.gladoffice.com/')
+const PICTURE_SITES = env(
+  'GLADOFFICE_IMAGES_URL',
+  'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
+)
   .split(',')
   .map((s) => slash(s.trim()))
 const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
@@ -150,7 +153,9 @@ for (const file of htmlFiles) {
   for (const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g))
     if (match[1]) hashes.add(`'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`)
 }
-const origins = (urls) => [...new Set(urls.map((u) => new URL(u, 'https://styles.invalid/').origin))]
+const origins = (urls) => [
+  ...new Set(urls.map((u) => new URL(u, 'https://styles.invalid/').origin)),
+]
 const pictureOrigins = origins(PICTURE_SITES).filter((o) => o !== 'https://styles.invalid')
 const fontOrigin = origins([FONTS_URL]).filter((o) => o !== 'https://styles.invalid')
 const thumbOrigin = THUMBS_SITE ? origins([THUMBS_SITE]) : []
@@ -171,9 +176,9 @@ const previewCsp = [
   "default-src 'none'",
   "script-src 'unsafe-inline'",
   "style-src 'unsafe-inline'",
-  `img-src data: blob: ${pictureOrigins.join(' ')}`,
-  `media-src data: blob: ${pictureOrigins.join(' ')}`,
-  `font-src data: ${fontOrigin.join(' ')}`,
+  `img-src 'self' data: blob: ${pictureOrigins.join(' ')}`,
+  `media-src 'self' data: blob: ${pictureOrigins.join(' ')}`,
+  `font-src 'self' data: ${fontOrigin.join(' ')}`,
   "frame-ancestors 'self'",
 ].join('; ')
 writeFileSync(
@@ -198,5 +203,9 @@ console.log(
   `dist-styles: ${files} files; ${previews} previews (${mb(previewBytes)}), heroes ${mb(heroBytes)}; ` +
     `${thumbs} thumbnails (${mb(thumbBytes)}) in ${relative(REPO, thumbDir)}`,
 )
-if (missing.length) console.warn(`${missing.length} renders missing, e.g. ${missing.slice(0, 3).join(', ')}`)
-if (files > 20000) console.warn(`dist-styles has ${files} files, over Cloudflare Pages' 20,000: set GLADOFFICE_STYLES_THUMBS_URL`)
+if (missing.length)
+  console.warn(`${missing.length} renders missing, e.g. ${missing.slice(0, 3).join(', ')}`)
+if (files > 20000)
+  console.warn(
+    `dist-styles has ${files} files, over Cloudflare Pages' 20,000: set GLADOFFICE_STYLES_THUMBS_URL`,
+  )

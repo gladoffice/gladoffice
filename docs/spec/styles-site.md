@@ -99,18 +99,18 @@ behaviour on every page; the top of the page (title, description, pictures and p
 takes one of ten compositions, chosen from the style's family and temperament
 (`variantOf`, `apps/styles-site/src/lib/variant.ts`):
 
-| Variant     | Families (taxonomy top level)               | What it is                                                                                         |
-| ----------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `gallery`   | art movements, painting                     | A gallery wall: the pictures hung large in the style's frame, the name as a wall label             |
-| `editorial` | literature and mood                         | A book spread: a narrow measure with a drop cap, the pictures as plates with captions              |
-| `poster`    | printmaking                                 | A print: the name huge over the landscape, overprinted in the accent                               |
-| `contact`   | photography                                 | A contact sheet: the landscape full-bleed under the name, the other frames as a strip              |
-| `panels`    | animation, comics and games                 | Comic panels: thick outlines, offset shadows, the name in a caption box                            |
-| `specimen`  | graphic design, architecture and interiors  | A type specimen: the heading face at display size, the colours as a labelled specimen table        |
-| `screen`    | digital and internet                        | A dense screen: a tight grid of panels, data labels, the preview as the main window                |
-| `collage`   | aesthetics and subcultures                  | A zine collage: pictures cut and rotated like stickers, the name torn across                       |
-| `notebook`  | drawing, crafts and folk                    | A field notebook: pictures taped on, the style's drawn line as rules, handwritten-scale notes       |
-| `folio`     | professions                                 | A folio: a calm split with labelled fields, like a brief                                           |
+| Variant     | Families (taxonomy top level)              | What it is                                                                                    |
+| ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `gallery`   | art movements, painting                    | A gallery wall: the pictures hung large in the style's frame, the name as a wall label        |
+| `editorial` | literature and mood                        | A book spread: a narrow measure with a drop cap, the pictures as plates with captions         |
+| `poster`    | printmaking                                | A print: the name huge over the landscape, overprinted in the accent                          |
+| `contact`   | photography                                | A contact sheet: the landscape full-bleed under the name, the other frames as a strip         |
+| `panels`    | animation, comics and games                | Comic panels: thick outlines, offset shadows, the name in a caption box                       |
+| `specimen`  | graphic design, architecture and interiors | A type specimen: the heading face at display size, the colours as a labelled specimen table   |
+| `screen`    | digital and internet                       | A dense screen: a tight grid of panels, data labels, the preview as the main window           |
+| `collage`   | aesthetics and subcultures                 | A zine collage: pictures cut and rotated like stickers, the name torn across                  |
+| `notebook`  | drawing, crafts and folk                   | A field notebook: pictures taped on, the style's drawn line as rules, handwritten-scale notes |
+| `folio`     | professions                                | A folio: a calm split with labelled fields, like a brief                                      |
 
 A style whose temperament is loud (high energy, boldness or intensity) takes the louder
 arrangement of its variant (bigger type, pictures overlapping); a quiet one the calmer.

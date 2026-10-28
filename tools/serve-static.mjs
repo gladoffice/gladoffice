@@ -19,7 +19,9 @@ import { extname, resolve, sep } from 'node:path'
 import { headersForPath, staticHeadersFile } from '../apps/web/config/static-headers.ts'
 
 const pages = process.argv.includes('--pages')
-const [directory = 'dist-tmpl', port = '4175'] = process.argv.slice(2).filter((a) => a !== '--pages')
+const [directory = 'dist-tmpl', port = '4175'] = process.argv
+  .slice(2)
+  .filter((a) => a !== '--pages')
 const root = resolve(directory)
 const rules = staticHeadersFile(resolve(root, '_headers'))
 const types = {

@@ -23,9 +23,9 @@ it('the hero is the website that lists the style earliest, else a poster or anot
   expect(heroes.get('gig-poster')).toEqual({ kind: 'render', id: 'poster' })
   expect(heroes.has('none')).toBe(false)
   // no website: the first template of the fallback categories
-  expect(pickHeroes(['x'], [t('d', 'presentation', ['x']), t('p', 'poster', ['x'])]).get('x')).toEqual(
-    { kind: 'render', id: 'p' },
-  )
+  expect(
+    pickHeroes(['x'], [t('d', 'presentation', ['x']), t('p', 'poster', ['x'])]).get('x'),
+  ).toEqual({ kind: 'render', id: 'p' })
 })
 
 it('a website template already shown by another style is used only when none is left', () => {
