@@ -60,9 +60,9 @@ export interface TextLine {
    */
   segments: { x: number; text: string; style?: TextRunStyle; flow?: boolean }[]
 }
-export type MeasureText = (el: TextElement) => TextLine[]
+type MeasureText = (el: TextElement) => TextLine[]
 
-export interface SvgOptions {
+interface SvgOptions {
   /** line breaking as the browser lays it out; without it, only explicit line breaks wrap */
   measure?: MeasureText
   /** font files to embed as data URLs, so the SVG renders the same anywhere */

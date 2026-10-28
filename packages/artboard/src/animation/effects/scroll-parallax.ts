@@ -5,7 +5,7 @@ import { cover } from '../depth'
 import type { EffectContext, MotionEffect } from '../registry'
 
 /** the move at scroll progress `p` (0: the section enters at the bottom, 1: it leaves at the top) */
-export function parallaxOffset(p: number, ctx: EffectContext): number {
+function parallaxOffset(p: number, ctx: EffectContext): number {
   const range = Number(ctx.params.range) * (ctx.page.width / 1440)
   return -(p - 0.5) * (ctx.depth ?? 0) * Number(ctx.params.strength) * range
 }

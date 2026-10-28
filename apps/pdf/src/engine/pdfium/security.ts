@@ -16,7 +16,7 @@ export const PERMISSION = {
 } as const;
 export const ALL_PERMISSIONS = 0xfffff0fc;
 
-export interface EncryptOptions {
+interface EncryptOptions {
   /** Password needed to open the document ('' = none). */
   userPassword: string;
   /** Password that unlocks permissions; defaults to the user password. */
@@ -25,7 +25,7 @@ export interface EncryptOptions {
   permissions?: number;
 }
 
-export interface Permissions {
+interface Permissions {
   print: boolean;
   modify: boolean;
   copy: boolean;

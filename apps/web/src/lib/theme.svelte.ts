@@ -3,7 +3,7 @@ import { tick } from 'svelte'
 import { setTheme } from '../protocol'
 import { revealTheme } from './theme-reveal'
 
-export type ThemeChoice = 'light' | 'dark' | 'system'
+type ThemeChoice = 'light' | 'dark' | 'system'
 // The reader's explicit choice lives in localStorage so it applies before the
 // first paint. Until they choose, GladOffice follows the system setting.
 const themeKey = 'gladoffice-theme'

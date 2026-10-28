@@ -17,7 +17,7 @@ const hover = (id: string, rest: Partial<MotionEffect>): MotionEffect => ({
 })
 
 /** the most a hover may lift a card, page px (docs/spec/motion.md, 9.31) */
-export const LIFT_MAX = 6
+const LIFT_MAX = 6
 
 /**
  * a card rises `distance` page px (scaled by the page unit, at most 6 px), its shadow

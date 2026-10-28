@@ -1,7 +1,7 @@
 import { basename } from 'node:path'
 import type { CommandResult } from './result'
 
-export type IssueLevel = 'error' | 'warning' | 'info'
+type IssueLevel = 'error' | 'warning' | 'info'
 
 /** One finding of `sheet check` / `docs check`; `path` is the human locator, the typed fields the machine one. */
 export interface CheckIssue {
@@ -35,7 +35,7 @@ export type IssueDraft = Omit<CheckIssue, 'id'>
 /** Text an agent left behind: template keys, TODO markers, dummy text. */
 export const PLACEHOLDER = /\{\{[^}]*\}\}|\bXX+%?\b|\blorem ipsum\b|\bTBD\b|\bTODO\b|\[insert\b/i
 
-export const MAX_ISSUES = 200
+const MAX_ISSUES = 200
 
 const LEVEL_ORDER: Record<IssueLevel, number> = { error: 0, warning: 1, info: 2 }
 

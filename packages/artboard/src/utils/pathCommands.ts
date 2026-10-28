@@ -3,7 +3,7 @@
 // vertex editing of Edit Points on them (docs/spec/editors.md, Context menus).
 
 /** one absolute command: M and L take a point, Q two, C three; Z none */
-export interface PathCommand {
+interface PathCommand {
   op: 'M' | 'L' | 'C' | 'Q' | 'Z'
   pts: number[]
 }

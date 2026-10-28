@@ -57,7 +57,7 @@ export function presetsFor(kind: 'site' | 'app', docWidth: number): Preset[] {
 export const MIN_PREVIEW_HEIGHT = 320
 export const MAX_PREVIEW_HEIGHT = 2400
 
-export interface PreviewLayout {
+interface PreviewLayout {
   boxes: ReturnType<typeof resolveLayout>['boxes']
   height: number
   /** the page as drawn: every element at its box (for outlines and hit areas) */

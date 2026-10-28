@@ -3,7 +3,7 @@ import { createStore } from 'zustand/vanilla';
 import type { ImageSource } from '@/engine/pdfium/objects';
 import type { SearchHit } from '@/engine/pdfium/textsel';
 
-export interface AnnotStyle {
+interface AnnotStyle {
   /** CSS hex colours. */
   strokeColor: string;
   fillColor: string | null;
@@ -15,7 +15,7 @@ export interface AnnotStyle {
   highlightColor: string;
 }
 
-export interface StampChoice {
+interface StampChoice {
   /** Preferred PDF-point width for compact marks; omitted keeps signature sizing. */
   width?: number;
   kind: 'text' | 'image';
@@ -27,7 +27,7 @@ export interface StampChoice {
   labelKey?: string;
 }
 
-export interface SelectedAnnot {
+interface SelectedAnnot {
   pageIndex: number;
   index: number;
   name: string;
@@ -68,7 +68,7 @@ export const BUILTIN_STAMPS: StampChoice[] = [
   },
 ];
 
-export interface AnnotationState {
+interface AnnotationState {
   style: AnnotStyle;
   stamp: StampChoice;
   selected: SelectedAnnot | null;

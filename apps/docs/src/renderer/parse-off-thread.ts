@@ -55,9 +55,9 @@ function getWorker(): Worker | null {
 }
 
 /** how parses ran, for probes and troubleshooting */
-export const parseStats = { worker: 0, inline: 0 }
+const parseStats = { worker: 0, inline: 0 }
 
-export interface ParseOffThreadOptions {
+interface ParseOffThreadOptions {
   /** the caller hands the bytes over: their buffer is transferred to the worker
    *  and the view detaches. Default copies, since a save reparse may pass the
    *  live document's own source bytes (an unchanged save returns them as is) */

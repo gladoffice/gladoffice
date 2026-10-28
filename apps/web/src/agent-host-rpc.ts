@@ -37,17 +37,17 @@ const failure = (code: 'invalid' | 'disposed' | 'timeout', message: string): Rep
   message,
 })
 /** A typed editor instruction: trimmed text of 1 to 4,096 characters (agent-panel-launch). */
-export function validLaunchInstruction(value: unknown): value is string {
+function validLaunchInstruction(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 4096
 }
 /** Bounds of an annotated page (docs/spec/ai.md, Annotate for AI). */
-export const ANNOTATION_TEXT_MAX = 96_000
+const ANNOTATION_TEXT_MAX = 96_000
 const ANNOTATION_DISPLAY_MAX = 4096
 /** The per-image budget of tool pictures (`MAX_TOOL_IMAGE_BASE64` in agent-core). */
 const IMAGE_BASE64_MAX = 4 * 1024 * 1024
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 /** An annotated page: its text, the line the dock shows, one or two PNG or JPEG pictures. */
-export function validLaunchAnnotation(value: unknown): value is AgentLaunchAnnotation {
+function validLaunchAnnotation(value: unknown): value is AgentLaunchAnnotation {
   return (
     record(value) &&
     keys(value, ['text', 'display', 'images']) &&

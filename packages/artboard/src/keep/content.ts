@@ -20,7 +20,7 @@ import { cropGeometry } from '../utils/crop'
 import { itemSlots, pageRoles, type Box, type Side, type Slot } from './infer'
 
 /** the inline emphasis a run keeps on a new design */
-export interface ContentRun {
+interface ContentRun {
   text: string
   bold?: true
   italic?: true
@@ -140,7 +140,7 @@ function textContent(el: TextElement, role: ElementRole, box: Box): ContentText 
 }
 
 /** the centre of what the picture shows, as fractions of the whole picture */
-export function pictureFocus(el: ImageElement): { x: number; y: number } {
+function pictureFocus(el: ImageElement): { x: number; y: number } {
   const { imgW, imgH, left, top } = cropGeometry(el)
   const f = (v: number) => Math.min(1, Math.max(0, v))
   return { x: f((el.width / 2 - left) / imgW), y: f((el.height / 2 - top) / imgH) }
@@ -150,7 +150,7 @@ export function pictureFocus(el: ImageElement): { x: number; y: number } {
  * How far the picture is zoomed in: its size over the size that just covers its box (a
  * PowerPoint stretch crop included), at least 1, so it covers any frame it goes to.
  */
-export function pictureZoom(el: ImageElement): number {
+function pictureZoom(el: ImageElement): number {
   const { imgW, imgH } = cropGeometry(el)
   const zoom = Math.min(imgW / el.width, imgH / el.height)
   return Number.isFinite(zoom) ? Math.max(1, Math.round(zoom * 1e4) / 1e4) : 1

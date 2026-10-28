@@ -4,7 +4,8 @@
  * page). The check mirrors the rules that stage is prompted with, so a CLI
  * agent gets them as findings instead of relying on having read them.
  */
-import { MAX_DECK_PAGES } from './deck-spec'
+/** The most pages one deck may have (the outline check and the deck build both refuse more). */
+export const MAX_DECK_PAGES = 60
 
 export const PAGE_TYPES = ['cover', 'content', 'data', 'closing'] as const
 export type PageType = (typeof PAGE_TYPES)[number]

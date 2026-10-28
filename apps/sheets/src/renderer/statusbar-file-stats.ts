@@ -53,7 +53,7 @@ interface StatusBarServiceLike {
   setState(state: StatusBarState | null): void
 }
 
-export interface StatusBarFileStatsDeps {
+interface StatusBarFileStatsDeps {
   runtime: UniverRuntime
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   aggregate: (

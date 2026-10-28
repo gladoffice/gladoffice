@@ -2,7 +2,7 @@
 // Slide show tools (docs/spec/editors.md, Slide show tools): the pen, the laser pointer
 // and a black or white screen, shared by Present, presenter view and the audience window.
 
-export type ShowTool = 'arrow' | 'pen' | 'laser'
+type ShowTool = 'arrow' | 'pen' | 'laser'
 
 /** PowerPoint's keys that move through a show, also in presenter view; null for others. */
 export function showMove(key: string): 'next' | 'previous' | 'first' | 'last' | 'end' | null {

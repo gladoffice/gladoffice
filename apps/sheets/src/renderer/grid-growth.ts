@@ -39,7 +39,7 @@ const ROW_LOOKAHEAD = 200
 const COLUMN_STEP = 26
 const ROW_STEP = 200
 
-export interface GridEdge {
+interface GridEdge {
   /// first visible column and row, 0-based (Univer's own indices)
   readonly startColumn: number
   readonly startRow: number
@@ -48,7 +48,7 @@ export interface GridEdge {
   readonly rowCount: number
 }
 
-export interface GridGrowth {
+interface GridGrowth {
   readonly columnCount: number
   readonly rowCount: number
 }

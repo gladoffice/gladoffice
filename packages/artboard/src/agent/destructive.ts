@@ -10,7 +10,7 @@ import type { ArtboardDocument } from '../types'
 import { holdsContent } from '../utils/take-template'
 
 /** Removing this many elements in one batch is confirmed. */
-export const LARGE_ELEMENT_COUNT = 10
+const LARGE_ELEMENT_COUNT = 10
 
 type Op = Record<string, unknown>
 const hasContent = (doc: ArtboardDocument) => doc.pages.some((page) => holdsContent(page.elements))

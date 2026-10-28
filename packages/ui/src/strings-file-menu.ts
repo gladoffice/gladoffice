@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Lang } from '@gladoffice/i18n'
 
-export interface FileMenuLabels {
+interface FileMenuLabels {
   file: string
   open: string
   save: string

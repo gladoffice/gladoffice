@@ -45,7 +45,7 @@ export function shouldAnchorTextTop(
   return lineCount > 1 && totalHeight > cellHeight
 }
 
-export interface TextDrawProps {
+interface TextDrawProps {
   text: string
   fontStyle: string
   warp?: boolean

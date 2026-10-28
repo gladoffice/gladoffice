@@ -430,7 +430,7 @@ export async function buildMacroFixture(): Promise<Buffer> {
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
-export const macroVbaProjectPayload = Buffer.from(
+const macroVbaProjectPayload = Buffer.from(
   Array.from({ length: 256 }, (_, i) => (i * 37 + 11) % 256),
 )
 

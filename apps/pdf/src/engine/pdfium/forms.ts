@@ -5,7 +5,7 @@ import type { PdfDocument } from './document';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
-import type { Base14, RGBA } from './objects';
+import type { Base14 } from './objects';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -282,7 +282,7 @@ function setOptions(doc: PdfDocument, annot: number, options: string[]): void {
 let fieldCounter = 0;
 
 /** A unique default field name ("Text1", "Check2" …) not used in the document. */
-export function suggestFieldName(doc: PdfDocument, type: FieldType): string {
+function suggestFieldName(doc: PdfDocument, type: FieldType): string {
   const prefix = {
     1: 'Button',
     2: 'Check',
@@ -501,4 +501,3 @@ export function defaultFieldRect(type: FieldType, x: number, y: number, pageWidt
   return { left: x, bottom: y - h, right: x + w, top: y };
 }
 
-export type { RGBA };

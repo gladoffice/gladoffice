@@ -2,13 +2,13 @@
 // Mocked AI providers for the shell agent dock: nothing leaves the machine.
 import type { Page } from '@playwright/test'
 
-export const ANTHROPIC = 'https://api.anthropic.com/v1/messages'
+const ANTHROPIC = 'https://api.anthropic.com/v1/messages'
 
 /** One Anthropic server-sent event. */
-export const sseEvent = (data: { type: string } & Record<string, unknown>) =>
+const sseEvent = (data: { type: string } & Record<string, unknown>) =>
   `event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`
 
-export const sseStart = () =>
+const sseStart = () =>
   sseEvent({ type: 'message_start', message: { id: 'msg', role: 'assistant', content: [] } })
 
 /** A complete streamed tool call. */

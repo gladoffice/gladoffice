@@ -7,7 +7,6 @@ import { readUtf8, withAlloc } from './memory';
 export const FPDF_PAGEOBJ_TEXT = 1;
 export const FPDF_PAGEOBJ_PATH = 2;
 export const FPDF_PAGEOBJ_IMAGE = 3;
-export const FPDF_PAGEOBJ_SHADING = 4;
 export const FPDF_PAGEOBJ_FORM = 5;
 
 /** Run `fn` with a loaded FPDF_TEXTPAGE, closing it afterwards. */
@@ -45,7 +44,7 @@ export function extractDocumentText(doc: PdfDocument): string[] {
   return out;
 }
 
-export interface TextObjectFont {
+interface TextObjectFont {
   /** /BaseFont as PDFium reports it (subset tag stripped by PDFium). */
   baseFont: string;
   family: string;

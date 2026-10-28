@@ -42,7 +42,7 @@ export interface AgentDockSource {
   /** The document came from a file, not created here (the dock's file hint). */
   fromFile?(): boolean
 }
-export interface AgentDockDependencies {
+interface AgentDockDependencies {
   createModel(session: AgentSession, options: AgentPanelModelOptions): AgentPanelModel
   createLauncher(options: AgentPanelLauncherOptions): AgentPanelLauncher
   /** Trusted bundled presets only; document or model data never supplies one. */

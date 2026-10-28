@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 
-export interface FormulaCellLike {
+interface FormulaCellLike {
   readonly f?: string | null | undefined | void
   readonly si?: string | null | undefined | void
   readonly v?: unknown
@@ -26,7 +26,7 @@ export interface StreamedCellLike {
   readonly formula?: string | undefined
 }
 
-export interface StreamedJournalEntryLike extends StreamedCellLike {
+interface StreamedJournalEntryLike extends StreamedCellLike {
   readonly hasValue: boolean
 }
 
@@ -76,7 +76,7 @@ export function buildStreamedChartGrid(
   return { values, pendingFormula: pending.size > 0 }
 }
 
-export interface ChartSeriesRefsLike {
+interface ChartSeriesRefsLike {
   readonly valuesRef?: string | undefined
   readonly categoriesRef?: string | undefined
   readonly values: readonly unknown[]

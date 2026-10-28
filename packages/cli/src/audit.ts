@@ -10,7 +10,7 @@ import { gladofficeConfigDir } from './config-dir'
  * cli-audit.jsonl in gladoffice's config folder; GLADOFFICE_AUDIT_LOG=<path> redirects, `off`
  * disables. Never throws: a failed audit write must not fail the command.
  */
-export interface AuditRecord {
+interface AuditRecord {
   command: string
   argv: readonly string[]
   status: 'ok' | 'error'

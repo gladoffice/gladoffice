@@ -250,7 +250,7 @@ export class DiagramBrowser {
   }
 }
 
-export interface DiagramSession {
+interface DiagramSession {
   /** for markdownToDocx: draws each fence, or null to keep its code */
   draw: DiagramRenderer
   /** how many fences were drawn, and why the others were not */

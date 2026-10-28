@@ -2,7 +2,7 @@
 // Insert › Screen Recording (docs/spec/editors.md, Video and audio): the screen, a window
 // or a tab the user shares, recorded by the browser until they stop, as a video file.
 
-export interface ScreenRecording {
+interface ScreenRecording {
   /** end the recording (the browser's own Stop sharing ends it too) */
   stop(): void
   /** the recorded clip once it has stopped; null when nothing was recorded */

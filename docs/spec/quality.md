@@ -505,8 +505,11 @@ preview worker, within its gzip budget`.
 
 - **KISS.** One way to do a thing. A file over about 800 lines or a component with many
   unrelated states is a smell; split it while you are working in it.
-- **Delete promptly.** `knip` runs in CI to report unused files, exports and
-  dependencies.
+- **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
+  in CI and fails on unused files, exports, types and dependencies. The engine packages
+  are analysed for their imports but never reported. An export used only where knip
+  cannot follow (through a built bundle, or a `typeof import()` in a test) carries a
+  `@public` tag with the reason; an intended second name for an export, `@alias`.
 - **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under
   `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
   list of intended exceptions in the script). In the artboard editor's markup, a class
@@ -666,8 +669,10 @@ drafts of its own.
   error notice once per message, and the tab stays unsaved. Storage that cannot open at
   all is a notice at start.
 - **Offline.** The service worker keeps the shell and every editor's files once fetched;
-  after the first visit the shell prefetches all editors when idle (not on Save-Data or
-  2G), so each opens offline for the first time. Offline, these need the network unless
+  after the first visit the shell prefetches all editors when idle, so each opens
+  offline for the first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
+  that gives no connection type) only
+  the editors this browser used before (shell.md, Idle prefetch spares metered data). Offline, these need the network unless
   used before: templates, library pictures and fonts from their sites, the office
   converter (.doc, .xls, .ppt, .odt…), OCR languages, interface languages never loaded,
   and the AI provider. Opening an editor that never downloaded shows the failure panel

@@ -14,7 +14,7 @@
  */
 import { DEFAULT_COMPRESSION, type Master } from '../model'
 
-export const COMPRESSOR = {
+const COMPRESSOR = {
   thresholdDb: -24,
   kneeDb: 9,
   attackMs: 20,
@@ -40,7 +40,7 @@ export function compressed(x: number, gain: number): number {
 const dbToGain = (db: number) => 10 ** (db / 20)
 
 /** A running compressor: `step` returns the gain for one stereo sample. */
-export class Compressor {
+class Compressor {
   /** the detector: smoothed power of the linked input, a 32-bit float */
   level = 0
   private readonly attack: number
@@ -85,7 +85,7 @@ export class Compressor {
 }
 
 /** The compressor amount a master plays with; 0 means the stage is skipped. */
-export const compressionOf = (master: Master): number => master.compression ?? DEFAULT_COMPRESSION
+const compressionOf = (master: Master): number => master.compression ?? DEFAULT_COMPRESSION
 
 /** A compressor for the master, or null when it is off. */
 export const compressorFor = (master: Master, sampleRate: number): Compressor | null =>

@@ -31,13 +31,13 @@ import {
 
 /// A selection this size loads as one resident window (the same budget the
 /// full-load offer uses); Univer then copies styles and all.
-export const COPY_MATERIALIZE_MAX_CELLS = FULL_LOAD_MAX_CELLS
+const COPY_MATERIALIZE_MAX_CELLS = FULL_LOAD_MAX_CELLS
 
 type CopyOutcome = 'grid' | 'done' | 'refused'
 
 /// TSV text for a directly read cell: number formats apply like the grid
 /// would show them; rich text collapsed to its plain run text upstream.
-export function directCopyField(cell: RawCopyCell | undefined): string {
+function directCopyField(cell: RawCopyCell | undefined): string {
   if (!cell || cell.v === null || cell.v === undefined) return ''
   const pattern = (cell.s as { n?: { pattern?: string } } | null)?.n?.pattern
   if (typeof cell.v === 'number' && pattern && pattern !== 'General') {
@@ -50,7 +50,7 @@ export function directCopyField(cell: RawCopyCell | undefined): string {
   })
 }
 
-export function directCopyPlainText(rows: readonly (readonly RawCopyCell[])[]): string {
+function directCopyPlainText(rows: readonly (readonly RawCopyCell[])[]): string {
   return rows.map((row) => row.map((cell) => directCopyField(cell)).join('\t')).join('\n')
 }
 

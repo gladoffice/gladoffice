@@ -17,7 +17,7 @@ function faceOffsets(bytes: Uint8Array): number[] {
 }
 
 /** The number of faces in a font file (a collection has several). */
-export function faceCount(bytes: Uint8Array): number {
+function faceCount(bytes: Uint8Array): number {
   return faceOffsets(bytes).length
 }
 

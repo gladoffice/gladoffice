@@ -5,7 +5,7 @@ import type { Page } from '@/engine/text/model/Page';
 import type { TextRun } from '@/engine/text/model/TextRun';
 
 /** Cluster adjacent text runs on a page into "line groups". */
-export interface LineGroupInfo {
+interface LineGroupInfo {
   /** The merged "virtual" run shown in the overlay. */
   representative: TextRun;
   /** Original runs collapsed into this group, in left-to-right order. */

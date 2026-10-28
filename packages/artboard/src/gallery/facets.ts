@@ -7,7 +7,7 @@ import type { TemplateMeta } from '../types'
 import { chroma, hue, luminance } from '../utils/color'
 import { catalogLanguages, languageName } from '../utils/lang'
 
-export interface FacetOption {
+interface FacetOption {
   value: string
   /** English label, translated by the gallery (`raw` options are shown as is) */
   label: string
@@ -27,7 +27,7 @@ export interface CardBadge {
   titleParams?: Record<string, string | number>
 }
 
-export interface FacetFilter {
+interface FacetFilter {
   control: 'select' | 'swatches' | 'toggle'
   /** English accessible label of the control */
   label: string
@@ -40,7 +40,7 @@ export interface FacetFilter {
 }
 
 /** A facet can filter the gallery, label the cards, or both. */
-export interface TemplateFacet {
+interface TemplateFacet {
   id: string
   filter?: FacetFilter
   /** caption items this facet puts on a template card */
@@ -77,7 +77,7 @@ const isHue = (color: string, from: number, to: number) => {
 }
 
 /** Color families; swatches show template colors (document data), not chrome. */
-export const COLOR_FAMILIES: {
+const COLOR_FAMILIES: {
   id: string
   label: string
   swatch: string

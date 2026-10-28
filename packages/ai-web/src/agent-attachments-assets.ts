@@ -18,7 +18,7 @@ export interface AttachmentOcrAssets {
   /** `none`: the service worker keeps the language files, tesseract.js no copy of its own */
   cacheMethod?: string
 }
-export interface AttachmentAssetUrls {
+interface AttachmentAssetUrls {
   pdfWorker: string
   cMapUrl: string
   standardFontDataUrl: string

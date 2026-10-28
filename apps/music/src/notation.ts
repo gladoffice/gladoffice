@@ -180,12 +180,12 @@ export interface DrawnBar {
 }
 
 /** Accompaniment notes: a lighter document ink, the same in both themes and in exports. */
-export const LIGHT_INK = '#5c5c5c'
+const LIGHT_INK = '#5c5c5c'
 
 /** The first stave's top in the system: room above for chord symbols and high notes. */
 export const STAVE_Y = 144
 /** From one staff's top to the next one's, with room for ledger lines between them. */
-export const STAFF_GAP = 152
+const STAFF_GAP = 152
 /** Lyrics: the words' size, a verse's line height, and their baseline below the staff. */
 const LYRIC_SIZE = 12
 const LYRIC_LINE = 20
@@ -250,7 +250,7 @@ const ACCIDENTAL_CODES: Record<WrittenAlter, string> = {
 }
 
 /** Indexes of the events drawn at twice their value: both notes of a two-note tremolo. */
-export function tremoloPairs(events: StaffEvent[]): Set<number> {
+function tremoloPairs(events: StaffEvent[]): Set<number> {
   const doubled = new Set<number>()
   events.forEach((e, i) => {
     if (!e.trem?.pair || e.grace) return

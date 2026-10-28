@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import createDOMPurify from 'dompurify';
 import { jpegSize } from '../imagesToPdf';
+import { fromBase64 } from '@gladoffice/platform/base64';
 const TAGS =
   'a abbr b bdi bdo blockquote br caption center code col colgroup dd del details div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img ins kbd li main mark ol p pre s samp section small span strong style sub summary sup table tbody td tfoot th thead tr u ul'.split(
     ' ',
@@ -62,7 +63,7 @@ function safeImage(source: string): boolean {
   const match = /^data:image\/(png|jpe?g);base64,([A-Za-z0-9+/=\r\n]+)$/i.exec(source);
   if (!match) return false;
   try {
-    const bytes = Uint8Array.from(atob(match[2]!.replace(/[\r\n]/g, '')), (c) => c.charCodeAt(0));
+    const bytes = fromBase64(match[2]!.replace(/[\r\n]/g, ''));
     let size: { width: number; height: number } | null = null;
     if (/^jpe?g$/i.test(match[1]!)) size = jpegSize(bytes);
     else if (

@@ -685,7 +685,7 @@ function createContext(): AudioContext {
 }
 
 /** Add [from, to) to sorted, merged ranges. */
-export function fill(ranges: [number, number][], from: number, to: number): [number, number][] {
+function fill(ranges: [number, number][], from: number, to: number): [number, number][] {
   const out: [number, number][] = []
   let a = from
   let b = to

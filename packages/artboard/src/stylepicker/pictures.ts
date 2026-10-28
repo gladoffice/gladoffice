@@ -2,7 +2,7 @@
 // Style pictures are named `<style>--still|scene|person` (packages/templates/IMAGES.md,
 // Style pictures).
 
-export type PictureKind = 'still' | 'scene' | 'person'
+type PictureKind = 'still' | 'scene' | 'person'
 
 /** the kind of a style picture, from its name */
 export function pictureKind(name: string): PictureKind | undefined {

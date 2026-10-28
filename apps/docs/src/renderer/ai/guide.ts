@@ -60,7 +60,7 @@ const OPS_TOPIC: GuideTopic = {
 }
 
 /** The topics for the offered tools: `ops` with apply_ops, a tool topic when one of its tools is offered. */
-export function docsGuideTopics(offered: readonly AgentToolDef[]): GuideTopic[] {
+function docsGuideTopics(offered: readonly AgentToolDef[]): GuideTopic[] {
   const names = new Set(offered.map((tool) => tool.name))
   const topics: GuideTopic[] = names.has('apply_ops') ? [OPS_TOPIC] : []
   for (const [name, { summary, tools }] of Object.entries(TOOL_TOPICS)) {

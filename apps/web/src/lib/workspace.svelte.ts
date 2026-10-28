@@ -33,6 +33,7 @@ import { messageForError } from './error-message'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { fromTemplate, isTemplate } from '../templates'
 import { downloadEditor, prefetchEditor } from '../prefetch'
+import { recordEditorUse } from '../editor-use'
 import {
   captureFailure,
   captureFailureError,
@@ -69,7 +70,7 @@ import { isStaleChunkError, STALE_BUILD_EVENT } from '../stale-build'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { AgentLaunchRequest, EditorCapture } from '@gladoffice/platform'
 
-export interface SessionTab {
+interface SessionTab {
   id: string
   kind: EditorKind
   fileId: string
@@ -329,6 +330,7 @@ function serialize(tab: Tab, background = false, format?: string): Promise<Offic
 
 const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
 
+/** @public tests reach it through `typeof import()` */
 export function autosave(tab: Tab): Promise<void> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
@@ -722,6 +724,8 @@ export function createTab(
       return existing
     }
   }
+  // the metered idle prefetch follows this browser's own use (shell.md, Home)
+  if (!saved) recordEditorUse(kind)
   const tab = new Tab(
     saved?.id ?? crypto.randomUUID(),
     kind,

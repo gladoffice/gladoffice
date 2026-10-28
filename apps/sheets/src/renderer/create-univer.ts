@@ -13,11 +13,11 @@ import { FUniver } from '@univerjs/core/lib/facade'
 type PluginEntry = PluginCtor<Plugin> | [PluginCtor<Plugin>, ConstructorParameters<PluginCtor<Plugin>>[0]]
 
 /** A collection of plugins and their default configs (same shape the preset packages export). */
-export interface IPreset {
+interface IPreset {
   plugins: PluginEntry[]
 }
 
-export interface CreateUniverOptions extends Partial<IUniverConfig> {
+interface CreateUniverOptions extends Partial<IUniverConfig> {
   presets: Array<IPreset | [IPreset, { lazy?: boolean }]>
   plugins?: PluginEntry[]
   override?: DependencyOverride

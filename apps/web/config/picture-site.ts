@@ -11,7 +11,7 @@ import { pictureSite } from '../../../packages/templates/scripts/picture-sites.m
  * main site's COEP accepts them (CORP same-site). Picture names are not content hashes,
  * so browsers revalidate them, as on the template site.
  */
-export const PICTURE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
+const PICTURE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
 /*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: same-site

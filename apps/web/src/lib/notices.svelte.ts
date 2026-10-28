@@ -4,14 +4,14 @@
  * (an error, an offer) follows a language switch; a string is shown as it is (an
  * editor's already translated note).
  */
-export type NoticeText = string | (() => string)
+type NoticeText = string | (() => string)
 export const noticeText = (text: NoticeText): string => (typeof text === 'function' ? text() : text)
 
-export interface NoticeAction {
+interface NoticeAction {
   label: NoticeText
   run(): void
 }
-export interface Notice {
+interface Notice {
   id: number
   message: NoticeText
   error: boolean

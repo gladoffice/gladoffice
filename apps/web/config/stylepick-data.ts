@@ -9,14 +9,14 @@ import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /** the folder below the template files */
-export const STYLEPICK_FOLDER = 'stylepick/'
+const STYLEPICK_FOLDER = 'stylepick/'
 
 /**
  * stylepick's own build of the data (`bun tools/engine/build-static.ts`): it writes
  * `dist/static/` and the engine's `data-hash.ts`, so it runs before the engine is bundled.
  * Returns the folder.
  */
-export function buildStylepickData(stylepickPackage: string): string {
+function buildStylepickData(stylepickPackage: string): string {
   execFileSync('bun', ['tools/engine/build-static.ts'], {
     cwd: stylepickPackage,
     stdio: ['ignore', 'ignore', 'inherit'],

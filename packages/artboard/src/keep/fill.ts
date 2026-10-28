@@ -101,7 +101,7 @@ function flatten(c: ContentCollection): ContentItem[] {
   return [...list, ...rest]
 }
 
-export interface Assignment {
+interface Assignment {
   /** content, slot, and how far down the content's role chain the slot's role was (0: same) */
   pairs: [ContentItem, Slot, number][]
   rest: ContentItem[]
@@ -206,7 +206,7 @@ function removeBacking(list: CanvasElement[], text: TextElement) {
 }
 
 /** what the filling did besides filling */
-export interface FillReport {
+interface FillReport {
   /** text that found no slot, for the notes */
   notes: string[]
   /** pictures and objects that found no slot, placed at their own size */
@@ -612,7 +612,7 @@ function fillLevel(
  * The room a text slot of a page has when it is filled (as `fillLevel` measures it),
  * not counting the `ignore`d elements (slots that go when they stay unused).
  */
-export function slotRoom(
+function slotRoom(
   slot: Slot,
   page: Page,
   size: { width: number; height: number },

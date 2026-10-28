@@ -4,7 +4,7 @@
  * responsive: one job per frame, visible pages before thumbnails, and jobs
  * whose key was superseded are skipped.
  */
-export type Priority = 0 | 1 | 2; // 0 = visible page, 1 = near page, 2 = thumbnail
+type Priority = 0 | 1 | 2; // 0 = visible page, 1 = near page, 2 = thumbnail
 
 interface Job<T> {
   key: string;

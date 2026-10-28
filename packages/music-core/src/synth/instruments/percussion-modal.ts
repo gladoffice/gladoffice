@@ -149,7 +149,7 @@ function positionGain(index: number, strike: number) {
   return Math.max(0.12, Math.cos((Math.PI * strike) / 2) ** 2)
 }
 
-export interface PercussionOptions {
+interface PercussionOptions {
   stretch: number
   brightness: number
   noise: number

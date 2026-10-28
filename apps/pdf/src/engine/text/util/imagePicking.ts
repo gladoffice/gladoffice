@@ -5,7 +5,7 @@
 // workbench, a different React tree from the panel owning the file inputs.
 import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
 
-export interface PickedImage {
+interface PickedImage {
   decoded: DecodedImage;
   /** Present for JPEGs, so the embed can pass the original bytes through. */
   jpegBytes?: Uint8Array;
@@ -42,14 +42,6 @@ export async function decodeImageForEmbed(file: File): Promise<PickedImage> {
     };
   }
   return { decoded };
-}
-
-/** Decode PNG bytes that came back from an external editor. */
-export async function decodeBytesForEmbed(
-  bytes: Uint8Array,
-  type = 'image/png',
-): Promise<DecodedImage> {
-  return decodeToRgba(new File([bytes as BlobPart], 'external', { type }));
 }
 
 function decodeToRgba(file: File): Promise<DecodedImage> {

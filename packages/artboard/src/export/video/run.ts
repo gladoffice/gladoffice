@@ -37,7 +37,7 @@ export interface PageSource {
 }
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
-export interface ClipReader {
+interface ClipReader {
   frame(seconds: number): Promise<(CanvasImageSource & { width: number; height: number }) | null>
   close(): void
 }
@@ -91,7 +91,7 @@ export async function clipReader(blob: Blob, loop: boolean): Promise<ClipReader 
   }
 }
 
-export interface RunHooks {
+interface RunHooks {
   onProgress(done: number, total: number): void
   signal?: AbortSignal
   /** a note for the export notice (`poster`: a clip showed its poster) */

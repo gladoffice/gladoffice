@@ -7,7 +7,7 @@ import { readI32, withAlloc, free } from './memory';
 import { clearMetadata } from './metadata';
 import { copyRgbaToBgraHeap } from '../text/pdfiumBitmapUtils';
 
-export interface CompressOptions {
+interface CompressOptions {
   signal?: AbortSignal;
   /** Images above this effective resolution are resampled down to it. */
   maxDpi: number;
@@ -27,7 +27,7 @@ export type JpegEncoder = (
   quality: number,
 ) => Promise<Uint8Array | null>;
 
-export interface CompressReport {
+interface CompressReport {
   imagesResampled: number;
   imagesSeen: number;
 }

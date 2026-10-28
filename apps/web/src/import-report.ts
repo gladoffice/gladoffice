@@ -22,7 +22,7 @@ const DETAIL_KEYS: Record<string, ShellKey> = {
   object: 'importObjects',
 }
 
-export interface ImportStrip {
+interface ImportStrip {
   /** what looks different, with 1-based slide numbers */
   details: Array<{ key: ShellKey; slides: number[] }>
   /** fonts the app cannot draw, shown in a similar font (PowerPoint's missing-font notice) */

@@ -3,7 +3,7 @@ import type { StereoBuffer } from '@gladoffice/music-core'
 import { resampleStereo } from './audio-resample'
 import { muxOpus, type OpusPacket } from './ogg-mux'
 
-export const OPUS_CONFIG = {
+const OPUS_CONFIG = {
   codec: 'opus',
   sampleRate: 48000,
   numberOfChannels: 2,

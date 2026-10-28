@@ -102,7 +102,7 @@ function describe(
   };
 }
 
-export interface SelfSignedOptions {
+interface SelfSignedOptions {
   name: string;
   email?: string;
   organization?: string;

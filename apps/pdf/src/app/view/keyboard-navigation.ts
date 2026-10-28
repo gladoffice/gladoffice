@@ -32,7 +32,7 @@ interface NavigationContext {
   dialogOpen: boolean;
   viewportHeight: number;
 }
-export type NavigationAction =
+type NavigationAction =
   | { kind: 'page'; page: number; focusThumbnail?: boolean }
   | { kind: 'scroll'; delta: number }
   | { kind: 'edge'; edge: 'start' | 'end' };

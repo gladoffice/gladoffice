@@ -368,7 +368,7 @@ describe('library view', () => {
     )
     await fireEvent.click(button('清除筛选'))
     await waitFor(() =>
-      expect(choices().some((b) => b.textContent?.startsWith('非 AI'))).toBe(true),
+      expect(choices().some((b) => b.textContent?.startsWith('非AI'))).toBe(true),
     )
   })
 

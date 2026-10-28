@@ -6,14 +6,14 @@
 // owns the preference (on/off + dictionary language) that drives it.
 
 /** BCP-47 tag, or `SPELLCHECK_AUTO` to follow the document language. */
-export type SpellcheckLang = string;
+type SpellcheckLang = string;
 
-export interface SpellcheckPreference {
+interface SpellcheckPreference {
   enabled: boolean;
   lang: SpellcheckLang;
 }
 
-export interface SpellcheckLanguage {
+interface SpellcheckLanguage {
   /** BCP-47 tag handed to the browser as the `lang` attribute. */
   tag: string;
   /** English name; the UI localises it via Intl.DisplayNames when it can. */

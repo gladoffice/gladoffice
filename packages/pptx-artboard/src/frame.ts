@@ -11,7 +11,7 @@ import {
 } from '@gladoffice/artboard/model'
 
 /** the alternative text (`p:cNvPr descr`) that marks a shape as an empty frame */
-export const FRAME_MARKER = 'gladoffice:frame'
+const FRAME_MARKER = 'gladoffice:frame'
 /** the light grey of the editor's empty frame, and the outline it gets without a border */
 export const FRAME_FILL = '#E8EAF0'
 export const FRAME_LINE = '#AAB2C5'

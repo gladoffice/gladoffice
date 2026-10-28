@@ -17,7 +17,7 @@ export const color = z
   .string()
   .regex(/^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i)
   .describe('a CSS color (#rrggbb, rgba(), transparent)')
-export const gradient = z.object({
+const gradient = z.object({
   type: z.enum(['linear', 'radial']),
   angle: z.number(),
   stops: z.array(z.object({ color, offset: z.number() })).min(2),
@@ -42,7 +42,7 @@ export const fontVariation = z
   )
   .describe('other variable axes by tag, e.g. {"CASL":1}')
 
-export const textRun = z
+const textRun = z
   .object({
     text: z.string(),
     fontFamily: styleValue.optional(),
@@ -100,7 +100,7 @@ export interface OpRecord {
   colors?: string[]
 }
 
-export interface Located {
+interface Located {
   el: CanvasElement
   list: CanvasElement[]
   page: Page
@@ -124,7 +124,7 @@ export function locate(doc: ArtboardDocument, id: string): Located | null {
   return null
 }
 
-export function allIds(doc: ArtboardDocument): string[] {
+function allIds(doc: ArtboardDocument): string[] {
   const ids: string[] = []
   const walk = (list: CanvasElement[]) => {
     for (const el of list) {

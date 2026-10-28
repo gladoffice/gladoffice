@@ -224,17 +224,17 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  *   preview.
  */
 export const markdownEditors: EditorKind[] = ['code', 'docs']
-export const delimitedEditors: EditorKind[] = ['sheets', 'code']
+const delimitedEditors: EditorKind[] = ['sheets', 'code']
 
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
-export const isDelimited = (name: string) => /\.(?:csv|tsv)$/i.test(name)
+const isDelimited = (name: string) => /\.(?:csv|tsv)$/i.test(name)
 
-export interface EditorChoice {
+interface EditorChoice {
   id: 'markdown' | 'delimited'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
-export const editorChoices: EditorChoice[] = [
+const editorChoices: EditorChoice[] = [
   { id: 'markdown', test: isMarkdown, editors: markdownEditors },
   { id: 'delimited', test: isDelimited, editors: delimitedEditors },
 ]
@@ -243,7 +243,7 @@ export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.tes
 const choiceKey = (choice: EditorChoice) => `gladoffice-${choice.id}-editor`
 
 /** the editor a file of this format opens in: the last one chosen, else the default */
-export function chosenEditor(choice: EditorChoice): EditorKind {
+function chosenEditor(choice: EditorChoice): EditorKind {
   try {
     const chosen = localStorage.getItem(choiceKey(choice)) as EditorKind | null
     if (chosen && choice.editors.includes(chosen)) return chosen

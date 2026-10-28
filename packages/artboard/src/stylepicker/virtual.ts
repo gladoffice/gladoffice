@@ -3,7 +3,7 @@
 // editors.md, Style picker): a thousand styles would otherwise be a thousand
 // cards with pictures. Rows have one height, so the visible range is arithmetic.
 
-export interface GridLayout {
+interface GridLayout {
   columns: number
   /** a card's width in px */
   cardWidth: number

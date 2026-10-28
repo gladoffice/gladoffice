@@ -2,7 +2,7 @@
 import { createCommandRegistry, type DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import { SHORTCUTS } from './shortcuts'
 
-export interface DocumentActions {
+interface DocumentActions {
   hasDocument(): boolean
   print(): void
   /** Hosts that write PDF bytes themselves (docs/spec/docs-pdf-export.md) */

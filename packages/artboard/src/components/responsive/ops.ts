@@ -21,7 +21,7 @@ import { scaleInternals } from '../../utils/resize'
 export type TargetId = string | null
 
 /** the page with element `id` replaced by `fn(el)`; the same page when nothing changed */
-export function updateIn(page: Page, id: string, fn: (el: CanvasElement) => CanvasElement): Page {
+function updateIn(page: Page, id: string, fn: (el: CanvasElement) => CanvasElement): Page {
   let changed = false
   const visit = (els: CanvasElement[]): CanvasElement[] => {
     let out: CanvasElement[] | null = null
@@ -65,7 +65,7 @@ export function parentOf(
   return visit(page, page.elements)
 }
 
-export const isPage = (x: GroupElement | Page): x is Page => 'elements' in x
+const isPage = (x: GroupElement | Page): x is Page => 'elements' in x
 
 /** an element laid out by its parent's auto layout (not taken out of it) */
 export function inAutoLayout(page: Page, id: string, bp: Width = 'desktop'): boolean {
@@ -273,7 +273,7 @@ function pageIds(page: Page): Set<string> {
 }
 
 /** auto layout somewhere on the page (else a relayout has nothing to do) */
-export function hasAutoLayout(page: Page): boolean {
+function hasAutoLayout(page: Page): boolean {
   if (page.autoLayout) return true
   const visit = (els: CanvasElement[]): boolean =>
     els.some((el) => el.type === 'group' && (!!el.autoLayout || visit(el.children)))
@@ -341,7 +341,7 @@ export function relayoutChanged(
  * Where an element stays while the page scrolls (Figma's "Fix position when scrolling"):
  * `layout.pin` (auto-layout.md): the viewport's top or bottom, or `stay`, its own spot.
  */
-export type Pin = NonNullable<LayoutChild['pin']>
+type Pin = NonNullable<LayoutChild['pin']>
 
 export const pinOf = (el: CanvasElement): Pin | undefined => el.layout?.pin
 

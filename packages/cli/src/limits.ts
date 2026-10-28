@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
-import { DOCX_ZIP_LIMITS } from '@gladoffice/docx-engine'
-import { PPTX_ZIP_LIMITS } from '@gladoffice/pptx-engine'
-import { XLSX_ZIP_LIMITS } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { CliError, EXIT } from './result'
 
-export interface ZipDirectoryEntry {
+interface ZipDirectoryEntry {
   name: string
   compressed: number
   uncompressed: number
@@ -18,14 +15,20 @@ interface PackageLimits {
   maxTotalBytes: number
 }
 
-/** Per-format ceilings are the engines' own, so the CLI never refuses what the engine would open. */
-const LIMITS: Record<string, PackageLimits> = {
-  docx: DOCX_ZIP_LIMITS,
-  pptx: PPTX_ZIP_LIMITS,
-  xlsx: { ...XLSX_ZIP_LIMITS, maxPartBytes: XLSX_ZIP_LIMITS.maxTotalBytes },
+const MB = 1024 * 1024
+
+/**
+ * Per-format ceilings are the engines' own, so the CLI never refuses what the engine would
+ * open. They are copied rather than imported, so the entry chunk checks a package without
+ * loading an engine; tests/limits.test.ts keeps them equal to the engines' constants.
+ */
+export const PACKAGE_LIMITS: Record<'docx' | 'pptx' | 'xlsx', PackageLimits> = {
+  docx: { maxParts: 10000, maxPartBytes: 512 * MB, maxTotalBytes: 1536 * MB },
+  pptx: { maxParts: 10000, maxPartBytes: 512 * MB, maxTotalBytes: 1536 * MB },
+  xlsx: { maxParts: 10_000, maxPartBytes: 256 * MB, maxTotalBytes: 256 * MB },
 }
 
-const FAMILY: Record<string, keyof typeof LIMITS> = {
+const FAMILY: Record<string, keyof typeof PACKAGE_LIMITS> = {
   docx: 'docx',
   docm: 'docx',
   dotx: 'docx',
@@ -68,7 +71,7 @@ function u64(buf: Buffer, at: number): number {
   return Number(buf.readBigUInt64LE(at))
 }
 
-export interface ZipDirectory {
+interface ZipDirectory {
   /** entries the end record declares; `entries` is left empty when it is over `maxEntries` */
   count: number
   entries: ZipDirectoryEntry[]
@@ -184,7 +187,7 @@ function refuse(message: string, detail: Record<string, unknown>, suggestion: st
 export function assertPackageWithinLimits(path: string, ext: string): void {
   const family = FAMILY[ext]
   if (!family) return
-  const limits = LIMITS[family]
+  const limits = PACKAGE_LIMITS[family]
   const dir = readZipDirectory(path, limits.maxParts)
   if (!dir) return
   if (dir.count > limits.maxParts || !dir.entries.length) {

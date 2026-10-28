@@ -44,8 +44,8 @@ const COLOR_STROKE = 0;
 const COLOR_INTERIOR = 1;
 const COLOR_TEXT = 3;
 /** /F flags. */
-export const FLAG_PRINT = 4;
-export const FLAG_HIDDEN = 2;
+const FLAG_PRINT = 4;
+const FLAG_HIDDEN = 2;
 export const FLAG_LOCKED = 128;
 /** EPDF standard font ids for /DA. */
 const DA_FONT: Record<Base14, number> = {

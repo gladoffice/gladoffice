@@ -19,7 +19,7 @@ export interface ClosureSheetInput {
   readonly formulas: readonly { row: number; column: number; formula: string }[]
 }
 
-export type ClosureResult =
+type ClosureResult =
   | {
       readonly ok: true
       /// Per sheet id: every closure cell (formulas and precedents).
@@ -215,7 +215,7 @@ function unquote(qualifier: string): string {
   return qualifier.startsWith("'") ? qualifier.slice(1, -1).replaceAll("''", "'") : qualifier
 }
 
-export interface ClosureRange {
+interface ClosureRange {
   readonly startRow: number
   readonly endRow: number
   readonly startColumn: number

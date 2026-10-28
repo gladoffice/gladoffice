@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 
-export interface TableTabProps {
+interface TableTabProps {
   editor: Editor
   canEdit: boolean
   documentKey: unknown

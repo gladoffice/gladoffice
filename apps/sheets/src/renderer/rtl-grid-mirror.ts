@@ -178,7 +178,7 @@ interface SkeletonLike {
   columnHeaderHeightAndMarginTop: number
 }
 
-export function isRtlSkeleton(skeleton: SkeletonLike | null | undefined): boolean {
+function isRtlSkeleton(skeleton: SkeletonLike | null | undefined): boolean {
   if (rtlMirrorSuspended) return false
   try {
     return skeleton?.worksheet?.getConfig?.().rightToLeft === BooleanNumber.TRUE

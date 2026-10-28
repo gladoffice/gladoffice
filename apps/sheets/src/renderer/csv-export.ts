@@ -24,7 +24,7 @@ export interface CsvExportContext {
 
 /// The slice of the Univer facade the export reads (structural, so the
 /// caller passes the FWorksheet through a cast — same pattern as print-html).
-export interface CsvWorksheet {
+interface CsvWorksheet {
   getLastRow(): number
   getLastColumn(): number
   getSheetId(): string
@@ -46,7 +46,7 @@ export interface CsvWorksheet {
 
 /** The delimited formats Export writes: CSV (commas) and TSV (tabs). */
 export type DelimitedFormat = 'csv' | 'tsv'
-export const DELIMITERS: Record<DelimitedFormat, string> = { csv: ',', tsv: '\t' }
+const DELIMITERS: Record<DelimitedFormat, string> = { csv: ',', tsv: '\t' }
 
 /// A field quoted as Excel quotes it when it carries the delimiter, a quote or a newline.
 export function csvField(text: string, delimiter = ','): string {
@@ -104,7 +104,7 @@ export function serializeActiveSheetCsv(
 
 /// The active FWorksheet through the structural CsvWorksheet slice, plus the
 /// live sheet count — shared by the menu export and the save flows.
-export function activeCsvSheet(
+function activeCsvSheet(
   runtime: UniverRuntime | null,
 ): { sheet: CsvWorksheet; sheetCount: number } | null {
   const workbook = runtime?.univerAPI.getActiveWorkbook()

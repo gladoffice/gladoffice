@@ -4,7 +4,7 @@
 
 export type Browser =
   'chrome' | 'edge' | 'opera' | 'brave' | 'samsung' | 'firefox' | 'safari' | 'other'
-export type System = 'windows' | 'macos' | 'linux' | 'chromeos' | 'android' | 'ios' | 'other'
+type System = 'windows' | 'macos' | 'linux' | 'chromeos' | 'android' | 'ios' | 'other'
 
 /** One set of install steps; the guide shows the reader's first, the rest in a disclosure. */
 export type Guide =
@@ -37,7 +37,7 @@ interface UserAgentData {
   mobile?: boolean
 }
 
-export interface NavigatorLike {
+interface NavigatorLike {
   userAgent: string
   userAgentData?: UserAgentData
   maxTouchPoints?: number
@@ -107,7 +107,7 @@ export function isStandalone(
   )
 }
 
-export interface InstallSituation {
+interface InstallSituation {
   /** the desktop or mobile app shell (`platform.app`) */
   app: string | undefined
   /** running installed already */

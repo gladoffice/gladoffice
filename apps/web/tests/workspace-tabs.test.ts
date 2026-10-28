@@ -55,3 +55,14 @@ it('a new Slides tab starts a named 16:9 deck', () => {
   const template = workspace.createTab('slides', undefined, undefined, false, 'pitch')
   expect(template.blank).toBeUndefined()
 })
+
+it('records editor use when a tab is created, not when a session restores one', async () => {
+  localStorage.removeItem('gladoffice-editor-use')
+  const { usedEditors } = await import('../src/editor-use')
+  workspace.createTab('music', undefined, undefined, false)
+  expect(usedEditors()).toEqual(['music'])
+  const saved = { id: 'restored', kind: 'pdf', title: 'a.pdf', dirty: false }
+  workspace.createTab('pdf', undefined, saved as never, false)
+  expect(usedEditors()).toEqual(['music'])
+  localStorage.removeItem('gladoffice-editor-use')
+})

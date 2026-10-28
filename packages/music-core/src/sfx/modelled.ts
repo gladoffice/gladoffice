@@ -17,13 +17,13 @@ import { mix, noise, svf, type Signal } from './dsp'
 import { renderApplause, type AuditoryRecipe } from './applause'
 
 /** a noise band of an event: centre (Hz), level (dB), attack (ms), decay time constant (ms) */
-export type ModelBand = [f: number, db: number, attack: number, decay: number]
+type ModelBand = [f: number, db: number, attack: number, decay: number]
 /**
  * a resonance: frequency (Hz), level (dB, on the bands' scale plus the recipe's `modeDb`),
  * decay time constant (ms) and attack (ms; 1 when left out)
  */
-export type ModelMode = [f: number, db: number, decay: number, attack?: number]
-export interface ModelEvent {
+type ModelMode = [f: number, db: number, decay: number, attack?: number]
+interface ModelEvent {
   /** onset, seconds */
   t: number
   bands: ModelBand[]

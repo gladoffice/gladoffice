@@ -63,7 +63,7 @@ export function pageGround(page: Page, doc: ArtboardDocument): string {
  * Rule 1 of 5.8.3: the set whose `role` colour this is, in the previous option, then in the new
  * one (a page restyled alone already carries the new colours); null when neither matches.
  */
-export function setOfColour(
+function setOfColour(
   hex: string,
   role: ColourRole,
   colour: ColourValues,

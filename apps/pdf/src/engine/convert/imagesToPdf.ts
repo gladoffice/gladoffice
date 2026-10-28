@@ -16,7 +16,7 @@ export interface ImageInput {
   dpi?: number;
 }
 
-export interface ImagesToPdfOptions {
+interface ImagesToPdfOptions {
   /** 'fit' sizes each page to its image; otherwise the image is scaled to fit inside the margins. */
   pageSize?: 'fit' | 'a4' | 'letter';
   /** Page margin in points for fixed page sizes (default 36). */

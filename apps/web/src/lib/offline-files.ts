@@ -5,7 +5,7 @@
  * Offline files): how much they hold, and removing them. The page reads the same caches
  * as its worker. Removing them costs a download on the next use, nothing else.
  */
-export const OFFLINE_FILE_CACHES = ['gladoffice-convert', 'gladoffice-ocr']
+const OFFLINE_FILE_CACHES = ['gladoffice-convert', 'gladoffice-ocr']
 
 /** Bytes the caches hold (what the stored responses carry); 0 where caches are unavailable. */
 export async function offlineFilesSize(store: CacheStorage | undefined = globalThis.caches) {

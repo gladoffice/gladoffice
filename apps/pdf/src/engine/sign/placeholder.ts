@@ -41,7 +41,7 @@ export interface PlaceholderOptions {
   contentsHexLength?: number;
 }
 
-export interface Placeholder {
+interface Placeholder {
   bytes: Uint8Array;
   /** [0, lengthBefore, offsetAfter, lengthAfter] */
   byteRange: [number, number, number, number];

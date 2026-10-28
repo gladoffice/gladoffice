@@ -13,7 +13,7 @@ export type ReviewMode = { kind: 'spelling' } | { kind: 'translate'; lang: Lang 
 /** the host's `askAi`: one request to the user's provider, its reply text */
 export type ReviewAsk = (request: SemanticRequest) => Promise<string>
 
-export type ReviewResult = { ok: true; changed: number } | { ok: false; error: string }
+type ReviewResult = { ok: true; changed: number } | { ok: false; error: string }
 
 /** Translate slide's languages: the interface languages, each in its own name */
 export const TRANSLATE_LANGUAGES: readonly { lang: Lang; name: string; english: string }[] = [
@@ -41,7 +41,7 @@ export const TRANSLATE_LANGUAGES: readonly { lang: Lang; name: string; english: 
 ]
 
 /** one paragraph of the slide as the model sees it */
-export interface SlideParagraph {
+interface SlideParagraph {
   id: string
   /** the paragraph, its runs marked `<1>…</1>` when it has several */
   text: string
@@ -79,7 +79,7 @@ const COMMON = [
 ]
 
 /** The request for the model (English: the user never sees it). */
-export function reviewRequest(items: SlideParagraph[], mode: ReviewMode): SemanticRequest {
+function reviewRequest(items: SlideParagraph[], mode: ReviewMode): SemanticRequest {
   const task =
     mode.kind === 'spelling'
       ? [
@@ -100,7 +100,7 @@ const languageName = (lang: Lang) =>
   TRANSLATE_LANGUAGES.find((l) => l.lang === lang)?.english ?? lang
 
 /** The reply's changed texts by id: unknown ids, non-strings and unreadable replies drop. */
-export function parseReview(reply: string, items: SlideParagraph[]): Map<string, string> {
+function parseReview(reply: string, items: SlideParagraph[]): Map<string, string> {
   const out = new Map<string, string>()
   const start = reply.indexOf('[')
   const end = reply.lastIndexOf(']')
@@ -149,7 +149,7 @@ function newRuns(item: SlideParagraph, text: string): TextRun[] {
 }
 
 /** Apply the changes to the page (mutates it); a paragraph changed since it was read stays. */
-export function applyReview(
+function applyReview(
   page: Page,
   items: SlideParagraph[],
   changes: Map<string, string>,

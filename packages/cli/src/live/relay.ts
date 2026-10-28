@@ -44,7 +44,7 @@ const FROM_CLIENT: ReadonlySet<MessageType> = new Set([
   'pages',
 ])
 
-export interface RelayOptions {
+interface RelayOptions {
   /** The browser's pipe to us (stdin). */
   input: NodeJS.ReadableStream
   /** Our pipe to the browser (stdout): frames only. */

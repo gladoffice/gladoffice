@@ -13,7 +13,7 @@ export default {
   sort_default: '標準',
   sort_popularity: '人気度',
   sort_name: '曲名',
-  sort_author: '作曲者 / 作者',
+  sort_author: '作曲者/作者',
   sort_length: '長さ',
   sort_tempo: 'テンポ',
   facet_mood: 'ムード',

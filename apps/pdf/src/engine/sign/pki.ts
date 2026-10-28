@@ -7,7 +7,7 @@ export const SIGNED_DATA = '1.2.840.113549.1.7.2';
 export const TST_INFO = '1.2.840.113549.1.9.16.1.4';
 export const TIMESTAMP_ATTRIBUTE = '1.2.840.113549.1.9.16.2.14';
 export const asBuffer = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer;
-export const equalBytes = (a: Uint8Array, b: Uint8Array) =>
+const equalBytes = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
 export const certBytes = (cert: pki.Certificate) =>
   new Uint8Array(cert.toSchema(true).toBER(false));

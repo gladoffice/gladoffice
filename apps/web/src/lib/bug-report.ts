@@ -23,7 +23,7 @@ export interface ShellError {
   stack?: string | undefined
 }
 
-export function shellErrorReport(error: ShellError): string {
+function shellErrorReport(error: ShellError): string {
   return formatErrorReport({
     version,
     userAgent: globalThis.navigator?.userAgent ?? '',

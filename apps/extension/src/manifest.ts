@@ -10,12 +10,12 @@ import {
 } from '@gladoffice/bridge-protocol'
 
 export type Target = 'chrome' | 'firefox'
-export interface ManifestOptions {
+interface ManifestOptions {
   version: string
   dev: boolean
 }
 
-export const NAME = 'GladOffice Bridge'
+const NAME = 'GladOffice Bridge'
 export const ICON_SIZES = [16, 32, 48, 128] as const
 const icons = (sizes: readonly number[]) =>
   Object.fromEntries(sizes.map((size) => [String(size), `icons/icon-${size}.png`]))

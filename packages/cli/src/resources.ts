@@ -6,8 +6,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /**
- * Two layouts. The published package: `dist/gladoffice.cjs` with its runtime
- * assets copied next to it by build.mjs (`dist/pdfium.wasm`,
+ * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
+ * with their runtime assets copied next to them by build.mjs (`dist/pdfium.wasm`,
  * `dist/gladoffice_xlsx_wasm_bg.wasm`, `dist/skills/gladoffice/SKILL.md`,
  * `dist/diagram-page.js`). A checkout
  * running the sources (tests) or a local build: the same files are found in
@@ -72,6 +72,11 @@ export function bundledSkillPath(): string | null {
     join(scriptDir(), 'skills', 'gladoffice', 'SKILL.md'),
     root ? join(root, 'skills', 'gladoffice', 'SKILL.md') : null,
   ])
+}
+
+/** The MCP tools' typed op schemas build.mjs writes beside the bundle; absent in the sources. */
+export function mcpSchemasPath(): string | null {
+  return firstExisting([join(scriptDir(), 'mcp-schemas.json')])
 }
 
 /** The checkout's design template library (packages/templates), when there is one. */

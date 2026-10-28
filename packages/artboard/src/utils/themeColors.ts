@@ -8,7 +8,7 @@ export interface ThemeShade {
   percent: number
 }
 
-export interface ThemeColorColumn {
+interface ThemeColorColumn {
   slot: ThemeColorSlot
   /** the theme colour, then its five variations (#rrggbb) */
   colors: string[]

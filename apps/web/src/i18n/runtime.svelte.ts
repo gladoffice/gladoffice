@@ -45,4 +45,3 @@ export function t(key: ShellKey, params?: Params): string {
   return format(state.strings[key] ?? en[key], params)
 }
 
-export type { ShellKey, ShellStrings }

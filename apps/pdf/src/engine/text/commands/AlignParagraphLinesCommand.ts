@@ -6,7 +6,7 @@ import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { TextRun } from '@/engine/text/model/TextRun';
 import { transformObject } from '@/engine/text/util/objectTransform';
 
-export type LineAlignMode = 'left' | 'center-h' | 'right';
+type LineAlignMode = 'left' | 'center-h' | 'right';
 
 // Horizontally align the LINES inside a single multi-line paragraph run
 // relative to each other.

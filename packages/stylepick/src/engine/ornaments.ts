@@ -32,7 +32,7 @@ const BASE = [
 ] as const
 
 /** A kind the new set lacks: an invisible, hidden placeholder that keeps the box. */
-export const BLANK: Partial<ShapeElement> = {
+const BLANK: Partial<ShapeElement> = {
   type: 'shape',
   shapeId: 'rect',
   fill: 'transparent',

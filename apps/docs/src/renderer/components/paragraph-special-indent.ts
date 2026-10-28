@@ -9,7 +9,7 @@ export interface SpecialState {
 }
 
 /** Word's default "By" when switching from (none): 0.5" */
-export const DEFAULT_SPECIAL_BY = 720
+const DEFAULT_SPECIAL_BY = 720
 
 export function specialFromFirstLine(firstLine: unknown): SpecialState {
   const v = Number(firstLine) || 0

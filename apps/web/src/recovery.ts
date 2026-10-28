@@ -60,7 +60,7 @@ export async function saveBeforeClose(
   return (await save()) && !isDirty()
 }
 
-export function sameContent(first: OfficeFile, second: OfficeFile): boolean {
+function sameContent(first: OfficeFile, second: OfficeFile): boolean {
   return (
     first.name === second.name &&
     first.mimeType === second.mimeType &&

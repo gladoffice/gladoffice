@@ -5,7 +5,7 @@ import type { SelectionState } from '@/engine/text/types';
 
 // Singleton "find highlight" state, kept off the SelectionState (which is used
 // for edit commands) so search highlights survive normal selection changes.
-export class FindHighlight {
+class FindHighlight {
   private id: string | null = null;
   private listeners: Set<(id: string | null) => void> = new Set();
 

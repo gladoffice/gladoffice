@@ -16,7 +16,7 @@ export type { DiagramBlock, DiagramLang } from '@gladoffice/markdown-docx/diagra
 export type Diagram = { svg: string } | { error: string }
 /** rendered diagrams by `diagramKey` */
 export type Diagrams = Map<string, Diagram>
-export type RenderDiagram = (block: DiagramBlock) => Promise<string>
+type RenderDiagram = (block: DiagramBlock) => Promise<string>
 
 export const diagramKey = ({ lang, source }: DiagramBlock) => `${lang}\n${source}`
 

@@ -27,7 +27,7 @@ export const UNIT_STEP: Record<MeasurementUnit, number> = {
   pi: 0.5,
 }
 
-export const UNIT_SUFFIX: Record<MeasurementUnit, string> = {
+const UNIT_SUFFIX: Record<MeasurementUnit, string> = {
   in: '"',
   cm: 'cm',
   mm: 'mm',
@@ -52,7 +52,7 @@ export function defaultMeasurementUnit(locale: string): MeasurementUnit {
   return /^en\b/i.test(locale) ? 'in' : 'cm'
 }
 
-export function storedMeasurementUnit(): MeasurementUnit | null {
+function storedMeasurementUnit(): MeasurementUnit | null {
   try {
     const raw = globalThis.localStorage?.getItem(MEASUREMENT_UNIT_KEY)
     return isMeasurementUnit(raw) ? raw : null

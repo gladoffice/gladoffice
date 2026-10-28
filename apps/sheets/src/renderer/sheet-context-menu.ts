@@ -12,7 +12,7 @@
  * in-cell editor) keep the native cut/copy/paste menu — Univer shows nothing
  * of its own there.
  */
-export interface SheetContextMenuAction {
+interface SheetContextMenuAction {
   /** Open our statistics menu (the footer strip below the sheet tabs). */
   readonly statsMenu: boolean
   /** Cancel the event so Electron's native menu does not stack on top. */

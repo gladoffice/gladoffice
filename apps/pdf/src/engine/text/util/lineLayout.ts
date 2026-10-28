@@ -41,7 +41,7 @@ export function fitTokenAdvance(
   };
 }
 
-export interface LineStack {
+interface LineStack {
   topPx: number;
   marginTopsPx: number[];
 }

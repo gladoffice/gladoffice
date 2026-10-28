@@ -3,6 +3,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { isGladOfficeLauncher } from '../src/agent-mcp'
 import { run, tempDir } from './helpers'
 
 const LAUNCHER = resolve(__dirname, '..', 'bin', 'gladoffice')
@@ -444,5 +445,13 @@ describe('gladoffice mcp argument parsing', () => {
     const unknown = await run(['mcp', 'install', 'claud-code', '--json'], { env: m.env })
     expect(unknown.code).toBe(1)
     expect(unknown.json().suggestion).toContain('claude-code')
+  })
+})
+
+describe('isGladOfficeLauncher', () => {
+  it('recognizes node on the entry chunk and on the bundle before the split', () => {
+    expect(isGladOfficeLauncher('node', ['/x/gladoffice/dist/gladoffice.mjs', 'mcp'])).toBe(true)
+    expect(isGladOfficeLauncher('node', ['C:\\x\\dist\\gladoffice.cjs', 'mcp'])).toBe(true)
+    expect(isGladOfficeLauncher('node', ['/x/other-server.mjs'])).toBe(false)
   })
 })

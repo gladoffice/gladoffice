@@ -19,8 +19,6 @@ export interface Pin {
   below?: string[]
 }
 
-export type ScrollMath = ReturnType<typeof scrollMath>
-
 /**
  * The scroll positions of a page with these pins, for a viewport `vh` page px tall; `v`
  * is the viewport's top on the page as scrolled (page px). With the page's height as
@@ -111,7 +109,7 @@ export function scrollMath(pins: Pin[], vh: number, H?: number) {
   return { D, extra, at, pinY, progress, stickY, theme }
 }
 
-export interface Scroll {
+interface Scroll {
   /** measure for scale `k` (on load and resize): the page grows; returns by how much (page px) */
   fit(k: number): number
   /** a point of the page as designed, on the page as scrolled (page px); with the viewport's

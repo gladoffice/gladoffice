@@ -8,7 +8,7 @@
  */
 import { zlibSync } from 'fflate'
 import type { BackgroundImage, TextureKind, TextureSpec } from '../types'
-import { toBase64 } from '../utils/base64'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { parseColor } from '../utils/color'
 
 /** a tile's edge, px */

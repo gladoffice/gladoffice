@@ -15,10 +15,10 @@ import { paperFor, scorePdf } from './score-pdf'
 import type { DrawnBar } from './notation'
 import { translate, type MusicStrings } from './strings'
 
-export type ScoreFormat = 'pdf' | 'svg' | 'png'
-export { paperFor, type Paper } from './score-pdf'
+type ScoreFormat = 'pdf' | 'svg' | 'png'
+export { paperFor } from './score-pdf'
 
-export interface ScoreExportOptions {
+interface ScoreExportOptions {
   lang: string
   strings: MusicStrings
   /** the reader's locale for the paper size, default the browser's language */
@@ -36,7 +36,7 @@ export interface ScoreExportOptions {
 }
 
 /** The width the image's systems are laid out at, in CSS pixels. */
-export const LAYOUT_WIDTH = 900
+const LAYOUT_WIDTH = 900
 /**
  * The PDF's: wider, so a page's content width (A4 or Letter) scales a staff (40 px) to
  * about 3.7 mm, the usual staff size of a full score (rastral 8), and more bars fit a
@@ -395,7 +395,7 @@ function inherited(element: Element, name: string): string | null {
 }
 
 /** A CSS font size in pixels: points are 4/3 px, numbers and px are pixels. */
-export function fontPx(size: string | null): number {
+function fontPx(size: string | null): number {
   if (!size) return 16
   const value = parseFloat(size)
   if (!Number.isFinite(value)) return 16
@@ -405,7 +405,7 @@ export function fontPx(size: string | null): number {
 const r = (n: number) => Math.round(n * 100) / 100
 
 /** Replaces the Bravura text of each SVG with the glyphs' outlines. */
-export async function outlineMusicGlyphs(
+async function outlineMusicGlyphs(
   svgs: SVGSVGElement[],
   musicFont?: () => Promise<Uint8Array>,
 ): Promise<void> {
@@ -494,7 +494,7 @@ const escapeXml = (text: string) =>
   text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 /** The whole score as one SVG: white paper, the title and composer, then every system. */
-export function scoreSvg(
+function scoreSvg(
   systems: PrintedSystem[],
   meta: ScoreMeta,
 ): { text: string; width: number; height: number } {

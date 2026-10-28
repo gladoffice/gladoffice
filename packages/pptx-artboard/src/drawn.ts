@@ -20,7 +20,7 @@ import {
 import { emu } from './units'
 
 /** the most points a drawn freeform holds */
-export const FREEFORM_POINTS = 6000
+const FREEFORM_POINTS = 6000
 
 export interface Freeform {
   /** the box in page px */

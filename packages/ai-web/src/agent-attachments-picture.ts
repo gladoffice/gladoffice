@@ -5,6 +5,7 @@
  * JPEG within the tool-image budget; PNG, JPEG and WebP pass unchanged where it cannot.
  */
 import { MAX_TOOL_IMAGE_BASE64, type AgentImage } from '@gladoffice/agent-core'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 /** The default long side of a picture sent to the model (as the render tools). */
 const LONG_SIDE = 1568
@@ -20,12 +21,6 @@ function sniff(bytes: Uint8Array): 'image/png' | 'image/jpeg' | 'image/webp' | '
   return null
 }
 
-function base64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
-}
 
 /** `bytes` drawn at most LONG_SIDE px on its long side, or null without a canvas. */
 async function redrawn(bytes: Uint8Array, mime: string): Promise<AgentImage | null> {
@@ -51,7 +46,7 @@ async function redrawn(bytes: Uint8Array, mime: string): Promise<AgentImage | nu
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
       const blob = await canvas.convertToBlob({ type, quality: 0.85 })
       if (blob.size <= BUDGET)
-        return { base64: base64(new Uint8Array(await blob.arrayBuffer())), mime: type }
+        return { base64: toBase64(new Uint8Array(await blob.arrayBuffer())), mime: type }
     }
     return null
   } finally {
@@ -70,5 +65,5 @@ export async function attachmentPicture(bytes: Uint8Array): Promise<AgentImage |
     return null
   }
   // no canvas here: providers take PNG, JPEG and WebP as they are
-  return mime !== 'image/bmp' && bytes.length <= BUDGET ? { base64: base64(bytes), mime } : null
+  return mime !== 'image/bmp' && bytes.length <= BUDGET ? { base64: toBase64(bytes), mime } : null
 }

@@ -5,7 +5,7 @@ import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
 
-export interface Box {
+interface Box {
   left: number;
   bottom: number;
   right: number;

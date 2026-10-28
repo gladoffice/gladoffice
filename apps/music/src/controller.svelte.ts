@@ -23,7 +23,7 @@ export interface Address {
   note: number
   voice?: VoiceNo
 }
-export interface Selection {
+interface Selection {
   anchor: Address
   focus: Address
   /** one pitch of a chord: the single selected event's note under the click (owner, 2026-10-25) */

@@ -11,7 +11,7 @@
  * the user sees.
  */
 
-export interface TextFit {
+interface TextFit {
   /** Px to add to letter-spacing; negative tightens. */
   letterSpacing: number;
   /** Horizontal scale, 1 when tracking alone closed the gap. */

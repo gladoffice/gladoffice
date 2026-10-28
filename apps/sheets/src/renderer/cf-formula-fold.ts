@@ -37,7 +37,7 @@ import { ConditionalFormattingFormulaService } from '@univerjs/preset-sheets-con
 
 import type { UniverRuntime } from './univer-state'
 
-export interface CfFoldability {
+interface CfFoldability {
   /// Every cell of a row evaluates identically (references column-absolute).
   foldColumns: boolean
   /// Every cell of a column evaluates identically (references row-absolute).
@@ -49,7 +49,7 @@ export interface CfFoldability {
 export const FOLD_MIN_COVERED_CELLS = 2_000
 /// Registrations still larger than this after folding follow the streamed
 /// row window instead of covering the whole rule.
-export const WINDOW_MIN_REGISTERED_CELLS = 20_000
+const WINDOW_MIN_REGISTERED_CELLS = 20_000
 /// Extra rows registered around the loaded window so small scrolls don't
 /// re-register.
 export const WINDOW_MARGIN_ROWS = 512
@@ -119,7 +119,7 @@ export function analyzeCfFormulaFold(formulaText: string): CfFoldability {
   return { foldColumns, foldRows }
 }
 
-export const sortRangesTopLeft = (ranges: readonly IRange[]): IRange[] =>
+const sortRangesTopLeft = (ranges: readonly IRange[]): IRange[] =>
   [...ranges].sort((a, b) =>
     a.startRow !== b.startRow ? a.startRow - b.startRow : a.startColumn - b.startColumn,
   )
@@ -130,7 +130,7 @@ export const countCells = (ranges: readonly IRange[]): number =>
     0,
   )
 
-export interface RowWindow {
+interface RowWindow {
   startRow: number
   endRow: number
 }

@@ -44,7 +44,7 @@ import { fnv1a } from './random'
 import FONTS from '@gladoffice/fonts/hosted/manifest.json' with { type: 'json' }
 
 /** the motion the planner writes (`doc.motion.version`): 3 since v3 (7.11) */
-export const MOTION_VERSION = 3
+const MOTION_VERSION = 3
 /** the first version the planner wrote (v2): anything from it on is its own work */
 const PLANNED_FROM = 2
 
@@ -85,7 +85,7 @@ export const gateHash = (id: string) => fnv1a(`${id}:motion`) % 1000
 
 /** the share (per mille) of each gated category that animates; since every document has
  * an animation switch, only websites keep a gate (7.13) */
-export const GATES: Readonly<Record<string, number>> = {
+const GATES: Readonly<Record<string, number>> = {
   website: 600,
 }
 
@@ -134,7 +134,7 @@ export type Registered = (id: string, kind: Kind) => boolean
 export const everyEffect: Registered = () => true
 
 /** an effect choice made concrete: what is written, and what was meant */
-export interface Resolved {
+interface Resolved {
   effect: string
   params?: Record<string, number | string | boolean>
   duration: number
@@ -154,7 +154,7 @@ const plainParams = (p: Record<string, unknown> | undefined): Params | undefined
   return Object.keys(out).length ? out : undefined
 }
 
-export interface ResolveContext {
+interface ResolveContext {
   /** a directional effect's side (material reveals, wipes, draw-on) */
   from?: 'left' | 'right' | 'top' | 'bottom'
   /** an axis effect's axis and reading direction (grid-slide, block-slam, smear-in) */
@@ -540,7 +540,7 @@ function findRoute(placed: Map<string, Placed>, W: number, H: number): Route | n
 // ── the plan
 
 /** what a page is (section 4) */
-export type ContentKind =
+type ContentKind =
   | 'cover'
   | 'section'
   | 'content'
@@ -773,7 +773,7 @@ function shapeSpec(spec: EffectSpec, p: { el: CanvasElement }): EffectSpec {
 }
 
 /** a festive or seasonal template's falling sprites (7.11), from its tags and name */
-export type Festive = 'snow' | 'petals' | 'leaves' | 'confetti' | 'bubbles' | 'stars'
+type Festive = 'snow' | 'petals' | 'leaves' | 'confetti' | 'bubbles' | 'stars'
 const FESTIVE: [Festive, RegExp][] = [
   ['snow', /\b(winter|snow\w*|christmas|xmas|ski|frost\w*)\b|圣诞|冬|雪/i],
   [

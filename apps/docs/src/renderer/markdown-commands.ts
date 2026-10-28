@@ -50,11 +50,11 @@ export interface MarkdownBlockState {
   to: number
   index: number
 }
-export interface MarkdownQueryRange {
+interface MarkdownQueryRange {
   from: number
   to: number
 }
-export interface MarkdownCommandOptions {
+interface MarkdownCommandOptions {
   language?: string
   range?: MarkdownQueryRange
   slash?: boolean

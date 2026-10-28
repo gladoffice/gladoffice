@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext } from '@gladoffice/platform'
 import { onLanguageReady } from '../chrome/i18n'
+import { toBase64 } from '@gladoffice/platform/base64'
 
-/** Base64 without the Buffer polyfill, which would otherwise ship with the first open. */
-function toBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let index = 0; index < bytes.length; index += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000))
-  return btoa(binary)
-}
 
 export function createBrowserServices(context: EditorContext) {
   const events = new EventTarget()

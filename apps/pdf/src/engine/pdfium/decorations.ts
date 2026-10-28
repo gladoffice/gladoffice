@@ -15,9 +15,7 @@ import {
   type TextStyle,
 } from './objects';
 
-export const BLACK: RGBA = { r: 0, g: 0, b: 0, a: 255 };
-
-export interface Macros {
+interface Macros {
   page: number;
   total: number;
   file?: string;

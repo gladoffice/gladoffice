@@ -169,6 +169,7 @@ export function csvBytes(content: string): Uint8Array {
   return bytes
 }
 
+/** @public tests reach it through `import()` types */
 export interface SheetsBridgeOptions {
   /** the office converter, loaded on use (replaced in tests) */
   converter?: LoadConverter

@@ -26,7 +26,7 @@ export const HUGE_DOC_REFUSE_WEIGHT = 230_000
  */
 export const LITE_DOC_WEIGHT = 4_000
 
-export type OpenTier = 'normal' | 'lite' | 'readOnly' | 'refuse'
+type OpenTier = 'normal' | 'lite' | 'readOnly' | 'refuse'
 
 export function openTierFor(weight: number): OpenTier {
   if (weight > HUGE_DOC_REFUSE_WEIGHT) return 'refuse'

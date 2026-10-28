@@ -223,7 +223,7 @@ function standardLibrary(root, rustc) {
   }
 }
 
-export function generateNativeNotices({ root = defaultRoot, target, output } = {}) {
+function generateNativeNotices({ root = defaultRoot, target, output } = {}) {
   root = resolve(root)
   const cargo = process.env.CARGO || 'cargo'
   const rustc = process.env.RUSTC || 'rustc'

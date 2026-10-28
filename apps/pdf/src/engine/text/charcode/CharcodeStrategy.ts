@@ -8,7 +8,7 @@ export type CharcodeStrategy =
   | 'cmap' // Parse the embedded font's cmap table.
   | 'content-stream'; // Read raw PDF content streams to extract charcode bytes.
 
-export const CHARCODE_STRATEGIES: readonly CharcodeStrategy[] = [
+const CHARCODE_STRATEGIES: readonly CharcodeStrategy[] = [
   'helvetica',
   'cmap',
   'content-stream',
@@ -19,7 +19,7 @@ const URL_PARAM = 'charcodeStrategy';
 
 // Resolve the active strategy: URL param wins over localStorage, which wins
 // over the default.
-export const DEFAULT_CHARCODE_STRATEGY: CharcodeStrategy = 'content-stream';
+const DEFAULT_CHARCODE_STRATEGY: CharcodeStrategy = 'content-stream';
 
 export function getActiveCharcodeStrategy(): CharcodeStrategy {
   if (typeof window === 'undefined') return DEFAULT_CHARCODE_STRATEGY;

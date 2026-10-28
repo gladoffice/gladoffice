@@ -40,7 +40,7 @@ const PATH: Schema = {
 }
 
 /** The bytes-shaped tools take paths here; everything else is the control's own schema. */
-export function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } {
+function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } {
   const schema = tool.inputSchema as { properties?: Schema; required?: string[] }
   const properties = { ...((schema.properties as Schema | undefined) ?? {}) }
   let required = schema.required ? [...schema.required] : undefined
@@ -81,7 +81,7 @@ export function liveTool(tool: ToolInfo): { description: string; inputSchema: Sc
 }
 
 /** MCP hints of a mirrored tool: read-only, or destructive when the control marks it so. */
-export function liveAnnotations(tool: ToolInfo): {
+function liveAnnotations(tool: ToolInfo): {
   readOnlyHint: boolean
   destructiveHint: boolean
   openWorldHint: false
@@ -111,7 +111,7 @@ const record = (value: unknown): Record<string, unknown> | undefined =>
  * as its own text and its pictures as image blocks, a tab's document text apart from its
  * manifest; anything else one JSON text block.
  */
-export function liveResult(tool: string, value: unknown): CallToolResult {
+function liveResult(tool: string, value: unknown): CallToolResult {
   const v = record(value)
   if (tool === 'tab_execute' && v && typeof v.output === 'string') {
     const content: CallToolResult['content'] = [

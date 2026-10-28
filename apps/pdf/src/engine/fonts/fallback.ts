@@ -213,14 +213,14 @@ const fontsOf = (shelf: Shelf | undefined): FallbackFont[] =>
   shelf ? [...shelf.current.values()].flatMap((file) => file.fonts) : [];
 
 /** Every character of `text` has a glyph in `font` (control characters draw nothing). */
-export function fontCovers(font: FallbackFont, text: string): boolean {
+function fontCovers(font: FallbackFont, text: string): boolean {
   return [...text].every((ch) => /\p{Cc}/u.test(ch) || !!font.coverage.get(ch.codePointAt(0)!));
 }
 
 const covering = (shelf: Shelf | undefined, text: string) =>
   fontsOf(shelf).find((font) => fontCovers(font, text)) ?? null;
 
-export function hasCjk(text: string): boolean {
+function hasCjk(text: string): boolean {
   return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff00-\uffef]/u.test(
     text,
   );

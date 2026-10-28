@@ -26,7 +26,7 @@ import type { CellState, ChangePlan } from '@gladoffice/xlsx-gateway/domain/work
 /// own sheetId (which may differ from the active sheet), so the reader and
 /// the sheet-name lookup are both sheet-addressed.
 
-export type CellReader = (address: string, sheetId: string) => CellState
+type CellReader = (address: string, sheetId: string) => CellState
 
 export function buildLazyChangePlan(
   batch: WorkbookCommandBatch,

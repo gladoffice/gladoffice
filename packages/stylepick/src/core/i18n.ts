@@ -18,7 +18,9 @@ export type PromptOnlyLang = (typeof PROMPT_ONLY_LANGS)[number]
 export const PROMPT_LANGS = [...LANGS, ...PROMPT_ONLY_LANGS] as const
 export type PromptLang = (typeof PROMPT_LANGS)[number]
 
+/** @alias widened to Lang[] */
 export const AUTHORED_LANGS: readonly Lang[] = LANGS
+/** @alias widened to PromptLang[] */
 export const AUTHORED_PROMPT_LANGS: readonly PromptLang[] = PROMPT_LANGS
 
 /** Every stored language is authored; kept so moved code reads the same. */

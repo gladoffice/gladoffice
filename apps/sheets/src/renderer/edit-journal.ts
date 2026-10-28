@@ -506,7 +506,7 @@ export function recordSheetDuplicate(
 /// Walks duplicate-of-duplicate chains back to a sheet that exists in the
 /// file. Returns undefined when the chain ends at a sheet created this
 /// session — its content is entirely journal-owned, so a blank part works.
-export function resolveDuplicateSource(journal: EditJournal, sheetId: string): string | undefined {
+function resolveDuplicateSource(journal: EditJournal, sheetId: string): string | undefined {
   let current = sheetId
   for (;;) {
     const added = journal.sheets.added.get(current)
@@ -552,7 +552,7 @@ export function recordSheetHidden(
   else journal.sheets.hidden.set(sheetId, hidden)
 }
 
-export function sheetOpCount(journal: EditJournal): number {
+function sheetOpCount(journal: EditJournal): number {
   const { added, removed, renamed, hidden, orderDirty } = journal.sheets
   let total = orderDirty ? 1 : 0
   for (const sheetId of added.keys()) if (!removed.has(sheetId)) total += 1
@@ -1433,7 +1433,7 @@ export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[
   return ops
 }
 
-export interface BulkConstantFillRecord {
+interface BulkConstantFillRecord {
   readonly fill: JournalBulkConstantFill
   /// The value entries the fill superseded, as plain data: the fill's undo
   /// must put them back or undoing the fill would also revert the clear/copy
@@ -1804,7 +1804,7 @@ export function escapeCssLeadingDigit(family: string): string {
   return /^[0-9]/.test(family) ? `\\3${family[0]} ${family.slice(1)}` : family
 }
 
-export function unescapeCssLeadingDigit(family: string): string {
+function unescapeCssLeadingDigit(family: string): string {
   return family.replace(/^\\3([0-9]) /, '$1')
 }
 

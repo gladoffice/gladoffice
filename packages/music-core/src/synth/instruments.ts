@@ -20,8 +20,6 @@ import {
 } from './instruments/voice'
 import { dataOf } from './data'
 
-export { mtof }
-
 /** Points per cycle of a wavetable; lookups interpolate linearly (error below 1e-6). */
 const TABLE = 4096
 

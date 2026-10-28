@@ -119,7 +119,7 @@ export function readAllPages(store: EditorStore): PageSnapshot[] {
   return store.getState().pages;
 }
 
-export interface SerializeOptions {
+interface SerializeOptions {
   /**
    * Append a revision instead of rewriting the file. Defaults to true only for
    * signed documents: PDFium's incremental mode re-serialises every object, so
@@ -153,7 +153,7 @@ export async function serialize(
   return bytes;
 }
 
-export function documentIsSigned(doc: EditorDocument): boolean {
+function documentIsSigned(doc: EditorDocument): boolean {
   try {
     return doc.module.FPDF_GetSignatureCount(doc.docPtr) > 0;
   } catch {
@@ -162,7 +162,7 @@ export function documentIsSigned(doc: EditorDocument): boolean {
 }
 
 /** True when no page's content stream was regenerated or is waiting to be. */
-export function documentIsPristine(doc: EditorDocument): boolean {
+function documentIsPristine(doc: EditorDocument): boolean {
   if (doc.openedBytes.length === 0) return false;
   return doc.loadedPages().every((p) => !p.regenerated && !p.needsGenerateContent);
 }

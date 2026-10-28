@@ -2,7 +2,7 @@
 import { BUILTIN_TABLE_STYLE_DATA } from './builtin-table-styles.generated'
 
 /** An unresolved DrawingML preset; its scheme colors belong to the importing deck. */
-export interface BuiltinTableStyle {
+interface BuiltinTableStyle {
   readonly id: string
   readonly name: string
   readonly xml: string

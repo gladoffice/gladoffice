@@ -45,7 +45,7 @@ export interface SaveContext {
  * 'unchanged': nothing to write, the original file is the document.
  * A background capture (the shell's recovery copy) shows no status and no toast.
  */
-export type SaveResult = 'saved' | 'unchanged' | 'failed'
+type SaveResult = 'saved' | 'unchanged' | 'failed'
 
 export async function handleSave(ctx: SaveContext, background = false): Promise<SaveResult> {
   const state = ctx.lazyWorkbookRef.current

@@ -140,7 +140,7 @@ export function writeOutput(abs: string, bytes: Uint8Array | string): void {
   }
 }
 
-export interface OutputOptions {
+interface OutputOptions {
   /** used when `spec` is absent (edit in place, derived name) */
   fallback?: string
   /** the user passed --force: overwrite an existing output, write a GUI-open file */

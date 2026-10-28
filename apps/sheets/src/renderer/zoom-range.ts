@@ -1,7 +1,7 @@
 /** Excel's zoom range; Univer's facade clamps to the same 0.1-4 ratio. */
 export const SHEET_ZOOM_MIN = 10
 export const SHEET_ZOOM_MAX = 400
-export const ZOOM_STEP = 10
+const ZOOM_STEP = 10
 
 export function clampZoomPercent(percent: number): number {
   if (!Number.isFinite(percent)) return 100

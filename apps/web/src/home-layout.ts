@@ -4,13 +4,13 @@ import { homeCategories } from './file-kind'
 export type HomeSection = 'templates' | 'recent'
 export type HomeCard = (typeof homeCategories)[number]['id']
 export type HomeItem = HomeCard | HomeSection | 'install'
-export interface HomeLayout {
+interface HomeLayout {
   version: 1
   hidden: HomeItem[]
   sections: HomeSection[]
   cards: HomeCard[]
 }
-export const homeLayoutKey = 'gladoffice-home-layout'
+const homeLayoutKey = 'gladoffice-home-layout'
 const itemIds = [...homeCategories.map(({ id }) => id), 'templates', 'recent', 'install']
 const cardIds = homeCategories.map(({ id }) => id)
 const defaults = (): HomeLayout => ({

@@ -13,7 +13,7 @@ import type { McpLaunch } from './launch'
  * never replaced unless forced. Paths and shapes follow each agent's docs.
  */
 
-export const MCP_SERVER_NAME = 'gladoffice'
+const MCP_SERVER_NAME = 'gladoffice'
 
 export type McpEntryStatus =
   /** no gladoffice entry in the file */
@@ -131,7 +131,7 @@ export function mcpAgentIds(): AgentId[] {
   return MCP_AGENTS.map((a) => a.id)
 }
 
-export interface McpConfigOptions {
+interface McpConfigOptions {
   env?: NodeJS.ProcessEnv
   home?: string
   /** use this folder as the agent's dotfolder instead of the probed one */
@@ -239,7 +239,13 @@ export function isGladOfficeLauncher(command: string | null, args: string[] = []
   if (command && LAUNCHER_NAMES.has(fileName(command))) return true
   return args.some((a) => {
     const name = fileName(a)
-    return LAUNCHER_NAMES.has(name) || name === 'gladoffice.cjs' || /^gladoffice@/.test(name)
+    return (
+      LAUNCHER_NAMES.has(name) ||
+      name === 'gladoffice.mjs' ||
+      // the entry before the split (docs/spec/agent-connector.md#startup)
+      name === 'gladoffice.cjs' ||
+      /^gladoffice@/.test(name)
+    )
   })
 }
 

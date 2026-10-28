@@ -29,7 +29,7 @@ export const CROSS_HIGHLIGHT_CANVAS_COLORS = {
   },
 } as const
 
-export type CrossHighlightTheme = keyof typeof CROSS_HIGHLIGHT_CANVAS_COLORS
+type CrossHighlightTheme = keyof typeof CROSS_HIGHLIGHT_CANVAS_COLORS
 
 interface CellRect {
   readonly startX: number
@@ -38,7 +38,7 @@ interface CellRect {
   readonly endY: number
 }
 
-export interface CrossHighlightRect {
+interface CrossHighlightRect {
   readonly key: 'row' | 'column'
   readonly left: number
   readonly top: number
@@ -129,7 +129,7 @@ export function storeCrossHighlightPreference(enabled: boolean): void {
   }
 }
 
-export interface CrossHighlightOptions {
+interface CrossHighlightOptions {
   readonly theme: () => CrossHighlightTheme
 }
 
@@ -139,7 +139,7 @@ export interface CrossHighlightHandle {
   dispose(): void
 }
 
-export interface CrossHighlightTarget {
+interface CrossHighlightTarget {
   readonly workbookId: string
   readonly sheetId: string
   readonly row: number

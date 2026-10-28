@@ -23,7 +23,7 @@ const holds = (b: CanvasElement, e: CanvasElement) =>
   b.y + b.height >= e.y + e.height - 1
 
 /** a button and what presses with it: itself first, then the rest in the list's order */
-export interface PressGroup {
+interface PressGroup {
   root: CanvasElement
   members: CanvasElement[]
 }

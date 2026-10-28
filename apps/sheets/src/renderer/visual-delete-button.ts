@@ -23,7 +23,7 @@ export const VISUAL_DELETE_BUTTON_SIZE = 20
 /** Clearance between the selection frame and the button. */
 export const VISUAL_DELETE_BUTTON_GAP = 4
 
-export interface VisualDeleteButtonState {
+interface VisualDeleteButtonState {
   readonly selected: boolean
   readonly textEditing: boolean
 }
@@ -36,9 +36,9 @@ export function shouldShowVisualDeleteButton(state: VisualDeleteButtonState): bo
   return state.selected && !state.textEditing
 }
 
-export type VisualDeleteButtonPlacement = 'above' | 'below' | 'inside'
+type VisualDeleteButtonPlacement = 'above' | 'below' | 'inside'
 
-export interface VisualDeleteButtonPosition {
+interface VisualDeleteButtonPosition {
   readonly left: number
   readonly top: number
   readonly placement: VisualDeleteButtonPlacement

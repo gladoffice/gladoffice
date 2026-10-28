@@ -134,7 +134,7 @@ function setPath(obj: Record<string, unknown>, dotted: string, value: unknown): 
   cur[keys[keys.length - 1]!] = value
 }
 
-export interface ApplyOptions {
+interface ApplyOptions {
   isolation?: 'atomic' | 'per_op'
   dryRun?: boolean
 }
@@ -173,7 +173,7 @@ export interface ElementSummary {
   children?: ElementSummary[]
 }
 
-export interface LayoutSummary {
+interface LayoutSummary {
   index: number
   name: string
   type: string
@@ -196,7 +196,7 @@ export interface SlideSummary {
   notes?: string
 }
 
-export interface DeckSummary {
+interface DeckSummary {
   slides: number
   size: { cx: number; cy: number; unit?: ReadUnit; inches: { width: number; height: number } }
   emu_per_inch: number
@@ -242,7 +242,7 @@ export function describeDeck(
 }
 
 /** Layouts an `addSlideWithLayout` / `setSlideLayout` op can name, with their content placeholders. */
-export function describeLayouts(opened: OpenedPptx): LayoutSummary[] {
+function describeLayouts(opened: OpenedPptx): LayoutSummary[] {
   return listSlideLayouts(opened.archive).map((l, index) => ({
     index,
     name: l.name,

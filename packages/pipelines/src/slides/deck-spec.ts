@@ -19,8 +19,7 @@ import {
   type PageSpec,
   type ParseSpecOptions,
 } from './page-spec'
-
-export const MAX_DECK_PAGES = 60
+import { MAX_DECK_PAGES } from './outline'
 
 export interface DeckSpec {
   pages: PageSpec[]

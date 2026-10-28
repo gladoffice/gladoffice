@@ -24,7 +24,7 @@ import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
 
 /** The export no longer belongs to a live document or preview. */
-export class PdfExportCancelled extends Error {
+class PdfExportCancelled extends Error {
   constructor() {
     super('PDF export canceled')
     this.name = 'PdfExportCancelled'
@@ -32,7 +32,7 @@ export class PdfExportCancelled extends Error {
 }
 
 /** A rendered PDF and the document families drawn in another face for want of bytes. */
-export interface RenderedPdf {
+interface RenderedPdf {
   bytes: Uint8Array
   substituted: string[]
 }

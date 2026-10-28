@@ -6,8 +6,8 @@ import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
 import type { DocKind, Template, TemplateMeta } from '../types'
 import { docKindFor } from '../utils/pages'
 
-export const DEFAULT_HITS = 8
-export const MAX_HITS = 20
+const DEFAULT_HITS = 8
+const MAX_HITS = 20
 /** hits whose templates are loaded for their page roles */
 export const ROLE_HITS = 5
 /** hits a template decision chooses among */

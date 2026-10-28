@@ -348,7 +348,7 @@ export function presetPolylines(
   })
 }
 
-export interface PresetHandle {
+interface PresetHandle {
   /** the adjustments it sets */
   refs: string[]
   /** where it sits, in box px */
