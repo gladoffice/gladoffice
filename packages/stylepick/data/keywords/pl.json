@@ -3288,6 +3288,21 @@
       ],
       "extra": []
     },
+    "dark-tech": {
+      "tr": [
+        "ciemny styl technologiczny",
+        "technologia w trybie ciemnym",
+        "niemal czarne tło",
+        "biały tekst na czarnym",
+        "cienkie świecące linie",
+        "świecące orbity",
+        "subtelny ciemny gradient",
+        "wskaźniki w interfejsie produktu",
+        "strona produktu AI",
+        "ciemny motyw SaaS"
+      ],
+      "extra": []
+    },
     "de-stijl": {
       "tr": [
         "De Stijl",
@@ -3663,6 +3678,21 @@
         "małe druki offsetowe",
         "faktura taniego papieru",
         "kolekcjonowanie etykiet zapałczanych"
+      ],
+      "extra": []
+    },
+    "editorial": {
+      "tr": [
+        "projektowanie edytorskie",
+        "styl magazynowy",
+        "układ czasopisma",
+        "duży nagłówek szeryfowy",
+        "nagłówek kursywą",
+        "siatka kolumn",
+        "dużo pustej przestrzeni",
+        "historia opowiedziana zdjęciami",
+        "podpisy pod zdjęciami",
+        "stonowana paleta"
       ],
       "extra": []
     },
@@ -5482,6 +5512,21 @@
         "matowa czerń i biel",
         "rdzawoczerwona i ochrowa farba",
         "formowane panele ścienne"
+      ],
+      "extra": []
+    },
+    "immersive-3d": {
+      "tr": [
+        "immersyjne 3D",
+        "immersyjna scena 3D",
+        "render lewitującej wyspy",
+        "lewitująca architektura",
+        "nastrojowy render 3D",
+        "światło wolumetryczne",
+        "filmowe światło konturowe",
+        "świecące akcenty",
+        "mgiełka głębi",
+        "świat 3D w kosmosie"
       ],
       "extra": []
     },

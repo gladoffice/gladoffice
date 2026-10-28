@@ -3282,6 +3282,21 @@
       ],
       "extra": []
     },
+    "dark-tech": {
+      "tr": [
+        "gaya teknologi gelap",
+        "teknologi mode gelap",
+        "latar hampir hitam",
+        "teks putih di atas hitam",
+        "garis tipis bercahaya",
+        "orbit bercahaya",
+        "gradasi gelap halus",
+        "metrik pada antarmuka produk",
+        "halaman produk AI",
+        "tema gelap SaaS"
+      ],
+      "extra": []
+    },
     "de-stijl": {
       "tr": [
         "De Stijl",
@@ -3657,6 +3672,21 @@
         "cetakan offset kecil",
         "tekstur kertas murah",
         "koleksi label kotak korek api"
+      ],
+      "extra": []
+    },
+    "editorial": {
+      "tr": [
+        "desain editorial",
+        "gaya majalah",
+        "tata letak majalah",
+        "judul besar berhuruf serif",
+        "judul miring",
+        "kisi kolom",
+        "ruang kosong yang luas",
+        "cerita yang bertumpu pada foto",
+        "keterangan gambar",
+        "palet warna terbatas"
       ],
       "extra": []
     },
@@ -5471,6 +5501,21 @@
         "hitam dan putih dof",
         "cat merah karat dan oker",
         "panel dinding cetakan"
+      ],
+      "extra": []
+    },
+    "immersive-3d": {
+      "tr": [
+        "3D imersif",
+        "adegan 3D imersif",
+        "render pulau melayang",
+        "arsitektur melayang",
+        "render 3D atmosferis",
+        "cahaya volumetrik",
+        "cahaya tepi sinematik",
+        "aksen bercahaya",
+        "kabut kedalaman",
+        "dunia 3D di angkasa"
       ],
       "extra": []
     },

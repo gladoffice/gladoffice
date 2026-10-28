@@ -119,9 +119,9 @@ async function addLexicons(
 
 /**
  * Ranked ids for `query` in `categories`, with the lexicon shards it needs: the UI
- * language's, those of the query's writing systems, and, when a Latin word matches
- * nothing, every Latin-script language (a word typed in another language than the
- * UI's). Only buckets needed by the query are loaded. A library without a lexicon
+ * language's, English's for a Latin query (style and look terms beyond their names),
+ * those of the query's writing systems, and, when a Latin word matches nothing, every
+ * Latin-script language (a word typed in another language than the UI's). Only buckets needed by the query are loaded. A library without a lexicon
  * loader searches its supplied resources as they are.
  */
 export async function searchCatalog(
@@ -140,7 +140,12 @@ export async function searchCatalog(
     addLexicons(
       library,
       pending,
-      [lang, ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : []))],
+      [
+        lang,
+        // English style and look terms beyond their names (template-semantics.md)
+        ...(LATIN.test(query) ? ['en'] : []),
+        ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
+      ],
       query,
     ),
     indexed,

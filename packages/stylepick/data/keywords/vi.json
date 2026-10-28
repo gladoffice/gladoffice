@@ -3284,6 +3284,21 @@
       ],
       "extra": []
     },
+    "dark-tech": {
+      "tr": [
+        "phong cách công nghệ tông tối",
+        "công nghệ chế độ tối",
+        "nền gần như đen",
+        "chữ trắng trên nền đen",
+        "đường phát sáng mảnh",
+        "quỹ đạo phát sáng",
+        "chuyển sắc tối nhẹ",
+        "chỉ số trong giao diện sản phẩm",
+        "trang sản phẩm AI",
+        "giao diện tối cho SaaS"
+      ],
+      "extra": []
+    },
     "de-stijl": {
       "tr": [
         "De Stijl",
@@ -3659,6 +3674,21 @@
         "bản in offset nhỏ",
         "kết cấu giấy rẻ",
         "sưu tầm nhãn hộp diêm"
+      ],
+      "extra": []
+    },
+    "editorial": {
+      "tr": [
+        "thiết kế biên tập",
+        "phong cách tạp chí",
+        "bố cục tạp chí",
+        "tiêu đề lớn dùng chữ có chân",
+        "tiêu đề in nghiêng",
+        "lưới cột",
+        "khoảng trắng rộng rãi",
+        "câu chuyện kể chủ yếu bằng ảnh",
+        "chú thích ảnh",
+        "bảng màu tiết chế"
       ],
       "extra": []
     },
@@ -5475,6 +5505,21 @@
         "đen và trắng mờ",
         "sơn đỏ gỉ và vàng đất",
         "tấm tường đúc"
+      ],
+      "extra": []
+    },
+    "immersive-3d": {
+      "tr": [
+        "3D nhập vai",
+        "cảnh 3D nhập vai",
+        "kết xuất đảo nổi",
+        "kiến trúc lơ lửng",
+        "kết xuất 3D mang hiệu ứng khí quyển",
+        "ánh sáng thể tích",
+        "ánh sáng viền điện ảnh",
+        "điểm nhấn phát sáng",
+        "sương mờ tạo chiều sâu",
+        "thế giới 3D trong không gian"
       ],
       "extra": []
     },

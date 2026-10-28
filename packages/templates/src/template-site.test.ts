@@ -90,14 +90,14 @@ it('loads category metadata and search data from the configured template files',
   ])
 })
 
-it('a numbered lexicon shard is fetched once, none for English', async () => {
+it('a numbered lexicon shard is fetched once, and none of a language without shards', async () => {
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
   const { loadLexicon } = await import('./index')
   const fetch = vi.fn(async (_url: URL) => new Response('{"poster":["ポスター"]}'))
   vi.stubGlobal('fetch', fetch)
   expect(await loadLexicon('ja', 0)).toEqual({ poster: ['ポスター'] })
   await loadLexicon('ja', 0)
-  expect(await loadLexicon('en', 0)).toEqual({})
+  expect(await loadLexicon('xx', 0)).toEqual({})
   expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}search/lexicon.ja.0.json`])
 })
 

@@ -4442,6 +4442,48 @@
         "why": "Irregular contours suit twisted trees and fog-dissolved forms."
       }
     },
+    "dark-tech": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Sparse product metrics in thin lines."
+      },
+      "fonts": {
+        "to": "space-grotesk-inter",
+        "why": "Crisp geometric product type."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin line icons on black."
+      },
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "asymmetric"
+        ],
+        "why": "Large calm type on empty black."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Thin glowing lines and orbits."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "Slow fades out of the dark."
+      },
+      "photos": {
+        "to": "low-key",
+        "why": "Dark, low-key pictures."
+      },
+      "shapes": {
+        "to": "glass",
+        "why": "Dark glass cards with hairline borders."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Smooth dark ground."
+      }
+    },
     "de-stijl": {
       "charts": {
         "to": "bold",
@@ -5019,6 +5061,48 @@
       "shapes": {
         "to": "square-outline",
         "why": "Small rectangular labels need straight borders instead of seal-shaped edges."
+      }
+    },
+    "editorial": {
+      "charts": {
+        "to": "editorial",
+        "why": "Quiet magazine charts with labels."
+      },
+      "fonts": {
+        "to": "instrument-serif-inter",
+        "why": "Serif display headlines, often italic, over a quiet sans."
+      },
+      "icons": {
+        "to": "ph-thin",
+        "why": "Thin icons that stay out of the way."
+      },
+      "layout": {
+        "to": "editorial-grid",
+        "alts": [
+          "magazine",
+          "picture-led"
+        ],
+        "why": "A magazine column grid."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Thin rules between columns."
+      },
+      "motion": {
+        "to": "editorial",
+        "why": "Calm page-turn reveals."
+      },
+      "photos": {
+        "to": "natural",
+        "why": "Photo-led stories in natural light."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Square-cut pictures, no rounding."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flat paper ground."
       }
     },
     "egyptian": {
@@ -7714,6 +7798,40 @@
       "photos": {
         "to": "matte",
         "why": "Keep rust, ochre and relief shadows instead of flattening them into two tones."
+      }
+    },
+    "immersive-3d": {
+      "fonts": {
+        "to": "space-grotesk-inter",
+        "why": "Clean modern type that leaves the scene to the render."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "airy-left",
+          "asymmetric"
+        ],
+        "why": "The rendered scene leads."
+      },
+      "lines": {
+        "to": "fine",
+        "why": "Thin lines; the depth comes from the pictures."
+      },
+      "motion": {
+        "to": "cinematic",
+        "why": "Slow cinematic reveals."
+      },
+      "photos": {
+        "to": "dramatic",
+        "why": "Deep atmospheric light."
+      },
+      "shapes": {
+        "to": "float",
+        "why": "Panels floating in space."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Smooth ground behind the renders."
       }
     },
     "impressionism": {

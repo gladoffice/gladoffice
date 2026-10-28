@@ -8,7 +8,8 @@
  * search engine uses to expand queries. Fails when a language covers < 95 %.
  * Traditional Chinese (zh-Hant) is generated from zh.json with tools/zh-tw.mjs.
  * Every style and every look of the vocabularies is a concept too, its English name
- * lowercased, with the names of styles/i18n and looks/i18n (scripts/style-names.mjs).
+ * lowercased, with the names of styles/i18n and looks/i18n (scripts/style-names.mjs);
+ * their English search terms beyond the name make an `en` language.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -73,7 +74,11 @@ export function buildLexicon() {
   ]) {
     if (!rows.length) continue
     for (const [lang, table] of Object.entries(names)) {
-      if (lang === 'en') continue
+      if (lang === 'en') {
+        // English terms beyond the name (the name is the concept); only some have any
+        for (const row of rows) add(lang, row.en.toLowerCase(), clean(table[row.id]))
+        continue
+      }
       let covered = 0
       for (const row of rows) {
         const terms = clean(table[row.id])

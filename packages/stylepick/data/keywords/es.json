@@ -3292,6 +3292,21 @@
       ],
       "extra": []
     },
+    "dark-tech": {
+      "tr": [
+        "estilo tecnológico oscuro",
+        "tecnología en modo oscuro",
+        "fondo casi negro",
+        "texto blanco sobre negro",
+        "líneas finas luminosas",
+        "órbitas luminosas",
+        "degradado oscuro sutil",
+        "métricas en la interfaz del producto",
+        "página de producto de AI",
+        "tema oscuro para SaaS"
+      ],
+      "extra": []
+    },
     "de-stijl": {
       "tr": [
         "De Stijl",
@@ -3667,6 +3682,21 @@
         "pequeñas impresiones ófset",
         "textura de papel barato",
         "coleccionismo de etiquetas de cerillas"
+      ],
+      "extra": []
+    },
+    "editorial": {
+      "tr": [
+        "diseño editorial",
+        "estilo de revista",
+        "maquetación de revista",
+        "titular en serif de gran tamaño",
+        "titular en cursiva",
+        "retícula de columnas",
+        "espacio en blanco generoso",
+        "historia narrada con fotografías",
+        "pies de foto",
+        "paleta contenida"
       ],
       "extra": []
     },
@@ -5481,6 +5511,21 @@
         "negro y blanco mate",
         "pintura rojo óxido y ocre",
         "paneles de pared moldeados"
+      ],
+      "extra": []
+    },
+    "immersive-3d": {
+      "tr": [
+        "3D inmersivo",
+        "escena 3D inmersiva",
+        "render de isla flotante",
+        "arquitectura flotante",
+        "render 3D atmosférico",
+        "luz volumétrica",
+        "luz de contorno cinematográfica",
+        "acentos luminosos",
+        "neblina de profundidad",
+        "mundo 3D en el espacio"
       ],
       "extra": []
     },

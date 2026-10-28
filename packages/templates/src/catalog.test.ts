@@ -37,7 +37,8 @@ describe('category catalogue', () => {
       const concepts = new Set<string>()
       for (let n = 0; n < count; n++)
         Object.keys(json(`./search/lexicon.${lang}.${n}.json`)).forEach((c) => concepts.add(c))
-      expect(concepts.size, lang).toBeGreaterThan(1000)
+      // English concepts are the keys; its shard holds only style and look search terms
+      expect(concepts.size, lang).toBeGreaterThan(lang === 'en' ? 0 : 1000)
     }
     expect(ids.sort()).toEqual(summary.map((m) => m.id).sort())
     // names files: a reader language of a category, naming only its templates

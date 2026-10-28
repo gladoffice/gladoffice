@@ -1,25 +1,25 @@
 ---
-name: "Modernist primitivism"
+name: "Vector wireframe"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#009E56"
-  secondary: "#F0533C"
-  ground: "#F5F1E8"
-  panel: "#E8E4DB"
-  text: "#23305E"
-  text-secondary: "#58668E"
+  primary: "#FB4BA5"
+  secondary: "#6F95EC"
+  ground: "#1B1014"
+  panel: "#2A1E22"
+  text: "#F4E7EC"
+  text-secondary: "#877E81"
 typography:
   display:
-    fontFamily: "Gloock, serif"
+    fontFamily: "Schibsted Grotesk, sans-serif"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "6px"
-  control: "6px"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Modernist primitivism
+# Design System: Vector wireframe
 
 ## Overview
 
-**Creative North Star: "Modernist primitivism"**
+**Creative North Star: "Vector wireframe"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#009E56): main accent.
-- **Secondary** (#F0533C): second accent.
-- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#23305E), **Secondary text** (#58668E).
-- Dark mode: ground #0D1610, text #E4EEE7, primary #30B36A.
+- **Primary** (#FB4BA5): main accent.
+- **Secondary** (#6F95EC): second accent.
+- **Ground** (#1B1014) and **Panel** (#2A1E22): surfaces. **Text** (#F4E7EC), **Secondary text** (#877E81).
+- Dark mode: ground #1B1014, text #F4E7EC, primary #FB4BA5.
 
 ## Typography
 
-**Display Font:** Gloock
-**Body Font:** Newsreader
+**Display Font:** Schibsted Grotesk
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 9, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout bleed, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 6px.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 6px.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 

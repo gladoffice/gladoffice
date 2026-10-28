@@ -1,0 +1,12 @@
+{
+"bento-grid":["Bento grid", "bento", "bento layout"],
+"dark-tech":["Dark tech minimal", "dark tech", "dark mode tech"],
+"editorial":["Editorial design", "editorial", "magazine style"],
+"glassmorphism":["Glassmorphism", "glass UI"],
+"immersive-3d":["3D immersive", "immersive 3D"],
+"naive-doodle":["Naive doodle", "hand-drawn", "hand-drawn illustration"],
+"neo-brutalism":["Neo-brutalism", "brutalism", "brutalist web"],
+"pixel":["16-bit pixel art", "pixel game"],
+"web1":["Early web", "retro web", "early internet"],
+"y2k":["Y2K chrome", "y2k futurism"]
+}
