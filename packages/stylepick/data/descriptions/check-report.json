@@ -1,0 +1,98 @@
+{
+ "gouache-flat": {
+  "issue": "The description uses the American spelling 'matte' instead of British 'matt'."
+ },
+ "block-print": {
+  "issue": "The description omits the Indian textile tradition referenced by this style."
+ },
+ "anti-design": {
+  "issue": "The description omits the contemporary web-design context of this anti-design treatment."
+ },
+ "silhouette-animation": {
+  "issue": "The description omits the early twentieth-century film tradition behind this cut-paper treatment."
+ },
+ "fairycore": {
+  "issue": "The attribution to the 2010s is uncertain for fairycore and should not be presented as established history."
+ },
+ "lit-monogatari": {
+  "issue": "The description places gold cloud bands within Heian-period handscroll painting without distinguishing this later decorative development from its earlier pictorial roots."
+ },
+ "batik-java": {
+  "issue": "The pale lines in finished batik are areas protected from dye by wax, which is removed after dyeing, rather than lines of wax remaining on the cloth."
+ },
+ "polish-folk-modern": {
+  "issue": "The definition of wycinanki incorrectly restricts the wider Polish paper-cutting tradition to the layered Łowicz form."
+ },
+ "nabis": {
+  "issue": "The adjective 'matte' uses American spelling where British English requires 'matt'."
+ },
+ "porcelain-shard-mosaic": {
+  "issue": "The American spelling \"matte\" should be \"matt\" in British English."
+ },
+ "oualata-wall-painting": {
+  "issue": "The description conflates fine red-on-cream painting with the separately documented white-on-red relief decoration."
+ },
+ "car-rapide-paint": {
+  "issue": "The association with the 1960s is doubtful, as the decorative painting tradition is documented from the 1970s."
+ },
+ "kanga-cloth": {
+  "issue": "Accounts place the emergence of kanga at different points in the 19th century, so the late-19th-century dating is too narrow."
+ },
+ "imigongo": {
+  "issue": "The proposed origin date rests on differing traditional accounts and is presented with more certainty than the evidence supports."
+ },
+ "gulf-futurism": {
+  "issue": "The 2010s origin is too narrow, since Gulf futurism was already being articulated in the late 2000s."
+ },
+ "amazigh-pottery": {
+  "issue": "The spelling \"matte\" should be \"matt\" in British English."
+ },
+ "spanish-caribbean-colonial": {
+  "issue": "The first sentence incorrectly places cobbled streets beneath doors and shutters rather than describing these features on the buildings."
+ },
+ "brazilian-modernist-architecture": {
+  "issue": "The first sentence incorrectly includes tile murals among the architectural elements that cast patterned shade."
+ },
+ "chita-print": {
+  "issue": "The nineteenth-century date for local chita production is disputed by sources that place the start of printing in the early twentieth century."
+ },
+ "lit-enlightenment": {
+  "issue": "The description uses the American spelling 'encyclopedias' rather than the British spelling 'encyclopaedias'."
+ },
+ "lit-dada-poetry": {
+  "issue": "The wording conflates Dada's Zurich origins in the 1910s with the cut-up poetry method evoked by the scene, whose best-known instructions date to 1920."
+ },
+ "lit-autofiction": {
+  "issue": "The claim that the term was coined in France is unsupported, as its French creator was living in New York at the time."
+ },
+ "lit-sanskrit-kavya": {
+  "issue": "Dating the establishment of Sanskrit kāvya specifically to the early centuries CE is too definite, since its beginnings are uncertain and may predate the Common Era."
+ },
+ "lcd-segment": {
+  "issue": "The surface finish uses the American spelling 'matte' rather than the British 'matt'."
+ },
+ "cad-render": {
+  "issue": "The surface finish uses the American spelling 'matte' rather than the British 'matt'."
+ },
+ "silverpoint": {
+  "issue": "Silverpoint requires a prepared drawing ground, so describing the support simply as tinted paper omits an essential material condition."
+ },
+ "lunarpunk": {
+  "issue": "The description omits the aesthetic's origins as a nocturnal offshoot of solarpunk."
+ },
+ "taiwan-street-facade": {
+  "issue": "The grey parapets have a washed aggregate surface finish, so describing them as stone is misleading."
+ },
+ "folk-art": {
+  "issue": "The description omits the traditional craft context required for a style based on folk painting."
+ },
+ "calligraphy": {
+  "issue": "The description omits the traditional writing context required for calligraphy."
+ },
+ "zine-woodcut": {
+  "issue": "The association of this particular layout with zines from three named cities across two decades is too specific to substantiate."
+ },
+ "earnest-bad-drawing": {
+  "issue": "The phrase \"barely closed shapes\" contradicts the source requirement that outlines remain unclosed."
+ }
+}
