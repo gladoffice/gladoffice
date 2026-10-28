@@ -309,7 +309,9 @@ export function auditSlideFindings(
       x = e.x + (e.w - w) / 2
       y = e.y + (e.h - h) / 2
     }
-    const box = { x: clamp(x, 0, W - w), y: clamp(y, 0, H - h), w, h }
+    let box = { x: clamp(x, 0, W - w), y: clamp(y, 0, H - h), w, h }
+    // a box brought back onto the slide must not land on other content: the nearest free place
+    if (box.x !== e.x || box.y !== e.y) box = freePlace(e, box) ?? box
     const same = box.x === e.x && box.y === e.y && box.w === e.w && box.h === e.h
     const plan: Plan = {
       grewW,
@@ -332,6 +334,34 @@ export function auditSlideFindings(
     }
     plans.set(e, plan)
     return plan
+  }
+  const others = entries.filter((o) => isContent(o) && o.w * o.h < W * H * BACKGROUND_AREA_RATIO)
+  const collides = (e: AuditEntry, b: { x: number; y: number; w: number; h: number }) =>
+    others.some((o) => {
+      if (o === e || (!o.hasText && !e.hasText)) return false
+      const ix = Math.min(b.x + b.w, o.x + o.w) - Math.max(b.x, o.x)
+      const iy = Math.min(b.y + b.h, o.y + o.h) - Math.max(b.y, o.y)
+      if (ix <= 0 || iy <= 0) return false
+      const inter = ix * iy
+      return inter >= OVERLAP_MIN_AREA && inter >= Math.min(b.w * b.h, o.w * o.h) * OVERLAP_RATIO
+    })
+  /** the free box nearest `box` on an 8 px grid, or null when the box is free or none is */
+  const freePlace = (e: AuditEntry, box: { x: number; y: number; w: number; h: number }) => {
+    if (!isContent(e) || !collides(e, box)) return null
+    let best: { x: number; y: number; w: number; h: number } | null = null
+    let bestD = Infinity
+    for (let y = 0; y <= H - box.h; y += 8) {
+      for (let x = 0; x <= W - box.w; x += 8) {
+        const d = (x - box.x) ** 2 + (y - box.y) ** 2
+        if (d >= bestD) continue
+        const c = { x, y, w: box.w, h: box.h }
+        if (!collides(e, c)) {
+          best = c
+          bestD = d
+        }
+      }
+    }
+    return best
   }
   const withSuggest = (e: AuditEntry, when: (plan: Plan) => boolean = () => true) => {
     const plan = planFor(e)

@@ -576,6 +576,10 @@ their page roles` (CLI).
   and MCP slides guide with `bytes` as a local file path, a data URL or base64
   (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
   deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
+- **Audit suggestions.** A `slides audit` suggestion that brings a box back onto the
+  slide puts it at the nearest place (8 px grid) where it overlaps no other content as
+  the overlap check counts it (`moves an off-slide box to the nearest place that
+  overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
 - **Rebuilt slides.** `slides replace` and `deck_replace` build the slide as a new part,
   so it gets a new id: the result gives it as `detail.id` (and the old one as
   `replaced_id`); the other slides keep theirs.

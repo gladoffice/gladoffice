@@ -158,6 +158,19 @@ describe('auditSlideLayout off slide', () => {
     expect(findings[2]!.suggest?.box).toMatchObject({ x: 100 * 9525, y: 0 })
   })
 
+  it('moves an off-slide box to the nearest place that overlaps no other text', () => {
+    // clamping 'gone' back to the right edge would land it on 'table'
+    const s = slide([textNode('table', W - 300, 60, 300, 200), textNode('gone', W + 50, 100, 200, 80)])
+    const findings = auditSlideFindings(s)
+    const box = findings.find((f) => f.el === 'gone')!.suggest!.box as { x: number; y: number; cx: number; cy: number }
+    const px = { x: box.x / 9525, y: box.y / 9525, w: box.cx / 9525, h: box.cy / 9525 }
+    expect(px.x + px.w).toBeLessThanOrEqual(W)
+    // clear of it, or touching it by less than the overlap check counts
+    const clear = px.x + px.w <= W - 300 || px.y >= 250 || px.y + px.h <= 70
+    expect(clear).toBe(true)
+    expect(auditSlideFindings(slide([textNode('table', W - 300, 60, 300, 200), textNode('gone', px.x, px.y, px.w, px.h)]))).toEqual([])
+  })
+
   it('reports a thin line just past the edge as off_slide despite the edge tolerance', () => {
     const s = slide([textNode('rule', 100, H + 2, 400, 4)])
     const findings = auditSlideFindings(s)
