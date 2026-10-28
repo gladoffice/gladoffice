@@ -126,7 +126,7 @@
     {#if description}
       <p
         id={descriptionId}
-        class="-mt-1 max-w-[80ch] text-xs leading-relaxed text-ink-600"
+        class="-mt-1 line-clamp-4 max-w-[80ch] text-xs leading-relaxed text-ink-600"
         data-lightbox-description
       >
         {description}
@@ -138,7 +138,8 @@
       <div
         class="overflow-hidden rounded-lg bg-ink-100"
         style:aspect-ratio="3 / 2"
-        style:width="min(100%, 1200px, calc((100dvh - {onChoose || onCopy ? 9.5 : 6.5}rem) * 1.5))"
+        style:width="min(100%, 1200px, calc((100dvh - {(onChoose || onCopy ? 9.5 : 6.5) +
+          (description ? 5 : 0)}rem) * 1.5))"
       >
         {#if pictures[index]}
           <img
