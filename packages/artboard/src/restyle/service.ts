@@ -2,7 +2,7 @@
 // What the editor needs from stylepick's item engine (docs/spec/editors.md, Changing
 // design items). Artboard never imports stylepick (docs/spec/stylepick.md §5.7): the host
 // passes a service, and these types mirror the engine's structurally.
-import type { ArtboardDocument, DesignItem } from '../types'
+import type { ArtboardDocument, ColorScheme, DesignItem } from '../types'
 
 /** design item → option id */
 export type DesignItems = Partial<Record<DesignItem, string>>
@@ -29,6 +29,11 @@ export interface DesignService {
     items: DesignItems,
     options?: DesignApplyOptions,
   ): Promise<DesignApplied>
+  /**
+   * the document's two colour schemes (docs/spec/editors.md, Light and dark colours): its
+   * colour option's, else worked out from its own colours
+   */
+  scheme?(doc: ArtboardDocument): Promise<ColorScheme>
 }
 
 /**
@@ -41,4 +46,6 @@ export interface DesignEngine {
     items: DesignItems,
     options?: DesignApplyOptions,
   ): DesignApplied | Promise<DesignApplied>
+  /** the document's two colour schemes */
+  scheme?(doc: ArtboardDocument): Promise<ColorScheme>
 }

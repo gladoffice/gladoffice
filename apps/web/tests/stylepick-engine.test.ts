@@ -102,4 +102,21 @@ describe('the engine adapter', () => {
     const swiss = resolveStyle('swiss').items
     await expect(engine.applyItems(recorded, { colour: swiss.colour })).resolves.toBeTruthy()
   })
+
+  it('the design service hands the editor a scheme from the engine', async () => {
+    const engine = createEngine(packageData())
+    // no colour option: worked out from the document's own colours
+    const own = await engine.scheme!(doc())
+    expect(own.light.ground).toBe('#ffffff')
+    expect(own.light.text).toBe('#000000')
+    expect(own.dark.ground).not.toBe('#ffffff')
+    // a recorded colour option: its two sets
+    const colour = resolveStyle('swiss').items.colour
+    const { doc: styled } = await engine.applyItems(doc(), { colour })
+    const values = optionValues('colour', colour) as { light: { text: string }; dark: { text: string } }
+    const scheme = await engine.scheme!({ ...styled, colorScheme: undefined })
+    expect(scheme.light.text).toBe(values.light.text.toLowerCase())
+    expect(scheme.dark.text).toBe(values.dark.text.toLowerCase())
+    expect(styled.colorScheme).toEqual(scheme)
+  })
 })

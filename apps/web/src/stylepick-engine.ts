@@ -9,6 +9,7 @@ import type { DesignEngine, DesignItems } from '@gladoffice/artboard/style-servi
 import {
   applyItems,
   designOf,
+  schemeOf,
   optionPath,
   type ColourValues,
   type DesignItem,
@@ -71,6 +72,13 @@ export function createEngine(read: ReadData): DesignEngine {
         ...(previous ? { previousColour: previous } : {}),
         ...(current && Object.keys(current).length ? { current } : {}),
       })
+    },
+    // the recorded colour option's two sets, else worked out from the document's own
+    // colours (stylepick.md 5.10); a recorded file that cannot be read counts as none
+    async scheme(doc) {
+      const id = designOf(doc).items.colour
+      const colour = id ? await values('colour', id).catch(() => undefined) : undefined
+      return schemeOf(doc, colour as ColourValues | undefined)
     },
   }
 }

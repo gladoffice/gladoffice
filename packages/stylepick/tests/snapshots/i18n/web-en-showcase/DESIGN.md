@@ -1,24 +1,24 @@
 ---
-name: "Aquatint"
-description: "Aquatint, with a little Postage stamp; Curated palette; Condensed display; Centred layout, medium density; Glass; overall nostalgic."
+name: "Techwear"
+description: "Techwear, with a little Cyberpunk; Curated palette; Pixel; Centred layout, medium density; Soft; overall dark, artificial."
 colors:
-  primary: "#CE7162"
-  secondary: "#8687BE"
-  ground: "#FBF3EE"
-  panel: "#F6D5C8"
-  text: "#2D2A3A"
-  text-secondary: "#6C6A79"
+  primary: "#AC3D3D"
+  secondary: "#C99A3E"
+  ground: "#16110F"
+  panel: "#2E221C"
+  text: "#F1E6D8"
+  text-secondary: "#857D73"
 typography:
   display:
-    fontFamily: "Big Shoulders Display, sans-serif"
+    fontFamily: "Silkscreen, sans-serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Pixelify Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "16px"
+  md: "14px"
   control: "12px"
 spacing:
   sm: "8px"
@@ -37,27 +37,27 @@ components:
     padding: "16px"
 ---
 
-# Design System: Aquatint
+# Design System: Techwear
 
 ## Overview
 
-**Creative North Star: "Aquatint"**
+**Creative North Star: "Techwear"**
 
-Aquatint, with a little Postage stamp; Curated palette; Condensed display; Centred layout, medium density; Glass; overall nostalgic.
+Techwear, with a little Cyberpunk; Curated palette; Pixel; Centred layout, medium density; Soft; overall dark, artificial.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#CE7162): main accent.
-- **Secondary** (#8687BE): second accent.
-- **Ground** (#FBF3EE) and **Panel** (#F6D5C8): surfaces. **Text** (#2D2A3A), **Secondary text** (#6C6A79).
-- Dark mode: ground #1C100E, text #F5E8E5, primary #D87A6B.
+- **Primary** (#AC3D3D): main accent.
+- **Secondary** (#C99A3E): second accent.
+- **Ground** (#16110F) and **Panel** (#2E221C): surfaces. **Text** (#F1E6D8), **Secondary text** (#857D73).
+- Dark mode: ground #16110F, text #F1E6D8, primary #AC3D3D.
 
 ## Typography
 
-**Display Font:** Big Shoulders Display
-**Body Font:** Hanken Grotesk
+**Display Font:** Silkscreen
+**Body Font:** Pixelify Sans
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
@@ -68,11 +68,11 @@ Layout center, density medium. Dials: variance 3, density 5, energy 6. Spacing 4
 
 ## Elevation & Depth
 
-Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
+Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
 
 ## Shapes
 
-Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
+Radius 14px (controls 12px); border none.
 
 ## Components
 
@@ -80,7 +80,7 @@ Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
 - **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 16px.
+- **Background:** panel. **Corner Style:** 14px.
 
 ## Do's and Don'ts
 

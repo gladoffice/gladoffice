@@ -2383,4 +2383,17 @@ export default {
     'เปิดไฟล์นี้ไม่ได้: มีส่วนหนึ่งใหญ่กว่า {limit} MB',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'ดาวน์โหลดแบบอักษรบางรายการไม่ได้: {fonts} ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง หรือส่งออกด้วยแบบอักษรทดแทน',
+  'Light and dark': 'โหมดสว่างและมืด',
+  'Light|color scheme': 'สว่าง',
+  'Dark|color scheme': 'มืด',
+  'Use these colors': 'ใช้สีเหล่านี้',
+  'Cards and panels': 'การ์ดและแผง',
+  'Muted text': 'ข้อความรอง',
+  'Main color': 'สีหลัก',
+  'Accent color': 'สีเน้น',
+  'Second accent color': 'สีเน้นที่สอง',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'เว็บไซต์และแอปที่ส่งออกจะสลับระหว่างโหมดสว่างและโหมดมืดตามการตั้งค่าระบบของผู้เข้าชม',
+  'The colors could not be worked out.': 'ไม่สามารถคำนวณสีได้',
+  'Switch between light and dark': 'สลับระหว่างโหมดสว่างและโหมดมืด',
 } satisfies Record<MessageKey, string>

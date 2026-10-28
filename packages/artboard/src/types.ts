@@ -529,6 +529,32 @@ export const DESIGN_ITEMS = [
 export type DesignItem = (typeof DESIGN_ITEMS)[number]
 
 /**
+ * The colour roles of a scheme (docs/spec/editors.md, Light and dark colours); the same roles
+ * as stylepick's colour sets
+ */
+export const SCHEME_ROLES = [
+  'ground',
+  'text',
+  'primary',
+  'surface',
+  'muted',
+  'accent',
+  'accent2',
+  'line',
+] as const
+export type SchemeRole = (typeof SCHEME_ROLES)[number]
+export type SchemeName = 'light' | 'dark'
+/** one set: each role's colour as `#rrggbb` */
+export type SchemeSet = Record<SchemeRole, string>
+/** both colour schemes of a document; `shown`: the set its own colours are written in */
+export interface ColorScheme {
+  light: SchemeSet
+  dark: SchemeSet
+  /** absent: light */
+  shown?: SchemeName
+}
+
+/**
  * The realistic drawn kinds: real thread, cord and hardware drawn in layers of shading
  * (docs/spec/editors.md, Drawn and compound lines). They are their own pattern: dash and
  * compound do not apply.
@@ -1489,6 +1515,11 @@ export interface ArtboardDocument {
   motion?: DocMotion
   /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
   ramps?: ColorRamp[]
+  /**
+   * both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent: worked
+   * out from the document's own colours when needed
+   */
+  colorScheme?: ColorScheme
   createdAt: number
   updatedAt: number
 }

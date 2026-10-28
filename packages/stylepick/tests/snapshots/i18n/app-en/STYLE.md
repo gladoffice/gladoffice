@@ -2,34 +2,33 @@
 
 ## Direction
 
-Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, exaggerated.
+Esports, with a little Cybersecurity; From the illustration; Humanist sans; Full bleed layout, medium density; Sharp; overall dark.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.25): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Exaggerated** (+1.08): Strong contrast, saturated colour, dramatic light. Effects are visible and proud. Repeat the boldest gesture once or twice so it reads as a system. Oversized elements, extreme crops and scale jumps. Fill the frame and push the hierarchy hard. Keep body text calm so the drama stays readable.
+- **Dark** (-1): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Gothic
+### Esports
 
-**How it works.** Build everything on vertical lines: pointed arches, tall narrow windows, ribbed vaults, wrought-iron railings and black lace patterns. Keep the frame dark, mostly black and charcoal, with deep crimson as the single rich colour, and let moonlight or candlelight pick out edges in cold silver or warm gold. Use strong contrast and put ornate detail at the edges, leaving a dark, quiet centre.
+**How it works.** Use black and graphite grounds with white type and the two team colours, one of them bright enough to read as neon. Set headings in a heavy condensed sans, uppercase and tightly spaced; scores and stats in tabular figures. Build layouts on sharp diagonals and cut corners. Imagery is arena light, stage haze and players' hands on gear. Glow is allowed on accents and live states only.
 
-**As an accent.** Borrow only one pointed-arch shape or black lace pattern with a deep crimson accent.
+**As an accent.** Borrow only one cut-corner diagonal shape in a team colour.
 
-**Avoid.** Gore, skull piles, crucifixes and saints as decoration, Halloween orange, cheap plastic textures.
+**Avoid.** Cyan neon on black by default, lightning bolts, flaming logos, chrome text, every element slanted at once.
 
 Image prompt template (replace {subject}):
 
-`Gothic image of {subject}: pointed arches, tall narrow windows, wrought iron and black lace patterns, deep crimson and black, cold moonlight and warm candlelight on ornate edges, dark quiet centre. No text, no logos, no gore, no religious figures, no faces.`
+`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
 
-### Accent style: Atmospheric horror
+### Accent style: Cybersecurity
 
-Borrow only this from the accent style: Borrow only one dim, uneven light source casting long shadows across empty space.
+Borrow only this from the accent style: Borrow only a dark navy panel with one amber warning marker.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -37,7 +36,7 @@ Do not draw illustrations in SVG; use raster images in the chosen style.
 
 **From the illustration.** Use the illustration's own colours: the largest low-chroma area becomes the ground, its deepest tone becomes text, and its most saturated colour becomes the accent. The page then looks like it belongs with the image. Re-check contrast after sampling and adjust lightness, not hue, where needed. Avoid: Adding colours that do not appear in the image, using the most saturated colour as a full background, sampling noise or texture colours.
 
-Default mode: light. Ship both sets.
+Default mode: dark. Ship both sets.
 
 ### Light
 
@@ -47,27 +46,29 @@ Default mode: light. Ship both sets.
 | Panel | `#E5E0D7` | `oklch(0.908 0.013 82)` | 20% |
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
-| Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
-| Second accent | `#AF8100` | `oklch(0.632 0.13 83)` | 5% |
+| Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
+| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#1C110E` | `oklch(0.191 0.02 36)` | 60% |
-| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
-| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
-| Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
-| Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
-| Second accent | `#BE9022` | `oklch(0.68 0.13 84)` | 5% |
+| Ground | `#15121B` | `oklch(0.19 0.019 300)` | 60% |
+| Panel | `#231F2A` | `oklch(0.249 0.021 301)` | 20% |
+| Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
+| Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
+| Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
+| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.57 | 15.46 |
-| ink / panel | 12.92 | 13.45 |
-| ink2 / ground | 4.83 | 4.74 |
-| accent / ground | 4.64 | 5.99 |
-| accent2 / ground | 3.02 | 6.34 |
+| ink / ground | 14.57 | 15.48 |
+| ink / panel | 12.92 | 13.50 |
+| ink2 / ground | 4.83 | 4.70 |
+| accent / ground | 6.33 | 6.07 |
+| accent2 / ground | 4.50 | 6.40 |
+
+**Finish: Fluorescent.** Use one or two fluorescent colours for accents, illustrations and key shapes, ideally on dark grounds or with overprinting. Keep body text in a calm colour. On light grounds, use fluorescent colour only for shapes and illustration, never for small text.
 
 ### Status colours
 
@@ -78,22 +79,22 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#B13C28` `#C6A000` `#007E3F` `#00B9D2` `#4B5EC1` `#DC7DCF`
-- Sequential: `#FBE1DC` `#E6BCB3` `#D0988C` `#B97467` `#A15142` `#892C1C` `#670C00`
-- Diverging: `#871300` `#BB4631` `#D98F80` `#EEE6E4` `#55B4C7` `#008092` `#00515D`
+- Categorical: `#7A4EB1` `#F0789E` `#995600` `#96B335` `#007A6D` `#33AEFB`
+- Sequential: `#EBE4F9` `#CDC0E3` `#AF9ECD` `#937CB7` `#785BA1` `#5E3A8A` `#451473`
+- Diverging: `#582A8A` `#8357BA` `#AF97D5` `#E9E6EE` `#9BAE6C` `#657D00` `#404F00`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**High-contrast serif.** Use Gloock for display at large sizes only and Newsreader for body text, with Source Han Serif Heavy for Chinese headings. The hairlines need size and good contrast to survive, so keep display type big and on calm grounds. Avoid: Didone at small sizes, on busy images or low-contrast grounds, as body text.
+**Humanist sans.** Use Alegreya Sans for headings and Source Sans 3 for text, with Source Han Sans for Chinese. It reads naturally at small sizes and feels friendly without being childish. Use medium weights for headings and keep line length comfortable. Avoid: Condensed or extreme weights, setting long text in all caps, pairing with another humanist face.
 
-- Display: Gloock
-- Body: Newsreader
-- Chinese pairing: Source Han Serif SC Heavy / Source Han Serif SC
+- Display: Alegreya Sans
+- Body: Source Sans 3
+- Chinese pairing: Source Han Sans SC Medium / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Pixel may appear in one supporting role.
+A little of Retro display may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.333):
 
@@ -111,7 +112,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
+**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -130,8 +131,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Bold, punchy lines with energy. Short headlines, big claims only when they are true.
+- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
 
 ## Baseline rules
 
@@ -216,13 +216,13 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
+- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
 - Three or more identical icon + heading + text cards as the main structure
 - Empty grid cells left to fill a row
 - Gradient text
-- Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
 - Frosted glass as decoration
@@ -233,6 +233,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
+- Keep saturation below about 80%
 - One dominant move per view
 
 Never, whatever the style:
@@ -245,10 +246,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/lit-gothic-novel--scene.webp` https://byeskills.com/design/stimuli/img/lit-gothic-novel--scene.webp: Gothic novel (scene)
-- `refs/plakatstil--scene.webp` https://byeskills.com/design/stimuli/img/plakatstil--scene.webp: Plakatstil (scene)
-- `refs/gothic--still.webp` https://byeskills.com/design/stimuli/img/gothic--still.webp: Gothic (still)
-- `refs/baroque--still.webp` https://byeskills.com/design/stimuli/img/baroque--still.webp: Baroque tenebrism (still)
+- `refs/point-cloud--scene.webp` https://byeskills.com/design/stimuli/img/point-cloud--scene.webp: Point-cloud scan (scene)
+- `refs/gothic-stopmotion--scene.webp` https://byeskills.com/design/stimuli/img/gothic-stopmotion--scene.webp: Gothic stop-motion (scene)
+- `refs/prof-cybersecurity--still.webp` https://byeskills.com/design/stimuli/img/prof-cybersecurity--still.webp: Cybersecurity (still)
+- `refs/pixacao--still.webp` https://byeskills.com/design/stimuli/img/pixacao--still.webp: Pixação (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

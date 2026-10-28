@@ -54,10 +54,12 @@ interface HeadOptions {
   fonts: boolean
   css: string
   background?: string
+  /** a script that runs in the head, before the first paint */
+  script?: string
 }
 
 function head(
-  { title, lang, dir, fonts: withFonts, css }: HeadOptions,
+  { title, lang, dir, fonts: withFonts, css, script }: HeadOptions,
   /** the page transitions the document plays (CSS animation values) */
   transitions: (string | undefined)[] = [],
 ): string {
@@ -78,7 +80,7 @@ img{display:block}
 a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}
 ${exportAnimationCss(transitions)}
 ${css}
-</style>
+</style>${script ? `\n<script>${script}</script>` : ''}
 </head>`
 }
 
@@ -599,6 +601,8 @@ export function pageHtml(
     policy?: MotionPolicy
     /** a website laid out by CSS (docs/spec/responsive-web.md): markup from `responsiveMarkup` */
     responsive?: boolean
+    /** both colour schemes (docs/spec/editors.md, Light and dark colours) */
+    scheme?: { css: string; script: string; toggle: string }
   },
 ): string {
   // a page that never moves carries only what its final state needs (9.26)
@@ -617,11 +621,11 @@ export function pageHtml(
     ? RESPONSIVE_CSS
     : PAGE_CSS[opts.mode] +
       scaleCss(opts.mode, opts.width, opts.height, timeline.pins ?? [], opts.policy === 'always')
-  return cover(`${head({ ...opts, css: css + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
+  return cover(`${head({ ...opts, css: css + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css + (opts.scheme?.css ?? ''), ...(opts.scheme ? { script: opts.scheme.script } : {}) })}
 <body>
 ${frame}
 <div class="artboard-scale">${opts.markup}</div>
-</div>
+</div>${opts.scheme ? `\n${opts.scheme.toggle}` : ''}
 <script>
 var TIMELINE = ${json(timeline)};
 var REVEAL = ${json(never ? [] : (opts.reveal ?? []))};

@@ -261,11 +261,17 @@
       } else if (format === 'html') {
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
+        // a website or app carries both colour schemes (docs/spec/editors.md, Light and dark colours)
+        const scheme =
+          kind === 'site' || kind === 'app'
+            ? await editor.loadScheme().catch(() => null)
+            : null
         saved = await save(
           await exportHtml(doc, kind, {
             onMissingFonts,
             uiLang: htmlLang(locale.current),
             exact: exactLayout,
+            ...(scheme ? { scheme } : {}),
           }),
           `${name}-html.zip`,
         )

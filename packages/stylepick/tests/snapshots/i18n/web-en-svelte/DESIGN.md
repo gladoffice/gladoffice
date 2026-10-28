@@ -1,9 +1,9 @@
 ---
-name: "CoBrA"
-description: "CoBrA, with a little Vejigante carnival masks; Tetradic; Pixel; Editorial layout, medium density; Soft; overall distorted, bold."
+name: "Stick-figure comic"
+description: "Stick-figure comic, with a little Bada Shanren; Monochromatic; Pixel; Editorial layout, medium density; Glass; overall light, distorted."
 colors:
   primary: "#E159BB"
-  secondary: "#C57E00"
+  secondary: "#8A2470"
   ground: "#F2F7FD"
   panel: "#E3EAF3"
   text: "#141B24"
@@ -18,7 +18,7 @@ typography:
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
+  md: "16px"
   control: "12px"
 spacing:
   sm: "8px"
@@ -37,20 +37,20 @@ components:
     padding: "16px"
 ---
 
-# Design System: CoBrA
+# Design System: Stick-figure comic
 
 ## Overview
 
-**Creative North Star: "CoBrA"**
+**Creative North Star: "Stick-figure comic"**
 
-CoBrA, with a little Vejigante carnival masks; Tetradic; Pixel; Editorial layout, medium density; Soft; overall distorted, bold.
+Stick-figure comic, with a little Bada Shanren; Monochromatic; Pixel; Editorial layout, medium density; Glass; overall light, distorted.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
 - **Primary** (#E159BB): main accent.
-- **Secondary** (#C57E00): second accent.
+- **Secondary** (#8A2470): second accent.
 - **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
 - Dark mode: ground #1A1017, text #F3E7EE, primary #E45CBE.
 
@@ -64,15 +64,15 @@ Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 9, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
 
 ## Components
 
@@ -80,7 +80,7 @@ Radius 14px (controls 12px); border none.
 - **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 16px.
 
 ## Do's and Don'ts
 

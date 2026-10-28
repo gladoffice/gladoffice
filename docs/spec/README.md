@@ -199,6 +199,12 @@ One line each; the details are in the spec named, and the open questions are in
   the Alpha release; the desktop app's connector part is prepared too
   ([agent-connector.md](agent-connector.md)).
 
+- 2026-10-28: exported websites and mobile apps have a light and a dark colour scheme; the
+  page follows the visitor's system and has a small toggle that remembers the choice.
+  Only colours switch, pictures never. Other kinds export one scheme; in the editor any
+  document can preview the other scheme and be turned dark or light in one step
+  ([editors.md](editors.md), Light and dark colours; [stylepick.md](stylepick.md) 5.10).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

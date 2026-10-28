@@ -89,12 +89,27 @@ describe('the generated style vocabulary', () => {
   test('every style has a label in every names language', () => {
     const ids = rows(built.get('styles.json')!).map((r) => r.id)
     for (const [rel, text] of built) {
-      if (!rel.startsWith('i18n/')) continue
+      // English labels are the catalogue's; i18n/en.json only adds search terms to some
+      if (!rel.startsWith('i18n/') || rel === 'i18n/en.json') continue
       const names = JSON.parse(text) as Record<string, string[]>
       expect(
         ids.filter((id) => !names[id]?.[0]?.trim()),
         rel,
       ).toEqual([])
+    }
+  })
+
+  test('English search terms start with the English name of a known style', () => {
+    const en = new Map(
+      (rows(built.get('styles.json')!) as unknown as { id: string; en: string }[]).map((r) => [
+        r.id,
+        r.en,
+      ]),
+    )
+    const terms = JSON.parse(built.get('i18n/en.json')!) as Record<string, string[]>
+    for (const [id, [label, ...rest]] of Object.entries(terms)) {
+      expect(label, id).toBe(en.get(id))
+      expect(rest.length, id).toBeGreaterThan(0)
     }
   })
 

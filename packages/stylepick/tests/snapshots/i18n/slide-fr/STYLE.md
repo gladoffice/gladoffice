@@ -2,43 +2,41 @@
 
 ## Direction
 
-Gravure sur bois moderne chinoise, avec une touche de Expressionnisme abstrait ; Monochrome ; Serif à l’ancienne ; Dense (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble audacieux, exagéré.
+Kantha, avec une touche de École du Bengale ; Immersion ; Sans humaniste ; Dense (mise en page), Équilibré (densité) ; Papier ; dans l’ensemble naturel, nostalgique.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Audacieux** (+2) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
-- **Exagéré** (+1.67) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
-- **Nostalgique** (-1.58) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
-- **Déformé** (+1.08) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
-- **Mûr** (-1.08) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
+- **Naturel** (-2) : Lumière du jour ou lumière chaude du décor. Les matières sont le bois, le papier, l’argile, le lin, la pierre et les plantes, texture visible. Les couleurs viennent de la terre, des plantes et du temps qu’il fait plutôt que des écrans. Les formes sont irrégulières et asymétriques, comme ce qui pousse. Gardez des bords doux et évitez les grilles parfaites là où elles semblent imposées. Laissez voir textures et légère usure ; la perfection paraît artificielle ici.
+- **Nostalgique** (-1.92) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
+- **Doux** (-1.25) : Lumière diffuse, faible contraste et transitions douces. Les couleurs sont assourdies ou pastel. Les accents sont des teintes atténuées de la couleur du fond. Bords arrondis, espacement confortable et rythme lent. Pas de contrastes durs ni d’angles agressifs. L’animation est lente et douce ; rien ne surgit.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Gravure sur bois moderne chinoise
+### Kantha
 
-**Technique.** Gravez l’image en noir et blanc à la gouge en V et au canif, et imprimez-la sur un papier fin blanc cassé. Contraste dur : grandes masses noires, tailles blanches pour la lumière, hachures parallèles creusées dans le noir pour les demi-teintes. Montrez le travail et la ville par les choses : mains sur des outils, barques, métiers à tisser, ruelles bondées, pluie. Les visages restent simplifiés et anonymes. Composez serré, en diagonales, traces de gouge brutes ; un second bois rouge est permis.
+**Technique.** Montrez plusieurs couches de coton fin et lavé, piquées de petits points avant réguliers d’environ deux millimètres. Les rangs suivent le contour de chaque motif puis remplissent le fond en lignes parallèles, et l’étoffe se plisse en fines ondulations. Semez librement une grande fleur centrale, des poissons, des oiseaux, des vrilles et des motifs cachemire, avec de l’air entre eux. Fils rouge passé, indigo, vert et ocre sur crème ou gris clair.
 
-**En appoint.** N’empruntez que les hachures brutes à la gouge dans le noir, avec des tailles blanches.
+**En appoint.** N’empruntez que des rangs parallèles de petits points avant sur une surface unie.
 
-**À éviter.** Slogans, banderoles et emblèmes de parti, clichés d’affiche au poing levé, bords lisses de vecteur, dégradés gris, mièvrerie.
+**À éviter.** Les piqûres droites de machine, le passé plat qui remplace entièrement le matelassage au point avant, le tissu neuf et raide, les couleurs synthétiques vives, les motifs serrés bord à bord.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`1930s Chinese modern woodcut style showing {subject}: black-and-white relief print carved with V-gouge and knife, large black masses, white cut lines and gouged parallel hatching, rough visible cut marks, scenes of everyday work, tools, boats and crowded lanes, tight diagonal composition, thin off-white paper. No text, no slogans, no banners, no emblems, no logos.`
+`Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`
 
-### Style d’appoint : Expressionnisme abstrait
+### Style d’appoint : École du Bengale
 
-N’empruntez au style d’appoint que ceci : N’empruntez qu’une bande de peinture noire éclaboussée et coulée.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’un lavis brumeux et fondu sur fond crème chaud.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
 ## Couleur
 
-**Monochrome.** Choisissez une teinte et tirez-en toutes les couleurs : une teinte pâle pour le fond, un palier moyen pour les panneaux, une ombre profonde pour le texte et un palier saturé pour l’emphase. Les neutres portent une trace de la même teinte. La hiérarchie vient de la clarté, vérifiez donc que chaque palier est bien distinct. À éviter : Des paliers trop proches pour être distingués, une teinte étrangère introduite sans nécessité pour les alertes, des neutres gris plats qui cassent la famille.
+**Immersion.** Peignez toute la page de la couleur principale et construisez chaque autre élément à partir de ses teintes et nuances : panneaux un peu plus clairs ou plus foncés, texte très foncé ou très clair de la même teinte. Une complémentaire peut apparaître à un seul petit endroit comme une étincelle. L’effet est immersif et assuré. À éviter : Des panneaux blancs ou gris qui cassent le champ coloré, un texte à faible contraste dans une teinte moyenne, plusieurs accents concurrents.
 
 **Vif.** Utilisez les couleurs vives en blocs nets et en accents là où il faut de l’énergie : appels à l’action, illustrations, bandeaux de section. Associez-les à beaucoup de fond neutre ou de blanc pour qu’elles restent puissantes. Vérifiez le contraste de chaque association de texte. À éviter : Une couleur vive derrière un long texte courant, plusieurs couleurs vives qui se touchent partout, des dégradés entre teintes vives.
 
@@ -48,61 +46,61 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#FEF3FA` | `oklch(0.975 0.015 339)` | 60% |
-| Panneau | `#F4E4EE` | `oklch(0.934 0.022 340)` | 20% |
-| Texte | `#24151F` | `oklch(0.22 0.03 340)` | — |
-| Texte secondaire | `#73646E` | `oklch(0.521 0.024 338)` | — |
-| Accent | `#E159BB` | `oklch(0.67 0.2 340)` | 10% |
-| Second accent | `#8A2470` | `oklch(0.449 0.16 340)` | 5% |
+| Fond | `#C78600` | `oklch(0.669 0.141 75)` | 60% |
+| Panneau | `#B37900` | `oklch(0.62 0.131 75)` | 20% |
+| Texte | `#1B150C` | `oklch(0.2 0.019 77)` | — |
+| Texte secondaire | `#312B24` | `oklch(0.293 0.015 71)` | — |
+| Accent | `#003974` | `oklch(0.35 0.115 255)` | 10% |
+| Second accent | `#402800` | `oklch(0.299 0.063 74)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#1A1017` | `oklch(0.189 0.021 338)` | 60% |
-| Panneau | `#281E25` | `oklch(0.25 0.02 337)` | 20% |
-| Texte | `#F3E7EE` | `oklch(0.939 0.016 341)` | — |
-| Texte secondaire | `#867E83` | `oklch(0.602 0.012 340)` | — |
-| Accent | `#E45CBE` | `oklch(0.679 0.2 340)` | 10% |
-| Second accent | `#D76CB7` | `oklch(0.68 0.161 340)` | 5% |
+| Fond | `#19130A` | `oklch(0.191 0.019 77)` | 60% |
+| Panneau | `#272017` | `oklch(0.249 0.019 74)` | 20% |
+| Texte | `#F1EAE0` | `oklch(0.94 0.015 77)` | — |
+| Texte secondaire | `#858079` | `oklch(0.602 0.012 77)` | — |
+| Accent | `#669BDE` | `oklch(0.681 0.115 255)` | 10% |
+| Second accent | `#B0936C` | `oklch(0.68 0.064 75)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.15 | 15.46 |
-| ink / panel | 14.29 | 13.42 |
-| ink2 / ground | 5.14 | 4.71 |
-| accent / ground | 3.06 | 5.81 |
-| accent2 / ground | 7.56 | 5.94 |
+| ink / ground | 5.90 | 15.44 |
+| ink / panel | 4.88 | 13.47 |
+| ink2 / ground | 4.55 | 4.71 |
+| accent / ground | 3.72 | 6.42 |
+| accent2 / ground | 4.49 | 6.35 |
 
 ### Couleurs d’état
 
-- Succès: `#008320` / `#20B339`
-- Avertissement: `#986600` / `#C78600`
-- Erreur: `#D42F34` / `#F85452`
-- Information: `#0071C3` / `#1999FF`
+- Succès: `#003307` / `#20B339`
+- Avertissement: `#3D2600` / `#C78600`
+- Erreur: `#61000A` / `#F85452`
+- Information: `#002D52` / `#1999FF`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#A43687` `#FB794A` `#786A00` `#00C381` `#00758F` `#9498FF`
-- Séquentielles: `#F7E1EE` `#DFBBD2` `#C697B6` `#AE739A` `#955080` `#7C2C66` `#60004C`
-- Divergentes: `#7D0563` `#AE4090` `#D08BB9` `#EDE5EA` `#67B88F` `#008758` `#005636`
+- Catégorielles: `#376AA9` `#C08ED6` `#A04A53` `#CF9A4B` `#4B772E` `#2ABBBB`
+- Séquentielles: `#DBE9FC` `#B2CAE8` `#8AAAD4` `#638CBF` `#3C6DAA` `#0F4F95` `#00346B`
+- Divergentes: `#124783` `#4073B3` `#88A7D0` `#E3E8EF` `#BE9F74` `#986605` `#624000`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Serif à l’ancienne.** Composez les titres en Newsreader et le texte en Literata, avec Source Han Serif pour le chinois. Le texte courant est confortable entre 17 et 19 px avec un interlignage généreux. Utilisez l’italique pour l’emphase et les petites tailles optiques pour les légendes. Il convient aux pages de lecture, à la culture et au patrimoine. À éviter : Le serif ancien comme costume « premium » partout, un interlignage serré, le gras pour le texte courant.
+**Sans humaniste.** Utilisez Alegreya Sans pour les titres et Source Sans 3 pour le texte, avec Source Han Sans pour le chinois. Il se lit naturellement en petit corps et paraît aimable sans être enfantin. Utilisez des graisses moyennes pour les titres et gardez une longueur de ligne confortable. À éviter : Les graisses condensées ou extrêmes, les longs textes en capitales, l’association avec une autre humaniste.
 
-- Titrage: Newsreader
-- Texte: Literata
-- Association chinoise: Source Han Serif SC SemiBold / Source Han Serif SC
+- Titrage: Alegreya Sans
+- Texte: Source Sans 3
+- Association chinoise: Source Han Sans SC Medium / Source Han Sans SC
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Titrage rétro peut apparaître dans un rôle secondaire.
+Une touche de Égyptienne peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.4) :
+Échelle typographique (base 16 px, rapport 1.333) :
 
-sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Mise en page et espacements
 
@@ -110,13 +108,13 @@ sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 4/10, densité 6/10, énergie 7/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 4/10, densité 6/10, énergie 5/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Néo-brutal.** Utilisez des bordures sombres de 3 px, peu ou pas de rayon et une ombre décalée dure de 4 px dans la couleur du texte. Remplissez les blocs de couleur saturée plate. Gardez la direction et la taille du décalage identiques partout pour que cela se lise comme un système. À éviter : Les ombres floues, des décalages incohérents, une douceur pastel qui affaiblit l’impact.
+**Papier.** Donnez aux cartes un rayon de 4 px, une bordure fine légèrement irrégulière (un filtre de turbulence SVG) et une ombre très légère. Superposez une discrète texture de grain de papier sur les panneaux. Le résultat paraît fait main et tactile sans être brouillon. À éviter : Des textures lourdes qui gênent la lecture, des bordures numériques parfaitement nettes, des reflets brillants.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -135,11 +133,9 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 
 ## Ton des textes
 
-- Direct et assuré. Verbes actifs, phrases courtes, pas de précautions oratoires.
-- Des phrases audacieuses et percutantes. Des titres courts, de grandes affirmations seulement quand elles sont vraies.
+- Des mots concrets et sensoriels : odeur, texture, saison. Évitez le jargon et le vernis technique.
 - Un ton chaleureux de conteur. Des souvenirs concrets et des mots d’époque, sans parodie.
-- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
-- Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
+- Bienveillant, rassurant et patient. Des invitations plutôt que des ordres.
 
 ## Règles de base
 
@@ -225,6 +221,7 @@ En cas de conflit avec le style choisi ci-dessus, le style choisi l’emporte.
 - Du texte vertical pivoté sur les côtés et des bandeaux de mots décoratifs
 - Des étiquettes posées sur les images, et de faux crédits photo décoratifs
 - Des rangées de pavés de couleur vides
+- Des ombres portées dures, décalées et sans flou
 - Une épaisse bande de couleur sur un côté d’une carte ou d’un encadré
 - Des emoji ou des glyphes Unicode à la place des icônes
 - Des cartes imbriquées dans des cartes
@@ -254,10 +251,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/baroque--scene.webp` https://byeskills.com/design/stimuli/img/baroque--scene.webp: Ténébrisme baroque (scene)
-- `refs/vejigante-mask--scene.webp` https://byeskills.com/design/stimuli/img/vejigante-mask--scene.webp: Masques de vejigante (scene)
-- `refs/underground-comix--still.webp` https://byeskills.com/design/stimuli/img/underground-comix--still.webp: Comix underground (still)
-- `refs/photo-lith-print--still.webp` https://byeskills.com/design/stimuli/img/photo-lith-print--still.webp: Tirage lith (still)
+- `refs/luminism--scene.webp` https://byeskills.com/design/stimuli/img/luminism--scene.webp: Luminisme américain (scene)
+- `refs/lit-sturm-und-drang--scene.webp` https://byeskills.com/design/stimuli/img/lit-sturm-und-drang--scene.webp: Sturm und Drang (scene)
+- `refs/samoan-fale--still.webp` https://byeskills.com/design/stimuli/img/samoan-fale--still.webp: Fale samoan (still)
+- `refs/anime-pastoral--still.webp` https://byeskills.com/design/stimuli/img/anime-pastoral--still.webp: Décor d’anime pastoral (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

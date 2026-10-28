@@ -3,7 +3,7 @@
  * Style and look names in every language (docs/spec/template-semantics.md, Styles and
  * looks): each vocabulary's English and Chinese names (`styles/styles.json`,
  * `looks/looks.json`) and, per language, its `i18n/<lang>.json` (`{ "<id>": ["label",
- * "search term", …] }`). Traditional Chinese is generated from Chinese, as everywhere else.
+ * "search term", …] }`; English and Chinese files add search terms to the names). Traditional Chinese is generated from Chinese, as everywhere else.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -56,7 +56,7 @@ export function splitRules() {
   return { map, aliases: readAliases() }
 }
 
-/** language → style id → [label, …search terms]; en and zh come from the vocabulary */
+/** language → style id → [label, …search terms]; en and zh labels come from the vocabulary */
 export function readStyleNames() {
   return namesOf(readStyles(), stylesDir)
 }
@@ -67,17 +67,17 @@ export function readLookNames() {
 }
 
 function namesOf(styles, root) {
-  const names = {
-    en: Object.fromEntries(styles.map((s) => [s.id, [s.en]])),
-  }
+  /** @type {Record<string, Record<string, string[]>>} */
+  const names = {}
   const dir = join(root, 'i18n')
   if (existsSync(dir))
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')))
       names[file.replace(/\.json$/, '')] = JSON.parse(readFileSync(join(dir, file), 'utf8'))
-  // the vocabulary's Chinese name is the label; the file adds search terms
-  names.zh = Object.fromEntries(
-    styles.map((s) => [s.id, [...new Set([s.zh, ...(names.zh?.[s.id] ?? [])])]]),
-  )
+  // the vocabulary's English and Chinese names are the labels; the files add search terms
+  for (const lang of ['en', 'zh'])
+    names[lang] = Object.fromEntries(
+      styles.map((s) => [s.id, [...new Set([s[lang], ...(names[lang]?.[s.id] ?? [])])]]),
+    )
   // the interface's spelling first (the label), plain OpenCC as a search term too
   names['zh-TW'] = Object.fromEntries(
     Object.entries(names.zh).map(([id, terms]) => [

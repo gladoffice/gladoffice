@@ -2,34 +2,35 @@
 
 ## Direction
 
-Outback vernacular, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall light, nostalgic.
+African tropical modernism, with a little Sign painting; From the illustration; Image-led layout, medium density; overall bold, light.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Light** (+1.33): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Nostalgic** (-1.17): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Bold** (+1.25): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
+- **Light** (+1): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Outback vernacular
+### African tropical modernism
 
-**How it works.** Place the subject among outback station structures: corrugated-iron sheds and rainwater tanks streaked with rust, a steel windmill, timber posts and wire fence. Ground is red earth with tufts of spinifex and grey-green saltbush; sky is a flat, hard blue. Paint on signs and doors is sun-faded and peeling. Use harsh overhead light, short dark shadows and a heat-haze horizon. Keep the frame wide and mostly empty.
+**How it works.** Draw buildings as long horizontal slabs on pilotis, faces covered in deep brise-soleil grids or perforated breeze-block screens. Use raw grey concrete and whitewash, with a few panels in terracotta or sky blue. Let the grids throw sharp patterned shadows and leave the shaded verandas dark. Frame with a strip of palms or frangipani and a deep blue sky. Keep lines straight and rhythm repetitive.
 
-**As an accent.** Borrow only the pairing of red earth and hard blue, or a rusted corrugated-iron texture.
+**As an accent.** Borrow only a perforated breeze-block pattern casting its shadow.
 
-**Avoid.** Sand dunes, cowboy Western props, sunset clichés, Aboriginal artwork as decoration, lush green.
+**Avoid.** Glass curtain walls, slick present-day renders, crowds, decay played for drama, ornament added to the concrete.
 
 Image prompt template (replace {subject}):
 
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`African tropical modernism showing {subject}: 1950s to 70s concrete building with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue, strong sun and sharp shadow, frangipani and palms. No text, no logos, no people.`
 
-### Accent style: African tropical modernism
+### Accent style: Sign painting
 
-Borrow only this from the accent style: Borrow only a perforated breeze-block pattern casting its shadow.
+Borrow only this from the accent style: Borrow only one heading with a painted drop shadow and a gold-leaf highlight.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -47,27 +48,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E5E0D7` | `oklch(0.908 0.013 82)` | 20% |
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
-| Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
-| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
+| Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
+| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#1C110E` | `oklch(0.191 0.02 36)` | 60% |
-| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
-| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
-| Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
-| Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
-| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
+| Ground | `#15121B` | `oklch(0.19 0.019 300)` | 60% |
+| Panel | `#231F2A` | `oklch(0.249 0.021 301)` | 20% |
+| Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
+| Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
+| Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
+| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.57 | 15.46 |
-| ink / panel | 12.92 | 13.45 |
-| ink2 / ground | 4.83 | 4.74 |
-| accent / ground | 4.64 | 5.99 |
-| accent2 / ground | 3.44 | 6.73 |
+| ink / ground | 14.57 | 15.48 |
+| ink / panel | 12.92 | 13.50 |
+| ink2 / ground | 4.83 | 4.70 |
+| accent / ground | 6.33 | 6.07 |
+| accent2 / ground | 4.50 | 6.40 |
 
 ### Status colours
 
@@ -78,9 +79,9 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#B13C28` `#C6A000` `#007E3F` `#00B9D2` `#4B5EC1` `#DC7DCF`
-- Sequential: `#FBE1DC` `#E6BCB3` `#D0988C` `#B97467` `#A15142` `#892C1C` `#670C00`
-- Diverging: `#871300` `#BB4631` `#D98F80` `#EEE6E4` `#55B4C7` `#008092` `#00515D`
+- Categorical: `#7A4EB1` `#F0789E` `#995600` `#96B335` `#007A6D` `#33AEFB`
+- Sequential: `#EBE4F9` `#CDC0E3` `#AF9ECD` `#937CB7` `#785BA1` `#5E3A8A` `#451473`
+- Diverging: `#582A8A` `#8357BA` `#AF97D5` `#E9E6EE` `#9BAE6C` `#657D00` `#404F00`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
@@ -96,7 +97,7 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 6/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -110,6 +111,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Copy voice
 
+- Direct and confident. Active verbs, short sentences, no hedging.
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 

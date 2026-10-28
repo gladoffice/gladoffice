@@ -86,7 +86,8 @@ only source of style ids: `gladoffice-styles.json` is empty, and `template-id-ma
 how the 50 GladOffice-only ids split into 34 looks, 10 aliases and 6 new catalogue styles; looks
 moved to the templates' `looks` field, with their old aliases in `look-aliases.json` and their
 labels in `look-labels.json`), the 25 per-language label lists
-(`names/<lang>.json`, moved verbatim, plus the 28 styles added on 2026-10-19), the 261
+(`names/<lang>.json`, moved verbatim, plus the 28 styles added on 2026-10-19; `names/en.json`,
+since 2026-10-28, holds English search terms beyond the name, for the styles that have any), the 261
 aliases (moved verbatim) plus `post-impressionism` → `postimpressionism` (2026-10-20: the
 GladOffice-only id duplicated the catalogue style's English name). The catalogue's own `name.en` and `name.zh` are the vocabulary's labels. New styles
 get English names that collide with no existing style name or category id
@@ -751,6 +752,53 @@ designOf(doc)   // the record (an older file's style becomes design at .glad loa
   in the commit message.
 - With every item chosen, `applyItems` writes exactly what `applyStyle` writes outside texture,
   ornaments and the record (tested), so the ownership table misses nothing.
+
+### 5.10 Light and dark schemes (owner decision, 2026-10-28)
+
+Exported websites and apps carry both colour sets (editors.md, Light and dark colours). The
+engine gives a document its scheme, `{ light, dark, shown }` with the eight roles of 4.2:
+
+```ts
+schemeOf(doc, colour?: ColourValues) → { light, dark, shown }   // src/engine/dark.ts
+rolesOfDocument(doc) → { set: 'light' | 'dark', roles }          // the shown set, by role
+otherSet(roles, to: 'light' | 'dark') → roles                   // the derived set
+schemeContrast(doc, scheme) → failures                          // body text below AA
+```
+
+- **With a colour option** (recorded, or `colour` passed) the scheme is the option's two sets;
+  `shown` is the set most pages use by 5.8.3 (ties: light). `applyItems` and `applyStyle`
+  with a colour write it into `doc.colorScheme`.
+- **Without one**, `rolesOfDocument` reads the roles from the document's own colours, each
+  weighted by how much of the document uses it (text by its characters, fills by their area):
+  `ground` the most used page ground (5.8.3), and its brightness picks the shown set (dark
+  below relative luminance 0.179); `surface` the cards' and panels' fills of that set; `text`
+  the most used colour of texts whose role writes `text` (5.8.1), else of any text, on the
+  ground or a panel of the same set; `muted` that of `muted` texts, else the second most used
+  ink; `primary` the most used chromatic colour (OKLCH chroma ≥ 0.04) of `primary` texts and
+  accent fills; `accent` and `accent2` the next ones; `line` the dividers'. A role the
+  document does not use is made from the others (`surface` the ground 6 % towards the text,
+  `muted` 45 %, `line` 18 %, `accent` the primary, `accent2` the accent).
+- **The other set** keeps each role's hue. Dark from light: the ground a deep tone (OKLCH L
+  0.2) of the ground's hue, or of the primary's when the ground is grey (chroma ≤ 0.03), the
+  surface 0.06 lighter; text a pale ink of the text's hue, muted, primary, accent and accent2
+  moved in lightness until they read at 4.5:1 on the surface and the ground (accents are inks
+  too: eyebrows, links, prices); line 18 % from the ground to the text. Light from dark
+  mirrors it (ground L 0.985).
+- **The contrast check** looks at every text that does not lie on a picture, in both schemes
+  (the other one by editors.md's swap, so what keeps its colours is checked as it stays): its
+  colour and its run colours against its backdrop (the backdrop of editors.md, Light and dark
+  colours, else the page background). Below 4.5:1 is a failure, 3:1 for large text (24 px, or
+  18.66 px from weight 700). A text or backdrop with alpha below 1 is blended over what lies
+  under it; a translucent backdrop over a picture skips the text.
+- **The batch check** (`bun tools/engine/scheme-check.ts`): every website and mobile-app
+  template, its derived scheme and the check in both schemes; it writes
+  `packages/templates/reports/color-scheme-check.json` (per template: the scheme and the
+  failures, light and dark) and prints the counts. It changes no template.
+- **Acceptance** (`packages/stylepick/tests/engine-dark.test.ts`): `a document's roles come
+  from its own colours by role`, `a dark document's shown set is dark and its light set is
+  derived`, `the derived dark set reads at AA`, `a colour option is the document's scheme`,
+  `applying a colour option records both sets`, `the contrast check lists text below AA in
+  either scheme and skips text on pictures`.
 
 ## 6. Picture library
 

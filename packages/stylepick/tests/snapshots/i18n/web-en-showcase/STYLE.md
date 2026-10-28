@@ -2,33 +2,35 @@
 
 ## Direction
 
-Aquatint, with a little Postage stamp; Curated palette; Condensed display; Centred layout, medium density; Glass; overall nostalgic.
+Techwear, with a little Cyberpunk; Curated palette; Pixel; Centred layout, medium density; Soft; overall dark, artificial.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.33): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Dark** (-1.25): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
+- **Artificial** (+1): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
+- **Futuristic** (+1): Clean, cool or luminous light: glowing edges, glass, light sources inside objects. Use cool neutrals with one luminous accent, and let light come from objects and edges rather than from above. Precise geometry, sleek forms and generous space. Interfaces and structures look engineered. Motion can be precise and fast, with exact easing, and interfaces show clear states.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Aquatint
+### Techwear
 
-**How it works.** Build the image from tonal areas rather than lines: each area has a fine, even, sandy grain and a clean edge, like a wash that was stopped out and etched. Use four to six distinct steps from pale grey to near black, laid over one another, plus a few etched lines for key edges. Print in warm black or sepia on soft cream paper with a plate mark and wide margins. Skies and water are single flat fields of grain.
+**How it works.** Treat garments and bags as engineered objects. Show matte black and charcoal shell fabric with taped seams, articulated panels, sealed zips, utility straps, magnetic buckles and modular pouches, hung or laid on wet concrete, steel mesh or a stairwell. Light with one cold source from the side so the textures separate: four or more steps between black and mid-grey. Allow a single small orange or red accent such as a pull tab. Keep the background bare and wet.
 
-**As an accent.** Borrow only one granular tonal field with a crisp edge.
+**As an accent.** Borrow only near-black layers separated by a cold rim light, plus one orange tab.
 
-**Avoid.** Smooth digital gradients, hatching in place of tone, halftone dots, bright colour, full-bleed images.
+**Avoid.** Military insignia, weapons, neon cyberpunk signage, logos, glossy leather, colourful outdoor palettes.
 
 Image prompt template (replace {subject}):
 
-`Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`
+`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`
 
-### Accent style: Postage stamp
+### Accent style: Cyberpunk
 
-Borrow only this from the accent style: Borrow only the perforated edge around a small framed image.
+Borrow only this from the accent style: Borrow only a neon edge light or a wet reflective surface.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -36,37 +38,37 @@ Do not draw illustrations in SVG; use raster images in the chosen style.
 
 **Curated palette.** Use the palette exactly as given: ground, panel, text, main accent and second accent. Do not add colours; derive extra tints only from these five. The palette was chosen by the user, so its character, even if quiet or loud, is intentional. Avoid: Swapping roles casually, adding a sixth colour for convenience, softening a bold palette to look tasteful.
 
-Default mode: light. Ship both sets.
+Default mode: dark. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#FBF3EE` | `oklch(0.969 0.011 54)` | 60% |
-| Panel | `#F6D5C8` | `oklch(0.897 0.041 43)` | 20% |
-| Text | `#2D2A3A` | `oklch(0.295 0.029 293)` | — |
-| Secondary text | `#6C6A79` | `oklch(0.531 0.023 292)` | — |
-| Accent | `#CE7162` | `oklch(0.65 0.12 30)` | 10% |
-| Second accent | `#8687BE` | `oklch(0.644 0.082 283)` | 5% |
+| Ground | `#FAF3F2` | `oklch(0.969 0.008 27)` | 60% |
+| Panel | `#F0E5E4` | `oklch(0.93 0.012 24)` | 20% |
+| Text | `#231716` | `oklch(0.22 0.02 24)` | — |
+| Secondary text | `#726564` | `oklch(0.519 0.017 23)` | — |
+| Accent | `#AC3D3D` | `oklch(0.517 0.146 24)` | 10% |
+| Second accent | `#B28423` | `oklch(0.642 0.121 81)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#1C100E` | `oklch(0.189 0.021 30)` | 60% |
-| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
-| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
-| Secondary text | `#887E7C` | `oklch(0.601 0.013 31)` | — |
-| Accent | `#D87A6B` | `oklch(0.68 0.12 30)` | 10% |
-| Second accent | `#9192CA` | `oklch(0.68 0.082 283)` | 5% |
+| Ground | `#16110F` | `oklch(0.183 0.009 43)` | 60% |
+| Panel | `#2E221C` | `oklch(0.264 0.022 48)` | 20% |
+| Text | `#F1E6D8` | `oklch(0.93 0.022 74)` | — |
+| Secondary text | `#857D73` | `oklch(0.594 0.018 74)` | — |
+| Accent | `#AC3D3D` | `oklch(0.517 0.146 24)` | 10% |
+| Second accent | `#C99A3E` | `oklch(0.714 0.121 81)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 12.74 | 15.54 |
-| ink / panel | 10.15 | 13.45 |
-| ink2 / ground | 4.82 | 4.71 |
-| accent / ground | 3.11 | 6.12 |
-| accent2 / ground | 3.08 | 6.34 |
+| ink / ground | 15.90 | 15.21 |
+| ink / panel | 14.13 | 12.52 |
+| ink2 / ground | 5.10 | 4.62 |
+| accent / ground | 5.49 | 3.11 |
+| accent2 / ground | 3.08 | 7.29 |
 
 ### Status colours
 
@@ -77,22 +79,22 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#A34A3D` `#C1A140` `#277C42` `#1DB8CE` `#4F63AE` `#CF88C8`
-- Sequential: `#FBE1DC` `#E6BCB4` `#D0988E` `#B97468` `#A25144` `#892B1F` `#690500`
-- Diverging: `#7C271C` `#AC5345` `#CE948A` `#EEE6E4` `#6CB1BE` `#008090` `#00515C`
+- Categorical: `#AD3E3E` `#D09B0C` `#257D29` `#00BAC7` `#3C64BC` `#D183D8`
+- Sequential: `#FCE1DE` `#E6BBB8` `#D09793` `#BA736F` `#A24F4C` `#89292B` `#6A000F`
+- Diverging: `#85151D` `#B74746` `#D68F8A` `#EEE5E5` `#5AB5BD` `#00818A` `#005258`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Condensed display.** Use Big Shoulders Display for headings in tight, large settings and Hanken Grotesk for text, with Source Han Sans Heavy for Chinese, letterspacing slightly tightened. Condensed type packs strong statements into narrow space, ideal for posters and bold headers. Avoid: Condensed body text, very long headings in condensed caps, stretching a regular face instead.
+**Pixel.** Use Silkscreen for display and Pixelify Sans for short text at sizes that keep the pixel grid crisp, multiples of the font's design size. For Chinese use Tong Pixel Sans (通格像素黑体) for display and Source Han Sans for body text. Long text stays in a readable sans. Avoid: Smoothing or anti-aliasing pixel fonts, odd sizes that blur the grid, pixel type for long paragraphs.
 
-- Display: Big Shoulders Display
-- Body: Hanken Grotesk
-- Chinese pairing: Source Han Sans SC Heavy（字距收紧） / Source Han Sans SC
+- Display: Silkscreen
+- Body: Pixelify Sans
+- Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Slab serif may appear in one supporting role.
+A little of Condensed display may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.367):
 
@@ -110,7 +112,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
+**Soft.** Use corner radii of 12 to 16 px, no borders and soft, offset, blurred shadows for elevation. Surfaces feel friendly and tactile. Keep the shadow colour tinted toward the ground hue and the same shadow for the same elevation everywhere. Avoid: Hard offset shadows, mixing radii randomly, shadows on everything.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -129,7 +131,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
+- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
+- Crisp and forward-looking. Concrete claims about what changes; avoid vague hype.
 
 ## Baseline rules
 
@@ -226,6 +230,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
+- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -245,10 +250,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/maki-e--scene.webp` https://byeskills.com/design/stimuli/img/maki-e--scene.webp: Maki-e lacquer (scene)
-- `refs/soft-3d--scene.webp` https://byeskills.com/design/stimuli/img/soft-3d--scene.webp: Soft 3D (scene)
-- `refs/postage-stamp--still.webp` https://byeskills.com/design/stimuli/img/postage-stamp--still.webp: Postage stamp (still)
-- `refs/prof-jewelry--still.webp` https://byeskills.com/design/stimuli/img/prof-jewelry--still.webp: Jewelry (still)
+- `refs/prof-cybersecurity--scene.webp` https://byeskills.com/design/stimuli/img/prof-cybersecurity--scene.webp: Cybersecurity (scene)
+- `refs/cave--scene.webp` https://byeskills.com/design/stimuli/img/cave--scene.webp: Cave painting (scene)
+- `refs/cyberpunk--still.webp` https://byeskills.com/design/stimuli/img/cyberpunk--still.webp: Cyberpunk (still)
+- `refs/dark-tech--still.webp` https://byeskills.com/design/stimuli/img/dark-tech--still.webp: Dark tech minimal (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

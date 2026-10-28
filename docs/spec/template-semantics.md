@@ -161,9 +161,17 @@ first places and categories without templates` (`packages/templates/src/style-co
   names in the 24 other languages of the lexicon (`styles/i18n`, `looks/i18n`; Traditional
   Chinese is generated), so a style or a look is found by its name in any language. A
   template's catalogue entry lists its style and look ids; its search data carries the
-  English names of both, searched with the weight of tags (`s`). Test: `a look's or a
-style's name in any language finds templates with it`
-  (`packages/templates/src/search.multilingual.test.ts`).
+  English names of both, searched with the weight of tags (`s`). English has search terms
+  beyond the name too (owner decision, 2026-10-28): `i18n/en.json` of either vocabulary
+  (`{ "<id>": ["English name", "search term", …] }`; for styles stylepick's
+  `data/names/en.json`, copied by `stylepick:vocabulary`) lists them, the label first, and
+  the lexicon stores them as an `en` language, whose shard every query with a Latin letter
+  loads (`searchCatalog`, editors.md). It needs no coverage: only the styles and looks with
+  other English words have an entry. Tests: `a look's or a style's name in any language
+finds templates with it`, `English and Chinese search terms beyond the names find the
+style or look` (`packages/templates/src/search.multilingual.test.ts`), `a Latin query
+loads the English shard of style and look terms`
+  (`packages/artboard/src/gallery/catalogSearch.test.ts`).
 - **In the gallery** (shell.md, Home › Templates › Gallery filters): a Style filter (the
   picker, listing the styles of the templates in scope) and a Looks filter (the looks in
   scope, several at a time). The look names come from `search/looks.<lang>.json`
@@ -311,6 +319,15 @@ transitions from PowerPoint count as set by hand`
   (`packages/pptx-artboard/tests/import.test.ts`),
   `compound lines and style fields round-trip through PowerPoint`
   (`packages/pptx-artboard/tests/lines.test.ts`).
+
+### Light and dark (owner decision, 2026-10-28)
+
+Website and mobile-app templates export a light and a dark scheme (editors.md, Light and dark
+colours). A template stores no scheme: the engine reads its roles from the colours its
+elements use by role and decoration (stylepick.md 5.10), so a text's `role` and a panel's
+`deco` decide which colour of the other set it takes. A text that fails AA in either scheme
+(`packages/templates/reports/color-scheme-check.json`) is fixed in the template's own colours
+or roles, never by storing a scheme in the template.
 
 ## Decoration inference
 

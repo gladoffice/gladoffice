@@ -2465,4 +2465,17 @@ export default {
     'No se puede abrir este archivo: una de sus partes supera los {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'No se pudieron descargar algunas fuentes: {fonts}. Comprueba la conexión y reinténtalo, o exporta con fuentes de sustitución.',
+  'Light and dark': 'Claro y oscuro',
+  'Light|color scheme': 'Claro',
+  'Dark|color scheme': 'Oscuro',
+  'Use these colors': 'Usar estos colores',
+  'Cards and panels': 'Tarjetas y paneles',
+  'Muted text': 'Texto secundario',
+  'Main color': 'Color principal',
+  'Accent color': 'Color de énfasis',
+  'Second accent color': 'Segundo color de énfasis',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Los sitios web y las aplicaciones exportados cambian entre los modos claro y oscuro según la configuración del sistema del visitante.',
+  'The colors could not be worked out.': 'No se pudieron determinar los colores.',
+  'Switch between light and dark': 'Cambiar entre los modos claro y oscuro',
 } satisfies Record<MessageKey, string>

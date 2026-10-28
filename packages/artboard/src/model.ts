@@ -75,3 +75,16 @@ export { addRamp, makeRamp } from './utils/ramp'
 export { warpDrawn, warpGlyphwise } from './text/warp'
 export { applyTheme, THEMES } from './utils/theme'
 export { textCopies } from './keep/copies'
+export {
+  backdropOf,
+  firstColour,
+  isPicture,
+  keptElements,
+  pageInScheme,
+  placedElements,
+  roleOfColour,
+  schemeMap,
+  shownSet,
+  useScheme,
+  type Placed,
+} from './utils/scheme'

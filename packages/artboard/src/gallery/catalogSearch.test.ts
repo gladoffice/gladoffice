@@ -118,6 +118,22 @@ describe('searchCatalog', () => {
     expect(loaded()).toEqual(['de', 'fr'])
   })
 
+  it('a Latin query loads the English shard of style and look terms', async () => {
+    const { library, loaded } = libraryWith()
+    library.lexiconShards = { ...library.lexiconShards, en: 1 }
+    shards.en = { 'clean resume': ['tidy cv'] }
+    try {
+      expect(await searchCatalog(library, 'tidy cv', 'de')).toEqual(['a'])
+      expect(loaded()).toContain('en')
+      const cjk = libraryWith()
+      cjk.library.lexiconShards = { ...cjk.library.lexiconShards, en: 1 }
+      await searchCatalog(cjk.library, '履歴書', 'de')
+      expect(cjk.loaded()).not.toContain('en')
+    } finally {
+      delete shards.en
+    }
+  })
+
   it('numbered shards preserve phrase, diacritic and unspaced CJK search', async () => {
     const count = 64
     const tables: Record<string, string[]>[] = Array.from({ length: count }, () => ({}))

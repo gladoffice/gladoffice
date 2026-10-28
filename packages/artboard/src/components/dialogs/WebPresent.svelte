@@ -81,10 +81,12 @@
         await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)))
         const { buildPresentedExport, arriving } = await import('../../export/html/present')
         arrive = arriving
+        const scheme = await editor.loadScheme().catch(() => null)
         const built = await buildPresentedExport(
           doc,
           app ? 'app' : 'site',
           htmlLang(locale.current),
+          scheme,
         )
         if (cancelled) return
         file = built.pages[start] ?? built.pages[0] ?? ''

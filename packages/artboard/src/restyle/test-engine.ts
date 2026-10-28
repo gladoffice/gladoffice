@@ -5,7 +5,7 @@
 // into the record; a measurer whose glyph width follows the font, so a change of fonts
 // changes how text fits.
 import type { LineMeasurer } from '../keep/fit'
-import type { CanvasElement } from '../types'
+import type { CanvasElement, ColorScheme } from '../types'
 import type { DesignApplyOptions, DesignItems, DesignService } from './service'
 
 /** each test fonts option's family */
@@ -26,8 +26,35 @@ export interface FakeCall {
   options: DesignApplyOptions | undefined
 }
 
+/** the scheme the stand-in works out for any document: white and ink, deep blue and pale */
+export const FAKE_SCHEME: ColorScheme = {
+  light: {
+    ground: '#ffffff',
+    surface: '#f2f2f2',
+    text: '#111111',
+    muted: '#555555',
+    primary: '#2255cc',
+    accent: '#cc2255',
+    accent2: '#cc5522',
+    line: '#dddddd',
+  },
+  dark: {
+    ground: '#101418',
+    surface: '#1c2128',
+    text: '#eeeeee',
+    muted: '#aaaaaa',
+    primary: '#88aaff',
+    accent: '#ff88aa',
+    accent2: '#ff9966',
+    line: '#333a44',
+  },
+}
+
 export function fakeDesignService(calls: FakeCall[] = []): DesignService {
   return {
+    async scheme() {
+      return FAKE_SCHEME
+    },
     async apply(input, items, options) {
       calls.push({ items: { ...items }, options })
       // the test picker's options (`fonts-a`…) are fonts of their own name

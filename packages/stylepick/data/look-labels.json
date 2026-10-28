@@ -1011,112 +1011,160 @@
     "ar": [
       "خلفية داكنة",
       "أرضية داكنة",
-      "خلفية غامقة"
+      "خلفية غامقة",
+      "الوضع الداكن",
+      "تصميم تقني داكن"
     ],
     "bn": [
       "গাঢ় পটভূমি",
       "কালো পটভূমি",
       "ডার্ক ব্যাকগ্রাউন্ড",
-      "dark ground"
+      "dark ground",
+      "ডার্ক মোড",
+      "ডার্ক টেক ডিজাইন"
     ],
     "cs": [
       "Tmavý podklad",
-      "tmavé pozadí"
+      "tmavé pozadí",
+      "tmavý režim",
+      "temný technologický design"
     ],
     "de": [
       "Dunkler Hintergrund",
       "dunkles layout",
       "dunkler grund",
-      "dark background"
+      "dark background",
+      "Dark Mode",
+      "dunkles Tech-Design"
     ],
     "el": [
       "Σκούρο φόντο",
       "σκοτεινό φόντο",
-      "dark background"
+      "dark background",
+      "σκοτεινή λειτουργία",
+      "σκοτεινό τεχνολογικό στυλ"
     ],
     "en": "Dark ground",
     "es": [
       "Fondo oscuro",
-      "diseño con fondo oscuro"
+      "diseño con fondo oscuro",
+      "modo oscuro",
+      "estética tecnológica oscura"
     ],
     "fa": [
       "زمینه تیره",
-      "پس‌زمینه تیره"
+      "پس‌زمینه تیره",
+      "حالت تاریک",
+      "طراحی تکنولوژیک تیره"
     ],
     "fr": [
       "Fond sombre",
       "fond noir",
-      "mise en page sombre"
+      "mise en page sombre",
+      "mode sombre",
+      "style high-tech sombre"
     ],
     "he": [
       "רקע כהה",
-      "רקע חשוך"
+      "רקע חשוך",
+      "מצב כהה",
+      "עיצוב טכנולוגי כהה"
     ],
     "hi": [
       "गहरी पृष्ठभूमि",
       "डार्क बैकग्राउंड",
-      "डार्क ग्राउंड"
+      "डार्क ग्राउंड",
+      "डार्क मोड",
+      "डार्क टेक डिज़ाइन"
     ],
     "id": [
       "Latar gelap",
-      "background gelap"
+      "background gelap",
+      "mode gelap",
+      "desain teknologi bernuansa gelap"
     ],
     "it": [
       "Fondo scuro",
-      "sfondo scuro"
+      "sfondo scuro",
+      "modalità scura",
+      "stile tecnologico scuro"
     ],
     "ja": [
       "暗色背景",
       "ダーク背景",
-      "黒背景"
+      "黒背景",
+      "ダークモード",
+      "ダークテック"
     ],
     "ko": [
       "어두운 배경",
       "다크 배경",
-      "다크 레이아웃"
+      "다크 레이아웃",
+      "다크 모드",
+      "다크 테크 디자인"
     ],
     "ms": [
       "Latar gelap",
-      "latar belakang gelap"
+      "latar belakang gelap",
+      "mod gelap",
+      "gaya teknologi bertema gelap"
     ],
     "nl": [
       "Donkere achtergrond",
-      "donkere ondergrond"
+      "donkere ondergrond",
+      "donkere modus",
+      "donker techdesign"
     ],
     "pl": [
       "Ciemne tło",
-      "ciemny podkład"
+      "ciemny podkład",
+      "tryb ciemny",
+      "ciemny styl technologiczny"
     ],
     "pt": [
       "Fundo escuro",
       "fundo negro",
-      "fundo preto"
+      "fundo preto",
+      "modo escuro",
+      "estética tecnológica escura"
     ],
     "ru": [
       "Тёмный фон",
-      "композиция на тёмном фоне"
+      "композиция на тёмном фоне",
+      "тёмная тема",
+      "тёмный технологичный дизайн"
     ],
     "sv": [
       "Mörk bakgrund",
-      "mörk layout"
+      "mörk layout",
+      "mörkt läge",
+      "mörk techdesign"
     ],
     "th": [
       "พื้นหลังมืด",
       "พื้นสีเข้ม",
-      "dark background"
+      "dark background",
+      "โหมดมืด",
+      "ดีไซน์เทคโทนมืด"
     ],
     "tr": [
       "Koyu zemin",
-      "karanlık arka plan"
+      "karanlık arka plan",
+      "karanlık mod",
+      "koyu teknolojik tasarım"
     ],
     "uk": [
       "Темне тло",
       "темний фон",
-      "темний макет"
+      "темний макет",
+      "темна тема",
+      "темний технологічний стиль"
     ],
     "vi": [
       "Nền tối",
-      "nền sẫm màu"
+      "nền sẫm màu",
+      "chế độ tối",
+      "phong cách công nghệ tối màu"
     ],
     "zh": "深色底"
   },
@@ -1361,46 +1409,54 @@
     "ar": [
       "إخراج صحفي",
       "تصميم تحريري",
-      "تخطيط المجلات"
+      "تخطيط المجلات",
+      "ستايل المجلات"
     ],
     "bn": [
       "সম্পাদকীয় বিন্যাস",
       "ম্যাগাজিন লেআউট",
       "এডিটোরিয়াল ডিজাইন",
-      "editorial layout"
+      "editorial layout",
+      "ম্যাগাজিন স্টাইল"
     ],
     "cs": [
       "Časopisecká sazba",
       "editorial design",
       "redakční úprava",
-      "magazínový layout"
+      "magazínový layout",
+      "časopisecký styl"
     ],
     "de": [
       "Editorial-Layout",
       "editorial design",
       "magazinlayout",
-      "zeitschriftenlayout"
+      "zeitschriftenlayout",
+      "Magazinstil"
     ],
     "el": [
       "Σελιδοποίηση εντύπων",
       "εκδοτικός σχεδιασμός",
-      "editorial design"
+      "editorial design",
+      "στυλ περιοδικού"
     ],
     "en": "Editorial layout",
     "es": [
       "Maquetación editorial",
       "diseño editorial",
-      "diagramación editorial"
+      "diagramación editorial",
+      "estilo de revista"
     ],
     "fa": [
       "صفحه‌آرایی نشریات",
       "صفحه‌بندی مجله",
-      "لی‌اوت مجله"
+      "لی‌اوت مجله",
+      "سبک مجله‌ای"
     ],
     "fr": [
       "Mise en page éditoriale",
       "design éditorial",
-      "maquette de magazine"
+      "maquette de magazine",
+      "style magazine"
     ],
     "he": [
       "עימוד מגזיני",
@@ -1410,66 +1466,79 @@
     "hi": [
       "संपादकीय विन्यास",
       "एडिटोरियल लेआउट",
-      "पत्रिका लेआउट"
+      "पत्रिका लेआउट",
+      "मैगज़ीन स्टाइल"
     ],
     "id": [
       "Tata letak editorial",
       "layout majalah",
-      "desain editorial"
+      "desain editorial",
+      "gaya majalah"
     ],
     "it": [
       "Impaginazione editoriale",
-      "layout editoriale"
+      "layout editoriale",
+      "stile rivista"
     ],
     "ja": [
       "エディトリアルレイアウト",
       "エディトリアルデザイン",
-      "雑誌レイアウト"
+      "雑誌レイアウト",
+      "雑誌風"
     ],
     "ko": [
       "에디토리얼 레이아웃",
       "편집 디자인",
-      "잡지 레이아웃"
+      "잡지 레이아웃",
+      "잡지 스타일"
     ],
     "ms": [
       "Susun atur editorial",
-      "reka letak editorial"
+      "reka letak editorial",
+      "gaya majalah"
     ],
     "nl": [
       "Redactionele vormgeving",
       "editorial design",
-      "tijdschriftopmaak"
+      "tijdschriftopmaak",
+      "tijdschriftstijl"
     ],
     "pl": [
       "Układ redakcyjny",
       "layout magazynowy",
-      "skład czasopisma"
+      "skład czasopisma",
+      "styl magazynowy"
     ],
     "pt": [
       "Composição editorial",
       "layout editorial",
       "diagramação editorial",
-      "paginação editorial"
+      "paginação editorial",
+      "estilo de revista"
     ],
     "ru": [
       "Журнальная вёрстка",
       "редакционный дизайн",
-      "издательский дизайн"
+      "издательский дизайн",
+      "журнальный стиль"
     ],
     "sv": [
       "Redaktionell layout",
       "magasinlayout",
-      "tidningslayout"
+      "tidningslayout",
+      "magasinstil"
     ],
     "th": [
       "เลย์เอาต์นิตยสาร",
       "จัดหน้าสิ่งพิมพ์",
-      "editorial layout"
+      "editorial layout",
+      "สไตล์นิตยสาร"
     ],
     "tr": [
       "Editoryal düzen",
       "yayın tasarımı",
-      "dergi mizanpajı"
+      "dergi mizanpajı",
+      "dergi tarzı"
     ],
     "uk": [
       "Журнальна верстка",
@@ -1480,7 +1549,8 @@
     "vi": [
       "Bố cục biên tập",
       "dàn trang tạp chí",
-      "editorial layout"
+      "editorial layout",
+      "phong cách tạp chí"
     ],
     "zh": "杂志式版面"
   },

@@ -1333,8 +1333,9 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     `scripts/build-lexicon.mjs` fails when a language covers less than 95 % of the
     concepts, of the styles or of the looks. The lexicon comes one
     language at a time (`searchCatalog`): the UI language's, those of the query's writing
-    systems, and every Latin-script language once a Latin word matches nothing, so a
-    word typed in another language than the UI's is still found. Acceptance: `loads
+    systems, English's (style and look terms beyond their names, template-semantics.md) for
+    a query with a Latin letter, and every Latin-script language once a Latin word matches
+    nothing, so a word typed in another language than the UI's is still found. Acceptance: `loads
 the shards of the query's writing system`, `a Latin word that matches nothing loads
 the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - A search reads the search data of the categories in its scope only, one file per
@@ -2864,6 +2865,85 @@ opens the Templates panel`, `the preview worker answers each request with the as
 in order`, `a cancelled preview request is never applied`, `a document is sent to the
 worker once`, `a design look previews one item through applyItems`.
 
+### Light and dark colours (Design and Slides; exported websites and apps)
+
+Owner decision, 2026-10-28 (Alpha): exported websites and mobile apps carry a light and a dark
+colour scheme; the exported page follows the visitor's system and has a small toggle. Other
+kinds (decks, posters, documents) export one scheme, but any document can be turned dark (or
+light) in one step in the editor. Pictures are ignored: they are sample content the user
+replaces, and only colours switch.
+
+- **The model.** `doc.colorScheme?: { light, dark, shown? }` (`packages/artboard/src/types.ts`):
+  each set gives the eight colour roles of stylepick (`ground`, `surface`, `text`, `muted`,
+  `primary`, `accent`, `accent2`, `line`, stylepick.md 4.2) as `#rrggbb`; `shown` is the set
+  the document's own colours are written in (absent: `light`). A file without it loads and
+  saves as before; its scheme is worked out when needed (below) and stored only when the user
+  changes it.
+- **Where a scheme comes from.** A recorded colour option (Design panel › Color) is the
+  scheme: `applyItems` with a colour choice writes `colorScheme` from the option's two sets,
+  `shown` the set most pages use (ties: light). Otherwise the engine works one out from the
+  document's own colours by role (stylepick.md 5.10): the roles of the shown set from what
+  the document uses, the other set derived from them, readable at WCAG AA. The editor asks
+  the host's design service (`DesignService.scheme(doc)`); artboard never imports stylepick.
+- **Swapping colours** (`packages/artboard/src/utils/scheme.ts`, pure): each colour of the
+  shown set's roles, wherever it is in pages, masters and the deck theme (fills, gradient
+  stops, strokes, text and run colours, tables, charts, shadows, generated icons), becomes the
+  same role of the other set; alpha is kept. Where a colour is decides which roles it can
+  stand for: a text's ink (its colour, run and bullet colours) text, muted, primary, accent,
+  accent2 or ground; a card's or ground's fill (and the page background) ground or surface;
+  any other fill ground, surface, primary, accent, accent2 or line. Two roles with one colour:
+  the first in that order wins. So a band filled with the text colour, or a card in an accent
+  colour, is not a role and stays. Every other colour stays as it is: a colour not tied to a
+  role is literal in both schemes. Pictures, clips, QR codes and colours inside a picture
+  never change, and neither does anything that lies on what stays (`keptElements`): an
+  element whose backdrop (the topmost picture, clip or at least half opaque shape painted
+  before it that holds its centre) is a picture, a fill that is not a role colour, a role
+  whose colour is dark (or light) in both sets (white text on an accent that stays dark), or
+  an element that keeps its colours; on the page itself, when the page background stays.
+- **Design panel › Light and dark** (after the items, before Shades): **Preview** Light /
+  Dark shows the canvas in that scheme without changing the document (a view state, not
+  saved, not an undo step); the eight role swatches of the previewed set, each a colour
+  input; **Use these colors** writes the previewed set into the document (one undo step,
+  `shown` becomes that set; a deck, poster or document is dark from then on). Editing a
+  swatch while previewing changes that set's value: in the shown set the document's colours
+  of that role change too, in the other set only the record (one undo step each). For a
+  website or app a note says "Exported websites and apps switch between light and dark with
+  the visitor's setting.". In Slide Master view the section is disabled.
+- **Web export** (Website & App design › Export): a website's or app's pages write each role
+  colour of the shown set as `var(--gc-<role>)` by the same rules (CSS `color` is an ink,
+  everything else a fill; the elements that keep their colours stay literal), in inline
+  styles, SVG paint (`fill`, `stroke`, `stop-color`, `flood-color` move from attributes into
+  the element's style, where variables work) and the page's CSS; a translucent one is
+  `color-mix(in srgb, var(--gc-<role>) <alpha>%, transparent)`. `:root` holds the light set
+  and `color-scheme: light dark`; `@media (prefers-color-scheme: dark)` on
+  `:root:not([data-theme="light"])` and `:root[data-theme="dark"]` hold the dark set. A
+  small round toggle (fixed, bottom left, sun and moon drawn in `currentColor`, its label
+  "Switch between light and dark" in the document's language) sets `data-theme` and keeps
+  the choice in `localStorage['gladoffice-color-scheme']`, every access in try/catch; a
+  script in the head applies a stored choice before the first paint. The script sets one
+  attribute and never sizes or lays out anything (exports never use JavaScript for layout).
+  Without a scheme (the editor's service could not work one out) the page is written as
+  before. Decks, designs and an app's overview page carry no scheme. `exportHtmlFiles(doc,
+  kind, { scheme })`: the editor passes the document's scheme or the one the service works
+  out.
+- **Acceptance** (`packages/artboard/src/utils/scheme.test.ts`): `a scheme map sends each role
+  colour of the shown set to the other set, the first role winning a shared colour`,
+  `swapping the scheme repaints role colours everywhere and keeps alpha and other colours`,
+  `swapping to the other set and back gives the document back`, `pictures and QR codes keep
+  their colours`, `editing a role of the shown set repaints the document, of the other set
+  only the record`, `what lies on an accent as light or as dark in both sets keeps its
+  colours`, `what lies on a picture or on a colour of its own keeps its colours`, `a .glad
+  file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+  writes role colours as variables with both sets`, `the dark set applies by
+  prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
+  paint attributes become styles that use the variables`, `colours not tied to a role stay
+  literal`, `the toggle keeps the choice and survives a storage that throws`, `decks and
+  designs export without a scheme or toggle`. (`DesignPanel.test.ts`): `previewing dark shows
+  the dark colours without changing the document`, `a swatch edited while previewing dark
+  changes only the dark set in one undo step`, `use these colors rewrites the document in one
+  undo step`. End to end (`e2e/web/export-color-scheme.spec.ts`, Chromium): `an exported
+  website follows the system scheme and its toggle switches and remembers it`.
+
 ### Style picker (template gallery)
 
 "Choose a style" is only the template gallery's Style filter (owner decision, 2026-10-20;
@@ -3994,6 +4074,9 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
     carries `.gladoffice-ai`, so it is hidden until a provider is configured.
     A failure is told in the UI language: provider failures with the AI panel's own
     messages per failure kind (`agentPanelErrorKey`), never the provider's text.
+  - **Light and dark** (owner decision, 2026-10-28): a website's and an app's pages carry
+    both colour schemes, follow the visitor's system and have a small toggle (Light and dark
+    colours, above).
 - **Present** (owner request, 2026-10-21; motion.md §6.9). Present (the top bar,
   Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
   export full screen, and it behaves as the exported files do in a browser: it scrolls,

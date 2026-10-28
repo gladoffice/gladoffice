@@ -1,25 +1,25 @@
 ---
-name: "Medical devices"
+name: "Hair and nail salon"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#2058D4"
-  secondary: "#011A5B"
-  ground: "#F5F1E8"
-  panel: "#E8E4DB"
-  text: "#2058D4"
-  text-secondary: "#3765C6"
+  primary: "#D2763F"
+  secondary: "#A96339"
+  ground: "#F7F7F7"
+  panel: "#E9E9E9"
+  text: "#1B1B1B"
+  text-secondary: "#6A6A6A"
 typography:
   display:
-    fontFamily: "Alegreya Sans, sans-serif"
-    fontSize: "67.3px"
+    fontFamily: "Shrikhand, serif"
+    fontSize: "96.7px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "20px"
+  control: "999px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Medical devices
+# Design System: Hair and nail salon
 
 ## Overview
 
-**Creative North Star: "Medical devices"**
+**Creative North Star: "Hair and nail salon"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#2058D4): main accent.
-- **Secondary** (#011A5B): second accent.
-- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#2058D4), **Secondary text** (#3765C6).
-- Dark mode: ground #0F141D, text #E6EBF6, primary #5F94FF.
+- **Primary** (#D2763F): main accent.
+- **Secondary** (#A96339): second accent.
+- **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
+- Dark mode: ground #1B110C, text #F4E9E2, primary #D97D46.
 
 ## Typography
 
-**Display Font:** Alegreya Sans
-**Body Font:** Source Sans 3
+**Display Font:** Shrikhand
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.433: sm 11.2px, base 16px, lg 22.9px, xl 32.9px, 2xl 47.1px, 3xl 67.5px, 4xl 96.7px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 4, density 5, energy 8. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `2px 2px 0 var(--bd-ink)`.
+Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 2px solid var(--bd-ink).
+Radius 20px (controls 999px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 999px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 20px.
 
 ## Do's and Don'ts
 
