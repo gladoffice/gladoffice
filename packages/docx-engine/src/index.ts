@@ -94,6 +94,7 @@ export {
   ommlToLatex,
   ommlToMathML,
 } from './math'
+export { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
 export {
   BLANK_BULLET_NUM_ID,

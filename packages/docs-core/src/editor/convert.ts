@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import {
+  readParagraphRevision,
   mergePPrFormat,
   parseLazyMediaUrl,
   setPPrChange,
@@ -1253,7 +1254,7 @@ function paragraphText(node: PmNode): string {
 
 function unwrapBlockRevisionXml(xml: string): string {
   const match = /^<w:(ins|del)\b[^>]*>([\s\S]*)<\/w:\1>$/.exec(xml)
-  return match ? match[2] : xml
+  return match ? match[2] : (readParagraphRevision(xml)?.plainXml ?? xml)
 }
 
 /** Convert native table cells back to the physical OOXML-style TableModel grid. */

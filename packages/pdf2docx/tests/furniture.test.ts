@@ -46,6 +46,13 @@ describe('detectFurniture: repeated headers', () => {
     expect(droppedLines).toBe(0)
   })
 
+  it('treats a line repeated at the top of both pages of a two-page document as its header', () => {
+    const pages = [0, 1].map((i) => pageOf(i, header('ACME Corp Confidential'), body(`p${i}`)))
+    const { drop, hf } = detectFurniture(pages)
+    expect(drop.every((s) => s.size > 0)).toBe(true)
+    expect(hf).toEqual([expect.objectContaining({ band: 'top', text: 'ACME Corp Confidential' })])
+  })
+
   it('keeps distinct numbered headlines apart (様式第１号 vs 様式第２号)', () => {
     const pages = [0, 1, 2, 3, 4].map((i) => pageOf(i, header(`様式第${i}号`), body('本文')))
     expect(detectFurniture(pages).droppedLines).toBe(0)

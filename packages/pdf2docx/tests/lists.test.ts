@@ -31,6 +31,8 @@ describe('parseListMarker', () => {
   it('recognizes bullets, numbers and parenthesized numbers', () => {
     const line = (text: string) => analyzeChars(mkText(text, 72, { fontSize: 10 }).chars)[0]!
     expect(parseListMarker(line('• item'))?.kind).toBe('bullet')
+    // the Symbol-font bullet as Word and LibreOffice embed it (private-use U+F0B7)
+    expect(parseListMarker(line('\uF0B7 item'))?.kind).toBe('bullet')
     expect(parseListMarker(line('3. item'))).toMatchObject({
       kind: 'ordered',
       value: 3,

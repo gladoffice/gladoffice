@@ -528,6 +528,52 @@ describe('gladoffice convert docx → md', () => {
     expect(out).not.toContain('Protected')
     expect(r.json().detail).toMatchObject({ skipped: { images: 0, fields: 0 } })
   })
+
+  it('keeps nested list levels, footnotes and math when converting to Markdown and HTML', async () => {
+    const dir = tempDir()
+    const md = join(dir, 'in.md')
+    writeFileSync(
+      md,
+      '# Notes\n\n- First\n- Second\n  - Nested\n\nThe formula $E = mc^2$ is inline.\n\nClosing words.\n',
+    )
+    const docx = join(dir, 'in.docx')
+    expect((await run(['create', '--type', 'docx', '--from', md, '--out', docx])).code).toBe(0)
+    const opsFile = join(dir, 'ops.json')
+    const read = await run(['docs', 'read', docx, '--json'])
+    const closing = (read.json().detail.items as Array<{ index: number; text: string }>).find(
+      (b) => b.text === 'Closing words.',
+    )!
+    writeFileSync(
+      opsFile,
+      JSON.stringify([{ op: 'insert_footnote', blockIndex: closing.index, text: 'A source.' }]),
+    )
+    expect((await run(['docs', 'apply', docx, '--ops', opsFile, '--json'])).code).toBe(0)
+
+    const toMd = await run(['convert', docx, '--to', 'md', '--out', join(dir, 'out.md'), '--json'])
+    expect(toMd.code).toBe(0)
+    const out = readFileSync(join(dir, 'out.md'), 'utf-8')
+    expect(out).toMatch(/^- Second\n {2,4}- Nested$/m)
+    expect(out).toContain('Closing words.[^1]')
+    expect(out).toMatch(/^\[\^1\]: A source\.$/m)
+    expect(toMd.json().detail.notes).toBe(1)
+
+    const toHtml = await run([
+      'convert',
+      docx,
+      '--to',
+      'html',
+      '--out',
+      join(dir, 'out.html'),
+      '--json',
+    ])
+    expect(toHtml.code).toBe(0)
+    const html = readFileSync(join(dir, 'out.html'), 'utf-8')
+    expect(html).toContain('<li>Second<ul><li>Nested</li></ul></li>')
+    // math a browser can show: MathML inside the editor's math node
+    expect(html).toMatch(/data-type="inline-math"[^>]*><span class="katex"><math\b/)
+    expect(html).toContain('<sup id="ref-1"><a href="#note-1">1</a></sup>')
+    expect(html).toMatch(/<li id="note-1">.*A source\./)
+  })
 })
 
 describe('docs guard rails', () => {
@@ -654,6 +700,47 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
         text: 'gone words',
       },
     ])
+  })
+
+  it('rejects a misspelt op field with the closest allowed one instead of dropping it', async () => {
+    const dir = tempDir()
+    const path = await reviewFixture(dir)
+    const before = readFileSync(path)
+    const opsFile = join(dir, 'ops.json')
+    for (const [op, guess] of [
+      [{ op: 'set_watermark', text: 'X', colour: 'red' }, 'color'],
+      [{ op: 'setFont', target: { blockIndexes: [0] }, colour: '#FF0000' }, 'color'],
+    ] as const) {
+      writeFileSync(opsFile, JSON.stringify([op]))
+      const r = await run(['docs', 'apply', path, '--ops', opsFile, '--json'])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toContain(`unknown field "colour" (did you mean "${guess}"?)`)
+    }
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
+  it('reply_comment takes the reply author', async () => {
+    const dir = tempDir()
+    const path = await reviewFixture(dir)
+    const opsFile = join(dir, 'ops.json')
+    writeFileSync(
+      opsFile,
+      JSON.stringify([{ op: 'add_comment', blockIndex: 0, comment: 'Check this.', author: 'Ann' }]),
+    )
+    expect((await run(['docs', 'apply', path, '--ops', opsFile, '--json'])).code).toBe(0)
+    const listed = await run(['docs', 'read', path, '--comments', '--json'])
+    const root = (listed.json().detail.comments as Array<{ id: string; author: string }>).find(
+      (c) => c.author === 'Ann',
+    )!
+    writeFileSync(
+      opsFile,
+      JSON.stringify([{ op: 'reply_comment', parentId: root.id, text: 'Done.', author: 'Bea' }]),
+    )
+    expect((await run(['docs', 'apply', path, '--ops', opsFile, '--json'])).code).toBe(0)
+    const after = await run(['docs', 'read', path, '--comments', '--json'])
+    expect(JSON.stringify(after.json().detail.comments)).toMatch(
+      /"author":"Bea"[^}]*"text":"Done\."|"text":"Done\."[^}]*"author":"Bea"/,
+    )
   })
 
   it('accepts and rejects tracked changes by selector, and records --track edits', async () => {

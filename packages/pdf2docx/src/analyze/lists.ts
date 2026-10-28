@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 /**
  * List detection (pdf2docx rule 5): paragraph blocks whose lines start with a
  * marker (bullet glyph / increasing numbers) and show list structure become
@@ -29,8 +30,11 @@ const MAX_LIST_LEVELS = 3
  * are indented; dialogue dashes start at the prose margin) */
 const WEAK_INDENT_MIN_EMS = 1.2
 
-/** unambiguous bullet glyphs */
-const STRONG_BULLETS = /^([•◦▪▫‣∙·●○■□◆◇])(\s*)/u
+/**
+ * unambiguous bullet glyphs; U+F0B7 / U+F0A7 / U+F0FC are the Symbol, Wingdings and
+ * OpenSymbol bullets as Word and LibreOffice embed them (symbol-font private-use codes)
+ */
+const STRONG_BULLETS = /^([•◦▪▫‣∙·●○■□◆◇\uF0B7\uF0A7\uF0FC])(\s*)/u
 /** dash-family bullets — also how dialogue lines start, hence "weak" */
 const WEAK_BULLETS = /^([–—−-])(\s+)/u
 /** "1." / "12)" */

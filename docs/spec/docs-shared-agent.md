@@ -166,6 +166,58 @@ The capture is released after rejected Send or run settlement. Locate uses actua
 anchors; refresh handles external controller queue/locale updates. Clear confirmation
 belongs to the shared panel. The factory supplies this behavior but is not mounted.
 
+## Command line and MCP fixes (2026-10-28)
+
+From the MCP test pass of 2026-10-28 (Docs and document conversions):
+
+- A tracked whole-block deletion is a block deletion: the Track Changes recorder never
+  compares a deleted (or moved) block with the block that slid into its place, so no
+  formatting change is recorded instead. A whole inserted or deleted paragraph is saved
+  as Word writes it (each run in `w:ins` / `w:del`, deleted text as `w:delText`, the
+  paragraph mark marked in `w:pPr/w:rPr`), never as a `w:del` around a `w:p`, which Word
+  reports as damaged and LibreOffice drops. The parser reads that form back as one block
+  revision. Tables keep the block-level wrapper for now.
+- `findReplace` and `setMatchedFont` match text across formatting runs inside one block;
+  the replacement takes the formatting of the run the match starts in (Word's rule). A
+  search that finds nothing says the text does not occur, not "No matching blocks".
+- `docs apply` rejects an op field the op does not take, naming the closest allowed
+  field (`colour` → `color`), as `design_apply` does. `reply_comment` takes `author`.
+- `docs read` shows table cells separated by ` | ` and rows by new lines, inline
+  equations as `$LaTeX$`, line breaks, a protected block's visible text (TOC lines,
+  field results) and each list item's `list: {kind, level}`. `info` counts the same
+  blocks.
+- docx → Markdown / HTML keeps list nesting (the restricted HTML nests a deeper item
+  inside the item above, which `parseHtmlFragment` reads back as `ilvl`), writes
+  footnotes and endnotes (GFM `[^1]` / linked superscripts and a note list; endnotes
+  numbered i, ii, iii), and gives math nodes MathML in HTML (also Markdown → HTML).
+  Pictures go into HTML as `data:` URLs.
+- PDF → docx/pptx: a vector-art candidate whose edge cuts through two or more body text
+  lines lies over the text (a watermark) and is not rasterized; a line repeated at the
+  same spot on both pages of a two-page document is its header; symbol-font bullets
+  (U+F0B7, U+F0A7, U+F0FC) start list items; the pptx rebuild drops an opaque fill
+  painted again over an identical one.
+
+Acceptance:
+
+- `deletes a whole paragraph before one with other paragraph properties as a block deletion, not a format change`,
+  `deletes a new (unanchored) paragraph as a block deletion`,
+  `saves a whole-paragraph deletion the way Word writes it and reopens it as one block deletion`
+  (`apps/docs/tests/revisions.test.ts`); `whole-paragraph revisions in Word form`
+  (`packages/docx-engine/tests/block-revision-xml.test.ts`)
+- `matches text that spans bold and italic runs, keeping the first run formatting`,
+  `setMatchedFont styles a match that spans runs` (`apps/docs/tests/ops.test.ts`)
+- `rejects a misspelt op field with the closest allowed one instead of dropping it`,
+  `reply_comment takes the reply author`,
+  `keeps nested list levels, footnotes and math when converting to Markdown and HTML`
+  (`packages/cli/tests/docx.test.ts`)
+- `nests deeper list items inside the item above and reads them back at their level`
+  (`apps/docs/tests/protocol-nested-lists.test.ts`)
+- `leaves a large outlined watermark over the text alone: its edge cuts text lines`,
+  `treats a line repeated at the top of both pages of a two-page document as its header`,
+  `skips an opaque fill painted again over an identical one` (`packages/pdf2docx/tests`)
+- `mcp workflow: Docs` (`packages/cli/tests/mcp-workflows-docs.test.ts`): create_docx →
+  docs_read → docs_apply with tracked changes → docs_check → convert → read back
+
 ## Acceptance tests
 
 - `inspect reuses canonical catalog and keeps captured selection after focus moves`

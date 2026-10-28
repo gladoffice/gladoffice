@@ -821,29 +821,39 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           const matchedNewPositions = new Set<number>()
           const movedNewPositions = new Set<number>()
           const deletedBlocks: Array<{ node: PmNode; pos: number }> = []
+          // old positions of blocks recorded as deleted (or moved away): the
+          // paragraph-property diff below must not compare them with whatever
+          // block now sits at their mapped position
+          const deletedOldPositions = new Set<number>()
+          const pushDeleted = (node: PmNode, oldPos: number, pos: number) => {
+            deletedBlocks.push({ node, pos })
+            deletedOldPositions.add(oldPos)
+          }
           oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             const index = before.attrs?.docxIndex
+            const ownInsertion =
+              (before.attrs?.blockRevision as { kind?: string } | null)?.kind === 'ins'
             if (typeof index === 'number') {
               const match = newAnchors.get(index)
               if (match) {
                 matchedNewPositions.add(match.pos)
                 const mapped = fullMapping.map(oldPos, -1)
-                if (
-                  mapped !== match.pos &&
-                  (before.attrs?.blockRevision as { kind?: string } | null)?.kind !== 'ins'
-                ) {
-                  deletedBlocks.push({ node: before, pos: mapped })
+                if (mapped !== match.pos && !ownInsertion) {
+                  pushDeleted(before, oldPos, mapped)
                   movedNewPositions.add(match.pos)
                 }
-              } else if (
-                (before.attrs?.blockRevision as { kind?: string } | null)?.kind !== 'ins'
-              ) {
-                deletedBlocks.push({ node: before, pos: fullMapping.map(oldPos, -1) })
+              } else if (!ownInsertion) {
+                pushDeleted(before, oldPos, fullMapping.map(oldPos, -1))
               }
               return false
             }
             const mapped = fullMapping.map(oldPos, -1)
-            const after = newState.doc.nodeAt(mapped)
+            // a non-empty block whose whole range collapsed to one point was
+            // deleted outright; the block now at `mapped` is its next sibling
+            const collapsed =
+              before.content.size > 0 &&
+              fullMapping.map(oldPos, 1) === fullMapping.map(oldPos + before.nodeSize, -1)
+            const after = collapsed ? null : newState.doc.nodeAt(mapped)
             if (
               after &&
               (after.type === before.type ||
@@ -851,8 +861,8 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                   PARAGRAPH_NODE_TYPES.has(before.type.name)))
             )
               matchedNewPositions.add(mapped)
-            else if ((before.attrs?.blockRevision as { kind?: string } | null)?.kind !== 'ins') {
-              deletedBlocks.push({ node: before, pos: mapped })
+            else if (!ownInsertion) {
+              pushDeleted(before, oldPos, mapped)
             }
             return false
           })
@@ -955,7 +965,11 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
 
           oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             if (!PARAGRAPH_NODE_TYPES.has(before.type.name)) return
-            const newPos = fullMapping.map(oldPos, -1)
+            if (deletedOldPositions.has(oldPos)) return false
+            const index = before.attrs?.docxIndex
+            const newPos =
+              typeof index === 'number' ? newAnchors.get(index)?.pos : fullMapping.map(oldPos, -1)
+            if (newPos === undefined) return false
             const after = newState.doc.nodeAt(newPos)
             if (
               !after ||
@@ -965,7 +979,8 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             ) {
               return
             }
-            tr.setNodeMarkup(newPos, undefined, {
+            // map through the re-inserted deleted blocks above
+            tr.setNodeMarkup(tr.mapping.map(newPos, 1), undefined, {
               ...after.attrs,
               pPrChange: JSON.stringify({
                 author: storage.author,

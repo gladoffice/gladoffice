@@ -674,6 +674,92 @@ describe('live structural revisions', () => {
     rejected.editor.destroy()
   })
 
+  it('deletes a whole paragraph before one with other paragraph properties as a block deletion, not a format change', async () => {
+    const body =
+      '<w:p><w:r><w:t>plain</w:t></w:r></w:p>' +
+      '<w:p><w:pPr><w:ind w:left="720"/></w:pPr><w:r><w:t>quoted</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:t>tail</w:t></w:r></w:p>'
+    for (const mode of ['accept', 'reject'] as const) {
+      const { editor } = await trackedDoc(body)
+      editor.view.dispatch(editor.state.tr.delete(0, editor.state.doc.firstChild!.nodeSize))
+      expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual([
+        'blockDel',
+      ])
+      expect(editor.state.doc.child(0).attrs.indentLeft ?? null).toBeNull()
+      expect(editor.state.doc.child(1).attrs.pPrChange).toBeNull()
+      if (mode === 'accept') {
+        acceptAllRevisions(editor)
+        expect(editor.state.doc.textContent).toBe('quotedtail')
+        expect(editor.state.doc.child(0).attrs.indentLeft).toBe(720)
+      } else {
+        rejectAllRevisions(editor)
+        expect(editor.state.doc.textContent).toBe('plainquotedtail')
+        expect(editor.state.doc.child(0).attrs.indentLeft ?? null).toBeNull()
+        expect(editor.state.doc.child(1).attrs.indentLeft).toBe(720)
+      }
+      editor.destroy()
+    }
+  })
+
+  it('saves a whole-paragraph deletion the way Word writes it and reopens it as one block deletion', async () => {
+    const body =
+      '<w:p><w:r><w:t>plain</w:t></w:r></w:p>' +
+      '<w:p><w:pPr><w:ind w:left="720"/></w:pPr><w:r><w:t>quoted</w:t></w:r></w:p>'
+    const { editor, parsed } = await trackedDoc(body)
+    editor.view.dispatch(editor.state.tr.delete(0, editor.state.doc.firstChild!.nodeSize))
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+    const xml = reopened.internal.documentXml
+    // runs and the paragraph mark are marked; no w:del wraps a whole w:p
+    expect(xml).toMatch(
+      /<w:del [^>]*w:author="Structural Reviewer"[^>]*><w:r><w:delText[^>]*>plain<\/w:delText>/,
+    )
+    expect(xml).toMatch(/<w:pPr><w:rPr><w:del [^>]*\/><\/w:rPr><\/w:pPr>/)
+    expect(xml).not.toMatch(/<w:del [^>]*><w:p[\s>]/)
+    expect(reopened.blocks[0].blockRevision?.kind).toBe('del')
+    expect(reopened.blocks[0].runs?.map((run) => run.text).join('')).toBe('plain')
+    expect(reopened.blocks[0].runs?.some((run) => run.del ?? run.ins)).toBeFalsy()
+    for (const mode of ['accept', 'reject'] as const) {
+      const again = new Editor({
+        extensions: editorExtensions,
+        content: blocksToPmDoc(reopened.blocks),
+      })
+      expect(collectRevisions(again.state.doc).map((r) => r.kind)).toEqual(['blockDel'])
+      if (mode === 'accept') acceptAllRevisions(again)
+      else rejectAllRevisions(again)
+      const saved = await parseDocx(
+        await saveDocx(
+          reopened,
+          pmDocToSavePlan(again.getJSON() as PmNode, reopened.blocks).saveBlocks,
+        ),
+      )
+      expect(saved.internal.documentXml).not.toMatch(/<w:del\b|<w:delText/)
+      expect(
+        saved.blocks.filter((b) => !b.hidden).map((b) => b.runs?.map((run) => run.text).join('')),
+      ).toEqual(mode === 'accept' ? ['quoted'] : ['plain', 'quoted'])
+      again.destroy()
+    }
+    editor.destroy()
+  })
+
+  it('deletes a new (unanchored) paragraph as a block deletion', () => {
+    const editor = createEditor([
+      para(text('fresh')),
+      { ...para(text('indented')), attrs: { docxIndex: null, indentLeft: 720 } },
+    ])
+    const storage = editor.storage.trackChanges as TrackChangesStorage
+    storage.enabled = true
+    storage.author = 'Tester'
+    editor.view.dispatch(editor.state.tr.delete(0, editor.state.doc.firstChild!.nodeSize))
+    expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual([
+      'blockDel',
+    ])
+    acceptAllRevisions(editor)
+    expect(editor.state.doc.textContent).toBe('indented')
+    expect(editor.state.doc.child(0).attrs.indentLeft).toBe(720)
+    editor.destroy()
+  })
+
   it('represents a whole-paragraph move as linked block deletion/insertion semantics', async () => {
     const body =
       '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +

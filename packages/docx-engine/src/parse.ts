@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import JSZip from 'jszip'
+import { readParagraphRevision } from './block-revision-xml'
 import type { JSZipObject } from 'jszip'
 import { LAZY_MEDIA_PLACEHOLDER_BYTES, lazyMediaHashOf, lazyMediaUrl } from './lazy-media'
 import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
@@ -847,6 +848,16 @@ async function buildBlock(
     }
   }
 
+  if (el.name === 'w:p') {
+    // a whole paragraph inserted or deleted, Word's run-level form
+    const revised = readParagraphRevision(xml)
+    if (revised) {
+      const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
+      inner.originalXml = xml
+      inner.blockRevision = revised.mark
+      return inner
+    }
+  }
   if (el.name === 'w:sectPr') {
     return { ...base, type: 'passthrough', label: 'Section properties', hidden: true }
   }

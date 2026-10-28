@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
+import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
 import {
   applyImageWrap,
   generateParagraphXml,
@@ -1552,13 +1553,21 @@ export async function saveDocx(
       const injected = injectInkRunsIntoParagraph(xml, blockInks.map(inkRunXml).join(''))
       if (injected !== null) xml = injected
     }
-    if (fb.revision && !new RegExp(`^<w:${fb.revision.kind}(?:\\s|>)`).test(xml)) {
+    if (
+      fb.revision &&
+      !new RegExp(`^<w:${fb.revision.kind}(?:\\s|>)`).test(xml) &&
+      !readParagraphRevision(xml)
+    ) {
       const revision = fb.revision
       const attrs =
         ` w:id="${escapeXmlAttr(revision.id ?? '0')}"` +
         ` w:author="${escapeXmlAttr(revision.author)}"` +
         (revision.date ? ` w:date="${escapeXmlAttr(revision.date)}"` : '')
-      xml = `<w:${revision.kind}${attrs}>${xml}</w:${revision.kind}>`
+      // a paragraph is written Word's way (runs and paragraph mark marked);
+      // other blocks keep the block-level wrapper
+      xml =
+        paragraphRevisionXml(xml, revision) ??
+        `<w:${revision.kind}${attrs}>${xml}</w:${revision.kind}>`
     }
     if (fbDocxIndex !== undefined && fb.kind !== 'original') {
       // a block patched from its original bytes still holds its comments

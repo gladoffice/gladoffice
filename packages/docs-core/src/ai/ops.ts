@@ -820,12 +820,62 @@ function runSetOutlineLevel(op: Op, env: RunEnv): OpResult {
   return { op: 'setOutlineLevel', matched: matched.length, changed, skippedProtected }
 }
 
+/**
+ * Every occurrence of `needle` in a block's inline content, also across formatting runs
+ * (Word's Find matches "with bold and" over plain, bold and plain runs). Non-text inline
+ * nodes break a match. `offset` is relative to the block's content start; `marks` are
+ * those of the run the match starts in; `struck` says it touches tracked-deleted text.
+ */
+function textMatches(
+  node: PmDocNode,
+  needle: string,
+  matchCase: boolean,
+  blockDeleted: boolean,
+): Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> {
+  // one character per position: text as-is, any other inline node a separator
+  let hay = ''
+  const runs: Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> =
+    []
+  node.forEach((child, offset) => {
+    if (child.isText && child.text) {
+      runs.push({
+        offset,
+        end: offset + child.text.length,
+        marks: child.marks,
+        struck: blockDeleted || child.marks.some((m) => m.type.name === 'del'),
+      })
+      hay += child.text
+    } else {
+      hay += '\u0000'.repeat(child.nodeSize)
+    }
+  })
+  // lower-case per character so offsets stay aligned (a few letters change length)
+  const fold = (text: string): string =>
+    matchCase
+      ? text
+      : Array.from(text, (ch) => {
+          const lower = ch.toLowerCase()
+          return lower.length === ch.length ? lower : ch
+        }).join('')
+  const source = fold(hay)
+  const wanted = fold(needle)
+  const out: Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> = []
+  let at = source.indexOf(wanted)
+  while (at !== -1) {
+    const end = at + wanted.length
+    const touched = runs.filter((r) => r.offset < end && r.end > at)
+    const first = touched[0]
+    if (first) out.push({ offset: at, marks: first.marks, struck: touched.some((r) => r.struck) })
+    at = source.indexOf(wanted, end)
+  }
+  return out
+}
+
 function runFindReplace(op: Op, env: RunEnv): OpResult {
   const { tr, schema, ctx, sel } = env
   const find = String(op.find)
   const replace = String(op.replace ?? '')
   const matchCase = op.matchCase !== false
-  const needle = matchCase ? find : find.toLowerCase()
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
   const replacements: Array<{ from: number; to: number; marks: PmDocNode['marks'] }> = []
   const touchedIndexes = new Set<number>()
@@ -837,23 +887,15 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       if (blockText(b.node).includes(find)) skippedProtected++
       continue
     }
-    const blockDeleted = isTrackedDeleted(b.node)
-    b.node.forEach((child, offset) => {
-      if (!child.isText || !child.text) return
-      const struck = blockDeleted || child.marks.some((m) => m.type.name === 'del')
-      const hay = matchCase ? child.text : child.text.toLowerCase()
-      let at = hay.indexOf(needle)
-      while (at !== -1) {
-        const from = b.pos + 1 + offset + at
-        if (struck) {
-          skippedDeleted++
-        } else if (insideClip(b, from, from + needle.length)) {
-          replacements.push({ from, to: from + needle.length, marks: child.marks })
-          touchedIndexes.add(b.index)
-        }
-        at = hay.indexOf(needle, at + needle.length)
+    for (const match of textMatches(b.node, find, matchCase, isTrackedDeleted(b.node))) {
+      const from = b.pos + 1 + match.offset
+      if (match.struck) {
+        skippedDeleted++
+      } else if (insideClip(b, from, from + find.length)) {
+        replacements.push({ from, to: from + find.length, marks: match.marks })
+        touchedIndexes.add(b.index)
       }
-    })
+    }
   }
 
   // apply back-to-front so earlier positions stay valid
@@ -880,7 +922,6 @@ function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
   const { tr, ctx, sel } = env
   const text = String(op.text)
   const matchCase = op.matchCase !== false
-  const needle = matchCase ? text : text.toLowerCase()
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
   const boolKeys = present(op, Object.keys(BOOL_MARK_TYPES))
   const markPatch = buildTextMarkPatch(op)
@@ -894,26 +935,18 @@ function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
       if (blockText(b.node).includes(text)) skippedProtected++
       continue
     }
-    const blockDeleted = isTrackedDeleted(b.node)
     const contentFrom = b.pos + 1
-    b.node.forEach((child, offset) => {
-      if (!child.isText || !child.text) return
-      const struck = blockDeleted || child.marks.some((m) => m.type.name === 'del')
-      const hay = matchCase ? child.text : child.text.toLowerCase()
-      let at = hay.indexOf(needle)
-      while (at !== -1) {
-        const from = contentFrom + offset + at
-        const to = from + needle.length
-        if (struck) {
-          skippedDeleted++
-        } else if (insideClip(b, from, to)) {
-          applyFontRange(env, op, boolKeys, markPatch, from, to, b.node, contentFrom)
-          styledCount++
-          touched.add(b.index)
-        }
-        at = hay.indexOf(needle, at + needle.length)
+    for (const match of textMatches(b.node, text, matchCase, isTrackedDeleted(b.node))) {
+      const from = contentFrom + match.offset
+      const to = from + text.length
+      if (match.struck) {
+        skippedDeleted++
+      } else if (insideClip(b, from, to)) {
+        applyFontRange(env, op, boolKeys, markPatch, from, to, b.node, contentFrom)
+        styledCount++
+        touched.add(b.index)
       }
-    })
+    }
   }
   // mark steps never shift positions, so block offsets are still valid here
   for (const b of topLevelBlocks(tr.doc)) {
@@ -1348,7 +1381,7 @@ register({
 register({
   name: 'findReplace',
   signature:
-    '{ op: "findReplace", find, replace, matchCase?, target? }  // plain-text find & replace inside runs (no cross-block matching); the replacement keeps the matched text\'s formatting — the right op for small in-place fixes; target narrows the scanned blocks (blockIndexes / scope:"selection" / nodeType), omitted = whole document',
+    '{ op: "findReplace", find, replace, matchCase?, target? }  // plain-text find & replace within one block, also across bold/italic runs (no cross-block matching); the replacement takes the formatting of the run the match starts in — the right op for small in-place fixes; target narrows the scanned blocks (blockIndexes / scope:"selection" / nodeType), omitted = whole document',
   keys: ['find', 'replace', 'matchCase'],
   target: 'optional',
   validate(op, where) {

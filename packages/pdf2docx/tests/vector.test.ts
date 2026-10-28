@@ -64,6 +64,22 @@ describe('detectVectorRegions', () => {
     expect(regions).toHaveLength(0)
   })
 
+  it('leaves a large outlined watermark over the text alone: its edge cuts text lines', () => {
+    // a few big glyph outlines spread over the page (a diagonal "DRAFT" stamp)
+    const stamp = artCluster(150, 200, 480, 620, 8)
+    const chars = []
+    for (let row = 0; row < 4; row++) {
+      // lines start left of the stamp and run into it
+      chars.push(
+        ...mkText('Opening paragraph with bold and italic text', 72, {
+          y: 600 - row * 120,
+          fontSize: 11,
+        }).chars,
+      )
+    }
+    expect(detectVectorRegions(stamp, chars, PAGE)).toEqual([])
+  })
+
   it('leaves text-dense areas alone (decorated paragraph, not an illustration)', () => {
     const chars = []
     for (let row = 0; row < 12; row++) {
