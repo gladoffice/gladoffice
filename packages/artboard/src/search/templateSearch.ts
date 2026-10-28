@@ -241,7 +241,7 @@ interface Slot {
 
 /** one query position: the typed text OR any concept it stands for */
 function slot(text: string, concepts: string[]): Slot {
-  // a date the lexicon knows ("10月31日", "12-25") stands for its occasions only: its
+  // a date the lexicon knows (e.g. "12-25", or the same day written in Chinese) stands for its occasions only: its
   // digits and CJK characters alone match every dated template (template-semantics.md, Occasions)
   const literal = !(concepts.length && /^\d/.test(text))
   const alts = [...(literal ? [text] : []), ...broadest(concepts).filter((c) => c !== text)]

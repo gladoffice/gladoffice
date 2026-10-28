@@ -199,7 +199,7 @@ language and by its date.
   names, same-day observances) to the vocabulary's names, as for looks. The names are
   translated by Codex Sol (AGENTS.md, Who does what); Traditional Chinese is generated.
 - **Dates.** A fixed-date occasion is found by its date as people type it in each language:
-  `12-25`, `12/25`, `25/12`, `25.12.`, `Dec 25`, `December 25`, `25 décembre`, `12月25日`,
+  `12-25`, `12/25`, `25/12`, `25.12.`, `Dec 25`, `December 25`, `25 décembre`,
   `12월 25일`… These forms are not translated: `scripts/occasion-names.mjs` writes them from the
   date with the runtime's locale data (`Intl.DateTimeFormat`: the numeric, short and long
   month-day forms of each lexicon language, plus `MM-DD`), as search terms of the occasion in

@@ -88,7 +88,7 @@ Colours, subjects and document types are tags, not styles or looks.
 `occasions` (after `looks`) lists 0-2 ids of [`occasions/occasions.json`](occasions/occasions.json):
 the days of the year a template is made for (Christmas, World Book and Copyright Day, Diwali…;
 docs/spec/template-semantics.md, Occasions). Search finds the template by the occasion's name
-in every language and by its date (`12-25`, `Dec 25`, `12月25日`). Only for a template made for
+in every language and by its date (`12-25`, `Dec 25`, and the local forms of each language). Only for a template made for
 that day: a winter design is not a Christmas template.
 
 ## Fill / colors
