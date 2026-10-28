@@ -206,6 +206,13 @@ One line each; the details are in the spec named, and the open questions are in
   document can preview the other scheme and be turned dark or light in one step
   ([editors.md](editors.md), Light and dark colours; [stylepick.md](stylepick.md) 5.10).
 
+- 2026-10-28: every style of the picker has a two-to-three-sentence description (what it
+  looks like, where it comes from, what it suits) in English, French, Simplified Chinese,
+  German, Spanish, Japanese, Korean, Portuguese and Italian, zh-TW generated; the template
+  gallery's style window shows it for the style under the pointer or focus and in the
+  lightbox; other languages show none ([stylepick.md](stylepick.md) 7.2, [editors.md](editors.md),
+  Style picker).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

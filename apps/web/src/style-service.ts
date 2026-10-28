@@ -40,6 +40,8 @@ export function lazyDesignService(load: () => Promise<DesignEngine>): DesignServ
 export interface PickerModule {
   browse(locale: string): Promise<StyleBrowse>
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
+  /** a style's description in `locale`, or undefined (stylepick.md 7.2) */
+  describe(style: string, locale: string): Promise<string | undefined>
 }
 
 /** a value per key, loaded once; a failed load is tried again */
@@ -68,6 +70,7 @@ export function lazyPickerService(
   return {
     browse: once(async (locale) => (await module('')).browse(locale)),
     searchDocs: once(async (locale) => (await module('')).searchDocs(locale)),
+    description: async (style, locale) => (await module('')).describe(style, locale),
     ...extras,
   }
 }

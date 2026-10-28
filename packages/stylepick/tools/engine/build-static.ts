@@ -6,7 +6,7 @@
  * `src/engine/data-hash.ts`. The hash covers every file, so new data never meets an old cache.
  */
 import { createHash } from 'node:crypto'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { defaultsOf } from '../../src/engine/data'
 import { optionValues } from '../../src/engine/resolve'
@@ -15,6 +15,8 @@ import { ITEMS } from '../../src/items/types'
 import { packBrowse, packSearch } from '../../src/picker/pack'
 import { browseData, searchData } from '../picker/data'
 import { BRIEF_LANGS, briefBucket } from '../../src/picker/brief'
+import { DESCRIPTION_SERVED } from '../../src/picker/descriptions'
+import { toTraditional } from '../picker/traditional'
 import { briefText } from '../brief/brief'
 import { promptData } from '../prompts/data'
 import type { StylePromptData } from '../../src/prompt/style-prompt'
@@ -73,6 +75,19 @@ export function staticFiles(): Map<string, string> {
       }
     for (const [b, data] of [...buckets].sort(([a], [c]) => a - c))
       plain.set(`prompt/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(data))
+  }
+  // style descriptions (7.2), every bucket of every served language; zh-TW from zh
+  for (const lang of DESCRIPTION_SERVED) {
+    const source = join(ROOT, `data/descriptions/${lang === 'zh-TW' ? 'zh' : lang}.json`)
+    const texts = existsSync(source)
+      ? (JSON.parse(readFileSync(source, 'utf8')) as Record<string, string>)
+      : {}
+    const buckets = Array.from({ length: 64 }, () => ({}) as Record<string, string>)
+    for (const id of Object.keys(texts).sort())
+      buckets[briefBucket(id)]![id] = lang === 'zh-TW' ? toTraditional(texts[id]!) : texts[id]!
+    buckets.forEach((b, i) =>
+      plain.set(`describe/${lang}/${String(i).padStart(2, '0')}.json`, JSON.stringify(b)),
+    )
   }
   const hash = dataHash(new Map([...plain].map(([p, c]) => [`x/${p}`, c])))
   return new Map([...plain].map(([p, c]) => [`${hash}/${p}`, c]))
