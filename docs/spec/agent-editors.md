@@ -238,7 +238,8 @@ later ops of the batch use it`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setBackground` (Format Background: reset, fill, picture, hide background
     graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
-    colour or font overrides), `findReplace` (Replace All, optionally one page),
+    colour or font overrides), `findReplace` (Replace All, optionally one page; case
+    counts unless `matchCase: false`),
     `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
     `addSection`, `renameSection`, `removeSection`, `moveSection`.
   - `design_read` shows what these change: each page's transition, advance timing,
