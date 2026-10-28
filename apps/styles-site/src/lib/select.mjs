@@ -8,9 +8,6 @@
 /** Categories whose templates the preview exports as a live website. */
 const SITE_CATEGORIES = ['website']
 
-/** Styles that never get a website: their page always leads with this category. */
-const ONLY_CATEGORY = { 'gig-poster': 'poster' }
-
 /** The fallback's category order when a style has no website template yet. */
 const FALLBACK_ORDER = [
   'poster',
@@ -59,17 +56,14 @@ export function pickHeroes(styleIds, templates) {
   const heroes = new Map()
   for (const style of [...styleIds].sort()) {
     const list = byStyle.get(style) ?? []
-    const only = ONLY_CATEGORY[style]
-    const sites = only
-      ? []
-      : list.filter((t) => SITE_CATEGORIES.includes(t.category)).sort(order(style))
+    const sites = list.filter((t) => SITE_CATEGORIES.includes(t.category)).sort(order(style))
     const site = sites.find((t) => !used.has(t.id)) ?? sites[0]
     if (site) {
       used.add(site.id)
       heroes.set(style, { kind: 'site', id: site.id })
       continue
     }
-    const cats = only ? [only, ...FALLBACK_ORDER] : FALLBACK_ORDER
+    const cats = FALLBACK_ORDER
     const others = [...list].sort(
       (a, b) =>
         (cats.includes(a.category) ? cats.indexOf(a.category) : cats.length) -

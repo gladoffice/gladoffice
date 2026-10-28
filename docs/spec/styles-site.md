@@ -126,8 +126,8 @@ from the font site; the export's own copies are not kept. The template is the we
 lists the style earliest in its `styles` (then the most specific, then by id), one not
 already shown by another style when there is one (`pickHeroes`,
 `apps/styles-site/src/lib/select.mjs`). A style with no website template yet shows a larger
-render of its first poster, flyer, deck… template instead, and its showcase pictures;
-`gig-poster` is poster-only and always shows its poster. The build reads the catalogue, so
+render of its first poster, flyer, deck… template instead, and its showcase pictures. (`gig-poster`
+was poster-only until the owner lifted that rule on 2026-10-28; it shows a website like any style.) The build reads the catalogue, so
 a new website template is picked up by the next build with no code change.
 
 ### Renders

@@ -196,6 +196,8 @@ export async function buildSiteData(): Promise<SiteData> {
   for (const lang of SITE_LANGS)
     if (lang !== 'en' && lang !== 'zh-TW')
       labels[lang] = readIf(join(TEMPLATES, 'styles', 'i18n', `${lang}.json`)) ?? {}
+  const englishLabels =
+    readIf<Record<string, string[]>>(join(TEMPLATES, 'styles', 'i18n', 'en.json')) ?? {}
   const englishTerms =
     readJson<{ styles?: Record<string, string[]> }>(join(STYLEPICK, 'data', 'keywords', 'en.json'))
       .styles ?? {}
@@ -241,7 +243,7 @@ export async function buildSiteData(): Promise<SiteData> {
       for (const lang of SITE_LANGS) {
         const list =
           lang === 'en'
-            ? [v.en, ...(englishTerms[v.id] ?? [])]
+            ? [v.en, ...(englishLabels[v.id]?.slice(1) ?? []), ...(englishTerms[v.id] ?? [])]
             : lang === 'zh-TW'
               ? (labels.zh?.[v.id] ?? [v.zh]).map((s) => toTraditional(s))
               : (labels[lang]?.[v.id] ?? [])

@@ -19,8 +19,8 @@ it('the hero is the website that lists the style earliest, else a poster or anot
   )
   expect(heroes.get('ink')).toEqual({ kind: 'site', id: 'site-a' })
   expect(heroes.get('neon')).toEqual({ kind: 'site', id: 'site-b' })
-  // gig-poster is poster-only by rule: its poster, even with a website listing it
-  expect(heroes.get('gig-poster')).toEqual({ kind: 'render', id: 'poster' })
+  // any style with a website shows it (gig-poster too, owner 2026-10-28)
+  expect(heroes.get('gig-poster')).toEqual({ kind: 'site', id: 'site-g' })
   expect(heroes.has('none')).toBe(false)
   // no website: the first template of the fallback categories
   expect(
