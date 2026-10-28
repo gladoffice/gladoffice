@@ -6,10 +6,10 @@
  */
 
 /** Categories whose templates the preview exports as a live website. */
-export const SITE_CATEGORIES = ['website']
+const SITE_CATEGORIES = ['website']
 
 /** Styles that never get a website: their page always leads with this category. */
-export const ONLY_CATEGORY = { 'gig-poster': 'poster' }
+const ONLY_CATEGORY = { 'gig-poster': 'poster' }
 
 /** The fallback's category order when a style has no website template yet. */
 const FALLBACK_ORDER = [

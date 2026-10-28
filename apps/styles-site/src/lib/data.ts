@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { SITE_LANGS, type SiteData, type SiteLang, type Style, type TemplateCard } from './types'
 
-export { SITE_LANGS, type SiteLang, type Style, type TemplateCard }
+export { SITE_LANGS, type SiteLang, type Style }
 export type { Design } from './types'
 
 const data = JSON.parse(
@@ -33,19 +33,18 @@ const slash = (url: string) => (url.endsWith('/') ? url : `${url}/`)
 
 export const STYLES_URL = slash(env('GLADOFFICE_STYLES_URL', 'https://styles.gladoffice.com/'))
 export const APP_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
-export const PICTURE_SITES = env(
+const PICTURE_SITES = env(
   'GLADOFFICE_IMAGES_URL',
   'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
 )
   .split(',')
   .map((s) => slash(s.trim()))
-export const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
+const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
 /** the thumbnail site, or the site's own folder */
-export const THUMBS_URL = slash(env('GLADOFFICE_STYLES_THUMBS_URL', '/thumb/'))
+const THUMBS_URL = slash(env('GLADOFFICE_STYLES_THUMBS_URL', '/thumb/'))
 
 export const STYLES = data.styles
 export const FAMILIES = data.families
-export const STYLES_BY_ID = new Map(STYLES.map((s) => [s.id, s]))
 export const TEMPLATES_BY_ID = new Map(Object.entries(data.templates))
 
 /** the styles that get pages: all, or `GLADOFFICE_STYLES_ONLY` (ids, for quick local builds) */

@@ -5,7 +5,7 @@ import { LANGS, type Lang } from '@gladoffice/i18n'
 
 const PARAMS = ['lang', 'template'] as const
 
-export interface DeepLink {
+interface DeepLink {
   /** a supported interface language, to switch to and save */
   lang?: Lang
   /** a template id, to make a new document from */

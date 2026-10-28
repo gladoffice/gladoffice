@@ -77,8 +77,11 @@ for (const job of jobs) {
   const hash = hashOf(sourceOf(job.id))
   if (existsSync(out) && manifest[`${job.kind}:${job.id}`] === hash) continue
   todo.push({ ...job, hash })
-  if (todo.length >= limit) break
 }
+// the pages' tops first: previews, then fallback heroes, then thumbnails
+const ORDER = { preview: 0, hero: 1, thumb: 2 }
+todo.sort((a, b) => ORDER[a.kind] - ORDER[b.kind])
+todo.splice(limit)
 console.log(`${todo.length} of ${jobs.length} renders to do`)
 if (!todo.length) process.exit(0)
 
