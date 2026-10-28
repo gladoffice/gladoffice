@@ -245,7 +245,7 @@ describe('gladoffice merge', () => {
     expect(r.json().detail.used_keys).toEqual(['addr', 'name'])
     const read = await run(['docs', 'read', out, '--full', '--json'])
     const texts = read.json().detail.items.map((b: { text: string }) => b.text)
-    expect(texts[0]).toMatch(/^A.?B \{\{name\}\}$/)
+    expect(texts[0]).toMatch(/^A\n?B \{\{name\}\}$/)
     expect(texts[1]).toBe('X')
     expect(await documentXml(out)).toContain('<w:br/>')
   })

@@ -282,8 +282,52 @@ export interface BlockSummary {
   text: string
   /** native tables: grid size, merged cells and the table style, for the table ops */
   table?: ReturnType<Modules['tableOps']['describeTable']>
+  /** list items: bullet or numbered, and the nesting level (0 = top) */
+  list?: { kind: string; level: number }
   /** the text was clipped to the preview length; `--full` or `--max-chars` returns the rest */
   truncated?: true
+}
+
+type PmNodeOf<T> = T extends { state: { doc: infer N } } ? N : never
+type DocNode = PmNodeOf<Editor>
+
+/**
+ * A block's text as a reader sees it: line breaks as \n, inline equations as $LaTeX$,
+ * table cells separated by " | " and rows by \n, a protected block's visible text
+ * (TOC lines, field results, a formula's LaTeX). ProseMirror's textContent drops all of
+ * these, so tables ran together and equations vanished.
+ */
+function readableText(node: DocNode): string {
+  if (node.type.name === 'docTable') {
+    const rows: string[] = []
+    node.forEach((row) => {
+      const cells: string[] = []
+      row.forEach((cell) => {
+        const paras: string[] = []
+        cell.forEach((para) => paras.push(readableText(para)))
+        cells.push(paras.join(' ').trim())
+      })
+      rows.push(cells.join(' | '))
+    })
+    return rows.join('\n')
+  }
+  if (node.type.name === 'docProtected') {
+    const formula = node.attrs.formulaDisplay as { tokens?: string[]; latex?: string } | null
+    if (formula?.latex) return `$$${formula.latex}$$`
+    if (formula?.tokens?.length) return formula.tokens.join(' ')
+    return String(node.attrs.previewText ?? '').trim()
+  }
+  if (!node.isTextblock) return node.textContent
+  let text = ''
+  node.forEach((child) => {
+    if (child.isText) text += child.text ?? ''
+    else if (child.type.name === 'hardBreak') text += '\n'
+    else if (child.type.name === 'docInlineMath') {
+      const latex = String(child.attrs.latex ?? '') || String(child.attrs.text ?? '')
+      if (latex) text += `$${latex}$`
+    } else text += child.textContent
+  })
+  return text
 }
 
 export const PREVIEW_CHARS = 200
@@ -299,11 +343,19 @@ export function describeDocument(
   const [start, end] = range ?? [0, root.childCount - 1]
   for (let i = start; i <= Math.min(end, root.childCount - 1); i++) {
     const node = root.child(i)
-    const { text, truncated } = clipText(node.textContent, maxChars)
+    const { text, truncated } = clipText(readableText(node), maxChars)
     out.push({
       index: i,
       type: node.type.name.replace(/^doc/, '').toLowerCase(),
       ...(typeof node.attrs.level === 'number' ? { level: node.attrs.level } : {}),
+      ...(node.type.name === 'docListItem'
+        ? {
+            list: {
+              kind: String(node.attrs.kind ?? 'bullet'),
+              level: Math.max(0, Number(node.attrs.ilvl) || 0),
+            },
+          }
+        : {}),
       ...(node.type.name === 'docProtected' ? { kind: protectedKind(node.attrs) } : {}),
       ...(node.type.name === 'docTable' ? { table: doc.mods.tableOps.describeTable(node) } : {}),
       text,
@@ -367,7 +419,12 @@ const ROMAN: Array<[number, string]> = [
 ]
 const roman = (n: number): string => {
   let out = ''
-  for (const [value, digits] of ROMAN) while (n >= value) ((out += digits), (n -= value))
+  for (const [value, digits] of ROMAN) {
+    while (n >= value) {
+      out += digits
+      n -= value
+    }
+  }
   return out
 }
 

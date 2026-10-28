@@ -45,6 +45,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] MCP test pass, Docs and conversions: tracked deleteBlocks is a real deletion saved in Word form, find and replace across formatting runs, misspelt op fields rejected with a did-you-mean, readable `docs read` (tables, equations, list levels), docx → md/html keeps nesting, footnotes and math, PDF watermark no longer swallows text, two-page headers; Docs MCP workflow test (2026-10-28) — spec: docs/spec/docs-shared-agent.md — branch: fix/mcp-docs
 - [x] Responsive web export: pictures cut to a shape (`mask`) keep their shape and border at every width, as a stretched CSS mask per breakpoint with a non-scaling border (2026-10-28) — spec: docs/spec/auto-layout.md — commit: 3f807d15f5
 - [x] Near-ground cut-outs, bulk run: the owner reviewed all 898 pages and accepted 433; 439 placements in 394 templates show 424 new full-size cut-outs on picture site 1, rejected pages unchanged (owner, 2026-10-27) — spec: packages/templates/IMAGES.md#13-cut-outs — commit: 2e0623078a
 - [x] Translate the six Home format-bubble action keys (formatsOpenLabel, formatsCreateLabel, formatsOpenClickHint, formatsOpenTapHint, formatsCreateClickHint, formatsCreateTapHint) in all 19 translated UI languages (114 strings), with zh-TW generated (owner, 2026-10-27) — spec: docs/spec/shell.md

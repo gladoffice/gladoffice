@@ -718,7 +718,7 @@ describe('live structural revisions', () => {
     expect(xml).not.toMatch(/<w:del [^>]*><w:p[\s>]/)
     expect(reopened.blocks[0].blockRevision?.kind).toBe('del')
     expect(reopened.blocks[0].runs?.map((run) => run.text).join('')).toBe('plain')
-    expect(reopened.blocks[0].runs?.some((run) => run.revision)).toBeFalsy()
+    expect(reopened.blocks[0].runs?.some((run) => run.del ?? run.ins)).toBeFalsy()
     for (const mode of ['accept', 'reject'] as const) {
       const again = new Editor({
         extensions: editorExtensions,
