@@ -123,8 +123,13 @@ const config: KnipConfig = {
       ignoreDependencies: ['@tailwindcss/cli', 'tailwindcss'],
     },
     'packages/cli': {
-      // Bundled by design-page.mjs and diagram-page.mjs into the CLI's browser pages.
-      entry: ['src/design-page.ts', 'src/diagram-page.ts', 'scripts/*.{mjs,ts}'],
+      entry: [
+        // The bundle's entry: bin/gladoffice calls its main, build.mjs its computeTypedSchemas.
+        'src/cli.ts',
+        // Bundled by design-page.mjs and diagram-page.mjs into the CLI's browser pages.
+        'src/design-page.ts',
+        'src/diagram-page.ts',
+      ],
     },
     // Hand-run analysis, data and authoring tools, each documented in its spec or README.
     'packages/music-core': { entry: ['scripts/**/*.ts', 'tools/**/*.ts'] },

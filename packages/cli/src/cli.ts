@@ -246,7 +246,7 @@ function globalHelp(registry: CommandRegistry): string {
 }
 
 /** The process entry (bin/gladoffice): runs one invocation and exits with its code. */
-function main(argv: readonly string[]): void {
+export function main(argv: readonly string[]): void {
   // stdout is async on a pipe: exiting right after write() drops everything past the
   // 64 KiB pipe buffer, so a `--json` consumer would see a cut JSON object
   const exit = (code: number) => process.stdout.write('', () => process.exit(code))

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runCli, type RunOptions } from '../src/cli'
 
-export interface CapturedRun {
+interface CapturedRun {
   code: number
   stdout: string
   stderr: string

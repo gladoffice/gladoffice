@@ -235,7 +235,7 @@ const LAUNCHER_NAMES = new Set(['gladoffice', 'gladoffice.cmd', 'gladoffice.exe'
  * to update): the launcher script, node on the launcher or the bundle, or
  * `npx gladoffice`.
  */
-function isGladOfficeLauncher(command: string | null, args: string[] = []): boolean {
+export function isGladOfficeLauncher(command: string | null, args: string[] = []): boolean {
   if (command && LAUNCHER_NAMES.has(fileName(command))) return true
   return args.some((a) => {
     const name = fileName(a)
