@@ -11,7 +11,8 @@ import App from './App.svelte'
 import { readHashRoute, showcaseRoute, templateRoute } from './file-kind'
 import { newRoute } from './new-links'
 import { setLanguage, t } from './i18n/runtime.svelte'
-import { applyDocumentLanguage, resolveLanguage } from './language'
+import { applyDocumentLanguage, resolveLanguage, storeLanguage } from './language'
+import { addressWithoutDeepLink, readDeepLink } from './deep-links'
 import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
 import { followDialogRoute, ui } from './lib/ui.svelte'
@@ -43,6 +44,13 @@ import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
 startErrorReports(() => activeTab()?.kind)
+// a deep link's language and template (docs/spec/shell.md, Deep links), used once: they leave
+// the address before anything reads it, so a reload or Back never uses them again
+const deepLink = readDeepLink(location.search)
+const plainAddress = addressWithoutDeepLink(location.href)
+if (plainAddress !== undefined) history.replaceState(history.state, '', plainAddress)
+// saved as a choice in the language menu is (blocked storage still uses it for this visit)
+if (deepLink.lang) storeLanguage(deepLink.lang)
 const startupRoute = readHashRoute(location.hash)
 const startupDialog = followDialogRoute(startupRoute)
 // a template link opens on Home, whatever tab the session had in front
@@ -52,9 +60,10 @@ const startupShowcase = showcaseRoute(startupRoute)
 // the music library's address opens Home with the library over it (music-library.md, Shell)
 const startupMusicLibrary = startupRoute === 'music-library'
 // a new link makes a document once the session is back (shell.md, New links)
-const startupNew = newRoute(startupRoute)
+// a deep link's template wins over a new link's kind: one document, never two
+const startupNew = deepLink.template ? undefined : newRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
-applyDocumentLanguage(await setLanguage(resolveLanguage()))
+applyDocumentLanguage(await setLanguage(deepLink.lang ?? resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
 // An outside AI's messages (docs/spec/browser-bridge.md): through the extension in a
@@ -135,11 +144,18 @@ void import('@gladoffice/ai-web/settings')
 if (startupLink) ui.templateLink = startupLink
 if (startupMusicLibrary) followMusicLibraryRoute(startupRoute)
 void restoreSession(
-  startupDialog || startupLink || startupShowcase || startupMusicLibrary || startupNew
+  startupDialog ||
+    startupLink ||
+    startupShowcase ||
+    startupMusicLibrary ||
+    startupNew ||
+    deepLink.template
     ? 'home'
     : startupRoute,
 ).then(() => {
   if (startupNew) void import('./lib/new-link.svelte').then((m) => m.openNewLink(startupNew.target))
+  const template = deepLink.template
+  if (template) void import('./lib/new-link.svelte').then((m) => m.openTemplateLink(template))
   if (startupShowcase)
     void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
 })

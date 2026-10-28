@@ -4,6 +4,7 @@ import type { OfficeFile } from '@gladoffice/platform'
 import { homeCategories } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { NewFormat, NewTarget } from '../new-links'
+import { notify } from './notices.svelte'
 import { activate, createTab } from './workspace.svelte'
 
 type Category = (typeof homeCategories)[number]
@@ -58,4 +59,19 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   tab.fromFile = false
   tab.openedAs = undefined
   tab.saveAsFirst = true
+}
+
+/**
+ * A deep link's template (docs/spec/shell.md, Deep links): a new document from it, as Use this
+ * template makes one, over Home; an id the catalogue does not know leaves Home with a notice.
+ * The editor loads the template in the interface language when it has it, else in its own.
+ */
+export async function openTemplateLink(id: string): Promise<void> {
+  history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
+  const { templateLibrary } = await import('@gladoffice/templates')
+  if (!templateLibrary.index.some((meta) => meta.id === id)) {
+    notify(() => t('templateNotFound'), true)
+    return activate('home', false)
+  }
+  createTab('design', undefined, undefined, true, id)
 }

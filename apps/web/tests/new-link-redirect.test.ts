@@ -14,6 +14,12 @@ it('the dev and preview servers redirect /new links', () => {
     expect(newLinkLocation(path), path).toBeUndefined()
 })
 
+it("the dev and preview servers keep a new link's query", () => {
+  // docs/spec/shell.md, Deep links: /new?template=<id> is the app's address with the query
+  expect(newLinkLocation('/new', '?template=poster-a&lang=fr')).toBe('/?template=poster-a&lang=fr')
+  expect(newLinkLocation('/new/doc', '?lang=de')).toBe('/?lang=de#/new/doc')
+})
+
 it('the shipped _redirects sends /new links to the hash route', () => {
   const rules = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8')
     .split('\n')

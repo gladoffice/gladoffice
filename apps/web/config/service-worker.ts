@@ -144,6 +144,19 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
     await prune(names, OCR_CACHE, url => Boolean(OCR_FOLDER) && url.startsWith(OCR_FOLDER));
   }
 })()));
+// Serve the shell version installed with this worker immediately. Mixing a
+// fresh network HTML file with an older asset allowlist breaks offline use.
+// Browser worker-update checks still discover and offer each new release.
+function shellPage(event, name) {
+  event.respondWith((async () => {
+    try {
+      const cache = await caches.open(SHELL_CACHE);
+      const cached = await cache.match(new URL(name, SCOPE).href);
+      if (cached) return cached;
+    } catch { await warnCacheUnavailable(); }
+    return fetch(event.request);
+  })());
+}
 async function prune(names, name, keep) {
   if (!names.includes(name)) return;
   try {
@@ -176,6 +189,21 @@ self.addEventListener('fetch', event => {
     fromFileSite(event, FONT_CACHE, url.pathname.endsWith('.woff2') ? 'cache-first' : 'network-first');
     return;
   }
+  // New links (docs/spec/shell.md, New links): /new/<type> is the shell's hash route
+  // /#/new/<type>, offline too, and a query goes with it (Deep links: /new?template=<id> is
+  // /?template=<id>). The shell answers the app's own address with a query too.
+  if (!SITES_ONLY && request.mode === 'navigate' && request.method === 'GET' && url.origin === SCOPE.origin) {
+    const path = url.origin + url.pathname;
+    const link = path.startsWith(SCOPE.href) && /^new(?:\\/(.*))?$/i.exec(path.slice(SCOPE.href.length));
+    if (link) {
+      event.respondWith(Response.redirect(SCOPE.href + url.search + (link[1] ? '#/new/' + link[1] : ''), 302));
+      return;
+    }
+    if (url.search && path === SCOPE.href) {
+      shellPage(event, 'index.html');
+      return;
+    }
+  }
   if (SITES_ONLY || request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
   // The converter and the OCR language data, kept once used: a packed converter piece
   // and an OCR file are named by their content, so a kept one answers without a request;
@@ -188,26 +216,8 @@ self.addEventListener('fetch', event => {
     fromFileSite(event, OCR_CACHE, 'cache-first');
     return;
   }
-  // New links (docs/spec/shell.md, New links): /new/<type> is the shell's hash route
-  // /#/new/<type>, offline too. The redirect lands on the shell page answered below.
-  const link = request.mode === 'navigate' && url.href.startsWith(SCOPE.href) && /^new(?:\\/(.*))?$/i.exec(url.href.slice(SCOPE.href.length));
-  if (link) {
-    event.respondWith(Response.redirect(SCOPE.href + (link[1] ? '#/new/' + link[1] : ''), 302));
-    return;
-  }
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
-    // Serve the shell version installed with this worker immediately. Mixing a
-    // fresh network HTML file with an older asset allowlist breaks offline use.
-    // Browser worker-update checks still discover and offer each new release.
-    event.respondWith((async () => {
-      try {
-        const cache = await caches.open(SHELL_CACHE);
-        const page = new URL(url.pathname.endsWith('/editor.html') ? 'editor.html' : 'index.html', SCOPE).href;
-        const cached = await cache.match(page);
-        if (cached) return cached;
-      } catch { await warnCacheUnavailable(); }
-      return fetch(request);
-    })());
+    shellPage(event, url.pathname.endsWith('/editor.html') ? 'editor.html' : 'index.html');
     return;
   }
   if (!ALLOWED.has(url.href)) {

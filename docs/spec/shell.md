@@ -775,6 +775,45 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
   `/new opens Home`.
 
+## Deep links (owner decisions, 2026-10-28)
+
+Other sites of ours (the style site, `docs/spec/styles-site.md`) link into the app with two
+query parameters. Both work on any app address (`/`, `/?lang=fr#/templates/<id>`, the targets
+of New links); the static site pages (About, Privacy, …) do not read them.
+
+- **`?lang=<code>`.** When `<code>` is an interface language (`LANGS`, matched without regard
+  to case: `zh-tw` is `zh-TW`), the app starts in it and saves it as the reader's choice in
+  `localStorage['gladoffice-lang']`, replacing any earlier choice, exactly as choosing it in the
+  language menu does (Header, Language). Storage that throws is ignored: the visit still uses
+  the language. An unsupported or malformed code is ignored and the usual rules apply (the saved
+  choice, else the browser's languages).
+- **`?template=<id>`** creates a new document from that template, as **Use this template**
+  does: the template knows its kind (deck, design, website, app…), and the editor loads it in the
+  interface language when the template has it, else in its own (Home › Templates › Preview
+  language). The document opens over Home once the session is back, as a New link's does. An id
+  the catalogue does not know opens Home and says so in a notice (`templateNotFound`). With a
+  New link's route as well (`/new/doc?template=…`), the template wins and no other document is
+  made. `?template=` and `?lang=` combine: `?template=<id>&lang=fr` opens the template in a
+  French interface.
+- **`/new?template=<id>`** is the shareable form. The host keeps the query when it redirects a
+  New link (`/new?template=<id>&lang=fr` → `/?template=<id>&lang=fr`; Cloudflare Pages'
+  `_redirects` keeps it, `vite dev` and `vite preview` do in `config/new-links.ts`, nginx needs
+  `$is_args$args`; `apps/web/STATIC-HOSTING.md`). The service worker answers the same redirect
+  offline and serves the cached shell for a navigation to the app's own address with a query.
+- **Used once.** Before the first render the app removes `lang` and `template` from the address
+  with `history.replaceState`, keeping the hash route and any other parameter, so a reload or
+  Back never switches the language again or makes a second document; the new document's tab then
+  takes the address as a New link's does.
+- Tests (`apps/web/tests/deep-links.test.ts`): `a lang parameter names a supported interface
+language in any case`, `an unsupported or malformed lang is ignored`, `the address loses lang and
+template and keeps its route and other parameters`, `a template parameter names the template
+to create`; `the dev and preview servers keep a new link's query`
+  (`apps/web/tests/new-link-redirect.test.ts`); `redirects /new links to the shell, offline too`,
+  `serves the shell for the app's address with a query, offline too`
+  (`apps/web/tests/service-worker-cache.test.ts`); acceptance (`e2e/web/deep-links.spec.ts`,
+  Chromium): `lang overrides a stored choice and leaves the address`, `/new?template= opens a
+document from the template`, `an unknown template opens Home with a notice`.
+
 ## Files
 
 - **Opening.** Open (Ctrl/⌘O), from the file picker, a drop, or the PWA file handler.
