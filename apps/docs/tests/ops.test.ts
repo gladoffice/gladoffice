@@ -324,6 +324,43 @@ describe('findReplace', () => {
   })
 })
 
+describe('findReplace across formatting runs', () => {
+  const mixed = () => [
+    para([
+      text('Opening paragraph with '),
+      text('bold', [{ type: 'bold' }]),
+      text(' and '),
+      text('italic', [{ type: 'italic' }]),
+      text(' text.'),
+    ]),
+  ]
+
+  it('matches text that spans bold and italic runs, keeping the first run formatting', () => {
+    const editor = createEditor(mixed())
+    const outcome = executeOps(editor, [
+      { op: 'findReplace', find: 'with bold and', replace: 'without' },
+    ])
+    expect(outcome.ok).toBe(true)
+    expect(outcome.results[0].detail).toBe('Replaced 1 occurrence(s)')
+    const block = editor.state.doc.child(0)
+    expect(block.textContent).toBe('Opening paragraph without italic text.')
+    // the replacement takes the formatting of the run the match starts in (plain here)
+    block.forEach((child) => {
+      if (child.text?.includes('without')) expect(child.marks).toHaveLength(0)
+    })
+  })
+
+  it('setMatchedFont styles a match that spans runs', () => {
+    const editor = createEditor(mixed())
+    executeOps(editor, [{ op: 'setMatchedFont', text: 'bold and italic', underline: true }])
+    const underlined: string[] = []
+    editor.state.doc.child(0).forEach((child) => {
+      if (child.marks.some((m) => m.type.name === 'underline')) underlined.push(child.text!)
+    })
+    expect(underlined.join('')).toBe('bold and italic')
+  })
+})
+
 describe('updateMatchedTextStyle', () => {
   const boldRanges = (editor: Editor, blockIndex: number): string[] => {
     const out: string[] = []

@@ -656,6 +656,47 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     ])
   })
 
+  it('rejects a misspelt op field with the closest allowed one instead of dropping it', async () => {
+    const dir = tempDir()
+    const path = await reviewFixture(dir)
+    const before = readFileSync(path)
+    const opsFile = join(dir, 'ops.json')
+    for (const [op, guess] of [
+      [{ op: 'set_watermark', text: 'X', colour: 'red' }, 'color'],
+      [{ op: 'setFont', target: { blockIndexes: [0] }, colour: '#FF0000' }, 'color'],
+    ] as const) {
+      writeFileSync(opsFile, JSON.stringify([op]))
+      const r = await run(['docs', 'apply', path, '--ops', opsFile, '--json'])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toContain(`unknown field "colour" (did you mean "${guess}"?)`)
+    }
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
+  it('reply_comment takes the reply author', async () => {
+    const dir = tempDir()
+    const path = await reviewFixture(dir)
+    const opsFile = join(dir, 'ops.json')
+    writeFileSync(
+      opsFile,
+      JSON.stringify([{ op: 'add_comment', blockIndex: 0, comment: 'Check this.', author: 'Ann' }]),
+    )
+    expect((await run(['docs', 'apply', path, '--ops', opsFile, '--json'])).code).toBe(0)
+    const listed = await run(['docs', 'read', path, '--comments', '--json'])
+    const root = (listed.json().detail.comments as Array<{ id: string; author: string }>).find(
+      (c) => c.author === 'Ann',
+    )!
+    writeFileSync(
+      opsFile,
+      JSON.stringify([{ op: 'reply_comment', parentId: root.id, text: 'Done.', author: 'Bea' }]),
+    )
+    expect((await run(['docs', 'apply', path, '--ops', opsFile, '--json'])).code).toBe(0)
+    const after = await run(['docs', 'read', path, '--comments', '--json'])
+    expect(JSON.stringify(after.json().detail.comments)).toMatch(
+      /"author":"Bea"[^}]*"text":"Done\."|"text":"Done\."[^}]*"author":"Bea"/,
+    )
+  })
+
   it('accepts and rejects tracked changes by selector, and records --track edits', async () => {
     const dir = tempDir()
     const path = await reviewFixture(dir)

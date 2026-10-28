@@ -40,6 +40,7 @@ import {
   type OpEntry,
 } from '../op-catalog'
 import { CliError, EXIT } from '../result'
+import { didYouMean } from '../suggest'
 import { readImageSource } from './image-source'
 import { imageSize } from './image-size'
 import { applySectionEdits, pageSetupAccess } from './docx-sections'
@@ -477,11 +478,14 @@ export async function applyDocOps(
   const mode = opts.mode ?? 'atomic'
   const results: DocOpResult[] = []
   const failures: OpFailure[] = []
-  const comments = commentsAccess(doc)
+  // reply_comment's author (CLI field; the in-app reply is always the assistant's)
+  const reply: { author?: string } = {}
+  const comments = commentsAccess(doc, reply)
   const hf = headerFooterAccess(doc)
   const pageSetup = pageSetupAccess(doc)
   const extras = docExtras(doc)
   const notes = notesAccess(doc)
+  const fields = await docOpFields()
   for (const [index, op] of ops.entries()) {
     const name = typeof op.op === 'string' ? op.op : ''
     // a rejected op left the document as it was: the executor applies each call whole or not at all
@@ -499,7 +503,10 @@ export async function applyDocOps(
       return true
     }
     let failed = false
-    if (name === 'insert_image' || name === 'insert_picture') {
+    const fieldError = unknownFieldError(name, op, fields)
+    if (fieldError) {
+      failed = rejected(fieldError)
+    } else if (name === 'insert_image' || name === 'insert_picture') {
       const r = await insertImage(doc, op, opts, name === 'insert_picture')
       if (r.error) failed = rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
@@ -508,6 +515,10 @@ export async function applyDocOps(
       if (r.error) failed = rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else {
+      reply.author =
+        name === 'reply_comment' && typeof op.author === 'string' && op.author.trim()
+          ? op.author.trim()
+          : undefined
       const call = HTML_TOOLS.has(name)
         ? { id: `gladoffice-${index}`, name, input: htmlToolInput(doc, name, op) }
         : SIDE_TOOLS.has(name)
@@ -529,7 +540,8 @@ export async function applyDocOps(
       )
       // the in-app executor reports a target that matched nothing as a soft result; for a
       // scripted batch that is a wrong index, so the op counts as rejected
-      if (exec.isError || /^No matching blocks/i.test(exec.output)) failed = rejected(exec.output)
+      if (exec.isError || /^No matching blocks/i.test(exec.output))
+        failed = rejected(executorError(exec.output, op))
       else results.push({ index, op: name, output: exec.output })
     }
     if (failed && mode === 'stop_on_error') {
@@ -537,6 +549,64 @@ export async function applyDocOps(
     }
   }
   return { results, failures, skipped: 0 }
+}
+
+/**
+ * The executor speaks for a one-op in-app batch: "op #0", "Nothing was applied (atomic)…" and
+ * "the document was not changed". Headless, each entry is its own call, the CLI names the
+ * batch index and says what was applied, so those parts would only contradict it.
+ */
+function executorError(output: string, op: Record<string, unknown>): string {
+  // a text search that found nothing is not a wrong block index
+  const searched =
+    op.op === 'findReplace' ? op.find : op.op === 'setMatchedFont' ? op.text : undefined
+  if (typeof searched === 'string' && /^No matching blocks/i.test(output))
+    return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).`
+  return output
+    .replace(/^op #0 /, '')
+    .replace(/\nNothing was applied \(atomic\)[^\n]*$/, '')
+    .replace(/; the document was not changed\./, '.')
+}
+
+let opFieldsCache: Promise<Map<string, readonly string[]>> | undefined
+
+/** The fields each docs op takes (besides `op`), from the same catalog the guide prints. */
+function docOpFields(): Promise<Map<string, readonly string[]>> {
+  opFieldsCache ??= docsCatalog().then(
+    ({ catalog }) =>
+      new Map(
+        catalog.ops.map((entry) => [
+          entry.op,
+          entry.schema
+            ? Object.keys(entry.schema.properties ?? {})
+            : [...(entry.target === 'none' ? [] : ['target']), ...(entry.keys ?? [])],
+        ]),
+      ),
+  )
+  return opFieldsCache
+}
+
+/**
+ * A misspelt field (`colour` for `color`) must not be dropped without a word: the op is
+ * rejected with the closest allowed field, as design_apply does. Unknown op names are left
+ * to the executor, which lists the supported ops.
+ */
+function unknownFieldError(
+  name: string,
+  op: Record<string, unknown>,
+  fields: Map<string, readonly string[]>,
+): string | null {
+  const allowed = fields.get(name)
+  if (!allowed) return null
+  const unknown = Object.keys(op).filter((key) => key !== 'op' && !allowed.includes(key))
+  if (unknown.length === 0) return null
+  const named = unknown
+    .map((key) => {
+      const guess = didYouMean(key, allowed)
+      return guess ? `"${key}" (did you mean "${guess}"?)` : `"${key}"`
+    })
+    .join(', ')
+  return `${name}: unknown field${unknown.length > 1 ? 's' : ''} ${named}; allowed: ${allowed.join(', ') || 'none'}`
 }
 
 /** insert_content / insert_chart without a position append at the end; the in-app default ("after the cursor") has no meaning headless. */
@@ -568,7 +638,7 @@ const CLI_COMMENT_AUTHOR = 'AI Assistant'
 
 const commentDate = (): string => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 
-function commentsAccess(doc: OpenDocument): AiCommentsAccess {
+function commentsAccess(doc: OpenDocument, reply: { author?: string } = {}): AiCommentsAccess {
   const { side } = doc
   return {
     list: () => side.comments,
@@ -599,7 +669,8 @@ function commentsAccess(doc: OpenDocument): AiCommentsAccess {
     reply: (parentId, text) => {
       const id = doc.mods.comments.nextCommentId(side.comments)
       if (!doc.mods.comments.addReplyToCommentRange(doc.editor, parentId, id)) return false
-      side.comments.push({ id, author: CLI_COMMENT_AUTHOR, date: commentDate(), text, parentId })
+      const author = reply.author ?? CLI_COMMENT_AUTHOR
+      side.comments.push({ id, author, date: commentDate(), text, parentId })
       side.commentsDirty = true
       return true
     },
@@ -1234,6 +1305,15 @@ function cliToolSchema(schema: JsonSchema): JsonSchema {
   return copy
 }
 
+/** reply_comment headless takes the reply's author (the in-app reply is always the assistant's). */
+function withReplyAuthor(schema: JsonSchema): JsonSchema {
+  schema.properties = {
+    ...schema.properties,
+    author: { type: 'string', description: 'reply author, default "AI Assistant"' },
+  }
+  return schema
+}
+
 /** The engine signatures read `{ op: "name", fields }  // note`; the catalog keeps the two apart. */
 function splitSignature(signature: string): { signature: string; note?: string } {
   const [sig, note] = signature.split(/\s+\/\/\s+/, 2)
@@ -1261,7 +1341,9 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
           ? insertPictureSchema(tool!.inputSchema as JsonSchema)
           : op === 'set_watermark'
             ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'image')
-            : cliToolSchema(tool!.inputSchema as JsonSchema)
+            : op === 'reply_comment'
+              ? withReplyAuthor(cliToolSchema(tool!.inputSchema as JsonSchema))
+              : cliToolSchema(tool!.inputSchema as JsonSchema)
     return {
       op,
       group: 'content',
