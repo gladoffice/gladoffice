@@ -652,11 +652,11 @@ code {
 }
 .top-title h1 {
   /* never wider than its column: a long single word shrinks rather than breaks */
-  font-size: min(clamp(42px, 6.4vw, 96px), 12.5cqi);
+  font-size: min(clamp(42px, 6.4vw, 96px), 10.5cqi);
   color: var(--t);
 }
 .loud .top-title h1 {
-  font-size: min(clamp(48px, 8vw, 128px), 13cqi);
+  font-size: min(clamp(48px, 8vw, 128px), 11cqi);
 }
 .top-title h1 .last {
   color: var(--a);
@@ -976,7 +976,7 @@ code {
 
 /* editorial: a book spread, a narrow measure with a drop cap */
 .v-editorial .top {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     'title title'
     'about preview'
@@ -985,7 +985,7 @@ code {
   margin-top: 18px;
 }
 .v-editorial .top-title h1 {
-  font-size: min(clamp(46px, 8vw, 132px), 12.5cqi);
+  font-size: min(clamp(46px, 8vw, 132px), 10.5cqi);
   font-style: italic;
   max-width: 14ch;
 }
@@ -1094,7 +1094,7 @@ code {
     var(--poster-picture) center / cover;
 }
 .v-contact .top-title h1 {
-  font-size: min(clamp(48px, 9vw, 150px), 12.5cqi);
+  font-size: min(clamp(48px, 9vw, 150px), 10.5cqi);
 }
 .v-contact .top-pictures {
   grid-auto-flow: column;
@@ -1403,7 +1403,7 @@ code {
   border-top: 4px solid var(--a);
 }
 .v-folio .top-title h1 {
-  font-size: min(clamp(38px, 5vw, 80px), 12.5cqi);
+  font-size: min(clamp(38px, 5vw, 80px), 10.5cqi);
 }
 .v-folio .pic-1 {
   transform: translateY(24px);
@@ -1494,4 +1494,14 @@ code {
 }
 .v-poster .top-also {
   margin-top: 28px;
+}
+/* contact on a phone: the photograph above the name, fading into the page, never under the text */
+@media (max-width: 860px) {
+  .v-contact .top-title {
+    padding-top: 54vw;
+    background:
+      linear-gradient(to bottom, transparent 34vw, var(--g) 60vw),
+      var(--poster-picture) top / 100% auto no-repeat,
+      var(--g);
+  }
 }
