@@ -67,6 +67,7 @@ export function readLookNames() {
 }
 
 function namesOf(styles, root) {
+  /** @type {Record<string, Record<string, string[]>>} */
   const names = {}
   const dir = join(root, 'i18n')
   if (existsSync(dir))

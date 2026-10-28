@@ -239,6 +239,28 @@ describe('styles and looks (real catalog)', () => {
       ).toBeGreaterThanOrEqual(15)
   })
 
+  it('English and Chinese search terms beyond the names find the style or look', () => {
+    // owner decision, 2026-10-28: terms of a reference sheet of web-design styles
+    expect(styleNames.en!['web1']![0]).toBe('Early web')
+    for (const [q, id] of [
+      ['retro web', 'web1'],
+      ['early internet', 'web1'],
+      ['复古互联网', 'web1'],
+      ['bento layout', 'bento-grid'],
+      ['便当盒布局', 'bento-grid'],
+      ['magazine style', 'editorial-layout'],
+      ['杂志编辑风', 'editorial-layout'],
+      ['dark tech', 'dark-ground'],
+      ['黑色科技', 'dark-ground'],
+      ['手绘插画风', 'naive-doodle'],
+      ['像素游戏风', 'pixel'],
+    ] as const)
+      expect(
+        top(q).some((m) => m.looks?.includes(id) || m.styles?.includes(id)),
+        `${q} → ${id}`,
+      ).toBe(true)
+  })
+
   it(
     "a look's or a style's name in any language finds templates with it",
     { timeout: 60_000 },
