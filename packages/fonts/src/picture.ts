@@ -9,6 +9,7 @@
  * declared rule whose unicode-range covers it (as the browser picks).
  */
 import { inRange } from './loader'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 /** Characters a picture may draw beyond its text: numbers and punctuation. */
 const ALWAYS = ' !"#$%&\'()*+,-./0123456789:;<=>?@[\\]^_`{|}~'
@@ -150,7 +151,7 @@ async function fetchDataUrl(url: string): Promise<string | null> {
     if (!response.ok) return null
     const bytes = new Uint8Array(await response.arrayBuffer())
     const type = response.headers.get('content-type')?.split(';')[0]?.trim()
-    return `data:${type && type !== 'application/octet-stream' ? type : fontType(url)};base64,${base64(bytes)}`
+    return `data:${type && type !== 'application/octet-stream' ? type : fontType(url)};base64,${toBase64(bytes)}`
   } catch {
     return null
   }
@@ -189,9 +190,3 @@ function fontFaceRules(doc: Document): CSSFontFaceRule[] {
   return out
 }
 
-function base64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let offset = 0; offset < bytes.length; offset += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
-  return btoa(binary)
-}

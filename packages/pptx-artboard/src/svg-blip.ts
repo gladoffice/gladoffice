@@ -2,6 +2,7 @@
 // An SVG picture's, picture fill's or background's SVG beside its PNG fallback: the
 // Office 2016 asvg:svgBlip extension (docs/spec/pptx-mapping.md, Export).
 import type { OpenedPptx, PictureElement, Slide } from '@gladoffice/pptx-engine'
+import { fromBase64 } from '@gladoffice/platform/base64'
 
 const SVG_BLIP_URI = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}'
 const ASVG = 'http://schemas.microsoft.com/office/drawing/2016/SVG/main'
@@ -14,7 +15,7 @@ function svgFromDataUrl(src: string): Uint8Array | null {
   if (!m) return null
   try {
     const bytes = m[2]
-      ? Uint8Array.from(atob(m[3]!.replace(/\s+/g, '')), (c) => c.charCodeAt(0))
+      ? fromBase64(m[3]!.replace(/\s+/g, ''))
       : new TextEncoder().encode(decodeURIComponent(m[3]!))
     return bytes.byteLength ? bytes : null
   } catch {

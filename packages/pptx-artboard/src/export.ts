@@ -106,6 +106,7 @@ import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation } from './show-props'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
+import { fromBase64 } from '@gladoffice/platform/base64'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
 export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: string } | null>
@@ -124,7 +125,7 @@ export const loadDataUrl: LoadImage = async (src) => {
   const m = /^data:image\/([a-z+]+);base64,([A-Za-z0-9+/=]+)$/i.exec(src)
   const ext = m?.[1]!.toLowerCase().replace('jpeg', 'jpg')
   if (!m || !ext || !EXTENSIONS.has(ext)) return null
-  return { bytes: Uint8Array.from(atob(m[2]!), (c) => c.charCodeAt(0)), ext }
+  return { bytes: fromBase64(m[2]!), ext }
 }
 
 const offset = (el: CanvasElement) => ({

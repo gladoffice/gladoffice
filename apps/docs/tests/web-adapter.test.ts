@@ -5,9 +5,7 @@ import {
   commonApi,
   createSession,
   exactBuffer,
-  fromBase64,
   signal,
-  toBase64,
 } from '../src/web/shared'
 
 function context(text?: string): EditorContext {
@@ -73,10 +71,6 @@ describe('browser file adapters', () => {
     const saved = session.makeFile(view)
     view[0] = 9
     expect([...saved.bytes]).toEqual([2, 3])
-  })
-  it('roundtrips binary images without UTF-8 corruption', () => {
-    const bytes = Uint8Array.from({ length: 100_000 }, (_, i) => i % 256)
-    expect(fromBase64(toBase64(bytes))).toEqual(bytes)
   })
   it('unsubscribes event handlers', () => {
     const event = signal<[string]>()

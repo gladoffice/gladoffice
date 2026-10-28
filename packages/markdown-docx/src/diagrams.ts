@@ -8,6 +8,7 @@
 import DOMPurify from 'dompurify'
 import type { NewImage } from '@gladoffice/docx-engine'
 import type { DiagramBlock, DiagramRenderer } from './diagrams-core'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 export * from './diagrams-core'
 
@@ -87,12 +88,6 @@ export const DIAGRAM_MAX_WIDTH_PX = 620
 /** The PNG has twice the picture's pixels, at most this many on a side. */
 const MAX_CANVAS_SIDE = 4096
 
-function base64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
-}
 
 /**
  * A drawn diagram as a Word picture: its viewBox decides the size (at most the page
@@ -136,7 +131,7 @@ export async function diagramImage(
     return {
       base64: png,
       mime: 'image/png',
-      svg: base64(new TextEncoder().encode(sized)),
+      svg: toBase64(new TextEncoder().encode(sized)),
       widthPx,
       heightPx,
     }

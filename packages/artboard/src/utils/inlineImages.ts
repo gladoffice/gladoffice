@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement, Page } from '../types'
-import { toBase64 } from './base64'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 function mimeFor(url: string, blobType: string): string {
   if (blobType) return blobType

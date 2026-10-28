@@ -25,7 +25,7 @@
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
-  import { toBase64 } from '../../utils/base64'
+  import { toBase64 } from '@gladoffice/platform/base64'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'

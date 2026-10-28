@@ -73,6 +73,7 @@ import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
 import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../stylepicker/types'
 import type { DesignItems } from '../restyle/service'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 /**
  * Answers typed questions (docs/spec/ai.md, Decisions), or null when there is no answer;
@@ -198,11 +199,7 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
 
 /** a fetched picture as the data URL a document keeps */
 async function dataUrl(blob: Blob): Promise<string> {
-  const bytes = new Uint8Array(await blob.arrayBuffer())
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return `data:${blob.type || 'image/jpeg'};base64,${btoa(binary)}`
+  return `data:${blob.type || 'image/jpeg'};base64,${toBase64(new Uint8Array(await blob.arrayBuffer()))}`
 }
 
 /** the font families a document's text uses, most used first */

@@ -6,6 +6,7 @@ import * as CFB from 'cfb'
 import { hmac } from '@noble/hashes/hmac.js'
 import { sha1 } from '@noble/hashes/legacy.js'
 import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 
 type DocxCryptoFailure = 'wrong-password' | 'unsupported' | 'damaged'
 export class DocxCryptoError extends Error {
@@ -79,9 +80,6 @@ const padTo = (bytes: Uint8Array, block: number) =>
   bytes.length % block ? resize(bytes, bytes.length + block - (bytes.length % block), 0) : bytes
 const equal = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((value, index) => value === b[index])
-const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
-const fromBase64 = (text: string | null) =>
-  Uint8Array.from(atob(text ?? ''), (char) => char.charCodeAt(0))
 const random = (size: number) => crypto.getRandomValues(new Uint8Array(size))
 const buffer = (bytes: Uint8Array) => bytes.slice().buffer as ArrayBuffer
 
@@ -224,18 +222,18 @@ async function decryptAgile(streams: Streams, password: string) {
   const keyData = keyDataOf(keyDataNode)
   const pw = keyDataOf(passwordNode)
   const hash = hashOf(pw.hashAlgorithm)
-  const salt = fromBase64(attr(passwordNode, 'saltValue'))
+  const salt = fromBase64(attr(passwordNode, 'saltValue') ?? '')
   const iv = resize(salt, pw.blockSize)
   const h = iterate(hash, salt, password, num(passwordNode, 'spinCount'))
   const input = await cbcDecrypt(
     await passwordKey(pw, h, BLOCK.verifierInput),
     iv,
-    fromBase64(attr(passwordNode, 'encryptedVerifierHashInput')),
+    fromBase64(attr(passwordNode, 'encryptedVerifierHashInput') ?? ''),
   )
   const expected = await cbcDecrypt(
     await passwordKey(pw, h, BLOCK.verifierValue),
     iv,
-    fromBase64(attr(passwordNode, 'encryptedVerifierHashValue')),
+    fromBase64(attr(passwordNode, 'encryptedVerifierHashValue') ?? ''),
   )
   if (!equal(hash(input.slice(0, pw.saltSize)), expected.slice(0, pw.hashSize)))
     throw new DocxCryptoError('wrong-password', 'The password is incorrect.')
@@ -243,21 +241,21 @@ async function decryptAgile(streams: Streams, password: string) {
     await cbcDecrypt(
       await passwordKey(pw, h, BLOCK.keyValue),
       iv,
-      fromBase64(attr(passwordNode, 'encryptedKeyValue')),
+      fromBase64(attr(passwordNode, 'encryptedKeyValue') ?? ''),
     )
   ).slice(0, keyData.keyBits / 8)
   const key = await aesKey(secretKey)
-  const keySalt = fromBase64(attr(keyDataNode, 'saltValue'))
+  const keySalt = fromBase64(attr(keyDataNode, 'saltValue') ?? '')
   if (integrity) {
     const hmacKey = await cbcDecrypt(
       key,
       blockIv(keyData, keySalt, BLOCK.integrityKey),
-      fromBase64(attr(integrity, 'encryptedHmacKey')),
+      fromBase64(attr(integrity, 'encryptedHmacKey') ?? ''),
     )
     const hmacValue = await cbcDecrypt(
       key,
       blockIv(keyData, keySalt, BLOCK.integrityValue),
-      fromBase64(attr(integrity, 'encryptedHmacValue')),
+      fromBase64(attr(integrity, 'encryptedHmacValue') ?? ''),
     )
     const keyHash = hashOf(keyData.hashAlgorithm) as Parameters<typeof hmac>[0]
     const actual = hmac(keyHash, hmacKey.slice(0, keyData.hashSize), streams.pkg)
@@ -345,10 +343,10 @@ async function newProfile(password: string): Promise<AgileProfile> {
   const verifier = random(16)
   const secretKey = random(32)
   const field = async (block: number[], data: Uint8Array) =>
-    base64(await cbcEncrypt(await passwordKey(keyData, h, block), salt, padTo(data, 16)))
+    toBase64(await cbcEncrypt(await passwordKey(keyData, h, block), salt, padTo(data, 16)))
   const keyEncryptors =
     `<keyEncryptors xmlns="${NS_ENCRYPTION}"><keyEncryptor uri="${NS_PASSWORD}">` +
-    `<p:encryptedKey xmlns:p="${NS_PASSWORD}" spinCount="${spinCount}" saltSize="16" blockSize="16" keyBits="256" hashSize="64" cipherAlgorithm="AES" cipherChaining="ChainingModeCBC" hashAlgorithm="SHA512" saltValue="${base64(salt)}" ` +
+    `<p:encryptedKey xmlns:p="${NS_PASSWORD}" spinCount="${spinCount}" saltSize="16" blockSize="16" keyBits="256" hashSize="64" cipherAlgorithm="AES" cipherChaining="ChainingModeCBC" hashAlgorithm="SHA512" saltValue="${toBase64(salt)}" ` +
     `encryptedVerifierHashInput="${await field(BLOCK.verifierInput, verifier)}" ` +
     `encryptedVerifierHashValue="${await field(BLOCK.verifierValue, sha512(verifier))}" ` +
     `encryptedKeyValue="${await field(BLOCK.keyValue, secretKey)}"/></keyEncryptor></keyEncryptors>`
@@ -377,11 +375,11 @@ async function encryptAgile(profile: AgileProfile, plain: Uint8Array) {
   const keyHash = hashOf(keyData.hashAlgorithm) as Parameters<typeof hmac>[0]
   const hmacValue = hmac(keyHash, hmacKey, pkg)
   const sealed = async (block: number[], data: Uint8Array) =>
-    base64(await cbcEncrypt(key, blockIv(keyData, salt, block), padTo(data, keyData.blockSize)))
+    toBase64(await cbcEncrypt(key, blockIv(keyData, salt, block), padTo(data, keyData.blockSize)))
   const xml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
     `<encryption xmlns="${NS_ENCRYPTION}" xmlns:p="${NS_PASSWORD}" xmlns:c="${NS_CERTIFICATE}">` +
-    `<keyData saltSize="${keyData.saltSize}" blockSize="${keyData.blockSize}" keyBits="${keyData.keyBits}" hashSize="${keyData.hashSize}" cipherAlgorithm="AES" cipherChaining="ChainingModeCBC" hashAlgorithm="${keyData.hashAlgorithm}" saltValue="${base64(salt)}"/>` +
+    `<keyData saltSize="${keyData.saltSize}" blockSize="${keyData.blockSize}" keyBits="${keyData.keyBits}" hashSize="${keyData.hashSize}" cipherAlgorithm="AES" cipherChaining="ChainingModeCBC" hashAlgorithm="${keyData.hashAlgorithm}" saltValue="${toBase64(salt)}"/>` +
     `<dataIntegrity encryptedHmacKey="${await sealed(BLOCK.integrityKey, hmacKey)}" encryptedHmacValue="${await sealed(BLOCK.integrityValue, hmacValue)}"/>` +
     profile.keyEncryptors.replace(/^<keyEncryptors[^>]*>/, '<keyEncryptors>') +
     '</encryption>'

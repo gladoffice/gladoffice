@@ -12,7 +12,7 @@ import {
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { allRuns, resolveStyle } from '../text/runs'
 import { cleanVariation, variationSettings } from '../text/axes'
-import { toBase64 } from '../utils/base64'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { isDeckFont } from './deck-fonts'
 import { isGenericFamily } from './loader'
 

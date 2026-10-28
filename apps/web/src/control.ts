@@ -21,6 +21,7 @@ import type {
   Reply,
   SaveFormat,
 } from '@gladoffice/platform'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 export const CONTROL_VERSION = 1
 /** The largest file a call takes or returns. */
@@ -608,14 +609,11 @@ function problem(schema: Schema, value: unknown, path: string): string | undefin
 function fileJson(file: OfficeFile): Json {
   if (file.bytes.byteLength > MAX_FILE_BYTES)
     throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
-  let binary = ''
-  for (let start = 0; start < file.bytes.length; start += 0x8000)
-    binary += String.fromCharCode(...file.bytes.subarray(start, start + 0x8000))
   return {
     name: file.name,
     mimeType: file.mimeType,
     size: file.bytes.byteLength,
-    base64: btoa(binary),
+    base64: toBase64(file.bytes),
   }
 }
 /** Bytes from base64, or undefined when it is not base64. */

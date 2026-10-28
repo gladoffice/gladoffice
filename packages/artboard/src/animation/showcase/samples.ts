@@ -13,6 +13,7 @@ import type {
   ShapeElement,
   TextElement,
 } from '../../types'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 export interface Box {
   x: number
@@ -272,9 +273,7 @@ function silentWav(): string {
   text(36, 'data')
   view.setUint32(40, samples, true)
   bytes.fill(128, 44) // 8-bit silence
-  let binary = ''
-  for (const b of bytes) binary += String.fromCharCode(b)
-  return `data:audio/wav;base64,${btoa(binary)}`
+  return `data:audio/wav;base64,${toBase64(bytes)}`
 }
 
 /** a text box of `lines` lines at `size` px */

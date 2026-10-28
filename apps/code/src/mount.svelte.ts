@@ -16,6 +16,7 @@ import { createTextAgentSurface } from './agent/surface'
 import { autoName } from './auto-name'
 import { previewKindFor } from './preview'
 import { loadStrings, translate } from './strings'
+import { fromBase64 } from '@gladoffice/platform/base64'
 import './code.css'
 
 const newFileName = 'Untitled.txt'
@@ -26,7 +27,7 @@ async function inlineImage(src: string) {
   const match = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=]+)$/.exec(src)
   if (!match) return null
   try {
-    const bytes = Uint8Array.from(atob(match[2]!), (c) => c.charCodeAt(0))
+    const bytes = fromBase64(match[2]!)
     const bitmap = await createImageBitmap(new Blob([bytes], { type: match[1] }))
     const size = { widthPx: bitmap.width, heightPx: bitmap.height }
     bitmap.close()

@@ -14,6 +14,7 @@
  */
 import { inRange, type SfntFace } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 /** Characters every picture may draw beyond the sheets' text: list markers, numbers. */
 const ALWAYS =
@@ -113,7 +114,7 @@ async function pictureFace(
     if (faces && covered.every((char) => drawn.has(char)))
       return faces.map((f) => ({ src: truetype(f.bytes), range: unicodeRange(f.text) }))
   }
-  return [{ src: `url(data:font/woff2;base64,${base64(face.bytes)}) format("woff2")` }]
+  return [{ src: `url(data:font/woff2;base64,${toBase64(face.bytes)}) format("woff2")` }]
 }
 
 /** The characters of `text` as a unicode-range value. */
@@ -122,7 +123,7 @@ function unicodeRange(text: string): string {
 }
 
 function truetype(bytes: Uint8Array): string {
-  return `url(data:font/ttf;base64,${base64(bytes)}) format("truetype")`
+  return `url(data:font/ttf;base64,${toBase64(bytes)}) format("truetype")`
 }
 
 /** TrueType or OpenType (not WOFF or WOFF2). */
@@ -149,9 +150,3 @@ function fontFaceRules(doc: Document): CSSFontFaceRule[] {
   return out
 }
 
-function base64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let offset = 0; offset < bytes.length; offset += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
-  return btoa(binary)
-}

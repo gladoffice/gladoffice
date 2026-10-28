@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ArtboardDocument } from '../../types'
-import { toBase64 } from '../../utils/base64'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { exportHtmlFiles, htmlPageFiles } from './bundle'
 
 /**

@@ -514,6 +514,7 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "svelte": "^5.57.2",
       },

@@ -9,6 +9,7 @@ import { fnv1a } from '../animation/random'
 import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
 import type { Step } from '../animation/timeline'
+import { fromBase64 } from '@gladoffice/platform/base64'
 
 export { SFX, isSfxId, sfxInfo }
 
@@ -91,11 +92,7 @@ export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string
 
 /** the bytes of a data URL (an imported sound's `src`) */
 export function dataUrlBytes(src: string): Uint8Array {
-  const b64 = src.slice(src.indexOf(',') + 1)
-  const bin = atob(b64)
-  const out = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-  return out
+  return fromBase64(src.slice(src.indexOf(',') + 1))
 }
 
 /**
