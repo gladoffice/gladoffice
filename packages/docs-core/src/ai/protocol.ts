@@ -251,8 +251,13 @@ function inlineAtomToHtml(node: PmNode): string {
     return source ? `<formula>${escapeHtml(source)}</formula>` : ''
   }
   if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
+  if (node.type === 'docNoteRef' && noteRefMarkup)
+    return noteRefMarkup(String(node.attrs?.kind ?? 'footnote'), String(node.attrs?.id ?? ''))
   return ''
 }
+
+/** set for one serializeRangeToHtml call that asked for note reference marks */
+let noteRefMarkup: ((kind: string, id: string) => string) | null = null
 
 /** Character offsets (relative to the block's content start) of the user's selection inside this block */
 export interface InlineSelection {
@@ -380,17 +385,61 @@ export function serializeRangeToHtml(
   startIndex: number,
   endIndex: number,
   sel?: { from: number; to: number } | null,
+  opts: {
+    /** markup for a footnote / endnote reference mark (an export); the model sees none */
+    noteRef?: (kind: string, id: string) => string
+  } = {},
+): string {
+  noteRefMarkup = opts.noteRef ?? null
+  try {
+    return serializeRange(editor, startIndex, endIndex, sel)
+  } finally {
+    noteRefMarkup = null
+  }
+}
+
+function serializeRange(
+  editor: Editor,
+  startIndex: number,
+  endIndex: number,
+  sel?: { from: number; to: number } | null,
 ): string {
   const json = editor.getJSON() as PmNode
   const children = (json.content ?? []).slice(startIndex, endIndex + 1)
   const parts: string[] = []
-  let listBuffer: { kind: string; items: string[] } | null = null
-
+  // open lists, outermost first; a deeper item nests inside the item above it, whose
+  // </li> waits until the next item at its level or above (parseHtmlFragment reads
+  // nesting back as ilvl)
+  const lists: Array<{ tag: 'ul' | 'ol'; level: number }> = []
+  let listHtml = ''
+  const closeList = () => {
+    listHtml += `</li></${lists.pop()!.tag}>`
+  }
   const flushList = () => {
-    if (!listBuffer) return
-    const tag = listBuffer.kind === 'ordered' ? 'ol' : 'ul'
-    parts.push(`<${tag}>${listBuffer.items.join('')}</${tag}>`)
-    listBuffer = null
+    if (lists.length === 0) return
+    while (lists.length > 0) closeList()
+    parts.push(listHtml)
+    listHtml = ''
+  }
+  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string) => {
+    while (lists.length > 1 && lists[lists.length - 1].level > level) closeList()
+    const top = lists[lists.length - 1]
+    if (top && top.level >= level) {
+      if (top.tag === tag) listHtml += '</li>'
+      else if (lists.length === 1) {
+        // a top-level list of the other kind is a list of its own
+        flushList()
+      } else closeList()
+    }
+    const open = lists[lists.length - 1]
+    if (!open || open.level < level) {
+      listHtml += `<${tag}>`
+      lists.push({ tag, level })
+    } else if (open.tag !== tag) {
+      listHtml += `<${tag}>`
+      lists.push({ tag, level })
+    }
+    listHtml += `<li>${inner}`
   }
   const inlineSel = (i: number): InlineSelection | undefined => {
     if (!sel) return undefined
@@ -414,11 +463,12 @@ export function serializeRangeToHtml(
       parts.push(`<h${level}>${inlineToHtml(node.content, inlineSel(i))}</h${level}>`)
     } else if (node.type === 'docListItem') {
       const kind = (node.attrs?.kind as string) ?? 'bullet'
-      if (!listBuffer || listBuffer.kind !== kind) {
-        flushList()
-        listBuffer = { kind, items: [] }
-      }
-      listBuffer.items.push(`<li>${inlineToHtml(node.content, inlineSel(i))}</li>`)
+      const level = Math.max(0, Number(node.attrs?.ilvl) || 0)
+      pushListItem(
+        kind === 'ordered' ? 'ol' : 'ul',
+        level,
+        inlineToHtml(node.content, inlineSel(i)),
+      )
     } else if (node.type === 'docParagraph') {
       flushList()
       if (isCodeParagraph(node)) {

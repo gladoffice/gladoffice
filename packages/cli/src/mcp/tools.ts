@@ -255,7 +255,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; whitespace inside the braces is tolerated; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when the template stores the braces across differently formatted runs; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; whitespace inside the braces is tolerated; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when something other than text, such as a field, sits inside the braces; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {

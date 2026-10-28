@@ -6,8 +6,19 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { convertPdf, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
-import { htmlToMarkdown, markdownToDocx, markdownToHtml } from '../formats/markdown'
-import { closeDocument, documentHtml, openDocument } from '../formats/docx'
+import {
+  htmlToMarkdown,
+  markdownToDocx,
+  markdownToHtml,
+  renderMathInHtml,
+} from '../formats/markdown'
+import {
+  closeDocument,
+  documentHtml,
+  notesHtml,
+  notesMarkdown,
+  openDocument,
+} from '../formats/docx'
 import { parseMusic } from '../formats/music'
 import {
   exportAbc,
@@ -140,7 +151,8 @@ async function run(
     const text = Buffer.from(readInput(input)).toString('utf-8')
     const title = basename(input, extname(input))
     if (to === 'html') {
-      return { bytes: Buffer.from(await markdownToHtml(text, title), 'utf-8'), detail: { title } }
+      const html = await renderMathInHtml(await markdownToHtml(text, title))
+      return { bytes: Buffer.from(html, 'utf-8'), detail: { title } }
     }
     return {
       bytes: await markdownToDocx(text, { file: input, ctx }, ctx.warn),
@@ -159,20 +171,25 @@ async function run(
   if (from === 'docx' && to === 'html') {
     const doc = await openDocument(readInput(input))
     try {
-      const exported = documentHtml(doc)
+      const exported = documentHtml(doc, { notes: 'html', images: true })
       const title = basename(input, extname(input))
+      const body = await renderMathInHtml(exported.html + notesHtml(exported.notes))
       const html =
         '<!doctype html>\n<html><head><meta charset="utf-8">' +
-        `<title>${escapeHtml(title)}</title></head>\n<body>\n${exported.html}\n</body></html>\n`
+        `<title>${escapeHtml(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
       if (exported.skipped.images > 0) {
         ctx.warn({
           code: 'images_dropped',
-          message: `${exported.skipped.images} image(s) are not exported to HTML and were dropped`,
+          message: `${exported.skipped.images} linked or unsupported image(s) are not exported to HTML and were dropped`,
         })
       }
       return {
         bytes: Buffer.from(html, 'utf-8'),
-        detail: { blocks: doc.editor.state.doc.childCount, skipped: exported.skipped },
+        detail: {
+          blocks: doc.editor.state.doc.childCount,
+          skipped: exported.skipped,
+          notes: exported.notes.length,
+        },
       }
     } finally {
       closeDocument(doc)
@@ -181,8 +198,8 @@ async function run(
   if (to === 'md') {
     const doc = await openDocument(readInput(input))
     try {
-      const exported = documentHtml(doc)
-      const markdown = await htmlToMarkdown(exported.html)
+      const exported = documentHtml(doc, { notes: 'markers' })
+      const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
       if (exported.skipped.images > 0) {
         ctx.warn({
           code: 'images_dropped',
@@ -196,6 +213,7 @@ async function run(
           blocks: doc.editor.state.doc.childCount,
           skipped: exported.skipped,
           formulas_as_text: exported.formulasAsText,
+          notes: exported.notes.length,
         },
       }
     } finally {
