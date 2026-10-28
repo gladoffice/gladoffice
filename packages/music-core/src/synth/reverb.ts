@@ -17,7 +17,7 @@ const DIFFUSERS = [
 ]
 const DIFFUSION = 0.6
 
-export interface ReverbState {
+interface ReverbState {
   lines: Float64Array[]
   positions: Int32Array
   filters: Float64Array

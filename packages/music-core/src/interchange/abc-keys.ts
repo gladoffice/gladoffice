@@ -42,7 +42,7 @@ export interface AbcKey {
 }
 
 /** The alteration a signature of `fifths` gives each letter. */
-export function signatureAlts(fifths: number): number[] {
+function signatureAlts(fifths: number): number[] {
   const alts = [0, 0, 0, 0, 0, 0, 0]
   const order = fifths >= 0 ? SHARP_ORDER : [...SHARP_ORDER].reverse()
   for (let i = 0; i < Math.abs(fifths); i++) alts[order[i % 7]!]! += Math.sign(fifths)
@@ -53,13 +53,6 @@ export function signatureAlts(fifths: number): number[] {
 function keyFor(fifths: number, minor: boolean): string {
   const index = Math.max(-7, Math.min(7, fifths)) + 7
   return minor ? `${MINOR_KEYS[index]} minor` : `${MAJOR_KEYS[index]} major`
-}
-
-/** The fifths of our key name ("D major" → 2, "B minor" → 2). */
-export function keyFifths(key: string): number {
-  const [tonic, mode] = key.split(' ')
-  const index = (mode === 'minor' ? MINOR_KEYS : MAJOR_KEYS).indexOf(tonic!)
-  return index < 0 ? 0 : index - 7
 }
 
 /**
@@ -141,7 +134,7 @@ export function transposition(text: string): string | undefined {
   return match && Number(match[2]) !== 0 ? `${match[1]}=${match[2]}` : undefined
 }
 
-export interface AbcMeter {
+interface AbcMeter {
   /** undefined: free meter */
   timeSig?: TimeSig
   note?: string
@@ -189,7 +182,7 @@ export function parseFraction(text: string): number | undefined {
 export const defaultUnit = (timeSig: TimeSig | undefined) =>
   timeSig && timeSig[0] / timeSig[1] < 0.75 ? 1 / 16 : 1 / 8
 
-export interface AbcTempo {
+interface AbcTempo {
   /** quarter notes per minute */
   bpm?: number
   text?: string

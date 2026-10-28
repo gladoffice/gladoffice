@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { expect } from 'vitest'
 import { applyMusicOps, parseMusicFile, serializeText, type MusicDoc } from '../src'
 
-export const samplePath = fileURLToPath(
+const samplePath = fileURLToPath(
   new URL('../../../fixtures/music/morning-light.gladmusic', import.meta.url),
 )
 export const sampleBytes = () => new Uint8Array(readFileSync(samplePath))

@@ -119,7 +119,7 @@ export function highpass1(x: Float64Array, cutoff: number, sr: number) {
   }
 }
 
-export type BiquadKind = 'lowpass' | 'highpass' | 'bandpass' | 'peak'
+type BiquadKind = 'lowpass' | 'highpass' | 'bandpass' | 'peak'
 
 /**
  * An RBJ biquad (Audio EQ Cookbook). `bandpass` has 0 dB peak gain; `peak` boosts or cuts

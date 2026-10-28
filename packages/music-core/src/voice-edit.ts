@@ -17,7 +17,7 @@ import {
   type NoteEvent,
 } from './model'
 
-export interface Unit {
+interface Unit {
   from: number
   to: number
   ticks: number
@@ -105,7 +105,7 @@ const durationsFor = (ticks: number): Duration[] =>
  * attack's marks and a slur start on the first piece, `tail` a slur end on the last; the
  * last piece is tied to what follows (`out`), keeps the event's own tie (`keep`) or none.
  */
-export function pieces(
+function pieces(
   event: NoteEvent,
   ticks: number,
   { head, tail, tie }: { head: boolean; tail: boolean; tie: 'out' | 'keep' | 'none' },

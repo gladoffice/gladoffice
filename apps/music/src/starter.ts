@@ -6,7 +6,7 @@
  */
 import { newScore, type MusicDoc } from '@gladoffice/music-core'
 
-export const STARTER_CHORDS = ['C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F']
+const STARTER_CHORDS = ['C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F']
 
 export function starterScore(title: string): MusicDoc {
   const doc = newScore(title)

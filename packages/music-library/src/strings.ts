@@ -524,7 +524,7 @@ export function translate(strings: LibraryStrings, key: LibraryKey, params?: Par
 }
 
 /** A dictionary key, or undefined for a value without a label (a new style or mood). */
-export function labelKey(key: string): LibraryKey | undefined {
+function labelKey(key: string): LibraryKey | undefined {
   return key in en ? (key as LibraryKey) : undefined
 }
 

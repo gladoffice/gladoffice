@@ -23,7 +23,7 @@ import { readDynamics } from './musicxml-directions'
 
 export type Report = (kind: 'dropped' | 'approximated', what: string) => void
 export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
-export const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
+const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
 export interface RawNote {
   event: NoteEvent
   start: number
@@ -64,7 +64,7 @@ const ACCIDENTAL_ALTERS: Record<string, number> = {
 }
 const LETTERS = 'CDEFGAB'
 /** The alteration a letter has at this point of the measure: earlier notes, else the key. */
-export type AuxAlter = (letter: string, octave: number) => number
+type AuxAlter = (letter: string, octave: number) => number
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
 const stepPitch: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 

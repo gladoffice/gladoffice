@@ -6,14 +6,14 @@
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { resampleStereo } from './audio-resample'
 
-export const AAC_BITRATE = 192000
+const AAC_BITRATE = 192000
 
 /** AAC takes the synthesizer's rate when it is one of these; others resample to 48 kHz */
 const AAC_RATES = [44100, 48000]
 
 const aacRate = (sampleRate: number) => (AAC_RATES.includes(sampleRate) ? sampleRate : 48000)
 
-export function aacConfig(sampleRate: number) {
+function aacConfig(sampleRate: number) {
   return {
     codec: 'mp4a.40.2',
     sampleRate: aacRate(sampleRate),

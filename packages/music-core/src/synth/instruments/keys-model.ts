@@ -134,7 +134,7 @@ export function decodeKeys(bytes: Uint8Array): KeyModel {
 }
 
 const cache = new WeakMap<Uint8Array, KeyModel>()
-export function keyModelOf(file: string): KeyModel {
+function keyModelOf(file: string): KeyModel {
   const bytes = dataOf(file)
   let model = cache.get(bytes)
   if (!model) {
@@ -365,7 +365,7 @@ interface KeyOptions {
   detailedNoise?: boolean
 }
 
-export function renderKeys(model: KeyModel, v: VoiceInput, options: KeyOptions = {}): Float64Array {
+function renderKeys(model: KeyModel, v: VoiceInput, options: KeyOptions = {}): Float64Array {
   const { f, midi, vel, hold, p, n, sr, rng } = v
   const harmonic = options.harmonic ?? false
   const note = blend(model, midi, vel, p.brightness!)
