@@ -2440,4 +2440,17 @@ export default {
     'Не удаётся открыть файл: одна из его частей больше {limit} МБ.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Не удалось скачать некоторые шрифты: {fonts}. Проверьте подключение и повторите попытку или экспортируйте с заменой шрифтов.',
+  'Light and dark': 'Светлая и тёмная темы',
+  'Light|color scheme': 'Светлая',
+  'Dark|color scheme': 'Тёмная',
+  'Use these colors': 'Использовать эти цвета',
+  'Cards and panels': 'Карточки и панели',
+  'Muted text': 'Приглушённый текст',
+  'Main color': 'Основной цвет',
+  'Accent color': 'Акцентный цвет',
+  'Second accent color': 'Второй акцентный цвет',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Экспортированные сайты и приложения переключаются между светлой и тёмной темами в зависимости от системных настроек посетителя.',
+  'The colors could not be worked out.': 'Не удалось определить цвета.',
+  'Switch between light and dark': 'Переключиться между светлой и тёмной темами',
 } satisfies Record<MessageKey, string>

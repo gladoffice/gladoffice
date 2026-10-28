@@ -2470,4 +2470,17 @@ export default {
     'Impossible d’ouvrir ce fichier : une de ses parties dépasse {limit} Mo.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Certaines polices n’ont pas pu être téléchargées : {fonts}. Vérifiez la connexion et réessayez, ou exportez avec des polices de remplacement.',
+  'Light and dark': 'Clair et sombre',
+  'Light|color scheme': 'Clair',
+  'Dark|color scheme': 'Sombre',
+  'Use these colors': 'Utiliser ces couleurs',
+  'Cards and panels': 'Cartes et panneaux',
+  'Muted text': 'Texte secondaire',
+  'Main color': 'Couleur principale',
+  'Accent color': 'Couleur d’accentuation',
+  'Second accent color': 'Deuxième couleur d’accentuation',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Les sites web et applications exportés basculent entre les modes clair et sombre selon les paramètres système du visiteur.',
+  'The colors could not be worked out.': 'Impossible de déterminer les couleurs.',
+  'Switch between light and dark': 'Basculer entre les modes clair et sombre',
 } satisfies Record<MessageKey, string>

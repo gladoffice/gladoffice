@@ -28,6 +28,11 @@ export function lazyDesignService(load: () => Promise<DesignEngine>): DesignServ
   const get = retrying(load)
   return {
     apply: async (doc, items, options) => (await get()).applyItems(doc, items, options),
+    scheme: async (doc) => {
+      const engine = await get()
+      if (!engine.scheme) throw new Error('the design engine has no colour schemes')
+      return engine.scheme(doc)
+    },
   }
 }
 

@@ -2377,4 +2377,17 @@ export default {
     'لا يمكن فتح الملف: أحد أجزائه أكبر من {limit} م.ب.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'تعذّر تنزيل بعض الخطوط: {fonts}. تحقّق من الاتصال وحاول مجددًا، أو صدّر بخطوط بديلة.',
+  'Light and dark': 'الوضع الفاتح والداكن',
+  'Light|color scheme': 'فاتح',
+  'Dark|color scheme': 'داكن',
+  'Use these colors': 'استخدام هذه الألوان',
+  'Cards and panels': 'البطاقات واللوحات',
+  'Muted text': 'نص خافت',
+  'Main color': 'اللون الرئيسي',
+  'Accent color': 'لون التمييز',
+  'Second accent color': 'لون التمييز الثاني',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'تنتقل مواقع الويب والتطبيقات المصدرة بين الوضعين الفاتح والداكن حسب إعدادات نظام الزائر.',
+  'The colors could not be worked out.': 'تعذر تحديد الألوان.',
+  'Switch between light and dark': 'التبديل بين الوضعين الفاتح والداكن',
 } satisfies Record<MessageKey, string>

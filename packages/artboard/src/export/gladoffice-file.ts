@@ -14,6 +14,7 @@ import {
   STROKE_KINDS,
   STROKE_PARAMS,
   DESIGN_ITEMS,
+  SCHEME_ROLES,
   STYLE_ITEMS,
   TEXTURE_KINDS,
   type ArtboardDocument,
@@ -876,6 +877,25 @@ function sanitizeExtras(doc: ArtboardDocument) {
       : []
     if (ramps.length) raw.ramps = ramps.slice(-8).map((r) => ({ base: r.base, colors: r.colors }))
     else delete raw.ramps
+  }
+  // both colour schemes (docs/spec/editors.md, Light and dark colours): every role in both
+  // sets as #rrggbb, or none
+  if (raw.colorScheme !== undefined) {
+    const cs = raw.colorScheme as Record<string, unknown> | null
+    const hex = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
+    const set = (v: unknown) =>
+      !!v && typeof v === 'object' && SCHEME_ROLES.every((r) => hex((v as Record<string, unknown>)[r]))
+    const pick = (v: unknown) =>
+      Object.fromEntries(
+        SCHEME_ROLES.map((r) => [r, ((v as Record<string, string>)[r] ?? '').toLowerCase()]),
+      )
+    if (!cs || !set(cs.light) || !set(cs.dark)) delete raw.colorScheme
+    else
+      raw.colorScheme = {
+        light: pick(cs.light),
+        dark: pick(cs.dark),
+        ...(cs.shown === 'dark' ? { shown: 'dark' } : {}),
+      }
   }
   if (raw.guides !== undefined) {
     const guides = Array.isArray(raw.guides)

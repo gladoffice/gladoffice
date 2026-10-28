@@ -11,7 +11,7 @@ import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
 import { textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
-import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../../types'
+import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
 import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
 import { pageHeight } from '../../utils/pages'
@@ -24,6 +24,8 @@ import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
+import { schemeCss, schemeExport, schemeMarkup, type SchemeExport } from './scheme'
+import { isPanel, keptElements } from '../../utils/scheme'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
@@ -78,6 +80,19 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
     '',
   ]
   return lines.join('\n')
+}
+
+/** the ids of the page's cards and grounds (their fills are panels') */
+function panelIds(page: Page): Set<string> {
+  const out = new Set<string>()
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (isPanel(el)) out.add(el.id)
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  visit(page.elements)
+  return out
 }
 
 /** where a sound goes in the export: `sounds/<id>.wav`, an imported one `sounds/file-<hash>.<ext>` */
@@ -144,6 +159,8 @@ export function buildHtmlFiles(
   exact = false,
   /** the menu button's label in the document's language (any auto-layout page's menu) */
   menu = responsive?.menu,
+  /** a website's or app's two colour schemes (docs/spec/editors.md, Light and dark colours) */
+  scheme?: SchemeExport,
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -251,22 +268,30 @@ export function buildHtmlFiles(
           rtl: language.dir === 'rtl',
           menu: responsive.menu,
         }).markup
+      const background =
+        (kind === 'site' || (kind === 'app' && p.autoLayout && !exact)) &&
+        isPlainColor(p.background)
+          ? fillToCss(p.background)
+          : undefined
+      // role colours as variables of both schemes
+      const roles = scheme?.roles
       files.set(
         pageFiles[i],
         pageHtml({
           title: title(i),
           ...language,
           fonts: withFonts,
-          css: css[i]!,
+          css: roles ? schemeCss(css[i]!, roles) : css[i]!,
           background:
-            (kind === 'site' || (kind === 'app' && p.autoLayout && !exact)) &&
-            isPlainColor(p.background)
-              ? fillToCss(p.background)
-              : undefined,
+            roles && background
+              ? schemeCss(background, roles, 'background', 'panel')
+              : background,
           mode: kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup: markups[i]!,
+          markup: roles
+            ? schemeMarkup(markups[i]!, roles, keptElements(p, scheme!.scheme), panelIds(p))
+            : markups[i]!,
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
@@ -276,6 +301,7 @@ export function buildHtmlFiles(
           ...(flow || (!exact && (kind === 'site' || kind === 'app') && p.autoLayout)
             ? { responsive: true }
             : {}),
+          ...(scheme ? { scheme } : {}),
         }),
       )
     })
@@ -355,6 +381,11 @@ interface HtmlExportOptions {
   responsive?: boolean
   /** "Exact layout": pages with auto layout export fixed too (docs/spec/auto-layout.md) */
   exact?: boolean
+  /**
+   * a website's or app's two colour schemes (docs/spec/editors.md, Light and dark colours);
+   * absent: the document's own, else one scheme as designed
+   */
+  scheme?: ColorScheme
 }
 
 /**
@@ -365,7 +396,7 @@ interface HtmlExportOptions {
 export async function exportHtmlFiles(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
-  { onMissingFonts, uiLang, responsive, exact }: HtmlExportOptions = {},
+  { onMissingFonts, uiLang, responsive, exact, scheme }: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   const ready = await inlineBlobImages(doc)
@@ -379,7 +410,12 @@ export async function exportHtmlFiles(
   const css = (kind === 'site' || kind === 'app') && (responsive || (!exact && ready.pages.some((p) => p.autoLayout)))
   const menu = css ? await textIn(lang, 'Menu') : undefined
   const flow = responsive && kind === 'site' ? { menu: menu! } : undefined
-  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact, menu)
+  // websites and apps carry both colour schemes
+  const both = kind === 'site' || kind === 'app' ? (scheme ?? ready.colorScheme) : undefined
+  const schemes = both
+    ? schemeExport(both, await textIn(lang, 'Switch between light and dark'))
+    : undefined
+  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact, menu, schemes)
 }
 
 /**

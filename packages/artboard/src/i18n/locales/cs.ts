@@ -2429,4 +2429,17 @@ export default {
     'Soubor nelze otevřít: jedna z jeho částí je větší než {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Některá písma se nepodařilo stáhnout: {fonts}. Zkontrolujte připojení a zkuste to znovu nebo exportujte s náhradními písmy.',
+  'Light and dark': 'Světlý a tmavý režim',
+  'Light|color scheme': 'Světlý',
+  'Dark|color scheme': 'Tmavý',
+  'Use these colors': 'Použít tyto barvy',
+  'Cards and panels': 'Karty a panely',
+  'Muted text': 'Tlumený text',
+  'Main color': 'Hlavní barva',
+  'Accent color': 'Barva zvýraznění',
+  'Second accent color': 'Druhá barva zvýraznění',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Exportované weby a aplikace přepínají mezi světlým a tmavým režimem podle nastavení systému návštěvníka.',
+  'The colors could not be worked out.': 'Barvy se nepodařilo určit.',
+  'Switch between light and dark': 'Přepnout mezi světlým a tmavým režimem',
 } satisfies Record<MessageKey, string>

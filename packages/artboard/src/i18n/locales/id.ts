@@ -2449,4 +2449,17 @@ export default {
     'File tidak dapat dibuka: salah satu bagiannya melebihi {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Beberapa font tidak dapat diunduh: {fonts}. Periksa koneksi dan coba lagi, atau ekspor dengan font pengganti.',
+  'Light and dark': 'Mode terang dan gelap',
+  'Light|color scheme': 'Terang',
+  'Dark|color scheme': 'Gelap',
+  'Use these colors': 'Gunakan warna ini',
+  'Cards and panels': 'Kartu dan panel',
+  'Muted text': 'Teks sekunder',
+  'Main color': 'Warna utama',
+  'Accent color': 'Warna aksen',
+  'Second accent color': 'Warna aksen kedua',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Situs web dan aplikasi yang diekspor beralih antara mode terang dan gelap sesuai pengaturan sistem pengunjung.',
+  'The colors could not be worked out.': 'Warna tidak dapat ditentukan.',
+  'Switch between light and dark': 'Beralih antara mode terang dan gelap',
 } satisfies Record<MessageKey, string>

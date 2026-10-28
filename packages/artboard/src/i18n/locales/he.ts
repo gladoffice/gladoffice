@@ -2364,4 +2364,17 @@ export default {
     'לא ניתן לפתוח את הקובץ: אחד מחלקיו גדול מ-{limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'לא ניתן להוריד חלק מהגופנים: {fonts}. יש לבדוק את החיבור ולנסות שוב, או לייצא עם גופנים חלופיים.',
+  'Light and dark': 'מצב בהיר וכהה',
+  'Light|color scheme': 'בהיר',
+  'Dark|color scheme': 'כהה',
+  'Use these colors': 'שימוש בצבעים האלה',
+  'Cards and panels': 'כרטיסים וחלוניות',
+  'Muted text': 'טקסט משני',
+  'Main color': 'צבע ראשי',
+  'Accent color': 'צבע הדגשה',
+  'Second accent color': 'צבע הדגשה שני',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'אתרים ואפליקציות שיוצאו עוברים בין מצב בהיר למצב כהה בהתאם להגדרות המערכת של המבקר.',
+  'The colors could not be worked out.': 'לא ניתן היה לקבוע את הצבעים.',
+  'Switch between light and dark': 'מעבר בין מצב בהיר למצב כהה',
 } satisfies Record<MessageKey, string>

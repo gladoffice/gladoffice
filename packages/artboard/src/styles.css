@@ -1435,6 +1435,9 @@
 .gladoffice-artboard .object-cover {
     object-fit: cover;
   }
+.gladoffice-artboard .p-0 {
+    padding: 0px;
+  }
 .gladoffice-artboard .p-0\.5 {
     padding: calc(var(--spacing) * 0.5);
   }

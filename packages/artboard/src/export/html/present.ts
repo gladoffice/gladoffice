@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { ArtboardDocument } from '../../types'
+import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { exportHtmlFiles, htmlPageFiles } from './bundle'
 
@@ -164,8 +164,10 @@ export async function buildPresentedExport(
   doc: ArtboardDocument,
   kind: 'site' | 'app',
   uiLang?: string,
+  /** both colour schemes (docs/spec/editors.md, Light and dark colours) */
+  scheme?: ColorScheme | null,
 ): Promise<PresentedExport> {
-  const files = await exportHtmlFiles(doc, kind, { uiLang })
+  const files = await exportHtmlFiles(doc, kind, { uiLang, ...(scheme ? { scheme } : {}) })
   return presentedExport(files, htmlPageFiles(doc, kind))
 }
 

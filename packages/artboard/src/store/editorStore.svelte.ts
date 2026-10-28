@@ -10,6 +10,9 @@ import type {
   Fill,
   MasterPage,
   Page,
+  ColorScheme,
+  SchemeName,
+  SchemeRole,
   TableElement,
   TextElement,
   TextParagraph,
@@ -50,6 +53,7 @@ import type {
 import type { StylePickerService } from '../stylepicker/types'
 import type { PictureLibrary } from '../components/config'
 import { addRamp, removeRamp } from '../utils/ramp'
+import { pageInScheme, setSchemeColour, shownSet, useScheme } from '../utils/scheme'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -267,6 +271,8 @@ class EditorStore {
     this.#gestureStart = null
     this.masterView = null
     this.doc = doc
+    this.schemePreview = null
+    this.derivedScheme = null
     this.pageIndex = 0
     this.selection = []
     this.#clearModes()
@@ -568,6 +574,62 @@ class EditorStore {
   }
 
   // ───────────────────────── design items (docs/spec/editors.md, Changing design items)
+
+  // ───────────────────────── light and dark (docs/spec/editors.md, Light and dark colours)
+
+  /** the scheme the canvas previews (a view state: never saved, never an undo step) */
+  schemePreview = $state<SchemeName | null>(null)
+  /** the scheme the design service worked out for a document that records none */
+  derivedScheme = $state.raw<ColorScheme | null>(null)
+
+  /** the document's scheme, else the one worked out for it */
+  get colorScheme(): ColorScheme | null {
+    return this.doc.colorScheme ?? this.derivedScheme
+  }
+
+  /** the set the document's colours are written in */
+  get shownScheme(): SchemeName {
+    return this.colorScheme ? shownSet(this.colorScheme) : 'light'
+  }
+
+  /** the document's scheme, asking the design service when it records none (null: unknown) */
+  async loadScheme(): Promise<ColorScheme | null> {
+    if (this.doc.colorScheme) return this.doc.colorScheme
+    const service = this.designService
+    if (!service?.scheme) return null
+    const doc = this.doc
+    const scheme = await service.scheme(doc)
+    if (this.doc === doc || !this.doc.colorScheme) this.derivedScheme = scheme
+    return this.colorScheme
+  }
+
+  /** preview `set` on the canvas; the shown set (or null) ends the preview */
+  previewScheme(set: SchemeName | null) {
+    this.schemePreview = set && set !== this.shownScheme ? set : null
+  }
+
+  /** the page as the canvas shows it: in the previewed scheme, if any */
+  get displayPage(): Page {
+    const scheme = this.colorScheme
+    return this.schemePreview && scheme && !this.masterView
+      ? pageInScheme(this.page, scheme, this.schemePreview)
+      : this.page
+  }
+
+  /** write the document in `set` (one undo step); the preview ends */
+  useColorScheme(set: SchemeName): boolean {
+    const scheme = this.colorScheme
+    if (!scheme || this.masterView) return false
+    this.schemePreview = null
+    return this.replaceDocument(useScheme(this.doc, set, scheme))
+  }
+
+  /** `set`'s `role` takes `colour` (one undo step) */
+  setSchemeColour(set: SchemeName, role: SchemeRole, colour: string): boolean {
+    const scheme = this.colorScheme
+    if (!scheme || this.masterView) return false
+    return this.replaceDocument(setSchemeColour(this.doc, set, role, colour, scheme))
+  }
 
   /** the item engine the host provides; design commands are hidden without it */
   designService = $state.raw<DesignService | null>(null)

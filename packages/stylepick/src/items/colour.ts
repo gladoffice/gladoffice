@@ -18,7 +18,7 @@ export interface PaletteColours {
 }
 
 /** `share` of `b` mixed into `a` in OKLCH lightness and chroma, keeping a's hue. */
-function mix(a: string, b: string, share: number): string {
+export function mix(a: string, b: string, share: number): string {
   const [la, ca, ha] = hexToOklch(a)
   const [lb, cb] = hexToOklch(b)
   return oklchToHex([la + (lb - la) * share, ca + (cb - ca) * share, ha])

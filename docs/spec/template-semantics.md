@@ -312,6 +312,15 @@ transitions from PowerPoint count as set by hand`
   `compound lines and style fields round-trip through PowerPoint`
   (`packages/pptx-artboard/tests/lines.test.ts`).
 
+### Light and dark (owner decision, 2026-10-28)
+
+Website and mobile-app templates export a light and a dark scheme (editors.md, Light and dark
+colours). A template stores no scheme: the engine reads its roles from the colours its
+elements use by role and decoration (stylepick.md 5.10), so a text's `role` and a panel's
+`deco` decide which colour of the other set it takes. A text that fails AA in either scheme
+(`packages/templates/reports/color-scheme-check.json`) is fixed in the template's own colours
+or roles, never by storing a scheme in the template.
+
 ## Decoration inference
 
 Owner decision, 2026-10-20 (the stylepick plan, step 4): every decoration element of the

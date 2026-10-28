@@ -15,6 +15,7 @@ import {
   type ShapeValues,
 } from '../items/types'
 import { writePages } from './apply'
+import { optionScheme } from './dark'
 import { DESIGN_ITEMS, designOf, type DesignItem } from './design'
 import { pageGround, parseColour, rolesOf } from './scheme'
 import { deckTheme } from './theme'
@@ -295,6 +296,8 @@ export function applyItems(
       ...(chosen.has('fonts') ? { fonts: next.fonts } : {}),
     }
   }
+  // the option's two sets are the document's scheme (5.10)
+  if (choice.colour) doc.colorScheme = optionScheme(choice.colour.values, written.sets)
   doc.design = {
     items: {
       ...record.items,

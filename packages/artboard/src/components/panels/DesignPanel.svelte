@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Check, ChevronDown, ChevronRight, LayoutTemplate, Undo2, X } from 'lucide'
+  import { Check, ChevronDown, ChevronRight, LayoutTemplate, Moon, Sun, Undo2, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
-  import { DESIGN_ITEMS, type DesignItem } from '../../types'
+  import { DESIGN_ITEMS, SCHEME_ROLES, type DesignItem, type SchemeName, type SchemeRole } from '../../types'
   import type { StylePreviewService } from '../../stylepicker/previews'
   import StylePreview from '../../stylepicker/StylePreview.svelte'
   import type { StyleBrowse } from '../../stylepicker/types'
@@ -112,6 +112,34 @@
           'This document was not made from a template, so there is no original design to go back to.',
         ),
   )
+
+  // ── Light and dark (docs/spec/editors.md, Light and dark colours)
+  const ROLE_LABELS = {
+    ground: 'Background',
+    surface: 'Cards and panels',
+    text: 'Text',
+    muted: 'Muted text',
+    primary: 'Main color',
+    accent: 'Accent color',
+    accent2: 'Second accent color',
+    line: 'Lines',
+  } as const satisfies Record<SchemeRole, string>
+  const SETS: SchemeName[] = ['light', 'dark']
+  const scheme = $derived(editor.colorScheme)
+  /** the set the swatches show and edit: the previewed one, else the document's */
+  const previewed = $derived<SchemeName>(editor.schemePreview ?? editor.shownScheme)
+  const webExport = $derived(editor.doc.kind === 'site' || editor.doc.kind === 'app')
+  // a document that records no scheme gets one worked out once
+  $effect(() => {
+    if (scheme || !editor.designService?.scheme) return
+    untrack(() =>
+      editor
+        .loadScheme()
+        .catch((error: unknown) => errorToast(t('The colors could not be worked out.'), error)),
+    )
+  })
+  // leaving the panel ends the preview
+  $effect(() => () => editor.previewScheme(null))
 
   // ── Shades (docs/spec/editors.md, Shades and procedural textures)
   const ramps = $derived(editor.doc.ramps ?? [])
@@ -225,6 +253,64 @@
         {/if}
       </li>
     {/each}
+    {#if scheme}
+      <li class="border-b border-ink-100 py-2" data-design-item="scheme">
+        <span class="block text-xs font-semibold text-ink-800">{t('Light and dark')}</span>
+        <div class="mt-1.5 flex items-center gap-2">
+          <span class="text-[11px] text-ink-500">{t('Preview')}</span>
+          <div class="flex rounded-lg border border-ink-200 p-0.5" data-scheme-preview>
+            {#each SETS as set (set)}
+              <button
+                type="button"
+                class="flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-ink-700 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-50 {previewed ===
+                set
+                  ? 'bg-ink-100 text-ink-900'
+                  : ''}"
+                aria-pressed={previewed === set}
+                disabled={!!editor.masterView}
+                onclick={() => editor.previewScheme(set)}
+                data-scheme={set}
+              >
+                <Icon icon={set === 'light' ? Sun : Moon} size={12} />
+                {t(set === 'light' ? 'Light|color scheme' : 'Dark|color scheme')}
+              </button>
+            {/each}
+          </div>
+        </div>
+        <div class="mt-2 grid grid-cols-4 gap-1.5" data-scheme-swatches={previewed}>
+          {#each SCHEME_ROLES as role (role)}
+            <label class="flex min-w-0 cursor-pointer flex-col gap-0.5" title={t(ROLE_LABELS[role])}>
+              <input
+                type="color"
+                class="h-7 w-full cursor-pointer rounded border border-ink-200 bg-transparent p-0 disabled:cursor-not-allowed"
+                value={scheme[previewed][role]}
+                disabled={!!editor.masterView}
+                aria-label={t(ROLE_LABELS[role])}
+                onchange={(e) => editor.setSchemeColour(previewed, role, e.currentTarget.value)}
+                data-scheme-role={role}
+              />
+              <span class="truncate text-[10px] text-ink-500">{t(ROLE_LABELS[role])}</span>
+            </label>
+          {/each}
+        </div>
+        {#if previewed !== editor.shownScheme}
+          <button
+            type="button"
+            class="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={!!editor.masterView}
+            onclick={() => editor.useColorScheme(previewed)}
+            data-use-scheme
+          >
+            {t('Use these colors')}
+          </button>
+        {/if}
+        {#if webExport}
+          <p class="mt-2 text-[11px] text-ink-500">
+            {t('Exported websites and apps switch between light and dark with the visitor’s setting.')}
+          </p>
+        {/if}
+      </li>
+    {/if}
     <li class="border-b border-ink-100 py-2" data-design-item="shades">
       <span class="block text-xs font-semibold text-ink-800">{t('Shades')}</span>
       {#each ramps as ramp (ramp.base)}
