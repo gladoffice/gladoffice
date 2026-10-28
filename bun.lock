@@ -288,8 +288,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@astrojs/svelte": "9.1.2",
-        "@gladoffice/stylepick": "*",
-        "@gladoffice/templates": "*",
         "astro": "7.4.2",
         "svelte": "^5.57.2",
       },
