@@ -18,7 +18,10 @@
     onCopy,
     copying = false,
     onClose,
+    description,
   }: {
+    /** the style's short description (stylepick.md 7.2), when its language has one */
+    description?: string
     /** the style's name, the title */
     name: string
     /** `<id>--still`, `<id>--scene`, `<id>--person` */
@@ -35,6 +38,7 @@
   } = $props()
 
   const headingId = $props.id()
+  const descriptionId = `${headingId}-description`
   // the picture shown: `start` at first, then where previous and next take it
   let index = $derived(Math.min(Math.max(0, start), Math.max(0, pictures.length - 1)))
   const count = $derived(pictures.length)
@@ -95,6 +99,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby={headingId}
+    aria-describedby={description ? descriptionId : undefined}
     tabindex="-1"
     data-style-lightbox
     class="artboard-pop flex max-h-full w-full max-w-[1224px] flex-col gap-2 rounded-2xl bg-surface p-3 text-ink-900 shadow-2xl outline-none"
@@ -118,6 +123,15 @@
         <Icon icon={X} size={16} />
       </button>
     </div>
+    {#if description}
+      <p
+        id={descriptionId}
+        class="-mt-1 max-w-[80ch] text-xs leading-relaxed text-ink-600"
+        data-lightbox-description
+      >
+        {description}
+      </p>
+    {/if}
 
     <div class="relative flex min-h-0 justify-center">
       <!-- 1200 × 800 at most, the whole picture at 3:2, never cropped -->

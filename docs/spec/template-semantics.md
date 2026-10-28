@@ -176,6 +176,8 @@ loads the English shard of style and look terms`
   picker, listing the styles of the templates in scope) and a Looks filter (the looks in
   scope, several at a time). The look names come from `search/looks.<lang>.json`
   (`scripts/style-names.mjs`), fetched when the Looks filter first opens.
+- **Descriptions.** Each picker style also has a two-to-three-sentence description in nine
+  languages (stylepick.md 7.2, `packages/stylepick/data/descriptions/`); looks have none.
 
 ## Occasions
 

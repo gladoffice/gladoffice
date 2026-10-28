@@ -2995,6 +2995,21 @@ English`, `every build has the picker service, its data loaded only when asked`.
   style's pictures, the magnifier and lightbox, More like this, Not sure?, and the
   per-viewer favourites and recently used lists (localStorage, every access in try/catch).
   Only the rows near the viewport are in the DOM (`stylepicker/virtual.ts`).
+- **Description.** Below the list, a description bar shows the name and description
+  (stylepick.md 7.2) of the card last under the pointer or keyboard focus, at first of the
+  chosen style; it keeps the last text shown while the next loads, so the grid above does not
+  jump. The lightbox shows the description under its title.
+  `StylePickerService.description?(style, locale)` resolves the text or `undefined`;
+  `apps/web/src/stylepick-picker.ts` reads `descriptionPath(style, locale)` from the same data
+  folder, each bucket once. A language without descriptions, a style without one or a failed
+  load shows no bar (no error). The bar is a polite live region (`aria-live="polite"`), and a
+  card's choosing button is described by it (`aria-describedby`) while it shows that card.
+  Theme tokens only. Acceptance: `the description adapter reads one bucket of the language,
+once, and none without descriptions` (apps/web), `the description bar shows the hovered or
+focused style, else the chosen one, and nothing without a description`, `the lightbox shows
+the style's description` (`packages/artboard/src/stylepicker/description.test.ts`); end to
+  end `a style's description shows in the interface language` (`e2e/web/style-picker.spec.ts`,
+  Chromium).
 - **Copy prompt.** Every style card and its picture lightbox offer **Copy prompt**.
   The virtual card height contains both its title row and the copy action.
   It copies the style's Markdown with purpose `user`, the live interface language and

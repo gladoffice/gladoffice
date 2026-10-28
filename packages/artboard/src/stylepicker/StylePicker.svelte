@@ -126,6 +126,42 @@
   /** the lightbox: a card's pictures from one of them */
   let zoom = $state.raw<{ entry: Entry; index: number } | null>(null)
 
+  // ── descriptions (stylepick.md 7.2): the card last under the pointer or focus, at first the
+  // chosen style; the last text stays while the next loads, so the grid does not jump
+  const descriptionId = `${headingId}-description`
+  let hovered = $state<string | null>(null)
+  const describedId = $derived(hovered ?? current?.id ?? null)
+  let description = $state.raw<{ id: string; text: string } | null>(null)
+  $effect(() => {
+    const id = describedId
+    const lang = locale
+    const load = service.description
+    if (!id || !load) return void (description = null)
+    let alive = true
+    load.call(service, id, lang).then(
+      (text) => alive && (description = text ? { id, text } : null),
+      () => alive && (description = null),
+    )
+    return () => {
+      alive = false
+    }
+  })
+  let zoomText = $state<string | undefined>(undefined)
+  $effect(() => {
+    const id = zoom?.entry.card.id
+    const lang = locale
+    zoomText = undefined
+    if (!id || !service.description) return
+    let alive = true
+    service.description(id, lang).then(
+      (text) => alive && (zoomText = text),
+      () => {},
+    )
+    return () => {
+      alive = false
+    }
+  })
+
   $effect(() => {
     const lang = locale
     let alive = true
@@ -671,7 +707,12 @@
                     style:gap="{GAP}px"
                   >
                     {#each visible as entry (entry.key)}
-                      <div class="relative min-w-0">
+                      <div
+                        role="presentation"
+                        class="relative min-w-0"
+                        onpointerenter={() => (hovered = entry.card.id)}
+                        onfocusin={() => (hovered = entry.card.id)}
+                      >
                         <StyleCardView
                           card={entry.card}
                           choice={entry.choice}
@@ -681,6 +722,9 @@
                           current={isCurrent(entry)}
                           count={count(entry.card.id)}
                           onPick={pick}
+                          describedBy={description?.id === entry.card.id
+                            ? descriptionId
+                            : undefined}
                           {copying}
                           onCopy={() => copyPrompt(entry.card.id)}
                           onFavourite={() => lists.toggleFavourite(entry.card.id)}
@@ -702,6 +746,24 @@
               {/if}
             </div>
           {/if}
+          <!-- the description of the card last under the pointer or focus -->
+          <div
+            id={descriptionId}
+            aria-live="polite"
+            data-style-description-region
+            class="shrink-0 {description && browse ? 'border-t border-ink-100 px-4 py-2.5' : ''}"
+          >
+            {#if description && browse}
+              <div data-style-description={description.id}>
+                <p class="truncate text-xs font-semibold text-ink-800">
+                  {byId.get(description.id)?.name ?? ''}
+                </p>
+                <p class="mt-0.5 line-clamp-3 text-xs leading-relaxed text-ink-600">
+                  {description.text}
+                </p>
+              </div>
+            {/if}
+          </div>
         </section>
       </div>
     </div>
@@ -713,6 +775,7 @@
       name={entry.label}
       pictures={entry.card.pictures}
       start={open.index}
+      description={zoomText}
       url={(name) => service.pictureUrl(name)}
       onChoose={() => {
         zoom = null
