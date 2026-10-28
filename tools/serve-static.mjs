@@ -7,6 +7,10 @@
  *   node tools/serve-static.mjs dist-tmpl 4175
  *   node tools/serve-static.mjs dist-font 4176
  *   node tools/serve-static.mjs dist-img 4177
+ * With `--pages` it serves a site of pages as Cloudflare Pages does: `/a` from `a.html`, `/a/`
+ * from `a/index.html`, a missing page from the nearest `404.html` (the style site,
+ * docs/spec/styles-site.md):
+ *   node tools/serve-static.mjs dist-styles 4263 --pages
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -14,7 +18,8 @@ import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
 import { headersForPath, staticHeadersFile } from '../apps/web/config/static-headers.ts'
 
-const [directory = 'dist-tmpl', port = '4175'] = process.argv.slice(2)
+const pages = process.argv.includes('--pages')
+const [directory = 'dist-tmpl', port = '4175'] = process.argv.slice(2).filter((a) => a !== '--pages')
 const root = resolve(directory)
 const rules = staticHeadersFile(resolve(root, '_headers'))
 const types = {
@@ -25,14 +30,33 @@ const types = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+}
+const isFile = (path) => existsSync(path) && statSync(path).isFile()
+
+/** the file a page path is served from, as Cloudflare Pages finds it */
+function pageFile(pathname) {
+  const file = resolve(root, `.${pathname}`)
+  if (isFile(file)) return { file, status: 200 }
+  for (const candidate of [`${file}.html`, resolve(file, 'index.html')])
+    if (isFile(candidate)) return { file: candidate, status: 200 }
+  // the nearest 404.html up the path
+  for (let dir = resolve(file, '..'); dir.startsWith(root); dir = resolve(dir, '..')) {
+    if (isFile(resolve(dir, '404.html'))) return { file: resolve(dir, '404.html'), status: 404 }
+    if (dir === root) break
+  }
+  return { file, status: 404 }
 }
 
 createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)
-  const file = resolve(root, `.${pathname}`)
+  const found = pages ? pageFile(pathname) : { file: resolve(root, `.${pathname}`), status: 200 }
+  const file = found.file
   for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
     response.setHeader(name, value)
-  if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) {
+  if (!file.startsWith(root + sep) || !isFile(file)) {
     response.writeHead(404).end()
     return
   }
@@ -42,5 +66,5 @@ createServer((request, response) => {
   response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
   response.setHeader('Content-Length', body.length)
   if (request.headers['if-none-match'] === etag) response.writeHead(304).end()
-  else response.writeHead(200).end(request.method === 'HEAD' ? undefined : body)
+  else response.writeHead(found.status).end(request.method === 'HEAD' ? undefined : body)
 }).listen(Number(port), '127.0.0.1', () => console.log(`${root} on http://127.0.0.1:${port}`))
