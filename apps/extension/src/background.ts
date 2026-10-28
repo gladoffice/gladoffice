@@ -64,7 +64,7 @@ interface Session {
 }
 
 /** Which state a native port's closing leaves the host in, from the browser's words. */
-export function classifyClose(error: string | undefined): {
+function classifyClose(error: string | undefined): {
   host: HostState
   detail?: string
 } {

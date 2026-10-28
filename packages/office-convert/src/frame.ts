@@ -29,7 +29,7 @@ export interface ConverterFrame {
  * No word from a job in this long and it is given up. It counts from the job's last
  * progress report, so a slow first download (about 25 MB compressed) never runs out.
  */
-export const QUIET_MS = 180_000
+const QUIET_MS = 180_000
 /** A frame with no work for this long is dropped, and its memory with it. */
 export const IDLE_MS = 600_000
 

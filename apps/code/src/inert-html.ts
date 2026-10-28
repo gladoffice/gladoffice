@@ -11,7 +11,7 @@ export interface InertHtml {
   removed: boolean
 }
 
-export interface InertOptions {
+interface InertOptions {
   /** a whole page (html, head, body) rather than a fragment */
   wholeDocument?: boolean
   addTags?: string[]

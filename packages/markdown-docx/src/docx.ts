@@ -29,7 +29,7 @@ import { isDiagramLang, type DiagramLang, type DiagramRenderer } from './diagram
 /** Resolve an authored image src to embeddable bytes; null → fall back to alt text */
 export type ImageLoader = (src: string) => Promise<NewImage | null>
 
-export interface DocxMapping {
+interface DocxMapping {
   blocks: SaveBlock[]
   options: SaveOptions
 }
