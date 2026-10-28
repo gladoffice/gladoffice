@@ -13,7 +13,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Not started
 
 - [ ] Agent connector: `gladoffice setup` and `setup --remove` (native host, MCP entries, skill, command shim; precedence desktop > standalone > npm; JSON report) (2026-10-28) — spec: docs/spec/agent-connector.md#setup
-- [ ] Agent connector: standalone build without Node (`build:connector`, Node SEA), executable started directly by the browser as `bridge-host`, installers `.msi`/`.pkg`/`.deb`/`.tar.gz` + `install.sh` running setup, CI per target (2026-10-28) — spec: docs/spec/agent-connector.md#standalone-connector
+- [ ] Agent connector, Alpha install by command: `install.sh` (curl | bash) and `install.ps1` as GitHub Releases assets, checking Node ≥ 22.12 then running `npx -y gladoffice@<version> setup`; no standalone build, installers or signing in Alpha (owner, 2026-10-28) — spec: docs/spec/agent-connector.md#alpha-scope
 - [ ] Agent connector: download page `gladoffice.com/connector` in every page language (translations: Sol) (2026-10-28) — spec: docs/spec/site-pages.md#connector-page
 - [ ] Agent connector: extension popup detects a missing, refusing or outdated connector and offers the download and `npx gladoffice setup`; update `apps/extension/STORE.md` (still says `npx gladoffice mcp install`); new popup strings to Sol (2026-10-28) — spec: docs/spec/agent-connector.md#browser-path-install-flow
 - [ ] Agent connector: open-file rule: `open_check`/`open_status` in the protocol, page bridge answer, extension fan-out, relay and desktop endpoint, `path` on `file_open`/`document_mark_saved`, refusal `file_open_in_app` in the CLI writer, `open_in_app_unsaved` on reads (2026-10-28) — spec: docs/spec/agent-connector.md#open-files
@@ -30,7 +30,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
-- [ ] Decide: code signing for the connector installers (Apple Developer ID and notarization, Windows Authenticode) (2026-10-28) — spec: docs/spec/agent-connector.md#standalone-connector
 - [ ] Publish the `gladoffice` npm package under the `alpha` dist-tag, needed for `npx gladoffice setup` (2026-10-28) — spec: docs/spec/architecture.md#releases-and-version-numbers
 - [ ] Listen to classical batch 2 (87 ready encodings now imported; owner verdicts can follow, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (144 ready encodings now imported; owner verdicts can follow; 3 cross-checked OMR pieces still excluded pending listening) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
