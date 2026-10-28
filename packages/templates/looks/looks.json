@@ -19,6 +19,7 @@
 {"id":"full-bleed","group":"layout","en":"Full bleed","zh":"满版"},
 {"id":"galaxy-brain","group":"format","en":"Galaxy-brain levels","zh":"大脑进化梗图"},
 {"id":"geometric","group":"visual","en":"Geometric","zh":"几何"},
+{"id":"hand-drawn","group":"visual","en":"Hand-drawn","zh":"手绘"},
 {"id":"horizon-layout","group":"layout","en":"Horizon line","zh":"地平线构图"},
 {"id":"iceberg-chart","group":"format","en":"Iceberg chart","zh":"冰山图"},
 {"id":"illustration","group":"medium","en":"Illustration","zh":"插画"},

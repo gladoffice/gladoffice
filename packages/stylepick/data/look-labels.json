@@ -2538,6 +2538,154 @@
     ],
     "zh": "几何"
   },
+  "hand-drawn": {
+    "ar": [
+      "تصميم مرسوم باليد",
+      "خط اليد",
+      "دفتر رسم",
+      "صفحة دفتر"
+    ],
+    "bn": [
+      "হাতে আঁকা নকশা",
+      "হাতের লেখা",
+      "স্কেচবুক",
+      "খাতার পাতা"
+    ],
+    "cs": [
+      "Ručně kreslený vzhled",
+      "ručně psané",
+      "skicák",
+      "stránka ze sešitu"
+    ],
+    "de": [
+      "Handgezeichnet",
+      "handschrift",
+      "skizzenbuch",
+      "notizbuchstil"
+    ],
+    "el": [
+      "Σχεδιασμένο στο χέρι",
+      "χειρόγραφες σημειώσεις",
+      "μπλοκ σκίτσων",
+      "σελίδα τετραδίου"
+    ],
+    "en": "Hand-drawn",
+    "es": [
+      "Dibujado a mano",
+      "apuntes manuscritos",
+      "cuaderno de bocetos",
+      "estilo cuaderno"
+    ],
+    "fa": [
+      "طراحی دستی",
+      "دست‌نویس",
+      "دفتر طراحی",
+      "کاغذ خط‌دار"
+    ],
+    "fr": [
+      "Dessiné à la main",
+      "écriture manuscrite",
+      "carnet de croquis",
+      "page de cahier"
+    ],
+    "he": [
+      "עיצוב מצויר ביד",
+      "כתב יד",
+      "מחברת סקיצות",
+      "דף מחברת"
+    ],
+    "hi": [
+      "हाथ से बना डिज़ाइन",
+      "हस्तलिखित नोट्स",
+      "स्केचबुक",
+      "कॉपी का पन्ना"
+    ],
+    "id": [
+      "Digambar dengan tangan",
+      "tulisan tangan",
+      "buku sketsa",
+      "halaman buku catatan"
+    ],
+    "it": [
+      "Disegnato a mano",
+      "scrittura a mano",
+      "taccuino da disegno",
+      "stile quaderno"
+    ],
+    "ja": [
+      "手書き風",
+      "手描き",
+      "ノート風",
+      "スケッチブック"
+    ],
+    "ko": [
+      "손그림 스타일",
+      "손글씨",
+      "스케치북",
+      "노트 꾸미기"
+    ],
+    "ms": [
+      "Gaya lukisan tangan",
+      "tulisan tangan",
+      "buku lakaran",
+      "kertas bergaris"
+    ],
+    "nl": [
+      "Handgetekend",
+      "handschrift",
+      "schetsboek",
+      "notitieboek"
+    ],
+    "pl": [
+      "Rysowany odręcznie",
+      "pismo odręczne",
+      "szkicownik",
+      "kartka z zeszytu"
+    ],
+    "pt": [
+      "Desenhado à mão",
+      "letra manuscrita",
+      "caderno de esboços",
+      "página de caderno"
+    ],
+    "ru": [
+      "Дизайн от руки",
+      "рукописные заметки",
+      "скетчбук",
+      "тетрадный лист"
+    ],
+    "sv": [
+      "Handritad stil",
+      "handskrift",
+      "skissbok",
+      "anteckningsbok"
+    ],
+    "th": [
+      "สไตล์วาดมือ",
+      "ลายมือ",
+      "สมุดสเก็ตช์",
+      "สมุดบันทึก"
+    ],
+    "tr": [
+      "El çizimi",
+      "el yazısı",
+      "eskiz defteri",
+      "defter sayfası"
+    ],
+    "uk": [
+      "Мальований від руки",
+      "рукописні нотатки",
+      "скетчбук",
+      "сторінка зошита"
+    ],
+    "vi": [
+      "Phong cách vẽ tay",
+      "chữ viết tay",
+      "sổ phác thảo",
+      "trang vở"
+    ],
+    "zh": "手绘"
+  },
   "horizon-layout": {
     "ar": [
       "خط الأفق"
