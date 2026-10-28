@@ -1,0 +1,371 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Agent connector: how the user's own AI harness reaches GladOffice
+
+The user's own AI harness (Claude Code, Codex, Cursor, Gemini CLI, any MCP client)
+works with GladOffice in two ways (owner decision, 2026-10-28):
+
+- **Browser path:** in the GladOffice tab the user has open, through the browser
+  extension ([browser-bridge.md](browser-bridge.md)).
+- **Desktop path:** in the desktop app's window, through the app's own endpoint
+  ([browser-bridge.md](browser-bridge.md#desktop-endpoint)), and on files on disk when
+  no app runs.
+
+Both need one local program, the **agent connector**: the MCP server, the `live`
+commands, the file tools and the `bridge-host` native-messaging relay. Today it is the
+code in `packages/cli`. The `gladoffice` command line as a product of its own is
+optional; the connector is what users must be able to install. Target: ready for the
+Alpha release; the desktop app is not in the Alpha release, but its connector part is
+prepared with it ([Alpha scope](#alpha-scope)).
+
+## Why a local program
+
+- **Harnesses start or call MCP servers locally.** An MCP client talks to a server it
+  starts as a local process (stdio) or to an address it is given (HTTP). Neither a web
+  page nor a browser extension can be that process, and neither can listen on a port:
+  browsers give pages and extensions no server sockets.
+- **The browser side needs a native host.** The only way from an extension to a local
+  program is native messaging, and the browser starts only a host program named by a
+  host manifest at a fixed place on disk (a file per browser; on Windows a registry key
+  as well). An extension cannot write that file, so something installed on the computer
+  must ([browser-bridge.md](browser-bridge.md#native-host-registration)).
+- **The desktop app is a local program already**, so on the desktop path the app carries
+  the connector itself and nothing else is installed.
+
+So the browser path always needs one installation step outside the browser store, and
+the work below makes that step one download (or one command) and one click.
+
+## One connector, three packagings
+
+The same code (`packages/cli`, one esbuild bundle) ships three ways. They differ only in
+how they are installed and started; their commands, MCP tools, protocol and files
+(`GLADOFFICE_HOME`, the endpoint directory) are the same.
+
+| Packaging                | For                                   | Needs Node | The connector's program                                                               |
+| ------------------------ | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
+| Desktop app (sidecar)    | Desktop users                         | No         | `gladoffice-connector` inside the app bundle (a Tauri `externalBin`)                  |
+| Standalone connector     | Browser users without the desktop app | No         | `gladoffice` from the "GladOffice connector" installer, one self-contained executable |
+| npm package `gladoffice` | Developers                            | Node 22+   | `npx gladoffice` or a global install (today's CLI)                                    |
+
+- **Same version, same code.** The sidecar and the standalone executable are built from
+  the npm package's bundle at the same commit and carry its version
+  ([architecture.md](architecture.md#releases-and-version-numbers)); the bridge protocol
+  version (v1) is what must match between a connector and a page.
+- **One copy is enough.** When the desktop app is installed, its setup registers the
+  sidecar as the native host as well, so the browser extension uses the desktop app's
+  connector; the standalone connector is not needed beside it.
+- **Precedence.** Each MCP entry and each browser's native host names one program. Setup
+  ranks the packagings desktop app, then standalone, then npm. Setup from a lower one
+  leaves an entry that names a higher one in place, as long as that program still exists,
+  and reports it as `kept` with the program's path; `--force` replaces it. An entry that
+  names a program that no longer exists (an uninstalled app) is replaced. Any GladOffice
+  program counts as ours (`isGladOfficeLauncher` learns `gladoffice-connector` and the
+  standalone path), so nothing of another vendor is ever replaced without `--force`
+  ([ai.md](ai.md#outside-agents-cli-and-mcp), `mcp install`).
+- **Absolute paths.** MCP entries and native host manifests name the program by its
+  absolute path, so which `gladoffice` comes first on `PATH` never decides what a harness
+  or a browser starts.
+
+### Standalone connector
+
+- **Build** (`bun run --filter gladoffice build:connector`): the npm bundle plus its
+  runtime assets (PDFium and spreadsheet WASM, the skill, the design catalog, the music
+  models and font) and jsdom, packed into one executable per target with Node's
+  single-executable applications (SEA: `node --experimental-sea-config`, assets read with
+  `sea.getAsset`). If a dependency cannot run from a SEA, the equivalent is a folder
+  with a pinned Node binary, the bundle and a launcher, installed the same way. Bun's
+  `--compile` is not used: the CLI is tested on Node.
+- **Targets:** Linux x64 and arm64, macOS arm64 and x64, Windows x64.
+- **Installers.** Windows: a per-user `.msi` (no administrator rights). macOS: a `.pkg`
+  installing for the current user. Linux: a `.deb` and a `.tar.gz` with `install.sh`
+  (user-local, into `~/.local/lib/gladoffice-connector` with `~/.local/bin/gladoffice`).
+  Each puts `gladoffice` on the user's `PATH`, runs `gladoffice setup` as its last step
+  and shows its report; each uninstaller (and `install.sh --uninstall`) runs
+  `gladoffice setup --remove` first. Versions use the numeric mapping (Alpha `0.1.x`).
+- **Where users get it:** the site page `gladoffice.com/connector`
+  ([site-pages.md](site-pages.md#connector-page)) with one download per system and the
+  developer line `npx gladoffice setup`. The files
+  themselves are release files; where they are hosted and how they are signed are owner
+  decisions (TODO.md).
+- **Size.** About the size of a Node binary plus the bundle (roughly 100 MB unpacked);
+  the installers are compressed.
+
+### Desktop app
+
+- `apps/desktop` bundles the standalone executable as the sidecar
+  `gladoffice-connector` (Tauri `bundle.externalBin`, built by the same
+  `build:connector` step before `tauri build`). It is never started at app launch.
+- **The app's binary forwards connector commands.** `GladOffice --connector <args…>`
+  runs the sidecar with those arguments, passes stdin, stdout and stderr through and
+  exits with its code, without opening a window or taking the single-instance lock;
+  `GladOffice --mcp` is `--connector mcp`. Launch-file handling never sees these
+  arguments ([desktop-file-access.md](desktop-file-access.md#launch-files)).
+- MCP entries written from the app name the sidecar directly
+  (`{ command: "<sidecar path>", args: ["mcp"] }`), not the forwarder, so an MCP server
+  never starts the app.
+- On macOS and Windows the app puts no command on `PATH` by itself; its setup writes a
+  `gladoffice` shim (`~/.local/bin/gladoffice` on macOS;
+  `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd` added to the user's `Path` on Windows)
+  only when no other `gladoffice` is on `PATH`, so the skill's commands work there too.
+  On Linux the `.deb`'s `/usr/bin/gladoffice` is the app itself, which forwards
+  `gladoffice --connector …`; the shim is written to `~/.local/bin/gladoffice` under
+  the same condition.
+
+### Native host: the program the browser starts
+
+A packaged connector (sidecar or standalone) is started by the browser directly: its
+host manifest's `path` is the executable itself, with no launcher script. Started with
+the browser's own arguments (one `chrome-extension://…/` origin, optionally followed by
+`--parent-window=…`; or Firefox's manifest path and add-on id), it runs `bridge-host`.
+The npm package keeps the launcher script, which names Node and the bundle
+([browser-bridge.md](browser-bridge.md#native-host-registration)).
+
+## Setup
+
+`gladoffice setup` connects this computer's harnesses and browsers to this connector in
+one step. The standalone installers and the desktop app's **Connect AI agents** run
+exactly this command.
+
+1. **Browsers.** Register the native host for every supported browser found (the
+   detection and paths of [Native host registration](browser-bridge.md#native-host-registration)).
+2. **Harnesses.** Register the MCP server with every harness found: what
+   `mcp install all` does today, with this connector's program as the command.
+3. **Skill.** Install the `gladoffice` skill into every harness that reads skills: what
+   `skill install all` does today.
+4. **Command.** Write the `gladoffice` shim where a packaging asks for one (above).
+
+- **Idempotent.** A second run changes nothing and says so per item (`unchanged`). It
+  updates what an older GladOffice install wrote (`updated`) and follows the precedence
+  above (`kept`).
+- **Nothing outside GladOffice's own entries.** A config file setup cannot parse is left
+  alone and its snippet is reported (`manual`), as `mcp install` does today; another
+  vendor's `gladoffice` entry is `occupied` and kept without `--force`. One item that
+  fails does not stop the others: setup reports every item and exits 1 if any failed.
+- **`gladoffice setup --remove`** undoes it: the MCP entries and the skill this
+  connector wrote, the native host registrations that name this connector's program and
+  its shim. An entry that names another GladOffice program (a desktop app installed
+  beside the npm package) stays, so removing one packaging never disconnects another.
+- **Report.** Text by default; `--json` gives the CLI's envelope with `detail.browsers`,
+  `detail.agents`, `detail.skills` and `detail.command`, each item
+  `{ id, label, status, path?, program?, snippet? }` with `status` one of `registered`,
+  `updated`, `unchanged`, `kept`, `occupied`, `manual`, `absent` (nothing found),
+  `removed` or `failed`. The installers and the desktop app show this report.
+- `mcp install`, `mcp uninstall` and `skill install` keep working on their own; setup is
+  built from them, not beside them.
+- **MCP.** Setup is not an MCP tool: a harness should not register itself.
+
+## Browser path: install flow
+
+1. The user installs the GladOffice extension from the Chrome Web Store, Edge Add-ons
+   or Firefox Add-ons ([browser-bridge.md](browser-bridge.md#extension-w2c), Store
+   checklist).
+2. **The popup finds the connector missing** (its native-host probe answers `missing`)
+   and says what to do: **Download the GladOffice connector** opens
+   `https://gladoffice.com/connector` in a new tab; for developers it shows
+   `npx gladoffice setup` with Copy; **Try again** probes again. With the desktop app
+   installed and set up, the probe finds its connector and nothing is asked. A connector
+   that refuses this extension (`forbidden`) or speaks another protocol version
+   (`bye { reason: 'unsupported-version' }`) gets "Update the GladOffice connector"
+   with the same download and command. The command is never inside a translated string.
+3. The user runs the installer (or the command). Its last step is `gladoffice setup`:
+   the browsers, the harnesses and the skill are registered at once. The popup's Try
+   again, or the next focus of a GladOffice tab, then connects.
+4. The harness, asked to work in the open document, calls `live_pages` and
+   `live_connect` (or `gladoffice live …`).
+5. The page asks the user once per page load to allow the harness (existing:
+   [browser-bridge.md](browser-bridge.md#sessions-and-pages), Approval).
+
+A harness started before setup sees the MCP server only after it restarts; the
+installer's report says so.
+
+## Desktop path: install flow
+
+1. The user installs the desktop app.
+2. **Connect AI agents** (desktop build only) runs `gladoffice-connector setup` and
+   shows its report; **Disconnect AI agents** runs `setup --remove`. GladOffice has no
+   settings page ([shell.md](shell.md)), so it is a section of the AI settings dialog,
+   which the top bar always offers. Every registration names the app's own sidecar, so
+   the harnesses, the skill and the browser extension all use the app's connector. This
+   is a connector setting, not an in-app AI control: it is shown whether or not an AI
+   provider is configured, since the harness brings its own model.
+3. **With the app running**, the harness's live tools work in the app's window (its
+   endpoint, `app: "desktop"`); the user allows the harness once per page load as in a
+   browser.
+4. **Without the app**, the MCP server still starts (the sidecar is a program of its
+   own) and the file tools work headless on files on disk; `live_pages` lists no
+   endpoint, and the skill tells the agent to work on the file or ask the user to open
+   GladOffice.
+
+## Open files
+
+An agent may edit a file on disk that the user has open in the desktop app or in a
+browser tab. Writing it behind the app's back loses work either way: the app's next
+save overwrites the agent's edit, or the agent's write hides unsaved changes in the
+tab. The rule:
+
+- **Writes to an open file are refused.** Before the connector writes a path (every
+  write goes through the CLI's atomic writer in `fs.ts`: `*_apply` in place or to
+  `--out`, `create`, `convert`, `merge`, `render` and `music_render` outputs,
+  `deck_build`, `text_apply`, `live save` and `live export` to a path), it asks every
+  running endpoint whether that path is open. If any tab has it open, nothing is
+  written and the command fails with error `file_open_in_app`,
+  `detail: { path, app, pid, pageId, tabId, title, dirty }`, and a message that names
+  the way out: work in the open document with the live tools (`live_connect` with that
+  `app` and `pageId`, then `live_tab_inspect` and `live_tab_execute` on that tab; on the
+  command line `gladoffice live inspect <tab>` and `live run`), or ask the user to close
+  the tab and try again. Exit code 1, as for other refusals.
+- **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
+  tab itself has open; another tab with the same path open refuses it.
+- **Routing edits into the open document automatically is not done.** File ops and the
+  editors' live tools are close but not the same catalog, a connection asks the user
+  first (an approval prompt in the middle of a file tool would surprise them), and the
+  agent can do it itself with one `live_connect`. The refusal tells it how.
+- **Reads are allowed.** Read tools read the file on disk; when that file is open with
+  unsaved changes, the answer adds the warning `open_in_app_unsaved` (the disk copy is
+  older than what the user sees; read the tab with `live_tab_inspect` instead).
+- **Asking an endpoint** (`open_check`, [browser-bridge.md](browser-bridge.md#protocol-v1)):
+  the connector lists the endpoints (no endpoint, no question), sends
+  `open_check { id, path }` to each, without `hello` and so without asking the user,
+  and waits at most one second for `open_status { id, open: [{ pageId, tabId, title,
+dirty }] }`. An endpoint that does not answer in time counts as not having the file
+  open, with the warning `open_check_unanswered` naming it. The answer reveals only
+  whether a path the caller already knows is open: no other paths cross.
+- **Who knows a path.** The desktop app knows the path of every file it opened or saved
+  (its file handles hold the path). A browser tab knows a path only when the connector
+  gave it one: `live open` sends the file's real path with its bytes and `live save`
+  with `document_mark_saved` (the bridge-only `path` property of `file_open` and
+  `document_mark_saved`, [agent-rpc.md](agent-rpc.md#tools)); the tab keeps it while it
+  is open. A file the user opened in the browser with the file picker has no path the
+  page can see, so it is not protected; the skill says so.
+- **Comparing paths.** The connector sends the real path (`realpath`; for a file not
+  yet written, its directory's real path and the name). The page stores real paths
+  (the desktop's pickers and launch files canonicalize them; `live open` and `live save`
+  send them). The page compares exactly, ignoring case on Windows and macOS.
+- **Who answers.** The page answers `open_check` itself from its tabs (the page bridge
+  answers it before any welcome; it reads nothing but the tabs' paths). The extension
+  background sends it to every GladOffice tab and answers with the open ones once all
+  have answered or after 500 ms; the desktop endpoint passes it to its page like other
+  client messages. `bridge-host` and the desktop endpoint accept `open_check` from
+  socket clients.
+- **The desktop's own file grants are unchanged:** a path from `open_check` or from the
+  bridge never becomes a grant ([desktop-file-access.md](desktop-file-access.md)).
+
+### The skill
+
+The skill (`skills/gladoffice/SKILL.md`, bundled with the connector) says, in its
+Working in the open app section and its error table:
+
+- install with `gladoffice setup` (or the connector from `gladoffice.com/connector`),
+  not `mcp install`;
+- before editing a file the user may have open, check `live_pages` / `gladoffice live
+status`; on `file_open_in_app`, connect and edit the tab with the live tools, then
+  save with `live save` to the same path, or ask the user to close the tab;
+- on `open_in_app_unsaved`, read the tab, not the file;
+- files the user opened in the browser by hand are not detected: when the user says a
+  file is open in GladOffice, use the live tools.
+
+Every command, op, MCP tool and error code the skill names exists
+(`the skill names only commands, ops, MCP tools and error codes that exist`, in
+`packages/cli/tests/skill-names.test.ts`, following `mcp-wording.test.ts`). It is the
+reverse of the existing check that every command appears in the skill
+(`help-sync.test.ts`).
+
+## Alpha scope
+
+New work for the Alpha release (each a TODO.md line):
+
+1. **`gladoffice setup` and `setup --remove`** in `packages/cli`, built from
+   `mcp install`, `skill install` and the native host registration, with the precedence
+   rules and the report above.
+2. **Standalone connector build and installers:** `build:connector` (SEA), the native
+   host started without a launcher script, the `.msi`, `.pkg`, `.deb` and `.tar.gz`
+   with `install.sh`, in CI for every target.
+3. **The download page** `gladoffice.com/connector` (a site page, in every page
+   language).
+4. **Extension popup** detection and guidance (missing, forbidden, outdated; download
+   and command). New popup strings, and the site page, go to the Sol translator.
+5. **Open files:** `open_check` / `open_status` in the protocol package, the page
+   bridge's answer, the extension's fan-out, the relay and the desktop endpoint
+   accepting it, `path` on `file_open` and `document_mark_saved`, and the check in the
+   CLI's writer.
+6. **Skill update** and the skill-names test.
+7. **Desktop preparation:** the sidecar, `--connector` / `--mcp` forwarding, Connect
+   AI agents in the AI settings dialog (strings to the Sol translator). Released with the desktop app.
+
+Not new: the MCP server, `live` commands, `bridge-host`, `mcp install`, `skill install`,
+the extension and the desktop endpoint exist
+([browser-bridge.md](browser-bridge.md), [ai.md](ai.md#outside-agents-cli-and-mcp)).
+
+## Acceptance
+
+Setup (`packages/cli/tests/setup.test.ts`, a temporary home with fake agents and
+browsers):
+
+- `setup registers the native host, the MCP server and the skill for everything found`
+- `setup run twice reports unchanged and writes nothing`
+- `setup updates entries an older GladOffice install wrote`
+- `setup keeps an entry of a higher packaging whose program exists`
+- `setup replaces an entry whose program no longer exists`
+- `setup leaves another vendor's entry and an unparsable config alone and reports them`
+- `setup reports every item and exits 1 when one fails`
+- `setup remove takes away only what this connector wrote`
+- `setup remove keeps the desktop app's registrations when run from the npm package`
+- `setup json lists browsers, agents, skills and the command with their status`
+- `isGladOfficeLauncher recognizes the desktop sidecar and the standalone connector`
+
+Standalone connector (`packages/cli/tests/connector-build.test.ts`, and CI per target):
+
+- `the connector executable runs without Node on the path`
+- `the connector executable answers the MCP tool list and reads a docx`
+- `the connector started with a browser's arguments runs bridge-host`
+- `a packaged connector's host manifest names the executable, with no launcher script`
+- `the connector's version is the npm package's`
+- Installers (CI, Linux in a container, macOS and Windows runners):
+  `the installer puts gladoffice on the path and runs setup`, `the uninstaller runs setup
+remove and leaves no files`
+
+Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
+`packages/bridge-protocol/tests/`; `apps/web/tests/page-bridge.test.ts`;
+`apps/extension/tests/`; `cargo test` in `apps/desktop/src-tauri`):
+
+- `a write to a file open in the app is refused with file_open_in_app and writes nothing`
+- `the refusal names the endpoint, the page and the tab and the live tools to use`
+- `live save may write the path its own tab has open but not one another tab has open`
+- `a read of a file open with unsaved changes warns open_in_app_unsaved`
+- `with no endpoint running the writer asks nothing`
+- `an endpoint that does not answer in time counts as closed with a warning`
+- `paths are compared by their real path, ignoring case on Windows and macOS`
+- `bridge protocol accepts open_check and open_status`
+- `page bridge answers open_check without a welcome and reveals only that path`
+- `live open and live save give the tab its real path`
+- `extension asks every GladOffice tab and answers with the open ones`
+- `bridge host and the desktop endpoint accept open_check from socket clients`
+  (`the_router_passes_open_check_to_the_page_without_a_hello` in Rust)
+- MCP: `an MCP apply on a file open in the app answers file_open_in_app with the live
+tools to call`
+
+Skill (`packages/cli/tests/skill-names.test.ts`):
+
+- `the skill names only commands, ops, MCP tools and error codes that exist`
+- `the skill tells the agent to run setup and what to do with file_open_in_app`
+
+Extension (`apps/extension/tests/`, `e2e/web/browser-bridge.spec.ts`):
+
+- `the popup offers the connector download and the setup command when the host is missing`
+- `the popup asks to update the connector when it refuses the extension or the version`
+- `the popup download opens the connector page in a new tab`
+- E2E: `the popup shows how to install a missing connector` (replaces `the popup shows how
+to install a missing native host`)
+
+Site page (`apps/web/tests/site-pages.test.ts`):
+
+- `the connector page lists a download per system and the setup command`
+- `the connector page links open in a new tab`
+
+Desktop (`cargo test` in `apps/desktop/src-tauri`; `apps/web/tests/`):
+
+- `connector_arguments_forward_to_the_sidecar_without_a_window`
+- `connector_arguments_never_reach_launch_files`
+- `the_bundle_lists_the_connector_sidecar`
+- `connect AI agents runs setup with the app's connector and shows its report`
+- `connect AI agents shows in the desktop build only, with or without an AI provider`
