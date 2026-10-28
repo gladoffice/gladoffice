@@ -2415,9 +2415,27 @@ function inferPage(t, page, ctx) {
   }
 
   // ── groups: repeated cards are a collection; a band of a site page is a section
+  // a role-less auto-layout row or column inside a collection is part of it: the validator
+  // counts the collection's items through it (docs/spec/auto-layout.md)
+  const layoutWrapper = (n) => !n.el.role && (n.el.autoLayout || n.el.scaleContent)
+  const insideCollection = (n) => {
+    let p = n.parent
+    while (p && layoutWrapper(p)) p = p.parent
+    return !!p && roleOf(p) === 'collection'
+  }
   for (const node of nodes) {
     if (node.el.type !== 'group') continue
-    const kids = (node.el.children ?? []).filter((c) => c.type === 'group')
+    if (layoutWrapper(node) && insideCollection(node)) continue
+    // only groups that can be items: no decoration, no other role
+    const kids = nodes
+      .filter(
+        (n) =>
+          n.parent === node &&
+          n.el.type === 'group' &&
+          n.el.deco === undefined &&
+          [undefined, 'item'].includes(roleOf(n)),
+      )
+      .map((n) => n.el)
     const sig = (g) =>
       g.children
         .map((c) => c.type)

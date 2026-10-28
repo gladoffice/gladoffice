@@ -181,6 +181,19 @@ Chromium, then `tools/zh-tw.mjs` runs.
 `model-work.json` leaves them out of the translation lists, and `jobs.mjs prepare tr`
 skips a translated template and language anyway.
 
+### Package C
+
+Series C (`C01`, `C02` …) delivers new templates like series B, for rows 1–1116 of package
+C's `remaining.json`. C02 added `reference-only/`: whole-file snapshots of 57 templates C01
+had delivered, with `looks` corrections (56) and picture-crop wrappers (2), and two Python
+patch scripts with their records in `notes/`. The importer reads neither (verify hashes
+only `files/`, `relayout/files/` and `translations/files/`), and the scripts are never run.
+When C01 and C02 are imported together the snapshots replace C01's files right after
+`copy` (`--until copy`, check each file still has C01's SHA-256 and each snapshot its
+summary.json `reference_corrections` SHA-256, copy, then run the remaining steps), which is
+what the guarded patches do to an untouched file. Once a C01 template has changed here,
+apply the patches' records by hand instead.
+
 **Template tests in the dry run.** All pass except `Home shelf candidates give every UI
 language the rotation of the full catalogue`. That failure comes from the dry run's
 duplicate templates (copies of existing ones with new ids tie in the shelf ranking), not
