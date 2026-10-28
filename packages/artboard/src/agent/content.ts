@@ -640,7 +640,8 @@ export function writeContent(
       r.unplaced.filter((u) => u.source === i).reduce((n, u) => n + u.texts.length, 0)
     const kept = new Set(
       [...listed].filter(
-        (i) => hasCollection(grouped.pages[pageOf(grouped, i)]) && lostOn(grouped, i) < lostOn(first, i),
+        (i) =>
+          hasCollection(grouped.pages[pageOf(grouped, i)]) && lostOn(grouped, i) < lostOn(first, i),
       ),
     )
     if (kept.size) {
@@ -660,7 +661,6 @@ export function writeContent(
   const split = again ? again.slides.length - slides.length : 0
   return { ...result, split, fonts: fitScriptFonts(result.pages) }
 }
-
 
 /** where the page written from slide `i` is: each page is followed by its spill page, if any */
 const pageOf = (r: Pick<KeepResult, 'unplaced'>, i: number) =>

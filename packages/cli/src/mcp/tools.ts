@@ -152,7 +152,8 @@ export const TOOLS: ToolSpec[] = [
         kind: OPS_JSON,
         typed: 'xlsx-data',
         stem: 'Sheet1',
-        description: 'rows as a 2-D array (one sheet, Sheet1), or { "sheets": [{ "name", "rows" }] }',
+        description:
+          'rows as a 2-D array (one sheet, Sheet1), or { "sheets": [{ "name", "rows" }] }',
       },
       { key: 'from', description: 'path of a .csv or .json file to build from' },
       'header',

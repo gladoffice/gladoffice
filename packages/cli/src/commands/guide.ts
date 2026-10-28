@@ -261,7 +261,10 @@ async function styleGuide(
         EXIT.usage,
         `no style "${style}" (${known.length} styles); closest: ${close.join(', ')}`,
         { closest: close },
-        { reason: 'invalid_argument', suggestion: `use one of the ids in detail.closest, such as ${close[0]}` },
+        {
+          reason: 'invalid_argument',
+          suggestion: `use one of the ids in detail.closest, such as ${close[0]}`,
+        },
       )
     }
     throw new CliError(

@@ -589,9 +589,7 @@ describe('sheet guard rails', () => {
     const r = await run(['sheet', 'apply', xlsx, '--ops', sort, '--json'])
     expect(r.json().warnings).toBeUndefined()
     expect(r.code).toBe(0)
-    expect(r.json().detail.plan).toEqual([
-      'Sort A1:F5 by E (desc), formulas moved with their rows',
-    ])
+    expect(r.json().detail.plan).toEqual(['Sort A1:F5 by E (desc), formulas moved with their rows'])
     const read = await run(['sheet', 'read', xlsx, '--range', 'A2:F5', '--json'])
     const d = read.json().detail
     expect(d.rows.map((row: unknown[]) => [row[0], row[4]])).toEqual([
@@ -636,7 +634,10 @@ describe('sheet guard rails', () => {
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('style.colour')
     // format_range's names work too, as the tool says
-    writeFileSync(cells, JSON.stringify([{ cell: 'A3', value: 2, style: { horizontalAlign: 'center' } }]))
+    writeFileSync(
+      cells,
+      JSON.stringify([{ cell: 'A3', value: 2, style: { horizontalAlign: 'center' } }]),
+    )
     expect((await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])).code).toBe(0)
     const centred = await run(['sheet', 'read', xlsx, '--range', 'A3', '--formats', '--json'])
     expect(centred.json().detail.formats.A3).toMatchObject({ horizontalAlign: 'center' })
@@ -666,7 +667,9 @@ describe('sheet guard rails', () => {
     const nested = join(dir, 'nested.json')
     writeFileSync(
       nested,
-      JSON.stringify([{ op: 'format_range', range: 'A1', format: { bold: true, fontColour: '#ff0000' } }]),
+      JSON.stringify([
+        { op: 'format_range', range: 'A1', format: { bold: true, fontColour: '#ff0000' } },
+      ]),
     )
     const n = await run(['sheet', 'apply', xlsx, '--ops', nested, '--json'])
     expect(n.code).toBe(1)

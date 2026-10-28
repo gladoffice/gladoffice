@@ -141,8 +141,26 @@ describe('content first', () => {
       rotation: 0,
       opacity: 1,
       children: [
-        createText({ id: `h-${i}`, role: 'heading', text: `Sample heading ${i}`, x: 0, y: 0, width: 520, height: 60, fontSize: 40 }),
-        createText({ id: `b-${i}`, role: 'body', text: `Sample body ${i}`, x: 0, y: 80, width: 520, height: 200, fontSize: 28 }),
+        createText({
+          id: `h-${i}`,
+          role: 'heading',
+          text: `Sample heading ${i}`,
+          x: 0,
+          y: 0,
+          width: 520,
+          height: 60,
+          fontSize: 40,
+        }),
+        createText({
+          id: `b-${i}`,
+          role: 'body',
+          text: `Sample body ${i}`,
+          x: 0,
+          y: 80,
+          width: 520,
+          height: 200,
+          fontSize: 28,
+        }),
       ],
     })
     template.pages.push({
@@ -150,9 +168,38 @@ describe('content first', () => {
       background: '#ffffff',
       role: 'agenda',
       elements: [
-        createText({ id: 'at', role: 'title', text: 'Agenda', x: 120, y: 80, width: 1680, height: 100, fontSize: 72 }),
-        createText({ id: 'ab', role: 'body', text: 'Sample intro', x: 120, y: 200, width: 1680, height: 60, fontSize: 32 }),
-        { id: 'col', type: 'group', role: 'collection', x: 120, y: 400, width: 1720, height: 300, rotation: 0, opacity: 1, children: [0, 1, 2].map(item) },
+        createText({
+          id: 'at',
+          role: 'title',
+          text: 'Agenda',
+          x: 120,
+          y: 80,
+          width: 1680,
+          height: 100,
+          fontSize: 72,
+        }),
+        createText({
+          id: 'ab',
+          role: 'body',
+          text: 'Sample intro',
+          x: 120,
+          y: 200,
+          width: 1680,
+          height: 60,
+          fontSize: 32,
+        }),
+        {
+          id: 'col',
+          type: 'group',
+          role: 'collection',
+          x: 120,
+          y: 400,
+          width: 1720,
+          height: 300,
+          rotation: 0,
+          opacity: 1,
+          children: [0, 1, 2].map(item),
+        },
       ],
     })
     const pages: ContentSlide[] = [
@@ -172,7 +219,13 @@ describe('content first', () => {
     expect(result.split).toBe(0)
     expect(result.pages).toHaveLength(2)
     expect(textsOf(result.pages[1]!).map((t) => t.text)).toEqual(
-      expect.arrayContaining(['Today', 'What we changed', 'Forecasts', 'Next steps', 'Two more shops']),
+      expect.arrayContaining([
+        'Today',
+        'What we changed',
+        'Forecasts',
+        'Next steps',
+        'Two more shops',
+      ]),
     )
   })
 

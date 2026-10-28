@@ -19,8 +19,7 @@ export interface SortOp {
 }
 
 export type SortWrite =
-  | { address: string; value: CellScalar }
-  | { address: string; formula: string }
+  { address: string; value: CellScalar } | { address: string; formula: string }
 
 // string literals are skipped; a ref is [sheet!]$A$1[:$B$2] or a whole-row span [sheet!]2:3
 const STRING_RE = /"(?:[^"]|"")*"/g
@@ -103,7 +102,9 @@ export function sortWithFormulas(
         column === key
           ? cell.formula
             ? keyOf(address)
-            : (cell.rawValue !== undefined ? cell.rawValue : cell.value)
+            : cell.rawValue !== undefined
+              ? cell.rawValue
+              : cell.value
           : null,
       )
     }

@@ -58,7 +58,10 @@ const OP_REJECTED: ErrorHints = {
  * edit_chart takes the chart id sheet read lists (visual-1) as well as the chart's part
  * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked.
  */
-async function resolveChartIds(rawOps: unknown[], sourcePath: string | undefined): Promise<unknown[]> {
+async function resolveChartIds(
+  rawOps: unknown[],
+  sourcePath: string | undefined,
+): Promise<unknown[]> {
   const byId = (op: unknown): op is { op: 'edit_chart'; chartPath: string } =>
     !!op &&
     typeof op === 'object' &&
@@ -77,7 +80,10 @@ async function resolveChartIds(rawOps: unknown[], sourcePath: string | undefined
       EXIT.usage,
       `ops[${index}] (edit_chart) rejected: ${message}`,
       pinned(index, 'edit_chart', message, 'target_not_found', { charts: known }),
-      { reason: 'target_not_found', suggestion: 'sheet read lists the charts under features.charts' },
+      {
+        reason: 'target_not_found',
+        suggestion: 'sheet read lists the charts under features.charts',
+      },
     )
   })
 }
@@ -272,18 +278,24 @@ export async function runWorkbookDsl(
     // convert_to_values expands into several ops that all pin the caller's index
     const expanded =
       normalized.op === 'sort_range'
-        ? await expandFormulaSort(normalized, before, adapter.getSnapshot(), imported.sheetNamesById, opts.sourcePath)
-        : normalized.op === 'convert_to_values'
-        ? await expandConvertToValues(
+        ? await expandFormulaSort(
             normalized,
             before,
             adapter.getSnapshot(),
             imported.sheetNamesById,
             opts.sourcePath,
-            convertWarnings,
-            frozen,
           )
-        : [normalized]
+        : normalized.op === 'convert_to_values'
+          ? await expandConvertToValues(
+              normalized,
+              before,
+              adapter.getSnapshot(),
+              imported.sheetNamesById,
+              opts.sourcePath,
+              convertWarnings,
+              frozen,
+            )
+          : [normalized]
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)
@@ -751,7 +763,8 @@ async function expandFormulaSort(
   }
   const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
   if (!rangeAddresses(bounds).some((address) => cells[address]?.formula)) return [op]
-  const sheetName = current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
+  const sheetName =
+    current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
   const reject = (message: string): never => {
     throw new CliError(
       EXIT.usage,
@@ -910,7 +923,15 @@ function rejectUnknownField(op: NormalizedOp, index: number): void {
   const hit = unknownOpField(fields)
   if (!hit) return
   const known = hit.known
-    .map((k) => (k === 'sheetId' ? 'sheet' : k === 'sourceSheetId' ? 'sourceSheet' : k === 'targetSheetId' ? 'targetSheet' : k))
+    .map((k) =>
+      k === 'sheetId'
+        ? 'sheet'
+        : k === 'sourceSheetId'
+          ? 'sourceSheet'
+          : k === 'targetSheetId'
+            ? 'targetSheet'
+            : k,
+    )
     .filter((k) => k !== 'op')
   const where = hit.path ? `${hit.path}.` : ''
   const guess = didYouMean(hit.field, known)

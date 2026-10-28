@@ -964,7 +964,10 @@ function checkCellFields(input: CellInput, i: number): void {
       EXIT.usage,
       `cells[${i}]: unknown field "${field}"${guess ? ` (did you mean "${where}${guess}"?)` : ''}; ${where ? 'style' : 'a cell'} takes ${known.join(', ')}`,
       undefined,
-      { reason: 'invalid_argument', suggestion: guess ? `use "${where}${guess}"` : 'use the fields listed' },
+      {
+        reason: 'invalid_argument',
+        suggestion: guess ? `use "${where}${guess}"` : 'use the fields listed',
+      },
     )
   }
   for (const key of Object.keys(input)) if (!CELL_FIELDS.includes(key)) fail(key, CELL_FIELDS)
@@ -975,7 +978,8 @@ function checkCellFields(input: CellInput, i: number): void {
   }
   if (input.style && typeof input.style === 'object') {
     const known = [...Object.keys(workbookStyleEditSchema.shape), ...FORMAT_ONLY_STYLE]
-    for (const key of Object.keys(input.style)) if (!known.includes(key)) fail(`style.${key}`, known)
+    for (const key of Object.keys(input.style))
+      if (!known.includes(key)) fail(`style.${key}`, known)
   }
 }
 
@@ -1151,7 +1155,9 @@ export function cellEditsFromInputs(inputs: CellInput[], defaultSheet: string): 
       input.type === 'text' && input.formula === undefined
         ? {
             ...cellEdit(input.sheet ?? defaultSheet, coords.row, coords.column, null, input.style),
-            cell: { value: input.value === undefined || input.value === null ? null : String(input.value) },
+            cell: {
+              value: input.value === undefined || input.value === null ? null : String(input.value),
+            },
           }
         : cellEdit(input.sheet ?? defaultSheet, coords.row, coords.column, raw, input.style)
     return styleOnly ? { ...edit, writeValue: false } : edit
@@ -1300,7 +1306,11 @@ export async function writeWorkbook(
     const uncached = a1(evaluated.uncached)
     const unparsed = a1(evaluated.unparsed)
     // a formula this batch wrote that points at a missing sheet or cell
-    const written = new Set(edits.filter((e) => e.cell.formula).map((e) => cellKey({ sheetName: e.sheetName, row: e.row, column: e.column })))
+    const written = new Set(
+      edits
+        .filter((e) => e.cell.formula)
+        .map((e) => cellKey({ sheetName: e.sheetName, row: e.row, column: e.column })),
+    )
     const broken = evaluated.refErrors
       .filter((c) => written.has(cellKey(c)))
       .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
@@ -1452,7 +1462,8 @@ async function evaluateFormulas(
             return { row: cell.row, column: cell.column, value: null }
           }
           if (cell.isError) {
-            if (cell.formatted === '#REF!') refErrors.push({ sheetName: sheet, row: cell.row, column: cell.column })
+            if (cell.formatted === '#REF!')
+              refErrors.push({ sheetName: sheet, row: cell.row, column: cell.column })
             return { row: cell.row, column: cell.column, value: { error: cell.formatted } }
           }
           return {

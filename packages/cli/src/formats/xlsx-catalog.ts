@@ -244,7 +244,10 @@ export function sheetGuideText(group?: string): string {
 let rawSchemas: Map<string, JsonSchema> | undefined
 
 /** The fields an object of this schema may have, or undefined when it is not a closed object. */
-function knownFields(schema: JsonSchema, value: Record<string, unknown>): Map<string, JsonSchema> | undefined {
+function knownFields(
+  schema: JsonSchema,
+  value: Record<string, unknown>,
+): Map<string, JsonSchema> | undefined {
   const variants = schema.anyOf ?? schema.oneOf
   if (variants) {
     const objects = variants.filter((v) => v.properties)
@@ -263,7 +266,10 @@ function knownFields(schema: JsonSchema, value: Record<string, unknown>): Map<st
     }
     return exact.length === 1 ? out : new Map([...out].map(([k]) => [k, {}]))
   }
-  if (!schema.properties || (schema.additionalProperties !== undefined && schema.additionalProperties !== false)) {
+  if (
+    !schema.properties ||
+    (schema.additionalProperties !== undefined && schema.additionalProperties !== false)
+  ) {
     return undefined
   }
   return new Map(Object.entries(schema.properties))

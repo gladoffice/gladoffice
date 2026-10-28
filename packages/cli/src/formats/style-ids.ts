@@ -7,7 +7,7 @@ import { join } from 'node:path'
 /** every style id with an English brief in the data folder (`<hash>/brief/en/NN.json`); empty when it has none */
 export function styleIds(data: string): string[] {
   const ids = new Set<string>()
-  let buckets: string[] = []
+  let buckets: string[]
   try {
     buckets = readdirSync(data).map((d) => join(data, d, 'brief', 'en'))
   } catch {

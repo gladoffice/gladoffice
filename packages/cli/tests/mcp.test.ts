@@ -597,7 +597,10 @@ describe('mcp server', () => {
         title: 'Cover',
         type: 'cover',
         layout: 'cover_typography_hero',
-        elements: [text('Cover'), { type: 'shape', shape: 'rect', x: 80, y: 300, w: 300, h: 100, fill: '#00AA00' }],
+        elements: [
+          text('Cover'),
+          { type: 'shape', shape: 'rect', x: 80, y: 300, w: 300, h: 100, fill: '#00AA00' },
+        ],
       },
     })
     expect(offPalette.isError).toBe(false)

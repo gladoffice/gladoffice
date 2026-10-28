@@ -489,7 +489,11 @@ describe('staged deck folder: outline and style checks', () => {
     mkdirSync(spec)
     writeFileSync(
       join(spec, '03.json'),
-      JSON.stringify({ title: 'Thanks', layout: 'closing_cta', elements: [text('Thanks', { x: 80, y: 300, w: 600, h: 60 })] }),
+      JSON.stringify({
+        title: 'Thanks',
+        layout: 'closing_cta',
+        elements: [text('Thanks', { x: 80, y: 300, w: 600, h: 60 })],
+      }),
     )
     const r = await run(['slides', 'check', join(spec, '03.json'), '--json'])
     expect(r.json().detail.page).toBe(2)

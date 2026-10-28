@@ -44,7 +44,8 @@ afterAll(async () => {
 /** a tool call; `ok` asserts it did not fail and returns its JSON */
 async function call(name: string, args: Record<string, unknown>) {
   const r = await client.callTool({ name, arguments: args })
-  const text = (r.content as { type: string; text?: string }[]).find((c) => c.type === 'text')?.text ?? ''
+  const text =
+    (r.content as { type: string; text?: string }[]).find((c) => c.type === 'text')?.text ?? ''
   return { isError: r.isError === true, text, json: () => JSON.parse(text) }
 }
 async function ok(name: string, args: Record<string, unknown>) {
@@ -135,7 +136,10 @@ describe('Sheets over MCP', () => {
     // CSV out holds the displayed text; back in, the plain numbers are numbers again
     const csv = join(dir, 'sales.csv')
     await ok('convert', { file: xlsx, to: 'csv', out: csv })
-    const lines = readFileSync(csv, 'utf8').replace(/^﻿/, '').trim().split(/\r?\n/)
+    const lines = readFileSync(csv, 'utf8')
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split(/\r?\n/)
     expect(lines[0]).toBe('region,q1,q2,q3,total')
     expect(lines).toHaveLength(7)
     const back = join(dir, 'sales-back.xlsx')
@@ -188,7 +192,9 @@ describe('Slides over MCP', () => {
     const second = read.pages[1]
     expect(second.elements.map((e: { type: string }) => e.type)).toContain('picture')
     expect(second).toMatchObject({ transition: 'fade', hidden: true })
-    expect(second.comments).toEqual([expect.objectContaining({ author: 'Ada', text: 'Check the photo credit' })])
+    expect(second.comments).toEqual([
+      expect.objectContaining({ author: 'Ada', text: 'Check the photo credit' }),
+    ])
     expect(read.pages[0].transition).toBeUndefined()
 
     // an unknown transition kind is named as such
@@ -279,12 +285,30 @@ describe('Design over MCP', () => {
         {
           op: 'addElement',
           page: 0,
-          element: { type: 'text', id: 'title', text: 'Backen am Samstag', x: 80, y: 120, width: 900, fontSize: 72, color: '#FFFFFF' },
+          element: {
+            type: 'text',
+            id: 'title',
+            text: 'Backen am Samstag',
+            x: 80,
+            y: 120,
+            width: 900,
+            fontSize: 72,
+            color: '#FFFFFF',
+          },
         },
         {
           op: 'addElement',
           page: 0,
-          element: { type: 'text', id: 'mail', text: 'backen@kornfeld.example', x: 80, y: 1200, width: 900, fontSize: 32, color: '#FFFFFF' },
+          element: {
+            type: 'text',
+            id: 'mail',
+            text: 'backen@kornfeld.example',
+            x: 80,
+            y: 1200,
+            width: 900,
+            fontSize: 32,
+            color: '#FFFFFF',
+          },
         },
         // case counts: the address keeps its lower-case word
         { op: 'findReplace', find: 'Backen', replace: 'Bake' },
@@ -299,7 +323,8 @@ describe('Design over MCP', () => {
   }, 60_000)
 
   it('finds a template, checks it unedited, applies it and writes content into it', async () => {
-    const hits = (await ok('template_search', { query: 'bakery', kind: 'design', limit: 20 })).detail
+    const hits = (await ok('template_search', { query: 'bakery', kind: 'design', limit: 20 }))
+      .detail
     expect(JSON.stringify(hits)).toContain('poster-sauerteig-48-stunden-tl026')
 
     // an unedited library template has no contrast findings: its cards are measured as cards
@@ -324,7 +349,12 @@ describe('Design over MCP', () => {
       file: talk,
       template: 'presentation-bakery-quarter-g6231',
       pages: [
-        { role: 'title', title: 'Less waste, more bread', subtitle: 'Six months at Miller', date: 'October 2026' },
+        {
+          role: 'title',
+          title: 'Less waste, more bread',
+          subtitle: 'Six months at Miller',
+          date: 'October 2026',
+        },
         {
           role: 'agenda',
           title: 'Today',

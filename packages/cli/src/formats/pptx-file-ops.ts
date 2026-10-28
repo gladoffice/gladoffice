@@ -14,7 +14,7 @@ export const FILE_OPS: Record<string, FileOpDoc> = {
     body: [
       'Adds a picture to a slide. `bytes` is a local image file (png, jpg, gif, webp, svg; ext is',
       'taken from its name), a data URL or base64 with `ext`. `offset` is the frame in EMU (or',
-      'with in/cm/mm/pt/px suffixes); give it the picture\'s aspect, or the picture is stretched',
+      "with in/cm/mm/pt/px suffixes); give it the picture's aspect, or the picture is stretched",
       '(slides_audit reports it).',
       '',
       '```json',

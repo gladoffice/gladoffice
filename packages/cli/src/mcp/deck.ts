@@ -159,7 +159,9 @@ export const DECK_TOOLS: DeckTool[] = [
         style?: { offPalette?: unknown[] } | null
       }
       const open =
-        (d.audit?.length ?? 0) + (d.outline?.findings?.length ?? 0) + (d.style?.offPalette?.length ?? 0)
+        (d.audit?.length ?? 0) +
+        (d.outline?.findings?.length ?? 0) +
+        (d.style?.offPalette?.length ?? 0)
       const then = open
         ? `fix the ${open} finding(s) above (audit, outline, style.offPalette) and call deck_page again with index ${index}; then ${missing.length ? `page ${missing[0]}` : 'deck_build'}`
         : missing.length
