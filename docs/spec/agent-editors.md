@@ -387,7 +387,8 @@ text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, 
   prompts); `--lang` (default `en`) is the user's language. The CLI reads stylepick's data
   in a built checkout (`packages/stylepick/dist/static`) or the folder
   `GLADOFFICE_STYLEPICK_DATA` names. A style without a brief there is refused with a
-  message saying so.
+  message saying so; an id the data does not know at all is refused with the closest
+  ids it does know (`detail.closest`), not with a hint that the data is missing.
 - Acceptance (`packages/artboard/src/agent/surface-styles.test.ts`,
   `packages/cli/tests/guide-style.test.ts`, `apps/web/tests/stylepick-brief.test.ts`):
   `restyle_design with items changes them in one undo step`, `restyle_design with items is
