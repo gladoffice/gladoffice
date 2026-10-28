@@ -139,7 +139,7 @@ export function clonePageWithNewIds(page: Page): Page {
 }
 
 /** `clonePageWithNewIds`, filling `ids` with each old element id's new one */
-export function clonePageMappingIds(page: Page, ids: Map<string, string>): Page {
+function clonePageMappingIds(page: Page, ids: Map<string, string>): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = uid()
   const lines: LineElement[] = []

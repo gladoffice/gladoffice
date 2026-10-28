@@ -62,7 +62,7 @@ const right = (b: Box) => b.x + b.width
 const overlapX = (a: Box, b: Box) => Math.min(right(a), right(b)) - Math.max(a.x, b.x)
 
 /** top to bottom, then left to right (boxes that share a line read left to right) */
-export function readingOrder(a: Box, b: Box): number {
+function readingOrder(a: Box, b: Box): number {
   const line = Math.min(a.height, b.height) * 0.5
   return Math.abs(a.y - b.y) < line ? a.x - b.x : a.y - b.y
 }

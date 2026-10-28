@@ -37,7 +37,7 @@ const SLIDE_FROM: Record<string, { xp: number; yp: number }> = {
   bottom: { xp: 0, yp: 100 },
 }
 /** the clip that hides the new page before an edge sweeps in from a side */
-export const SWEEP_FROM: Record<string, [number, number, number, number]> = {
+const SWEEP_FROM: Record<string, [number, number, number, number]> = {
   left: [0, 100, 0, 0],
   right: [0, 0, 0, 100],
   top: [0, 0, 100, 0],

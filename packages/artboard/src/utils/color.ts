@@ -83,7 +83,7 @@ export const DEFAULT_SWATCHES = [
 
 // ───────────────────────────────────────────── parsing & math
 
-export interface Rgba {
+interface Rgba {
   r: number
   g: number
   b: number

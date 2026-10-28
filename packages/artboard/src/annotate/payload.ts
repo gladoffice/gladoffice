@@ -59,7 +59,7 @@ export const MAX_PINS = 20
 export const MAX_NOTE = 300
 export const MAX_COMMENT = 2000
 /** A pen stroke keeps at most this many points in the payload. */
-export const MAX_POINTS = 32
+const MAX_POINTS = 32
 /**
  * The longest model text the shell accepts for an annotation launch (`annotation.text`;
  * apps/web/src/agent-host-rpc.ts and packages/ai-web check the same bound).
@@ -73,7 +73,7 @@ const UNDER_PIN = 3
 /** An element covering this share of the page is its background. */
 const BACKGROUND_SHARE = 0.9
 
-export interface ElementRef {
+interface ElementRef {
   id: string
   type: CanvasElement['type']
   name?: string
@@ -82,7 +82,7 @@ export interface ElementRef {
   /** the group it is in */
   group?: string
 }
-export interface AnnotationPayload {
+interface AnnotationPayload {
   pageId: string
   pageIndex: number
   page: { width: number; height: number }
@@ -109,7 +109,7 @@ const roundRect = (r: Rect): Rect => ({
 })
 
 /** At most `max` points, evenly kept, the first and last always. */
-export function thinPoints(points: readonly Point[], max = MAX_POINTS): Point[] {
+function thinPoints(points: readonly Point[], max = MAX_POINTS): Point[] {
   if (points.length <= max) return [...points]
   const step = (points.length - 1) / (max - 1)
   return Array.from({ length: max }, (_, i) => points[Math.round(i * step)]!)

@@ -5,9 +5,9 @@
 import { XMLParser } from 'fast-xml-parser'
 import { escapeXmlAttr } from '@gladoffice/pptx-engine'
 
-export type ChartExKind = 'waterfall' | 'histogram' | 'pareto' | 'boxWhisker' | 'treemap'
+type ChartExKind = 'waterfall' | 'histogram' | 'pareto' | 'boxWhisker' | 'treemap'
 
-export interface ChartEx {
+interface ChartEx {
   kind: ChartExKind
   title?: string
   /** category levels, the leaf level first (a treemap's parents follow) */

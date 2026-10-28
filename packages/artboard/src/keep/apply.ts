@@ -15,7 +15,7 @@ import { pageRoles, type PageRoles, type Slot } from './infer'
 type Size = { width: number; height: number }
 type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
 
-export interface KeepOptions {
+interface KeepOptions {
   /** fits text (Pretext in the browser); without it text keeps its full size */
   measurer?: LineMeasurer
   /** redesign this page only (an index into the deck's pages) */

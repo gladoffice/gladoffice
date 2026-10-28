@@ -15,7 +15,7 @@ declare const motionTrail: typeof artboardTrail | undefined
 /** exported HTML defines this when a page has a hover that moves (shells.ts, hit.ts) */
 declare const motionHit: ReturnType<typeof artboardHit> | undefined
 
-export interface Hooks {
+interface Hooks {
   /**
    * the page is drawn at scale `k` inside `frame`: re-measure (on load and resize only);
    * `at` places a point of the page below the scroll module's pins (scroll.ts)

@@ -53,7 +53,7 @@ export interface RankOptions {
 }
 
 /** cover-cropping into the slot keeps at least this share of a picture, or it does not fit */
-export const MIN_KEPT = 0.6
+const MIN_KEPT = 0.6
 
 /** 32-bit FNV-1a of a string */
 function fnv(text: string): number {
@@ -66,7 +66,7 @@ function fnv(text: string): number {
 }
 
 /** the share of a picture of `aspect` a cover crop into `slot` keeps */
-export function keptShare(aspect: number, slot: { width: number; height: number }): number {
+function keptShare(aspect: number, slot: { width: number; height: number }): number {
   const ratio = aspect / (slot.width / slot.height)
   return ratio > 1 ? 1 / ratio : ratio
 }
@@ -75,7 +75,7 @@ export function keptShare(aspect: number, slot: { width: number; height: number 
  * Subjects a full-bleed slot takes as its own (editors.md, Library pictures): wide
  * views, nature but flowers, streets and buildings, landmarks, journeys, the outdoors.
  */
-export const LANDSCAPE_SUBJECTS: ReadonlySet<string> = new Set([
+const LANDSCAPE_SUBJECTS: ReadonlySet<string> = new Set([
   'nature/mountains-water',
   'nature/forest-plants',
   'nature/sky-weather',
@@ -222,7 +222,7 @@ function bestPicture(
 }
 
 /** A picture chosen for a slot; `reused` when the document shows it already. */
-export interface ChosenPicture {
+interface ChosenPicture {
   entry: PictureEntry
   reused: boolean
 }

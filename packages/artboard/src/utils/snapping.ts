@@ -18,7 +18,7 @@ export interface SnapLine {
   kind?: 'gap'
 }
 
-export interface SnapResult {
+interface SnapResult {
   dx: number
   dy: number
   lines: SnapLine[]

@@ -38,7 +38,7 @@ function wedge(w: NonNullable<ChartRenderNode['wedges']>[number]): string {
 }
 
 /** The artboard's chart style fields the layout has no say in (docs/spec/editors.md, Charts). */
-export interface ChartSvgOptions {
+interface ChartSvgOptions {
   /** the points' shape; circles when absent */
   marker?: 'circle' | 'square' | 'diamond' | 'none'
   /** the bars' corner radius as a fraction of their thickness (0–0.5) */

@@ -13,7 +13,7 @@ import type {
 
 export type AnimationKind = 'entrance' | 'emphasis' | 'exit' | 'media' | 'path'
 
-export const ENTRANCE_EFFECTS: AnimationEffect[] = [
+const ENTRANCE_EFFECTS: AnimationEffect[] = [
   'fade',
   'fly-up',
   'fly-down',
@@ -23,8 +23,8 @@ export const ENTRANCE_EFFECTS: AnimationEffect[] = [
   'wipe',
   'typewriter',
 ]
-export const EMPHASIS_EFFECTS: AnimationEffect[] = ['pulse', 'spin', 'grow', 'teeter']
-export const EXIT_EFFECTS: AnimationEffect[] = [
+const EMPHASIS_EFFECTS: AnimationEffect[] = ['pulse', 'spin', 'grow', 'teeter']
+const EXIT_EFFECTS: AnimationEffect[] = [
   'disappear',
   'fade-out',
   'fly-out-down',

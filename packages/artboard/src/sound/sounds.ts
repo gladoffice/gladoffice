@@ -10,7 +10,7 @@ import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
 import type { Step } from '../animation/timeline'
 
-export { SFX, isSfxId, sfxInfo, type SfxId }
+export { SFX, isSfxId, sfxInfo }
 
 /** each sound's label: an artboard dictionary key with the `|sound` context ("Push" is a transition too) */
 export const SOUND_LABELS: Record<SfxId, string> = {
@@ -39,9 +39,9 @@ export const SOUND_LABELS: Record<SfxId, string> = {
 }
 
 /** an imported sound's bytes: a base64 data URL of audio */
-export const SOUND_SRC = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,[a-z0-9+/=]*$/i
+const SOUND_SRC = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,[a-z0-9+/=]*$/i
 
-export const isImportedSound = (v: unknown): v is ImportedSound => {
+const isImportedSound = (v: unknown): v is ImportedSound => {
   const s = v as Partial<ImportedSound> | null
   return (
     typeof s === 'object' &&
@@ -65,10 +65,6 @@ export const isEffectSound = (v: unknown): v is EffectSound => isSfxId(v) || isI
  */
 export const soundKey = (sound: EffectSound): string =>
   typeof sound === 'string' ? sound : `file:${fnv1a(sound.src).toString(36)}`
-
-/** the file name a sound is written under (PowerPoint, the HTML export) */
-export const soundFileName = (sound: EffectSound): string =>
-  typeof sound === 'string' ? sfxInfo(sound).file : sound.name
 
 /** a sound as `design read` shows it: the id, or an imported one's name without its bytes */
 export const soundSummary = (sound: EffectSound): SfxId | { name: string } =>

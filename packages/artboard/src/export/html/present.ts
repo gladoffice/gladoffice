@@ -9,7 +9,7 @@ import { exportHtmlFiles, htmlPageFiles } from './bundle'
  * so a sandboxed frame that loads nothing shows it as a browser shows the exported files.
  */
 
-export type ExportFiles = Map<string, string | Uint8Array>
+type ExportFiles = Map<string, string | Uint8Array>
 
 export interface PresentedExport {
   /** the file of each page, in page order */

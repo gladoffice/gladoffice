@@ -59,7 +59,7 @@ export interface ExportFonts {
 const SYSTEM_FONTS = new Set(['noto color emoji'])
 
 /** Whether a family is one the export should carry (not a generic or the system emoji font). */
-export const namedFamily = (family: string): boolean =>
+const namedFamily = (family: string): boolean =>
   !!family && !isGenericFamily(family) && !SYSTEM_FONTS.has(family.toLowerCase())
 
 /** One instance of a family the text draws: weight, style, width and other axes. */
@@ -76,7 +76,7 @@ export const instanceKey = (i: FaceInstance): string =>
   `${i.weight}|${i.italic ? 'i' : ''}|${i.stretch}|${i.variation ? variationSettings(i.variation) : ''}`
 
 /** The text a family draws, and how. */
-export interface FamilyUsage {
+interface FamilyUsage {
   weights: Set<number>
   /** the weights drawn in italic */
   italics: Set<number>

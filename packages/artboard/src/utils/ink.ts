@@ -7,7 +7,7 @@
  */
 import type { ShapeElement } from '../types'
 
-export interface Point {
+interface Point {
   x: number
   y: number
 }

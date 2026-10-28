@@ -9,7 +9,7 @@ import type { Step, Timeline } from './timeline'
  * Does a hover step move or scale its element. A press (`tap-press`) is a press, not a
  * hover. Self-contained: serialized into exported HTML with `artboardHit`.
  */
-export function movesOnHover(s: Step): boolean {
+function movesOnHover(s: Step): boolean {
   return (
     s.effect !== 'tap-press' &&
     (s.kf || []).some(

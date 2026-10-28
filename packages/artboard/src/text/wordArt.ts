@@ -33,7 +33,7 @@ export const WORDART: readonly WordArtPreset[] = [
 ]
 
 /** what a WordArt style sets on a text box */
-export type WordArtLook = Pick<TextElement, 'color' | 'strokeColor' | 'strokeWidth' | 'shadow'>
+type WordArtLook = Pick<TextElement, 'color' | 'strokeColor' | 'strokeWidth' | 'shadow'>
 
 const r2 = (v: number) => Math.round(v * 100) / 100
 

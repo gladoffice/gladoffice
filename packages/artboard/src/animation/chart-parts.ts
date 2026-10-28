@@ -6,7 +6,7 @@ import type { CanvasElement, ElementAnimation } from '../types'
 import { easing } from './easing'
 
 /** the effects that play on a chart's parts */
-export const PART_EFFECTS: ReadonlySet<string> = new Set(['chart-grow', 'bar-race'])
+const PART_EFFECTS: ReadonlySet<string> = new Set(['chart-grow', 'bar-race'])
 
 /** the earlier periods of a bar race: one list of values per period, in category order */
 export function racePeriods(spec: unknown): number[][] {
@@ -14,7 +14,7 @@ export function racePeriods(spec: unknown): number[][] {
   return spec.split(';').map((p) => p.split(',').map((v) => Number(v.trim()) || 0))
 }
 
-export interface PartTime {
+interface PartTime {
   /** the part (`data-para-index`): a category, or the number of categories for the rest */
   index: number
   /** ms after the previous part starts (the first: the effect's own delay) */

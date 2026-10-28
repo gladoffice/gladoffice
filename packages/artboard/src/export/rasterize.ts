@@ -20,7 +20,7 @@ const screenshot = () => import('modern-screenshot')
  * settle, then snapshots the DOM with modern-screenshot.
  */
 
-export interface RasterizeOptions {
+interface RasterizeOptions {
   /** device-pixel multiplier, default 2 */
   scale?: number
   /** default 'png' */

@@ -12,7 +12,7 @@ import { presetColors, presetGradient, presetOf, shaderPlan } from './shader-pre
 
 let runtime: ShaderRuntime | null = null
 
-export interface ShaderLook {
+interface ShaderLook {
   /** the preset's designed gradient in the shape's colours */
   fill: GradientFill
   /** the still frame as a JPEG data URL; null where WebGL is missing */

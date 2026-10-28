@@ -5,7 +5,7 @@ import { replaceRange } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 import { cellBoxes, cellId, cellText, editCellText } from '../utils/table'
 
-export interface FindOptions {
+interface FindOptions {
   matchCase?: boolean
   wholeWords?: boolean
 }
@@ -19,7 +19,7 @@ export interface Match {
 }
 
 /** the search as a regular expression, or null for an empty one */
-export function findPattern(query: string, o: FindOptions = {}): RegExp | null {
+function findPattern(query: string, o: FindOptions = {}): RegExp | null {
   if (!query) return null
   const body = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(

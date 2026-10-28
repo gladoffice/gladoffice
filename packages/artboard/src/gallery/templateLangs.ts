@@ -6,7 +6,7 @@ import { localized } from '../i18n/localized'
 import type { Template, TemplateMeta } from '../types'
 import { languageName } from '../utils/lang'
 
-export interface TemplateLanguage {
+interface TemplateLanguage {
   /** a language code; the template's own one is `und` when the catalogue does not know it */
   code: string
   /** the template's own text, not a translation */

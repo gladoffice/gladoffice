@@ -296,7 +296,7 @@ function drawOp(
 }
 
 /** a page's layers as its draw ops say */
-export function drawPage(
+function drawPage(
   ctx: Ctx2D,
   draw: Pick<PageDraw, 'ops' | 'shake'>,
   page: DrawnPage,

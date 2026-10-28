@@ -30,7 +30,7 @@ export interface ScrubSource {
 }
 
 /** an element's box in page px, and the groups it is in (outermost first) */
-export interface PageBox {
+interface PageBox {
   x: number
   y: number
   width: number

@@ -3,7 +3,7 @@
 // resize, turn and change colour and opacity from where they were to where they are.
 import type { CanvasElement, Page } from '../types'
 
-export interface MorphPair {
+interface MorphPair {
   from: CanvasElement
   to: CanvasElement
 }

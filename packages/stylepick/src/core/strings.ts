@@ -2,7 +2,7 @@
 /** Fixed text the design compiler writes into STYLE.md and DESIGN.md, in every language. */
 import type { PromptLang, PromptOnlyLang } from './i18n'
 
-export interface CompilerStrings {
+interface CompilerStrings {
   title: string
   sections: {
     direction: string

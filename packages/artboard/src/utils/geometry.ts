@@ -2,7 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement } from '../types'
 
-export interface Point {
+interface Point {
   x: number
   y: number
 }

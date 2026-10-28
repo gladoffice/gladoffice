@@ -6,12 +6,12 @@
  * its top left corner at the click.
  */
 
-export interface Point {
+interface Point {
   x: number
   y: number
 }
 
-export interface Box {
+interface Box {
   x: number
   y: number
   width: number

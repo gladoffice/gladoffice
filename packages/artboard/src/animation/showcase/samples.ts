@@ -22,7 +22,7 @@ export interface Box {
 }
 
 /** what an effect is shown on */
-export type SampleKind =
+type SampleKind =
   | 'text'
   | 'number'
   | 'board'
@@ -230,7 +230,7 @@ const COLOURS = ['#5b6cf4', '#f2994a', '#27ae80', '#e2557b', '#2d9cdb', '#9b51e0
 export const colourAt = (i: number) => COLOURS[i % COLOURS.length]!
 
 /** a landscape drawn as SVG (sky, sun, hills, water) in one of three palettes, as a data URL */
-export function pictureSrc(variant: number): string {
+function pictureSrc(variant: number): string {
   const palettes = [
     ['#7cc4ff', '#ffd9a8', '#ffb23f', '#3f8f6b', '#2c6b52', '#4aa3c7'],
     ['#2b2d6e', '#d96aa7', '#ffe08a', '#5a3d7a', '#33244f', '#7d5fb8'],
@@ -252,7 +252,7 @@ export function pictureSrc(variant: number): string {
 }
 
 /** a quarter of a second of silence as a WAV data URL (the media effects' clip) */
-export function silentWav(): string {
+function silentWav(): string {
   const rate = 8000
   const samples = rate / 4
   const bytes = new Uint8Array(44 + samples)
@@ -332,7 +332,7 @@ export function groupOf(id: string, box: Box, children: CanvasElement[]): GroupE
 }
 
 /** the sample: static helpers first (drawn under it), then the element the effect plays on */
-export interface Sample {
+interface Sample {
   helpers: CanvasElement[]
   target: CanvasElement
   /** static elements drawn over it (a gauge's hub, a button's label) */

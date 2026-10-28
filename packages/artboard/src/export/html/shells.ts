@@ -45,7 +45,7 @@ function json(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c')
 }
 
-export interface HeadOptions {
+interface HeadOptions {
   title: string
   /** the language of the document's text (docs/spec/editors.md, HTML export language) */
   lang: string
@@ -84,7 +84,7 @@ ${css}
 
 // ───────────────────────────────────────────── deck
 
-export interface DeckSlide {
+interface DeckSlide {
   markup: string
   height: number
   /** CSS animation value of the page transition */
@@ -221,7 +221,7 @@ const DECK_RUNTIME = `
  * 9.26): the document's policy baked in (never: off, always: full), else the system's
  * reduced-motion setting, read at load.
  */
-export function motionLevelSource(policy?: MotionPolicy): string {
+function motionLevelSource(policy?: MotionPolicy): string {
   if (policy === 'never') return "'off'"
   if (policy === 'always') return "'full'"
   return "typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'"
@@ -341,7 +341,7 @@ ${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
 
 // ───────────────────────────────────────────── single page (site / app screen / design)
 
-export type PageMode = 'site' | 'app' | 'design'
+type PageMode = 'site' | 'app' | 'design'
 
 const PAGE_CSS: Record<PageMode, string> = {
   site: `

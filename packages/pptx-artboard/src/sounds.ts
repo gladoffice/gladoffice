@@ -41,7 +41,7 @@ const relsOf = (slidePath: string) => {
  * bytes is reused (and an audio relationship to it), else `ppt/media/soundN.wav` is added
  * with the wav content type.
  */
-export function embedSound(opened: OpenedPptx, slide: Slide, bytes: Uint8Array): string {
+function embedSound(opened: OpenedPptx, slide: Slide, bytes: Uint8Array): string {
   const { archive } = opened
   let part: string | null = null
   let top = 0

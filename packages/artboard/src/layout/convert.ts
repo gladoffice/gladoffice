@@ -970,7 +970,7 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
  * is a clock (`role: time`) or named for the status bar (status, battery, signal, clock,
  * wifi, notch); a group of them is taken whole.
  */
-export function statusBar(page: Page, width: number): Set<string> {
+function statusBar(page: Page, width: number): Set<string> {
   const out = new Set<string>()
   const NAME = /status|battery|signal|clock|wifi|notch/i
   const visit = (els: CanvasElement[], dx: number, dy: number) => {
@@ -1074,7 +1074,7 @@ export function convertGroup(
   return out
 }
 
-export interface Conversion {
+interface Conversion {
   page: Page
   /** new wrapper groups' ids */
   wrappers: string[]

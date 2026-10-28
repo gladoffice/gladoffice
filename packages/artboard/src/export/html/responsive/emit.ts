@@ -15,7 +15,7 @@ const pct = (part: number, whole: number) => `${r4(whole ? (part / whole) * 100 
 const g = (n: number) => `calc(${r4(n)} * var(--g))`
 
 /** the minimum size of text designed at `n` px (docs/spec/responsive-web.md, Breakpoints) */
-export function minFontSize(n: number): number {
+function minFontSize(n: number): number {
   if (n <= 16) return n
   if (n <= 22) return Math.max(15, 0.9 * n)
   return Math.min(n, 12 + 0.36 * n)
@@ -345,7 +345,7 @@ function navLinkIds(page: RPage['sections'][number], ctx: Ctx): string[] {
   return out
 }
 
-export interface ResponsiveOptions {
+interface ResponsiveOptions {
   rtl?: boolean
   /** the menu button's label in the document's language */
   menu?: string

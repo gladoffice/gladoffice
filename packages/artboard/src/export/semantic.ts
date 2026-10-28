@@ -14,7 +14,7 @@ export interface SemanticRequest {
   image?: { base64: string; mime: string } | undefined
 }
 
-export const SEMANTIC_SYSTEM = [
+const SEMANTIC_SYSTEM = [
   'You are a senior front-end developer. Rebuild the design described below as ONE',
   'self-contained, responsive HTML file with semantic markup (header, nav, main, section,',
   'footer, headings, lists, links, buttons, images with alt text). Put all CSS in one',

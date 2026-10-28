@@ -18,7 +18,7 @@ import { instanceKey, usage, type FaceInstance } from './embed'
 import { OFFICE_FACES } from './office-files'
 import { officeFamily } from './office'
 
-export interface PdfFonts {
+interface PdfFonts {
   /** the faces to try for an element's computed font, best first */
   choose: FaceChooser
   /** the bytes of the subset faces, by their `url` in `choose`'s sources */
@@ -37,7 +37,7 @@ const key = (family: string, instance: FaceInstance) =>
   `${family.toLowerCase()}\n${instanceKey(instance)}`
 
 /** The instance a computed style draws: weight, italic, width and variation settings. */
-export function styleInstance(style: CSSStyleDeclaration): FaceInstance {
+function styleInstance(style: CSSStyleDeclaration): FaceInstance {
   const variation: Record<string, number> = {}
   for (const [, tag, value] of (style.fontVariationSettings ?? '').matchAll(
     /["']([A-Za-z0-9]{4})["']\s+(-?[\d.]+(?:e-?\d+)?)/g,

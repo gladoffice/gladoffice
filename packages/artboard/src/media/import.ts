@@ -12,7 +12,7 @@ const dataUrl = (file: Blob) =>
   })
 
 /** A frame of a video (at `at` seconds) as a JPEG, with the video's aspect ratio. */
-export function videoFrame(
+function videoFrame(
   src: string,
   at = 0.1,
 ): Promise<{ poster: string; aspect: number } | null> {

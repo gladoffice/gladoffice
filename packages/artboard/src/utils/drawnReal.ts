@@ -37,7 +37,7 @@ export interface DrawnLight {
   sy: number
 }
 
-export interface RawLayer {
+interface RawLayer {
   tone: DrawnTone
   alpha: number
   pieces: number[][][]
@@ -433,7 +433,7 @@ function marks(run: Run, pitch: number, min: number): number[] {
 // ───────────────────────────────────────────── the guard
 
 /** drop any group that overlaps one kept before it (translucent layers) */
-export function disjoint(groups: Group[], apart: Set<Group> = new Set()): Group[] {
+function disjoint(groups: Group[], apart: Set<Group> = new Set()): Group[] {
   const boxes = groups.map((g) => {
     const r = g[0]!
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]

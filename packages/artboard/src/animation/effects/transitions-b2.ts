@@ -267,15 +267,3 @@ export const BATCH2_TRANSITIONS: Record<string, MotionEffect> = {
   ),
 }
 
-/** the batch-2 transitions PowerPoint 2010 or 2013 plays natively (pptx-artboard writes them) */
-export const NATIVE_TRANSITIONS = [
-  'zoom-through',
-  'page-curl',
-  'curtains',
-  'ripple',
-  'gallery',
-  'conveyor',
-  'cube',
-  'press',
-  'pop-up-page',
-] as const

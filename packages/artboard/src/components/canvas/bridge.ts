@@ -13,7 +13,7 @@ export type TextToggle = 'bold' | 'italic' | 'underline' | 'strike' | 'superscri
  * How the live canvas talks to the pure renderers: measured text heights, image aspects and
  * in-place text editing flow back into the model. Absent everywhere else (thumbnails, export).
  */
-export interface RenderBridge {
+interface RenderBridge {
   /** id of the text element being edited in place */
   readonly editingTextId: string | null
   /** changes when the edited text was restyled from outside its box (re-render the runs) */

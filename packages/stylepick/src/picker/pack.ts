@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Packing and unpacking the picker files (src/picker/types.ts): shared by the build and the entry. */
-import type { Item } from '../items/types'
 import {
   AXES,
   type Axis,
@@ -80,4 +79,3 @@ export const packSearch = (docs: SearchDoc[]): SearchFile =>
 export const unpackSearch = (f: SearchFile): SearchDoc[] =>
   f.map(([id, terms]) => ({ id, terms: terms.split('|') }))
 
-export type { Item }

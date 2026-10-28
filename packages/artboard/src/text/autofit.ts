@@ -25,7 +25,7 @@ export const SHRINK_STEPS: ReadonlyArray<readonly [number, number]> = [
 const round2 = (v: number) => Math.round(v * 100) / 100
 
 /** the box's cached scale: 1 and 0 unless it shrinks */
-export function textScale(el: TextElement): { font: number; reduction: number } {
+function textScale(el: TextElement): { font: number; reduction: number } {
   if (el.autofit !== 'shrink') return { font: 1, reduction: 0 }
   return { font: el.fontScale ?? 1, reduction: el.lnSpcReduction ?? 0 }
 }

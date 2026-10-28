@@ -9,7 +9,7 @@ const IMAGE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationshi
 const TYPES = '[Content_Types].xml'
 
 /** The SVG an `image/svg+xml` data URL carries (base64 or percent-encoded); null otherwise. */
-export function svgFromDataUrl(src: string): Uint8Array | null {
+function svgFromDataUrl(src: string): Uint8Array | null {
   const m = /^data:image\/svg\+xml((?:;[^,;]*)*?)(;base64)?,(.*)$/is.exec(src)
   if (!m) return null
   try {

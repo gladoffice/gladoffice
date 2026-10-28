@@ -20,7 +20,7 @@ import {
   type TargetGeom,
 } from './scene'
 
-export const keyOf = (s: { id: string; paragraph?: number }) =>
+const keyOf = (s: { id: string; paragraph?: number }) =>
   s.paragraph == null ? s.id : `${s.id}#${s.paragraph}`
 
 /** the frame fields the compositor draws from a layer's picture (scene.ts, draw.ts) */
@@ -81,7 +81,7 @@ export const sampledStep = (s: Step): boolean =>
   fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil')
 
 /** what a page plays on: animated targets (`id` or `id#paragraph`) and clips that play */
-export function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set<string> } {
+function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set<string> } {
   const targets = new Set<string>()
   const clips = new Set<string>()
   for (const s of allSteps(timeline))
@@ -91,7 +91,7 @@ export function animatedTargets(timeline: Timeline): { targets: Set<string>; cli
   return { targets, clips }
 }
 
-export const allSteps = (t: Timeline): Step[] => [
+const allSteps = (t: Timeline): Step[] => [
   ...t.auto,
   ...t.clicks.flat(),
   ...(t.camera ?? []),
@@ -99,7 +99,7 @@ export const allSteps = (t: Timeline): Step[] => [
 ]
 
 /** each step with when it starts on the page's clock (clicks at their planned times) */
-export function stepTimes(timeline: Timeline, clicks: number[]): { s: Step; at: number }[] {
+function stepTimes(timeline: Timeline, clicks: number[]): { s: Step; at: number }[] {
   const out: { s: Step; at: number }[] = []
   const group = (steps: Step[] | undefined, at: number | undefined) => {
     if (at === undefined) return
@@ -117,7 +117,7 @@ export function stepTimes(timeline: Timeline, clicks: number[]): { s: Step; at: 
 }
 
 /** a paint-order piece of the page: one element, its paragraph or its part, and what moves it */
-export interface Unit {
+interface Unit {
   chain: string[]
   el: CanvasElement
   /** a paragraph of a By Paragraph build; 'own': the element without its moving pieces */

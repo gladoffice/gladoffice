@@ -7,7 +7,7 @@
  */
 
 /** A decoded face: a single-face sfnt and the deck's name and style for it. */
-export interface DeckFont {
+interface DeckFont {
   family: string
   bold: boolean
   italic: boolean

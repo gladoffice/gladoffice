@@ -73,7 +73,7 @@ export function createTable(
 }
 
 /** a visible cell and where it lies in the table (px, table-local) */
-export interface CellBox {
+interface CellBox {
   row: number
   col: number
   x: number
@@ -117,7 +117,7 @@ export const TABLE_STYLES: Record<
 }
 
 /** what the table style gives row `row`: a fill, and the header's text colour and weight */
-export function cellLook(
+function cellLook(
   t: TableElement,
   row: number,
 ): { fill?: string; color?: string; fontWeight?: number } {

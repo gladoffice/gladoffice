@@ -282,7 +282,7 @@ function readRegion(value: unknown): Region {
 }
 
 /** Match the grid, including merges, before interpreting index-based provenance. */
-export function tableGrid(t: TableElement): string {
+function tableGrid(t: TableElement): string {
   return JSON.stringify([
     t.columns.length,
     t.rows.map((r) => r.cells.map((c) => [c.colSpan ?? 1, c.rowSpan ?? 1, !!c.merged])),
@@ -372,7 +372,7 @@ export function cellProvenance(value: unknown): PptxTableCellSource | undefined 
   return value as PptxTableCellSource
 }
 
-export interface StyledTable {
+interface StyledTable {
   styleId?: string
   flags: Partial<Record<(typeof TABLE_FLAGS)[number], boolean>>
   definitionXml?: string

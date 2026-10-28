@@ -212,7 +212,7 @@ function summarize(el: CanvasElement): ElementSummary {
   return out
 }
 
-export interface DesignSummary {
+interface DesignSummary {
   name: string
   kind: DocKind
   width: number
@@ -692,7 +692,7 @@ const OP_SCHEMAS = {
   ...SLIDE_OP_SCHEMAS,
 } as const
 
-export type DesignOpName = keyof typeof OP_SCHEMAS
+type DesignOpName = keyof typeof OP_SCHEMAS
 const OP_NAMES = Object.keys(OP_SCHEMAS) as DesignOpName[]
 
 const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
@@ -818,7 +818,7 @@ export const DESIGN_ELEMENT_FIELDS = [
 
 const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }
 
-export type DesignOpRecord = OpRecord & { op: DesignOpName }
+type DesignOpRecord = OpRecord & { op: DesignOpName }
 
 type Op = { [K in DesignOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[DesignOpName]
 

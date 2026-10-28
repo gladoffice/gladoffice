@@ -314,7 +314,7 @@ function mirrored(geom: CustGeomPath, flipH: boolean, flipV: boolean): CustGeomP
  * shape): its mask as a shape with that id writes it, else `ellipse` for the circle and
  * `roundRect` for a radius; null for a rectangle. The box is the picture's in EMU.
  */
-export function pictureGeometryXml(el: ImageElement, cx: number, cy: number): string | null {
+function pictureGeometryXml(el: ImageElement, cx: number, cy: number): string | null {
   const mask = imageMask(el)
   if (mask) {
     const flipped = el.flipH || el.flipV
@@ -683,7 +683,7 @@ const animationPreset = (effect: string) => {
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 
 /** an animated element as the timing writer takes it (a clip says what it is) */
-export type Animated = {
+type Animated = {
   spid: number
   animation: ElementAnimation
   media?: 'video' | 'audio'
@@ -714,7 +714,7 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
  * background (axes, gridlines, legend), then each category 60 ms after the one before;
  * columns wipe up, bars and lines from the left, pie wedges fade in.
  */
-export function chartBuild(
+function chartBuild(
   first: SlideAnimation,
   chart: { type: string; categories: number },
   stagger = 60,
@@ -798,7 +798,7 @@ export function cameraAnimated(
 }
 
 /** a path in page px as PowerPoint's: fractions of the slide (x over its width, y its height) */
-export function slidePath(path: string, width: number, height: number): string {
+function slidePath(path: string, width: number, height: number): string {
   let i = 0
   return path.replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (n) => {
     const v = Number(n) / (i++ % 2 === 0 ? width : height)
@@ -920,7 +920,7 @@ const markerLook = (el: TextElement) => ({
 })
 
 /** Every run written in full: the blank master has no text styles to inherit. */
-export function paragraphs(
+function paragraphs(
   el: TextElement,
   hyperlink: (href: string) => string | undefined = () => undefined,
 ): Paragraph[] {

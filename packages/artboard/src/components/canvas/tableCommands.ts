@@ -16,7 +16,7 @@ import {
 import type { MenuItem } from '../overlays.svelte'
 import { VALIGN_LABEL } from '../toolbar/shared'
 
-export type CellAt = { row: number; col: number }
+type CellAt = { row: number; col: number }
 
 /** the cell the commands act on: the picked one, or the first */
 export const pickedCell = (table: TableElement): CellAt =>

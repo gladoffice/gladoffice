@@ -117,7 +117,7 @@ export interface ArtboardSurfaceOptions {
 type Store = typeof editor
 
 /** The selection captured for a run: the page and the selected elements. */
-export interface ArtboardSelection {
+interface ArtboardSelection {
   pageIndex: number
   pageId: string
   ids: string[]
