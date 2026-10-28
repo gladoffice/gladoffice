@@ -23,6 +23,9 @@ const excluded = new Set([
   '.git',
   'tools',
   'scripts',
+  // the style site's renders: exported templates, document content (docs/spec/styles-site.md)
+  '.cache',
+  '.astro',
 ])
 function sources(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {

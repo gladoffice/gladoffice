@@ -195,7 +195,12 @@ writeFileSync(
     `  Content-Security-Policy: ${previewCsp}`,
     // the local picture and font folders answer CORS as the picture and font sites do
     ...(args.includes('--local-assets')
-      ? ['/_img/*', '  Access-Control-Allow-Origin: *', '/_font/*', '  Access-Control-Allow-Origin: *']
+      ? [
+          '/_img/*',
+          '  Access-Control-Allow-Origin: *',
+          '/_font/*',
+          '  Access-Control-Allow-Origin: *',
+        ]
       : []),
     '',
   ].join('\n'),

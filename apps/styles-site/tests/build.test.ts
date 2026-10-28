@@ -92,9 +92,19 @@ describe.skipIf(!full)('the built style site', () => {
     for (const file of files) {
       if (!/\.(?:html|css|js|json)$/.test(file) || file.startsWith('search-')) continue
       const text = read(file)
-      // every URL a page or style sheet names: our own sites, or the SVG namespace
-      for (const [url] of text.matchAll(/https?:\/\/[^\s"'<>)\\]+/g)) {
+      // every URL a page or style sheet loads: our own sites, or the SVG namespace (a page's
+      // text, a template's own text included, may name other sites; it never loads them)
+      const loads = file.endsWith('.html')
+        ? [
+            ...text.matchAll(/\s(?:src|srcset|poster|data)="(https?:[^"]+)"/g),
+            ...text.matchAll(/<link\b[^>]*\shref="(https?:[^"]+)"/g),
+            ...text.matchAll(/url\(\s*(?:&quot;|["'])?(https?:[^"')&]+)/g),
+          ].map((m) => m[1]!)
+        : [...text.matchAll(/https?:\/\/[^\s"'<>)\\`]+/g)].map((m) => m[0])
+      for (const url of loads) {
         if (url.startsWith('http://www.w3.org/')) continue
+        // the Svelte runtime's error messages name their documentation; nothing loads it
+        if (file.endsWith('.js') && url.startsWith('https://svelte.dev/e/')) continue
         expect(url, `${file}: ${url}`).toMatch(own)
       }
       if (!file.endsWith('.html') || file.startsWith('preview/')) continue

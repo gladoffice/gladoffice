@@ -143,6 +143,11 @@ redoing a render only when its template file changed:
   style sheets inlined and placeholder origins the build replaces with the picture and
   font sites.
 
+Sizes of the first full build (2026-10-28): `dist-styles/` 575 MB in 15,921 files with the
+3,621 thumbnails rendered so far (11,060 pages, 1,013 previews of 208.7 MB, about 206 KB each
+uncompressed, 84 fallback heroes of 3 MB); all 10,102 thumbnails come to about 95 MB (9.5 KB
+each), in `dist-styles-thumb/` on a deploy.
+
 ## Theme, layout and brand
 
 Light and dark follow the system until the reader chooses with the toggle (stored in

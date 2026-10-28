@@ -584,14 +584,19 @@ code {
 }
 .lost {
   min-height: 50vh;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 760px) {
   .home-top {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-top {
+    overflow-x: clip;
+    overflow-clip-margin: 0;
   }
   .wall {
     grid-column: 1;
+    width: 92%;
     grid-row: auto;
     aspect-ratio: 1 / 0.9;
   }
