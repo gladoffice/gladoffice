@@ -51,7 +51,6 @@ import {
   barTicks,
   clone,
   defaultParams,
-  durationFor,
   durationTicks,
   fillTicks,
   paramSpecs,
@@ -971,7 +970,7 @@ function inGroup(
 }
 
 /** Give event `index` a new duration, keeping the bar full (docs/spec/music.md, Bar integrity). */
-export function setDuration(
+function setDuration(
   events: NoteEvent[],
   index: number,
   next: Duration,
@@ -2224,4 +2223,3 @@ export function applyMusicOps(doc: MusicDoc, rawOps: unknown[]): MusicOpsResult 
   return { doc: copy, summary }
 }
 
-export { durationFor }

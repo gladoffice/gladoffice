@@ -7,7 +7,7 @@ import { uid } from '../../utils/id'
 import { copyPages } from '../../utils/resize'
 import type { EditorStorage } from '../config'
 
-export const MY_TEMPLATES_KEY = 'artboard.my-templates'
+const MY_TEMPLATES_KEY = 'artboard.my-templates'
 export const MAX_MY_TEMPLATES = 30
 
 /** the user's templates, newest first (loaded once per editor) */

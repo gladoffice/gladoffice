@@ -75,7 +75,7 @@ const STAND_IN = {
  * an item adds (a new outline or tint) never depends on the item's role choice, and the round
  * trip holds (5.9).
  */
-export function pageColour(page: Page, doc: ArtboardDocument): ColourValues {
+function pageColour(page: Page, doc: ArtboardDocument): ColourValues {
   const n = new Map<string, number>()
   for (const t of flat(page.elements))
     if (t.type === 'text') {

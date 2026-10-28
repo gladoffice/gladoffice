@@ -17,7 +17,7 @@ const COLUMN_MIN_GAP_PT = 24;
 // Left-edge clustering tolerance when splitting runs into columns.
 const COLUMN_LEFT_TOLERANCE = 14;
 
-export interface ParagraphInfo {
+interface ParagraphInfo {
   representative: TextRun;
   members: TextRun[];
 }
@@ -90,7 +90,7 @@ export class ParagraphGrouper {
 }
 
 /** Build a `ParagraphLineSlot[]` from the paragraph's member runs. */
-export function buildLineSlots(members: TextRun[], lineTexts: string[]): ParagraphLineSlot[] {
+function buildLineSlots(members: TextRun[], lineTexts: string[]): ParagraphLineSlot[] {
   const slots: ParagraphLineSlot[] = [];
   let cursor = 0;
   for (let i = 0; i < members.length; i++) {

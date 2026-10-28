@@ -12,7 +12,7 @@ import { OOXML_SHAPES } from './ooxml-shapes'
  * at the element's size.
  */
 
-export type ShapeGroup =
+type ShapeGroup =
   // PowerPoint's Insert › Shapes
   | 'rectangles'
   | 'basic'
@@ -30,7 +30,7 @@ export type ShapeGroup =
   | 'organic'
   | 'decor'
 
-export interface ShapeDef {
+interface ShapeDef {
   id: string
   name: string
   tags: string[]
@@ -121,7 +121,7 @@ export function capsule(width: number, height: number): string {
 }
 
 /** an arch (a round-topped window) whose top stays a half circle at any box aspect ratio */
-export function arch(width: number, height: number): string {
+function arch(width: number, height: number): string {
   if (!(width > 0 && height > 0)) return arch(1, 1)
   const ry = round2(Math.min(100, (50 * width) / height))
   return `M0,100V${ry}A50,${ry} 0 0,1 100,${ry}V100Z`

@@ -18,12 +18,12 @@ import type { GuideTopic } from '@gladoffice/platform/op-catalog'
  * of every editor, docs/spec/agent-editors.md, Guides and the token budget).
  */
 
-export interface GuideEntry {
+interface GuideEntry {
   readonly description: string
   readonly content: string
 }
 
-export const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
+const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   writing: {
     description:
       'Content writing: field definitions for set_cell/set_formula/set_range/clear_*, copy_range (incl. Paste Special values/formulas/formats/transpose), formula rules, share columns and value/unit conventions',

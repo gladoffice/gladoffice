@@ -8,12 +8,12 @@ import type { PDFDocument, PDFFont, PDFPage } from 'pdf-lib'
 import type { PrintedSystem, ScoreMeta } from './score-export'
 
 /** PDF points: A4 and US Letter */
-export const PAPERS = { a4: [595.28, 841.89], letter: [612, 792] } as const
-export type Paper = keyof typeof PAPERS
+const PAPERS = { a4: [595.28, 841.89], letter: [612, 792] } as const
+type Paper = keyof typeof PAPERS
 /** regions that print on Letter */
 const LETTER_REGIONS = new Set(['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'VE', 'PR'])
 /** 15 mm */
-export const MARGIN_PT = 42.52
+const MARGIN_PT = 42.52
 const FOOTER_PT = 24
 const TEXT_FAMILY = 'Source Serif 4'
 
@@ -71,7 +71,7 @@ export function parseTransform(value: string | null): Matrix {
 }
 
 /** A path in absolute moves, lines, cubic curves and closes. */
-export type PathOp =
+type PathOp =
   ['M' | 'L', number, number] | ['C', number, number, number, number, number, number] | ['Z']
 
 /** SVG path data to absolute M, L, C and Z (quadratics and arcs as cubics). */

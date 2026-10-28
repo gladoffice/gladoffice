@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
  * the face lists can. No two rules set `Cache-Control` for the same path: a host may
  * join their values.
  */
-export const FONT_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
+const FONT_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
 /*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: same-site

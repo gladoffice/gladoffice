@@ -346,7 +346,7 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
   return out
 }
 
-export interface HtmlExportOptions {
+interface HtmlExportOptions {
   /** hears the families the export does not carry (docs/spec/fonts.md, Exports) */
   onMissingFonts?: (families: string[]) => void
   /** the interface language (a BCP 47 tag), when the text cannot tell its own */

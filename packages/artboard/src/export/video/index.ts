@@ -22,9 +22,9 @@ import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
 
-export type VideoFormat = 'mp4' | 'webm' | 'gif'
+type VideoFormat = 'mp4' | 'webm' | 'gif'
 
-export interface VideoExportOptions {
+interface VideoExportOptions {
   format: VideoFormat
   /** px on the frame's short side (720, 1080; a GIF 360, 480, 720), or the page's own size */
   resolution: number | 'page'
@@ -41,9 +41,9 @@ export interface VideoExportOptions {
  * `no-sound`, `simplified` (effects and transitions turning in 3-D, drawn flat, listed in
  * `simplified`).
  */
-export type VideoNote = 'fallback' | 'recorder' | 'morph' | 'poster' | 'no-sound' | 'simplified'
+type VideoNote = 'fallback' | 'recorder' | 'morph' | 'poster' | 'no-sound' | 'simplified'
 
-export interface VideoExportResult {
+interface VideoExportResult {
   blob: Blob
   /** the file's extension: mp4, webm or gif */
   ext: string
@@ -52,14 +52,14 @@ export interface VideoExportResult {
   simplified: string[]
 }
 
-export interface VideoExportHooks {
+interface VideoExportHooks {
   /** frames done of total; `realtime` while MediaRecorder records */
   onProgress(done: number, total: number, realtime: boolean): void
   signal?: AbortSignal
 }
 
 /** the browser can export no video at all (no WebCodecs, no MediaRecorder) */
-export class VideoUnsupportedError extends Error {
+class VideoUnsupportedError extends Error {
   constructor() {
     super('This browser cannot export video')
     this.name = 'VideoUnsupportedError'

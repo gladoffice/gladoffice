@@ -181,7 +181,7 @@ const SAMPLE_FPS = 60
 type CompileInput = Parameters<typeof compileEffect>
 
 /** what an effect is computed from for one target (registry.ts EffectContext) */
-export function effectContext(
+function effectContext(
   a: CompileInput[0],
   el: CompileInput[1],
   ctx: TimelineContext,
@@ -230,7 +230,7 @@ function routeLength(d: string): number {
 }
 
 /** a group's children as an effect on the group sees them (registry.ts Kid) */
-export function kidsOf(el: CanvasElement): Kid[] | undefined {
+function kidsOf(el: CanvasElement): Kid[] | undefined {
   if (el.type !== 'group') return undefined
   return el.children
     .filter((c) => !c.hidden)
@@ -783,7 +783,7 @@ function pressSteps(
 }
 
 /** generated masks a page plays at once (docs/spec/motion.md, 1.8) */
-export const MASK_BUDGET = 2
+const MASK_BUDGET = 2
 
 /**
  * At most two material masks at once (docs/spec/motion.md, 9.9): a mask step that starts

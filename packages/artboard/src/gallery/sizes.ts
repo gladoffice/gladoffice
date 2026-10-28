@@ -5,7 +5,7 @@
 import type { TemplateMeta } from '../types'
 import { orientationOf, type Orientation } from './facets'
 
-export interface SizeFormat {
+interface SizeFormat {
   id: string
   /** English label, translated by the gallery */
   label: string
@@ -53,7 +53,7 @@ export const SIZE_FORMATS: SizeFormat[] = [
   { id: 'email', label: 'Email', sizes: ['600x1100', '600x1200', '600x1300', '600x1400'] },
 ]
 
-export const OTHER_SIZES = 'other'
+const OTHER_SIZES = 'other'
 
 const BY_SIZE = new Map(SIZE_FORMATS.flatMap((f) => f.sizes.map((size) => [size, f.id])))
 

@@ -27,7 +27,7 @@ export interface EncoderEnv {
 }
 
 /** the codecs each container is written with, best first */
-export const CODECS: Record<Container, VideoCodecId[]> = {
+const CODECS: Record<Container, VideoCodecId[]> = {
   mp4: ['avc'],
   webm: ['vp9', 'av1', 'vp8'],
 }

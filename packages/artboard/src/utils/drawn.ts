@@ -71,7 +71,6 @@ export {
   DRAWN_FOOTPRINT,
   type DrawnGeometry,
   type DrawnLayer,
-  type DrawnTone,
 } from './drawnKinds'
 
 const LAYERED = new Set<StrokeKind>(LAYERED_STROKE_KINDS)
@@ -168,7 +167,7 @@ function layered(stroke: DrawnStroke, params: StrokeParams): DrawnGeometry {
  * the element's rotation and flips (so it does not turn with the element), and the
  * shadow's offset per px of width at pressure 0.5, `(0.3, 0.45)` on the page.
  */
-export function lightOf(rotation: number, flipH: boolean, flipV: boolean): DrawnLight {
+function lightOf(rotation: number, flipH: boolean, flipV: boolean): DrawnLight {
   const a = (-rotation * Math.PI) / 180
   const [c, s] = [Math.cos(a), Math.sin(a)]
   const turn = (x: number, y: number): [number, number] => [

@@ -23,7 +23,7 @@ export interface PreviewControl {
 }
 
 /** Renders a score in parts; returns a function that drops what is still to come. */
-export type PartRenderer = (doc: MusicDoc, emit: (part: RenderPart) => void) => () => void
+type PartRenderer = (doc: MusicDoc, emit: (part: RenderPart) => void) => () => void
 
 /** A module Worker per render; terminating it is how a switch drops an old render. */
 function workerRenderer(): PartRenderer | null {

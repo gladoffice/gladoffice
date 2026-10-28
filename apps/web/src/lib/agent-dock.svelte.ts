@@ -6,7 +6,7 @@
  */
 export const agentDock = $state({ open: false, focusRequest: 0 })
 
-export function openAgentDock(): void {
+function openAgentDock(): void {
   agentDock.open = true
   agentDock.focusRequest += 1
 }

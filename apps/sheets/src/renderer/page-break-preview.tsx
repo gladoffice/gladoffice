@@ -16,7 +16,7 @@ interface Disposable {
 }
 
 /// A page boundary: the break sits before this row/column index.
-export interface PageBoundary {
+interface PageBoundary {
   readonly index: number
   readonly manual: boolean
 }

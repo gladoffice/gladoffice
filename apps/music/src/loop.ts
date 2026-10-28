@@ -23,7 +23,7 @@ export interface BarRange {
   to: number
 }
 /** Seconds into the song. */
-export interface TimeRange {
+interface TimeRange {
   start: number
   end: number
 }

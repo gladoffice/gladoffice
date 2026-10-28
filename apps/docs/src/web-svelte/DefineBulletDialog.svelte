@@ -17,6 +17,7 @@
   import Dropdown from './DialogDropdown.svelte'
   import MarkerFontFields from './ListMarkerFontFields.svelte'
   import LevelPreview from './ListLevelPreview.svelte'
+  import { toBase64 } from '@gladoffice/platform/base64'
   let {
     ilvl = 0,
     editor,
@@ -62,9 +63,7 @@
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
       if (disposed || id !== request || !isCurrent()) return
-      let bin = ''
-      for (const byte of bytes) bin += String.fromCharCode(byte)
-      picture = { base64: btoa(bin), mime }
+      picture = { base64: toBase64(bytes), mime }
     } catch {
       // A failed local read keeps the previous picture draft intact.
     } finally {

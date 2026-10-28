@@ -17,7 +17,7 @@ export interface ListenerEvent {
   origin: string
   data: unknown
 }
-export interface ListenerWindow {
+interface ListenerWindow {
   location: { origin: string }
   postMessage(message: unknown, targetOrigin: string): void
   addEventListener(type: 'message', listener: (event: ListenerEvent) => void): void

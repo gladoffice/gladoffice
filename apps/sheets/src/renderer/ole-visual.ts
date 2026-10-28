@@ -10,7 +10,7 @@
  * caption text, so the decision is unit-testable without React.
  */
 
-export type OleRenderKind = 'preview' | 'placeholder'
+type OleRenderKind = 'preview' | 'placeholder'
 
 /// Which form an `ole` visual renders as. `previewFailed` is the media
 /// fetch/rasterize outcome — a missing or undecodable metafile degrades to

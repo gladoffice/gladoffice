@@ -27,7 +27,7 @@ export const FLAG_KEYS = [
   'contextualSpacing',
 ] as const
 export type FlagKey = (typeof FLAG_KEYS)[number]
-export function resolvedFlag(
+function resolvedFlag(
   attrs: Record<string, unknown>,
   key: FlagKey,
   style: StyleInfo | undefined,

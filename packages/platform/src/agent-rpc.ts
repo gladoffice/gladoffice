@@ -60,7 +60,7 @@ const MAX_BYTES = 1024 * 1024
  * agent-core `MAX_TOOL_IMAGES_BASE64`) besides bounded text; a larger `execute` reply
  * is refused. Other replies keep their own bounds.
  */
-export const MAX_REPLY_BYTES = 12 * 1024 * 1024
+const MAX_REPLY_BYTES = 12 * 1024 * 1024
 /** Whether a reply to `method` is within its bound. */
 const replyFits = (method: string, reply: unknown) =>
   method !== 'execute' || fits(reply, MAX_REPLY_BYTES)

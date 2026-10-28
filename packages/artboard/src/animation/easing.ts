@@ -43,7 +43,7 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Eas
 }
 
 /** CSS `steps(n, end)` (or `start`): holds, then jumps */
-export const steps =
+const steps =
   (n: number, at: 'end' | 'start' = 'end'): Ease =>
   (p) =>
     p >= 1
@@ -55,7 +55,7 @@ export const steps =
         : (Math.floor(p * n) + (at === 'start' ? 1 : 0)) / n
 
 /** a damped spring, closed form: any frame is computed on its own (1.4) */
-export interface Spring {
+interface Spring {
   /** damping ratio ζ */
   damping: number
   /** natural frequency ω, rad/s */

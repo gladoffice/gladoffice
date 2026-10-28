@@ -13,7 +13,8 @@
     "./rulers": "./src/rulers.ts",
     "./error-report": "./src/error-report.ts",
     "./timed-worker": "./src/timed-worker.ts",
-    "./zip-parts": "./src/zip-parts.ts"
+    "./zip-parts": "./src/zip-parts.ts",
+    "./base64": "./src/base64.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

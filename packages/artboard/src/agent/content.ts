@@ -17,10 +17,10 @@ import type { ArtboardDocument, DocKind, GroupElement, Page, TextElement } from 
 import { createPage, createText } from '../utils/factory'
 import { fitScriptFonts } from './script-fonts'
 
-export type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
+type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
 
 /** the page roles of a kind of document (a design's pages have none) */
-export const KIND_PAGE_ROLES: Record<DocKind, readonly PageRole[]> = {
+const KIND_PAGE_ROLES: Record<DocKind, readonly PageRole[]> = {
   deck: DECK_PAGE_ROLES,
   site: SITE_PAGE_ROLES,
   app: APP_PAGE_ROLES,
@@ -60,7 +60,7 @@ const MAX_CHARS = 4000
 
 const str = { type: 'string' } as const
 /** one page's content: the input schema of write_content and the CLI's `design write` */
-export const CONTENT_SLIDE_SCHEMA = {
+const CONTENT_SLIDE_SCHEMA = {
   type: 'object',
   properties: {
     role: {
@@ -545,7 +545,7 @@ const LIST_FIELDS = ['stats', 'items', 'people'] as const
  * The pages again with each page whose entries did not all find a slot split into
  * pages of as many entries as did (docs/spec/ai.md, Writing it out); null when none is.
  */
-export function splitSlides(
+function splitSlides(
   slides: ContentSlide[],
   roles: (PageRole | undefined)[],
   first: Pick<KeepResult, 'unplaced'>,

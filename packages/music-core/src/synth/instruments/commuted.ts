@@ -11,7 +11,7 @@
 import { fadeIn, highpass1, release, type VoiceInput } from './voice'
 
 /** A string loop: delay `len`, gain `g`, zero `b`, pole `a` and a tuning allpass `ap`. */
-export interface Loop {
+interface Loop {
   len: number
   g: number
   b: number

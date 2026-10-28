@@ -11,7 +11,7 @@ export interface SubjectData {
 }
 
 /** Lower-case words, a final plural "s" dropped (flowers → flower). */
-export const words = (text: string) =>
+const words = (text: string) =>
   (text.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) ?? []).map((w) =>
     w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w,
   )

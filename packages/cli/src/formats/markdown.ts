@@ -21,7 +21,7 @@ async function pipeline() {
   return import('@gladoffice/markdown-docx')
 }
 
-export interface MarkdownImageSource {
+interface MarkdownImageSource {
   /** the markdown file's location, for relative image paths */
   file: string
   ctx: PathContext

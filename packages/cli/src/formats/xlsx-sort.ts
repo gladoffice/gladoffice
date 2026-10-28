@@ -11,14 +11,14 @@ import {
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
 
-export interface SortOp {
+interface SortOp {
   range: string
   byColumn: string
   order: 'asc' | 'desc'
   hasHeader?: boolean
 }
 
-export type SortWrite =
+type SortWrite =
   { address: string; value: CellScalar } | { address: string; formula: string }
 
 // string literals are skipped; a ref is [sheet!]$A$1[:$B$2] or a whole-row span [sheet!]2:3
@@ -31,7 +31,7 @@ const REF_RE =
  * can: every reference to a row of the sorted block is relative and in its own row,
  * and references to other sheets name a fixed row.
  */
-export function crossRowReason(
+function crossRowReason(
   formula: string,
   row: number,
   sheetName: string,

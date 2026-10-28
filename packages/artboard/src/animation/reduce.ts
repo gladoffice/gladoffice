@@ -60,7 +60,7 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
 export const REDUCE_SOURCE = reduceTimeline.toString()
 
 /** where the app keeps the viewer's Motion setting (docs/spec/motion.md, 1.5) */
-export const MOTION_SETTING_KEY = 'gladoffice-motion'
+const MOTION_SETTING_KEY = 'gladoffice-motion'
 
 /**
  * The motion level here: the app's Motion setting (`full`, `reduced`, `off`), else the

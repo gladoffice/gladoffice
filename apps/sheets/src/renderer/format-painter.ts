@@ -16,7 +16,7 @@ import {
 } from '@univerjs/sheets-ui'
 import type { UniverRuntime } from './univer-state'
 
-export type FormatPainterClick = 'once' | 'lock' | 'cancel' | 'ignore'
+type FormatPainterClick = 'once' | 'lock' | 'cancel' | 'ignore'
 
 const CANCEL_FORMAT_PAINTER_ID = 'gladoffice.command.cancel-format-painter'
 

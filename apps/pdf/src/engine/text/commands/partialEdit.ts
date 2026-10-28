@@ -768,7 +768,7 @@ interface FormRemovalModule {
   FPDFFormObj_RemoveObject?: (form: number, obj: number) => boolean;
 }
 
-export interface PartialEditApplyResult {
+interface PartialEditApplyResult {
   newMergedFromPtrs: number[];
   newMergedFromTexts: string[];
   newMergedFromBounds: Array<{ x: number; right: number }>;
@@ -1375,7 +1375,7 @@ function objFontPtr(m: import('@embedpdf/pdfium').WrappedPdfiumModule, ptr: numb
  * italic sub-run inside the paragraph cannot lend its face to plain body text.
  * Returns 0 when nothing matches, leaving the caller on its normal fallback.
  */
-export function siblingFontPtrForText(
+function siblingFontPtrForText(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   slots: ParagraphLineSlot[],
   selfIndex: number,
@@ -1532,7 +1532,7 @@ export function planParagraphEdit(
   };
 }
 
-export interface ParagraphEditApplyResult {
+interface ParagraphEditApplyResult {
   newSlots: ParagraphLineSlot[];
   insertedPtrs: number[];
   newBoundsX: number;

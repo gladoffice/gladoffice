@@ -51,7 +51,7 @@ export const LIBREOFFICE_COMMIT = '6dd1d8df23886f8459ffbf08d662b1516b7f86a3'
 export const LIBREOFFICE_SOURCE = `https://git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT}`
 /** Our patches to LibreOffice and the scripts that build it. */
 export const CONVERTER_BUILD = `${GITHUB}/tree/main/tools/lo-wasm`
-export const MTX_SOURCE = `${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx`
+const MTX_SOURCE = `${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx`
 export const DEFAULT_SITE_URL = 'https://gladoffice.com/'
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -83,7 +83,7 @@ async function themeScript(): Promise<string> {
   return inlineScript(code)
 }
 
-export interface SiteOptions {
+interface SiteOptions {
   /** the build's version with its commit, as the shell shows it */
   version: string
   /** the production origin with a trailing slash, for canonical and alternate links */

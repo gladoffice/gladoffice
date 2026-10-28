@@ -34,7 +34,7 @@ const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
  */
 export type Deliver = Platform['saveAs'];
 /** Each page done of a long export; it keeps the workspace control's call alive. */
-export type ExportProgress = (done: number, total: number) => void;
+type ExportProgress = (done: number, total: number) => void;
 const saveAs: Deliver = (name, bytes, filters) => getPlatform().saveAs(name, bytes, filters);
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
 
@@ -54,7 +54,7 @@ function mimeFor(name: string): string {
 }
 
 /** Decode a picked image file into an engine image (JPEGs pass through). */
-export async function decodeImageInput(file: OpenedFile): Promise<ImageInput> {
+async function decodeImageInput(file: OpenedFile): Promise<ImageInput> {
   const size = jpegSize(file.bytes);
   const f = new File([file.bytes as BlobPart], file.name, { type: mimeFor(file.name) });
   const { decoded, jpegBytes } = await decodeImageForEmbed(f);

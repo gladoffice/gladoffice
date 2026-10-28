@@ -29,7 +29,7 @@ export function periodic(
  * centre, `q` (0–1) of the way round: the centre and `arc` points on a circle past the
  * corners.
  */
-export function sweep(q: number, arc = 13): number[] {
+function sweep(q: number, arc = 13): number[] {
   const out = [50, 50]
   for (let i = 0; i < arc; i++) {
     const a = ((-90 + (360 * q * i) / (arc - 1)) * Math.PI) / 180

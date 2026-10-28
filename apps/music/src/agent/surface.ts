@@ -34,7 +34,7 @@ const SYSTEM_PROMPT = [
 export { scoreText }
 
 /** Characters of the score the opening context shows. */
-export const CONTEXT_CHARS = 12_000
+const CONTEXT_CHARS = 12_000
 
 let tools: AgentToolCapability[] | undefined
 /** The surface's tool catalog (shared with the MCP server's music tools: agent-catalog-parity.test.ts). */

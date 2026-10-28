@@ -23,7 +23,7 @@ export interface PageInfo {
   label?: string;
 }
 
-export interface SaveOptions {
+interface SaveOptions {
   /** Append an incremental update instead of rewriting the whole file. */
   incremental?: boolean;
 }

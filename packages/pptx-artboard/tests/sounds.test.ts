@@ -15,7 +15,7 @@ import { encodeWav } from '@gladoffice/music-core'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto } from '../src/index'
-import { toBase64 } from '../src/media'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 const fx = (over: Partial<ElementAnimation>): ElementAnimation => ({
   effect: 'fade',

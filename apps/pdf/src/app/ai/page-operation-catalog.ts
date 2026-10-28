@@ -16,7 +16,7 @@ export type PdfPageOperation =
   | { kind: 'nup'; options: NupOptions }
   | { kind: 'splitGrid'; count: GridCount };
 
-export interface PdfPageToolInputs {
+interface PdfPageToolInputs {
   pdf_pages_list: { pages: number[] };
   pdf_pages_rotate: { pages: number[]; quarterTurns: -3 | -2 | -1 | 1 | 2 | 3 };
   pdf_pages_delete: { pages: number[] };
@@ -29,8 +29,8 @@ export interface PdfPageToolInputs {
   pdf_pages_split_grid: { count: GridCount };
 }
 
-export type PdfPageToolName = keyof PdfPageToolInputs;
-export type PdfPageToolEffect = 'read' | 'source-edit' | 'new-document';
+type PdfPageToolName = keyof PdfPageToolInputs;
+type PdfPageToolEffect = 'read' | 'source-edit' | 'new-document';
 
 type Schema = {
   type: 'object' | 'array' | 'integer' | 'number' | 'string' | 'boolean';
@@ -48,7 +48,7 @@ type Schema = {
 };
 
 /** name/description/inputSchema are structurally compatible with AgentToolDef. */
-export interface PdfPageToolDefinition {
+interface PdfPageToolDefinition {
   name: PdfPageToolName;
   description: string;
   inputSchema: Schema;
@@ -176,7 +176,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   ),
 ]);
 
-export type PdfPagePreparation =
+type PdfPagePreparation =
   | { ok: true; operation: PdfPageOperation }
   | {
       ok: false;

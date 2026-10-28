@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+// Dead-code check (`bun run check:dead-code`, docs/spec/quality.md → Code).
+// Entry points knip cannot find on its own are declared here, each with the reason.
+import type { KnipConfig } from 'knip'
+
+// Engine packages are upstream code (AGENTS.md): they are analysed so that their
+// imports count, but their own findings are not reported or cleaned.
+const ENGINES = [
+  'docx-engine',
+  'pptx-engine',
+  'pptx-render',
+  'pptx-ops',
+  'xlsx-gateway',
+  'xlsx-wasm',
+  'pdf2docx',
+  'html2docx',
+  'file-parse',
+  'font-metrics',
+  'zip-gate',
+]
+
+// Svelte markup may load components lazily (`{#await import('./X.svelte')}`), which
+// the default Svelte compiler does not see: keep the scripts and add those imports.
+function svelte(text: string): string {
+  // An instance script's exports are the component's API (bind:this), not module exports.
+  const scripts = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(([, attrs, code]) =>
+    /\bmodule\b/.test(attrs) ? code : code.replace(/\bexport\s+(?=(?:async\s+)?function|const|let|class)/g, ''),
+  )
+  const lazy = [...text.matchAll(/import\(\s*(['"])([^'"]+)\1\s*\)/g)].map(
+    (m) => `import('${m[2]}')`,
+  )
+  // `{#await chunk then m}` … `m.Picker`: the members the markup reads from a lazy module.
+  const markup = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+  const awaited = [...markup.matchAll(/\{#await\s+([\w.]+)\s+then\s+(\w+)\s*\}/g)].map(([, promise, name]) => {
+    const members = new Set([...markup.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, 'g'))].map((m) => m[1]))
+    return `${promise}.then((${name}) => [${[...members].map((m) => `${name}.${m}`).join(', ')}])`
+  })
+  return [...scripts, ...lazy, ...awaited].join(';\n')
+}
+
+const engineWorkspaces = Object.fromEntries(
+  ENGINES.map((name) => [`packages/${name}`, { ignore: ['**'], ignoreDependencies: ['.*'] }]),
+)
+
+const config: KnipConfig = {
+  compilers: { svelte },
+  workspaces: {
+    '.': {
+      entry: [
+        // Run by hand, by CI or by package.json scripts of other workspaces.
+        'tools/*.mjs',
+        'tools/*/*.mjs',
+        'tools/**/tests/*.test.mjs',
+        'e2e/web/**/*.spec.ts',
+        // Loaded by e2e specs as a separate Node process.
+        'e2e/web/fixtures/*.mjs',
+      ],
+      project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
+    },
+    'apps/docs': {
+      // Mounted by the web shell through import.meta.glob (apps/web/src/editor-runtime.ts).
+      entry: ['src/web/index.ts', 'scripts/*.ts'],
+    },
+    'apps/sheets': {
+      // svelte.config.mjs: read by the Svelte Vite plugin and svelte-check.
+      entry: ['src/web/index.ts', 'scripts/*.ts', 'svelte.config.mjs'],
+    },
+    'apps/pdf': {
+      entry: [
+        'src/web/index.ts',
+        // Imported by apps/web/vite.config.ts, which knip reads as a config only.
+        'vite.gladoffice.ts',
+        // Browser stand-ins for node:zlib and font-metrics, swapped in by vite.gladoffice.ts.
+        'src/engine/convert/browser/*.ts',
+        // Hand-run check of the print HTML (usage in the file).
+        'tests/*.browser-check.mjs',
+      ],
+    },
+    'apps/extension': {
+      // Bundled by scripts/build.ts; the manifest names the outputs.
+      entry: ['src/main-background.ts', 'src/main-content.ts', 'src/popup.ts'],
+    },
+    'apps/web': {
+      entry: [
+        // html2docx.html's own script (Code & Text's HTML → Word frame).
+        'src/html2docx-host.ts',
+        // Read with readFileSync and inlined into the static site pages.
+        'site/*.js',
+      ],
+      // vite.config.ts resolves the browser polyfill as `buffer/`.
+      ignoreDependencies: ['buffer'],
+    },
+    'packages/ai-web': {
+      entry: [
+        // Loaded with template-literal imports (`./locales/${lang}.ts`).
+        'src/*-locales/*.ts',
+        'src/locales/*.ts',
+        // Compile-time test: tsc checks it (tests are in tsconfig's include).
+        'tests/*.typecheck.ts',
+        // Real-browser tests (tests/browser/README.md).
+        'tests/browser/*.ts',
+      ],
+    },
+    'packages/platform': {
+      // Real-browser tests (`bun run test:browser`).
+      entry: ['tests/browser/*.ts'],
+    },
+    'packages/artboard': {
+      entry: [
+        // Slides and Design, mounted by the web shell through import.meta.glob.
+        'src/island.ts',
+        // Design → Word, phase 1: converter without a menu entry yet (docs/spec/design-docx-export.md).
+        'src/export/docx.ts',
+        // Render harness (dev/render.html) used by e2e and the template tools.
+        'dev/src/*.ts',
+        // Generators run by hand or by build:css (usage in each file).
+        'tools/*.mjs',
+      ],
+      // build-css.mjs runs the Tailwind CLI from node_modules by path.
+      ignoreDependencies: ['@tailwindcss/cli', 'tailwindcss'],
+    },
+    'packages/cli': {
+      entry: [
+        // The bundle's entry: bin/gladoffice calls its main, build.mjs its computeTypedSchemas.
+        'src/cli.ts',
+        // Bundled by design-page.mjs and diagram-page.mjs into the CLI's browser pages.
+        'src/design-page.ts',
+        'src/diagram-page.ts',
+      ],
+    },
+    // Hand-run analysis, data and authoring tools, each documented in its spec or README.
+    'packages/music-core': { entry: ['scripts/**/*.ts', 'tools/**/*.ts'] },
+    'packages/music-library': { entry: ['scripts/*.ts'] },
+    'packages/stylepick': { entry: ['tools/**/*.ts'] },
+    'packages/templates': {
+      entry: ['scripts/*.mjs', 'tools/**/*.{mjs,ts}'],
+    },
+    ...engineWorkspaces,
+  },
+  ignore: [
+    // Type declarations for sibling .mjs files; tsc picks them up by name.
+    '**/*.d.mts',
+    // Stylesheets read as files: copied by the extension build, compiled by build-css.mjs.
+    'apps/extension/src/popup.css',
+    'packages/artboard/src/{editor,theme}.css',
+    'packages/artboard/tools/tailwind.css',
+  ],
+}
+
+export default config

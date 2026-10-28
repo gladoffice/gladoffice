@@ -32,7 +32,7 @@ export const STYLE_SLOTS: readonly ThemeColorSlot[] = [
 ]
 
 /** what a style sets on a shape */
-export type ShapeLook = Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle'> & {
+type ShapeLook = Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle'> & {
   shadow?: ShapeElement['shadow']
 }
 

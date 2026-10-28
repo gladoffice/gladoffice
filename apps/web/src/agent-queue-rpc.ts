@@ -9,7 +9,7 @@ import type {
 } from '@gladoffice/platform'
 import { record, id, keys, text } from './rpc-shapes'
 
-export const QUEUE_MAX_ITEMS = 64
+const QUEUE_MAX_ITEMS = 64
 const TEXT_MAX = 4096
 const BATCH_TEXT_MAX = 100_000
 

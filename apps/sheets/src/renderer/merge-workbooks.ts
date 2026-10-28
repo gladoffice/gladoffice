@@ -27,7 +27,7 @@ const SET_RANGE_VALUES_COMMAND = 'sheet.command.set-range-values'
 const SET_COL_WIDTH_COMMAND = 'sheet.command.set-worksheet-col-width'
 const SET_ROW_HEIGHT_COMMAND = 'sheet.command.set-row-height'
 
-export interface MergeWorkbooksDeps {
+interface MergeWorkbooksDeps {
   runtime: UniverRuntime
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
@@ -193,7 +193,7 @@ function boundsOf(matrix: CellMatrix): IRange | null {
   return { startRow, endRow, startColumn, endColumn }
 }
 
-export interface MergeSourcesResult {
+interface MergeSourcesResult {
   importedSheets: number
   files: number
   /** final (deduped) names of the sheets created in the current workbook */
@@ -201,7 +201,7 @@ export interface MergeSourcesResult {
 }
 
 /** Core import loop over already-opened source sessions; closes them when done. */
-export async function mergeSourcesIntoCurrent(
+async function mergeSourcesIntoCurrent(
   deps: MergeWorkbooksDeps,
   sources: WorkbookFile[],
 ): Promise<MergeSourcesResult> {

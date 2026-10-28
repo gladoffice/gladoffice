@@ -41,7 +41,7 @@ function ocr(): OcrEngine | null {
   return ocrEngine
 }
 
-export interface PdfMetadata {
+interface PdfMetadata {
   title?: string
   author?: string
   subject?: string
@@ -88,7 +88,7 @@ async function openPdf<T>(
   }
 }
 
-export interface PdfInfo extends PdfMetadata {
+interface PdfInfo extends PdfMetadata {
   pages: number | null
   encrypted: boolean
 }
@@ -107,7 +107,7 @@ export async function pdfInfo(bytes: Uint8Array, password?: string): Promise<Pdf
   }
 }
 
-export interface PdfPageText {
+interface PdfPageText {
   page: number
   width_pt: number
   height_pt: number
@@ -115,13 +115,13 @@ export interface PdfPageText {
   truncated: boolean
 }
 
-export interface PdfText extends PdfMetadata {
+interface PdfText extends PdfMetadata {
   pages: number
   encrypted: boolean
   pages_read: PdfPageText[]
 }
 
-export interface PdfTextOptions {
+interface PdfTextOptions {
   password?: string
   maxChars: number
   /** 1-based inclusive page span, chosen once the page count is known */
@@ -180,7 +180,7 @@ function round(n: number): number {
 
 export type PdfTarget = 'docx' | 'pptx' | 'xlsx'
 
-export interface PdfConvertOutcome {
+interface PdfConvertOutcome {
   bytes: Uint8Array
   pages: number
   warnings: string[]

@@ -17,6 +17,7 @@ export function shapePtLength(pt: number): string {
   return `calc(var(--shape-px, 1px) * ${Number((pt * PT_TO_PX).toFixed(3))})`
 }
 
+/** @alias a run font size is a point length */
 export const shapeRunFontSize = shapePtLength
 
 /// bodyPr vertOverflow / horzOverflow: `clip` cuts the text at the frame

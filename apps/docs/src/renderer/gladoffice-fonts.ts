@@ -96,7 +96,7 @@ export function fontCandidates(lang: Lang, documentFamilies: readonly string[]):
 }
 
 /** The shared picker's English strings (FONT_PICKER_STRINGS) as Docs keys. */
-export const PICKER_KEYS: Readonly<Record<string, StringKey>> = {
+const PICKER_KEYS: Readonly<Record<string, StringKey>> = {
   'On this device': 'fontPickerOnDevice',
   'GladOffice fonts': 'fontPickerGladOffice',
   'In this document': 'fontPickerInDocument',

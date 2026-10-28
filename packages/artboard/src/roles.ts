@@ -30,7 +30,7 @@ export const TEXT_ROLES = [
   'blank', // A write-in line of underscores: the form's design when content is kept.
 ] as const
 export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr'] as const
-export const STRUCTURE_ROLES = ['collection', 'item', 'section'] as const
+const STRUCTURE_ROLES = ['collection', 'item', 'section'] as const
 export const ELEMENT_ROLES = [...TEXT_ROLES, ...MEDIA_ROLES, ...STRUCTURE_ROLES] as const
 
 export const DECK_PAGE_ROLES = [
@@ -86,8 +86,6 @@ export const SECTION_KINDS = [
   'footer',
 ] as const
 
-export type TextRole = (typeof TEXT_ROLES)[number]
-export type MediaRole = (typeof MEDIA_ROLES)[number]
 export type ElementRole = (typeof ELEMENT_ROLES)[number]
 export type PageRole =
   | (typeof DECK_PAGE_ROLES)[number]

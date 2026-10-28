@@ -26,7 +26,7 @@ interface FontReadModule {
 const fontForCharCache = new Map<string, number | null>();
 
 /** Bold/italic classification of a font, read from its /BaseFont name. */
-export interface FontStyleClass {
+interface FontStyleClass {
   bold: boolean;
   italic: boolean;
 }

@@ -400,7 +400,7 @@ export function startShapeDraw(ctx: VisualActionContext, shapeType: string): voi
 }
 
 /** Insert a gallery shape at an explicit twoCellAnchor (draw-mode commit). */
-export function insertShapeAtAnchor(
+function insertShapeAtAnchor(
   ctx: VisualActionContext,
   shapeType: string,
   anchor: WorkbookVisualObject['anchor'],

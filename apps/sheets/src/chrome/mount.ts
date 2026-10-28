@@ -6,7 +6,7 @@ import { chromeContext } from './context'
 import { installKeyboard } from './keyboard'
 import { SheetsChrome } from './store.svelte'
 
-export interface MountedChrome {
+interface MountedChrome {
   readonly chrome: SheetsChrome
   destroy(): void
 }

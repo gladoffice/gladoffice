@@ -4,7 +4,7 @@
 // Turn captured pen positions into word boxes the overlay tiles at the engine's
 // own origins, instead of re-flowing the line with a substitute font's advances.
 
-export interface ExactToken {
+interface ExactToken {
   text: string;
   /** Advance width in PDF points. */
   width: number;
@@ -12,7 +12,7 @@ export interface ExactToken {
   space: boolean;
 }
 
-export interface ExactLine {
+interface ExactLine {
   /** Pen X of the line's first character, in PDF points. */
   left: number;
   tokens: ExactToken[];

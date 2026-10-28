@@ -76,7 +76,7 @@ function nameFor(title: string, fallback: string): string {
 }
 
 /** The example song: Pachelbel's Canon from the music library, fetched when asked for. */
-export const EXAMPLE_PIECE = 'classical-pachelbel-canon'
+const EXAMPLE_PIECE = 'classical-pachelbel-canon'
 async function exampleScore(): Promise<{ doc: MusicDoc; bytes: Uint8Array }> {
   const text = await new LibraryFiles().piece(EXAMPLE_PIECE)
   return { doc: parseMusicFile(text), bytes: new TextEncoder().encode(text) }

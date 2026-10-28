@@ -40,7 +40,7 @@ export function loadData(file: string): Promise<Uint8Array> {
   return promise
 }
 
-export class DataNotLoadedError extends Error {
+class DataNotLoadedError extends Error {
   constructor(file: string) {
     super(`data file "${file}" is not loaded: await loadDataFor(doc) before rendering`)
   }

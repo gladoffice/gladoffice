@@ -15,7 +15,6 @@ import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
 import {
   patchToStyleEdit,
   runWorkbookDsl,
-  SUPPORTED_DSL_OPS,
   type DslOutcome,
 } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -397,4 +396,3 @@ function writeWarnings(w: { warning?: string; formulaError?: string; notes?: War
   return warnings.length ? { warnings } : {}
 }
 
-export { SUPPORTED_DSL_OPS }

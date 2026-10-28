@@ -25,7 +25,7 @@ import { createMcpServer, type ServeOptions } from './server'
  * state, so two clients never see each other's files. With GLADOFFICE_ALLOWED_ROOTS
  * unset, the tools are confined to the server's own file store.
  */
-export interface HttpServeOptions extends ServeOptions {
+interface HttpServeOptions extends ServeOptions {
   port: number
   host?: string
   /** required as `Authorization: Bearer <token>` on every route but /health */

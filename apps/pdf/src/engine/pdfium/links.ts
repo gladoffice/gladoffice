@@ -5,7 +5,7 @@ import type { PdfDocument } from './document';
 import { readF32, readUtf8, withAlloc, withUtf8, writeF32 } from './memory';
 import { createPageDestination, PDFACTION_GOTO, PDFACTION_URI } from './bookmarks';
 
-export const FPDF_ANNOT_LINK = 2;
+const FPDF_ANNOT_LINK = 2;
 /** /F Print. */
 const FPDF_ANNOT_FLAG_PRINT = 4;
 
@@ -24,7 +24,7 @@ export interface PageLink {
   uri?: string;
 }
 
-export type LinkTarget = { pageIndex: number; y?: number } | { uri: string };
+type LinkTarget = { pageIndex: number; y?: number } | { uri: string };
 
 export function readAnnotRect(doc: PdfDocument, annot: number): Rect {
   const m = doc.m;

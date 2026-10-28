@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
-export const HTML2DOCX_EXTRACTOR = 'virtual:html2docx-extractor'
+const HTML2DOCX_EXTRACTOR = 'virtual:html2docx-extractor'
 const ID = `\0${HTML2DOCX_EXTRACTOR}`
 
 // The order of packages/html2docx/src/extract.ts: the extractor's body slices, then the

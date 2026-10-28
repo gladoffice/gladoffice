@@ -3,7 +3,7 @@
 import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import type { PptxTableImageSource } from '@gladoffice/artboard/model'
 import { escapeXmlAttr, type PackageArchive } from '@gladoffice/pptx-engine'
-import { toBase64 } from './media'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { partPath } from './part-path'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
@@ -80,7 +80,7 @@ function writeImage(archive: PackageArchive, owner: string, value: unknown): str
       !/^[\w.+-]+\/[\w.+-]+$/.test(source.contentType)
     )
       return undefined
-    const bytes = Uint8Array.from(atob(source.data), (c) => c.charCodeAt(0))
+    const bytes = fromBase64(source.data)
     const types = node(parse(archive.readText('[Content_Types].xml') ?? '').Types)
     let path: string | undefined
     for (const [name, existing] of archive.entries)

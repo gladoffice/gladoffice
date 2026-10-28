@@ -23,7 +23,7 @@ export interface MarkdownToolsProps {
   onInsertEquation?: (request: MarkdownInsertRequest) => void
 }
 export type MarkdownToolId = MarkdownCommandId | 'table' | 'image' | 'equation'
-export interface MarkdownToolItem {
+interface MarkdownToolItem {
   id: MarkdownToolId
   key: StringKey
   values?: Record<string, string | number>

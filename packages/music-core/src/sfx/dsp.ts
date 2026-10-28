@@ -9,7 +9,7 @@ import type { Random } from '../synth/prng'
 
 export type Signal = Float64Array
 /** a value over time (seconds) */
-export type Curve = (t: number) => number
+type Curve = (t: number) => number
 
 /** a buffer of `seconds` at `sr` */
 export const buffer = (seconds: number, sr: number): Signal =>
@@ -163,7 +163,7 @@ export function square(n: number, sr: number, freq: Curve, amp: Curve): Signal {
   return out
 }
 
-export type SvfMode = 'low' | 'band' | 'high'
+type SvfMode = 'low' | 'band' | 'high'
 
 /**
  * A state-variable filter (Zavalishin's topology-preserving form) with a cutoff that may

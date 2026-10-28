@@ -10,7 +10,7 @@ import type { PasswordDialogProps } from '../web-svelte/protection-props'
 
 export const WRONG_PASSWORD = Symbol('wrong password')
 
-export interface OpenPasswordPrompt<T> {
+interface OpenPasswordPrompt<T> {
   /** The attempt's result, or null when the user cancels. */
   result: Promise<T | null>
   /** Relabel after a live language switch. */

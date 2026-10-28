@@ -7,7 +7,7 @@ import type { DigitalId } from './pkcs12';
 import type { ValidationFiles } from './ltv';
 
 export type { DigitalId } from './pkcs12';
-export { loadPkcs12, createSelfSignedId, certificatePem, displayName } from './pkcs12';
+export { loadPkcs12, createSelfSignedId, certificatePem } from './pkcs12';
 export { addSignatureField } from './placeholder';
 export { verifySignatures, countSignatures, type SignatureReport } from './verify';
 

@@ -26,7 +26,7 @@ import {
 import type { StaffSpec } from './notation'
 import { kitKey, type Clef, type StaffEvent } from './staff-events'
 
-export interface FullStaff {
+interface FullStaff {
   /** the track's id; "drums" for the merged kit; a grand staff's lower half adds ":low" */
   id: string
   /** the track a click on the staff belongs to ("drums" for the kit) */
@@ -39,7 +39,7 @@ export interface FullStaff {
   bars: StaffEvent[][]
 }
 
-export interface FullScore {
+interface FullScore {
   bars: TimelineBar[]
   staves: FullStaff[]
 }

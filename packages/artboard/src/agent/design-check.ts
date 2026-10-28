@@ -24,7 +24,7 @@ import { drawPage } from './render'
 import { checkDesign } from './validate'
 
 /** issues listed in a result */
-export const MAX_LISTED = 60
+const MAX_LISTED = 60
 /** overlay pictures a call returns (agent-core MAX_TOOL_IMAGES) */
 const MAX_OVERLAYS = 4
 /** pages whose ground is drawn for one check; the others are composited from their fills */
@@ -34,7 +34,7 @@ const GROUND_LONG_SIDE = 640
 
 
 /** Pretext, laying out lines as the canvas draws them; undefined where there is no canvas. */
-export async function pretextLayouter(): Promise<TextLayouter | undefined> {
+async function pretextLayouter(): Promise<TextLayouter | undefined> {
   try {
     const { prepareRichInline, walkRichInlineLineRanges, materializeRichInlineLineRange } =
       await import('@chenglou/pretext/rich-inline')

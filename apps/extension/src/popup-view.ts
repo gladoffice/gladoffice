@@ -2,7 +2,7 @@
 // What the popup shows for a status: plain data, so it is tested without a DOM.
 import type { Status } from './browser'
 
-export interface PopupView {
+interface PopupView {
   /** Message key of the status line. */
   status: string
   /** The browser's error text, shown as it is. */

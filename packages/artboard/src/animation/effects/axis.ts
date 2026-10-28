@@ -11,7 +11,7 @@ import type { LensPlan } from '../lens'
 import { lossy, num } from './kit'
 
 /** axes as an effect names them: weight, width (%) and other axes by tag */
-export interface Axes {
+interface Axes {
   w?: number
   s?: number
   v: Record<string, number>

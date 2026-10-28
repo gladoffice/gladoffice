@@ -147,7 +147,7 @@ const words = (text: string) =>
  * How well a picture matches the query words: its name exactly, a word of its subject
  * (`business/finance`), a word of one of its styles.
  */
-export function pictureScore(entry: PictureEntry, query: string): number {
+function pictureScore(entry: PictureEntry, query: string): number {
   if (entry.name === query.trim()) return 100
   const subject = new Set(words(entry.subject ?? ''))
   const styles = new Set(entry.styles.flatMap(words))

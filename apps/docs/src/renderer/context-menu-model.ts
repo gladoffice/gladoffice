@@ -83,7 +83,7 @@ export function contextMenuClaim(menu: ContextMenuState): string {
     ? `open:${menu.seq}`
     : JSON.stringify([menu.x, menu.y, menu.pos, menu.imageSrc, menu.link])
 }
-export function enterFirstTableCell(editor: Editor) {
+function enterFirstTableCell(editor: Editor) {
   const selection = editor.state.selection
   if (selection instanceof NodeSelection && selection.node.type.name === 'docTable') {
     editor.view.dispatch(

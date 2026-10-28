@@ -63,17 +63,17 @@ interface Disposable {
 /// What installWorkbookVisuals actually needs from a workbook: the demo
 /// workbook satisfies this with its snapshot visuals and a stable fake
 /// sessionId; lazy mode passes the full WorkbookFile.
-export interface VisualHost {
+interface VisualHost {
   readonly sessionId: WorkbookFile['sessionId']
   readonly visuals: readonly WorkbookVisualObject[]
 }
 
-export type { ChartDialogKind, ChartEditData, ChartElementRef, ChartVectorRead }
+export type { ChartDialogKind, ChartEditData,  ChartVectorRead }
 
 /// Chart edits key on the chart part path for file charts and on the visual
 /// id for charts that only exist in memory (session adds, demo workbook);
 /// the app-side handler routes on the key's shape.
-export interface ChartEditing {
+interface ChartEditing {
   readonly edits: ReadonlyMap<string, ChartEditData>
   readonly onEdit: (editKey: string, edit: ChartEditData) => void
   /// Reads a single-row/column range so series data-range edits can bake
@@ -90,7 +90,7 @@ export interface ShapeEditChanges {
   readonly remove?: true
 }
 
-export interface ShapeEditing {
+interface ShapeEditing {
   readonly onEdit: (visualId: string, changes: ShapeEditChanges) => void
 }
 
@@ -430,7 +430,7 @@ export function installSparklines(
   return disposables
 }
 
-export interface CellImageState {
+interface CellImageState {
   readonly id: string
   readonly row: number
   readonly column: number
@@ -551,7 +551,7 @@ function Sparkline({
 
 /// Anchor-frame pixel size at install time — the shape renderer needs the
 /// aspect ratio for preset geometry and Excel's rotated-anchor un-swap.
-export interface ShapeFrame {
+interface ShapeFrame {
   readonly width: number
   readonly height: number
 }
@@ -612,7 +612,7 @@ export function isChartEditorOpen(): boolean {
   return openEditorCount > 0
 }
 
-export function trackChartEditorOpen(): () => void {
+function trackChartEditorOpen(): () => void {
   openEditorCount += 1
   return () => {
     openEditorCount -= 1
@@ -656,7 +656,7 @@ function claimDropGhost(id: string, node: HTMLElement): void {
   settle(12)
 }
 
-export interface VisualSelectionListener {
+interface VisualSelectionListener {
   readonly select: (visual: WorkbookVisualObject) => void
   readonly deselect: () => void
 }
@@ -696,7 +696,7 @@ export function clearVisualSelection(onlyId?: string): void {
 let selectedChartElement: { visualId: string; element: ChartElementRef } | null = null
 const elementSubscribers = new Set<() => void>()
 
-export function setChartElementSelection(visualId: string, element: ChartElementRef | null): void {
+function setChartElementSelection(visualId: string, element: ChartElementRef | null): void {
   selectedChartElement = element === null ? null : { visualId, element }
   for (const notify of elementSubscribers) notify()
 }
@@ -735,7 +735,7 @@ function useIsSelected(visualId: string): boolean {
 }
 
 const RESIZE_CORNERS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const
-export type ResizeCorner = (typeof RESIZE_CORNERS)[number]
+type ResizeCorner = (typeof RESIZE_CORNERS)[number]
 
 /// RTL mirrors the x-axis: a screen-space handle grabs the opposite logical
 /// edge (pair with negating the screen dx).
@@ -754,7 +754,7 @@ const cornerSouth = (corner: ResizeCorner): boolean =>
 /// xlsx drawing offsets are EMU; 9525 EMU per CSS pixel at 96dpi.
 export const EMU_PER_PIXEL = 9525
 
-export interface FloatDomLayout {
+interface FloatDomLayout {
   readonly width: number
   readonly height: number
   readonly marginX: number

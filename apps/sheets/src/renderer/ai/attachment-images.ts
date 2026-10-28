@@ -10,6 +10,7 @@ import type { AgentHostPort, Reply } from '@gladoffice/platform'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { PICTURE_MAX_BYTES } from '../picture-paste'
 import type { LoadedImage } from '../op-executor'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 const ATTACHMENT = /^attachment:(\d{1,3})$/
 const MEDIA_TYPES: Record<string, string> = {
@@ -37,12 +38,6 @@ export function attachmentImagePaths(
   return { ok: true, paths: [...paths] }
 }
 
-function base64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let start = 0; start < bytes.length; start += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000))
-  return btoa(binary)
-}
 
 /** Reads and measures the attached pictures; throws a model-facing reason. */
 export async function readAttachmentImages(
@@ -77,7 +72,7 @@ export async function readAttachmentImages(
     if (bytes.length > PICTURE_MAX_BYTES) throw new Error(`${path} is larger than 20 MB.`)
     const mediaType = MEDIA_TYPES[name.split('.').pop()?.toLowerCase() ?? '']
     if (!mediaType) throw new Error(`${path} is not a PNG, JPEG or GIF picture.`)
-    const dataUrl = `data:${mediaType};base64,${base64(bytes)}`
+    const dataUrl = `data:${mediaType};base64,${toBase64(bytes)}`
     images.set(path, { dataUrl, mediaType, name, ...(await measure(dataUrl)) })
   }
   return images

@@ -33,14 +33,14 @@ const WORKFLOW = [
 ]
 
 /** What the client shows the model about this server before any tool is called. */
-export const INSTRUCTIONS = [
+const INSTRUCTIONS = [
   ABOUT,
   'Paths are absolute, or relative to the working directory the server was started in.',
   ...WORKFLOW,
 ].join('\n')
 
 /** The http-mode variant: the client is on another machine, so files travel as URLs and result content. */
-export function remoteInstructions(baseUrl: string): string {
+function remoteInstructions(baseUrl: string): string {
   const base = baseUrl.replace(/\/$/, '')
   return [
     ABOUT,
@@ -101,7 +101,7 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
   },
 ]
 
-export interface ServerOptions {
+interface ServerOptions {
   registry?: CommandRegistry
 }
 

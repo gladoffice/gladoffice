@@ -9,7 +9,7 @@ import { sfxFromWav, sfxInfo, sfxWav } from '@gladoffice/music-core/sfx'
 import { escapeXmlAttr, type OpenedPptx, type Slide } from '@gladoffice/pptx-engine'
 import type { EffectSound } from '@gladoffice/artboard/model'
 import { partPath } from './part-path'
-import { toBase64 } from './media'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 
 const AUDIO_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/audio'
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -20,11 +20,7 @@ function soundFile(sound: EffectSound): { name: string; bytes: Uint8Array } {
     // a built-in sound under PowerPoint's own name for it (sfx ids.ts)
     return { name: sfxInfo(sound).file, bytes: sfxWav(sound) }
   }
-  const b64 = sound.src.slice(sound.src.indexOf(',') + 1)
-  const bin = atob(b64)
-  const bytes = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-  return { name: sound.name, bytes }
+  return { name: sound.name, bytes: fromBase64(sound.src.slice(sound.src.indexOf(',') + 1)) }
 }
 
 const sameBytes = (a: Uint8Array, b: Uint8Array) =>
@@ -41,7 +37,7 @@ const relsOf = (slidePath: string) => {
  * bytes is reused (and an audio relationship to it), else `ppt/media/soundN.wav` is added
  * with the wav content type.
  */
-export function embedSound(opened: OpenedPptx, slide: Slide, bytes: Uint8Array): string {
+function embedSound(opened: OpenedPptx, slide: Slide, bytes: Uint8Array): string {
   const { archive } = opened
   let part: string | null = null
   let top = 0

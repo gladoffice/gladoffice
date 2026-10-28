@@ -11,7 +11,7 @@ import {
 import { assertAllowed, type PathContext } from '../fs'
 import { imageSize } from './image-size'
 
-export interface ImageSource {
+interface ImageSource {
   bytes: Uint8Array
   ext: string
   mime: string | null

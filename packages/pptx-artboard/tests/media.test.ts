@@ -5,7 +5,7 @@ import { createDocument, createMedia, type MediaElement } from '@gladoffice/artb
 import { addMedia, createBlankPptx, openPptx, savePptx, solidPng } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx } from '../src/index'
-import { toBase64 } from '../src/media'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 const clip = new Uint8Array(Array.from({ length: 300 }, (_, i) => i % 256))
 const poster = `data:image/png;base64,${toBase64(new Uint8Array(solidPng(16, 9, [200, 30, 30])))}`

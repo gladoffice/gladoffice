@@ -24,7 +24,7 @@ export interface ThemeFontScheme {
   readonly minor: string
 }
 
-export interface ThemePreset {
+interface ThemePreset {
   readonly id: string
   readonly name: string
   readonly colors: ThemeColorScheme

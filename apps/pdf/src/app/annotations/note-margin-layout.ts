@@ -3,15 +3,15 @@
 export const NOTE_MARGIN_WIDTH = 280;
 export const NOTE_MARGIN_GUTTER = 24;
 export const NOTE_MARGIN_SLOT = NOTE_MARGIN_WIDTH + NOTE_MARGIN_GUTTER;
-export const NOTE_MARGIN_CARD_GAP = 12;
-export const NOTE_MARGIN_HEADER_ANCHOR = 20;
+const NOTE_MARGIN_CARD_GAP = 12;
+const NOTE_MARGIN_HEADER_ANCHOR = 20;
 export type NoteMarginSide = 'left' | 'right';
 export interface NoteMarginAnchor {
   id: string;
   x: number;
   y: number;
 }
-export interface NoteMarginCard {
+interface NoteMarginCard {
   id: string;
   top: number;
   height: number;

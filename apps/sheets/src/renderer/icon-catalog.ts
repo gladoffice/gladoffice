@@ -242,7 +242,7 @@ import {
 /// Insert → Icons catalog: a curated slice of Fluent UI's icon set (MIT,
 /// Microsoft) grouped Excel-style. Names double as search terms.
 
-export interface IconCatalogCategory {
+interface IconCatalogCategory {
   readonly labelKey:
     | 'dlgIconsCatArrows'
     | 'dlgIconsCatShapes'

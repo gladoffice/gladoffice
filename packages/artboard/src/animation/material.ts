@@ -14,7 +14,7 @@ export const MATERIAL_PATTERNS = [
 ] as const
 
 /** the soft edge of the threshold, as a share of the run */
-export const MASK_SOFT = 0.08
+const MASK_SOFT = 0.08
 
 /** a mask pixel's opacity at progress `p` (0–1) given its arrival time */
 export const maskAlpha = (arrival: number, p: number) =>

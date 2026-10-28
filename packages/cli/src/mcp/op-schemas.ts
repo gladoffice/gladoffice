@@ -1,7 +1,6 @@
 import {
   compactSchema,
   DESCRIPTION_CHARS,
-  MAX_DEPTH,
   opNamesArray,
   schemaOpsArray,
   shortDescription,
@@ -20,14 +19,14 @@ import { mcpSchemasPath } from '../resources'
  */
 
 // The compaction is shared with the in-app agent catalogs (packages/platform/src/op-catalog.ts).
-export { compactSchema, DESCRIPTION_CHARS, MAX_DEPTH, shortDescription }
+export { compactSchema, DESCRIPTION_CHARS,  shortDescription }
 
 const SCALAR: JsonSchema = {
   anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }],
 }
 
 /** `sheet_apply` cells: `{ cell, sheet?, value? | formula?, type?, style? }`; style is format_range's format object. */
-export function cellsSchema(): JsonSchema {
+function cellsSchema(): JsonSchema {
   return {
     type: 'array',
     items: {
@@ -46,7 +45,7 @@ export function cellsSchema(): JsonSchema {
 }
 
 /** `create_xlsx` data: a 2-D array of cell values or `{ sheets: [{ name, rows }] }`. */
-export function xlsxDataSchema(): JsonSchema {
+function xlsxDataSchema(): JsonSchema {
   const rows: JsonSchema = { type: 'array', items: { type: 'array', items: SCALAR } }
   return {
     anyOf: [

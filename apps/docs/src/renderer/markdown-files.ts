@@ -11,6 +11,7 @@ import {
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
 import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
+import { fromBase64 } from '@gladoffice/platform/base64'
 
 export interface MarkdownDiagnostic {
   code: string
@@ -110,7 +111,7 @@ async function inlineImage(src: string): Promise<NewImage | null> {
   const match = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(src)
   if (!match || typeof createImageBitmap !== 'function') return null
   try {
-    const bytes = Uint8Array.from(atob(match[2]), (character) => character.charCodeAt(0))
+    const bytes = fromBase64(match[2])
     const bitmap = await createImageBitmap(new Blob([bytes], { type: match[1] }))
     try {
       return {

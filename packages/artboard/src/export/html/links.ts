@@ -9,7 +9,7 @@
  * Self-contained on purpose: it is serialized with toString() into exported HTML. It
  * listens in the capture phase and stops the event, so a deck does not also turn the slide.
  */
-export function artboardLinks(): void {
+function artboardLinks(): void {
   const go = (e: Event) => {
     const t = e.target as HTMLElement | null
     const own = t && t.closest ? t.closest('[data-href]') : null

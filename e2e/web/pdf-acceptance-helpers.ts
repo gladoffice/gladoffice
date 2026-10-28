@@ -54,7 +54,7 @@ export async function writeImagePdf(path: string): Promise<Uint8Array> {
   }
 }
 
-export interface SavedImage {
+interface SavedImage {
   /** Pixel size of the stored image. */
   width: number
   height: number

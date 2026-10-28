@@ -275,7 +275,7 @@ export const AI_UNDO_CELL_BUDGET = 100_000
 /// the activation; `dropped` reports the batch entry was discarded.
 export const aiBulkUndoGate = { active: false, dropped: false, cells: 0, pushed: 0 }
 
-export interface UndoRedoItemLike {
+interface UndoRedoItemLike {
   readonly unitID: string
   readonly redoMutations?: readonly { params?: unknown }[]
 }

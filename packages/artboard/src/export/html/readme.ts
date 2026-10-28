@@ -12,7 +12,7 @@ const KIND_LABEL: Record<DocKind, string> = {
   design: 'static pages (one HTML file per page)',
 }
 
-export interface ReadmeInput {
+interface ReadmeInput {
   doc: ArtboardDocument
   kind: DocKind
   /** file of each page, in page order */

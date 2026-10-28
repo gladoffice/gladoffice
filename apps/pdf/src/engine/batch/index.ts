@@ -10,7 +10,7 @@ import { compressDocument, type JpegEncoder } from '../pdfium/compress';
 import { countSignatures } from '../sign/verify';
 import { isOwnerUnlocked, readPermissions } from '../pdfium/security';
 
-export interface BatchInput {
+interface BatchInput {
   name: string;
   bytes: Uint8Array;
   password?: string;
@@ -35,7 +35,7 @@ export interface BatchResult {
   records: BatchRecord[];
   files: Record<string, Uint8Array>;
 }
-export interface BatchOptions {
+interface BatchOptions {
   signal?: AbortSignal;
   allowSigned?: boolean;
   encodeJpeg?: JpegEncoder;

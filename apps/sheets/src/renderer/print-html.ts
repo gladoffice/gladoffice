@@ -21,7 +21,7 @@ import type { EffectivePageSetup, HeaderFooterPair, PrintMargins } from './print
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
 import { getLang, t } from './i18n/locale'
 
-export class PrintError extends Error {}
+class PrintError extends Error {}
 
 /// A `&G` picture resolved to bytes for the print templates.
 export interface HeaderFooterPictureImage {
@@ -32,10 +32,10 @@ export interface HeaderFooterPictureImage {
 
 /// Pictures keyed by VML slot: L/C/R × H/F plus an EVEN or FIRST suffix for
 /// the page variants (`LH`, `CFFIRST`, `RHEVEN`).
-export type HeaderFooterPictures = ReadonlyMap<string, HeaderFooterPictureImage>
+type HeaderFooterPictures = ReadonlyMap<string, HeaderFooterPictureImage>
 
 /// Pictures for the three sections of one header or footer.
-export interface SectionPictures {
+interface SectionPictures {
   readonly left?: HeaderFooterPictureImage | undefined
   readonly center?: HeaderFooterPictureImage | undefined
   readonly right?: HeaderFooterPictureImage | undefined
@@ -409,7 +409,7 @@ const HEADER_FOOTER_FONT_SIZE_PT = 9
 /// (rendered in the page's margin box; undefined when the parts are empty).
 /// `scale` is the print scale the text and pictures follow (1 when the
 /// header/footer keeps its size).
-export function buildHeaderFooterTemplate(
+function buildHeaderFooterTemplate(
   parts: HeaderFooterParts,
   kind: 'header' | 'footer',
   margins: PrintMargins,

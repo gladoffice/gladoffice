@@ -11,7 +11,7 @@ import type { CanvasElement, Connector, LineCap, LineElement, Page } from '../ty
 import { drawnGeometry, drawnSvg } from './drawn'
 import { compoundBands } from './outline'
 
-export interface Point {
+interface Point {
   x: number
   y: number
 }
@@ -146,7 +146,7 @@ export function connectorPath(el: LineElement): string {
 }
 
 /** The direction (degrees) each end's cap points: away from the line. */
-export function capAngles(el: LineElement): { start: number; end: number } {
+function capAngles(el: LineElement): { start: number; end: number } {
   const { start, end } = connectorEnds(el)
   if (el.connector!.kind === 'straight') {
     const a = (Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI

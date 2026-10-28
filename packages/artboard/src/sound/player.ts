@@ -22,7 +22,7 @@ export interface AudioLike {
   close?(): Promise<void>
 }
 
-export interface SoundPlayer {
+interface SoundPlayer {
   muted: boolean
   /** play a sound now (or as soon as it is ready, unless that is more than half a second late) */
   play(sound: EffectSound | undefined): void
@@ -34,7 +34,7 @@ export interface SoundPlayer {
 
 type Sfx = typeof import('@gladoffice/music-core/sfx')
 
-export interface SoundPlayerOptions {
+interface SoundPlayerOptions {
   context?: () => AudioLike
   sfx?: () => Promise<Pick<Sfx, 'renderSfx'>>
   now?: () => number

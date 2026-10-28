@@ -7,7 +7,7 @@ import type { TextSelection } from '@/app/stores/annotationStore';
 import { pdfSelection, type PdfAgentSurface } from './agent-surface';
 import { pdfPermissions } from './page-executor';
 
-export interface PdfAgentPreset {
+interface PdfAgentPreset {
   id: string;
   /** English source for the translation owner; host UI must supply localized labels. */
   label: string;

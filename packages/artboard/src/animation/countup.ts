@@ -31,7 +31,7 @@ const CURRENCIES =
     ' ',
   )
 
-export interface CountToken {
+interface CountToken {
   /** where the number is in the text */
   start: number
   end: number

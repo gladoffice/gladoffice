@@ -9,16 +9,11 @@ const MAX_DPR = 3;
 const MAX_RASTER_PIXELS = 32_000_000;
 
 /** FPDF_RenderPageBitmap flags. */
-export const FPDF_ANNOT = 0x01;
-export const FPDF_LCD_TEXT = 0x02;
-export const FPDF_NO_NATIVETEXT = 0x04;
-export const FPDF_GRAYSCALE = 0x08;
-export const FPDF_RENDER_LIMITEDIMAGECACHE = 0x200;
-export const FPDF_RENDER_FORCEHALFTONE = 0x400;
-export const FPDF_PRINTING = 0x800;
-export const FPDF_REVERSE_BYTE_ORDER = 0x10;
+const FPDF_ANNOT = 0x01;
+const FPDF_PRINTING = 0x800;
+const FPDF_REVERSE_BYTE_ORDER = 0x10;
 
-export interface RenderOptions {
+interface RenderOptions {
   /** Pixels per PDF point. */
   scale: number;
   /** Extra rotation applied on top of the page's own /Rotate. */

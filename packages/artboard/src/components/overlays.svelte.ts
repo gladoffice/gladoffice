@@ -12,12 +12,12 @@ import { t } from '../i18n'
 import { retryDocumentFonts } from '../fonts/loader'
 import type { Page } from '../types'
 
-export interface ToastAction {
+interface ToastAction {
   label: string
   onClick: () => void
 }
 
-export interface DialogChoice<T extends string = string> {
+interface DialogChoice<T extends string = string> {
   id: T
   label: string
   /** the highlighted default action */

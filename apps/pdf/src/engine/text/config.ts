@@ -59,7 +59,7 @@ export function getCjkRegion(): CjkRegion {
 }
 
 /** Loads harfbuzz-subset.wasm (a fetch from our origin by default; a file read in tests). */
-export type SubsetWasmSource = () => Promise<BufferSource>;
+type SubsetWasmSource = () => Promise<BufferSource>;
 let subsetWasm: SubsetWasmSource | null = null;
 export function setSubsetWasmSource(source: SubsetWasmSource): void {
   subsetWasm = source;

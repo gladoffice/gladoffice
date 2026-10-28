@@ -21,7 +21,7 @@ const diagnostic = (code: string, severity: 'warning' | 'error'): MarkdownDiagno
   severity,
 })
 
-export interface HtmlImportOptions {
+interface HtmlImportOptions {
   /** Show merged table cells unmerged instead of refusing the page. */
   unmergeCells?: boolean
 }

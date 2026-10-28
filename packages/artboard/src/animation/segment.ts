@@ -4,7 +4,7 @@
 // inside a word; punctuation stays with the word before it.
 
 /** a piece of the text: `w` is the word it belongs to, −1 for spaces between words */
-export interface TextSegment {
+interface TextSegment {
   s: string
   w: number
 }

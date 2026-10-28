@@ -95,7 +95,8 @@ import { chartSvg } from './chart-svg'
 import { NATIVE_TRANSITIONS } from './transitions'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
-import { mediaFromPart, toBase64 } from './media'
+import { mediaFromPart } from './media'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { normalizedTimingXml, readMediaTiming } from './media-timing'
 import { readEffectSounds, readTransitionSound } from './sounds'
 import { compatReasons, type CompatReason } from './compat'
@@ -287,8 +288,7 @@ function pictureFill(
 /** the start of a base64 data URL's bytes: enough for a PNG or JPEG header */
 function headBytes(url: string): Uint8Array {
   const b64 = url.slice(url.indexOf(',') + 1, url.indexOf(',') + 1 + 262144)
-  const bin = atob(b64.slice(0, b64.length - (b64.length % 4)))
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0))
+  return fromBase64(b64.slice(0, b64.length - (b64.length % 4)))
 }
 
 const fill = (f: RenderFill, ctx: SlideContext): Fill => {

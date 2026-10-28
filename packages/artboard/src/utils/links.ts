@@ -21,7 +21,7 @@ export function safeLinkUrl(url: unknown): string | null {
   return /^(https?:\/\/[^\s/]|mailto:|tel:)[^\s<>"]*$/i.test(url) ? url : null
 }
 
-export type LinkTarget =
+type LinkTarget =
   { kind: 'page'; index: number } | { kind: 'url'; url: string } | { kind: 'missing' }
 
 /** where a link goes in this document (a deleted target page is `missing`) */

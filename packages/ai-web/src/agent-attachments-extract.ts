@@ -37,17 +37,17 @@ export interface AttachmentBackends {
   rasterize(page: PdfPage, scale: number): Promise<Blob>
   recognizer(languages: readonly string[]): Promise<AttachmentRecognizer>
 }
-export interface ExtractionContext {
+interface ExtractionContext {
   signal: AbortSignal
   ocr: AgentAttachmentOcrSettings | null
   limits: AttachmentExtractionLimits
   backends?: Partial<AttachmentBackends> | undefined
 }
-export type ExtractionResult = { ok: true; text: string } | { ok: false; error: string }
+type ExtractionResult = { ok: true; text: string } | { ok: false; error: string }
 
-export const MISMATCH = 'The attachment content does not match its file type.'
-export const UNREADABLE = 'The document could not be read.'
-export const OCR_OFF = 'Text recognition (OCR) is off, so this image cannot be read.'
+const MISMATCH = 'The attachment content does not match its file type.'
+const UNREADABLE = 'The document could not be read.'
+const OCR_OFF = 'Text recognition (OCR) is off, so this image cannot be read.'
 const PDF_PASSWORD = 'The document is password-protected and cannot be read.'
 const OFFICE_ENCRYPTED =
   'The document is password-protected or in a legacy format and cannot be read.'
@@ -115,7 +115,7 @@ export const OCR_LANGUAGE_CODES: readonly string[] = Object.freeze(
     ' ',
   ),
 )
-export function ocrLanguages(settings: AgentAttachmentOcrSettings): string[] {
+function ocrLanguages(settings: AgentAttachmentOcrSettings): string[] {
   const codes = [...new Set(settings.languages)].filter((code) => OCR_LANGUAGE_CODES.includes(code))
   return codes.length ? codes : ['eng']
 }

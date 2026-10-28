@@ -14,7 +14,7 @@ import {
 } from '../install'
 
 /** Chromium's `beforeinstallprompt` event: not in the DOM typings. */
-export interface InstallPromptEvent extends Event {
+interface InstallPromptEvent extends Event {
   prompt(): Promise<unknown>
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }

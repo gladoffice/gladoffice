@@ -43,7 +43,7 @@ export function disconnectPageBridge(): void {
  * Start a bridge over `transport`: hop D in a browser (`loadWindowBridge`), the app's
  * endpoint in the desktop app (`loadDesktopBridge`).
  */
-export async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
+async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
   const [{ createPageBridge }, { CONTROL_VERSION }] = await Promise.all([
     import('../page-bridge'),
     import('../control'),

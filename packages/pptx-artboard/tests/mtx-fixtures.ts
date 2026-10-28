@@ -114,7 +114,7 @@ class CodingTree {
   }
 }
 
-export type LzToken = number | { duplicate: 2 | 4 | 6 } | { length: number; distance: number }
+type LzToken = number | { duplicate: 2 | 4 | 6 } | { length: number; distance: number }
 
 export function lzcomp(
   tokens: LzToken[] | Uint8Array,
@@ -154,7 +154,7 @@ export function lzcomp(
   return bits.finish()
 }
 
-export function sfnt(tables: Record<string, Uint8Array>): Uint8Array {
+function sfnt(tables: Record<string, Uint8Array>): Uint8Array {
   const entries = Object.entries(tables).sort(([a], [b]) => a.localeCompare(b))
   const header = new FontBytes().long(0x10000).word(entries.length, 0, 0, 0)
   const data = new FontBytes()

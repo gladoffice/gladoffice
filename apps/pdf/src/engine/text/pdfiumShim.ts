@@ -18,13 +18,11 @@ export interface ExtendedPdfiumRuntime {
   stringToUTF16(str: string, ptr: number, maxBytes: number): void;
 }
 
-export const FPDF_ERR_SUCCESS = 0;
-export const FPDF_ERR_UNKNOWN = 1;
-export const FPDF_ERR_FILE = 2;
-export const FPDF_ERR_FORMAT = 3;
-export const FPDF_ERR_PASSWORD = 4;
-export const FPDF_ERR_SECURITY = 5;
-export const FPDF_ERR_PAGE = 6;
+const FPDF_ERR_FILE = 2;
+const FPDF_ERR_FORMAT = 3;
+const FPDF_ERR_PASSWORD = 4;
+const FPDF_ERR_SECURITY = 5;
+const FPDF_ERR_PAGE = 6;
 
 function pdfiumOpenErrorMessage(code: number): string {
   switch (code) {
@@ -43,7 +41,7 @@ function pdfiumOpenErrorMessage(code: number): string {
   }
 }
 
-export class PdfiumOpenError extends Error {
+class PdfiumOpenError extends Error {
   readonly code: number;
   constructor(code: number) {
     super(pdfiumOpenErrorMessage(code));

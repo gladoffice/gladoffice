@@ -21,7 +21,7 @@ const CLICK_THRESHOLD_PX = 3
 const XLSX_MAX_COLUMN = 16383
 const XLSX_MAX_ROW = 1048575
 
-export interface DrawRectPx {
+interface DrawRectPx {
   x: number
   y: number
   w: number
@@ -29,7 +29,7 @@ export interface DrawRectPx {
 }
 
 /** Drag rectangle in viewport px; Shift locks a square grown in the drag direction. */
-export function resolveDrawRect(
+function resolveDrawRect(
   x1: number,
   y1: number,
   x2: number,
@@ -97,7 +97,7 @@ export function anchorAxisMarkers(
  * an on-screen reference (its DOMRect already reflects partial scroll and
  * frozen panes); real row/column sizes are walked from there.
  */
-export function rectToAnchor(
+function rectToAnchor(
   runtime: UniverRuntime,
   rect: DrawRectPx,
 ): WorkbookVisualObject['anchor'] | null {

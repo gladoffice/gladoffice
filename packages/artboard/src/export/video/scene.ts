@@ -40,7 +40,6 @@ export function invert(m: Mat): Mat {
 }
 
 export const translate = (x: number, y: number): Mat => [1, 0, 0, 1, x, y]
-export const scaling = (s: number): Mat => [s, 0, 0, s, 0, 0]
 export function rotation(deg: number): Mat {
   const r = (deg * Math.PI) / 180
   const c = Math.cos(r)

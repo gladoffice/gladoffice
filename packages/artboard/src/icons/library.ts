@@ -177,8 +177,6 @@ export const ICON_WEIGHT_LABELS: Record<IconWeight, string> = {
   duotone: 'Duotone|icon weight',
 }
 
-export { LUCIDE_STROKE }
-
 type Load = (
   library: IconLibrary,
   name: string,

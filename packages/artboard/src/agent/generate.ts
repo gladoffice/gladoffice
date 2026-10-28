@@ -50,7 +50,7 @@ export const GENERATED_DESIGN_SCHEMA = {
   required: ['pages'],
 } as const
 
-export type BuiltDesign =
+type BuiltDesign =
   { ok: true; doc: ArtboardDocument; verdict: DesignVerdict } | { ok: false; errors: string[] }
 
 const plainObject = (value: unknown): value is Record<string, unknown> =>
@@ -114,7 +114,7 @@ export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDes
   return { ok: true, doc, verdict }
 }
 
-export interface RestyleInput {
+interface RestyleInput {
   palette?: string[]
   mode?: 'whole' | 'accents'
   font?: string

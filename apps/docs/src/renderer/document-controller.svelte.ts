@@ -12,7 +12,6 @@ import {
   type DocumentSaveReceipt,
   type DocumentDraftSnapshot,
 } from './document-save-snapshot'
-export type { DocumentSaveReceipt } from './document-save-snapshot'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocsHost, DocsOpenFile } from '../web/host'
 import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
@@ -360,7 +359,7 @@ function blockNoteScanRuns(b: Block): NonNullable<Block['runs']> {
   if (b.table) walkTable(b.table)
   return out
 }
-export interface DocumentControllerOptions {
+interface DocumentControllerOptions {
   host: DocsHost
   lang: () => Lang
   root: () => HTMLElement | null

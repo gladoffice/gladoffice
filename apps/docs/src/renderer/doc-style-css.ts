@@ -163,7 +163,7 @@ export function docLineFactor(parsed: ParsedDocFull, hasCjk: boolean): number {
 
 /** CJK line-height factor of the document's East Asian face (feeds --doc-line-factor-cjk:
  *  per-paragraph script overrides resolve CJK paragraphs through this var). */
-export function docCjkFactor(parsed: ParsedDocFull): number {
+function docCjkFactor(parsed: ParsedDocFull): number {
   // cjkDeclaredLineFactor first: missing Noto/Source Han variants take the
   // Word-probed substitution factor, same truth as per-paragraph overrides
   const factor = (f: string) => cjkDeclaredLineFactor(f) ?? lineHeightFactor(f)
@@ -269,7 +269,7 @@ function blankFontFaceSrc(): string | null {
 }
 
 /** the w:default="1" paragraph style's display (Word's baseline for un-styled paragraphs) */
-export function defaultParaDisplay(parsed: ParsedDocFull): StyleDisplay | undefined {
+function defaultParaDisplay(parsed: ParsedDocFull): StyleDisplay | undefined {
   for (const info of parsed.styles.values()) {
     if (info.isDefault && info.type === 'paragraph' && info.display) return info.display
   }

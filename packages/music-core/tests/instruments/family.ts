@@ -110,7 +110,7 @@ export function pitchOf(x: Float64Array, expected: number): number {
 
 export const cents = (f: number, ref: number) => 1200 * Math.log2(f / ref)
 
-export interface FamilyOptions {
+interface FamilyOptions {
   /** ms of CPU per second of rendered note (best of five runs: a busy machine rarely fails it) */
   budget: number
   /** presets that keep sounding while held; the others decay */

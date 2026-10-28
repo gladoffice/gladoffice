@@ -11,7 +11,7 @@
 import { presetDrawing, presetHandles, presetMove } from './ooxml-geometry'
 import { OOXML_SHAPES } from './ooxml-shapes'
 
-export interface AdjustHandle {
+interface AdjustHandle {
   /** the adjustment this handle sets */
   name: string
   /** where it sits, in the 0–100 view box */
@@ -19,7 +19,7 @@ export interface AdjustHandle {
   y: number
 }
 
-export interface Adjustable {
+interface Adjustable {
   /** the OOXML preset it saves as */
   preset: string
   /** each adjustment's default */

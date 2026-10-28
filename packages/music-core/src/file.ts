@@ -59,14 +59,14 @@ const timeSigSchema = z.tuple([
   z.union([z.literal(2), z.literal(4), z.literal(8)]),
 ])
 const bpmSchema = z.number().min(1).max(1000)
-export const tupletSchema = z
+const tupletSchema = z
   .strictObject({
     n: z.number().int().min(2).max(32),
     m: z.number().int().min(1).max(32),
     unit: durationBase,
   })
   .refine((t) => t.n !== t.m, 'n and m must differ')
-export const articulationsSchema = z.array(z.enum(ARTICULATIONS)).min(1).max(6)
+const articulationsSchema = z.array(z.enum(ARTICULATIONS)).min(1).max(6)
 export const dynamicSchema = z.enum(DYNAMICS)
 export const hairpinSchema = z.enum(['cresc', 'dim', 'end'])
 export const pedalSchema = z.enum(['down', 'up', 'change'])
@@ -108,8 +108,8 @@ export const techniqueSchema = z.enum(['pizz', 'arco'])
 export const ottavaSchema = z.enum(OTTAVAS)
 export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
-export const arpSchema = z.enum(['up', 'down'])
-export const lyricSchema = z.strictObject({
+const arpSchema = z.enum(['up', 'down'])
+const lyricSchema = z.strictObject({
   text: z.string().min(1).max(40),
   verse: z.number().int().min(1).max(LYRIC_VERSES).optional(),
   syllabic: z.enum(['begin', 'middle', 'end']).optional(),
@@ -192,7 +192,7 @@ export const patternSchema = z.discriminatedUnion('role', [
 
 const overridesSchema = z.record(z.string(), patternSchema.nullable())
 
-export const barSchema = z.strictObject({
+const barSchema = z.strictObject({
   chords: z
     .array(z.strictObject({ beat: z.number().int().min(1).max(32), symbol: z.string().max(32) }))
     .refine(
@@ -238,14 +238,14 @@ export const barSchema = z.strictObject({
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/, 'must be 1-40 letters, digits, "-" or "_"')
 
-export const sectionSchema = z.strictObject({
+const sectionSchema = z.strictObject({
   id,
   name: z.string().max(80),
   bars: z.array(barSchema).min(1).max(MAX_BARS),
   patterns: overridesSchema.optional(),
 })
 
-export const trackSchema = z.strictObject({
+const trackSchema = z.strictObject({
   id,
   name: z.string().max(80),
   kind: z.enum(['notes', 'auto']),
@@ -264,7 +264,7 @@ export const trackSchema = z.strictObject({
   }),
 })
 
-export const musicDocSchema = z.strictObject({
+const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   meta: z.strictObject({

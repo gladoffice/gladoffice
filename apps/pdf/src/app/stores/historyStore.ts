@@ -10,9 +10,9 @@ export interface Snapshot {
   password?: string;
 }
 
-export const MAX_ENTRIES = 20;
+const MAX_ENTRIES = 20;
 
-export interface HistoryState {
+interface HistoryState {
   past: Snapshot[];
   future: Snapshot[];
   /** Record the state *before* an operation. */

@@ -127,7 +127,7 @@ const NOMINAL: [string, number][] = [
   ['ffff', 127],
 ]
 /** Whether a `<sound dynamics>` value agrees with the written dynamic. */
-export function soundAgrees(dyn: Dynamic, dynamics: number): boolean {
+function soundAgrees(dyn: Dynamic, dynamics: number): boolean {
   const velocity = dynamics * 0.9
   if (isAccentDynamic(dyn)) return velocity > 80
   const i = NOMINAL.findIndex(([name]) => name === dyn)

@@ -37,7 +37,7 @@ const SEATS: Partial<Record<InstrumentPreset, number>> = {
   doubleBass: 0.2,
 }
 
-export interface NewTrack {
+interface NewTrack {
   kind: 'notes' | 'auto'
   role?: TrackRoleName
   drum?: DrumPart

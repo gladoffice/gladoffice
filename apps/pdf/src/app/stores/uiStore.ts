@@ -3,13 +3,13 @@
 import { createStore } from 'zustand/vanilla';
 import type { OpenedFile } from '@/platform/types';
 
-export interface Toast {
+interface Toast {
   id: number;
   kind: 'info' | 'success' | 'error';
   message: string;
 }
 
-export interface PasswordPrompt {
+interface PasswordPrompt {
   file: OpenedFile;
   wrong: boolean;
 }
@@ -56,7 +56,7 @@ export interface DialogRequest {
   payload?: Record<string, unknown>;
 }
 
-export interface UiState {
+interface UiState {
   passwordPrompt: PasswordPrompt | null;
   dialog: DialogRequest | null;
   errorDialog: { title: string; message: string } | null;

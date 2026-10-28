@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-export interface DragHandlers {
+interface DragHandlers {
   /** called once when movement exceeds the threshold */
   onStart?: (e: PointerEvent) => void
   onMove: (dx: number, dy: number, e: PointerEvent) => void

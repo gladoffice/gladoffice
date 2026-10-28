@@ -101,7 +101,7 @@ export function allRuns(el: TextElement): TextRun[] {
 const sameOverrides = (a: TextRunStyle, b: TextRunStyle) =>
   RUN_STYLE_KEYS.every((k) => a[k] === b[k])
 
-export const PARAGRAPH_KEYS = [
+const PARAGRAPH_KEYS = [
   'align',
   'spaceBefore',
   'spaceAfter',

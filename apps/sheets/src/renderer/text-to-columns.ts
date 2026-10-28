@@ -40,7 +40,7 @@ export interface SplitTextToColumnsParams {
   treatMultipleDelimitersAsOne?: boolean
 }
 
-export const splitTextToColumnsCommand: ICommand<SplitTextToColumnsParams> = {
+const splitTextToColumnsCommand: ICommand<SplitTextToColumnsParams> = {
   id: SPLIT_TEXT_TO_COLUMNS_ID,
   type: CommandType.COMMAND,
   handler: (accessor, params) => {

@@ -17,9 +17,9 @@ import { familyFontReady } from '@/engine/fonts/fallback';
 // own typeface with Helvetica-Oblique is not "making it italic", it is losing
 // the font.
 
-export type StyleSource = 'base14' | 'device';
+type StyleSource = 'base14' | 'device';
 
-export interface StyleCapability {
+interface StyleCapability {
   /** Family to emit, or null when nothing available can render the style. */
   family: string | null;
   source: StyleSource | null;

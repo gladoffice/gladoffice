@@ -6,7 +6,7 @@ import { canToggleItalic } from '@/engine/text/util/fontCapability';
 import type { DeviceFont } from '@gladoffice/fonts/device';
 import type { PageSnapshot, RGBA, SelectionState, ToolbarState } from '@/engine/text/types';
 
-export const EMPTY_TOOLBAR: ToolbarState = {
+const EMPTY_TOOLBAR: ToolbarState = {
   fontFamily: null,
   fontSize: null,
   fill: null,

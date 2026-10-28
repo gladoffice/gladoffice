@@ -18,7 +18,7 @@ export interface MarkdownInitialization {
   /** Check at async boundaries and before replacing content or the clean baseline. */
   isCurrent(): boolean
 }
-export interface MarkdownSessionPort {
+interface MarkdownSessionPort {
   /** Install prepared DOCX state and enriched content together under the loading guard. */
   initializeDocx(input: MarkdownInitialization): Promise<boolean>
   readDocument(): JSONContent | null
@@ -27,7 +27,7 @@ export interface MarkdownSessionAdapter {
   importFile: typeof importMarkdownFile
   exportFile: typeof exportMarkdownFile
 }
-export interface MarkdownSessionFailure {
+interface MarkdownSessionFailure {
   ok: false
   reason: 'diagnostics' | 'stale' | 'disposed' | 'not-ready'
   diagnostics: MarkdownDiagnostic[]
@@ -36,7 +36,7 @@ export interface MarkdownSessionFailure {
 export interface MarkdownSaveReceipt {
   readonly id: string
 }
-export type MarkdownCapture =
+type MarkdownCapture =
   | MarkdownSessionFailure
   | {
       ok: true
