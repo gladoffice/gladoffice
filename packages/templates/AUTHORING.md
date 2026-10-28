@@ -77,8 +77,9 @@ Put `looks` right after `styles`. The validator rejects other words, names the r
 an old spelling (`styles/aliases.json`, and stylepick's map: `linocut` and `relief-print` are
 `woodcut`, `screen-print` is `risograph`, `torn-paper` is `collage`, `sticker-collage` is
 `sticker-bomb`, `storybook` is `storybook-classic`…) and says when an id is in the wrong list.
-`gig-poster` is for posters only; other screen-printed designs take `risograph` (owner
-decision, 2026-10-25), so a search for posters does not bring up cards and worksheets.
+`gig-poster` may be used in any category where its screen-printed gig-poster look fits (owner
+decision, 2026-10-28; it was for posters only before); other screen-printed designs take
+`risograph`.
 Colours, subjects and document types are tags, not styles or looks.
 
 ## Fill / colors
