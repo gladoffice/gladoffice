@@ -815,7 +815,7 @@
   >
     <div class="artboard-page-shell">
       <PageRenderer
-        {page}
+        page={editor.schemePreview ? editor.displayPage : page}
         width={shownWidth}
         height={shownHeight}
         boxes={preview.layout?.boxes}

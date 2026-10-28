@@ -2465,4 +2465,17 @@ export default {
     'Die Datei kann nicht geöffnet werden: Ein Teil ist größer als {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Einige Schriftarten konnten nicht geladen werden: {fonts}. Prüfen Sie die Verbindung und versuchen Sie es erneut, oder exportieren Sie mit Ersatzschriften.',
+  'Light and dark': 'Hell und dunkel',
+  'Light|color scheme': 'Hell',
+  'Dark|color scheme': 'Dunkel',
+  'Use these colors': 'Diese Farben verwenden',
+  'Cards and panels': 'Karten und Panels',
+  'Muted text': 'Sekundärer Text',
+  'Main color': 'Hauptfarbe',
+  'Accent color': 'Akzentfarbe',
+  'Second accent color': 'Zweite Akzentfarbe',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Exportierte Websites und Apps wechseln je nach Systemeinstellung des Besuchers zwischen hellem und dunklem Modus.',
+  'The colors could not be worked out.': 'Die Farben konnten nicht ermittelt werden.',
+  'Switch between light and dark': 'Zwischen hellem und dunklem Modus wechseln',
 } satisfies Record<MessageKey, string>

@@ -2422,4 +2422,17 @@ export default {
     'फ़ाइल नहीं खुल सकती: इसका एक हिस्सा {limit} MB से बड़ा है।',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'कुछ फ़ॉन्ट डाउनलोड नहीं हो सके: {fonts}। कनेक्शन जाँचकर फिर कोशिश करें या वैकल्पिक फ़ॉन्ट के साथ निर्यात करें।',
+  'Light and dark': 'लाइट और डार्क',
+  'Light|color scheme': 'लाइट',
+  'Dark|color scheme': 'डार्क',
+  'Use these colors': 'ये रंग इस्तेमाल करें',
+  'Cards and panels': 'कार्ड और पैनल',
+  'Muted text': 'गौण टेक्स्ट',
+  'Main color': 'मुख्य रंग',
+  'Accent color': 'एक्सेंट रंग',
+  'Second accent color': 'दूसरा एक्सेंट रंग',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'एक्सपोर्ट की गई वेबसाइटें और ऐप विज़िटर की सिस्टम सेटिंग के अनुसार लाइट और डार्क मोड के बीच स्विच करते हैं।',
+  'The colors could not be worked out.': 'रंग तय नहीं किए जा सके।',
+  'Switch between light and dark': 'लाइट और डार्क मोड के बीच स्विच करें',
 } satisfies Record<MessageKey, string>

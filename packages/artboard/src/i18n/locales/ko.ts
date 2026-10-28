@@ -2414,4 +2414,17 @@ export default {
     '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     '일부 글꼴을 다운로드하지 못했습니다: {fonts}. 연결을 확인하고 다시 시도하거나 대체 글꼴로 내보내세요.',
+  'Light and dark': '라이트 및 다크',
+  'Light|color scheme': '라이트',
+  'Dark|color scheme': '다크',
+  'Use these colors': '이 색상 사용',
+  'Cards and panels': '카드 및 패널',
+  'Muted text': '보조 텍스트',
+  'Main color': '주요 색상',
+  'Accent color': '강조 색상',
+  'Second accent color': '두 번째 강조 색상',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    '내보낸 웹사이트와 앱은 방문자의 시스템 설정에 따라 라이트 모드와 다크 모드로 전환됩니다.',
+  'The colors could not be worked out.': '색상을 계산하지 못했습니다.',
+  'Switch between light and dark': '라이트 모드와 다크 모드 전환',
 } satisfies Record<MessageKey, string>

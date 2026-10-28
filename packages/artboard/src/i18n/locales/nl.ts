@@ -2452,4 +2452,17 @@ export default {
     'Dit bestand kan niet worden geopend: een onderdeel is groter dan {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Sommige lettertypen konden niet worden gedownload: {fonts}. Controleer de verbinding en probeer het opnieuw, of exporteer met vervangende lettertypen.',
+  'Light and dark': 'Licht en donker',
+  'Light|color scheme': 'Licht',
+  'Dark|color scheme': 'Donker',
+  'Use these colors': 'Deze kleuren gebruiken',
+  'Cards and panels': 'Kaarten en panelen',
+  'Muted text': 'Secundaire tekst',
+  'Main color': 'Hoofdkleur',
+  'Accent color': 'Accentkleur',
+  'Second accent color': 'Tweede accentkleur',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Geëxporteerde websites en apps schakelen tussen de lichte en donkere modus op basis van de systeeminstelling van de bezoeker.',
+  'The colors could not be worked out.': 'De kleuren konden niet worden bepaald.',
+  'Switch between light and dark': 'Schakelen tussen lichte en donkere modus',
 } satisfies Record<MessageKey, string>

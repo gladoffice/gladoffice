@@ -17,3 +17,10 @@ export {
 export type { ColourValues } from '../items/colour'
 export { DATA_HASH, optionPath, type OptionFile } from './paths'
 export { styleRoleOf, type StyleRole } from './roles'
+export {
+  otherSet,
+  rolesOfDocument,
+  schemeContrast,
+  schemeOf,
+  type ContrastFailure,
+} from './dark'

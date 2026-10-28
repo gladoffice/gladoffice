@@ -83,6 +83,15 @@ const optionButtons = (item: HTMLElement) => [
   ...item.querySelectorAll<HTMLButtonElement>('[data-design-option]'),
 ]
 
+/** a page with ink text on white, in the stand-in scheme's light colours */
+function inkOnWhite() {
+  editor.doc.pages[0]!.background = '#ffffff'
+  editor.addElements([
+    createText({ id: 'ink', text: 'Hello', color: '#111111', x: 40, y: 40, width: 200, height: 40 }),
+  ])
+}
+const inkColour = () => (editor.doc.pages[0]!.elements[0] as TextElement).color
+
 describe('Design panel', () => {
   it('the Design panel is hidden without a design service or picker data', async () => {
     const { button } = await open({ design: fakeDesignService() })
@@ -101,7 +110,12 @@ describe('Design panel', () => {
     const { panel } = await open(both())
     const view = await panel()
     const items = [...view.querySelectorAll<HTMLElement>('[data-design-item]')]
-    expect(items.map((i) => i.dataset.designItem)).toEqual([...DESIGN_ITEMS, 'shades', 'layout'])
+    expect(items.map((i) => i.dataset.designItem)).toEqual([
+      ...DESIGN_ITEMS,
+      'scheme',
+      'shades',
+      'layout',
+    ])
     // nothing chosen: the template's own
     expect(items[1]!.querySelector('[data-option]')!.textContent).toBe('As designed')
     await editor.applyDesign({ fonts: 'fonts-b' })
@@ -231,5 +245,71 @@ describe("Back to the template's design", () => {
     await settle()
     expect(editor.doc.design?.items).toEqual({ fonts: 'fonts-a' })
     expect(editor.past.length).toBe(history)
+  })
+
+  it('previewing dark shows the dark colours without changing the document', async () => {
+    const { host, panel } = await open(both())
+    inkOnWhite()
+    await panel()
+    await settle()
+    const before = editor.doc
+    const history = editor.past.length
+    const dark = host.querySelector<HTMLButtonElement>('[data-scheme="dark"]')!
+    expect(dark.getAttribute('aria-pressed')).toBe('false')
+    dark.click()
+    await settle()
+    expect(editor.schemePreview).toBe('dark')
+    expect(dark.getAttribute('aria-pressed')).toBe('true')
+    expect((editor.displayPage.elements[0] as TextElement).color).toBe('#eeeeee')
+    expect(editor.displayPage.background).toBe('#101418')
+    expect(editor.doc).toBe(before)
+    expect(editor.past.length).toBe(history)
+    // the swatches show the previewed set
+    const text = host.querySelector<HTMLInputElement>('[data-scheme-role="text"]')!
+    expect(text.value).toBe('#eeeeee')
+    host.querySelector<HTMLButtonElement>('[data-scheme="light"]')!.click()
+    await settle()
+    expect(editor.schemePreview).toBeNull()
+  })
+
+  it('a swatch edited while previewing dark changes only the dark set in one undo step', async () => {
+    const { host, panel } = await open(both())
+    inkOnWhite()
+    await panel()
+    await settle()
+    host.querySelector<HTMLButtonElement>('[data-scheme="dark"]')!.click()
+    await settle()
+    const history = editor.past.length
+    const text = host.querySelector<HTMLInputElement>('[data-scheme-role="text"]')!
+    text.value = '#ffffee'
+    text.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(editor.doc.colorScheme?.dark.text).toBe('#ffffee')
+    expect(editor.doc.colorScheme?.light.text).toBe('#111111')
+    expect(inkColour()).toBe('#111111')
+    expect((editor.displayPage.elements[0] as TextElement).color).toBe('#ffffee')
+    expect(editor.past.length).toBe(history + 1)
+    editor.undo()
+    expect(editor.doc.colorScheme).toBeUndefined()
+  })
+
+  it('use these colors rewrites the document in one undo step', async () => {
+    const { host, panel } = await open(both())
+    inkOnWhite()
+    await panel()
+    await settle()
+    expect(host.querySelector('[data-use-scheme]')).toBeNull()
+    host.querySelector<HTMLButtonElement>('[data-scheme="dark"]')!.click()
+    await settle()
+    const history = editor.past.length
+    host.querySelector<HTMLButtonElement>('[data-use-scheme]')!.click()
+    await settle()
+    expect(inkColour()).toBe('#eeeeee')
+    expect(editor.doc.pages[0]!.background).toBe('#101418')
+    expect(editor.doc.colorScheme?.shown).toBe('dark')
+    expect(editor.schemePreview).toBeNull()
+    expect(editor.past.length).toBe(history + 1)
+    editor.undo()
+    expect(inkColour()).toBe('#111111')
   })
 })

@@ -2418,4 +2418,17 @@ export default {
     'Không thể mở tệp: một phần của tệp vượt quá {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Không tải được một số phông chữ: {fonts}. Kiểm tra kết nối và thử lại, hoặc xuất bằng phông thay thế.',
+  'Light and dark': 'Chế độ sáng và tối',
+  'Light|color scheme': 'Sáng',
+  'Dark|color scheme': 'Tối',
+  'Use these colors': 'Dùng các màu này',
+  'Cards and panels': 'Thẻ và bảng điều khiển',
+  'Muted text': 'Văn bản phụ',
+  'Main color': 'Màu chính',
+  'Accent color': 'Màu nhấn',
+  'Second accent color': 'Màu nhấn thứ hai',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Trang web và ứng dụng đã xuất sẽ chuyển đổi giữa chế độ sáng và tối theo cài đặt hệ thống của khách truy cập.',
+  'The colors could not be worked out.': 'Không thể xác định các màu.',
+  'Switch between light and dark': 'Chuyển đổi giữa chế độ sáng và tối',
 } satisfies Record<MessageKey, string>

@@ -2439,6 +2439,20 @@ export const en = {
     'This file cannot be opened: one of its parts is larger than {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+  // ── light and dark colours (docs/spec/editors.md, Light and dark colours)
+  'Light and dark': 'Light and dark',
+  'Light|color scheme': 'Light|color scheme',
+  'Dark|color scheme': 'Dark|color scheme',
+  'Use these colors': 'Use these colors',
+  'Cards and panels': 'Cards and panels',
+  'Muted text': 'Muted text',
+  'Main color': 'Main color',
+  'Accent color': 'Accent color',
+  'Second accent color': 'Second accent color',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Exported websites and apps switch between light and dark with the visitor’s setting.',
+  'The colors could not be worked out.': 'The colors could not be worked out.',
+  'Switch between light and dark': 'Switch between light and dark',
 }
 
 export type MessageKey = keyof typeof en

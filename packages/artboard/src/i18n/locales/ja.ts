@@ -2416,4 +2416,17 @@ export default {
     'このファイルを開けません。一部が{limit}MBを超えています。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     '一部のフォントをダウンロードできませんでした：{fonts}。接続を確認して再試行するか、代替フォントで書き出してください。',
+  'Light and dark': 'ライトとダーク',
+  'Light|color scheme': 'ライト',
+  'Dark|color scheme': 'ダーク',
+  'Use these colors': 'この配色を適用',
+  'Cards and panels': 'カードとパネル',
+  'Muted text': '補助テキスト',
+  'Main color': 'メインカラー',
+  'Accent color': 'アクセントカラー',
+  'Second accent color': '第2アクセントカラー',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    '書き出したウェブサイトやアプリでは、訪問者のシステム設定に合わせてライトモードとダークモードが切り替わります。',
+  'The colors could not be worked out.': '配色を生成できませんでした。',
+  'Switch between light and dark': 'ライトモードとダークモードを切り替え',
 } satisfies Record<MessageKey, string>

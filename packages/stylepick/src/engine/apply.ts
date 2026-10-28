@@ -26,6 +26,7 @@ import {
   type SetName,
 } from './scheme'
 import { writeTexture } from './texture'
+import { optionScheme } from './dark'
 import { writeCopy, writeTable, writeText, type WriteCtx } from './text'
 import { DESIGN_ITEMS, designOf } from './design'
 import { deckTheme } from './theme'
@@ -175,6 +176,8 @@ export function applyStyle(
     const dark = sets.filter((s) => s === 'dark').length
     doc.theme = deckTheme(style, rolesOf(colour, dark > sets.length - dark ? 'dark' : 'light'))
   }
+  // the colour's two sets are the document's scheme (5.10)
+  doc.colorScheme = optionScheme(colour, sets)
   return { doc, refit, reicon }
 }
 

@@ -2331,4 +2331,17 @@ export default {
     '无法打开此文件：其中一个部分超过{limit}MB。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     '部分字体无法下载：{fonts}。请检查网络连接后重试，或使用替代字体导出。',
+  'Light and dark': '浅色与深色',
+  'Light|color scheme': '浅色',
+  'Dark|color scheme': '深色',
+  'Use these colors': '使用这些颜色',
+  'Cards and panels': '卡片和面板',
+  'Muted text': '次要文本',
+  'Main color': '主色',
+  'Accent color': '强调色',
+  'Second accent color': '第二强调色',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    '导出的网站和App会跟随访客的系统设置切换浅色和深色模式。',
+  'The colors could not be worked out.': '无法生成配色。',
+  'Switch between light and dark': '切换浅色和深色模式',
 } satisfies Record<MessageKey, string>

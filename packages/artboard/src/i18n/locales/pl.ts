@@ -2454,4 +2454,17 @@ export default {
     'Nie można otworzyć pliku: jedna z jego części przekracza {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Nie udało się pobrać niektórych czcionek: {fonts}. Sprawdź połączenie i spróbuj ponownie lub wyeksportuj z czcionkami zastępczymi.',
+  'Light and dark': 'Tryb jasny i ciemny',
+  'Light|color scheme': 'Jasny',
+  'Dark|color scheme': 'Ciemny',
+  'Use these colors': 'Użyj tych kolorów',
+  'Cards and panels': 'Karty i panele',
+  'Muted text': 'Tekst pomocniczy',
+  'Main color': 'Kolor główny',
+  'Accent color': 'Kolor akcentu',
+  'Second accent color': 'Drugi kolor akcentu',
+  'Exported websites and apps switch between light and dark with the visitor’s setting.':
+    'Wyeksportowane witryny i aplikacje przełączają się między trybem jasnym a ciemnym zgodnie z ustawieniami systemowymi odwiedzającego.',
+  'The colors could not be worked out.': 'Nie udało się określić kolorów.',
+  'Switch between light and dark': 'Przełącz między trybem jasnym a ciemnym',
 } satisfies Record<MessageKey, string>
