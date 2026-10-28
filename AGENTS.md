@@ -63,6 +63,7 @@ bun run dev                     # Vite dev server (the user's own, usually :4173
 bun run build:web               # static build into dist/
 node tools/check-web-build.mjs  # bundle graph and initial-JS budget
 bun run typecheck:all
+bun run check:dead-code         # knip: unused files, exports and dependencies (knip.ts)
 bun run test:all
 ```
 
