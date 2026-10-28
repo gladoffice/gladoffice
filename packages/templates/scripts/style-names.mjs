@@ -66,7 +66,8 @@ export function readLookNames() {
   return namesOf(readLooks(), looksDir)
 }
 
-function namesOf(styles, root) {
+/** language → id → [label, …search terms] of a `{ id, en, zh }` vocabulary with names in `<root>/i18n` */
+export function namesOf(styles, root) {
   /** @type {Record<string, Record<string, string[]>>} */
   const names = {}
   const dir = join(root, 'i18n')

@@ -36,6 +36,7 @@ validator prints `✓ … templates valid` for it.
   "description": "One vivid sentence selling the design.",
   "styles": ["naive-doodle"],            // 1-3 picker styles from styles/styles.json (see Styles and looks)
   "looks": ["shaped-pictures"],          // 0-2 looks from looks/looks.json (see Styles and looks)
+  "occasions": ["christmas"],            // 0-2 days from occasions/occasions.json (see Occasions)
   "i18n": {
     "zh": { "name": "<Chinese name>", "tags": ["<≥3 Chinese tags>"], "description": "<one Chinese sentence>" },
     "fr": { "name": "Nom français", "tags": ["≥3 tags français"], "description": "Une phrase française." }
@@ -81,6 +82,14 @@ an old spelling (`styles/aliases.json`, and stylepick's map: `linocut` and `reli
 decision, 2026-10-28; it was for posters only before); other screen-printed designs take
 `risograph`.
 Colours, subjects and document types are tags, not styles or looks.
+
+### Occasions
+
+`occasions` (after `looks`) lists 0-2 ids of [`occasions/occasions.json`](occasions/occasions.json):
+the days of the year a template is made for (Christmas, World Book and Copyright Day, Diwali…;
+docs/spec/template-semantics.md, Occasions). Search finds the template by the occasion's name
+in every language and by its date (`12-25`, `Dec 25`, `12月25日`). Only for a template made for
+that day: a winter design is not a Christmas template.
 
 ## Fill / colors
 

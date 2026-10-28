@@ -1563,6 +1563,8 @@ export interface TemplateMeta {
   styles?: string[]
   /** ids of the templates' own looks: layout, composition and visual traits */
   looks?: string[]
+  /** ids of the days of the year it is made for (template-semantics.md, Occasions) */
+  occasions?: string[]
 }
 
 export interface Template extends TemplateMeta {

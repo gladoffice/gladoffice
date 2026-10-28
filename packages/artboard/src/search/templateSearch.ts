@@ -241,7 +241,10 @@ interface Slot {
 
 /** one query position: the typed text OR any concept it stands for */
 function slot(text: string, concepts: string[]): Slot {
-  const alts = [text, ...broadest(concepts).filter((c) => c !== text)]
+  // a date the lexicon knows ("10月31日", "12-25") stands for its occasions only: its
+  // digits and CJK characters alone match every dated template (template-semantics.md, Occasions)
+  const literal = !(concepts.length && /^\d/.test(text))
+  const alts = [...(literal ? [text] : []), ...broadest(concepts).filter((c) => c !== text)]
   // each alternative is its own AND node: a string's terms are combined with the
   // enclosing operator, and CJK text tokenizes into many unigrams/bigrams
   return {

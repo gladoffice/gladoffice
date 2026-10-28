@@ -177,6 +177,47 @@ loads the English shard of style and look terms`
   scope, several at a time). The look names come from `search/looks.<lang>.json`
   (`scripts/style-names.mjs`), fetched when the Looks filter first opens.
 
+## Occasions
+
+A template can be made for a day of the year (owner decision, 2026-10-28): a holiday, an
+international or world day, a festival. `occasions` lists the ids of those days, from the
+templates' occasion vocabulary, so search finds the template by the occasion's name in any
+language and by its date.
+
+- **The vocabulary** is `packages/templates/occasions/occasions.json`, one row per occasion:
+  `{ id, kind, date, en, zh }` for a day with a fixed date (`date` = `"MM-DD"`, Gregorian), or
+  `{ id, kind, rule, dates, en, zh }` for a movable one (`rule` = one English sentence,
+  `dates` = `{ "<year>": ["MM-DD", …] }` for 2026-2030, the first day when it lasts several, two
+  dates when two countries keep it on different days). `kind` is one of `un`, `international`,
+  `religious`, `cultural`, `seasonal`, `awareness`, `fun`, `science`, `commercial`. Every
+  calendar day, 29 February included, has exactly one occasion (the most international, best
+  known, not political one; owner rules in TODO.md and `plans/366-days.md`); the movable ones
+  are listed apart. `occasions/i18n/<lang>.json` (`{ "<id>": ["name", "search term", …] }`)
+  names them in the other lexicon languages; `en.json` and `zh.json` add search terms (other
+  names, same-day observances) to the vocabulary's names, as for looks. The names are
+  translated by Codex Sol (AGENTS.md, Who does what); Traditional Chinese is generated.
+- **Dates.** A fixed-date occasion is found by its date as people type it in each language:
+  `12-25`, `12/25`, `25/12`, `25.12.`, `Dec 25`, `December 25`, `25 décembre`, `12月25日`,
+  `12월 25일`… These forms are not translated: `scripts/occasion-names.mjs` writes them from the
+  date with the runtime's locale data (`Intl.DateTimeFormat`: the numeric, short and long
+  month-day forms of each lexicon language, plus `MM-DD`), as search terms of the occasion in
+  every language. Movable occasions have no date terms (their date changes every year).
+- **Templates.** `occasions` (after `looks`) lists 0-2 ids; the validator accepts only ids of
+  the vocabulary. A template made for an occasion lists it; an existing template that fully
+  fits an occasion gets it too instead of a new template.
+- **Search.** As for styles and looks: the catalogue build adds every occasion to the search
+  lexicon as a concept (its English name lowercased) with its names, search terms and date
+  terms in every language, and a template's search data carries the English names of its
+  occasions with the weight of tags (`s`). The catalogue entry lists the ids (`occasions`).
+  A query word that is a date the lexicon knows searches for its occasions only, not for its
+  digits and characters, which every dated template contains (`templateSearch.ts`, `slot`).
+- Tests: `the occasion vocabulary has one occasion per calendar day and valid movable dates`
+  (`packages/templates/src/occasions.test.ts`), `template occasions come from the occasion
+vocabulary` (`packages/templates/src/elements-validate.test.ts`), `writes the date of an
+occasion as each language writes it` (`packages/templates/src/occasions.test.ts`), `an
+occasion's name in any language and its date find its templates`
+  (`packages/templates/src/search.multilingual.test.ts`).
+
 ## Visual styles
 
 Owner decision, 2026-10-20 (the stylepick plan, step 3): a pure engine
