@@ -511,7 +511,8 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     a call, those with text on pictures first); elsewhere the page background and
     every fill covering the text composited in paint order (a shape that is not a
     rectangle only by the middle 70 % of its box; pictures as anything from black to
-    white under the scrims above them). 4.5 for body text, 3 for large text (24 px,
+    white under the scrims above them; a turned fill only under text turned with it,
+    as a card and its text in a tilted group). 4.5 for body text, 3 for large text (24 px,
     or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
     error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
     opacity (watermarks) is skipped. The same finding on several texts of a page (one
@@ -576,6 +577,7 @@ fixture per check):
 - `overlap flags text over text and passes text on its own card`
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
+- `contrast measures text on a card inside a turned group against the card`
 - `small-text uses the kind's minimum`
 - `orphan flags a single word or CJK character on the last line`
 - `kinsoku flags closing punctuation at a line start and opening at a line end`

@@ -169,15 +169,18 @@ interface Item {
   chrome: boolean
   /** drawn turned: its own rotation or an ancestor group's */
   turned: boolean
+  /** the innermost turned element it is drawn in (itself or an ancestor group), '' for none */
+  frame: string
 }
 
 /** Every visible element with its box on the page; a rotated group turns its children's boxes about its centre. */
 function flatten(page: Page): Item[] {
   const out: Item[] = []
   type Pivot = { center: { x: number; y: number }; rotation: number }
-  const walk = (els: CanvasElement[], dx: number, dy: number, pivots: Pivot[], parent: string, auto: boolean, opacity: number, chrome: boolean, turned: boolean) => {
+  const walk = (els: CanvasElement[], dx: number, dy: number, pivots: Pivot[], parent: string, auto: boolean, opacity: number, chrome: boolean, turned: boolean, frame: string) => {
     for (const el of els) {
       if (!el || el.hidden) continue
+      const own = rotated(el) ? el.id : frame
       const raw = { x: el.x + dx, y: el.y + dy, width: el.width, height: el.height }
       let center = rectCenter(raw)
       for (const p of pivots) center = rotatePoint(center, p.center, p.rotation)
@@ -185,12 +188,12 @@ function flatten(page: Page): Item[] {
       const o = opacity * (el.opacity ?? 1)
       const c = chrome || !!el.chrome
       const t = turned || rotated(el)
-      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t })
+      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t, frame: own })
       if (el.type === 'group')
-        walk(el.children, raw.x, raw.y, el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots, el.id, !!el.autoLayout, o, c, t)
+        walk(el.children, raw.x, raw.y, el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots, el.id, !!el.autoLayout, o, c, t, own)
     }
   }
-  walk(page.elements, 0, 0, [], '', !!page.autoLayout, 1, false, false)
+  walk(page.elements, 0, 0, [], '', !!page.autoLayout, 1, false, false, '')
   return out
 }
 
@@ -629,7 +632,8 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
   }
   const covered = (b: Box) => area(intersect(b, t.ink)) >= 0.5 * area(t.ink)
   for (const it of c.items) {
-    if (it.order >= t.item.order || it.turned) continue
+    // a turned fill is trusted only under text turned with it (a card and its text in a tilted group)
+    if (it.order >= t.item.order || (it.turned && it.frame !== t.item.frame)) continue
     const el = it.el
     if (!covered(paintedCore(it))) continue
     let paint: { rgb: Rgb; a: number } | undefined
@@ -1292,7 +1296,7 @@ export function textBars(
   at: { x: number; y: number },
   layouter: TextLayouter,
 ): { box: Box; color: string }[] {
-  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false, turned: false }, layouter)
+  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false, turned: false, frame: '' }, layouter)
   if (!t) return []
   const bars: { box: Box; color: string }[] = []
   let y = t.ink[1]
