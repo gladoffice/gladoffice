@@ -82,6 +82,14 @@ const IN_APP: [string, Wording][] = [
   ['needs a web_search in this conversation', 'needs figures from a web search you ran'],
   [' (both come from the comments pane data)', ''],
   ['`read_slide`', { cli: '`gladoffice slides read`', mcp: 'slides_read' }],
+  // the Docs assistant's readers, named by the shared docs op schemas
+  [
+    'read_revisions',
+    { cli: '`gladoffice docs read --revisions`', mcp: 'docs_read with revisions' },
+  ],
+  ['read_notes', { cli: '`gladoffice docs read --notes`', mcp: 'docs_read with notes' }],
+  // the design critic's guide: measuring needs the browser's fonts, which only the app has
+  [' (measure_text first)', ''],
 ]
 
 /** The slides op reference with the app's own tools replaced by what this surface offers. */
@@ -103,4 +111,7 @@ export const IN_APP_TOOLS = [
   'set_slide_background',
   'web_search',
   'get_document_context',
+  'read_revisions',
+  'read_notes',
+  'measure_text',
 ] as const

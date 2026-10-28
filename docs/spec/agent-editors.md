@@ -155,11 +155,52 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
 - **`guide <domain> --index`** lists each group's ops with one line each, for every
   domain (it was slides only); the music guide lists the instrument presets once.
 
+- **The scan covers everything an MCP client reads**: the server instructions, every tool
+  description and input-schema description, every resource, every guide (each domain, its
+  index, each group and each op, the slides design and spec guides, the design critic), the
+  results and errors of every tool called without its file, and statically every
+  `gladoffice …` command the CLI sources write into a hint (each must turn into a tool
+  call; a command outside backticks is not rewritten, so it fails). The text must not name
+  a `gladoffice` command, a tool of an app assistant that no MCP tool or op shares (the
+  Docs, Sheets, Code & Text, artboard and music catalogs, plus the slides list above:
+  `read_revisions` and `read_notes` read as `docs_read` with revisions or notes,
+  `measure_text` is dropped), a tool-shaped name that is no tool or op, or an
+  `"op": "…"` that no domain has (2026-10-28: the docs op schemas named `read_revisions`
+  and `read_notes`, the design critic `measure_text`, and the spec-deck hint
+  `gladoffice slides render`, which does not exist).
+
 Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
 `mcp guides name MCP tools, never gladoffice commands or the app assistant tools`,
 `the command line keeps its own wording, without the app assistant tools`,
 `mcp results name the tool to call next`, `turns a gladoffice command into its tool call`,
-`keeps one surface of a guide and rewrites the app tools for each`.
+`keeps one surface of a guide and rewrites the app tools for each`,
+`every tool, schema and resource text names MCP tools and real ops`,
+`every guide of every domain, group and op over MCP names MCP tools and real ops`,
+`hints in results and errors over MCP name MCP tools and real ops`,
+`every gladoffice command a hint in the sources names becomes a tool call over MCP`.
+
+## MCP coverage
+
+Every tool the MCP server registers is called through the server (`tools/call` over an
+in-memory transport) by at least one test, with fixed inputs and a meaningful check (read
+back, structure, or a clear error for a bad input); a CLI test of the same command does
+not count (owner request, 2026-10-28). `packages/cli/tests/mcp-coverage.test.ts` keeps an
+explicit list of tool → test file and fails when a registered tool is missing from it or
+its file does not call it, so a new tool cannot land untested. The `live_*` tools count
+too: `live_pages` and `live_connect` without an app, and the mirrored tools against the
+fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be listed).
+
+- **Op batches**: every op-batch tool (`docs_apply`, `sheet_apply`, `slides_apply`,
+  `design_apply`, `text_apply`, `music_apply`, and `create_pptx` with ops) refuses an
+  unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
+  usage hint on the failure itself, and writes nothing.
+- **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
+  `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
+  image count, pixel size, and audio length from the WAV and FLAC headers.
+
+Acceptance (`packages/cli/tests/mcp-coverage.test.ts`):
+`every registered tool is called through the server by a test`,
+`every live tool, static or mirrored, is called through the server by a test`.
 
 ## Lifecycle
 

@@ -100,6 +100,12 @@ function pinned(
   if (reason) failure.reason = reason
   return { failures: [failure], ...extra }
 }
+/** The closest op on the failure itself, as the other domains put it. */
+function withGuess(detail: Record<string, unknown>, guess: string | undefined) {
+  const [failure] = detail.failures as Record<string, unknown>[]
+  if (guess && failure) failure.did_you_mean = guess
+  return detail
+}
 function unknownOpSuggestion(op: string): string {
   const guess = didYouMean(op, SUPPORTED_DSL_OPS)
   return guess
@@ -851,10 +857,13 @@ function normalizeOp(
     throw new CliError(
       EXIT.usage,
       `ops[${index}]: ${message}`,
-      pinned(index, op.op, message, reason ? 'unsupported' : 'unknown_op', {
-        supported: [...SUPPORTED_DSL_OPS],
-        not_available: Object.keys(REFUSED_DSL_OPS),
-      }),
+      withGuess(
+        pinned(index, op.op, message, reason ? 'unsupported' : 'unknown_op', {
+          supported: [...SUPPORTED_DSL_OPS],
+          not_available: Object.keys(REFUSED_DSL_OPS),
+        }),
+        reason ? undefined : didYouMean(op.op, SUPPORTED_DSL_OPS),
+      ),
       {
         reason: reason ? 'unsupported' : 'unknown_op',
         suggestion: reason

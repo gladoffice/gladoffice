@@ -1,15 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Guides and hints per surface (docs/spec/agent-editors.md, Guides per surface).
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
+import { textTools } from '../../../apps/code/src/agent/tools'
+import { musicTools } from '../../../apps/music/src/agent/surface'
+import { artboardTools } from '../../artboard/src/agent/tools'
 import { defaultRegistry } from '../src/cli'
+import { loadCatalog } from '../src/commands/guide'
+import type { GuideDomain } from '../src/op-catalog'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { resolveTools } from '../src/mcp/tools'
 import { commandToCall, mcpEnvelope, mcpWording } from '../src/mcp/wording'
 import { IN_APP_TOOLS, outsideApp, surfaceVariant } from '../src/surface'
 import { tempDir } from './helpers'
+import { FAKE_TOOLS } from './live-helpers'
 
 const registry = defaultRegistry()
 const tools = resolveTools(registry)
@@ -34,6 +43,80 @@ const GUIDES: [string, string?][] = [
 
 const inApp = (text: string) =>
   IN_APP_TOOLS.filter((name) => new RegExp(`\\b${name}\\b`).test(text))
+
+const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music']
+
+/** A gladoffice command named in prose (a URI such as gladoffice://guide/… is not one). */
+const COMMAND =
+  /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|guide|create|convert|render|merge|info|pdf|live|mcp|skill|help|bridge-host)\b/
+/** A word shaped like a tool name: it must be an MCP tool, an op or a mirrored live tool. */
+const TOOLISH =
+  /\b(?:docs|sheets?|slides|design|text|music|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
+
+interface Vocabulary {
+  tools: Set<string>
+  ops: Set<string>
+  /** the app assistants' tools that no MCP tool or op shares */
+  inAppOnly: string[]
+}
+
+/** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
+function sheetsAppTools(): string[] {
+  const source = readFileSync(
+    join(__dirname, '../../../apps/sheets/src/renderer/ai/tools.ts'),
+    'utf8',
+  )
+  const list = source.slice(source.indexOf('export const WORKBOOK_TOOLS'))
+  const names = [...list.matchAll(/^ {4}name: '([a-z_]+)'/gm)].map((m) => m[1]!)
+  expect(names).toContain('get_workbook_context')
+  return names
+}
+
+async function vocabulary(mcpTools: string[]): Promise<Vocabulary> {
+  const tools = new Set([...mcpTools, ...FAKE_TOOLS.map((t) => `live_${t.name}`)])
+  const ops = new Set<string>()
+  for (const domain of DOMAINS) for (const e of (await loadCatalog(domain)).ops) ops.add(e.op)
+  const app = [
+    ...IN_APP_TOOLS,
+    ...DOCS_APP_TOOLS.map((t) => t.name),
+    ...sheetsAppTools(),
+    ...textTools().map((t) => t.tool.name),
+    ...musicTools().map((t) => t.tool.name),
+    ...Object.values(artboardTools())
+      .flat()
+      .map((t) => t.tool.name),
+  ]
+  const inAppOnly = [...new Set(app)].filter((n) => !tools.has(n) && !ops.has(n))
+  return { tools, ops, inAppOnly }
+}
+
+/** What an MCP client must never read: a command, an app assistant's tool, a tool or op that does not exist. */
+function wordingProblems(text: string, v: Vocabulary): string[] {
+  const out: string[] = []
+  const command = COMMAND.exec(text)
+  if (command) out.push(`names a command: ${command[0]}`)
+  for (const name of v.inAppOnly)
+    if (new RegExp(`(?<![\\w.-])${name}(?![\\w-])`).test(text)) out.push(`names the app's ${name}`)
+  for (const [word] of text.matchAll(TOOLISH))
+    if (!v.tools.has(word) && !v.ops.has(word)) out.push(`names no tool or op: ${word}`)
+  // (one letter is a path command of a custom geometry, not an op)
+  for (const [, op] of text.matchAll(/"op"\s*:\s*"([A-Za-z_]{2,})"/g))
+    if (!v.ops.has(op!)) out.push(`names no op: ${op}`)
+  for (const [, tool] of text.matchAll(/`([a-z][a-z0-9_]*) \{/g))
+    if (!v.tools.has(tool!)) out.push(`calls no tool: ${tool}`)
+  return [...new Set(out)]
+}
+
+/** Every description string of a JSON schema, with its path. */
+function descriptions(schema: unknown, path = ''): [string, string][] {
+  if (Array.isArray(schema)) return schema.flatMap((s, i) => descriptions(s, `${path}[${i}]`))
+  if (!schema || typeof schema !== 'object') return []
+  return Object.entries(schema).flatMap(([k, v]) =>
+    k === 'description' && typeof v === 'string'
+      ? [[`${path}.description`, v] as [string, string]]
+      : descriptions(v, `${path}.${k}`),
+  )
+}
 
 describe('guides and hints per surface', () => {
   let ctx: McpContext
@@ -79,6 +162,133 @@ describe('guides and hints per surface', () => {
     expect(design.text).not.toContain('capabilities')
     const resource = await client.readResource({ uri: 'gladoffice://guide/slides/design' })
     expect((resource.contents[0] as { text: string }).text).toContain('deck_build')
+  })
+
+  it('every tool, schema and resource text names MCP tools and real ops', async () => {
+    const listed = (await client.listTools()).tools
+    const v = await vocabulary(listed.map((t) => t.name))
+    const found: string[] = []
+    const scan = (where: string, text: string) =>
+      found.push(...wordingProblems(text, v).map((p) => `${where}: ${p}`))
+    scan('instructions', client.getInstructions() ?? '')
+    for (const tool of listed) {
+      scan(`${tool.name} description`, tool.description ?? '')
+      for (const [path, text] of descriptions(tool.inputSchema))
+        scan(`${tool.name} input${path}`, text)
+    }
+    const { resources } = await client.listResources()
+    expect(resources.length).toBeGreaterThan(0)
+    for (const r of resources) {
+      scan(`${r.uri} description`, r.description ?? '')
+      const read = await client.readResource({ uri: r.uri })
+      scan(r.uri, (read.contents[0] as { text: string }).text)
+    }
+    expect(found).toEqual([])
+  })
+
+  it('every guide of every domain, group and op over MCP names MCP tools and real ops', async () => {
+    const v = await vocabulary((await client.listTools()).tools.map((t) => t.name))
+    const found: string[] = []
+    const topics: [GuideDomain, string?, boolean?][] = [
+      ['slides', 'design'],
+      ['slides', 'spec'],
+      ['design', 'check'],
+    ]
+    for (const domain of DOMAINS) {
+      const catalog = await loadCatalog(domain)
+      topics.push([domain], [domain, undefined, true])
+      for (const g of catalog.groups) topics.push([domain, g.name])
+      for (const e of catalog.ops) topics.push([domain, e.op])
+    }
+    for (const [domain, topic, index] of topics) {
+      const r = await call('guide', {
+        domain,
+        ...(topic ? { topic } : {}),
+        ...(index ? { index: true } : {}),
+      })
+      const where = `guide ${domain} ${topic ?? ''}${index ? ' --index' : ''}`
+      expect(r.isError, `${where}: ${r.text.slice(0, 200)}`).toBe(false)
+      found.push(...wordingProblems(r.text, v).map((p) => `${where}: ${p}`))
+    }
+    expect(found).toEqual([])
+  })
+
+  it('hints in results and errors over MCP name MCP tools and real ops', async () => {
+    const listed = (await client.listTools()).tools
+    const v = await vocabulary(listed.map((t) => t.name))
+    const dir = tempDir()
+    const found: string[] = []
+    const scan = async (tool: string, args: Record<string, unknown>, echoed?: string) => {
+      const r = await call(tool, args)
+      found.push(
+        ...wordingProblems(r.text, v)
+          // an error quotes the bad op it was sent
+          .filter((p) => !echoed || !p.endsWith(`: ${echoed}`))
+          .map((p) => `${tool} ${JSON.stringify(args)}: ${p}`),
+      )
+      return r
+    }
+    // every tool with a file that is not there, or with nothing at all
+    for (const tool of listed) {
+      if (tool.name.startsWith('live_')) continue
+      const props = Object.keys((tool.inputSchema as { properties?: object }).properties ?? {})
+      const args: Record<string, unknown> = {}
+      for (const key of props)
+        if (['file', 'from', 'dir'].includes(key)) args[key] = join(dir, `missing-${key}.bin`)
+      if (props.includes('out')) args.out = join(dir, `${tool.name}-out.bin`)
+      await scan(tool.name, args)
+      await scan(tool.name, {})
+    }
+    // a bad op in every op batch, an unknown guide domain, and a deck page without an outline
+    const text = join(dir, 'a.txt')
+    writeFileSync(text, 'a\n')
+    await scan('text_apply', { file: text, ops: [{ op: 'replaceTxt' }] }, 'replaceTxt')
+    await scan('guide', { domain: 'slidez' })
+    await scan('guide', { domain: 'slides', topic: 'setTxt' })
+    const pages = join(dir, 'pages')
+    await scan('deck_start', { dir: pages, style: '# Style', outline: { pages: [] } })
+    const created = await scan('create_pptx', {
+      spec: { pages: [{ title: 'One', elements: [] }] },
+      out: join(dir, 'spec.pptx'),
+    })
+    expect(created.text.length).toBeGreaterThan(0)
+    expect(found).toEqual([])
+  })
+
+  it('every gladoffice command a hint in the sources names becomes a tool call over MCP', () => {
+    const src = join(__dirname, '../src')
+    // the command line's own commands: help, installers and the live relay never answer an MCP call
+    // `help` answers a verb no MCP tool sends; the sheet transaction label is not shown to anyone
+    const unreachable = [/`gladoffice help [a-z]+`/, /summary: 'gladoffice sheet apply'/]
+    const cliOnly =
+      /^(cli|launch|native-host|agent-[a-z-]+|commands\/(mcp|skill|live|bridge-host|help)|live\/.*|mcp\/.*)\.ts$/
+    const files = (d: string): string[] =>
+      readdirSync(d).flatMap((f) =>
+        statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)],
+      )
+    const found: string[] = []
+    for (const file of files(src)) {
+      const name = relative(src, file).split('\\').join('/')
+      if (!name.endsWith('.ts') || cliOnly.test(name)) continue
+      const lines = readFileSync(file, 'utf8').split('\n')
+      lines.forEach((line, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line) || unreachable.some((r) => r.test(line))) return
+        const where = `${name}:${i + 1}`
+        for (const [, command] of line.matchAll(/\\?`gladoffice ([^`$\\]+)\\?`/g))
+          if (!commandToCall(command!, tools))
+            found.push(`${where}: no tool runs \`gladoffice ${command}\``)
+        // a whole string that is one command (a usage line) is rewritten too
+        for (const [, command] of line.matchAll(/'gladoffice ([^'`$]+)'/g))
+          if (!commandToCall(command!, tools)) found.push(`${where}: no tool runs '${command}'`)
+        // any other command outside backticks is not rewritten
+        const bare = line
+          .replace(/\\?`gladoffice [^`]*\\?`/g, '')
+          .replace(/'gladoffice [^'`$]+'/g, '')
+        const hit = COMMAND.exec(bare)
+        if (hit) found.push(`${where}: ${hit[0]} outside backticks`)
+      })
+    }
+    expect(found).toEqual([])
   })
 
   it('the command line keeps its own wording, without the app assistant tools', async () => {

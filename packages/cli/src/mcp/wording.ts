@@ -31,6 +31,8 @@ const CLI_ONLY_FLAGS = new Set(['json', 'surface'])
 const IN_APP_RESULT: [RegExp, string][] = [
   [/\bget_document_context\b/g, 'docs_read'],
   [/\bread_blocks\b/g, 'docs_read'],
+  [/\bread_revisions\b/g, 'docs_read with revisions'],
+  [/\bread_notes\b/g, 'docs_read with notes'],
 ]
 
 /** Placeholders for inline JSON and text, written `[…]` and `"…"` (callText). */
@@ -136,6 +138,10 @@ export function callText(call: McpCall): string {
  * tool runs keeps its words and says so; the other commands of this server never need one.
  */
 export function mcpWording(text: string, tools: ResolvedTool[]): string {
+  // a usage line is a whole command without backticks
+  const whole = /^gladoffice ([^`\n]+)$/.exec(text.trim())
+  const usage = whole && commandToCall(whole[1]!, tools)
+  if (usage) return callText(usage)
   let out = text.replace(/`gladoffice ([^`]+)`/g, (whole, command: string) => {
     const call = commandToCall(command, tools)
     return call ? `\`${callText(call)}\`` : whole
@@ -149,7 +155,7 @@ export function mcpEnvelope<T>(value: T, tools: ResolvedTool[], key = ''): T {
   if (CONTENT_KEYS.has(key)) return value
   if (typeof value === 'string')
     return (
-      value.includes('gladoffice') || /_context|read_blocks/.test(value)
+      value.includes('gladoffice') || /_context|read_(?:blocks|revisions|notes)/.test(value)
         ? mcpWording(value, tools)
         : value
     ) as T
