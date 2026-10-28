@@ -195,10 +195,11 @@ function toResult(
     const error = mcpEnvelope(outcome.error, opts.tools)
     return { isError: true, content: [{ type: 'text', text: JSON.stringify(error) }] }
   }
-  // images and downloads read the result's own paths, before any rewording
+  // downloads (they add their URLs to the result) and images come first, from the
+  // result's own paths; then the wording
   const raw = outcome.ok
-  const ok = mcpEnvelope(raw, opts.tools)
   const outputs = opts.ctx.mode === 'http' ? attachOutputs(raw, opts.ctx) : []
+  const ok = mcpEnvelope(raw, opts.tools)
   const content: CallToolResult['content'] = [
     ...(ok.status === 'partial' ? [{ type: 'text' as const, text: partialSummary(ok) }] : []),
     { type: 'text', text: opts.plainText ? ok.summary : JSON.stringify(ok) },
