@@ -413,7 +413,8 @@ export async function renderScoreFile(
     })
   const { ensureDom } = await import('../dom')
   await ensureDom()
-  measureTextWithoutCanvas()
+  const fontBytes = new Uint8Array(readFileSync(font))
+  await measureTextWithoutCanvas(fontBytes)
   const { exportScore } = await import('../../../../apps/music/src/score-export')
   const { en } = await import('../../../../apps/music/src/strings')
   const svgOrPdf = await exportScore(doc, format === 'png' ? 'svg' : format, {
@@ -421,7 +422,7 @@ export async function renderScoreFile(
     strings: en,
     locale: Intl.DateTimeFormat().resolvedOptions().locale,
     accompaniment: options.accompaniment,
-    musicFont: async () => new Uint8Array(readFileSync(font)),
+    musicFont: async () => fontBytes,
     standardText: true,
   })
   const detail: Record<string, unknown> = { format, accompaniment: options.accompaniment }
@@ -441,34 +442,106 @@ export async function renderScoreFile(
   return { bytes: png.bytes, detail }
 }
 
+/** The few Bravura glyph metrics the measurement needs (fontkit's font). */
+interface MeasureFont {
+  unitsPerEm: number
+  hasGlyphForCodePoint(cp: number): boolean
+  glyphForCodePoint(cp: number): {
+    advanceWidth: number
+    bbox: { minX: number; minY: number; maxX: number; maxY: number }
+  }
+}
+
+let measureFont: MeasureFont | undefined
+
 /**
- * jsdom has no canvas: VexFlow measures its words with an estimate (half an em a
- * character), enough to place lyrics and words; the music itself is glyphs of known size.
+ * jsdom has no canvas, and VexFlow places everything by measured text: the clef's and
+ * key signature's widths, where a stem meets its notehead, where a dot or flag goes. Music
+ * glyphs are measured from Bravura's own outlines (as a browser measures them); words in
+ * the PDF's standard Times faces (pdf-lib's metrics), so lyrics and labels are as wide
+ * as they print.
  */
-function measureTextWithoutCanvas(): void {
+async function measureTextWithoutCanvas(fontBytes: Uint8Array): Promise<void> {
+  if (!measureFont) {
+    const { loadFontkit } = await import('../../../pdf-text/src/index')
+    const fontkit = await loadFontkit()
+    measureFont = fontkit.create(fontBytes) as unknown as MeasureFont
+  }
   const canvas = (
     globalThis as unknown as { HTMLCanvasElement?: { prototype: Record<string, unknown> } }
   ).HTMLCanvasElement
   if (!canvas || canvas.prototype.gladofficeMeasure) return
+  const { PDFDocument, StandardFonts } = await import('pdf-lib')
+  const pdf = await PDFDocument.create()
+  const times = {
+    regular: pdf.embedStandardFont(StandardFonts.TimesRoman),
+    bold: pdf.embedStandardFont(StandardFonts.TimesRomanBold),
+    italic: pdf.embedStandardFont(StandardFonts.TimesRomanItalic),
+    boldItalic: pdf.embedStandardFont(StandardFonts.TimesRomanBoldItalic),
+  }
   canvas.prototype.gladofficeMeasure = true
   canvas.prototype.getContext = function () {
     const context = {
       font: '10px serif',
       measureText(text: string) {
-        const size = Number(/(\d+(?:\.\d+)?)px/.exec(context.font)?.[1] ?? 10)
-        const width = text.length * size * 0.5
-        return {
-          width,
-          actualBoundingBoxAscent: size * 0.8,
-          actualBoundingBoxDescent: size * 0.2,
-          actualBoundingBoxLeft: 0,
-          actualBoundingBoxRight: width,
-          fontBoundingBoxAscent: size * 0.9,
-          fontBoundingBoxDescent: size * 0.25,
-        }
+        return measureCss(context.font, text, times)
       },
     }
     return context
+  }
+}
+
+type TimesFaces = Record<
+  'regular' | 'bold' | 'italic' | 'boldItalic',
+  { widthOfTextAtSize(text: string, size: number): number }
+>
+
+/** A canvas `measureText` for a CSS font: Bravura glyphs from the font, words in Times. */
+export function measureCss(css: string, text: string, times: TimesFaces) {
+  const m = /(\d+(?:\.\d+)?)(px|pt)\s+(.*)$/.exec(css)
+  const size = m ? (m[2] === 'pt' ? (Number(m[1]) * 4) / 3 : Number(m[1])) : 10
+  const music = /bravura/i.test(m?.[3]?.split(',')[0] ?? '')
+  const bold = /\b(bold|[6-9]00)\b/.test(css)
+  const face =
+    times[/\bitalic\b/.test(css) ? (bold ? 'boldItalic' : 'italic') : bold ? 'bold' : 'regular']
+  const font = measureFont
+  let width = 0
+  let ascent = 0
+  let descent = 0
+  let left = 0
+  let right = 0
+  for (const char of text) {
+    const cp = char.codePointAt(0)!
+    if (music && font?.hasGlyphForCodePoint(cp)) {
+      const scale = size / font.unitsPerEm
+      const glyph = font.glyphForCodePoint(cp)
+      const box = glyph.bbox
+      if (width === 0) left = -box.minX * scale
+      ascent = Math.max(ascent, box.maxY * scale)
+      descent = Math.max(descent, -box.minY * scale)
+      right = width + box.maxX * scale
+      width += glyph.advanceWidth * scale
+      continue
+    }
+    let w: number
+    try {
+      w = face.widthOfTextAtSize(char, size)
+    } catch {
+      w = size * 0.5 // outside WinAnsi
+    }
+    width += w
+    right = width
+    ascent = Math.max(ascent, size * 0.7)
+    descent = Math.max(descent, size * 0.2)
+  }
+  return {
+    width,
+    actualBoundingBoxAscent: ascent,
+    actualBoundingBoxDescent: descent,
+    actualBoundingBoxLeft: left,
+    actualBoundingBoxRight: right,
+    fontBoundingBoxAscent: size * 0.9,
+    fontBoundingBoxDescent: size * 0.25,
   }
 }
 

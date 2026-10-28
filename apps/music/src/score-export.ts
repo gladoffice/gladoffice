@@ -9,7 +9,7 @@
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
 import { TICKS_PER_WHOLE, type MusicDoc } from '@gladoffice/music-core'
 import { layoutScore } from './full-score'
-import { cursorX, type LaidSystem } from './layout'
+import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
 import { paperFor, scorePdf } from './score-pdf'
 import type { DrawnBar } from './notation'
@@ -43,6 +43,14 @@ export const LAYOUT_WIDTH = 900
  * system
  */
 export const PRINT_WIDTH = 2000
+/**
+ * A score of one or two staves (a lead sheet, a melody, a piano part): a staff of about
+ * 5.3 mm (between rastral 3 and 4), the size of a song sheet or a part
+ */
+export const PRINT_WIDTH_FEW = 1400
+
+/** The PDF's layout width for a score of `staves` staves a system. */
+export const printWidth = (staves: number) => (staves <= 2 ? PRINT_WIDTH_FEW : PRINT_WIDTH)
 const SVG_NS = 'http://www.w3.org/2000/svg'
 /** room kept above and below a system's drawn marks */
 const TRIM_PAD = 10
@@ -63,10 +71,14 @@ export async function exportScore(
   format: ScoreFormat,
   options: ScoreExportOptions,
 ): Promise<Uint8Array> {
-  const width = format === 'pdf' ? PRINT_WIDTH : LAYOUT_WIDTH
+  const accompaniment = options.accompaniment ?? true
+  const width =
+    format === 'pdf'
+      ? printWidth(writtenSystems(doc, accompaniment)[0]?.spec.staves.length ?? 1)
+      : LAYOUT_WIDTH
   const systems = await drawScore(
     doc,
-    options.accompaniment ?? true,
+    accompaniment,
     options.strings,
     width,
     options.tempo === true,
@@ -99,7 +111,7 @@ export function writtenSystems(
   width = LAYOUT_WIDTH,
   tempo = false,
 ): LaidSystem[] {
-  return layoutScore(doc, width, accompaniment, tempo)
+  return layoutScore(doc, width, accompaniment, tempo, PRINT_FILL_LAST)
 }
 
 /** Draws every system off screen, with the staff names, section names and chord symbols. */
@@ -151,6 +163,13 @@ const STAFF_CLEAR = 14
 const MIN_STAFF_DISTANCE = 36
 /** Room above a staff for its name at the start of a system (addLabels). */
 const NAME_ROOM = 30
+/** A section's boxed name (addLabels, at y 2, 18 high) and the gap below it. */
+const SECTION_ROOM = 22
+
+/** The top of a bar's chord symbols: above its first staff and that staff's notes. */
+function chordRowTop(staff: DrawnBar['staves'][number], scale: number): number {
+  return Math.min(staff.top - 34 * scale, ...staff.events.map((e) => e.box.y - 24 * scale))
+}
 
 /**
  * Print spacing (docs/spec/music.md, Score PDF and image): each staff only as far
@@ -200,15 +219,32 @@ function printSpacing(
         // not laid out
       }
     }
-  if (!measured)
+  if (!measured) {
     for (const bar of bars)
       for (const staff of bar.staves) for (const e of staff.events) add(e.box.y, e.box.y + e.box.h)
+    // words (lyrics, dynamics, pedal marks) from their baseline and size; the music
+    // glyphs are within the notes' boxes
+    for (const text of svg.querySelectorAll('text')) {
+      if (/bravura/i.test(inherited(text, 'font-family') ?? '')) continue
+      const y = parseFloat(text.getAttribute('y') ?? '')
+      const size = fontPx(inherited(text, 'font-size'))
+      if (Number.isFinite(y)) add(y - size * 0.8, y + size * 0.25)
+    }
+  }
   // the staff names sit above each named staff of a multi-staff system
   if (lines.length > 1)
     system.spec.staves.forEach((staff, k) => {
       if (staff.label !== false)
         high[k] = Math.min(high[k]!, lines[k]!.top - NAME_ROOM * labelScale)
     })
+  // the chord symbols over the first staff (addLabels), and a section's boxed name above them
+  bars.forEach((bar, b) => {
+    const staff = bar.staves[0]
+    if (staff && system.bars[b]?.chords?.length)
+      high[0] = Math.min(high[0]!, chordRowTop(staff, labelScale))
+  })
+  if (system.bars.some((bar) => bar.sectionStart))
+    high[0] = high[0]! - (SECTION_ROOM * labelScale - TRIM_PAD)
   // a stave's y is above its top line by VexFlow's own space; keep that offset
   const offset = lines[0]!.top - staveY
   const tops: number[] = []
@@ -298,10 +334,7 @@ function addLabels(
       group.append(box)
     }
     if (!first) return
-    const top = Math.max(
-      2,
-      Math.min(first.top - 34 * scale, ...first.events.map((e) => e.box.y - 24 * scale)),
-    )
+    const top = Math.max(2, chordRowTop(first, scale))
     for (const chord of laid?.chords ?? []) {
       const x = cursorX(bar, (chord.beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
       svgText(group, chord.symbol, x, top + 15 * scale, { size: 14 * scale, weight: 600 })

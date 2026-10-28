@@ -209,4 +209,49 @@ describe('a click on a drum staff', () => {
     expect(drumPitch('triangle')).toBe(81)
     expect(drumPitch('toms')).toBe(45)
   })
+
+  it('music notation draws lyrics under the staff with hyphens and melisma lines', () => {
+    const doc = score([
+      bar([
+        n(72, 4, {
+          lyric: [
+            { text: 'Hap', syllabic: 'begin' },
+            { text: 'Some', verse: 2 },
+          ],
+        }),
+        n(74, 4, {
+          lyric: [
+            { text: 'py', syllabic: 'end' },
+            { text: 'one', verse: 2 },
+          ],
+        }),
+        n(76, 4, { lyric: [{ text: 'day', extend: true }] }),
+        n(77, 4),
+      ]),
+      bar([n(null, 1)]),
+    ])
+    views(doc, (r) => {
+      const group = r.target.querySelector('.vf-music-lyrics')!
+      expect(group).not.toBeNull()
+      const words = all(group, 'text').map((t) => ({
+        text: t.textContent,
+        x: Number(t.getAttribute('x')),
+        y: Number(t.getAttribute('y')),
+      }))
+      expect(words.map((w) => w.text)).toEqual(['Hap', '-', 'py', 'day', 'Some', 'one'])
+      const staff = melody(r)
+      const [hap, dash, py, day, some] = words
+      // under the staff and its notes; verse 2 a line lower
+      expect(hap!.y).toBeGreaterThan(staff.bottom)
+      for (const e of staff.events) expect(hap!.y).toBeGreaterThan(e.box.y + e.box.h)
+      expect(py!.y).toBe(hap!.y)
+      expect(some!.y).toBeGreaterThan(hap!.y)
+      // the hyphen between its word's syllables, the syllables in order
+      expect(dash!.x).toBeGreaterThan(hap!.x)
+      expect(dash!.x).toBeLessThan(py!.x)
+      expect(day!.x).toBeGreaterThan(py!.x)
+      // the extended syllable draws its line under the next (unsung) note
+      expect(all(group, 'path').length).toBe(1)
+    })
+  })
 })

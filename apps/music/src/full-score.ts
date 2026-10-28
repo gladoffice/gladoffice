@@ -255,6 +255,7 @@ export function layoutScore(
   width: number,
   accompaniment = true,
   tempo = false,
+  fillLast?: number,
 ): LaidSystem[] {
   const hasAuto = accompaniment && doc.tracks.some((t) => t.kind === 'auto')
   const score = hasAuto ? fullScore(doc) : null
@@ -312,5 +313,5 @@ export function layoutScore(
     ...(s.id.endsWith(':low') ? { grandLower: true } : {}),
     ...(s.kind !== 'notes' ? { light: true } : {}),
   }))
-  return flowSystems(flow, specs, width)
+  return flowSystems(flow, specs, width, fillLast)
 }

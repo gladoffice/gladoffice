@@ -473,7 +473,14 @@ interface Lyric {
   syllable of its verse; `extend` draws the melisma line to the last note before the
   verse's next syllable. Lyrics never sound. `set_lyric` and `set_lyrics` write them
   (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
-  layer is in `apps/music` (part 2 draws them); core keeps no layout data.
+  layer is in `apps/music`; core keeps no layout data.
+- **Lyrics on the score** (2026-10-28, MCP test pass): the score (editor, PDF, images)
+  draws each verse as a line of serif words under its staff, below the staff's lowest
+  note, and below its dynamics and hairpins (and pedal marks) when the staff has them.
+  Each syllable is centred on its notehead; a hyphen sits between a `begin` or `middle`
+  syllable and the next one of its verse (after the syllable at the end of a line); an
+  `extend` syllable draws its melisma line to the last note before the verse's next
+  syllable. Verses stack in increasing order.
 - **Blended chords** (`blend`): a note with a `chord` whose pitches the arranger plays as
   one event of all its pitches (`pitch` first, then `chord`) at the event's velocity, as
   an auto pad's chord is: the synthesizer renders it as one voice, dividing the chord by
@@ -1975,6 +1982,19 @@ the bars' natural widths as on screen.
   bars) prints on 6 Letter pages with three systems a page (18 staves), instead
   of 40 pages.
 
+- **Fill and staff size** (2026-10-28, MCP test pass): printed systems fill the line,
+  the last one too when its bars take at least 30 % of it (the editor keeps its last
+  system natural below 70 %). A PDF of one or two staves a system (a melody, a lead
+  sheet, a piano part) is laid out 1,400 px wide, a staff of about 5.3 mm; more staves
+  use the 2,000 px above.
+- **Labels above the first staff:** print spacing keeps room for the chord symbols over
+  the first staff and, when a section starts in the system, for its boxed name above
+  them, so the section name never covers the chord symbols or a staff name.
+- **Command line and MCP** (`music_render`): the same export runs in jsdom, which has no
+  canvas; VexFlow places its marks by measured text, so the CLI measures music glyphs
+  from Bravura's own outlines (advance and bounding box, as a browser's canvas does)
+  and words with the PDF's standard Times metrics. Without that, the key signature sat
+  on the clef, dots and flags were misplaced and stems missed their noteheads.
 - **Music glyphs as paths.** The Bravura text VexFlow writes is replaced by the glyphs'
   outlines (fontkit reads the Bravura WOFF2 the editor already serves from our origin),
   so neither file needs the music font. Characters Bravura lacks (a tempo's "= 96") and
@@ -1999,7 +2019,11 @@ the bars' natural widths as on screen.
   `music score exports lay the score out as written, with or without accompaniment`,
   `music score PDF opens in pdf.js with its title in the text layer`,
   `music score image draws music glyphs as paths on white paper`,
-  `music score PDF turns SVG paths, colours and transforms into PDF geometry`.
+  `music score PDF turns SVG paths, colours and transforms into PDF geometry`,
+  `music score PDF fills the last system and prints one or two staves larger`,
+  `music score keeps a section name above the chord symbols and staff names`,
+  `music notation draws lyrics under the staff with hyphens and melisma lines`,
+  `music render measures Bravura glyphs so the score keeps key signature, dots and lyrics`.
 
 ### Editor wiring
 

@@ -186,6 +186,13 @@ export const LIGHT_INK = '#5c5c5c'
 export const STAVE_Y = 144
 /** From one staff's top to the next one's, with room for ledger lines between them. */
 export const STAFF_GAP = 152
+/** Lyrics: the words' size, a verse's line height, and their baseline below the staff. */
+const LYRIC_SIZE = 12
+const LYRIC_LINE = 20
+const LYRIC_GAP = 26
+/** below the dynamics and hairpins a staff has, and below its pedal marks */
+const LYRIC_BELOW_DYNAMICS = 50
+const LYRIC_BELOW_PEDAL = 80
 /** Below the last stave: low notes and their stems. */
 const BELOW = 152
 
@@ -1058,6 +1065,71 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     }
     return grid.at(-1)![1]
   }
+  /**
+   * Lyrics under a staff (docs/spec/music.md, Lyrics and blended chords): one line per
+   * verse, below the staff's lowest note and, when the staff has them, below its
+   * dynamics, hairpins and pedal marks. Each syllable is centred on its notehead; a
+   * hyphen joins a word's syllables, and an extended syllable draws its melisma line to
+   * the last note before the verse's next syllable.
+   */
+  const drawLyrics = (s: number, ordered: Placed[]) => {
+    const sung = ordered.filter((p) => p.event.lyric?.length && !isRest(p.event) && !p.event.grace)
+    if (!sung.length) return
+    let base = bottomLine(s) + LYRIC_GAP
+    for (const p of ordered) {
+      const box = p.note.getBoundingBox()
+      if (box) base = Math.max(base, box.getY() + box.getH() + LYRIC_SIZE)
+    }
+    if (ordered.some((p) => p.event.dyn || p.event.hairpin || p.event.hairpinText))
+      base = Math.max(base, bottomLine(s) + LYRIC_BELOW_DYNAMICS)
+    if (ordered.some((p) => p.event.pedal || p.event.pedalAt?.length))
+      base = Math.max(base, bottomLine(s) + LYRIC_BELOW_PEDAL)
+    const verses = [...new Set(sung.flatMap((p) => p.event.lyric!.map((l) => l.verse ?? 1)))].sort(
+      (a, b) => a - b,
+    )
+    const notes = ordered.filter((p) => !isRest(p.event) && !p.event.grace)
+    const headEnd = (p: Placed) => p.note.getNoteHeadEndX()
+    group('music-lyrics', () => {
+      context.save().setFont('serif', LYRIC_SIZE)
+      verses.forEach((verse, row) => {
+        const y = base + row * LYRIC_LINE
+        const syllables = sung.flatMap((p) =>
+          p.event.lyric!.filter((l) => (l.verse ?? 1) === verse).map((lyric) => ({ p, lyric })),
+        )
+        syllables.forEach(({ p, lyric }, i) => {
+          const next = syllables[i + 1]
+          const width = context.measureText(lyric.text).width
+          const centre = (p.note.getNoteHeadBeginX() + headEnd(p)) / 2
+          const x0 = centre - width / 2
+          context.fillText(lyric.text, x0, y)
+          const end = x0 + width
+          if (lyric.syllabic === 'begin' || lyric.syllabic === 'middle') {
+            const nextStart = next
+              ? (next.p.note.getNoteHeadBeginX() + headEnd(next.p)) / 2 -
+                context.measureText(next.lyric.text).width / 2
+              : end + 12
+            const dash = context.measureText('-').width
+            context.fillText('-', (end + nextStart - dash) / 2, y)
+          } else if (lyric.extend) {
+            const at = notes.indexOf(p)
+            const stop = next ? notes.indexOf(next.p) : notes.length
+            const last = notes.slice(at, stop).at(-1) ?? p
+            const x1 = headEnd(last)
+            if (x1 > end + 2)
+              context
+                .beginPath()
+                .moveTo(end + 2, y)
+                .lineTo(x1, y)
+                .lineTo(x1, y + 1)
+                .lineTo(end + 2, y + 1)
+                .closePath()
+                .fill()
+          }
+        })
+      })
+      context.restore()
+    })
+  }
   lines.forEach((line, s) => {
     for (const v of VOICE_NUMBERS) {
       const own = line.filter((p) => p.voice === v && !p.event.grace)
@@ -1147,6 +1219,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     }
     if (hairpin) hair()
     drawTrillLines(s, line)
+    drawLyrics(s, ordered)
     // Ottava brackets from their start to the next end (or a new line) of the staff.
     let ottavaLine = spec.staves[s]!.ottavaIn
     let ottavaFrom: Placed | undefined
