@@ -184,7 +184,8 @@ skips a translated template and language anyway.
 ### Package C
 
 Series C (`C01`, `C02` …) delivers new templates like series B, for rows 1–1116 of package
-C's `remaining.json`. C02 added `reference-only/`: whole-file snapshots of 57 templates C01
+C's `remaining.json`. Series D (`D01` …, package of 2026-10-28) is the same format for the
+rows handed to Dot after package C; it is imported after series C. C02 added `reference-only/`: whole-file snapshots of 57 templates C01
 had delivered, with `looks` corrections (56) and picture-crop wrappers (2), and two Python
 patch scripts with their records in `notes/`. The importer reads neither (verify hashes
 only `files/`, `relayout/files/` and `translations/files/`), and the scripts are never run.
