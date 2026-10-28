@@ -103,7 +103,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'info',
     readOnly: true,
     description:
-      'Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv): page or slide count, sheets, block count, size. Runs locally.',
+      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladmusic): page or slide count, sheets, block count, size; a song's tempo, key, bars and tracks. Runs locally.",
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -411,8 +411,8 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'One PNG per page of a PDF (rasterized with PDFium), written to a directory and returned as images, with rulers in PDF points. Other formats cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.',
-    positionals: [{ key: 'file', description: 'path of the .pdf' }],
+      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium (rulers in points), a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (rulers in page px; the machine's fonts). Word and Excel files cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.",
+    positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
@@ -730,12 +730,15 @@ export const TOOLS: ToolSpec[] = [
     positionals: [{ key: 'query', description: 'words, any language', optional: true }],
     options: [
       { key: 'style', description: 'style ids, groups or regions' },
-      { key: 'mood', description: 'calm, happy, epic…' },
+      {
+        key: 'mood',
+        description: 'calm, happy, playful, epic… (no match lists the moods there are)',
+      },
       { key: 'use', description: 'video, podcast, game…' },
       { key: 'instrument', description: 'piano, guitar…' },
       { key: 'place', description: 'china, ireland…' },
-      { key: 'tempo', description: 'slow, medium, quick, fast' },
-      { key: 'length', description: 'short, medium, long' },
+      { key: 'tempo', description: 'slow, medium, fast' },
+      { key: 'length', description: 'short, medium, long, extended' },
       { key: 'loop', description: 'only seamless loops' },
       { key: 'sort', choices: LIBRARY_SORTS },
       'limit',
@@ -758,6 +761,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'guide',
     readOnly: true,
     plainText: true,
+    fixed: ['--surface', 'mcp'],
     description:
       'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also gladoffice://guide/* resources.',
     positionals: [

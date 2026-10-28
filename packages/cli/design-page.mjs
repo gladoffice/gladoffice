@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: Apache-2.0
+// Bundles src/design-page.ts, the page script of the CLI's design and slide renderer, for
+// the browser: the artboard canvas's PageRenderer (Svelte, compiled here) and its
+// stylesheet in one classic script. build.mjs writes it to dist/design-page.js; a checkout
+// running the sources builds it in memory on first use (src/resources.ts).
+import { build, transform } from 'esbuild'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { compile, compileModule } from 'svelte/compiler'
+
+const here = dirname(fileURLToPath(import.meta.url))
+
+/** Svelte components and rune modules, compiled for the browser with their styles injected. */
+const svelte = {
+  name: 'svelte',
+  setup(b) {
+    b.onLoad({ filter: /\.svelte$/ }, (args) => ({
+      contents: compile(readFileSync(args.path, 'utf8'), {
+        filename: args.path,
+        css: 'injected',
+        generate: 'client',
+      }).js.code,
+      loader: 'js',
+      resolveDir: dirname(args.path),
+    }))
+    b.onLoad({ filter: /\.svelte\.(ts|js)$/ }, async (args) => {
+      const { code } = await transform(readFileSync(args.path, 'utf8'), { loader: 'ts' })
+      return {
+        contents: compileModule(code, { filename: args.path, generate: 'client' }).js.code,
+        loader: 'js',
+        resolveDir: dirname(args.path),
+      }
+    })
+  },
+}
+
+/** Vite's `?raw` imports: the file's text. */
+const rawText = {
+  name: 'raw-text',
+  setup(b) {
+    b.onResolve({ filter: /\?raw$/ }, (args) => ({
+      path: join(args.resolveDir, args.path.replace(/\?raw$/, '')),
+      namespace: 'raw-text',
+    }))
+    b.onLoad({ filter: /.*/, namespace: 'raw-text' }, (args) => ({
+      contents: readFileSync(args.path, 'utf8'),
+      loader: 'text',
+    }))
+  },
+}
+
+/** Node built-ins some shared modules name for their Node paths: never reached in the page. */
+const noNode = {
+  name: 'no-node',
+  setup(b) {
+    b.onResolve({ filter: /^node:/ }, (args) => ({ path: args.path, namespace: 'no-node' }))
+    b.onLoad({ filter: /.*/, namespace: 'no-node' }, () => ({
+      contents: 'export default {}',
+      loader: 'js',
+    }))
+  },
+}
+
+/** @returns {Promise<{ code: string, metafile: import('esbuild').Metafile }>} */
+export async function bundleDesignPage() {
+  const { outputFiles, metafile } = await build({
+    entryPoints: [join(here, 'src', 'design-page.ts')],
+    absWorkingDir: here,
+    bundle: true,
+    write: false,
+    outfile: 'design-page.js',
+    platform: 'browser',
+    format: 'iife',
+    target: 'chrome120',
+    minify: true,
+    legalComments: 'none',
+    metafile: true,
+    logLevel: 'error',
+    conditions: ['svelte', 'browser'],
+    // Vite-only: icon sets, environment flags and module-relative asset addresses (the
+    // page fetches none of them)
+    define: {
+      'import.meta.glob': '__gladofficeNoGlob',
+      'import.meta.env': '{}',
+      'import.meta.url': '__gladofficeBase',
+    },
+    banner: {
+      js: "var __gladofficeNoGlob = () => ({}); var __gladofficeBase = 'file:///gladoffice/';",
+    },
+    loader: {
+      '.css': 'empty',
+      '.woff': 'empty',
+      '.woff2': 'empty',
+      '.ttf': 'empty',
+      '.png': 'empty',
+      '.svg': 'text',
+    },
+    plugins: [rawText, svelte, noNode],
+  })
+  return { code: outputFiles[0].text, metafile }
+}

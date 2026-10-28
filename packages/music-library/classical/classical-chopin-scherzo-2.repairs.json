@@ -1,0 +1,543 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Scherzo No.2, Op.31",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1837,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1837.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1837,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/3989841",
+    "license": "CC0",
+    "edition": "PDMX per-score 3989841",
+    "score_id": "3989841",
+    "archive_member": "./mxl/17/37/QmZPydoNzGhD9TTqqsZ4h4f36eR6z2bcokeNu7pG5hUScE.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Frédéric Chopin", "PDMX per-score 3989841", "https://musescore.com/score/3989841"],
+  "sourceRecord": "Scherzo No.2, Op.31\nFrédéric Chopin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1849-10-17; reference: https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\nFirst musical publication / documented published-by date: 1837; reference: https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\nPublication statement: IMSLP work catalogue: 1837.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/3989841\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 3989841\",\n  \"score_id\": \"3989841\",\n  \"archive_member\": \"./mxl/17/37/QmZPydoNzGhD9TTqqsZ4h4f36eR6z2bcokeNu7pG5hUScE.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/chopin-scherzo-2/chopin-scherzo-2.mxl\nSelection: Encoded measure ordinals 1–780 of 780; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 1,\n  \"pdmx_files_inspected\": 1,\n  \"pdmx_score_ids\": [\n    \"3989841\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"3989841\",\n  \"url\": \"https://musescore.com/score/3989841\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/17/37/QmZPydoNzGhD9TTqqsZ4h4f36eR6z2bcokeNu7pG5hUScE.mxl\",\n  \"title\": \"Scherzo\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"F.Chopin, Op.31\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    780\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-5\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_op._31.pdf\",\n  \"file_name\": \"PMLP2355-Chopin_op._31.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Wessel & Co.||London|n.d.[ca.1837?]|||2168}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}} (English)\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-op_31_autograph.pdf\",\n    \"file_name\": \"PMLP02355-op_31_autograph.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss|18|37}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"{{LinkCopy|Julian|Fontana|1810|1865}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Color scan. This manuscript copy was prepared by the copyist Julian Fontana and served as the engravers model for the German first edition. It was copied from the French autograph. Provenance: [[Breitkopf und Härtel]] archive.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_op._31.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_op._31.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Wessel & Co.||London|n.d.[ca.1837?]|||2168}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (English)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-BnF_btv1b52500409w.pdf\",\n    \"file_name\": \"PMLP02355-BnF_btv1b52500409w.pdf\",\n    \"description\": \"Complete Score (full BNF resolution)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris||||M.S. 2494}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (French)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{HiRes}}<br>Full BNF resolution compressed to 80% jpgs.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-124.pdf\",\n    \"file_name\": \"PMLP2355-124.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig|n.d.[1838]|||3832}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SubmissionProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-Chopin_F_-_Scherzo_pour_Le_Piano.pdf\",\n    \"file_name\": \"PMLP02355-Chopin_F_-_Scherzo_pour_Le_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig|n.d.[ca.1858]|||9671}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-Chopin_Klavierwerke_Band_2_Peters_Op.31_600dpi.pdf\",\n    \"file_name\": \"PMLP02355-Chopin_Klavierwerke_Band_2_Peters_Op.31_600dpi.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|II|6217|1879|349-63}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"600 dpi no page cleaning! Title pages can be found in [[Ballade No.1, Op.23 (Chopin, Frederic)|''Ballade No.1, Op.23'']]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-Chopin-Op31jurK.pdf\",\n    \"file_name\": \"PMLP02355-Chopin-Op31jurK.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|II|6217|1879|349-63}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"600 dpi no page cleaning! Title pages can be found in [[Ballade No.1, Op.23 (Chopin, Frederic)|''Ballade No.1, Op.23'']]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-FChopin_Scherzo_No.2,_Op.31_BH7.pdf\",\n    \"file_name\": \"PMLP02355-FChopin_Scherzo_No.2,_Op.31_BH7.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|VII|n.d.[1879]|VII. 5.|14-29}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinWerkeEds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Publication date from Hofmeister's ''Verzeichnis''. Original scans: 300dpi, grayscale jpg2000 images 3050 by 4000 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02354-FChopin_Scherzos_BH7_cover.pdf\",\n    \"file_name\": \"PMLP02354-FChopin_Scherzos_BH7_cover.pdf\",\n    \"description\": \"Cover Page\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|VII|n.d.[1879]|VII. 5.|14-29}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinWerkeEds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Publication date from Hofmeister's ''Verzeichnis''. Original scans: 300dpi, grayscale jpg2000 images 3050 by 4000 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Chopin_-_Scherzo_2.pdf\",\n    \"file_name\": \"Chopin - Scherzo 2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinAugener|8: Rondos & scherzos|6077|8071.}}\",\n    \"image_type\": \"\",\n    \"editor\": \"{{LinkEd|Karl|Klindworth|1830|1916}}<br>{{LinkEd|Xaver|Scharwenka|1850|1924}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-FChopin_Scherzo_No2_Op31.pdf\",\n    \"file_name\": \"PMLP02355-FChopin_Scherzo_No2_Op31.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKullakS|IX: Impromptus and Scherzos|1882|7294(6)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Theodor|Kullak|1818|1882}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Original scans: 400dpi, black and white, losslessly-compressed tif images, around 4600 by 5600 pixels. Re-sampled to 600dpi, cleaned up, and deskewed.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-Chopin_Scherzi_and_Fantasy_Schirmer_Mikuli_Op_31_scan.pdf\",\n    \"file_name\": \"PMLP02355-Chopin_Scherzi_and_Fantasy_Schirmer_Mikuli_Op_31_scan.pdf\",\n    \"description\": \"Complete Score (scan)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|6|1895|11748}}<br>''Reissue'' — Vol.7, 1934. Plate 36395.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"scan: score scanned at 600dpi. You may ask me for a manually cleaned version.<br>filter: score filtered with 2-point algorithm explained in [[High Quality Scanning|High Quality Scanning]]<br>I provide the original scanned version and the filtered, because the filter does some changes (smoothening, sharpening borders) and some portions of the scan get lost sometimes (when they are to small e.g.) - so you can choose your favorite.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-Chopin_Scherzi_and_Fantasy_Schirmer_Mikuli_Op_31_filter.pdf\",\n    \"file_name\": \"PMLP02355-Chopin_Scherzi_and_Fantasy_Schirmer_Mikuli_Op_31_filter.pdf\",\n    \"description\": \"Complete Score (filter)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|6|1895|11748}}<br>''Reissue'' — Vol.7, 1934. Plate 36395.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"scan: score scanned at 600dpi. You may ask me for a manually cleaned version.<br>filter: score filtered with 2-point algorithm explained in [[High Quality Scanning|High Quality Scanning]]<br>I provide the original scanned version and the filtered, because the filter does some changes (smoothening, sharpening borders) and some portions of the scan get lost sometimes (when they are to small e.g.) - so you can choose your favorite.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-FChopin_Scherzo_No.2,_Op.31_Joseffy.pdf\",\n    \"file_name\": \"PMLP02355-FChopin_Scherzo_No.2,_Op.31_Joseffy.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinJoseffyEd|6: Scherzos and Fantaisie in F minor (LMC 32)|1915|25489.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Rafael|Joseffy|1852|1915}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Original scans: 300dpi, grayscale jpg2000 images 2670 by 3400 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins. For the title page and preface for volume 6 see [[Scherzo No.1, Op.20 (Chopin, Frédéric)|Scherzo No.1, Op.20]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP919200-S2.pdf\",\n    \"file_name\": \"PMLP919200-S2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1937||29287}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Karl|Klindworth|1830|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"greyscale scan\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-PWM-1950-Chopin-Scherzo-No.2-B-flat-minor-Op.31.pdf\",\n    \"file_name\": \"PMLP2355-PWM-1950-Chopin-Scherzo-No.2-B-flat-minor-Op.31.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|V: Scherzos|236|1950}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinPWMeds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"600 dpi.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-PWM-1950-Chopin-Scherzo-No.2-Op.31.pdf\",\n    \"file_name\": \"PMLP2355-PWM-1950-Chopin-Scherzo-No.2-Op.31.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|V: Scherzos|236|1950}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{ChopinPWMeds}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_Scherzo_Op.31_1985.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_Scherzo_Op.31_1985.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków||1985||8606}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Older version of the current (year 2000) Poland National Edition. The commentary is in French.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02354-E1011502_25-48-Chopin--scherzos-ed-Ekier.pdf\",\n    \"file_name\": \"PMLP02354-E1011502_25-48-Chopin--scherzos-ed-Ekier.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Wydanie_Narodowe_Dzieł_Fryderyka_Chopina_(Chopin,_Frédéric)|''National Edition of the Works of Fryderyk Chopin'']], Series A, Vol.3 (pp.30-53)<br>{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków|2000|||}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014|}}<br>{{LinkEd|Paweł|Kamiński|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"750 dpi. Newer version of the Polish National Edition. For information on fingering indications and a link to the source and performance commentary, see the link to the National Edition in the Publisher Information in this section.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Scherzo_2_Op_31.pdf\",\n    \"file_name\": \"PMLP2355-Scherzo_2_Op_31.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Piano Practical Editions, 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Ray|Alston||}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Critical edition including changes of key and time-signatures. Sostenuto pedal and practical performance suggestions.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-scherzo-op31.pdf\",\n    \"file_name\": \"PMLP2355-scherzo-op31.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Knute Snortum, 2025.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Knute|Snortum|1960|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"LilyPond source files included\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_Scherzo_No_2_Piano_Strings.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_Scherzo_No_2_Piano_Strings.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Violins, Viola, Cello, Double Bass and Piano (Sauter)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Louis Sauter, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Sauter|1955|}} in collaboration with the \\\"I Fiori della Musica\\\" chamber music festival (Italy).\",\n    \"misc_notes\": \"A synthesized recording is available {{YT|0HF37A4UQeo|here.}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Violon_I.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Violon_I.pdf\",\n    \"description\": \"Violin 1\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Violins, Viola, Cello, Double Bass and Piano (Sauter)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Louis Sauter, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Sauter|1955|}} in collaboration with the \\\"I Fiori della Musica\\\" chamber music festival (Italy).\",\n    \"misc_notes\": \"A synthesized recording is available {{YT|0HF37A4UQeo|here.}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Violon_II.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Violon_II.pdf\",\n    \"description\": \"Violin 2\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Violins, Viola, Cello, Double Bass and Piano (Sauter)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Louis Sauter, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Sauter|1955|}} in collaboration with the \\\"I Fiori della Musica\\\" chamber music festival (Italy).\",\n    \"misc_notes\": \"A synthesized recording is available {{YT|0HF37A4UQeo|here.}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Alto.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Alto.pdf\",\n    \"description\": \"Viola\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Violins, Viola, Cello, Double Bass and Piano (Sauter)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Louis Sauter, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Sauter|1955|}} in collaboration with the \\\"I Fiori della Musica\\\" chamber music festival (Italy).\",\n    \"misc_notes\": \"A synthesized recording is available {{YT|0HF37A4UQeo|here.}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Violoncelle.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Violoncelle.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Violins, Viola, Cello, Double Bass and Piano (Sauter)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Louis Sauter, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Sauter|1955|}} in collaboration with the \\\"I Fiori della Musica\\\" chamber music festival (Italy).\",\n    \"misc_notes\": \"A synthesized recording is available {{YT|0HF37A4UQeo|here.}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Contrebasse.pdf\",\n    \"file_name\": \"PMLP2355-Chopin_Scherzo_No_2_Piano_Strings_-_Contrebasse.pdf\",\n    \"description\": \"Double Bass\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Violins, Viola, Cello, Double Bass and Piano (Sauter)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Louis Sauter, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Louis|Sauter|1955|}} in collaboration with the \\\"I Fiori della Musica\\\" chamber music festival (Italy).\",\n    \"misc_notes\": \"A synthesized recording is available {{YT|0HF37A4UQeo|here.}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Scherzo_No.2,_Op.31_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02355-Chopin-Scharwenka-Scherzo_No.2_Op31-2p.pdf\",\n    \"file_name\": \"PMLP02355-Chopin-Scharwenka-Scherzo_No.2_Op31-2p.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For 2 Pianos (Scharwenka)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig||||V.A. 3594}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Xaver|Scharwenka|1850|1924}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/chopin-scherzo-2.gladmusic",
+    "input": "sources/chopin-scherzo-2/chopin-scherzo-2.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 180
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 180
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 180,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 180,
+        "voice": 2
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 318 is outside 20-300",
+        "value": 318,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 342,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 342 is outside 20-300",
+        "value": 342,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 350,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 318 is outside 20-300",
+        "value": 318,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 444,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 342 is outside 20-300",
+        "value": 342,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 452,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 318 is outside 20-300",
+        "value": 318,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 488,
+        "scope": "tempo"
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 631
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 631
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 631,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 631,
+        "voice": 2
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 318 is outside 20-300",
+        "value": 318,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 724,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 396 is outside 20-300",
+        "value": 396,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 765,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 402 is outside 20-300",
+        "value": 402,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 767,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 408 is outside 20-300",
+        "value": 408,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 769,
+        "scope": "tempo"
+      },
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 414 is outside 20-300",
+        "value": 414,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 770,
+        "scope": "tempo"
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 395,
+        "what": "cue note retained as an ordinary note"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 765, "what": "bracket" },
+      { "kind": "dropped", "part": "Piano", "measure": 771, "what": "bracket" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 128,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 128,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 260,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 260,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 353,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 353,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 356,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 356,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 358,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 358,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 362,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 362,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 455,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 455,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 458,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 458,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 460,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 460,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 464,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 464,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 468,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 468,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 472,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 472,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 340,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 341,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 348,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 349,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 442,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 443,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 450,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 451,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 719,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 719,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 720,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 748,
+        "what": "colliding hairpin; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 748,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 749,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 750,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 751,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 752,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 753,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 754,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 755,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 779,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 780,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Scherzo No.2, Op.31 · NEEDS REVIEW",
+      "to": "Scherzo No. 2, Op. 31"
+    },
+    { "field": "composer", "from": "F.Chopin, Op.31", "to": "Frédéric Chopin" },
+    {
+      "field": "key",
+      "from": "Db major",
+      "to": "Bb minor",
+      "why": "the Scherzo No. 2 opens in B♭ minor (it ends in D♭ major)"
+    }
+  ]
+}

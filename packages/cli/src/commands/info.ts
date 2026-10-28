@@ -55,6 +55,10 @@ async function describe(path: string, ext: string, password?: string): Promise<D
     case 'htm':
     case 'txt':
       return describeText(path, ext)
+    case 'gladmusic':
+      return describeMusic(path)
+    case 'glad':
+      return describeGlad(path)
     default:
       throw new CliError(EXIT.usage, `unsupported file type: .${ext}`, undefined, {
         reason: 'unsupported',
@@ -145,4 +149,28 @@ function describeText(path: string, ext: string): Description {
 
 function round(n: number): number {
   return Math.round(n * 100) / 100
+}
+
+async function describeMusic(path: string): Promise<Description> {
+  const { musicSummary, parseMusic } = await import('../formats/music')
+  const summary = musicSummary(parseMusic(readInput(path), path))
+  return {
+    headline: `"${summary.title}", ${summary.bpm} BPM, ${summary.key}, ${summary.meter}, ${summary.bars} bar(s), ${summary.tracks} track(s)`,
+    fields: summary,
+  }
+}
+
+async function describeGlad(path: string): Promise<Description> {
+  const { parseDesign } = await import('../formats/design')
+  const doc = parseDesign(new TextDecoder().decode(readInput(path)), path)
+  return {
+    headline: `${doc.kind ?? 'design'} "${doc.name}", ${doc.width}×${doc.height} px, ${doc.pages.length} page(s)`,
+    fields: {
+      kind: doc.kind ?? 'design',
+      name: doc.name,
+      width: doc.width,
+      height: doc.height,
+      pages: doc.pages.length,
+    },
+  }
 }

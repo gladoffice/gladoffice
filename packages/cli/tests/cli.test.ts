@@ -51,6 +51,46 @@ describe('gladoffice cli', () => {
     expect(mdInfo.stdout).toContain('headings: 2')
   })
 
+  it('info describes a .gladmusic song and a .glad design', async () => {
+    const dir = tempDir()
+    const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+    const song = await run(
+      [
+        'music',
+        'create',
+        '--out',
+        'song.gladmusic',
+        '--title',
+        'Tide',
+        '--key',
+        'D major',
+        '--json',
+      ],
+      { cwd: dir, env },
+    )
+    expect(song.code, song.stdout).toBe(0)
+    const music = await run(['info', join(dir, 'song.gladmusic'), '--json'], { cwd: dir, env })
+    expect(music.code, music.stdout).toBe(0)
+    expect(music.json().detail).toMatchObject({
+      format: 'gladmusic',
+      title: 'Tide',
+      key: 'D major',
+    })
+    const design = await run(
+      ['design', 'create', '--blank', '1080x1080', '--out', 'post.glad', '--json'],
+      { cwd: dir, env },
+    )
+    expect(design.code, design.stdout).toBe(0)
+    const glad = await run(['info', join(dir, 'post.glad'), '--json'], { cwd: dir, env })
+    expect(glad.code, glad.stdout).toBe(0)
+    expect(glad.json().detail).toMatchObject({
+      format: 'glad',
+      width: 1080,
+      height: 1080,
+      pages: 1,
+    })
+  })
+
   it('info counts pdf pages and flags encrypted files', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'one.pdf'))

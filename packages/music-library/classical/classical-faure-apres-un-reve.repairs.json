@@ -1,0 +1,200 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Après un rêve, Op.7 No.1",
+  "composer": "Gabriel Fauré",
+  "composerDeath": "1924-11-04",
+  "firstPublicationYear": 1878,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/3_Songs,_Op.7_(Faur%C3%A9,_Gabriel)",
+      "https://imslp.org/wiki/Category:Faur%C3%A9,_Gabriel"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Faur%C3%A9,_Gabriel",
+    "composer_death_verified": true,
+    "publication_statement": "1871 — Paris: G. Hartmann (No.2)1877 — Paris: Choudens (No.3)1878 — Paris: Choudens (No.1)",
+    "publication_verified": true,
+    "other_contributors": [
+      {
+        "name": "Romain Bussine",
+        "death_year": 1899,
+        "role": "text",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      }
+    ],
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1878,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl",
+    "license": "CC0",
+    "edition": "OpenScore Lieder; scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl; source measure ordinals 1-48 of 48"
+  },
+  "credits": [
+    "Gabriel Fauré",
+    "OpenScore Lieder; scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl; source measure ordinals 1-48 of 48",
+    "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl"
+  ],
+  "sourceRecord": "Après un rêve, Op.7 No.1\nComposer: Gabriel Fauré\nComposer dates: 1845-05-12 – 1924-11-04\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1878; documented publication upper bound: None\nPublication statement: 1871 — Paris: G. Hartmann (No.2)1877 — Paris: Choudens (No.3)1878 — Paris: Choudens (No.1)\nDate recheck: {\"publication_year_or_upper_bound\": 1878, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/3_Songs,_Op.7_(Faur%C3%A9,_Gabriel), https://imslp.org/wiki/Category:Faur%C3%A9,_Gabriel\n\nSTATUS: needs review — 60 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/faure-apres-un-reve/faure-apres-un-reve.mxl\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nSource URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl\nEdition: OpenScore Lieder; scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl; source measure ordinals 1-48 of 48\nSelection: source measure ordinals 1-48 of 48; retained measure XML verified unchanged\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 48\nMain importer report: import-report.jsonl; all 60 entries remain unexplained.\nCategory counts: {\"a\": 44, \"b\": 16, \"total\": 60, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1223 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 32 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/faure-apres-un-reve.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 52, \"key\": \"Eb major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Voice\", \"preset\": \"choir\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track3\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP24047\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/3_Songs,_Op.7_(Faur%C3%A9,_Gabriel)\nLocal scan: sources/faure-apres-un-reve/scan.pdf\nScan download: None\nBibliographic listing: 1. Après un rêve (C minor, original key) *#24047 - 0.13MB, 4 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 68172×⇩ - Daphnis PDF scanned by Unknown Daphnis (2008/11/8) ⇒ 5 more: 1. Après un rêve (Transposed to D minor) • 2. Hymne (G major, original key) • 2. Hymne (F major, transposed) • 3. Barcarolle (G minor, original key) • 3. Barcarolle (F minor, transposed) 1. Après un rêve (Transposed to D minor) *#24048 - 0.12MB, 4 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 27317×⇩ - Daphnis PDF scanned by Unknown Daphnis (2008/11/8) 2. Hymne (G major, original key) *#24050 - 0.20MB, 7 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 7792×⇩ - Daphnis PDF scanned by Unknown Daphnis (2008/11/8) 2. Hymne (F major, transposed) *#24049 - 0.22MB, 7 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 4426×⇩ - Daphnis PDF scanned by Unknown Daphnis (2008/11/8) 3. Barcarolle (G minor, original key) *#905219 - 0.41MB, 5 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 190×⇩ - Pnorcks PDF scanned by F-Pn Pnorcks (2024/3/19) 3. Barcarolle (F minor, transposed) *#24051 - 0.10MB, 3 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 6665×⇩ - Daphnis PDF scanned by Unknown Daphnis (2008/11/8) Editor First edition Publisher. Info. 1. Paris: J. Hamelle, n.d.(ca.1878). Plate J. 2705 H.2. Paris: Choudens, n.d.(ca.1879). Plate A.C. 3850.3. (original key) Paris: Choudens, Père et Fils, n.d.(ca.1877). Plate A.C. 3281.3. (transposed) Paris: J. Hamelle, n.d.(ca.1895). Plate J. 4102 H. Vingt mélodies, 2ème Recueil Copyright Public Domain [tag/del/mrg] Misc. Notes No. 2: Publication noted in the Bibliographie de la France 2e série, 70e année, Nº 4, 25 Janvier 1879, p.63, r.357.No. 3 (original key): Publication noted in the Bibliographie de la France 2e série, 66e année, Nº 48, 1 Décembre 1877, p.667, r.3994. Purchase Javascript is required for this feature.JGINITsearchbars['24047']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:048626534X\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier1 OpenScore Lieder: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nDecision: chosen: CC0 at the exact repository licence; correct original work/section; retained measure XML verified unchanged\nTier1 OpenScore Lieder: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Fauré,_Gabriel/3_Songs,_Op.7/2_Hymne/lc6772652.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nDecision: rejected for this selection: different work/song/quartet number, or not the required movement; bibliographic string match only\nTier1 OpenScore Lieder: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Fauré,_Gabriel/3_Songs,_Op.7/3_Barcarolle/lc6772888.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt\nDecision: rejected for this selection: different work/song/quartet number, or not the required movement; bibliographic string match only\nTier3 PDMX: https://musescore.com/score/5875760\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Après un rêve; measures=[48]; parts=Alto Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/6/5875760.json\", \"mxl\": \"./mxl/1/55/QmbYBXXQACowd9eNEwbFAK11A11KZNS65MDYBECeeGL1rJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5733423\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[48, 48, 48]; parts=Piano, Mezzo-soprano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5733423.json\", \"mxl\": \"./mxl/0/37/QmaP3382CDqEcLJkixeRexvFTuJLkxpySDza6gzXFx9MHH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6109434\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/6109434.json\", \"mxl\": \"./mxl/17/17/QmZeHSiGNzsF2KapgqL9GgnwatDR5FDRa8U1PuJ2J2M7G3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5274955\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[48, 48]; parts=Violoncelle, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5274955.json\", \"mxl\": \"./mxl/6/45/QmNTbwNK6MeJCMSdej4WbXRjk4nS9Raj6p8TNzfpAWP43z.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=368\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/3_Songs,_Op.7_(Faur%C3%A9,_Gabriel)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/3_Songs,_Op.7_(Faur%C3%A9,_Gabriel)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/faure-apres-un-reve.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "Voice", "measure": 2, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 3, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 4, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 5, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 6, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 7, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 8, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 9, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 10, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 11, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 12, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 13, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 14, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 15, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 17, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 18, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 19, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 20, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 21, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 22, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 23, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 24, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 25, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 26, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 27, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 28, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 29, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 30, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 31, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 32, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 33, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 34, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 35, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 36, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 37, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 38, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 39, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 40, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 41, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 42, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 43, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 44, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 45, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voice", "measure": 47, "what": "lyrics" },
+      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Après un rêve, Op.7 No.1 · NEEDS REVIEW",
+      "to": "Après un rêve, Op. 7 No. 1"
+    },
+    { "field": "key", "from": "Eb major", "to": "C minor", "why": "Après un rêve is in C minor" }
+  ]
+}

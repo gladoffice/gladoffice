@@ -3,7 +3,8 @@
 // Bundles the CLI and every workspace engine it uses into one CommonJS file,
 // dist/gladoffice.cjs, and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, the music MP3 encoder and synthesizer data, the agent skill, the design catalog, the page script
-// that draws diagrams in a local browser (diagram-page.mjs) and the licenses
+// that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
+// decks with the canvas's renderer (design-page.mjs) and the licenses
 // (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
 // jsdom stays external (it reads its own files at run time) and is
 // the package's only runtime dependency.
@@ -22,6 +23,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadCatalog } from '../templates/scripts/validate-core.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
+import { bundleDesignPage } from './design-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..', '..')
@@ -140,9 +142,15 @@ async function bundle() {
   // Mermaid and WaveDrom for the headless browser that draws diagrams (src/formats/diagrams.ts)
   const page = await bundleDiagramPage()
   writeFileSync(join(dist, 'diagram-page.js'), page.code)
+  // the canvas's PageRenderer for the headless browser that draws designs and decks
+  // (src/formats/design-render.ts)
+  const designPage = await bundleDesignPage()
+  writeFileSync(join(dist, 'design-page.js'), designPage.code)
   writeFileSync(
     join(dist, 'THIRD-PARTY-LICENSES.txt'),
-    thirdPartyLicenses({ inputs: { ...metafile.inputs, ...page.metafile.inputs } }),
+    thirdPartyLicenses({
+      inputs: { ...metafile.inputs, ...page.metafile.inputs, ...designPage.metafile.inputs },
+    }),
   )
 }
 

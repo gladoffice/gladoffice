@@ -6,6 +6,7 @@ import { flagBool, flagString } from '../args'
 import { assertAllowed, resolveInput, writeOutput } from '../fs'
 import { contactSheet } from '../formats/png'
 import { outputDirectory, parseScale, RENDERABLE, renderToPngs } from '../formats/render'
+import { DESIGN_RENDERABLE, renderDesignToPngs } from '../formats/design-render'
 import type { CommandDef } from '../registry'
 import { PNG } from 'pngjs'
 import { withRulers } from '../../../platform/src/rulers'
@@ -17,16 +18,17 @@ const DEFAULT_TILE_PX = 320
 export const renderCommand: CommandDef = {
   name: 'render',
   summary:
-    'One PNG per page of a PDF, rasterized with PDFium: the picture an agent looks at to check a page. Word, Excel and PowerPoint files cannot be rendered outside the GladOffice app.',
+    "One PNG per page or slide: the picture an agent looks at to check its work. A PDF is rasterized with PDFium; a PowerPoint deck (.pptx) or a GladOffice design (.glad) is drawn by the editor's renderer in a local Chrome, Chromium or Edge. Word and Excel files cannot be rendered outside the GladOffice app: export a PDF there.",
   usage:
-    'render <file.pdf> --out <dir> [--page n] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]',
+    'render <file.pdf|.pptx|.glad> --out <dir> [--page n] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]',
   options: [
     { name: 'out', value: 'dir', description: 'directory for the PNGs (<stem>-NN.png; required)' },
     { name: 'page', value: 'n', description: 'only this 1-based page (default: every page)' },
     {
       name: 'scale',
       value: 'n',
-      description: 'pixels per PDF point, 0 < n <= 4 (default 1 = 72 dpi; 2 = 144 dpi)',
+      description:
+        'pixels per PDF point or design px, 0 < n <= 4 (default 1: 72 dpi for a PDF, a 1280 px wide slide)',
     },
     {
       name: 'grid',
@@ -42,20 +44,24 @@ export const renderCommand: CommandDef = {
     {
       name: 'rulers',
       description:
-        'draw coordinate rulers in PDF points along the top and left of each PNG (the MCP tool draws them by default)',
+        'draw coordinate rulers (PDF points, or page px for a .pptx or .glad) along the top and left of each PNG (the MCP tool draws them by default)',
     },
     { name: 'ruler-grid', description: '--rulers: also a faint grid on the major ticks' },
   ],
   async run(args, ctx) {
     const path = resolveInput(args.positionals[0], ctx)
     const outDir = outputDirectory(flagString(args, 'out'), ctx)
-    const files = await renderToPngs(path, ctx, {
+    const design = DESIGN_RENDERABLE.includes(extname(path).slice(1).toLowerCase())
+    const options = {
       outDir,
       scale: parseScale(flagString(args, 'scale')),
       only: pageIndex(flagString(args, 'page')),
       range: { flag: 'page', oneBased: true },
       log: ctx.log,
-    })
+    }
+    const files = design
+      ? await renderDesignToPngs(path, ctx, options)
+      : await renderToPngs(path, ctx, options)
     const scale = parseScale(flagString(args, 'scale'))
     let bands: { top: number; left: number } | undefined
     if (flagBool(args, 'rulers'))
@@ -72,10 +78,12 @@ export const renderCommand: CommandDef = {
     const stem = basename(path, extname(path))
     const detail: Record<string, unknown> = {
       files: files.map((f) => ({ ...f, page: f.page + 1 })),
-      formats: RENDERABLE,
-      via: 'pdfium',
+      formats: [...RENDERABLE, ...DESIGN_RENDERABLE],
+      via: design ? 'browser' : 'pdfium',
+      ...(design ? { fonts: "the machine's own: a font the computer lacks falls back" } : {}),
     }
-    if (bands) detail.rulers = { unit: 'pt', grid: flagBool(args, 'ruler-grid'), ...bands }
+    if (bands)
+      detail.rulers = { unit: design ? 'px' : 'pt', grid: flagBool(args, 'ruler-grid'), ...bands }
     if (flagBool(args, 'grid')) {
       const sheet = contactSheet(
         files.map((f) => ({ page: f.page + 1, png: readFileSync(f.path) })),

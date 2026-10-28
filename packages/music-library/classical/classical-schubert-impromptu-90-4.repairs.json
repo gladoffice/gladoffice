@@ -1,0 +1,214 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Impromptu, D.899 Op.90 No.4",
+  "composer": "Franz Schubert",
+  "composerDeath": "1828-11-19",
+  "firstPublicationYear": 1857,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)",
+      "https://imslp.org/wiki/Category:Schubert,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schubert,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "D899 Nos.3–4 first published1857;1827 applies only to Nos.1–2.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1857,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1552",
+    "license": "public-domain",
+    "edition": "Breitkopf & Härtel, 1888; Mutopia-2008/09/28-1552; Piano",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/SchubertF/D899/SchubertF-D899-4-Impromptu/SchubertF-D899-4-Impromptu.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Franz Schubert",
+    "Breitkopf & Härtel, 1888; Mutopia-2008/09/28-1552; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1552"
+  ],
+  "sourceRecord": "Impromptu, D.899 Op.90 No.4\nFranz Schubert\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1828-11-19; reference: https://imslp.org/wiki/Category:Schubert,_Franz\nFirst musical publication / documented published-by date: 1857; reference: https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\nPublication statement: D899 Nos.3–4 first published1857;1827 applies only to Nos.1–2.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1552\",\n  \"license\": \"public-domain\",\n  \"edition\": \"Breitkopf & Härtel, 1888; Mutopia-2008/09/28-1552; Piano\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/SchubertF/D899/SchubertF-D899-4-Impromptu/SchubertF-D899-4-Impromptu.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/schubert-impromptu-90-4/schubert-impromptu-90-4.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 3,\n  \"pdmx_files_inspected\": 3,\n  \"pdmx_score_ids\": [\n    \"5906731\",\n    \"5933780\",\n    \"5912557\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1192\",\n      \"title\": \"Impromptu in c-moll\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1551\",\n      \"title\": \"Impromptu in Es-dur\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1193\",\n      \"title\": \"Impromptu in Ges-dur\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1552\",\n      \"title\": \"Impromptu in As-dur\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5906731\",\n  \"url\": \"https://musescore.com/score/5906731\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/14/49/QmWVeVUCEJzZ4fYxTK3motXSvE5Q7K23QTcgbuCZcNfQh6.mxl\",\n  \"title\": \"13809d899eddb90da73f3bfa282d8c597b967ded\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Part_1\",\n      \"instrument\": \"Voice Oohs\",\n      \"gm\": \"54\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    82\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5933780\",\n  \"url\": \"https://musescore.com/score/5933780\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/3/37/QmdPfeUL8rWghzt8gKUfoM4cWK7WUdmFTN4FwsWk5QrdUa.mxl\",\n  \"title\": \"8a13585cb12e85228b4488d99a61a1d89980e296\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Part_1\",\n      \"instrument\": \"Acoustic Grand Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    5\n  ],\n  \"bars\": [\n    116\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"2\",\n        \"2\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5912557\",\n  \"url\": \"https://musescore.com/score/5912557\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/2/54/QmcyLbTEP6wpHuvdrJvyxtpVjzroGM2ftZqgCnosv86VVE.mxl\",\n  \"title\": \"57cdff31cd899c38ea53fce211723f443c0dc879\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Part_1\",\n      \"instrument\": \"Voice Oohs\",\n      \"gm\": \"54\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    63\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"2\",\n        \"2\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 1552\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1552\nLilyPond: https://www.mutopiaproject.org/ftp/SchubertF/D899/SchubertF-D899-4-Impromptu/SchubertF-D899-4-Impromptu.ly\nMIDI: https://www.mutopiaproject.org/ftp/SchubertF/D899/SchubertF-D899-4-Impromptu/SchubertF-D899-4-Impromptu.mid\nExact entry/header licence: Public Domain\nPrint source: Breitkopf & Härtel, 1888\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02062-Schubert_Werke_Breitkopf_Serie_11_No_109_Op_90.pdf\",\n  \"file_name\": \"PMLP02062-Schubert_Werke_Breitkopf_Serie_11_No_109_Op_90.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{SchubertComplete|XI|2|109|1888|28-57}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{LinkEd|Julius|Epstein|1832|1926}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Morgan_115648.pdf\",\n    \"file_name\": \"PMLP2062-Morgan_115648.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{MssAu|18||27}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Note pencil remark on page 13 (Carl Haslinger?) to transpose from G-flat to G and change signature from 8/4 to 4/4.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02062-Schubert_Werke_Breitkopf_Serie_11_No_109_Op_90.pdf\",\n    \"file_name\": \"PMLP02062-Schubert_Werke_Breitkopf_Serie_11_No_109_Op_90.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{SchubertComplete|XI|2|109|1888|28-57}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Epstein|1832|1926}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-schubert_op.90_schirmer.pdf\",\n    \"file_name\": \"PMLP2062-schubert_op.90_schirmer.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Schirmer's Library of Musical Classics'', Vol.1125<br>{{P|Schirmer|G. Schirmer|New York|1897|||23911}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Giuseppe|Buonamici|1846|1914}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02062-Schubert-4Impromptus-Op90-ed-Henle.pdf\",\n    \"file_name\": \"PMLP02062-Schubert-4Impromptus-Op90-ed-Henle.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Special:ReverseLookup/972148|''Schubert: Impromptus and Moments musicaux'']], No.1 (pp.6-39)<br>{{P|G. Henle Verlag||Munich|1948/76|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Walter|Gieseking|1895|1956}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-schubert_4_impromptus_paur.pdf\",\n    \"file_name\": \"PMLP2062-schubert_4_impromptus_paur.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Wiesbaden|n.d.[1987]|1987|4228|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Max|Pauer|1866|1945}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02062-impromptu1.pdf\",\n    \"file_name\": \"PMLP02062-impromptu1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Allegro molto moderato (No.1)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{NoPubID|1910}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Schubert_ImpromptuD899No1_Dachs.pdf\",\n    \"file_name\": \"PMLP2062-Schubert_ImpromptuD899No1_Dachs.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Allegro molto moderato (No.1)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|August Cranz||Hamburg||||3731}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Josef|Dachs|1825|1896}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-combinepdf.pdf\",\n    \"file_name\": \"PMLP2062-combinepdf.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Allegro (No.2)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schirmer||New York||1897||7141}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Giuseppe|Buonamici|1846|1914}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02062-Schubert_-_Improvviso_N.2.pdf\",\n    \"file_name\": \"PMLP02062-Schubert_-_Improvviso_N.2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Allegro (No.2)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Curci|Edizioni Curci|Milan||1943||E. 3804 C}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alessandro|Longo}} (1864-1945)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Schubert_ImpromptuD899No2_Thuemer.pdf\",\n    \"file_name\": \"PMLP2062-Schubert_ImpromptuD899No2_Thuemer.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Allegro (No.2)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott|B. Schott's Söhne|Mainz|1913|||0687}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Otto Gustav|Thümer|1848|1917}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02062-Schubert-Impromptu-Op90No3.pdf\",\n    \"file_name\": \"PMLP02062-Schubert-Impromptu-Op90No3.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Andante (No.3)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{SchubertComplete|XI|2|109|1888}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Epstein}} (1832–1926)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Schubert_Impromptu_op._90_no._3_in_G_Major.pdf\",\n    \"file_name\": \"PMLP2062-Schubert_Impromptu_op._90_no._3_in_G_Major.pdf\",\n    \"description\": \"Complete Score (in {{k|G}})\",\n    \"section_path\": \"Andante (No.3)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Melos||Buenos Aires|2008|||591}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Gino|Tagliapietra|1887|1954}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Godowsky_APS_57_Schubert_Impromptu_Op.90.pdf\",\n    \"file_name\": \"Godowsky_APS_57_Schubert_Impromptu_Op.90.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Allegretto (No.4)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Art Publication Society||St. Louis||1915||705}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Leopold|Godowsky|1870|1938}}<br>{{LinkEd|Edgar Stillman|Kelley|1857|1944}}<br>{{LinkEd|Emerson|Whithorne|1884|1958}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Schubert_-_impromtus_op90_cotta_edition.pdf\",\n    \"file_name\": \"Schubert_-_impromtus_op90_cotta_edition.pdf\",\n    \"description\": \"Complete Score (S.565c)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Liszt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Fantasias, impromtus, moments musicals for the pianoforte''<br>{{P|Theodore Presser|Theodore Presser Co.|Philadelphia|n.d.[ca.1910]|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Franz|Liszt}} (1811-1886)\",\n    \"misc_notes\": \"\\\"Cotta edition\\\", with additions by Liszt to Nos.2 and 3<br>No.3 is transposed to {{K|G}} from {{K|Gb}}.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Score_2.pdf\",\n    \"file_name\": \"PMLP2062-Score_2.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Eb}} (No.2) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/hysL0uC2nDY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Vl1_2.pdf\",\n    \"file_name\": \"PMLP2062-Vl1_2.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Eb}} (No.2) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/hysL0uC2nDY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Vl2_2.pdf\",\n    \"file_name\": \"PMLP2062-Vl2_2.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Eb}} (No.2) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/hysL0uC2nDY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Va_2.pdf\",\n    \"file_name\": \"PMLP2062-Va_2.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Eb}} (No.2) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/hysL0uC2nDY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Vc_2.pdf\",\n    \"file_name\": \"PMLP2062-Vc_2.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Eb}} (No.2) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/hysL0uC2nDY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Cb_.pdf\",\n    \"file_name\": \"PMLP2062-Cb_.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Eb}} (No.2) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2018.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/hysL0uC2nDY YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Schubert_Impromptu_D.899_No.2_(trans._E_major).pdf\",\n    \"file_name\": \"PMLP2062-Schubert_Impromptu_D.899_No.2_(trans._E_major).pdf\",\n    \"description\": \"Complete Score ({{K|E}}-{{K|Eb}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Eb}} (No.2) / For Piano (Martin)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Timothy Nicholas Martin, 2024.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Timothy Nicholas|Martin|1954|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP02062-Schubert_op_90_3_Impromputu_Transc_De_Swert_Vc_kl.pdf\",\n    \"file_name\": \"PMLP02062-Schubert_op_90_3_Impromputu_Transc_De_Swert_Vc_kl.pdf\",\n    \"description\": \"Complete Score and Cello Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Gb}} (No.3) / For Cello and Piano (Swert)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bote & Bock||Berlin|{{HMB|1869|152}}|1869||8198}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jules de|Swert}} (1843{{EN}}1891)\",\n    \"misc_notes\": \"Color scan 400 dpi. Transposed to {{K|G}}.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-SchubertBarge_Impromptu_Piano.pdf\",\n    \"file_name\": \"PMLP2062-SchubertBarge_Impromptu_Piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Gb}} (No.3) / For Flute and Piano (Barge)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Robert Forberg||Leipzig|{{HMB|1877|281}}|||2283}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wilhelm|Barge|1836|1925}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-SchubertBarge_Impromptu_Flute.pdf\",\n    \"file_name\": \"PMLP2062-SchubertBarge_Impromptu_Flute.pdf\",\n    \"description\": \"Flute Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Gb}} (No.3) / For Flute and Piano (Barge)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Robert Forberg||Leipzig|{{HMB|1877|281}}|||2283}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wilhelm|Barge|1836|1925}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Score_4.pdf\",\n    \"file_name\": \"PMLP2062-Score_4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/JFGBRAxOi5M YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Vl1_4.pdf\",\n    \"file_name\": \"PMLP2062-Vl1_4.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/JFGBRAxOi5M YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Vl2_4.pdf\",\n    \"file_name\": \"PMLP2062-Vl2_4.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/JFGBRAxOi5M YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Va_4.pdf\",\n    \"file_name\": \"PMLP2062-Va_4.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/JFGBRAxOi5M YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Vc_4.pdf\",\n    \"file_name\": \"PMLP2062-Vc_4.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/JFGBRAxOi5M YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Cb_4.pdf\",\n    \"file_name\": \"PMLP2062-Cb_4.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/JFGBRAxOi5M YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Koch_Schu_psc137.pdf\",\n    \"file_name\": \"PMLP2062-Koch_Schu_psc137.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Violin and Piano (Kochanski)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1930||25440}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|Kochanski|1887|1934}}\",\n    \"misc_notes\": \"Transposed to A major\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/4_Impromptus,_D.899_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP2062-Schu_Imp_Koch_pt08.pdf\",\n    \"file_name\": \"PMLP2062-Schu_Imp_Koch_pt08.pdf\",\n    \"description\": \"Violin Part\",\n    \"section_path\": \"Arrangements and Transcriptions / Impromptu in {{K|Ab}} (No.4) / For Violin and Piano (Kochanski)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York||1930||25440}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paul|Kochanski|1887|1934}}\",\n    \"misc_notes\": \"Transposed to A major\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/schubert-impromptu-90-4.gladmusic",
+    "input": "sources/schubert-impromptu-90-4/schubert-impromptu-90-4.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "up", "what": "GM Acoustic Grand Piano mapped to piano" },
+      { "kind": "approximated", "part": "upII", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "what": "GM Bright Acoustic Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "downII",
+        "what": "GM Bright Acoustic Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "up",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "upII",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "upII",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "down",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "down",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "downII",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "downII",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "control track",
+        "measure": 2,
+        "what": "time signature change mid-bar shortened the preceding bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII",
+        "measure": 2,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 2,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "downII",
+        "measure": 2,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII",
+        "measure": 108,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 108,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "downII",
+        "measure": 108,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII",
+        "measure": 124,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 124,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "downII",
+        "measure": 124,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII",
+        "measure": 218,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "measure": 218,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Impromptu, D.899 Op.90 No.4 · NEEDS REVIEW",
+      "to": "Impromptu, D. 899, Op. 90 No. 4"
+    },
+    { "field": "composer", "from": null, "to": "Franz Schubert" },
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "Ab major",
+      "why": "the Impromptu Op. 90 No. 4 is in A♭ major; the encoding sets the signature from bar 2"
+    }
+  ]
+}

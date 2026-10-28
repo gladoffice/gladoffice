@@ -111,4 +111,4 @@ Elements missing numeric geometry, lying fully outside the canvas, or of an unkn
 
 ## After building
 
-Elements get durable ids (`e_*`) and slides `s_<n>`; `gladoffice slides read deck.pptx --json` lists them for follow-up `gladoffice slides apply` ops. `gladoffice slides audit` reports out-of-bounds, text overflow and overlap per slide with the same ids; `gladoffice slides render` writes one PNG per slide for visual review; `gladoffice slides replace --slide n --spec <page.json>` swaps one slide for a rebuilt page (its element ids are new).
+Elements get durable ids (`e_*`) and slides `s_<n>`; `gladoffice slides read deck.pptx --json` lists them for follow-up `gladoffice slides apply` ops. `gladoffice slides audit` reports out-of-bounds, text overflow and overlap per slide with the same ids; `gladoffice render deck.pptx --out shots` writes one PNG per slide for visual review; `gladoffice slides replace --slide n --spec <page.json>` swaps one slide for a rebuilt page (its element ids are new).

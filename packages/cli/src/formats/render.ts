@@ -54,11 +54,14 @@ export async function renderToPngs(
   if (!RENDERABLE.includes(ext)) {
     throw new CliError(
       EXIT.usage,
-      `cannot render .${ext || '?'}: only PDF pages can be rendered outside the GladOffice app`,
-      { supported: RENDERABLE },
+      `cannot render .${ext || '?'} outside the GladOffice app: render takes a PDF, a PowerPoint deck (.pptx) or a GladOffice design (.glad)`,
+      { supported: [...RENDERABLE, 'pptx', 'glad'] },
       {
         reason: 'unsupported',
-        suggestion: 'export the document to PDF in the GladOffice app, then render the PDF',
+        suggestion:
+          ext === 'docx' || ext === 'xlsx'
+            ? 'Word and Excel pages are laid out by the GladOffice app: export the document to PDF there, then render the PDF; for the content run `gladoffice docs read` or `gladoffice sheet read`'
+            : 'export the document to PDF in the GladOffice app, then render the PDF',
       },
     )
   }

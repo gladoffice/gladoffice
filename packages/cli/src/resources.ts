@@ -142,3 +142,23 @@ export async function diagramPageScript(): Promise<string> {
   }
   return (await bundleDiagramPage()).code
 }
+
+let designPage: Promise<string> | undefined
+
+/**
+ * The design renderer's page script (src/design-page.ts): dist/design-page.js in the
+ * package; a checkout bundles it in memory on first use (design-page.mjs).
+ */
+export function designPageScript(): Promise<string> {
+  designPage ??= (async () => {
+    const bundled = firstExisting([join(scriptDir(), 'design-page.js')])
+    if (bundled) return readFileSync(bundled, 'utf8')
+    const builder = pathToFileURL(join(packageRoot(), 'design-page.mjs')).href
+    const { bundleDesignPage } = (await import(/* @vite-ignore */ builder)) as {
+      bundleDesignPage(): Promise<{ code: string }>
+    }
+    return (await bundleDesignPage()).code
+  })()
+  designPage.catch(() => (designPage = undefined))
+  return designPage
+}

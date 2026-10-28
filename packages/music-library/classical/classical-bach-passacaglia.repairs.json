@@ -1,0 +1,693 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Passacaglia and Fugue in C minor, BWV 582",
+  "composer": "Johann Sebastian Bach",
+  "composerDeath": "1750-07-28",
+  "firstPublicationYear": 1846,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)",
+      "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1846.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1846,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "baroque",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/4820047",
+    "license": "CC0",
+    "edition": "PDMX per-score 4820047",
+    "score_id": "4820047",
+    "archive_member": "./mxl/11/25/QmTiC9uvnw4cB73AzL2KbnBR6EoqnweJUUrWxsqhsxrhJN.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Johann Sebastian Bach",
+    "PDMX per-score 4820047",
+    "https://musescore.com/score/4820047"
+  ],
+  "sourceRecord": "Passacaglia and Fugue in C minor, BWV 582\nJohann Sebastian Bach\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1750-07-28; reference: https://imslp.org/wiki/Category:Bach,_Johann_Sebastian\nFirst musical publication / documented published-by date: 1846; reference: https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\nPublication statement: IMSLP work catalogue: 1846.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/4820047\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 4820047\",\n  \"score_id\": \"4820047\",\n  \"archive_member\": \"./mxl/11/25/QmTiC9uvnw4cB73AzL2KbnBR6EoqnweJUUrWxsqhsxrhJN.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/bach-passacaglia/bach-passacaglia.mxl\nSelection: Encoded measure ordinals 1–293 of 293; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 4,\n  \"pdmx_files_inspected\": 4,\n  \"pdmx_score_ids\": [\n    \"4820047\",\n    \"165281\",\n    \"495426\",\n    \"5819847\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1775\",\n      \"title\": \"Passacaglia\",\n      \"licence\": \"Creative Commons Attribution 3.0\"\n    },\n    {\n      \"id\": \"741\",\n      \"title\": \"Passacaglia\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4820047\",\n  \"url\": \"https://musescore.com/score/4820047\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/11/25/QmTiC9uvnw4cB73AzL2KbnBR6EoqnweJUUrWxsqhsxrhJN.mxl\",\n  \"title\": \"Passacaglia in C minor\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johann Sebastian Bach\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Orgel\",\n      \"instrument\": \"Orgel\",\n      \"gm\": \"20\"\n    }\n  ],\n  \"staves\": [\n    3\n  ],\n  \"bars\": [\n    293\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"165281\",\n  \"url\": \"https://musescore.com/score/165281\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/17/10/QmZAzfqJFUvgddmEDhu1LcU1gHMiGmYGCRikiRNtjWHfWC.mxl\",\n  \"title\": \"Passacaglia & Fugue in C Minor\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"BaccidentalFlat Trumpet\",\n      \"instrument\": \"Bb Trumpet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"BaccidentalFlat Trumpet\",\n      \"instrument\": \"Bb Trumpet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Horn\",\n      \"instrument\": \"Horn\",\n      \"gm\": \"61\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Trombone\",\n      \"instrument\": \"Trombone\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"BaccidentalFlat Tuba\",\n      \"instrument\": \"Bb Tuba\",\n      \"gm\": \"59\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    293,\n    293,\n    293,\n    293,\n    293\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"495426\",\n  \"url\": \"https://musescore.com/score/495426\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/7/37/QmPPR9hordMK1hRuo7sDtBtBCtMsQfKwVDE6Ghmf6ff9Hq.mxl\",\n  \"title\": \"Passacaglia. JS Bach. Piano Duet\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2,\n    2\n  ],\n  \"bars\": [\n    33,\n    33\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5819847\",\n  \"url\": \"https://musescore.com/score/5819847\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/5/4/Qmf5jb5LvN8Un2HRT7RmBNxb97i8Rz9bkiwFdW9GHrmtsT.mxl\",\n  \"title\": \"Passacaglia\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"J. S. Bach\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Akkordeon 1\",\n      \"instrument\": \"Akkordeon\",\n      \"gm\": \"22\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Akkordeon 2\",\n      \"instrument\": \"Akkordeon\",\n      \"gm\": \"22\"\n    }\n  ],\n  \"staves\": [\n    2,\n    2\n  ],\n  \"bars\": [\n    169,\n    169\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-3\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 741\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=741\nLilyPond: https://www.mutopiaproject.org/ftp/BachJS/BWV582/bwv582/bwv582.ly\nMIDI: https://www.mutopiaproject.org/ftp/BachJS/BWV582/bwv582/bwv582.mid\nExact entry/header licence: Public Domain\nPrint source: 8656, C. F. Peters, Leipzig\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:BWV0582.pdf\",\n  \"file_name\": \"BWV0582.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{BachComplete|15|1867|XV|287-301}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{LinkEd|Wilhelm|Rust|1822|1892}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-BWV_582.pdf\",\n    \"file_name\": \"PMLP04326-BWV_582.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{Mss}}\",\n    \"image_type\": \"Manuscript Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"ca.1720-1739, by Carl August Hartung, organist in Cöthen; Bach's manuscript is lost\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:BWV0582.pdf\",\n    \"file_name\": \"BWV0582.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BachComplete|15|1867|XV|287-301}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Wilhelm|Rust|1822|1892}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-BWV582_Marcel_Dupre.pdf\",\n    \"file_name\": \"PMLP04326-BWV582_Marcel_Dupre.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{BachOeuvresComplètes|2|9|1938|5275|65-76}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Marcel|Dupré|1886|1971}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Converted to 300 dpi, Grayscale.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-bachNBAIV,7passacagliaBWV582.pdf\",\n    \"file_name\": \"PMLP4326-bachNBAIV,7passacagliaBWV582.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{NBA|IV|7|1984|5057|98-113, 148-49}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Dietrich|Kilian|1928|1984}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"600 dpi. Page size is 12.688 x 10.00 inches.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-bachNBAIV,7passacagliaBWV582diestarkverziertentakte1-48.pdf\",\n    \"file_name\": \"PMLP4326-bachNBAIV,7passacagliaBWV582diestarkverziertentakte1-48.pdf\",\n    \"description\": \"Anhang: Fragment (Bars 1-48, Heavily Ornamented Version)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{NBA|IV|7|1984|5057|98-113, 148-49}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Dietrich|Kilian|1928|1984}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"600 dpi. Page size is 12.688 x 10.00 inches.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-bwv582-a4.pdf\",\n    \"file_name\": \"PMLP04326-bwv582-a4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"{{Mutopia|741|2006}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Urs|Metzger}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Source: Leipzig: [[Edition Peters]], n.d.(1900?). Plate 8656.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.4b5e-BWV-0582.pdf\",\n    \"file_name\": \"WIMA.4b5e-BWV-0582.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution Non-commercial Share Alike 3.0\",\n    \"publisher_information\": \"{{knuth}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jürgen|Knuth}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BACH_JS_Passacaille_%26_fugue_BWV_582.pdf\",\n    \"file_name\": \"PMLP4326-BACH_JS_Passacaille_&_fugue_BWV_582.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Alex'Not\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Alain|Brunet|1967|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-EsserH_Passacaglia_und_Fuge_c-moll_BWV582_(Orch._Score).pdf\",\n    \"file_name\": \"PMLP4326-Bach-EsserH_Passacaglia_und_Fuge_c-moll_BWV582_(Orch._Score).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Esser)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schott|B. Schott's Söhne|Mainz|n.d.[1855]|||13145}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Heinrich|Esser|1818|1872}}\",\n    \"misc_notes\": \"Passacaglia für grosses Orchester eingerichtet von H. Esser. (4 Viol. I, 3 Viol. II, 2 Viol., 3 Cell., 3 Bss. und 10 Bläser). {{WC|174372567}}.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach-Goedicke_Passacaglia_BWV_582_Fur_grosses_Orchester_bearbeitet.pdf\",\n    \"file_name\": \"PMLP04326-Bach-Goedicke_Passacaglia_BWV_582_Fur_grosses_Orchester_bearbeitet.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna|{{HMB|1929|113}}|||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Conductor_Score.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Conductor_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Piccolo,_Flute_1-2.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Piccolo,_Flute_1-2.pdf\",\n    \"description\": \"Piccolo, Flute 1, 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Oboe_1-2.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Oboe_1-2.pdf\",\n    \"description\": \"Oboe 1, 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Clarinet_1-2,_Bass_Clarinet_(Bb).pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Clarinet_1-2,_Bass_Clarinet_(Bb).pdf\",\n    \"description\": \"Clarinet 1, 2, Bass Clarinet (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Bassoon_1-2,_Contrabassoon.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Bassoon_1-2,_Contrabassoon.pdf\",\n    \"description\": \"Bassoon 1, 2, Contrabassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Horn_1-4_(F).pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Horn_1-4_(F).pdf\",\n    \"description\": \"Horn 1, 2, 3, 4 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Trumpet_1-3_(Bb).pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Trumpet_1-3_(Bb).pdf\",\n    \"description\": \"Trumpet 1, 2, 3 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Trombone_1-3,_Tuba.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Trombone_1-3,_Tuba.pdf\",\n    \"description\": \"Trombone 1, 2, 3, Tuba\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Timpani.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Timpani.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Bass_Drum,_Tam-Tam,_Glockenspiel,_Bells.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Bass_Drum,_Tam-Tam,_Glockenspiel,_Bells.pdf\",\n    \"description\": \"Bass Drum, Tam-Tam, Glockenspiel, Bells\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Violins_I.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Violins_I.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Violins_II.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Violins_II.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Violas.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Violas.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Cellos.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Cellos.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Basses.pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_in_C_minor,_BWV_582_(arr._orch.)_-_Basses.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1929||M. 9101 Г}}<br>{{P|Universal Edition||Vienna||||U.E. 9182a}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia_and_Fugue_in_c-minor_Bach%26Respighi.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia_and_Fugue_in_c-minor_Bach&Respighi.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Respighi)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Ricordi|G. Ricordi|Milan||1930||P.R. 531}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ottorino|Respighi|1879|1936}}\",\n    \"misc_notes\": \"Cropped, deskewed, cleaned, and converted to monochrome from #427768.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia-Respighi-Bach.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia-Respighi-Bach.pdf\",\n    \"description\": \"Complete Score (cleaned)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Respighi)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Ricordi|G. Ricordi|Milan||1930||P.R. 531}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ottorino|Respighi|1879|1936}}\",\n    \"misc_notes\": \"Cropped, deskewed, cleaned, and converted to monochrome from #427768.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-JS_Bach_Passacaglia_BWV582_(DirkS).pdf\",\n    \"file_name\": \"PMLP4326-JS_Bach_Passacaglia_BWV582_(DirkS).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Schneiderheinze)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Dirk Schneiderheinze, 2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Dirk|Schneiderheinze||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach_-_Passacaglia_C_minor_BWV_582_(Orchestra_-_Paparozzi).pdf\",\n    \"file_name\": \"PMLP4326-Bach_-_Passacaglia_C_minor_BWV_582_(Orchestra_-_Paparozzi).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Orchestra (Paparozzi)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Stefano Paparozzi, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Stefano|Paparozzi|1986|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582_transposed_for_strings.pdf\",\n    \"file_name\": \"PMLP4326-BWV582_transposed_for_strings.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Bonds)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Alan Ernest Bonds, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Alan Ernest|Bonds|1949|}}\",\n    \"misc_notes\": \"Transposed to E minor especially for string orchestra\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582_transposed_parts.pdf\",\n    \"file_name\": \"PMLP4326-BWV582_transposed_parts.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Bonds)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Alan Ernest Bonds, 2023.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Alan Ernest|Bonds|1949|}}\",\n    \"misc_notes\": \"Transposed to E minor especially for string orchestra\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach_-_passacaglia_c-moll_na_smyczki_-_partytura_i_g%C5%82osy.pdf\",\n    \"file_name\": \"PMLP04326-Bach_-_passacaglia_c-moll_na_smyczki_-_partytura_i_głosy.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Strings (Kowalewski)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Jakub Kowalewski\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jakub|Kowalewski}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Passacaglia_%26_Fugue_in_c_minor_-_Score.pdf\",\n    \"file_name\": \"PMLP4326-Passacaglia_&_Fugue_in_c_minor_-_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 12 Recorders (Kemp)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"David Edward Kemp, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|David Edward|Kemp|1948|}}\",\n    \"misc_notes\": \"Transcribed for Recorder Orchestra - 1 Sopranino 1 Sopranos 1 Altos 2 Tenors 2 Basses 2 Greatbasses 1 Contrabass 1 SubGreatbass 1 SubContrabass\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Passacaglia_%26_Fugue_in_c_minor_-_Parts.pdf\",\n    \"file_name\": \"PMLP4326-Passacaglia_&_Fugue_in_c_minor_-_Parts.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 12 Recorders (Kemp)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"David Edward Kemp, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|David Edward|Kemp|1948|}}\",\n    \"misc_notes\": \"Transcribed for Recorder Orchestra - 1 Sopranino 1 Sopranos 1 Altos 2 Tenors 2 Basses 2 Greatbasses 1 Contrabass 1 SubGreatbass 1 SubContrabass\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582DBQ.pdf\",\n    \"file_name\": \"PMLP4326-Bach582DBQ.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Fl1.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Fl1.pdf\",\n    \"description\": \"Flute 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Fl2.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Fl2.pdf\",\n    \"description\": \"Flute 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Hb.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Hb.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582CA.pdf\",\n    \"file_name\": \"PMLP4326-BWV582CA.pdf\",\n    \"description\": \"English Horn\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Cl1.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Cl1.pdf\",\n    \"description\": \"Clarinet 1 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Cl2.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Cl2.pdf\",\n    \"description\": \"Clarinet 2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Fg1.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Fg1.pdf\",\n    \"description\": \"Bassoon 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Fg2.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Fg2.pdf\",\n    \"description\": \"Bassoon 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Hn1.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Hn1.pdf\",\n    \"description\": \"Horn 1 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Hn2.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Hn2.pdf\",\n    \"description\": \"Horn 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582Cbs.pdf\",\n    \"file_name\": \"PMLP4326-BWV582Cbs.pdf\",\n    \"description\": \"Double Bass\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For 2 Flutes, Oboe, English Horn, 2 Clarinets, 2 Bassoons, 2 Horns and Double Bass (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2002.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KK.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KK.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KKEb.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KKEb.pdf\",\n    \"description\": \"Piccolo Clarinet (E{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KK1.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KK1.pdf\",\n    \"description\": \"Clarinet 1 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KK2.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KK2.pdf\",\n    \"description\": \"Clarinet 2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KK3.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KK3.pdf\",\n    \"description\": \"Clarinet 3 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KKA.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KKA.pdf\",\n    \"description\": \"Alto Clarinet (E{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KKBs.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KKBs.pdf\",\n    \"description\": \"Bass Clarinet (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KKCa.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KKCa.pdf\",\n    \"description\": \"Contralto Clarinet (E{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582KKCbs.pdf\",\n    \"file_name\": \"PMLP4326-Bach582KKCbs.pdf\",\n    \"description\": \"Contrabass Clarinet (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / *For Clarinet Ensemble (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2016.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia_in_C_minor_Score.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia_in_C_minor_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Horns, 4 Trumpets and 2 Tubas (Beardwood)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 3.0\",\n    \"publisher_information\": \"Wayne Beardwood\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wayne|Beardwood}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-E293726_etc-Passacaglia_in_C_minor_Trumpet_1.pdf\",\n    \"file_name\": \"PMLP04326-E293726_etc-Passacaglia_in_C_minor_Trumpet_1.pdf\",\n    \"description\": \"Complete Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Horns, 4 Trumpets and 2 Tubas (Beardwood)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 3.0\",\n    \"publisher_information\": \"Wayne Beardwood\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wayne|Beardwood}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach582Sxt.pdf\",\n    \"file_name\": \"PMLP4326-Bach582Sxt.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, Oboe, Clarinet, Bass Clarinet, Bassoon and Horn (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2005.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582SxtFl.pdf\",\n    \"file_name\": \"PMLP4326-BWV582SxtFl.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, Oboe, Clarinet, Bass Clarinet, Bassoon and Horn (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2005.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582SxtHb.pdf\",\n    \"file_name\": \"PMLP4326-BWV582SxtHb.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, Oboe, Clarinet, Bass Clarinet, Bassoon and Horn (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2005.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582SxtCl.pdf\",\n    \"file_name\": \"PMLP4326-BWV582SxtCl.pdf\",\n    \"description\": \"Clarinet (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, Oboe, Clarinet, Bass Clarinet, Bassoon and Horn (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2005.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582SxtBCl.pdf\",\n    \"file_name\": \"PMLP4326-BWV582SxtBCl.pdf\",\n    \"description\": \"Bass Clarinet (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, Oboe, Clarinet, Bass Clarinet, Bassoon and Horn (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2005.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582SxtFg.pdf\",\n    \"file_name\": \"PMLP4326-BWV582SxtFg.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, Oboe, Clarinet, Bass Clarinet, Bassoon and Horn (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2005.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-BWV582SxtHn.pdf\",\n    \"file_name\": \"PMLP4326-BWV582SxtHn.pdf\",\n    \"description\": \"Horn (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Flute, Oboe, Clarinet, Bass Clarinet, Bassoon and Horn (Hoek)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial 4.0\",\n    \"publisher_information\": \"Arie van Hoek, 2005.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arie van|Hoek|1948|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-BachP582ALL.pdf\",\n    \"file_name\": \"PMLP04326-BachP582ALL.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Alto Recorder, Oboe, Bassoon, Violin and Continuo (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-28-0.pdf\",\n    \"file_name\": \"PMLP4326-28-0.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Violins, Viola, Cello and Double Bass (Sawitzky)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"David Raphael Sawitzky, 2012.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|David Raphael|Sawitzky|1987|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-passag_pf_1.pdf\",\n    \"file_name\": \"PMLP4326-passag_pf_1.pdf\",\n    \"description\": \"Piano 1 (1/2)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos 8 Hands (Burchard)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bernhard Friedel||Dresden|n.d.(ca.1870)|||95}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Carl|Burchard|1818|1896}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-passag_pf_2.pdf\",\n    \"file_name\": \"PMLP4326-passag_pf_2.pdf\",\n    \"description\": \"Piano 2 (1/2)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos 8 Hands (Burchard)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bernhard Friedel||Dresden|n.d.(ca.1870)|||95}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Carl|Burchard|1818|1896}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia_e_fuga.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia_e_fuga.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Cello and Piano (Cobetto Ghiggia)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Paolo Cobetto Ghiggia\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paolo|Cobetto Ghiggia}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia_e_fuga_violin.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia_e_fuga_violin.pdf\",\n    \"description\": \"Violin\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Cello and Piano (Cobetto Ghiggia)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Paolo Cobetto Ghiggia\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paolo|Cobetto Ghiggia}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia_e_fuga_cello.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia_e_fuga_cello.pdf\",\n    \"description\": \"Cello\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Violin, Cello and Piano (Cobetto Ghiggia)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Paolo Cobetto Ghiggia\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Paolo|Cobetto Ghiggia}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Passacaglia_in_C_minor..pdf\",\n    \"file_name\": \"PMLP4326-Passacaglia_in_C_minor..pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Harpsichords (Rispoli)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Alessandro Rispoli\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Alessandro|Rispoli||}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia_and_Fugue_in_C_Minor_BWV582_-_Piano_1.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia_and_Fugue_in_C_Minor_BWV582_-_Piano_1.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Babcock)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Gaylon Babcock\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaylon|Babcock}}\",\n    \"misc_notes\": \"each part designed to be printed front and back in color\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia_and_Fugue_in_C_Minor_BWV582_-_Piano_2.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia_and_Fugue_in_C_Minor_BWV582_-_Piano_2.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Babcock)\",\n    \"licence\": \"Creative Commons Attribution 4.0\",\n    \"publisher_information\": \"Gaylon Babcock\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Gaylon|Babcock}}\",\n    \"misc_notes\": \"each part designed to be printed front and back in color\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach_Passacaglia_BWV_582.pdf\",\n    \"file_name\": \"PMLP4326-Bach_Passacaglia_BWV_582.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Besseling)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Peter Besseling, 2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Peter|Besseling|1953|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach_Passacaglia_BWV_582_Piano_I.pdf\",\n    \"file_name\": \"PMLP4326-Bach_Passacaglia_BWV_582_Piano_I.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Besseling)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Peter Besseling, 2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Peter|Besseling|1953|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach_Passacaglia_BWV_582_Piano_II.pdf\",\n    \"file_name\": \"PMLP4326-Bach_Passacaglia_BWV_582_Piano_II.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Besseling)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Peter Besseling, 2019.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Peter|Besseling|1953|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach,_Johann_Sebastian_-_Passacaglia_in_C_minor,_BWV_582_(arr._Keller).pdf\",\n    \"file_name\": \"PMLP4326-Bach,_Johann_Sebastian_-_Passacaglia_in_C_minor,_BWV_582_(arr._Keller).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Keller)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Steingräber Verlag||Leipzig||1910|1794|1665}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Hermann|Keller|1885|1967}}\",\n    \"misc_notes\": \"Dedicated to {{LinkDed|Max|Pauer|1866|1945}}. Editing: re-sampled to 600dpi, de-skewed, and set uniform margins. {{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Passacaglia-BWV582_ed._Philipp.pdf\",\n    \"file_name\": \"PMLP04326-Passacaglia-BWV582_ed._Philipp.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Philipp)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris|n.d.(ca.1900)|||D. & F. 5762}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isidor|Philipp|1863|1958}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-passag.pdf\",\n    \"file_name\": \"PMLP4326-passag.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos (Philipp)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris|n.d.ca. 1890|||5732}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Isidor|Philipp|1863|1958}}\",\n    \"misc_notes\": \"dedicated to Camille Saint Saens\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach-Gedike_Passacaglia_(4_Hands).pdf\",\n    \"file_name\": \"PMLP4326-Bach-Gedike_Passacaglia_(4_Hands).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano 4 Hands (Gedike)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1932||M. 11982 Г}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Aleksandr|Gedike|1877|1957}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach_BWV582_Passacaglia_Pf4h.pdf\",\n    \"file_name\": \"PMLP04326-Bach_BWV582_Passacaglia_Pf4h.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano 4 Hands (Gleichauf)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{NoCompS|Compositionen für die Orgel|Bach, Johann Sebastian|''Orgel-Compositionen, Band I'' (pp.2-14)}}<br>{{P|Edition Peters|C.F. Peters|Leipzig||||8088}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Franz Xaver|Gleichauf|1801|1856}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach-Reger_BWV582_Passacaglia_c-Moll_4H.PDF\",\n    \"file_name\": \"PMLP04326-Bach-Reger_BWV582_Passacaglia_c-Moll_4H.PDF\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano 4 Hands (Reger)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||||12587}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Max|Reger|1873|1916}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-28-13_-15_SM.pdf\",\n    \"file_name\": \"PMLP4326-28-13_-15_SM.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano 4 Hands (Sawitzky)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"David Raphael Sawitzky, 2026.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|David Raphael|Sawitzky|1987|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Bach_Passacaglia_BWV_582_a_minor.pdf\",\n    \"file_name\": \"PMLP4326-Bach_Passacaglia_BWV_582_a_minor.pdf\",\n    \"description\": \"Complete Score ({{K|a}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Guitar (Beuming)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"[http://beumingguitar.com beumingguitar], 2021.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ben|Beuming|1947|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Bach-d%27Albert_bwv582_Passacaglia_and_Fugue_in_c.pdf\",\n    \"file_name\": \"Bach-d'Albert_bwv582_Passacaglia_and_Fugue_in_c.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Albert)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bote & Bock||Berlin|n.d.(ca.1892)|||B & B 13416 (777)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Eugen d'|Albert|1864|1932}}\",\n    \"misc_notes\": \"{{MIT project}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Bach-Catoire_Passacaglia.pdf\",\n    \"file_name\": \"Bach-Catoire_Passacaglia.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Catoire)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|P. Jurgenson||Moscow|n.d.[1889]|1889||14300}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Georgy|Catoire|1861|1926}}\",\n    \"misc_notes\": \"Concert transcription\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP4326-Passacaglia.pdf\",\n    \"file_name\": \"PMLP4326-Passacaglia.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Catoire)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow|n.d.(ca.1933)|||М. 13489 Г}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Georgy|Catoire|1861|1926}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach_J.S._-_Passacaglia_c_BWV_582_(2H_Malata).pdf\",\n    \"file_name\": \"PMLP04326-Bach_J.S._-_Passacaglia_c_BWV_582_(2H_Malata).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Malata)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel|Breitkopf & Härtel|Leipzig||1917||28003}}<br>Revised edition, 1926.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Fritz|Malata|1882|1949}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach-RogerDucasse_Passacaglia_BW582.pdf\",\n    \"file_name\": \"PMLP04326-Bach-RogerDucasse_Passacaglia_BW582.pdf\",\n    \"description\": \"Passacaglia (only)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Roger-Ducasse)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Durand||Paris||1918||D.& F. 9587}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jean|Roger-Ducasse|1873|1954}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach-Sz%C3%A1nt%C3%B3_bwv582_Passacaglia_and_Fugue_in_c.pdf\",\n    \"file_name\": \"PMLP04326-Bach-Szántó_bwv582_Passacaglia_and_Fugue_in_c.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Szántó)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Salabert||Paris||1932||E.A.S. 7488}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Tivadar|Szántó|1877|1934}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Passacaglia_in_C_minor,_BWV_582_(Bach,_Johann_Sebastian)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP04326-Bach_J.S._-_Passacaglia_c_BWV_582_(2H_Weiss).pdf\",\n    \"file_name\": \"PMLP04326-Bach_J.S._-_Passacaglia_c_BWV_582_(2H_Weiss).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Weiss)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Steingräber Verlag|Steingraeber Verlag|Leipzig||1907||1880}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Josef|Weiss|1864|1945}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\nAlternative/independent encoding differences only: independent-encoding-differences.json. See each comparison’s provenance and repeat/play-order scope.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/bach-passacaglia.gladmusic",
+    "input": "sources/bach-passacaglia/bach-passacaglia.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 1,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 2,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 3,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 4,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 5,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 6,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 7,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 29,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 29,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 32,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 34,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 63,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 63,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 66,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 67,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 67,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 88,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 88,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 89,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 89,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 91,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 91,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 93,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 93,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 95,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 95,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 98,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 98,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 99,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 99,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 106,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 106,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 110,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 110,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 113,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 113,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 114,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 114,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 115,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 115,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 116,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 116,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 117,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 117,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 118,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 118,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 126,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 126,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 127,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 128,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 136,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 137,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 137,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 141,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 144,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 146,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 152,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 152,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 158,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 158,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 160,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 160,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 168,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 179,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 179,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 180,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 180,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 184,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 184,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 185,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 185,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 186,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 186,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 191,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 191,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 250,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 250,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 253,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 253,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Passacaglia and Fugue in C minor, BWV 582 · NEEDS REVIEW",
+      "to": "Passacaglia and Fugue in C minor, BWV 582"
+    },
+    {
+      "field": "key",
+      "from": "Eb major",
+      "to": "C minor",
+      "why": "the Passacaglia and Fugue is in C minor"
+    }
+  ]
+}

@@ -149,8 +149,9 @@ it('music score PDF packs systems with print spacing', async () => {
   expect(printed).toHaveLength(laid.length)
   printed.forEach((system, i) => {
     const staves = laid[i]!.spec.staves.length
-    // each staff only as far from the next as its marks need: well under the editor's room
-    expect(system.height).toBeLessThan(systemHeight(staves) * 0.75)
+    // each staff only as far from the next as its marks need: well under the editor's room,
+    // with the chord symbols and a section's boxed name above the first staff
+    expect(system.height).toBeLessThan(systemHeight(staves) * 0.8)
     const tops = [...system.svg.querySelectorAll('.vf-stave')].map((stave) =>
       Number(stave.querySelector('path')!.getAttribute('d')!.split(/[ML ]/)[2]),
     )
@@ -233,4 +234,40 @@ it('music score PDF turns SVG paths, colours and transforms into PDF geometry', 
   expect(parseColor('rgb(255, 0, 0)')).toEqual([1, 0, 0])
   const m = parseTransform('translate(5,5) rotate(90) translate(-5,-5)')
   expect(m.map((v) => Math.round(v * 1000) / 1000)).toEqual([0, 1, -1, 0, 10, 0])
+})
+
+it('music score PDF fills the last system and prints one or two staves larger', async () => {
+  const { printWidth, PRINT_WIDTH, PRINT_WIDTH_FEW } = await import('../src/score-export')
+  expect(printWidth(1)).toBe(PRINT_WIDTH_FEW)
+  expect(printWidth(2)).toBe(PRINT_WIDTH_FEW)
+  expect(printWidth(5)).toBe(PRINT_WIDTH)
+  const score = doc()
+  score.sections = [{ ...score.sections[1]!, bars: score.sections[1]!.bars.slice(0, 6) }]
+  score.form = [score.sections[0]!.id]
+  for (const width of [PRINT_WIDTH_FEW, PRINT_WIDTH]) {
+    // six bars take less than 70 % of the line but more than 30 %: printed, they fill it
+    const systems = writtenSystems(score, false, width)
+    expect(systems).toHaveLength(1)
+    expect(systems[0]!.spec.width).toBeGreaterThan(width - 40)
+  }
+  // the editor keeps its last system at its natural width
+  const { layoutScore } = await import('../src/full-score')
+  expect(layoutScore(score, PRINT_WIDTH, false)[0]!.spec.width).toBeLessThan(PRINT_WIDTH * 0.7)
+})
+
+it('music score keeps a section name above the chord symbols and staff names', async () => {
+  const [system] = await drawScore(doc(), true, en, 2000)
+  const labels = system!.svg.querySelector('.music-print-labels')!
+  const boxes = [...labels.querySelectorAll('rect')]
+  expect(boxes.length).toBeGreaterThan(0)
+  const boxBottom = Math.max(
+    ...boxes.map((box) => Number(box.getAttribute('y')) + Number(box.getAttribute('height'))),
+  )
+  const size = (t: Element) => parseFloat(t.getAttribute('font-size')!)
+  // the section names are bold; every chord symbol and staff name starts below their boxes
+  for (const t of labels.querySelectorAll('text:not([font-weight="700"])')) {
+    expect(Number(t.getAttribute('y')) - size(t) * 0.8, t.textContent!).toBeGreaterThanOrEqual(
+      boxBottom,
+    )
+  }
 })

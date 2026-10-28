@@ -120,6 +120,17 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   Report titles match the current catalogue names, including non-Latin titles;
   the reasons and other report prose remain English.
 - **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model.
+- **Key** (2026-10-28, MCP test pass). The ready encodings name a key signature's major
+  key when the source gives no mode (Moonlight Sonata's four sharps came out as E major),
+  and a few lost the signature. `key` in the meta names the opening key ("C# minor"); the
+  record's `presentation` lists it as `{ field: "key", from, to, why }` with the source's
+  name, and the script refuses a `key` the record does not list. Only the score's opening
+  key changes (`global.key`, the signature drawn and the catalogue's key); the notes and
+  later key changes stay as encoded. The broad moods follow the corrected mode and the
+  main tempo (the facet table's `bpm`).
+- **Tempo and length** come from the score's tempo map (the facet table's `bpm` and
+  `seconds`): the Pathétique's Grave introduction at 33 BPM had named the movement's
+  tempo and made it 38 minutes long.
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
   owner approved it; the score is only normalised (title set, `serialize`). Neither
   near-duplicate detection nor renaming applies; a name already taken is an error.
@@ -197,7 +208,8 @@ the browser uses:
 | tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                   |
 | length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                               |
 | key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                               |
-| seconds          | the form's length at the score's tempo (no reverb tail), to 0.1 s                                                       |
+| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                      |
+| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s        |
 | collection       | `classical` for the Classical masterpieces, else none                                                                   |
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
@@ -353,6 +365,11 @@ styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, aut
   `sort` keeps Default (category order or search relevance); the viewer explicitly
   starts on Popularity. CLI `music search --sort <value>`, MCP and live workspace tools
   all accept it. Sorting runs before `limit`; results always include numeric popularity.
+  When nothing matches (CLI and MCP; 2026-10-28, MCP test pass: `place: ireland, mood:
+happy` found nothing while those pieces are tagged playful and light), `detail.instead`
+  lists for each `mood`, `use`, `instrument` and `place` filter given the values that the
+  pieces matching the rest of the search have, most frequent first (up to 10), and the
+  summary names them.
 - `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
   tab and waits until the editor has started, `{ tabId, kind, title }`; then
   `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
@@ -509,6 +526,9 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon parses, names its sources and licences, and has no unexplained deviation`
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
+- `import measures length through the tempo map and names the main tempo`
+- `music search with no match lists the values the other filters allow`
+- `classical key corrections are listed in the record and change no notes`
 - `ready encoding selection excludes OMR, deferred, unusable and already imported pieces`
 - `ready encodings keep their recorded issues pending without weakening other classical imports`
 - `the two ready encoding batches ship 231 scores with work, period and source credits`

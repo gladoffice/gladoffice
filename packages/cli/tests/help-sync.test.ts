@@ -89,6 +89,8 @@ const README_FENCE_OPTION_OMISSIONS = new Set([
   'track',
   'author',
   'index',
+  // guide --surface mcp: set by the MCP server, not typed by people
+  'surface',
   'fingerprint',
 ])
 

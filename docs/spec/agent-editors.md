@@ -127,6 +127,40 @@ stays within its byte budget`
   `emits no schema construct that Gemini or strict clients reject, within the size budget`
   (`packages/cli/tests/mcp.test.ts`)
 
+## Guides per surface
+
+The command line and the MCP server share their guides and result hints, but each reader
+gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
+`gladoffice slides render`, `gladoffice search`, the app assistant's `generate_deck` and
+`insert_web_image`, and an op `setTextStyle` that does not exist).
+
+- **`guide --surface cli|mcp`** (default `cli`; the MCP `guide` tool, the
+  `gladoffice://guide/*` resources and `deck_start` pass `mcp`). A guide source marks a
+  passage for one surface with `<!-- cli -->…<!-- /cli -->` or `<!-- mcp -->…<!-- /mcp -->`
+  (`packages/pipelines/src/slides/guides/design.md`: over MCP the staged deck is
+  `deck_start`, `deck_page`, `deck_build`, `render`, `slides_audit` and `deck_replace`, and
+  there is no web search, image search or image generation); licence comments are left
+  out of every guide (`packages/cli/src/surface.ts`).
+- **The app assistant's tools** that the shared slides op reference names (`read_slide`,
+  `execute_slide_script`, `generate_deck`, `regenerate_slide`, `insert_web_image`,
+  `replace_image`, `set_slide_background`, `apply_ops`, `web_search`, the comments pane)
+  are rewritten for both surfaces to what an outside agent uses (`outsideApp`); the
+  pptx-ops markdown stays as the app's assistant reads it.
+- **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
+  as `next` and `suggestion`, errors) and guide the server returns has each backticked
+  `gladoffice …` command turned into its tool call, found from the tool table
+  (`slides_check {"file":"deck/outline.json"}`; inline ops and specs as `[…]`), and the
+  Docs assistant's `get_document_context` named `docs_read`. Document content (text,
+  cells, runs, HTML, Markdown) is never rewritten.
+- **`guide <domain> --index`** lists each group's ops with one line each, for every
+  domain (it was slides only); the music guide lists the instrument presets once.
+
+Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
+`mcp guides name MCP tools, never gladoffice commands or the app assistant tools`,
+`the command line keeps its own wording, without the app assistant tools`,
+`mcp results name the tool to call next`, `turns a gladoffice command into its tool call`,
+`keeps one surface of a guide and rewrites the app tools for each`.
+
 ## Lifecycle
 
 Both editors build their surface with `createAgentSurface` from
@@ -303,6 +337,9 @@ fonts lists the families`).
   steps, they are merged into one history entry. "Undo run" undoes it with the
   editor's own undo while it is the latest entry; otherwise `not-latest`.
 
+- **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
+  formats (2026-10-28, MCP test pass).
+
 ## Creation briefs and local edits
 
 Owner decision, 2026-10-20. These prompt rules apply only to the artboard agent
@@ -410,7 +447,7 @@ sees). It is a normal catalog entry with `effect: 'read'` (also offered on read-
 documents and in Slide Master view), its input has the shared `scale` (0.25 to 2, a
 multiplier on the default long side of 1,568 px), and its result carries the
 pictures as tool-result images ([agent-rpc.md](agent-rpc.md#images-in-tool-results)).
-The name matches the MCP server's `render` (which renders a PDF file on disk); the
+The name matches the MCP server's `render` (which renders a file on disk, below); the
 helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`,
 `renderRatio`, `renderPages`, `canvasImage`, `pixelsImage`, `bytesImage`,
 `svgCanvas`). Each editor's renderer is the one its exports use; every executor is
@@ -423,6 +460,27 @@ its own file.
 | Docs                          | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                  |
 | Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
 | Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                    |
+
+**The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
+pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
+PDFium as before. A PowerPoint deck (`.pptx`, through the Slides editor's import,
+`packages/pptx-artboard`) or a GladOffice design (`.glad`) is drawn by the canvas's own
+`PageRenderer` in a local Chrome, Chromium or Edge, started headless over its DevTools pipe
+as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the page script
+`src/design-page.ts`, bundled with its Svelte components and stylesheet by
+`design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
+`--scale` device px a page px, rulers in page px. The page fetches nothing (the network
+goes to a dead proxy): pictures are the document's data URLs and the fonts are the
+machine's own, so a family the computer lacks falls back (`detail.fonts` says so).
+Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
+Excel pages need the app's layout engines (pagination, the sheet's print layout): they
+answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
+the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
+
+- `render draws a deck and a design with the editor renderer in a local browser`,
+  `mcp render attaches only the contact sheet when there is one`,
+  `answers unsupported for Word and Excel with what it renders, and needs --out`
+  (`packages/cli/tests/render.test.ts`)
 
 **Rulers.** A picture for an AI carries coordinate rulers it can read (after vex's
 previews "with coordinate rulers that an AI agent can read"): a band along the top and

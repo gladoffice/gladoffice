@@ -473,7 +473,14 @@ interface Lyric {
   syllable of its verse; `extend` draws the melisma line to the last note before the
   verse's next syllable. Lyrics never sound. `set_lyric` and `set_lyrics` write them
   (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
-  layer is in `apps/music` (part 2 draws them); core keeps no layout data.
+  layer is in `apps/music`; core keeps no layout data.
+- **Lyrics on the score** (2026-10-28, MCP test pass): the score (editor, PDF, images)
+  draws each verse as a line of serif words under its staff, below the staff's lowest
+  note, and below its dynamics and hairpins (and pedal marks) when the staff has them.
+  Each syllable is centred on its notehead; a hyphen sits between a `begin` or `middle`
+  syllable and the next one of its verse (after the syllable at the end of a line); an
+  `extend` syllable draws its melisma line to the last note before the verse's next
+  syllable. Verses stack in increasing order.
 - **Blended chords** (`blend`): a note with a `chord` whose pitches the arranger plays as
   one event of all its pitches (`pitch` first, then `chord`) at the event's velocity, as
   an auto pad's chord is: the synthesizer renders it as one voice, dividing the chord by
@@ -1633,7 +1640,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
   Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
   rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
-  parameters, mix/master settings and composer metadata are reported as lost; notation is represented by its
+  parameters, mix/master settings, composer metadata and lyrics (per track) are reported as lost; notation is represented by its
   arranged performance. Unrepresentable keys report a drop. An incomplete final
   measure is padded on import unless a meter event establishes its boundary. Export
   emits a redundant meter event after each partial bar, including at the end, so
@@ -1658,7 +1665,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
-- `music MIDI reports format losses and refuses exhausted melodic channels`
+- `music MIDI reports format losses (lyrics too) and refuses exhausted melodic channels`
 - `music MIDI preserves partial triplet beats and completing bars`
 - `music MIDI handles silent files, collapsed notes and missing offs`
 - `music MIDI retains the longer overlap and keeps chord velocities`
@@ -1783,7 +1790,11 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
 - Every track is a voice, in track order, with `%%MIDI program n` (`programForPreset`;
   reported when the program reads back as another preset) or, for a drum preset,
   `%%MIDI channel 10` (reported). Auto tracks are written out as their arranged notes,
-  as MusicXML does (`materialize`), and reported `auto track written out as notes`.
+  as MusicXML does (`materialize`), and reported `auto track written out as notes`. An
+  auto drum track's hits are written at its drum's General MIDI key (kick 36, snare 38,
+  hat 42; `drumKeyForPreset`), so they read back as that drum (its General MIDI sound,
+  `kickDrum`, `snareDrum`, `hiHat`), not as bongos (2026-10-28,
+  MCP test pass).
 - Sections are parts: `P:` in the header is the form, each section starts with `P:<label>`
   (the id upper-cased when it is one letter, else the next free letter; a `T:` line
   keeps a name that differs from the label). A score of one section `score` played
@@ -1836,6 +1847,7 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 - `music ABC picks a tune by X number and reports the others`
 - `music ABC reports what it cannot keep and never invents notes`
 - `music ABC round-trips feature fixtures deep-equal`
+- `music ABC writes auto drum hits at their General MIDI keys so they read back as drums`
 - `music ABC exports the Canon and reads back every note`
 - `music ABC exports the starter and reads back every note`
 - `music ABC exports chord symbols between notes on spacers`
@@ -1975,6 +1987,19 @@ the bars' natural widths as on screen.
   bars) prints on 6 Letter pages with three systems a page (18 staves), instead
   of 40 pages.
 
+- **Fill and staff size** (2026-10-28, MCP test pass): printed systems fill the line,
+  the last one too when its bars take at least 30 % of it (the editor keeps its last
+  system natural below 70 %). A PDF of one or two staves a system (a melody, a lead
+  sheet, a piano part) is laid out 1,400 px wide, a staff of about 5.3 mm; more staves
+  use the 2,000 px above.
+- **Labels above the first staff:** print spacing keeps room for the chord symbols over
+  the first staff and, when a section starts in the system, for its boxed name above
+  them, so the section name never covers the chord symbols or a staff name.
+- **Command line and MCP** (`music_render`): the same export runs in jsdom, which has no
+  canvas; VexFlow places its marks by measured text, so the CLI measures music glyphs
+  from Bravura's own outlines (advance and bounding box, as a browser's canvas does)
+  and words with the PDF's standard Times metrics. Without that, the key signature sat
+  on the clef, dots and flags were misplaced and stems missed their noteheads.
 - **Music glyphs as paths.** The Bravura text VexFlow writes is replaced by the glyphs'
   outlines (fontkit reads the Bravura WOFF2 the editor already serves from our origin),
   so neither file needs the music font. Characters Bravura lacks (a tempo's "= 96") and
@@ -1999,7 +2024,11 @@ the bars' natural widths as on screen.
   `music score exports lay the score out as written, with or without accompaniment`,
   `music score PDF opens in pdf.js with its title in the text layer`,
   `music score image draws music glyphs as paths on white paper`,
-  `music score PDF turns SVG paths, colours and transforms into PDF geometry`.
+  `music score PDF turns SVG paths, colours and transforms into PDF geometry`,
+  `music score PDF fills the last system and prints one or two staves larger`,
+  `music score keeps a section name above the chord symbols and staff names`,
+  `music notation draws lyrics under the staff with hyphens and melisma lines`,
+  `music render measures Bravura glyphs so the score keeps key signature, dots and lyrics`.
 
 ### Editor wiring
 
@@ -2707,6 +2736,8 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
 | `convert`              | `convert <file> --to musicxml\|mid\|abc\|gladmusic`                                                                                           | `.gladmusic` → MusicXML (`.musicxml`), MIDI (`.mid`) or ABC (`.abc`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi`, `.abc` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                                        |
 | `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                                                           |
 
+- `info` on a `.gladmusic` gives the `music read` summary (title, tempo, key, meter,
+  sections, bars, tracks, issues), as for the other formats (2026-10-28).
 - `music_apply` advertises its ops by name only (`opNamesArray`), as `design_apply` does; the
   fields are in `guide music <group>` and the resource `gladoffice://guide/music`.
   `GuideDomain` lists `music`.
@@ -2717,7 +2748,8 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   have: `--format ogg` answers `unsupported` with the reason and points to MP3 or WAV.
   FLAC is `music-core`'s encoder (`@gladoffice/music-core/flac`), as in the editor. PDF
   and SVG are the editor's score export (`@gladoffice/music/score-export`) run in the
-  CLI's jsdom: text widths are estimated (no canvas), the Bravura bytes are read from
+  CLI's jsdom: jsdom has no canvas, so music glyphs are measured from Bravura's outlines
+  and words with the Times metrics (Score PDF and image, Command line and MCP), the Bravura bytes are read from
   `dist/bravura.woff2` or the checkout, and the PDF's words are in the standard Times
   faces (not embedded; characters outside WinAnsi are left out), since the CLI does not
   ship the GladOffice fonts. PNG is that SVG drawn at 2× in a local Chrome, Chromium or
@@ -2936,7 +2968,7 @@ Decided by the owner, not built yet:
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
-- `music MIDI reports format losses and refuses exhausted melodic channels`
+- `music MIDI reports format losses (lyrics too) and refuses exhausted melodic channels`
 - `music ABC reads header fields, keys with modes and explicit accidentals`
 - `music ABC reads lengths, broken rhythm, rests, ties, slurs and chords`
 - `music ABC reads triplets and general tuplets and flattens the rest`

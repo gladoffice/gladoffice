@@ -1,0 +1,360 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Peer Gynt Suite No.1, Op.46 — II Åse's Death",
+  "composer": "Edvard Grieg",
+  "composerDeath": "1907-09-04",
+  "firstPublicationYear": 1888,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)",
+      "https://imslp.org/wiki/Category:Grieg,_Edvard"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Grieg,_Edvard",
+    "composer_death_verified": true,
+    "publication_statement": "1888 - Leipzig: C.F. Peters, Plate 7188-89.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1888,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=247",
+    "license": "public-domain",
+    "edition": "Kunkel Brothers 1891; Mutopia Mutopia-2014/03/24-247; String Quartet: Violins, Viola, Cello, Double Bass; MIDI member aasesdeath.mid"
+  },
+  "credits": [
+    "Edvard Grieg",
+    "Kunkel Brothers 1891; Mutopia Mutopia-2014/03/24-247; String Quartet: Violins, Viola, Cello, Double Bass; MIDI member aasesdeath.mid",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=247"
+  ],
+  "sourceRecord": "Peer Gynt Suite No.1, Op.46 — II Åse's Death\nComposer: Edvard Grieg\nComposer dates: 1843-06-15 – 1907-09-04\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1888; documented publication upper bound: None\nPublication statement: 1888 - Leipzig: C.F. Peters, Plate 7188-89.\nDate recheck: {\"publication_year_or_upper_bound\": 1888, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard), https://imslp.org/wiki/Category:Grieg,_Edvard\n\nSTATUS: needs review — 53 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/grieg-ases-death/grieg-ases-death.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=247\nEdition: Kunkel Brothers 1891; Mutopia Mutopia-2014/03/24-247; String Quartet: Violins, Viola, Cello, Double Bass; MIDI member aasesdeath.mid\nSelection: aasesdeath.mid\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 45\nMain importer report: import-report.jsonl; all 53 entries remain unexplained.\nCategory counts: {\"a\": 6, \"b\": 47, \"total\": 53, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 721 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/grieg-ases-death.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 50, \"key\": \"D major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"violiniI:one\", \"preset\": \"violin\", \"pan\": -0.55}, {\"id\": \"midi-3-2\", \"name\": \"violiniII:one\", \"preset\": \"violin\", \"pan\": -0.275}, {\"id\": \"midi-4-3\", \"name\": \"viole:one\", \"preset\": \"viola\", \"pan\": 0}, {\"id\": \"midi-5-4\", \"name\": \"violoncelli:one\", \"preset\": \"cello\", \"pan\": 0.275}, {\"id\": \"midi-6-5\", \"name\": \"contrabassi:contrabassi\", \"preset\": \"doubleBass\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP912194\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)\nLocal scan: sources/grieg-ases-death/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#912194 - 13.65MB, 44 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 1358×⇩ - Feduol PDF scanned by archive.org Feduol (2024/4/30) Editor First edition (reprint) Publisher. Info. Leipzig: Edition Peters, No. 2433, n.d.[1888]. Plate 7188. Reprinted Frankfurt: Edition Peters, n.d. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['912194']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5344995\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ases Tod; measures=[45, 45, 45, 45, 45, 45, 45, 45, 45, 45]; parts=Violino I , Violino II, Viola, Violoncello, Contrabasso, Violas, String Ensemble 2, Violin, String Ensemble 2, Cello\nPer-score licence facts: {\"metadata\": \"./metadata/7/5344995.json\", \"mxl\": \"./mxl/1/21/QmbgewptVrMoYdxVk9Qg56eC1ifEhvUtXf3PgyjzTnzHiW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1354051\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/1354051.json\", \"mxl\": \"./mxl/14/42/QmWsqnyqgpTvxHUrMhbmKPT8mgW5Me7p7CQyVoDhpLA9Hv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6330843\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[45]; parts=Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/3/6330843.json\", \"mxl\": \"./mxl/14/56/QmWzypSPYKE2TRY32TPVGbKKBCFWyUMdMC4QwjgKwVxzpT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5899596\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17, 17]; parts=Альтовый саксофон, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5899596.json\", \"mxl\": \"./mxl/9/9/QmRaoA85DMZcCrCkFV5ehBCX2RLCH73qcfJTTjqFs6dypC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5886802\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Morning Mood; measures=[87]; parts=Violín\nPer-score licence facts: {\"metadata\": \"./metadata/3/5886802.json\", \"mxl\": \"./mxl/0/35/QmaoTg2HDUBohMRFjjDrmGJGmo9HzEa76VoKEx4oZnYNH3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6333927\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[88]; parts=Klavier\nPer-score licence facts: {\"metadata\": \"./metadata/4/6333927.json\", \"mxl\": \"./mxl/0/48/QmavFWkrgv8umqrQaFek2rSyU3YQHrzMyeva5YLMgWjMXQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/87724\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[40, 40, 40, 40]; parts=Guitar, Guitar, Guitar, Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/6/87724.json\", \"mxl\": \"./mxl/8/40/QmQrg56jbDfDTR3DKE7ai13rqB89pVsHKRkdg981uwrjaR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6202453\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Aase's Death; measures=[45, 45, 45, 45, 45, 45, 45, 45, 45]; parts=Soprano Saxophone I, Soprano Saxophone II, Alto Saxophone I, Alto Saxophone II, Tenor Saxophone I, Tenor Saxophone II, Baritone Saxophone I, Baritone Saxophone II, Bass Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/3/6202453.json\", \"mxl\": \"./mxl/11/29/QmTKrNxqjJwdmqspaa8CXNx7r2YwykbRHGV3cSZnZPMoSG.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5842106\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rīts; measures=[88, 88, 88]; parts=Accordion, Alto Saxophone, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5842106.json\", \"mxl\": \"./mxl/13/24/QmVHzhRfP7v4UWWHcMw9z6K13ixmZXFFdV26SkBNpXNdVz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=247\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=246\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/grieg-ases-death.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "approximated", "part": "violiniI:one", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "violiniII:one", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "viole:one", "what": "GM Viola mapped to viola" },
+      { "kind": "approximated", "part": "violoncelli:one", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 17,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 17,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 17,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 18,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 18,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 18,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 19,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 20,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 21,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 21,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 21,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 22,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 22,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 22,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 23,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 23,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 23,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 23,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 23,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 23,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 24,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 24,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 24,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncelli:one",
+        "measure": 24,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabassi:contrabassi",
+        "what": "GM Contrabass mapped to doubleBass"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violiniI:one",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violiniI:one",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "violiniII:one",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violiniII:one",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "viole:one",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "viole:one",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "violoncelli:one",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violoncelli:one",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "contrabassi:contrabassi",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "contrabassi:contrabassi",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Peer Gynt Suite No.1, Op.46 — II Åse's Death · NEEDS REVIEW",
+      "to": "Åse's Death — Peer Gynt Suite No. 1, Op. 46, II"
+    },
+    { "field": "composer", "from": null, "to": "Edvard Grieg" },
+    { "field": "key", "from": "D major", "to": "B minor", "why": "Åse's Death is in B minor" }
+  ]
+}

@@ -127,10 +127,16 @@ const MAX_IMAGE_BYTES = 6 * 1024 * 1024
  * builds, so only object entries with a path count.
  */
 export function imageBlocks(ok: JsonOk): { images: ImageBlock[]; omitted: number } {
-  const files = [
-    ...((ok.detail?.files as unknown[] | undefined) ?? []),
-    ...((ok.detail?.previews as unknown[] | undefined) ?? []),
-  ].filter((f): f is { path: string } => {
+  // a contact sheet stands for its pages: they stay on disk (detail.files)
+  const grid = ok.detail?.grid as { path?: unknown } | undefined
+  const files = (
+    typeof grid?.path === 'string'
+      ? [grid]
+      : [
+          ...((ok.detail?.files as unknown[] | undefined) ?? []),
+          ...((ok.detail?.previews as unknown[] | undefined) ?? []),
+        ]
+  ).filter((f): f is { path: string } => {
     return !!f && typeof f === 'object' && typeof (f as { path?: unknown }).path === 'string'
   })
   const images: ImageBlock[] = []

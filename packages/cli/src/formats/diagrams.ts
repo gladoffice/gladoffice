@@ -63,8 +63,11 @@ interface CdpReply {
   error?: { message: string }
 }
 
-/** One headless browser page with Mermaid, WaveDrom and the rasterizer loaded. */
-class DiagramBrowser {
+/**
+ * One headless browser page with a page script loaded: by default Mermaid, WaveDrom and
+ * the rasterizer; the design renderer loads its own (formats/design-render.ts).
+ */
+export class DiagramBrowser {
   private next = 0
   private readonly pending = new Map<number, (reply: CdpReply) => void>()
   private sessionId = ''
@@ -72,6 +75,7 @@ class DiagramBrowser {
   private constructor(
     private readonly child: ChildProcess,
     private readonly profile: string,
+    private readonly script: () => Promise<string>,
   ) {
     let buffer = ''
     ;(child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
@@ -90,7 +94,10 @@ class DiagramBrowser {
     })
   }
 
-  static async launch(executable: string): Promise<DiagramBrowser> {
+  static async launch(
+    executable: string,
+    script: () => Promise<string> = diagramPageScript,
+  ): Promise<DiagramBrowser> {
     const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
     const child = spawn(
       executable,
@@ -113,7 +120,7 @@ class DiagramBrowser {
       ],
       { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true },
     )
-    const browser = new DiagramBrowser(child, profile)
+    const browser = new DiagramBrowser(child, profile, script)
     try {
       await new Promise<void>((resolve, reject) => {
         child.once('error', reject)
@@ -137,16 +144,26 @@ class DiagramBrowser {
     })
   }
 
-  private async evaluate(expression: string): Promise<unknown> {
+  async evaluate(expression: string): Promise<unknown> {
     const reply = await this.send(
       'Runtime.evaluate',
       { expression, awaitPromise: true, returnByValue: true },
       true,
     )
     const result = reply.result as
-      { result?: { value?: unknown }; exceptionDetails?: { text?: string } } | undefined
-    if (reply.error || result?.exceptionDetails)
-      throw new Error(reply.error?.message ?? result?.exceptionDetails?.text ?? 'script failed')
+      | {
+          result?: { value?: unknown }
+          exceptionDetails?: { text?: string; exception?: { description?: string } }
+        }
+      | undefined
+    const exception = result?.exceptionDetails
+    if (reply.error || exception)
+      throw new Error(
+        reply.error?.message ??
+          exception?.exception?.description?.split('\n')[0] ??
+          exception?.text ??
+          'script failed',
+      )
     return result?.result?.value
   }
 
@@ -159,7 +176,41 @@ class DiagramBrowser {
     })
     if (attached.error) throw new Error(attached.error.message)
     this.sessionId = String(attached.result?.sessionId)
-    await this.evaluate(`${await diagramPageScript()};typeof gladofficeDrawDiagram`)
+    await this.evaluate(`${await this.script()};0`)
+  }
+
+  /** The top-left `width` × `height` CSS px of the page as a PNG, `scale` device px a CSS px. */
+  async screenshot(width: number, height: number, scale: number): Promise<Uint8Array> {
+    const metrics = await this.send(
+      'Emulation.setDeviceMetricsOverride',
+      {
+        width: Math.ceil(width),
+        height: Math.ceil(height),
+        deviceScaleFactor: scale,
+        mobile: false,
+      },
+      true,
+    )
+    if (metrics.error) throw new Error(metrics.error.message)
+    const shot = await this.withTimeout(
+      this.send(
+        'Page.captureScreenshot',
+        {
+          format: 'png',
+          clip: { x: 0, y: 0, width, height, scale: 1 },
+          captureBeyondViewport: true,
+        },
+        true,
+      ),
+      DIAGRAM_TIMEOUT_MS,
+    )
+    if (shot.error) throw new Error(shot.error.message)
+    return Buffer.from(String(shot.result?.data ?? ''), 'base64')
+  }
+
+  /** `work` within the diagram time limit. */
+  limit<T>(work: Promise<T>, ms = DIAGRAM_TIMEOUT_MS): Promise<T> {
+    return this.withTimeout(work, ms)
   }
 
   private withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {

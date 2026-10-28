@@ -1,0 +1,395 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ballade No.4, Op.52",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1843,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1843.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1843,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "PDMX",
+    "url": "https://musescore.com/score/4216686",
+    "license": "CC0",
+    "edition": "PDMX per-score 4216686",
+    "score_id": "4216686",
+    "archive_member": "./mxl/1/52/QmbxABDp7E4R3Z3dtdRsvBz6G3YAZmghkLKdVa2Sw45eKr.mxl",
+    "access_date": "2026-10-25"
+  },
+  "credits": ["Frédéric Chopin", "PDMX per-score 4216686", "https://musescore.com/score/4216686"],
+  "sourceRecord": "Ballade No.4, Op.52\nFrédéric Chopin\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1849-10-17; reference: https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\nFirst musical publication / documented published-by date: 1843; reference: https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\nPublication statement: IMSLP work catalogue: 1843.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"PDMX\",\n  \"url\": \"https://musescore.com/score/4216686\",\n  \"license\": \"CC0\",\n  \"edition\": \"PDMX per-score 4216686\",\n  \"score_id\": \"4216686\",\n  \"archive_member\": \"./mxl/1/52/QmbxABDp7E4R3Z3dtdRsvBz6G3YAZmghkLKdVa2Sw45eKr.mxl\",\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nInput: sources/chopin-ballade-4/chopin-ballade-4.mxl\nSelection: Encoded measure ordinals 1–239 of 239; all source notes preserved\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 9,\n  \"pdmx_files_inspected\": 9,\n  \"pdmx_score_ids\": [\n    \"1098976\",\n    \"970761\",\n    \"6349938\",\n    \"5366606\",\n    \"4216686\",\n    \"6348501\",\n    \"5824713\",\n    \"6351390\",\n    \"5545538\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"227\",\n      \"title\": \"Ballade\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1959\",\n      \"title\": \"Première Ballade\",\n      \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\"\n    },\n    {\n      \"id\": \"422\",\n      \"title\": \"Ballade number 4\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"1098976\",\n  \"url\": \"https://musescore.com/score/1098976\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/3/5/Qmd67WvFZb7WTWP7zGHcQ3mCJLZEUoiMkqMtvPG8LuMN19.mxl\",\n  \"title\": \"Ballade No. 3 in A-Flat Major\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Frederick Chopin\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    241\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"970761\",\n  \"url\": \"https://musescore.com/score/970761\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/12/28/QmUkCd5kX3tLNtrCNzmMgNSLJ7GGFsjfGbMBsNgq7612ox.mxl\",\n  \"title\": \"Chopin Ballade No. 4 (Piano solo)\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    242\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6349938\",\n  \"url\": \"https://musescore.com/score/6349938\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/17/51/QmZWQbVD4e5eM8Vf9LRos1TmF8HFbg7QfTWm8EhjZTjD9n.mxl\",\n  \"title\": \"Ballade No 2\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (1833-1897)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Grand Piano\",\n      \"instrument\": \"Grand Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    150\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5366606\",\n  \"url\": \"https://musescore.com/score/5366606\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/7/56/QmPzKT33tpbshA9jVT1Pgqn9WGyWnH42NXVZmJDNvpUMDn.mxl\",\n  \"title\": \"Bóbi\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Keller Dávid\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Zongora\",\n      \"instrument\": \"Zongora\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    111\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"6\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4216686\",\n  \"url\": \"https://musescore.com/score/4216686\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/1/52/QmbxABDp7E4R3Z3dtdRsvBz6G3YAZmghkLKdVa2Sw45eKr.mxl\",\n  \"title\": \"Ballade\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"F.Chopin, Op.52\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"グランドピアノ\",\n      \"instrument\": \"グランドピアノ\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    239\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-4\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"selected\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6348501\",\n  \"url\": \"https://musescore.com/score/6348501\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/4/25/QmeiQHfME19zDJRRtzk4cWwxtqY4wWMug36kMbrb97gu3S.mxl\",\n  \"title\": \"Ballade No 1\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Johannes Brahms (1833-1897)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Grand Piano\",\n      \"instrument\": \"Grand Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    73\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5824713\",\n  \"url\": \"https://musescore.com/score/5824713\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/13/55/QmVYG6P5diwdvL342b6PNNYERVsEbyWNMS4kQA5YcXbTEx.mxl\",\n  \"title\": \"1. Introduction et Chœur. - Ballade. (ååãã³ã¼ãã¹ - ããã¼ã)\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Petit Flûte\",\n      \"instrument\": \"ピッコロ\",\n      \"gm\": \"73\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Gde. Flûtes\",\n      \"instrument\": \"フルート\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Hautbois\",\n      \"instrument\": \"オーボエ\",\n      \"gm\": \"69\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Clarinettes\\nen La\",\n      \"instrument\": \"A クラリネット\",\n      \"gm\": \"72\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Bassons\",\n      \"instrument\": \"ファゴット\",\n      \"gm\": \"71\"\n    },\n    {\n      \"id\": \"P6\",\n      \"name\": \"Trampettes\\nen Ré\",\n      \"instrument\": \"D トランペット\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P7\",\n      \"name\": \"Cors en Ré\\ncylindres\",\n      \"instrument\": \"D ホルン\",\n      \"gm\": \"61\"\n    },\n    {\n      \"id\": \"P8\",\n      \"name\": \"Cors en Ré\\nordinaire\",\n      \"instrument\": \"D ホルン\",\n      \"gm\": \"61\"\n    },\n    {\n      \"id\": \"P9\",\n      \"name\": \"Trombones\",\n      \"instrument\": \"トロンボーン\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P10\",\n      \"name\": \"シンバル\",\n      \"instrument\": \"Crash Cymbal 2\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P11\",\n      \"name\": \"Timbales\\nen La - Ré\",\n      \"instrument\": \"ティンパニ\",\n      \"gm\": \"48\"\n    },\n    {\n      \"id\": \"P12\",\n      \"name\": \"1èr. Violons\",\n      \"instrument\": \"ヴァイオリン\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P13\",\n      \"name\": \"2ème. Violons\",\n      \"instrument\": \"ヴァイオリン\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P14\",\n      \"name\": \"Altos\",\n      \"instrument\": \"ヴィオラ\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P15\",\n      \"name\": \"Harno\",\n      \"instrument\": \"オンド・マルトノ\",\n      \"gm\": \"80\"\n    },\n    {\n      \"id\": \"P16\",\n      \"name\": \"Tenors\",\n      \"instrument\": \"オンド・マルトノ\",\n      \"gm\": \"80\"\n    },\n    {\n      \"id\": \"P17\",\n      \"name\": \"Basses\",\n      \"instrument\": \"オンド・マルトノ\",\n      \"gm\": \"80\"\n    },\n    {\n      \"id\": \"P18\",\n      \"name\": \"Violoncelles\",\n      \"instrument\": \"チェロ\",\n      \"gm\": \"49\"\n    },\n    {\n      \"id\": \"P19\",\n      \"name\": \"Contre Basses\",\n      \"instrument\": \"コントラバス\",\n      \"gm\": \"49\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325,\n    325\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"12\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6351390\",\n  \"url\": \"https://musescore.com/score/6351390\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/10/7/QmS84kJoadxZynoeAJwrdTiHVUnBtePB26JXEVZfyQZnYT.mxl\",\n  \"title\": \"Ballade No 3\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"by Johannes Brahms (1833-1897)\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Grand Piano\",\n      \"instrument\": \"Grand Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    2\n  ],\n  \"bars\": [\n    128\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"6\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5545538\",\n  \"url\": \"https://musescore.com/score/5545538\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/6/42/QmNsnuxgGz3VeWPtC4nWCtRrVht46NsHEnUCo3wndbwJeL.mxl\",\n  \"title\": \"Je me pleing\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Gui\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Viola\",\n      \"instrument\": \"Viola\",\n      \"gm\": \"42\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Tenor\",\n      \"instrument\": \"Classical Guitar\",\n      \"gm\": \"25\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1\n  ],\n  \"bars\": [\n    41,\n    41\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"3\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 422\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=422\nLilyPond: https://www.mutopiaproject.org/ftp/ChopinFF/O52/ballade-4/ballade-4-lys.zip\nMIDI: https://www.mutopiaproject.org/ftp/ChopinFF/O52/ballade-4/ballade-4.mid\nExact entry/header licence: Public Domain\nPrint source: Joseffy Edition\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin,_Frederic-Ballade_Op_52_MSchlesinger_3957_d1843_BNF.pdf\",\n  \"file_name\": \"PMLP01649-Chopin,_Frederic-Ballade_Op_52_MSchlesinger_3957_d1843_BNF.pdf\",\n  \"description\": \"Complete Score (full BNF resolution)\",\n  \"section_path\": \"\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris||||M.S. 3957}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{FE}} (French)\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"{{HiRes}}<br>Full BNF resolution compressed to 80% jpgs.\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin,_Frederic-Ballade_Op_52_MSchlesinger_3957_d1843_BNF.pdf\",\n    \"file_name\": \"PMLP01649-Chopin,_Frederic-Ballade_Op_52_MSchlesinger_3957_d1843_BNF.pdf\",\n    \"description\": \"Complete Score (full BNF resolution)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris||||M.S. 3957}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (French)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{HiRes}}<br>Full BNF resolution compressed to 80% jpgs.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Chopin-Ballade4.FirstEd.pdf\",\n    \"file_name\": \"PMLP1649-Chopin-Ballade4.FirstEd.pdf\",\n    \"description\": \"Complete Score (monochrome)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Schlesinger|Maurice Schlesinger|Paris||||M.S. 3957}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}} (French)\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{HiRes}}<br>Full BNF resolution compressed to 80% jpgs.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-chopin_ballade_op_52_4.pdf\",\n    \"file_name\": \"PMLP1649-chopin_ballade_op_52_4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Breitkopf und Härtel||Leipzig|n.d.[1843]|||7001}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-33_IMSLP447361-PMLP727429-Chopin_F_-_Ballades_Kohler.pdf\",\n    \"file_name\": \"PMLP01649-33_IMSLP447361-PMLP727429-Chopin_F_-_Ballades_Kohler.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{LinkWork|4 Ballades||Chopin|Frédéric|0}}<br>{{P|Litolff|Henry Litolff's Verlag|Braunschweig|||1048 Collection Litolff}} (pp.34-47)\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Louis|Köhler|1820|1886}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-FChopin_Ballade_No.4,_Op.52_BHBand1.pdf\",\n    \"file_name\": \"PMLP01649-FChopin_Ballade_No.4,_Op.52_BHBand1.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|I|n.d.[1878]|I. 4.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ernst|Rudorff|1840|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Publication date from Hofmeister's ''Verzeichnis'' which also states the principal editor is Ernst Rudorff. Original scans from a poorly printed or preserved original: 300dpi, grayscale jpg2000 images 3240 by 4000 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01646-FChopin%27s_Werke_BH_Band1_Title_Pages.pdf\",\n    \"file_name\": \"PMLP01646-FChopin's_Werke_BH_Band1_Title_Pages.pdf\",\n    \"description\": \"Cover and Title Pages\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinComplete|I|n.d.[1878]|I. 4.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ernst|Rudorff|1840|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Publication date from Hofmeister's ''Verzeichnis'' which also states the principal editor is Ernst Rudorff. Original scans from a poorly printed or preserved original: 300dpi, grayscale jpg2000 images 3240 by 4000 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Chopin_-_Ballade_No4.pdf\",\n    \"file_name\": \"Chopin_-_Ballade_No4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKlindworth|1: Ballades|12274.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Karl|Klindworth|1830|1916}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin_Klavierwerke_Band_2_Peters_Op.52_600dpi.pdf\",\n    \"file_name\": \"PMLP01649-Chopin_Klavierwerke_Band_2_Peters_Op.52_600dpi.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|II|6216}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"#41181: 600 dpi no page cleaning! Title pages can be found in [[Ballade No.1, Op.23 (Chopin, Frederic)]]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-chopin-ballade_no_4.pdf\",\n    \"file_name\": \"PMLP01649-chopin-ballade_no_4.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinScholtzEP|II|6216}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Herrmann|Scholtz|1845|1918}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"#41181: 600 dpi no page cleaning! Title pages can be found in [[Ballade No.1, Op.23 (Chopin, Frederic)]]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-FChopin_Ballade_No4_Op52.pdf\",\n    \"file_name\": \"PMLP01649-FChopin_Ballade_No4_Op52.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinKullakS|III: Ballades|1882|7288(4)}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Theodor|Kullak|1818|1882}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Original scans: 400dpi, black and white, losslessly-compressed tif images, around 4600 by 5600 pixels. Re-sampled to 600dpi, cleaned up, and deskewed.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin_Balades_Schirmer_Mikuli_Op_52_scan.pdf\",\n    \"file_name\": \"PMLP01649-Chopin_Balades_Schirmer_Mikuli_Op_52_scan.pdf\",\n    \"description\": \"Complete Score (scan)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|5|1894|11490}}<br>''Reissue'' — Vol.5, 1934. Plate 36391.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"scan: score scanned at 600dpi. You may ask me for a manually cleaned version.<br>filter: score filtered with 2-point algorithm explained in [[High Quality Scanning|High Quality Scanning]]<br>I provide the original scanned version and the filtered, because the filter does some changes (smoothening, sharpening borders) and some portions of the scan get lost sometimes (when they are to small e.g.) - so you can choose your favorite.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin_Balades_Schirmer_Mikuli_Op_52_filter.pdf\",\n    \"file_name\": \"PMLP01649-Chopin_Balades_Schirmer_Mikuli_Op_52_filter.pdf\",\n    \"description\": \"Complete Score (filter)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinMikuliSch|5|1894|11490}}<br>''Reissue'' — Vol.5, 1934. Plate 36391.\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Carl|Mikuli|1819|1897}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"scan: score scanned at 600dpi. You may ask me for a manually cleaned version.<br>filter: score filtered with 2-point algorithm explained in [[High Quality Scanning|High Quality Scanning]]<br>I provide the original scanned version and the filtered, because the filter does some changes (smoothening, sharpening borders) and some portions of the scan get lost sometimes (when they are to small e.g.) - so you can choose your favorite.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-FChopin_Ballade_No.4,_Op.52_Joseffy.pdf\",\n    \"file_name\": \"PMLP01649-FChopin_Ballade_No.4,_Op.52_Joseffy.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinJoseffyEd|5: Ballades (LMC 31)|1916|25646.}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Rafael|Joseffy|1852|1915}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Original scans: 300dpi, grayscale jpg2000 images 2650 by 3570 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins. For the title page and preface for volume 5 see [[Ballade No.1, Op.23 (Chopin, Frédéric)|Ballade No.1, Op.23]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Chopin_Ballade_op.52_ed.Kreutzer.pdf\",\n    \"file_name\": \"PMLP1649-Chopin_Ballade_op.52_ed.Kreutzer.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Ullstein||Berlin||1924||T.A. 164}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Leonid|Kreutzer|1884|1953}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin-Ballade4-Cortot.pdf\",\n    \"file_name\": \"PMLP01649-Chopin-Ballade4-Cortot.pdf\",\n    \"description\": \"Complete Score (''Edition de travail'')\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Édition nationale de musique classique''<br>''Edition de travail des œuvres de Chopin'', vol.4<br>{{P|Salabert||Paris|n.d.(1929)|||}}<br>''Co-issue'' - {{P|Maurice Senart||Paris|n.d.(1929)|||E.M.S. 5138}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Alfred|Cortot|1877|1962}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin_Paderewski_No_3_Ballades_Op_52_scan.pdf\",\n    \"file_name\": \"PMLP01649-Chopin_Paderewski_No_3_Ballades_Op_52_scan.pdf\",\n    \"description\": \"Complete Score (scan)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|III:Ballades|232|1949}} (1973 reissue)\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"''Institut Fryderyka Chopina'':<br>{{LinkEd|Ignacy Jan|Paderewski|1860|1941}}<br>{{LinkEd|Ludwik|Bronarski|1890|1975}}<br>{{LinkEd|Józef|Turczyński|1884|1953}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"scan: score scanned at 600dpi.<br>filter: score filtered with 2-point algorithm explained in [[High Quality Scanning|High Quality Scanning]]<br>You may ask me for a manually cleaned version. I provide the original scanned version and the filtered, because the filter does some changes (smoothening, sharpening borders) and some portions of the scan get lost sometimes (when they are to small e.g.) - so you can choose your favorite.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-Chopin_Paderewski_No_3_Ballades_Op_52_filter.pdf\",\n    \"file_name\": \"PMLP01649-Chopin_Paderewski_No_3_Ballades_Op_52_filter.pdf\",\n    \"description\": \"Complete Score (filter)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{ChopinPaderewskiPWM|III:Ballades|232|1949}} (1973 reissue)\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"''Institut Fryderyka Chopina'':<br>{{LinkEd|Ignacy Jan|Paderewski|1860|1941}}<br>{{LinkEd|Ludwik|Bronarski|1890|1975}}<br>{{LinkEd|Józef|Turczyński|1884|1953}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"scan: score scanned at 600dpi.<br>filter: score filtered with 2-point algorithm explained in [[High Quality Scanning|High Quality Scanning]]<br>You may ask me for a manually cleaned version. I provide the original scanned version and the filtered, because the filter does some changes (smoothening, sharpening borders) and some portions of the scan get lost sometimes (when they are to small e.g.) - so you can choose your favorite.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Chopin_Op.52_Ballade_No.4_Henle.pdf\",\n    \"file_name\": \"PMLP1649-Chopin_Op.52_Ballade_No.4_Henle.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[4 Ballades (Chopin, Frédéric)#1056566|''Balladen'']] (pp.43-59)<br>{{P|G. Henle Verlag||München||1976||HN 295}} {{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ewald|Zimmermann|1910|1998}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Fingerings by Hans-Martin Theopold have been removed due to copyright.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Chopin_Ballade_No.4_Op.52.pdf\",\n    \"file_name\": \"PMLP1649-Chopin_Ballade_No.4_Op.52.pdf\",\n    \"description\": \"Complete Score (older engraving)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Wydanie_Narodowe_Dzieł_Fryderyka_Chopina_(Chopin,_Frédéric)|''National Edition of the Works of Fryderyk Chopin'']], Series A, Vol.I (pp.48–63)<br>{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków|1997|||PWM 4927}}{{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014|}}<br>{{LinkEd|Paweł|Kamiński|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"#831999: 600 dpi. For information on fingering indications and a link to the source and performance commentary, see the link to the ''National Edition'' in the Publisher Information above.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP01649-E831309_41-56-Chopin--ballades--Ekier.pdf\",\n    \"file_name\": \"PMLP01649-E831309_41-56-Chopin--ballades--Ekier.pdf\",\n    \"description\": \"Complete Score (newer engraving)\",\n    \"section_path\": \"\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Wydanie_Narodowe_Dzieł_Fryderyka_Chopina_(Chopin,_Frédéric)|''National Edition of the Works of Fryderyk Chopin'']], Series A, Vol.I (pp.48–63)<br>{{P|Polskie Wydawnictwo Muzyczne|PWM|Kraków|1997|||PWM 4927}}{{Urtext}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Jan|Ekier|1913|2014|}}<br>{{LinkEd|Paweł|Kamiński|1958|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"#831999: 600 dpi. For information on fingering indications and a link to the source and performance commentary, see the link to the ''National Edition'' in the Publisher Information above.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-ballade-op52.pdf\",\n    \"file_name\": \"PMLP1649-ballade-op52.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Knute Snortum, 2025.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Knute|Snortum|1960|}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"LilyPond source files included\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Score.pdf\",\n    \"file_name\": \"PMLP1649-Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Picc.pdf\",\n    \"file_name\": \"PMLP1649-Picc.pdf\",\n    \"description\": \"Piccolo\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Fl1.pdf\",\n    \"file_name\": \"PMLP1649-Fl1.pdf\",\n    \"description\": \"Flute 1\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Fl2.pdf\",\n    \"file_name\": \"PMLP1649-Fl2.pdf\",\n    \"description\": \"Flute 2\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Ob1.pdf\",\n    \"file_name\": \"PMLP1649-Ob1.pdf\",\n    \"description\": \"Oboe 1\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Ob2.pdf\",\n    \"file_name\": \"PMLP1649-Ob2.pdf\",\n    \"description\": \"Oboe 2\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Cl1.pdf\",\n    \"file_name\": \"PMLP1649-Cl1.pdf\",\n    \"description\": \"Clarinet 1 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Cl2.pdf\",\n    \"file_name\": \"PMLP1649-Cl2.pdf\",\n    \"description\": \"Clarinet 2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Fg1.pdf\",\n    \"file_name\": \"PMLP1649-Fg1.pdf\",\n    \"description\": \"Bassoon 1\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Fg2.pdf\",\n    \"file_name\": \"PMLP1649-Fg2.pdf\",\n    \"description\": \"Bassoon 2\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Hn1.pdf\",\n    \"file_name\": \"PMLP1649-Hn1.pdf\",\n    \"description\": \"Horn 1 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Hn2.pdf\",\n    \"file_name\": \"PMLP1649-Hn2.pdf\",\n    \"description\": \"Horn 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Tp1.pdf\",\n    \"file_name\": \"PMLP1649-Tp1.pdf\",\n    \"description\": \"Trumpet 1 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Tp2.pdf\",\n    \"file_name\": \"PMLP1649-Tp2.pdf\",\n    \"description\": \"Trumpet 2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Tb1.pdf\",\n    \"file_name\": \"PMLP1649-Tb1.pdf\",\n    \"description\": \"Trombone 1\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Tb2.pdf\",\n    \"file_name\": \"PMLP1649-Tb2.pdf\",\n    \"description\": \"Trombone 2\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Tuba.pdf\",\n    \"file_name\": \"PMLP1649-Tuba.pdf\",\n    \"description\": \"Tuba\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Timp.pdf\",\n    \"file_name\": \"PMLP1649-Timp.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Vl1.pdf\",\n    \"file_name\": \"PMLP1649-Vl1.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Vl2.pdf\",\n    \"file_name\": \"PMLP1649-Vl2.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Va.pdf\",\n    \"file_name\": \"PMLP1649-Va.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Vc.pdf\",\n    \"file_name\": \"PMLP1649-Vc.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Cb.pdf\",\n    \"file_name\": \"PMLP1649-Cb.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / For Orchestra (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/mYRWjFszUIs YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-ScoreS.pdf\",\n    \"file_name\": \"PMLP1649-ScoreS.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/4B9OwBhxmB0 YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Vl1S.pdf\",\n    \"file_name\": \"PMLP1649-Vl1S.pdf\",\n    \"description\": \"Violins 1\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/4B9OwBhxmB0 YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-Vl2S.pdf\",\n    \"file_name\": \"PMLP1649-Vl2S.pdf\",\n    \"description\": \"Violins 2\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/4B9OwBhxmB0 YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-VaS.pdf\",\n    \"file_name\": \"PMLP1649-VaS.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/4B9OwBhxmB0 YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-VcS.pdf\",\n    \"file_name\": \"PMLP1649-VcS.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/4B9OwBhxmB0 YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Ballade_No.4,_Op.52_(Chopin,_Fr%C3%A9d%C3%A9ric)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1649-CbS.pdf\",\n    \"file_name\": \"PMLP1649-CbS.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / For Strings (Choe)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joshua Choe, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joshua|Choe||}}\",\n    \"misc_notes\": \"[https://youtu.be/4B9OwBhxmB0 YouTube recording]\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\nAlternative/independent encoding differences only: independent-encoding-differences.json. See each comparison’s provenance and repeat/play-order scope.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/chopin-ballade-4.gladmusic",
+    "input": "sources/chopin-ballade-4/chopin-ballade-4.mxl",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 1 has no end",
+        "track": "track1",
+        "note": 2,
+        "value": 1,
+        "section": "score",
+        "bar": 233
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "グランドピアノ", "measure": 74, "what": "bracket" },
+      { "kind": "dropped", "part": "グランドピアノ", "measure": 75, "what": "bracket" },
+      { "kind": "dropped", "part": "グランドピアノ", "measure": 79, "what": "bracket" },
+      { "kind": "dropped", "part": "グランドピアノ", "measure": 98, "what": "bracket" },
+      { "kind": "dropped", "part": "グランドピアノ", "measure": 99, "what": "bracket" },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 116,
+        "what": "cue note retained as an ordinary note"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 128,
+        "what": "unsupported note type 128th converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 128,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 134,
+        "what": "mid-bar tempo moved to next bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 134,
+        "what": "unsupported note type breve converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 134,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 153,
+        "what": "duration 6.9 ticks disagrees with written value 6.857142857142857; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 172,
+        "what": "duration 2.7 ticks disagrees with written value 2.6666666666666665; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 134,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 135,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 134,
+        "what": "overfull measure lengthened to 1008 ticks to keep its notes"
+      },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 128,
+        "what": "ambiguous rit./accel. without one following bar-start tempo"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 91,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 91,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 92,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 92,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 128,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 128,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 128,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 134,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 134,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 139,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 139,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 172,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 172,
+        "what": "nested tuplets flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 172,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 172,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 172,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 172,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 195,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 195,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 196,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 196,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 197,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 197,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 198,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 198,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 235,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 235,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 237,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 237,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 5,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 6,
+        "what": "colliding hairpinText; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 37,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 38,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 47,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 48,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 96,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "グランドピアノ",
+        "measure": 128,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Ballade No.4, Op.52 · NEEDS REVIEW",
+      "to": "Ballade No. 4, Op. 52"
+    },
+    { "field": "composer", "from": "F.Chopin, Op.52", "to": "Frédéric Chopin" },
+    { "field": "key", "from": "Ab major", "to": "F minor", "why": "Ballade No. 4 is in F minor" }
+  ]
+}

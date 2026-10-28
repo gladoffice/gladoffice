@@ -160,7 +160,19 @@ export function clefFor(doc: MusicDoc, track: string): Clef {
   return all > 0 && low / all > 0.5 ? 'bass' : 'treble'
 }
 
-export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number): LaidSystem[] {
+/**
+ * The last system keeps its natural width when it fills less than this share of the line
+ * (the editor's score); printed scores (score-export.ts) fill it from `PRINT_FILL_LAST`.
+ */
+export const FILL_LAST = 0.7
+export const PRINT_FILL_LAST = 0.3
+
+export function flowSystems(
+  bars: FlowBar[],
+  staves: StaffSpec[],
+  width: number,
+  fillLast = FILL_LAST,
+): LaidSystem[] {
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
   const keyAt = (b: FlowBar) => parseKey(b.key) ?? parseKey('C major')!
   const changedKey = (i: number) => i > 0 && bars[i]!.key !== bars[i - 1]!.key
@@ -204,7 +216,7 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
   return systems.map((row, s) => {
     const widths = row.map((b, i) => natural(b) + heading(b, bars.indexOf(b), i === 0))
     const total = widths.reduce((a, b) => a + b, 0)
-    const scale = s === systems.length - 1 && total < usable * 0.7 ? 1 : usable / total
+    const scale = s === systems.length - 1 && total < usable * fillLast ? 1 : usable / total
     let x = MARGIN
     const specs: BarSpec[] = row.map((bar, i) => {
       const index = bars.indexOf(bar),

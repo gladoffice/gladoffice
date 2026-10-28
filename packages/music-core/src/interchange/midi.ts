@@ -542,6 +542,17 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
       kind: 'dropped',
       what: 'composer metadata is not represented in this MIDI export',
     })
+  for (const track of doc.tracks)
+    if (
+      doc.sections.some((section) =>
+        section.bars.some((bar) => (bar.notes[track.id] ?? []).some((e) => e.lyric?.length)),
+      )
+    )
+      report.push({
+        kind: 'dropped',
+        part: track.name,
+        what: 'lyrics are not written to this MIDI export (MusicXML and ABC keep them)',
+      })
   for (const section of doc.sections)
     section.bars.forEach((bar, i) => {
       if (bar.chords?.length)
