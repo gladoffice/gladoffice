@@ -29,7 +29,13 @@ function svelte(text: string): string {
   const lazy = [...text.matchAll(/import\(\s*(['"])([^'"]+)\1\s*\)/g)].map(
     (m) => `import('${m[2]}')`,
   )
-  return [...scripts, ...lazy].join(';\n')
+  // `{#await chunk then m}` … `m.Picker`: the members the markup reads from a lazy module.
+  const markup = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+  const awaited = [...markup.matchAll(/\{#await\s+([\w.]+)\s+then\s+(\w+)\s*\}/g)].map(([, promise, name]) => {
+    const members = new Set([...markup.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, 'g'))].map((m) => m[1]))
+    return `${promise}.then((${name}) => [${[...members].map((m) => `${name}.${m}`).join(', ')}])`
+  })
+  return [...scripts, ...lazy, ...awaited].join(';\n')
 }
 
 const engineWorkspaces = Object.fromEntries(
