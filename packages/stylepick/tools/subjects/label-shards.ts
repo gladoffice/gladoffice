@@ -58,11 +58,13 @@ if (import.meta.main) {
   const assets = readJson<{
     assets: Record<
       string,
-      { origin?: string; prompt?: string; description?: string; kind?: string }
+      { origin?: string; derivedFrom?: string; prompt?: string; description?: string; kind?: string }
     >
   }>('../templates/assets/manifest.json').assets
+  // a cut-out whose source is a picture takes the source's subject (build-picture-subjects.ts)
   const todo = Object.keys(assets)
     .filter((n) => assets[n]!.origin !== 'stylepick' && !done[n])
+    .filter((n) => !(assets[n]!.derivedFrom && assets[n]!.derivedFrom! in assets))
     .sort()
   const size = Math.ceil(todo.length / shards) || 1
   for (let i = 0; i * size < todo.length; i++) {
