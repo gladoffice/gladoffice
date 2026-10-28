@@ -1,0 +1,349 @@
+// SPDX-License-Identifier: Apache-2.0
+// End-to-end workflows over the real MCP server, one per office editor (Sheets, Slides,
+// Design), with the calls an outside agent made in the MCP test pass of 2026-10-28:
+// fixed inputs, read-back assertions, no pixels.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { defaultRegistry } from '../src/cli'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { tempDir } from './helpers'
+
+// a 4 x 3 PNG (red), enough for a picture's header and bytes
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEklEQVR4nGP4z8CAiwHKMDAAAA7oBf0zJJ2PAAAAAElFTkSuQmCC',
+  'base64',
+)
+
+let ctx: McpContext
+let client: Client
+let dir: string
+
+beforeAll(async () => {
+  dir = tempDir()
+  ctx = createContext({
+    cwd: dir,
+    env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+    log: () => {},
+  })
+  const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+  const [a, b] = InMemoryTransport.createLinkedPair()
+  await server.connect(a)
+  client = new Client({ name: 'workflows', version: '0' })
+  await client.connect(b)
+})
+
+afterAll(async () => {
+  await client.close()
+  disposeContext(ctx)
+})
+
+/** a tool call; `ok` asserts it did not fail and returns its JSON */
+async function call(name: string, args: Record<string, unknown>) {
+  const r = await client.callTool({ name, arguments: args })
+  const text = (r.content as { type: string; text?: string }[]).find((c) => c.type === 'text')?.text ?? ''
+  return { isError: r.isError === true, text, json: () => JSON.parse(text) }
+}
+async function ok(name: string, args: Record<string, unknown>) {
+  const r = await call(name, args)
+  expect(r.isError, `${name}: ${r.text.slice(0, 600)}`).toBe(false)
+  return r.json()
+}
+
+describe('Sheets over MCP', () => {
+  it('creates a workbook, edits values, formulas and formats, checks it and round-trips CSV', async () => {
+    const xlsx = join(dir, 'sales.xlsx')
+    const created = await ok('create_xlsx', {
+      data: [
+        ['region', 'q1', 'q2', 'q3', 'total'],
+        ['North', 120, 150, 90, '=SUM(B2:D2)'],
+        ['South', 80, 95, 60, '=SUM(B3:D3)'],
+        ['East', 140, 70, 75, '=SUM(B4:D4)'],
+        ['West', 200, 210, 30, '=SUM(B5:D5)'],
+      ],
+      out: xlsx,
+    })
+    expect(created.output_path).toBe(xlsx)
+
+    // a 2-D array is one sheet called Sheet1, not the scratch file's name
+    const first = (await ok('sheet_read', { file: xlsx })).detail
+    expect(first.sheet).toBe('Sheet1')
+    expect(first.formulas.E2).toBe('=SUM(B2:D2)')
+    expect(first.rows[1][4]).toBe(360)
+
+    // values, a formula and formats
+    await ok('sheet_apply', {
+      file: xlsx,
+      cells: [
+        { cell: 'A6', value: 'Total' },
+        { cell: 'E6', formula: 'SUM(E2:E5)', style: { bold: true } },
+        { cell: 'A7', value: '=not a formula', type: 'text' },
+      ],
+    })
+    await ok('sheet_apply', {
+      file: xlsx,
+      ops: [
+        { op: 'format_range', range: 'A1:E1', format: { bold: true, fillColor: '#FFF2CC' } },
+        { op: 'format_range', range: 'B2:E6', format: { numberFormat: '#,##0' } },
+        { op: 'add_chart', chartType: 'bar', dataRange: 'A1:D5', title: 'By quarter' },
+      ],
+    })
+    // the row-total column sorts with its rows
+    const sorted = await ok('sheet_apply', {
+      file: xlsx,
+      ops: [{ op: 'sort_range', range: 'A1:E5', byColumn: 'E', order: 'desc', hasHeader: true }],
+    })
+    expect(sorted.detail.plan).toEqual(['Sort A1:E5 by E (desc), formulas moved with their rows'])
+
+    const read = (await ok('sheet_read', { file: xlsx, formats: true })).detail
+    expect(read.rows.slice(1, 5).map((r: unknown[]) => [r[0], r[4]])).toEqual([
+      ['West', 440],
+      ['North', 360],
+      ['East', 285],
+      ['South', 235],
+    ])
+    expect(read.formulas.E2).toBe('=SUM(B2:D2)')
+    expect(read.rows[5][4]).toBe(1320)
+    expect(read.rows[6][0]).toBe('=not a formula')
+    expect(read.formats.A1).toMatchObject({ bold: true })
+    const chart = read.features.charts[0]
+    expect(chart).toMatchObject({ id: 'visual-1', title: 'By quarter' })
+
+    // the chart id sheet_read lists is what edit_chart takes
+    await ok('sheet_apply', {
+      file: xlsx,
+      ops: [{ op: 'edit_chart', chartPath: chart.id, title: 'Sales by quarter', legend: 'bottom' }],
+    })
+    expect((await ok('sheet_read', { file: xlsx })).detail.features.charts[0].title).toBe(
+      'Sales by quarter',
+    )
+
+    // a misspelt field is refused with the closest one, and nothing is written
+    const typo = await call('sheet_apply', {
+      file: xlsx,
+      ops: [{ op: 'format_range', range: 'A1', format: { fontColour: '#FF0000' } }],
+    })
+    expect(typo.isError).toBe(true)
+    expect(typo.json().detail.failures[0]).toMatchObject({ index: 0, did_you_mean: 'fontColor' })
+
+    const check = (await ok('sheet_check', { file: xlsx })).detail
+    expect(check.counts.error).toBe(0)
+
+    // CSV out holds the displayed text; back in, the plain numbers are numbers again
+    const csv = join(dir, 'sales.csv')
+    await ok('convert', { file: xlsx, to: 'csv', out: csv })
+    const lines = readFileSync(csv, 'utf8').replace(/^﻿/, '').trim().split(/\r?\n/)
+    expect(lines[0]).toBe('region,q1,q2,q3,total')
+    expect(lines).toHaveLength(7)
+    const back = join(dir, 'sales-back.xlsx')
+    await ok('convert', { file: csv, to: 'xlsx', out: back })
+    const again = (await ok('sheet_read', { file: back })).detail
+    expect(again.rows[0]).toEqual(['region', 'q1', 'q2', 'q3', 'total'])
+    expect(again.rows[1][0]).toBe('West')
+    expect(typeof again.rows[1][1]).toBe('number')
+  }, 60_000)
+})
+
+describe('Slides over MCP', () => {
+  it('creates a short deck, adds a picture to it and reads transitions back', async () => {
+    const pptx = join(dir, 'short.pptx')
+    const created = await ok('create_pptx', {
+      ops: [
+        {
+          op: 'addElement',
+          target: { slide: 0 },
+          kind: 'textbox',
+          offset: { x: '1in', y: '0.6in', cx: '8in', cy: '1in' },
+          paragraphs: [{ runs: [{ text: 'Quarterly review', sizePt: 36, bold: true }] }],
+        },
+        { op: 'addBlankSlide', target: { slide: 0 } },
+      ],
+      out: pptx,
+      audit: true,
+    })
+    expect(created.detail.audit.counts.error).toBe(0)
+
+    // a picture into the existing deck, from a local file
+    const png = join(dir, 'pic.png')
+    writeFileSync(png, PNG)
+    await ok('slides_apply', {
+      file: pptx,
+      ops: [
+        {
+          op: 'addPicture',
+          target: { slide: 1 },
+          bytes: png,
+          offset: { x: '1in', y: '1in', cx: '4in', cy: '3in' },
+        },
+        { op: 'setTransition', target: { slide: 1 }, kind: 'fade' },
+        { op: 'setHidden', target: { slide: 1 }, hidden: true },
+        { op: 'addComment', target: { slide: 1 }, text: 'Check the photo credit', author: 'Ada' },
+      ],
+    })
+    const read = (await ok('slides_read', { file: pptx, full: true })).detail
+    expect(read.slides).toBe(2)
+    const second = read.pages[1]
+    expect(second.elements.map((e: { type: string }) => e.type)).toContain('picture')
+    expect(second).toMatchObject({ transition: 'fade', hidden: true })
+    expect(second.comments).toEqual([expect.objectContaining({ author: 'Ada', text: 'Check the photo credit' })])
+    expect(read.pages[0].transition).toBeUndefined()
+
+    // an unknown transition kind is named as such
+    const slide = await call('slides_apply', {
+      file: pptx,
+      ops: [{ op: 'setTransition', target: { slide: 0 }, kind: 'slide' }],
+    })
+    expect(slide.isError).toBe(true)
+    expect(slide.text).toContain('unknown kind \\"slide\\"')
+
+    const audit = (await ok('slides_audit', { file: pptx })).detail
+    expect(audit.counts.error).toBe(0)
+  }, 60_000)
+
+  it('builds a staged deck page by page and audits it', async () => {
+    const deck = join(dir, 'deck')
+    const text = (t: string, y: number) => ({
+      type: 'text',
+      x: 80,
+      y,
+      w: 1000,
+      h: 80,
+      paragraphs: [{ runs: [{ text: t, sizePt: 32, bold: true, color: '#1B2A41' }] }],
+    })
+    const entry = (title: string, type: string, layout: string) => ({
+      title,
+      type,
+      layout,
+      brief: `${title}: waste fell 40% and revenue grew 6% in the six months to September 2026.`,
+      image_queries: [],
+    })
+    const start = await ok('deck_start', {
+      dir: deck,
+      style: '# Style\n\nPalette: #1B2A41 text on #FFFFFF, accent #E07A5F.\nFonts: Inter.',
+      outline: {
+        core_hook: 'Less waste, more bread',
+        pages: [
+          entry('Less waste, more bread', 'cover', 'cover_typography_hero'),
+          entry('Thank you', 'closing', 'closing_cta'),
+        ],
+      },
+    })
+    expect(start.detail.pages).toHaveLength(2)
+
+    const p0 = await ok('deck_page', {
+      dir: deck,
+      index: 0,
+      page: {
+        title: 'Less waste, more bread',
+        type: 'cover',
+        layout: 'cover_typography_hero',
+        elements: [text('Less waste, more bread', 200)],
+      },
+    })
+    expect(p0.summary).toContain('01.json')
+    expect(p0.detail.next).toContain('page 1')
+    const p1 = await ok('deck_page', {
+      dir: deck,
+      index: 1,
+      page: {
+        title: 'Thank you',
+        type: 'closing',
+        layout: 'closing_cta',
+        elements: [text('Thank you', 300)],
+      },
+    })
+    expect(p1.detail.next).toContain('deck_build')
+
+    const built = await ok('deck_build', { dir: deck })
+    const pptx = built.output_path as string
+    expect(pptx).toBe(join(deck, 'deck.pptx'))
+    const audit = (await ok('slides_audit', { file: pptx })).detail
+    expect(audit.counts.error).toBe(0)
+    const read = (await ok('slides_read', { file: pptx, full: true })).detail
+    expect(read.slides).toBe(2)
+    expect(JSON.stringify(read.pages[1])).toContain('Thank you')
+  }, 60_000)
+})
+
+describe('Design over MCP', () => {
+  it('creates a design, edits and checks it', async () => {
+    const glad = join(dir, 'blank.glad')
+    await ok('design_create', { blank: '1080x1350', kind: 'design', out: glad })
+    await ok('design_apply', {
+      file: glad,
+      ops: [
+        { op: 'setBackground', page: 0, fill: '#1B2A41' },
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'text', id: 'title', text: 'Backen am Samstag', x: 80, y: 120, width: 900, fontSize: 72, color: '#FFFFFF' },
+        },
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'text', id: 'mail', text: 'backen@kornfeld.example', x: 80, y: 1200, width: 900, fontSize: 32, color: '#FFFFFF' },
+        },
+        // case counts: the address keeps its lower-case word
+        { op: 'findReplace', find: 'Backen', replace: 'Bake' },
+      ],
+    })
+    const read = (await ok('design_read', { file: glad })).detail
+    const texts = JSON.stringify(read)
+    expect(texts).toContain('Bake am Samstag')
+    expect(texts).toContain('backen@kornfeld.example')
+    const check = (await ok('design_check', { file: glad })).detail
+    expect(check.issues.filter((i: { code: string }) => i.code === 'contrast')).toEqual([])
+  }, 60_000)
+
+  it('finds a template, checks it unedited, applies it and writes content into it', async () => {
+    const hits = (await ok('template_search', { query: 'bakery', kind: 'design', limit: 20 })).detail
+    expect(JSON.stringify(hits)).toContain('poster-sauerteig-48-stunden-tl026')
+
+    // an unedited library template has no contrast findings: its cards are measured as cards
+    const poster = join(dir, 'poster.glad')
+    await ok('design_create', { template: 'poster-sauerteig-48-stunden-tl026', out: poster })
+    const check = (await ok('design_check', { file: poster })).detail
+    expect(check.issues.filter((i: { code: string }) => i.code === 'contrast')).toEqual([])
+
+    // keep the content, take another template's design
+    const talk = join(dir, 'talk.glad')
+    await ok('design_create', { blank: '1920x1080', kind: 'deck', out: talk })
+    const applied = await ok('apply_template', {
+      file: talk,
+      id: 'presentation-bakery-quarter-g6231',
+      sampleContent: true,
+    })
+    expect(applied.output_path ?? talk).toBe(talk)
+    expect((await ok('design_read', { file: talk })).detail.pages.length).toBeGreaterThan(1)
+
+    // a three-item agenda fills the agenda page's three items: one slide, nothing left over
+    const written = await ok('write_content', {
+      file: talk,
+      template: 'presentation-bakery-quarter-g6231',
+      pages: [
+        { role: 'title', title: 'Less waste, more bread', subtitle: 'Six months at Miller', date: 'October 2026' },
+        {
+          role: 'agenda',
+          title: 'Today',
+          items: [
+            { heading: 'What we changed', body: 'Forecasts' },
+            { heading: 'The numbers', body: 'Waste and revenue' },
+            { heading: 'Next steps', body: 'Two more shops' },
+          ],
+        },
+        { role: 'closing', title: 'Thank you', contact: 'ops@miller.example' },
+      ],
+    })
+    expect(written.detail.unplaced ?? []).toEqual([])
+    expect(written.detail.split ?? 0).toBe(0)
+    const pages = (await ok('design_read', { file: talk })).detail.pages
+    expect(pages).toHaveLength(3)
+    const agenda = JSON.stringify(pages[1])
+    for (const t of ['Today', 'What we changed', 'The numbers', 'Next steps', 'Two more shops']) {
+      expect(agenda).toContain(t)
+    }
+  }, 60_000)
+})

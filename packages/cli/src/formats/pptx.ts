@@ -7,8 +7,12 @@ import { isAbsolute, resolve } from 'node:path'
 import {
   builtinTableStyleName,
   createBlankPptx,
+  getSlideAdvanceTime,
+  getSlideComments,
+  getSlideHidden,
   getSlideLinks,
   getSlideNotes,
+  getSlideTransition,
   listSlideLayouts,
   openPptx,
   savePptx,
@@ -183,6 +187,12 @@ export interface SlideSummary {
   elements: ElementSummary[]
   /** the page timeline in play order; absent when the slide has no animations */
   animations?: AnimationEntry[]
+  /** set only when the slide has one: its transition, auto-advance (ms), hidden state */
+  transition?: string
+  advanceMs?: number
+  hidden?: true
+  /** review comments on the slide (full) */
+  comments?: { author: string; date: string; text: string }[]
   notes?: string
 }
 
@@ -268,7 +278,15 @@ function summarizeSlide(
   }
   const animations = listSlideAnimations(slide)
   if (animations.length) out.animations = animations
+  const transition = getSlideTransition(slide)
+  if (transition && transition !== 'none') out.transition = transition
+  const advance = getSlideAdvanceTime(slide)
+  if (advance !== null) out.advanceMs = advance
+  if (getSlideHidden(slide)) out.hidden = true
   if (full) {
+    const comments = getSlideComments(opened.archive, slide.path)
+    if (comments.length)
+      out.comments = comments.map((c) => ({ author: c.author, date: c.dt, text: c.text }))
     const notes = getSlideNotes(opened.archive, slide.path)
     if (notes) out.notes = notes
   }

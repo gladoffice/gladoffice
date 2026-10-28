@@ -580,6 +580,8 @@ their page roles` (CLI).
   slide puts it at the nearest place (8 px grid) where it overlaps no other content as
   the overlap check counts it (`moves an off-slide box to the nearest place that
   overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
+- **Slide state in reads.** `slides read` gives a slide's `transition`, `advanceMs` and
+  `hidden` when set, and with `full` its review `comments` (author, date, text).
 - **Rebuilt slides.** `slides replace` and `deck_replace` build the slide as a new part,
   so it gets a new id: the result gives it as `detail.id` (and the old one as
   `replaced_id`); the other slides keep theirs.
@@ -640,6 +642,11 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply rejects an unknown op field with the closest one`
 - `cells write literal text with type text and refuse unknown fields`
 - `lists the picture ops with a local file path for bytes`
+- MCP workflows (`packages/cli/tests/mcp-workflows-office.test.ts`): `creates a workbook,
+  edits values, formulas and formats, checks it and round-trips CSV`, `creates a short
+  deck, adds a picture to it and reads transitions back`, `builds a staged deck page by
+  page and audits it`, `creates a design, edits and checks it`, `finds a template, checks
+  it unedited, applies it and writes content into it`
 - `a locked CLI output keeps the original intact and explains how to save`
 - `render refuses a page symlink outside the allowed roots without changing its target`
 - `render refuses a ruled page symlink outside the allowed roots without changing its target`
