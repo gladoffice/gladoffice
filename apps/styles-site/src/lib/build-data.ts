@@ -1,0 +1,328 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Everything the style site shows, gathered from the repository's data (docs/spec/styles-site.md)
+ * into one JSON file the pages read: the style catalogue with its names, taxonomy, pictures and
+ * design, and the template catalogue. Run by `scripts/data.ts` under Bun before `astro build`.
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { ensureContrast } from '../../../../packages/stylepick/src/core/color'
+import { promptData } from '../../../../packages/stylepick/tools/prompts/data'
+import { TEMPLATE_CATEGORIES } from '../../../../packages/templates/src/categories'
+import { toTraditional } from '../../../../tools/zh-tw.mjs'
+import { STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from './paths.mjs'
+import { pickHeroes } from './select.mjs'
+import { SITE_LANGS, type Design, type SiteData, type SiteLang, type Style } from './types'
+import { isLoud, variantOf } from './variant'
+
+const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
+const readIf = <T>(path: string): T | undefined =>
+  existsSync(path) ? readJson<T>(path) : undefined
+
+/** `zh-TW` from a source's `zh` when it has none of its own */
+function inLang(source: Partial<Record<string, string>> | undefined, lang: SiteLang) {
+  const own = source?.[lang]
+  if (own !== undefined) return own
+  return lang === 'zh-TW' && source?.zh !== undefined ? toTraditional(source.zh) : undefined
+}
+const perLang = (pick: (lang: SiteLang) => string) =>
+  Object.fromEntries(SITE_LANGS.map((l) => [l, pick(l)])) as Record<SiteLang, string>
+
+interface Named {
+  id: string
+  name: Record<string, string>
+}
+const nameIn = (n: Named | undefined, lang: SiteLang) =>
+  n ? (inLang(n.name, lang) ?? n.name.en ?? n.id) : ''
+
+/** Text on the ground and on surfaces passes 4.5:1, accents 3:1 (styles-site.md, Theme). */
+export function readable(set: Record<string, string>): Record<string, string> {
+  const out = { ...set }
+  for (const role of ['text', 'muted']) {
+    out[role] = ensureContrast(out[role]!, out.ground!, 4.5)
+    out[role] = ensureContrast(out[role]!, out.surface!, 4.5)
+  }
+  for (const role of ['primary', 'accent']) out[role] = ensureContrast(out[role]!, out.ground!, 3)
+  return out
+}
+
+const face = (s: string) => {
+  const match = /^(.*)\s(\d{3})$/.exec(s)
+  return match ? { family: match[1]!, weight: Number(match[2]) } : { family: s, weight: 400 }
+}
+
+function designOf(id: string): Design {
+  const d = promptData(id, 'en')
+  return {
+    light: readable(d.palette.light),
+    dark: readable(d.palette.dark),
+    lead: d.lead,
+    display: face(d.fonts.heading),
+    body: face(d.fonts.body),
+    radius: d.shapes.corners === 'mask' ? 24 : Math.round(d.shapes.corners * 400),
+    outlined: d.shapes.outlined,
+    shadow: d.shapes.shadow,
+    line: {
+      px: d.lines.px,
+      ...(d.lines.dash ? { dash: d.lines.dash } : {}),
+      ...(d.lines.compound ? { compound: d.lines.compound } : {}),
+    },
+  }
+}
+
+// --- fonts ---------------------------------------------------------------------------------
+
+interface HostedFamily {
+  slug: string
+  category: string
+}
+interface Faces {
+  ranges: string[]
+  faces: { weight: [number, number]; file: string; r?: number; italic?: boolean }[]
+}
+const FONTS_ROOT = join(REPO, 'packages', 'fonts', 'hosted')
+const GENERIC: Record<string, string> = {
+  serif: 'Georgia, "Times New Roman", serif',
+  mono: 'ui-monospace, monospace',
+}
+
+/** `@font-face` rules for the weights styles use, with `{FONTS}` where the font site goes. */
+function fontFaces(family: string, slug: string, weights: Set<number>): string {
+  const list = readJson<Faces>(join(FONTS_ROOT, slug, 'faces.json'))
+  const normal = list.faces.filter((f) => !f.italic)
+  // the nearest weight the family has, for each weight a style asks for
+  const near = (w: number) =>
+    [...normal].sort((a, b) => Math.abs(a.weight[0] - w) - Math.abs(b.weight[0] - w))[0]?.weight
+  const keep = new Set([...weights].map((w) => near(w)?.join('-')))
+  return normal
+    .filter((f) => keep.has(f.weight.join('-')))
+    .map((f) => {
+      const [lo, hi] = f.weight
+      const range = f.r === undefined ? '' : `unicode-range:${list.ranges[f.r]};`
+      return `@font-face{font-family:${JSON.stringify(family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url("{FONTS}${slug}/${f.file}") format("woff2");${range}}`
+    })
+    .join('\n')
+}
+
+// --- everything ----------------------------------------------------------------------------
+
+export async function buildSiteData(): Promise<SiteData> {
+  const taxonomy = readJson<{
+    categories: (Named & { children: Named[] })[]
+    eras: Named[]
+    uses: Named[]
+  }>(join(STYLEPICK, 'data', 'taxonomy.json'))
+  const subcategory = new Map<string, Named>(
+    taxonomy.categories.flatMap((c) =>
+      c.children.map((k): [string, Named] => [`${c.id}/${k.id}`, k]),
+    ),
+  )
+  const eras = new Map(taxonomy.eras.map((e) => [e.id, e]))
+  const uses = new Map(taxonomy.uses.map((u) => [u.id, u]))
+
+  // templates
+  const catalog = readCatalog() as unknown as {
+    id: string
+    category: string
+    name: string
+    styles: string[]
+    width: number
+    height: number
+    i18n?: Record<string, { name?: string }>
+  }[]
+  const translated = (name: string | undefined) =>
+    name && !name.startsWith('EN: ') ? name : undefined
+  const nameFiles = new Map<string, Record<string, string>>()
+  const namesOf = (category: string, lang: string) => {
+    const key = `${category}.${lang}`
+    let names = nameFiles.get(key)
+    if (!names) {
+      names = readIf<Record<string, string>>(join(TEMPLATES, 'src', 'catalog', `${key}.json`)) ?? {}
+      nameFiles.set(key, names)
+    }
+    return names
+  }
+  const templates: SiteData['templates'] = {}
+  for (const t of catalog) {
+    const names: Partial<Record<SiteLang, string>> = {}
+    for (const lang of SITE_LANGS) {
+      if (lang === 'en') continue
+      const name =
+        translated(namesOf(t.category, lang)[t.id]) ??
+        translated(t.i18n?.[lang]?.name) ??
+        (lang === 'zh-TW'
+          ? translated(t.i18n?.zh?.name) && toTraditional(t.i18n!.zh!.name!)
+          : undefined)
+      if (name && name !== t.name) names[lang] = name
+    }
+    templates[t.id] = {
+      id: t.id,
+      category: t.category,
+      name: t.name,
+      names,
+      width: t.width,
+      height: t.height,
+    }
+  }
+
+  // template category labels, as the app's gallery names them
+  const categoryLabels = {} as SiteData['categoryLabels']
+  for (const lang of SITE_LANGS) {
+    const dictionary =
+      lang === 'en'
+        ? {}
+        : ((
+            await import(join(REPO, 'packages', 'artboard', 'src', 'i18n', 'locales', `${lang}.ts`))
+          ).default as Record<string, string>)
+    categoryLabels[lang] = Object.fromEntries(
+      TEMPLATE_CATEGORIES.map((c) => [c.id, dictionary[c.label] ?? c.label]),
+    )
+  }
+
+  // styles
+  const records = new Map(
+    readJson<
+      {
+        id: string
+        category: string
+        era?: string[]
+        uses?: string[]
+        temperament: Record<string, number>
+        complexity?: number
+      }[]
+    >(join(STYLEPICK, 'data', 'styles.json')).map((s) => [s.id, s]),
+  )
+  const labels: Partial<Record<SiteLang, Record<string, string[]>>> = {}
+  for (const lang of SITE_LANGS)
+    if (lang !== 'en' && lang !== 'zh-TW')
+      labels[lang] = readIf(join(TEMPLATES, 'styles', 'i18n', `${lang}.json`)) ?? {}
+  const englishLabels =
+    readIf<Record<string, string[]>>(join(TEMPLATES, 'styles', 'i18n', 'en.json')) ?? {}
+  const englishTerms =
+    readJson<{ styles?: Record<string, string[]> }>(join(STYLEPICK, 'data', 'keywords', 'en.json'))
+      .styles ?? {}
+  const descriptions: Partial<Record<SiteLang, Record<string, string>>> = {}
+  for (const lang of SITE_LANGS)
+    if (lang !== 'zh-TW') {
+      const data = readIf<Record<string, string>>(
+        join(STYLEPICK, 'data', 'descriptions', `${lang}.json`),
+      )
+      if (data) descriptions[lang] = data
+    }
+  const THEMES = ['still', 'scene', 'person'] as const
+  type Theme = (typeof THEMES)[number]
+  const picturesOf = new Map<string, Style['pictures']>()
+  for (const s of readJson<{ id: string; style: string; theme: string }[]>(
+    join(STYLEPICK, 'stimuli', 'manifest.json'),
+  )) {
+    if (!THEMES.includes(s.theme as Theme)) continue
+    let list = picturesOf.get(s.style)
+    if (!list) picturesOf.set(s.style, (list = []))
+    list.push({ theme: s.theme as Theme, name: `${s.id}.webp` })
+  }
+  for (const list of picturesOf.values())
+    list.sort((a, b) => THEMES.indexOf(a.theme) - THEMES.indexOf(b.theme))
+  const byStyle = new Map<string, string[]>()
+  for (const t of catalog)
+    for (const s of t.styles ?? []) {
+      let list = byStyle.get(s)
+      if (!list) byStyle.set(s, (list = []))
+      list.push(t.id)
+    }
+  const vocabulary = readStyles()
+  const heroes = pickHeroes(
+    vocabulary.map((s) => s.id),
+    catalog,
+  )
+
+  const styles: Style[] = vocabulary
+    .map((v) => {
+      const r = records.get(v.id)
+      const names = {} as Record<SiteLang, string>
+      const terms = {} as Record<SiteLang, string[]>
+      for (const lang of SITE_LANGS) {
+        const list =
+          lang === 'en'
+            ? [v.en, ...(englishLabels[v.id]?.slice(1) ?? []), ...(englishTerms[v.id] ?? [])]
+            : lang === 'zh-TW'
+              ? (labels.zh?.[v.id] ?? [v.zh]).map((s) => toTraditional(s))
+              : (labels[lang]?.[v.id] ?? [])
+        const name = list[0] ?? v.en
+        names[lang] = name
+        const seen = new Set([name.toLowerCase()])
+        terms[lang] = list.slice(1).filter((t) => {
+          const key = t.toLowerCase()
+          if (seen.has(key)) return false
+          seen.add(key)
+          return true
+        })
+      }
+      const description: Partial<Record<SiteLang, string>> = {}
+      for (const lang of SITE_LANGS) {
+        const zh = descriptions.zh?.[v.id]
+        const text = lang === 'zh-TW' ? zh && toTraditional(zh) : descriptions[lang]?.[v.id]
+        if (text) description[lang] = text
+      }
+      const category = r?.category ?? 'art-movements/unknown'
+      const family = category.split('/')[0]!
+      const temperament = r?.temperament ?? {}
+      const hero = heroes.get(v.id)
+      return {
+        id: v.id,
+        family,
+        category,
+        subcategory: perLang((l) => nameIn(subcategory.get(category), l)),
+        names,
+        terms,
+        description,
+        eras: perLangList(r?.era ?? [], (id, l) => nameIn(eras.get(id), l) || id),
+        uses: perLangList(r?.uses ?? [], (id, l) => nameIn(uses.get(id), l) || id),
+        pictures: picturesOf.get(v.id) ?? [],
+        templates: byStyle.get(v.id) ?? [],
+        ...(hero ? { hero } : {}),
+        design: designOf(v.id),
+        variant: variantOf(family, temperament),
+        loud: isLoud(temperament, r?.complexity),
+      } satisfies Style
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+
+  // fonts: each hosted family in the weights styles use it in
+  const hosted = readJson<{ families: Record<string, HostedFamily> }>(
+    join(FONTS_ROOT, 'manifest.json'),
+  ).families
+  const weights = new Map<string, Set<number>>()
+  for (const s of styles)
+    for (const f of [s.design.display, s.design.body, { ...s.design.body, weight: 700 }]) {
+      if (!hosted[f.family]) continue
+      let set = weights.get(f.family)
+      if (!set) weights.set(f.family, (set = new Set()))
+      set.add(f.weight)
+    }
+  const fonts: SiteData['fonts'] = {}
+  for (const [family, set] of weights) {
+    const info = hosted[family]!
+    fonts[family] = {
+      slug: info.slug,
+      stack: `${JSON.stringify(family)}, ${GENERIC[info.category] ?? 'system-ui, sans-serif'}`,
+      css: fontFaces(family, info.slug, set),
+    }
+  }
+
+  return {
+    families: taxonomy.categories
+      .filter((c) => styles.some((s) => s.family === c.id))
+      .map((c) => ({ id: c.id, name: perLang((l) => nameIn(c, l)) })),
+    styles,
+    templates,
+    categoryLabels,
+    fonts,
+  }
+}
+
+function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string) {
+  return Object.fromEntries(SITE_LANGS.map((l) => [l, ids.map((id) => name(id, l))])) as Record<
+    SiteLang,
+    string[]
+  >
+}

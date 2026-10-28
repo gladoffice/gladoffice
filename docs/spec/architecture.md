@@ -28,6 +28,7 @@
 | `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                 | Apache-2.0              |
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
+| `apps/styles-site`         | The style site styles.gladoffice.com: Astro, static, a page per style in ten languages ([styles-site.md](styles-site.md))                                                          | Apache-2.0              |
 | `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 
 Removed:
@@ -455,6 +456,12 @@ own sites`).
 - **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
   fonts make no request. One catalogue, loader and picker serve every editor
   ([fonts.md](fonts.md)). A family is loaded when it is first used.
+- **Style site** (owner decisions, 2026-10-28). `https://styles.gladoffice.com/`, a separate
+  Cloudflare Pages project built by `bun run build:styles-site` into `dist-styles/` (template
+  thumbnails into `dist-styles-thumb/` for `thumb0.gladoffice.com` when
+  `GLADOFFICE_STYLES_THUMBS_URL` is set): a static page for every style in ten languages, its
+  pictures from the picture sites and its fonts from the font site, linking into the app with
+  deep links (shell.md, Deep links). [styles-site.md](styles-site.md).
 - **Fonts site** (decided 2026-10-15). The GladOffice fonts are about 12,400 files
   (unicode-range WOFF2 slices, a `faces.json` and a license per family, and
   `manifest.json`), too many to share a Cloudflare Pages project with the app, so the

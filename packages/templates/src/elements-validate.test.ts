@@ -303,6 +303,39 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(check(undefined, ['wobbly'], withLooks)).toMatch(/unknown look "wobbly"/)
   })
 
+  it('template occasions come from the occasion vocabulary', () => {
+    const template = {
+      id: 'poster-occasions',
+      name: 'Occasions',
+      category: 'poster',
+      tags: ['a', 'b', 'c'],
+      width: 1080,
+      height: 1350,
+      palette: ['#000000', '#ffffff', '#111111'],
+      i18n: {
+        zh: { name: '节日', tags: ['一', '二', '三'] },
+        fr: { name: 'Fêtes', tags: ['a', 'b', 'c'] },
+      },
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [text('Inter'), { ...text('Inter'), id: 'txt2', y: 400 }],
+        },
+      ],
+    }
+    const withOccasions = { ...cat, OCCASIONS: new Set(['christmas', 'diwali', 'pi-day']) }
+    const check = (occasions: unknown) =>
+      validateTemplate({ ...template, occasions }, 'poster-occasions.json', withOccasions).join('\n')
+    expect(check(['christmas', 'diwali'])).toBe('')
+    expect(check(undefined)).toBe('')
+    expect(check(['xmas'])).toMatch(/unknown occasion "xmas"/)
+    expect(check(['christmas', 'diwali', 'pi-day'])).toMatch(/0-2 occasion ids/)
+    expect(check('christmas')).toMatch(/array of 0-2 occasion ids/)
+    // the real vocabulary knows Christmas
+    expect(cat.OCCASIONS.has('christmas')).toBe(true)
+  })
+
   it('a self-hosted font in a deck still has to cover the text', () => {
     expect(errorsOf(doc([text('Inter', '季度业绩')], 'deck')).join()).toMatch(/cannot render Han/)
   })

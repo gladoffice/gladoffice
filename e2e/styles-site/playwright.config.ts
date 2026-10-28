@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Apache-2.0
+// The style site (docs/spec/styles-site.md), built into dist-styles/ and served on port 4263
+// as Cloudflare Pages serves it.
+import { defineConfig, devices } from '@playwright/test'
+
+const port = 4263
+
+export default defineConfig({
+  testDir: '.',
+  testMatch: '**/*.spec.ts',
+  outputDir: '../../test-results/styles-site',
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  workers: 1,
+  reporter: [['list']],
+  use: {
+    baseURL: process.env.GLADOFFICE_STYLES_TEST_URL ?? `http://127.0.0.1:${port}`,
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
+      },
+    },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ],
+  webServer: process.env.GLADOFFICE_STYLES_TEST_URL
+    ? undefined
+    : {
+        command: `node ../../tools/serve-static.mjs ../../dist-styles ${port} --pages`,
+        url: `http://127.0.0.1:${port}/`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 30_000,
+      },
+})

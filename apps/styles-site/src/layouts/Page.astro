@@ -1,0 +1,147 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Every page of the style site (docs/spec/styles-site.md, Pages): head, header, footer.
+import '../styles/site.css'
+import Search from '../components/Search.svelte'
+import { APP_URL, LANG_NAMES, SITE_LANGS, STYLES_URL, fontSlug, pagePath, type SiteLang } from '../lib/data'
+import { THEME_HEAD, THEME_TOGGLE } from '../lib/scripts'
+import { stringsFor } from '../lib/strings'
+
+interface Props {
+  lang: SiteLang
+  /** this page's path in each language */
+  pathIn: (lang: SiteLang) => string
+  title: string
+  description: string
+  /** the style's CSS variables; none on Home (the neutral GladOffice look) */
+  vars?: string
+  fonts?: string[]
+  bodyClass?: string
+  notFound?: boolean
+}
+const { lang, pathIn, title, description, vars, fonts = [], bodyClass = '', notFound = false } =
+  Astro.props
+const s = stringsFor(lang)
+const abs = (path: string) => new URL(path.replace(/^\//, ''), STYLES_URL).href
+const htmlLang = lang === 'zh' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang
+const fontSheets = [...new Set(fonts.map(fontSlug).filter(Boolean))]
+const home = pagePath(lang)
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script is:inline set:html={THEME_HEAD} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {notFound && <meta name="robots" content="noindex" />}
+    {!notFound && <link rel="canonical" href={abs(pathIn(lang))} />}
+    {
+      !notFound &&
+        SITE_LANGS.map((l) => (
+          <link rel="alternate" hreflang={l === 'zh' ? 'zh-Hans' : l === 'zh-TW' ? 'zh-Hant' : l} href={abs(pathIn(l))} />
+        ))
+    }
+    {!notFound && <link rel="alternate" hreflang="x-default" href={abs(pathIn('en'))} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {fontSheets.map((slug) => <link rel="stylesheet" href={`/f/${slug}.css`} />)}
+    {vars && <style is:inline set:html={vars} />}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#content">{s.skipToContent}</a>
+    <header class="bar">
+      <a class="brand" href={home}>
+        <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"
+          ><circle class="brand-ring" cx="50" cy="50" r="38" fill="none" stroke-width="16"></circle><path
+            class="brand-smile"
+            d="M34 54Q50 70 66 54"
+            fill="none"
+            stroke-width="9"
+            stroke-linecap="round"></path></svg
+        >
+        <span class="brand-word">GladOffice</span>
+        <span class="brand-sub">{s.allStyles}</span>
+      </a>
+      <form class="search" action={home} role="search">
+        <Search
+          client:idle
+          lang={lang}
+          home={home}
+          index={`/search-${lang}.json`}
+          strings={{
+            label: s.searchLabel,
+            placeholder: s.searchPlaceholder,
+            none: s.searchNoResults,
+            one: s.searchResults_one,
+            other: s.searchResults_other,
+          }}
+        />
+      </form>
+      <details class="lang">
+        <summary aria-label={s.language} title={s.language}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path
+              d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9m0-18C9.5 5.4 8.2 8.4 8.2 12s1.3 6.6 3.8 9M3.5 9h17M3.5 15h17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"></path></svg
+          >
+          <span class="lang-code">{lang}</span>
+        </summary>
+        <ul>
+          {
+            SITE_LANGS.map((l) => (
+              <li>
+                <a href={pathIn(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
+                  {LANG_NAMES[l]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+      <button
+        class="theme"
+        type="button"
+        data-theme-toggle
+        hidden
+        data-to-light={s.themeToLight}
+        data-to-dark={s.themeToDark}
+        aria-label={s.themeToDark}
+      >
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path
+            d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"></path></svg
+        >
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"
+          ><path
+            d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"></path></svg
+        >
+      </button>
+      <a class="open-app" href={`${APP_URL}?lang=${lang}`} target="_blank" rel="noopener noreferrer">
+        {s.openGladOffice}<span class="sr">({s.newTab})</span>
+      </a>
+    </header>
+    <main id="content">
+      <slot />
+    </main>
+    <footer class="foot">
+      <p>{s.footerNote}</p>
+      <p>
+        <a href={`${APP_URL}${lang === "en" || lang === "pt" || lang === "it" ? "" : `${lang}/`}licenses`} target="_blank" rel="noopener noreferrer"
+          >{s.licences}<span class="sr">({s.newTab})</span></a
+        >
+      </p>
+    </footer>
+    <script is:inline set:html={THEME_TOGGLE} />
+  </body>
+</html>

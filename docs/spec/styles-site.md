@@ -1,0 +1,187 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# The style site: styles.gladoffice.com
+
+Owner decisions, 2026-10-28. A static site with one page for every visual style of the
+catalogue (stylepick.md §3) in ten languages: what the style looks like (its colours, fonts,
+sample pictures and a live website made in it) and every GladOffice template that lists it,
+each a link that opens the template in the app. It is a separate Cloudflare Pages project
+beside the app (architecture.md, Build and hosting), built from the repository's data.
+
+## Build and hosting
+
+- **App and output.** `apps/styles-site` (`@gladoffice/styles-site`), an Astro site with
+  `output: 'static'`. `bun run build:styles-site` (`apps/styles-site/scripts/build.mjs`)
+  renders what is missing (Renders, below), runs `astro build` into `dist-styles/` and
+  writes its `_headers`. Every page is plain HTML that reads without JavaScript; the only
+  islands are the search box and the family filter (Svelte 5 with runes), which enhance a
+  page that already lists everything.
+- **Addresses** (build-time variables, production defaults):
+  - `GLADOFFICE_STYLES_URL`, `https://styles.gladoffice.com/`: canonical and `hreflang` links.
+  - `GLADOFFICE_SITE_URL`, `https://gladoffice.com/`: the app the template links open.
+  - `GLADOFFICE_IMAGES_URL`, `https://img0.gladoffice.com/,https://img1.gladoffice.com/`: the
+    picture sites (architecture.md, Pictures site); a picture's site follows its name
+    (`pictureSite`), its thumbnail is `<site>thumb/<name>`.
+  - `GLADOFFICE_FONTS_URL`, `https://font0.gladoffice.com/`: the font site.
+  - `GLADOFFICE_STYLES_THUMBS_URL`: where the template thumbnails are served. Unset (local
+    and test builds), they are in the site's own `thumb/` folder. A deploy sets it to
+    `https://thumb0.gladoffice.com/` and publishes `dist-styles-thumb/` there, with a
+    `_headers` file like the picture site's (CORS for every file, `Cross-Origin-Resource-Policy:
+same-site`, `Cache-Control: no-cache`): about 11,000 pages and 1,000 previews leave no
+    room under the 20,000-file limit of one Pages project for 10,000 thumbnails. When the
+    thumbnail site fills, `thumb1` takes the next ones, as the template sites do.
+- **URLs.** English at the root, every other language under its code: `/` and
+  `/<style-id>` (`index.html`, `<style-id>.html`), `/zh/`, `/zh/<style-id>`, `/zh-TW/…`.
+  Cloudflare Pages serves `<id>.html` at `/<id>`; elsewhere add the extension
+  (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language answers a missing path.
+- **No third-party requests.** Pages load only their own origin, our picture sites, our
+  font site and our thumbnail site. Fonts: only the page style's two families from the font
+  site, else the system's. External links are links, never loads, and open in a new tab
+  (`target="_blank" rel="noopener noreferrer"`). The `_headers` file sets a
+  Content-Security-Policy that allows exactly those origins and the inline scripts by their
+  SHA-256 hashes.
+
+## Languages
+
+English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese,
+Korean, Portuguese and Italian (`SITE_LANGS`, in this order), the languages of the style
+descriptions (stylepick.md §7.2). The site's own strings are `apps/styles-site/src/i18n/<lang>.ts`,
+English the source, the others translated by Codex `gpt-6.1-sol` at xhigh with i18n.md's
+glossary; `zh-TW.ts` is generated from `zh.ts` (`tools/zh-tw.mjs`). Style names and search
+terms come from `packages/templates/styles` (English from `styles.json` and stylepick's
+keywords), category, era and use names from stylepick's taxonomy, template names from the
+catalogue (the template's own name where it has none in the page's language), category
+labels from the artboard dictionaries; Traditional Chinese is converted from Simplified
+at build time wherever a source has no zh-TW. The description is
+`packages/stylepick/data/descriptions/<lang>.json` (stylepick.md §7.2); until that data lands
+a page leaves the description out, and it shows up on the next build with no code change.
+
+## Pages
+
+Every page has a `<title>`, a description, a canonical link to its production URL and
+`hreflang` alternates for every language plus `x-default` (English). The header holds the
+brand (to the site's home), the search box, a language switch (a native disclosure of
+real links to the same page in every language, each in its own script) and the theme
+toggle; it is the same on every page.
+
+- **Home** (`/`, `/zh/`…), in the neutral GladOffice look (`packages/ui/src/tokens.css`):
+  a headline with the number of styles over a scattered wall of style pictures; the family
+  filter (the taxonomy's top level) as large index tabs; then every style, grouped by family,
+  each a card with its name and its still-life thumbnail. Without JavaScript all styles are
+  listed and the tabs are links to each family's group.
+- **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
+  matches the style's name and other names in the page's language and in English, folded
+  for case and accents, and shows the matches as links. On a style page it sits in the
+  header; Enter opens the first match.
+- **Style page** (`/<style-id>`): the style's name, its other names (the i18n terms), family
+  and category, era and uses, the description, its showcase pictures (still life,
+  landscape and person where it has one) shown large, its colours (both sets) and fonts named,
+  the live preview (below), and **all** templates that list the style, each a card with its
+  thumbnail, its name in the page's language when it has one, and its category. A card
+  links to `<site>/new?template=<id>&lang=<page lang>` (shell.md, Deep links); a second link,
+  Preview, to `<site>/?lang=<page lang>#/templates/<id>`. Both open in a new tab.
+
+### Each style page wears its own style
+
+At build time each style's own design (stylepick's prompt data: the style's light and dark
+role colours, its heading and body fonts, its corner radius, outline and shadow, its line
+kind; stylepick.md 8.1, 5.10) becomes CSS variables on that page (`--s-ground`, `--s-surface`,
+`--s-text`, `--s-muted`, `--s-primary`, `--s-accent`, `--s-accent2`, `--s-line`,
+`--s-font-display`, `--s-font-body`, `--s-radius`, `--s-border`, `--s-shadow`). All site CSS
+is written against these variables, with `tokens.css` as the fallback; no component has a
+raw colour. The light set applies in light mode and the dark set in dark mode (the system's,
+or the choice saved in this origin's `localStorage['gladoffice-theme']` by the page's toggle).
+Text colours are checked at build time against their grounds (4.5:1 for text, 3:1 for large
+text and accents) and nudged toward the text end until they pass.
+
+**Compositions.** Navigation, search and the template list keep the same places and
+behaviour on every page; the top of the page (title, description, pictures and preview)
+takes one of ten compositions, chosen from the style's family and temperament
+(`variantOf`, `apps/styles-site/src/lib/variant.ts`):
+
+| Variant     | Families (taxonomy top level)              | What it is                                                                                    |
+| ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `gallery`   | art movements, painting                    | A gallery wall: the pictures hung large in the style's frame, the name as a wall label        |
+| `editorial` | literature and mood                        | A book spread: a narrow measure with a drop cap, the pictures as plates with captions         |
+| `poster`    | printmaking                                | A print: the name huge over the landscape, overprinted in the accent                          |
+| `contact`   | photography                                | A contact sheet: the landscape full-bleed under the name, the other frames as a strip         |
+| `panels`    | animation, comics and games                | Comic panels: thick outlines, offset shadows, the name in a caption box                       |
+| `specimen`  | graphic design, architecture and interiors | A type specimen: the heading face at display size, the colours as a labelled specimen table   |
+| `screen`    | digital and internet                       | A dense screen: a tight grid of panels, data labels, the preview as the main window           |
+| `collage`   | aesthetics and subcultures                 | A zine collage: pictures cut and rotated like stickers, the name torn across                  |
+| `notebook`  | drawing, crafts and folk                   | A field notebook: pictures taped on, the style's drawn line as rules, handwritten-scale notes |
+| `folio`     | professions                                | A folio: a calm split with labelled fields, like a brief                                      |
+
+A style whose temperament is loud (high energy, boldness or intensity) takes the louder
+arrangement of its variant (bigger type, pictures overlapping); a quiet one the calmer.
+Light depth (soft short shadows, tape) only where the style's shapes have shadows.
+
+### Live preview
+
+At the top of every style page, a website made in the style plays live: one website
+template that lists the style, exported by the app's own web exporter (both colour schemes,
+stylepick.md 5.10) into `preview/<template-id>.html`, shown in a scrolling, sandboxed iframe
+(`sandbox="allow-scripts"`, lazy). Its pictures load from the picture sites and its fonts
+from the font site; the export's own copies are not kept. The template is the website that
+lists the style earliest in its `styles` (then the most specific, then by id), one not
+already shown by another style when there is one (`pickHeroes`,
+`apps/styles-site/src/lib/select.mjs`). A style with no website template yet shows a larger
+render of its first poster, flyer, deck… template instead, and its showcase pictures. (`gig-poster`
+was poster-only until the owner lifted that rule on 2026-10-28; it shows a website like any style.) The build reads the catalogue, so
+a new website template is picked up by the next build with no code change.
+
+### Renders
+
+`apps/styles-site/scripts/render.mjs` uses the artboard render harness
+(`packages/artboard/dev/render.html`, its own dev server on port 4264 or
+`GLADOFFICE_RENDER_URL`) and keeps its output in `apps/styles-site/.cache/` (never committed),
+redoing a render only when its template file changed:
+
+- `thumbs/<id>.webp`: every template's first screen, fitted in 360 × 450 px, WebP at 0.72;
+- `heroes/<id>.webp`: the fallback heroes, fitted in 960 × 1200 px;
+- `previews/<id>/index.html`: the web export of each style's website, one file with its
+  style sheets inlined and placeholder origins the build replaces with the picture and
+  font sites.
+
+Sizes of the first full build (2026-10-28): `dist-styles/` 575 MB in 15,921 files with the
+3,621 thumbnails rendered so far (11,060 pages, 1,013 previews of 208.7 MB, about 206 KB each
+uncompressed, 84 fallback heroes of 3 MB); all 10,102 thumbnails come to about 95 MB (9.5 KB
+each), in `dist-styles-thumb/` on a deploy.
+
+## Theme, layout and brand
+
+Light and dark follow the system until the reader chooses with the toggle (stored in
+`localStorage['gladoffice-theme']` on this origin, read by a tiny inline head script before
+the first paint, in try/catch). Pages read well from 320 px wide, every button and link has
+a pointer cursor, and the brand is GladOffice: internal project names never appear.
+
+## Acceptance (test names)
+
+Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
+
+- `every style has a page in every language`
+- `every page has a title, a description, a canonical link and complete hreflang alternates`
+- `the language switch links the same page in every language`
+- `pages load nothing from third-party origins and external links open in a new tab`
+- `a style page lists every template of the style with links to the app in the page language`
+- `a style page carries its own colours and fonts and one of the compositions`
+- `the CSP allows the inline scripts by hash`
+
+Unit (`apps/styles-site/tests/*.test.ts`):
+
+- `the hero is the website that lists the style earliest, else a poster or another template`
+- `a website template already shown by another style is used only when none is left`
+- `a new website template is picked up without a code change`
+- `each family maps to a composition and loud styles take the louder arrangement`
+- `style text colours meet contrast in both schemes`
+- `search finds a style by any of its names, folded`
+- `every language has every English key with the same placeholders`
+
+Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
+port 4263):
+
+- `search finds a style and opens its page`
+- `a template card links to the app with the template and the page language`
+- `a style page reads without JavaScript and switches language`
+- `the theme toggle switches the style's light and dark colours`
+- `pages fit a 320 px wide screen`

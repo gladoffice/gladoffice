@@ -162,11 +162,28 @@ describe('service worker across a release', () => {
     expect(await redirected('new/doc')).toBe(`${SCOPE}#/new/doc`)
     expect(await redirected('New/XLSX')).toBe(`${SCOPE}#/new/XLSX`)
     expect(await redirected('new')).toBe(SCOPE)
+    // a deep link's query goes with it (docs/spec/shell.md, Deep links)
+    expect(await redirected('new?template=poster-a&lang=fr')).toBe(
+      `${SCOPE}?template=poster-a&lang=fr`,
+    )
+    expect(await redirected('new/doc?lang=de')).toBe(`${SCOPE}?lang=de#/new/doc`)
     // the shell page itself is still answered from the cache
     expect(await (await next.navigate(''))?.text()).toBe(`shell ${SCOPE}index.html`)
     // other pages and other requests are left alone
     expect(await next.navigate('newsletter')).toBeUndefined()
     expect(await next.get('new/doc')).toBeUndefined()
+  })
+
+  it("serves the shell for the app's address with a query, offline too", async () => {
+    const next = worker('v2', [], new Map())
+    await next.install()
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await (await next.navigate('?template=poster-a&lang=fr'))?.text()).toBe(
+      `shell ${SCOPE}index.html`,
+    )
+    // other addresses with a query are still left to the network
+    expect(await next.navigate('about?lang=fr')).toBeUndefined()
+    expect(await next.get('?lang=fr')).toBeUndefined()
   })
 
   it("serves an older window its release's lazy chunks from the kept cache", async () => {

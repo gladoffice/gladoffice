@@ -1,0 +1,205 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The top of a style page (docs/spec/styles-site.md, Compositions): one markup for every
+// style; the composition (`v-<variant>` on <body>) arranges it.
+import {
+  TEMPLATES_BY_ID,
+  categoryLabel,
+  familyName,
+  heroReady,
+  pagePath,
+  pictureUrl,
+  templateName,
+  useLink,
+  type SiteLang,
+  type Style,
+} from '../lib/data'
+import { fill, stringsFor } from '../lib/strings'
+
+interface Props {
+  lang: SiteLang
+  style: Style
+}
+const { lang, style } = Astro.props
+const s = stringsFor(lang)
+const name = style.names[lang]
+const terms = style.terms[lang].slice(0, 8)
+const hero = style.hero && heroReady(style.hero) ? TEMPLATES_BY_ID.get(style.hero.id) : undefined
+const heroName = hero ? templateName(hero, lang) : ''
+const caption: Record<string, string> = {
+  still: s.pictureStill,
+  scene: s.pictureScene,
+  person: s.picturePerson,
+}
+const ROLES = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line'] as const
+const sets = (['light', 'dark'] as const).map((set) => ({
+  set,
+  label: set === 'light' ? s.lightScheme : s.darkScheme,
+  colours: ROLES.map((role) => ({ role, hex: style.design[set][role]! })),
+}))
+/** The name split for compositions that stack it: the last word on its own line */
+const words = name.split(/\s+/)
+---
+
+<section class="top" aria-labelledby="style-name">
+  <div class="top-title">
+    <p class="top-family">
+      <a href={`${pagePath(lang)}#f-${style.family}`}>{familyName(style.family, lang)}</a>
+      <span class="top-sub">{style.subcategory[lang]}</span>
+    </p>
+    <h1 id="style-name">
+      {
+        words.length > 1 ? (
+          <>
+            {words.slice(0, -1).join(' ')} <span class="last">{words.at(-1)}</span>
+          </>
+        ) : (
+          name
+        )
+      }
+    </h1>
+    {
+      terms.length > 0 && (
+        <p class="top-also">
+          <span class="label">{s.alsoCalled}</span> {terms.join(lang === 'zh' || lang === 'zh-TW' || lang === 'ja' ? '、' : ', ')}
+        </p>
+      )
+    }
+  </div>
+
+  {
+    hero && style.hero?.kind === 'site' && (
+      <figure class="top-preview live">
+        <div class="frame">
+          <div class="frame-bar">
+            <span class="frame-name">{heroName}</span>
+            <a class="frame-use" href={useLink(hero.id, lang)} target="_blank" rel="noopener noreferrer">
+              {s.useTemplate}
+              <span class="sr">({s.newTab})</span>
+            </a>
+          </div>
+          <iframe
+            src={`/preview/${hero.id}.html`}
+            title={fill(s.livePreviewFrame, { name: heroName })}
+            loading="lazy"
+            sandbox="allow-scripts"
+            referrerpolicy="no-referrer"
+          />
+        </div>
+        <figcaption>
+          <strong>{s.livePreview}</strong> {s.livePreviewNote}
+        </figcaption>
+      </figure>
+    )
+  }
+  {
+    hero && style.hero?.kind === 'render' && (
+      <figure class="top-preview still">
+        <a class="poster" href={useLink(hero.id, lang)} target="_blank" rel="noopener noreferrer">
+          <img
+            src={`/hero/${hero.id}.webp`}
+            alt={heroName}
+            width={hero.width}
+            height={hero.height}
+            decoding="async"
+          />
+          <span class="sr">
+            {s.useTemplate} ({s.newTab})
+          </span>
+        </a>
+        <figcaption>
+          <strong>{s.fallbackPreview}</strong> {heroName}, {categoryLabel(hero.category, lang)}
+        </figcaption>
+      </figure>
+    )
+  }
+
+  {
+    !hero && style.pictures.length > 0 && (
+      <figure class="top-preview still">
+        <span class="poster">
+          <img
+            src={pictureUrl((style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0]!).name)}
+            alt={caption[(style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0]!).theme]}
+            width="1200"
+            height="800"
+            decoding="async"
+            crossorigin="anonymous"
+          />
+        </span>
+      </figure>
+    )
+  }
+
+  <div class="top-about">
+    {style.description[lang] && <p class="top-desc">{style.description[lang]}</p>}
+    <dl class="facts">
+      <div>
+        <dt>{s.family}</dt>
+        <dd>{familyName(style.family, lang)}</dd>
+      </div>
+      {
+        style.eras[lang].length > 0 && (
+          <div>
+            <dt>{s.era}</dt>
+            <dd>{style.eras[lang].join(', ')}</dd>
+          </div>
+        )
+      }
+      {
+        style.uses[lang].length > 0 && (
+          <div>
+            <dt>{s.goodFor}</dt>
+            <dd>{style.uses[lang].join(', ')}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>{s.fonts}</dt>
+        <dd>
+          <span class="font-display">{style.design.display.family}</span>
+          <span class="font-role">{s.headingFont}</span>
+          <span class="font-body">{style.design.body.family}</span>
+          <span class="font-role">{s.bodyFont}</span>
+        </dd>
+      </div>
+    </dl>
+    <div class="palette" aria-label={s.colours} role="group">
+      {
+        sets.map(({ set, label, colours }) => (
+          <div class={`ink ink-${set}`}>
+            <p class="ink-name">{label}</p>
+            <ul>
+              {colours.map(({ role, hex }) => (
+                <li class={`chip chip-${role}`} style={`--c:${hex}`}>
+                  <span class="chip-dot" aria-hidden="true" />
+                  <code>{hex.toLowerCase()}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    style.pictures.length > 0 && (
+      <div class="top-pictures" role="group" aria-label={s.pictures}>
+        {style.pictures.map((p, i) => (
+          <figure class={`pic pic-${p.theme} pic-${i}`}>
+            <img
+              src={pictureUrl(p.name)}
+              alt={caption[p.theme]}
+              width="1200"
+              height="800"
+              loading={i ? 'lazy' : 'eager'}
+              decoding="async"
+              crossorigin="anonymous"
+            />
+          </figure>
+        ))}
+      </div>
+    )
+  }
+</section>

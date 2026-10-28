@@ -532,8 +532,8 @@
     "paragraph": {
       "merge": "結合",
       "ungroup": "グループ解除",
-      "wrapOn": "折り返し:オン",
-      "wrapOff": "折り返し:オフ"
+      "wrapOn": "折り返し: オン",
+      "wrapOff": "折り返し: オフ"
     },
     "case": {
       "upper": "すべて大文字",
@@ -595,7 +595,7 @@
       "stamp": "スタンプ"
     },
     "run": {
-      "lockedTitle": "ロック中:編集するにはロックを解除してください"
+      "lockedTitle": "ロック中: 編集するにはロックを解除してください"
     }
   },
   "layout": {

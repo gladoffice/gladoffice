@@ -550,7 +550,7 @@
       "rotateCcw": "向左旋转",
       "flipH": "水平翻转",
       "flipV": "垂直翻转",
-      "transform": "旋转/翻转"
+      "transform": "旋转 / 翻转"
     },
     "arrange": {
       "front": "置于顶层",

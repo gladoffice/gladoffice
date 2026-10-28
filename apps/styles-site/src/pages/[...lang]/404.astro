@@ -1,0 +1,29 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Not found, per language (docs/spec/styles-site.md, URLs): Cloudflare Pages answers a
+// missing path with the nearest 404.html.
+import Page from '../../layouts/Page.astro'
+import { SITE_LANGS, pagePath, type SiteLang } from '../../lib/data'
+import { stringsFor } from '../../lib/strings'
+
+export const getStaticPaths = () =>
+  SITE_LANGS.map((lang) => ({ params: { lang: lang === 'en' ? undefined : lang }, props: { lang } }))
+
+const { lang } = Astro.props as { lang: SiteLang }
+const s = stringsFor(lang)
+---
+
+<Page
+  lang={lang}
+  pathIn={(l) => pagePath(l)}
+  title={`${s.notFoundTitle} · GladOffice`}
+  description={s.notFoundText}
+  bodyClass="home not-found"
+  notFound
+>
+  <section class="home-top lost">
+    <h1 class="home-title">{s.notFoundTitle}</h1>
+    <p class="home-intro">{s.notFoundText}</p>
+    <p><a class="family-tab" href={pagePath(lang)}>{s.allStyles}</a></p>
+  </section>
+</Page>
