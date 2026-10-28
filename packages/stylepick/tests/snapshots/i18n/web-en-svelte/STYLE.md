@@ -2,41 +2,41 @@
 
 ## Direction
 
-CoBrA, with a little Vejigante carnival masks; Tetradic; Pixel; Editorial layout, medium density; Soft; overall distorted, bold.
+Stick-figure comic, with a little Bada Shanren; Monochromatic; Pixel; Editorial layout, medium density; Glass; overall light, distorted.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Distorted** (+1.42): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
-- **Bold** (+1.17): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
+- **Light** (+1.58): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Distorted** (+1.08): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
 - **Nostalgic** (-1.08): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### CoBrA
+### Stick-figure comic
 
-**How it works.** Paint fast and thick, straight from the tube: red, yellow, blue and white, with black outlines dragged in raw, broken strokes. Turn the subject into childlike creatures, beasts, birds or hybrids with big eyes, wobbly limbs and mismatched parts. Let paint pile up and colours smear into each other at the edges. Crowd the canvas with overlapping figures at different scales and leave little empty ground.
+**How it works.** Tell the idea as a short comic drawn with one black pen or marker. People are stick figures: a circle head, single-line body and limbs, two dots for eyes. Objects are simple outlines. Panels are slightly uneven hand-drawn squares; speech bubbles are wobbly ovals with tails. For diagrams, draw on a whiteboard look: boxes, arrows, question marks and underlines in black, with one red or blue marker for emphasis. The humour comes from timing and plain drawing, never from detail.
 
-**As an accent.** Borrow only one wobbly, big-eyed creature outlined in raw black paint.
+**As an accent.** Borrow only one stick figure pointing at a hand-drawn arrow.
 
-**Avoid.** Careful drawing, neat outlines, muted colour, realistic anatomy, digital cleanliness.
+**Avoid.** Detailed anatomy, shading, colour fills, polished vector lines, copies of known webcomics or characters.
 
 Image prompt template (replace {subject}):
 
-`CoBrA-style painting of {subject}: childlike spontaneous creatures, beasts and birds with big eyes and wobbly limbs, thick bright oil paint straight from the tube, raw broken black outlines, red, yellow, blue and white smeared together, crowded joyful chaos. No text, no logos, no realistic faces.`
+`Silly stick-figure comic of {subject}: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No logos, no people.`
 
-### Accent style: Vejigante carnival masks
+### Accent style: Bada Shanren
 
-Borrow only this from the accent style: Borrow only polka-dotted horns in red and yellow on black.
+Borrow only this from the accent style: Borrow only one lonely, top-heavy form drawn in a few round strokes.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Tetradic.** Give the main colour the largest area, the second a clearly smaller one, and keep the last two for small details such as tags, charts or icons. This is the richest full-colour scheme, so neutrals and white space matter even more. Check charts and states for colour-blind safety. Avoid: Even distribution of four colours, colour in body text, using every colour on every component.
+**Monochromatic.** Pick one hue and derive every colour from it: a pale tint for the ground, a mid step for panels, a deep shade for text and a saturated step for emphasis. Neutrals carry a trace of the same hue. Hierarchy comes from lightness, so check that each step is clearly distinct. Avoid: Steps too close to tell apart, introducing an unrelated hue for warnings without need, flat grey neutrals that break the family.
 
 **Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
 
@@ -51,7 +51,7 @@ Default mode: light. Ship both sets.
 | Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
 | Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
 | Accent | `#E159BB` | `oklch(0.67 0.2 340)` | 10% |
-| Second accent | `#C57E00` | `oklch(0.652 0.141 70)` | 5% |
+| Second accent | `#8A2470` | `oklch(0.449 0.16 340)` | 5% |
 
 ### Dark
 
@@ -62,7 +62,7 @@ Default mode: light. Ship both sets.
 | Text | `#F3E7EE` | `oklch(0.939 0.016 341)` | — |
 | Secondary text | `#867E83` | `oklch(0.602 0.012 340)` | — |
 | Accent | `#E45CBE` | `oklch(0.679 0.2 340)` | 10% |
-| Second accent | `#CE8718` | `oklch(0.68 0.141 71)` | 5% |
+| Second accent | `#D76CB7` | `oklch(0.68 0.161 340)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
@@ -70,7 +70,7 @@ Default mode: light. Ship both sets.
 | ink / panel | 14.30 | 13.42 |
 | ink2 / ground | 5.08 | 4.71 |
 | accent / ground | 3.07 | 5.81 |
-| accent2 / ground | 3.07 | 6.28 |
+| accent2 / ground | 7.60 | 5.94 |
 
 ### Status colours
 
@@ -96,7 +96,7 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 - Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Old-style serif may appear in one supporting role.
+A little of Humanist sans may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.4):
 
@@ -108,13 +108,13 @@ sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 9/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
+Dials: variance 8/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Soft.** Use corner radii of 12 to 16 px, no borders and soft, offset, blurred shadows for elevation. Surfaces feel friendly and tactile. Keep the shadow colour tinted toward the ground hue and the same shadow for the same elevation everywhere. Avoid: Hard offset shadows, mixing radii randomly, shadows on everything.
+**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -133,8 +133,8 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 - Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
-- Direct and confident. Active verbs, short sentences, no hedging.
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Industry conventions
@@ -240,12 +240,10 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
-- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
 - Monospace used as a costume for “technical”
-- Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
 - One dominant move per view
@@ -260,10 +258,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/cobra--scene.webp` https://byeskills.com/design/stimuli/img/cobra--scene.webp: CoBrA (scene)
-- `refs/cyberpunk--scene.webp` https://byeskills.com/design/stimuli/img/cyberpunk--scene.webp: Cyberpunk (scene)
-- `refs/vejigante-mask--still.webp` https://byeskills.com/design/stimuli/img/vejigante-mask--still.webp: Vejigante carnival masks (still)
-- `refs/prof-craft-brewery--still.webp` https://byeskills.com/design/stimuli/img/prof-craft-brewery--still.webp: Craft brewery (still)
+- `refs/bada-shanren--scene.webp` https://byeskills.com/design/stimuli/img/bada-shanren--scene.webp: Bada Shanren (scene)
+- `refs/memphis--scene.webp` https://byeskills.com/design/stimuli/img/memphis--scene.webp: Memphis (scene)
+- `refs/stick-figure-comic--still.webp` https://byeskills.com/design/stimuli/img/stick-figure-comic--still.webp: Stick-figure comic (still)
+- `refs/sunday-strip--still.webp` https://byeskills.com/design/stimuli/img/sunday-strip--still.webp: Sunday newspaper strip (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

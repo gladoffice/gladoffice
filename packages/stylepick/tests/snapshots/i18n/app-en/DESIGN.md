@@ -1,20 +1,20 @@
 ---
-name: "Gothic"
-description: "Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, exaggerated."
+name: "Esports"
+description: "Esports, with a little Cybersecurity; From the illustration; Humanist sans; Full bleed layout, medium density; Sharp; overall dark."
 colors:
-  primary: "#B8432F"
-  secondary: "#AF8100"
-  ground: "#F2EDE4"
-  panel: "#E5E0D7"
-  text: "#1E1C1A"
-  text-secondary: "#696765"
+  primary: "#AA7FE6"
+  secondary: "#5C9AE9"
+  ground: "#15121B"
+  panel: "#231F2A"
+  text: "#EDE9F4"
+  text-secondary: "#827F87"
 typography:
   display:
-    fontFamily: "Gloock, serif"
+    fontFamily: "Alegreya Sans, sans-serif"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,27 +37,27 @@ components:
     padding: "16px"
 ---
 
-# Design System: Gothic
+# Design System: Esports
 
 ## Overview
 
-**Creative North Star: "Gothic"**
+**Creative North Star: "Esports"**
 
-Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, exaggerated.
+Esports, with a little Cybersecurity; From the illustration; Humanist sans; Full bleed layout, medium density; Sharp; overall dark.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#B8432F): main accent.
-- **Secondary** (#AF8100): second accent.
-- **Ground** (#F2EDE4) and **Panel** (#E5E0D7): surfaces. **Text** (#1E1C1A), **Secondary text** (#696765).
-- Dark mode: ground #1C110E, text #F5E8E5, primary #E86E58.
+- **Primary** (#AA7FE6): main accent.
+- **Secondary** (#5C9AE9): second accent.
+- **Ground** (#15121B) and **Panel** (#231F2A): surfaces. **Text** (#EDE9F4), **Secondary text** (#827F87).
+- Dark mode: ground #15121B, text #EDE9F4, primary #AA7FE6.
 
 ## Typography
 
-**Display Font:** Gloock
-**Body Font:** Newsreader
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
@@ -68,11 +68,11 @@ Layout bleed, density medium. Dials: variance 6, density 5, energy 5. Spacing 4,
 
 ## Elevation & Depth
 
-Shadow: `2px 2px 0 var(--bd-ink)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 0 (controls 0); border 2px solid var(--bd-ink).
+Radius 0 (controls 0); border 1px solid var(--bd-ink).
 
 ## Components
 

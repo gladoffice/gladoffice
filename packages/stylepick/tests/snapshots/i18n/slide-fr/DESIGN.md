@@ -1,25 +1,25 @@
 ---
-name: "Chinese modern woodcut movement"
+name: "Kantha stitch"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#E159BB"
-  secondary: "#8A2470"
-  ground: "#FEF3FA"
-  panel: "#F4E4EE"
-  text: "#24151F"
-  text-secondary: "#73646E"
+  primary: "#003974"
+  secondary: "#402800"
+  ground: "#C78600"
+  panel: "#B37900"
+  text: "#1B150C"
+  text-secondary: "#312B24"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
-    fontSize: "86.1px"
+    fontFamily: "Alegreya Sans, sans-serif"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Literata, serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "4px"
+  control: "4px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Chinese modern woodcut movement
+# Design System: Kantha stitch
 
 ## Overview
 
-**Creative North Star: "Chinese modern woodcut movement"**
+**Creative North Star: "Kantha stitch"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#E159BB): main accent.
-- **Secondary** (#8A2470): second accent.
-- **Ground** (#FEF3FA) and **Panel** (#F4E4EE): surfaces. **Text** (#24151F), **Secondary text** (#73646E).
-- Dark mode: ground #1A1017, text #F3E7EE, primary #E45CBE.
+- **Primary** (#003974): main accent.
+- **Secondary** (#402800): second accent.
+- **Ground** (#C78600) and **Panel** (#B37900): surfaces. **Text** (#1B150C), **Secondary text** (#312B24).
+- Dark mode: ground #19130A, text #F1EAE0, primary #669BDE.
 
 ## Typography
 
-**Display Font:** Newsreader
-**Body Font:** Literata
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 4, density 6, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 4px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 4px.
 
 ## Do's and Don'ts
 

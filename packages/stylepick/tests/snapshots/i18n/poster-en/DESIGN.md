@@ -1,13 +1,13 @@
 ---
 name: "Wu school"
-description: "Wu school, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained."
+description: "Wu school, with a little Mingei folk craft; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained."
 colors:
-  primary: "#6B3E26"
-  secondary: "#B97B3A"
-  ground: "#F3ECE6"
-  panel: "#D7C1AF"
-  text: "#24170F"
-  text-secondary: "#70635B"
+  primary: "#6E8CA8"
+  secondary: "#E3C25A"
+  ground: "#2A2F36"
+  panel: "#444C57"
+  text: "#EDF0F3"
+  text-secondary: "#9A9D9F"
 typography:
   display:
     fontFamily: "Newsreader, serif"
@@ -43,16 +43,16 @@ components:
 
 **Creative North Star: "Wu school"**
 
-Wu school, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
+Wu school, with a little Mingei folk craft; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#6B3E26): main accent.
-- **Secondary** (#B97B3A): second accent.
-- **Ground** (#F3ECE6) and **Panel** (#D7C1AF): surfaces. **Text** (#24170F), **Secondary text** (#70635B).
-- Dark mode: ground #1B110C, text #F4E8E3, primary #BE8B71.
+- **Primary** (#6E8CA8): main accent.
+- **Secondary** (#E3C25A): second accent.
+- **Ground** (#2A2F36) and **Panel** (#444C57): surfaces. **Text** (#EDF0F3), **Secondary text** (#9A9D9F).
+- Dark mode: ground #2A2F36, text #EDF0F3, primary #6E8CA8.
 
 ## Typography
 

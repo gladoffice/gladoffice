@@ -3288,6 +3288,21 @@
       ],
       "extra": []
     },
+    "dark-tech": {
+      "tr": [
+        "tmavý technologický styl",
+        "technologický styl v tmavém režimu",
+        "téměř černé pozadí",
+        "bílé písmo na černé",
+        "tenké zářící čáry",
+        "zářící orbity",
+        "jemný tmavý přechod",
+        "ukazatele v rozhraní produktu",
+        "stránka AI produktu",
+        "tmavý motiv SaaS"
+      ],
+      "extra": []
+    },
     "de-stijl": {
       "tr": [
         "De Stijl",
@@ -3663,6 +3678,21 @@
         "malé ofsetové tisky",
         "textura levného papíru",
         "sbírání zápalkových nálepek"
+      ],
+      "extra": []
+    },
+    "editorial": {
+      "tr": [
+        "redakční design",
+        "časopisecký styl",
+        "časopisecké rozvržení",
+        "velký patkový titulek",
+        "titulek v kurzívě",
+        "sloupcová mřížka",
+        "velkorysé volné plochy",
+        "příběh vyprávěný fotografiemi",
+        "popisky obrázků",
+        "střídmá barevná paleta"
       ],
       "extra": []
     },
@@ -5479,6 +5509,21 @@
         "matná černá a bílá",
         "rezavě červená a okrová barva",
         "modelované nástěnné panely"
+      ],
+      "extra": []
+    },
+    "immersive-3d": {
+      "tr": [
+        "imerzivní 3D",
+        "imerzivní 3D scéna",
+        "render levitujícího ostrova",
+        "levitující architektura",
+        "atmosférický 3D render",
+        "volumetrické světlo",
+        "filmové obrysové světlo",
+        "zářící akcenty",
+        "hloubkový opar",
+        "3D svět ve vesmíru"
       ],
       "extra": []
     },

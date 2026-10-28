@@ -2,40 +2,42 @@
 
 ## 方向
 
-以医疗器械为主，可以带一点CAD视图渲染；单墨；人文无衬线；图像主导版式、中密度；像素；整体老成、人造。
+以美发与美甲为主，可以带一点在线教育；单色大面积；复古展示；左右分栏版式、中密度；胶囊；整体光明、甜美。
 
 以上风格由用户亲自选定，不要另选视觉世界，也不要用自己的偏好改写。
 
 ## 气质
 
-- **老成**（-1.75）：有分寸的光和讲究的配色：深沉的色调、低饱和的点缀，没有糖果般的亮色。阴影和质感含蓄、做工好。古典的比例、稳定的节奏、安静的自信。细节经得起第二眼。优先经典字体和稳定的间距，而不是新奇。
-- **人造**（+1.42）：受控的光：影棚光、屏幕光或霓虹。表面光滑、有涂层或印刷，颜色可以是合成的、饱和的。材质允许的地方可以有反射和光泽。网格、重复和精确对齐。形是几何的，边缘利落；图案干净地重复。用干净的对齐和统一的间距，让制造感显出来。
+- **光明**（+1.5）：大部分画面是亮的：浅底、日光、从不深重的柔和阴影。颜色保持清爽而不沉重。阴影偏向底色的色相，而不是灰色。主体周围留足空间。区分元素靠颜色和间距，而不是深色框和粗线。页面虽浅，文字对比仍要足。
+- **甜美**（-1.17）：柔和温暖的光和温柔的颜色：粉、奶油、粉彩和清淡的花色。高光柔润如奶油，而不是锐利。圆润、精巧的形，小花或丝带之类的装饰要用得小心。装饰要小、要偶尔出现，才显得可爱。
 
 ## 图像与插画
 
 图像必须使用所选风格的媒介和画法。只有风格本身是摄影时才用照片；不要因为是商业项目就转向写实、职业感的图像。
 
-### 医疗器械
+### 美发与美甲
 
-**做法。**主角是器械本身：白底或浅灰底的棚拍渲染或照片，光线均匀，配爆炸图和剖面图讲清原理。配色是蓝灰加白，再加一种信号色，常用蓝绿或橙，只留给指示灯和行动按钮。字体用中性无衬线，规格表清楚，网格严格，产品四周留足空白。
+**做法。**浅色底配腮红粉、裸色或淡紫，正文用暖调深色。店名用现代衬线或随性的手写体，价目用干净的无衬线。近距离拍手艺：发丝质感、颜色、从背后看的发型、衬着布料或石头的指甲，还有带镜子和绿植的店内。服务和价格排成清楚的价目表，预约一点即达。
 
-**作为点缀时。**只借浅灰底上的产品爆炸图。
+**作为点缀时。**只借腮红粉配一张质感特写。
 
-**避免。**发蓝光的全息人体、当装饰的双螺旋、戴口罩的外科医生、每个标题下的心电图线。
+**避免。**剪刀梳子图标、飘逸的长发剪影、粉色亮片、强闪光的前后对比九宫格、挤满几十款的美甲拼贴。
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`Medical-device visual style showing {subject}: precise studio product render on a pale grey sweep, soft even lighting, matte polymer and brushed steel, blue-grey palette with one teal signal colour, clean technical composition. No text, no logos, no blood, no surgical scenes, no faces.`
+`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
 
-### 点缀风格：CAD视图渲染
+### 点缀风格：在线教育
 
-从点缀风格只借用这些：只借带深色棱线的灰色实体着色。
+从点缀风格只借用这些：只借绿色进度条配一个清楚的下一步按钮。
 
 不要用 SVG 画插图，改用所选风格的位图图像。
 
 ## 配色
 
-**单墨。**一切都用一种墨印在选定的纸上：实墨用于标题和关键形状，网点淡色用于面板和插图。纸色始终露出。墨色太浅不适合正文时，正文改用炭黑，墨只用于展示文字、形状和图片。避免：第二种墨、整页铺满盖住纸色、看起来不像印刷的数码渐变。
+**单色大面积。**决定颜色住在哪里，比如主视觉带、侧栏或整整一节，把那块区域实实在在地涂成主色。其余一切保持中性、安静。彩色区域上的文字用同一色相的深色或浅色，不用通用的灰或黑。避免：把颜色薄薄地撒成到处的小点缀、在色块上做渐变、另一种颜色的色块来抢。
+
+**荧光。**荧光色用于发光的点缀、边缘和小高光，最好在深色底上，才会亮起来。限一两种色相，只占很小的面积。它读起来带电、属于夜晚。避免：荧光色正文、大面积荧光背景让眼睛疲劳、白底上的荧光。
 
 默认模式：浅色。两套都要做。
 
@@ -43,88 +45,75 @@
 
 | 角色 | HEX | OKLCH | 用途 |
 | --- | --- | --- | --- |
-| 底色 | `#F5F1E8` | `oklch(0.959 0.013 87)` | 60% |
-| 面板 | `#E8E4DB` | `oklch(0.92 0.013 87)` | 20% |
-| 正文 | `#2058D4` | `oklch(0.504 0.2 263)` | — |
-| 次要文字 | `#3765C6` | `oklch(0.528 0.16 263)` | — |
-| 主色 | `#2058D4` | `oklch(0.504 0.2 263)` | 10% |
-| 副色 | `#011A5B` | `oklch(0.254 0.12 263)` | 5% |
+| 底色 | `#F7F7F7` | `oklch(0.976 0 0)` | 60% |
+| 面板 | `#E9E9E9` | `oklch(0.934 0 0)` | 20% |
+| 正文 | `#1B1B1B` | `oklch(0.222 0 0)` | — |
+| 次要文字 | `#6A6A6A` | `oklch(0.524 0 0)` | — |
+| 主色 | `#D2763F` | `oklch(0.658 0.134 50)` | 10% |
+| 副色 | `#A96339` | `oklch(0.57 0.107 50)` | 5% |
 
 ### 深色
 
 | 角色 | HEX | OKLCH | 用途 |
 | --- | --- | --- | --- |
-| 底色 | `#0F141D` | `oklch(0.191 0.02 262)` | 60% |
-| 面板 | `#1D222B` | `oklch(0.251 0.019 262)` | 20% |
-| 正文 | `#E6EBF6` | `oklch(0.939 0.016 266)` | — |
-| 次要文字 | `#7D8189` | `oklch(0.602 0.013 264)` | — |
-| 主色 | `#5F94FF` | `oklch(0.68 0.168 263)` | 10% |
-| 副色 | `#7097E2` | `oklch(0.68 0.12 263)` | 5% |
+| 底色 | `#1B110C` | `oklch(0.189 0.02 48)` | 60% |
+| 面板 | `#2A1F19` | `oklch(0.251 0.02 50)` | 20% |
+| 正文 | `#F4E9E2` | `oklch(0.941 0.015 55)` | — |
+| 次要文字 | `#877F7A` | `oklch(0.602 0.012 54)` | — |
+| 主色 | `#D97D46` | `oklch(0.68 0.134 50)` | 10% |
+| 副色 | `#CD845A` | `oklch(0.68 0.107 50)` | 5% |
 
 | 组合 | 浅色 | 深色 |
 | --- | ---: | ---: |
-| ink / ground | 5.47 | 15.45 |
-| ink / panel | 4.86 | 13.36 |
-| ink2 / ground | 4.85 | 4.72 |
-| accent / ground | 5.47 | 6.30 |
-| accent2 / ground | 14.33 | 6.34 |
-
-墨的职责：主墨承担插图和标题，副墨只用于日期、标注或一个被选中的物件。始终露出纸色，叠印处用 multiply。
-
-```html
-<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
-  <feColorMatrix type="saturate" values="0"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.125 0.961"/>
-    <feFuncG type="table" tableValues="0.345 0.945"/>
-    <feFuncB type="table" tableValues="0.831 0.910"/>
-  </feComponentTransfer>
-</filter></svg>
-```
+| ink / ground | 16.08 | 15.55 |
+| ink / panel | 14.19 | 13.45 |
+| ink2 / ground | 5.05 | 4.72 |
+| accent / ground | 3.06 | 6.16 |
+| accent2 / ground | 4.33 | 6.22 |
 
 ### 状态色
 
-- 成功: `#267D2F` / `#419547`
-- 警告: `#956300` / `#AC7300`
-- 错误: `#B54A46` / `#C95C57`
-- 信息: `#166FB9` / `#3284D0`
+- 成功: `#298032` / `#61B565`
+- 警告: `#986600` / `#D0901E`
+- 错误: `#B94D49` / `#E97871`
+- 信息: `#1F74C0` / `#53A3F2`
 
 ### 图表配色
 
-- 分类: `#3161C9` `#D67CE1` `#B63137` `#D19A00` `#0B8010` `#00BAC6`
-- 顺序: `#DDE8FD` `#B6C8E9` `#91A8D5` `#6C89C0` `#496AAB` `#274B96` `#052B80`
-- 发散: `#0F3CA1` `#396BD3` `#83A4E5` `#E4E8EF` `#C49F55` `#916A00` `#5D4300`
+- 分类: `#A44C09` `#ABAB38` `#007C5F` `#26B3E8` `#6958B0` `#E27FB1`
+- 顺序: `#FAE3D7` `#E3BFAB` `#CD9B81` `#B57957` `#9E562B` `#7F3800` `#582400`
+- 发散: `#733200` `#AE5519` `#CE9677` `#EEE6E2` `#6DAFCD` `#007CA4` `#004F6A`
 
 色弱检查：相邻的分类色在红色盲、绿色盲、蓝色盲模拟下都能区分。
 
 ## 字体
 
-**人文无衬线。**标题用Alegreya Sans，正文用Source Sans 3，中文用思源黑体。小字号也读得自然，友好而不幼稚。标题用中等字重，行长保持舒适。避免：窄体或极端字重、长文全大写、再配另一款人文字体。
+**复古展示。**Shrikhand用于短而有力的标题，正文用Hanken Grotesk，中文展示用站酷庆科黄油体。复古字体个性很强，所以每个画面只用在一两个标题上，其余交给中性无衬线。避免：长标题或段落用复古展示字、几款复古字体同时用、把字形扭曲变形。
 
-- 展示: Alegreya Sans
-- 正文: Source Sans 3
-- 中文搭配: Source Han Sans SC Medium / Source Han Sans SC
+- 展示: Shrikhand
+- 正文: Hanken Grotesk
+- 中文搭配: ZCOOL QingKe HuangYou / Source Han Sans SC
 - 只用于代码和数据: JetBrains Mono / Sarasa Mono SC
 
-可以在一个辅助角色上带一点几何无衬线。
+可以在一个辅助角色上带一点像素。
 
-字号阶梯（基准 16 px，比例 1.333）：
+字号阶梯（基准 16 px，比例 1.433）：
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.2 · base 16 · lg 22.9 · xl 32.9 · 2xl 47.1 · 3xl 67.5 · 4xl 96.7
 
 ## 版式与间距
 
-**图像主导。**用大幅图片或几件作品的网格开场，把文字收成角落里或图下一小组对齐好的文字。说明文字要短。这种版式适合作品集、视觉强的产品和展示。避免：小到读不清的文字、太多同样大的图、装饰和图片抢戏。
+**左右分栏。**把画面分成两栏，一侧文字一侧图片，对齐同一条基线或顶线。各节之间可以左右交替，但不连续超过两次。手机上两栏堆叠，图片始终在前或始终在后。避免：没有主次的五五开、连续三节都是分栏、图片被挤进窄栏。
 
 **中。**用基准间距阶梯，列表约五项，标题字号差清楚但不极端。相关的东西紧紧编组，组与组之间留足距离。这种密度适合大多数产品和内容页面。避免：处处同样的间距让层级变平、突然冒出很紧的一节。
 
-调节项：变化度 6/10，密度 5/10，能量 5/10。直接用这些值，不要重新推断。
+调节项：变化度 4/10，密度 5/10，能量 8/10。直接用这些值，不要重新推断。
 
 间距阶梯（px）： 4 8 12 16 24 32 48 64
 
 ## 组件与材质
 
-**像素。**用clip-path切出阶梯状的角，2 px边框，加2 px的像素硬投影。尺寸保持在像素网格上，边缘才清楚。配像素展示字和有限的色板。避免：圆滑的圆角、模糊的阴影、打破网格的尺寸。
+**胶囊。**按钮、输入框和标签全圆，卡片约20 px圆角。阴影轻。观感友好、现代、亲切，配圆润字体和明亮颜色很合适。输入框和按钮用同样的胶囊圆角，表单才像一家，焦点环也跟着圆。避免：大容器做成胶囊形、胶囊旁边放直角元素、粗边框。
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -133,18 +122,18 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 动效
 
-**稳。**元素以约12 px的短距离上移加淡入出现，时长320毫秒，用cubic-bezier(0.22, 1, 0.36, 1)。列表稍作错开，每项40到60毫秒。效果精致而稳定。避免：长时间错开、移动距离太大、滚动时每个元素都做动画。
+**弹。**元素和按下的按钮带一点弹簧般的过冲稳定下来，从0.96缩放到1，约450毫秒。过冲要含蓄。感觉活泼、好玩，但不混乱。弹簧只用于入场和按下；悬停保持简单。避免：大幅弹跳、晃动的文字、每次悬停都弹。
 
-- duration: 320ms
-- easing: `cubic-bezier(0.22, 1, 0.36, 1)`
-- enter: opacity, translateY(12px)
+- duration: 450ms
+- easing: `cubic-bezier(0.34, 1.56, 0.64, 1)`
+- enter: opacity, scale(0.96)
 
 开启减少动态效果时只保留透明度变化；招牌元素改为设计过的静态画面。
 
 ## 文案口吻
 
-- 沉着、有见识。完整的句子、准确的用词，不用奶声奶气的话或流行语。
-- 精确、现代。用具体的名词，确实成立时用数字，不要乡土式的温情。
+- 温暖、平实、亲切。短句、节奏轻松；友好，但不要处处感叹号。
+- 温暖亲切。温和的幽默、柔软的形容词，不用讽刺。
 
 ## 通用底线
 
@@ -230,6 +219,7 @@ button, input { border-radius: var(--bd-radius-control); }
 - 旋转成竖排的侧边文字和装饰性词语条
 - 叠在图片上的胶囊标签，以及装饰性的虚假摄影署名
 - 一排内部没有内容的彩色色块
+- 零模糊、带偏移的硬投影
 - 卡片或提示框一侧的粗彩色竖条
 - 用emoji或Unicode字形代替图标
 - 卡片套卡片
@@ -247,7 +237,6 @@ button, input { border-radius: var(--bd-radius-control); }
 - 用基本形状拼成的剪贴画冒充插图
 - 用渐变、色块或图标方块代替图像
 - 优先不对称；居中只用于宣言、邀请、证书
-- 饱和度控制在约80% 以下
 - 每个画面只有一个主导动作
 
 无论什么风格都不做：
@@ -260,10 +249,10 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 参考图
 
-- `refs/cad-render--scene.webp` https://byeskills.com/design/stimuli/img/cad-render--scene.webp: CAD视图渲染 (scene)
-- `refs/soviet-mosaic--scene.webp` https://byeskills.com/design/stimuli/img/soviet-mosaic--scene.webp: 苏联现代主义马赛克 (scene)
-- `refs/hard-scifi--still.webp` https://byeskills.com/design/stimuli/img/hard-scifi--still.webp: 硬科幻 (still)
-- `refs/german-modern--still.webp` https://byeskills.com/design/stimuli/img/german-modern--still.webp: 德国现代功能主义 (still)
+- `refs/holographic--scene.webp` https://byeskills.com/design/stimuli/img/holographic--scene.webp: 镭射幻彩 (scene)
+- `refs/delft--scene.webp` https://byeskills.com/design/stimuli/img/delft--scene.webp: 代尔夫特蓝陶 (scene)
+- `refs/lit-utopia--still.webp` https://byeskills.com/design/stimuli/img/lit-utopia--still.webp: 乌托邦 (still)
+- `refs/prof-online-learning--still.webp` https://byeskills.com/design/stimuli/img/prof-online-learning--still.webp: 在线教育 (still)
 
 参考图只用于理解画法、质感和用色，不要照搬其中的题材（茶壶、小屋等）。
 

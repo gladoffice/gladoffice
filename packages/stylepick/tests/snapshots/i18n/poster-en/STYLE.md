@@ -2,17 +2,17 @@
 
 ## Direction
 
-Wu school, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
+Wu school, with a little Mingei folk craft; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
 - **Nostalgic** (-1.92): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Restrained** (-1.42): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
-- **Light** (+1.33): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Mature** (-1.33): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Natural** (-1.08): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Restrained** (-1.5): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
+- **Mature** (-1.5): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Natural** (-1.17): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Light** (+1): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
 
 ## Imagery and illustration
 
@@ -30,9 +30,9 @@ Image prompt template (replace {subject}):
 
 `Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
 
-### Accent style: American luminism
+### Accent style: Mingei folk craft
 
-Borrow only this from the accent style: Borrow only a wide band of glowing pale-gold sky above a flat horizon.
+Borrow only this from the accent style: Borrow only an indigo stencil pattern or a runny brown glaze edge.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -40,50 +40,50 @@ Do not draw illustrations in SVG; use raster images in the chosen style.
 
 **Curated palette.** Use the palette exactly as given: ground, panel, text, main accent and second accent. Do not add colours; derive extra tints only from these five. The palette was chosen by the user, so its character, even if quiet or loud, is intentional. Avoid: Swapping roles casually, adding a sixth colour for convenience, softening a bold palette to look tasteful.
 
-Default mode: light. Ship both sets.
+Default mode: dark. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F3ECE6` | `oklch(0.947 0.011 63)` | 60% |
-| Panel | `#D7C1AF` | `oklch(0.825 0.035 62)` | 20% |
-| Text | `#24170F` | `oklch(0.219 0.026 53)` | — |
-| Secondary text | `#70635B` | `oklch(0.51 0.021 54)` | — |
-| Accent | `#6B3E26` | `oklch(0.413 0.073 48)` | 10% |
-| Second accent | `#B97B3A` | `oklch(0.635 0.112 64)` | 5% |
+| Ground | `#F1F6FA` | `oklch(0.971 0.008 242)` | 60% |
+| Panel | `#E2E9F0` | `oklch(0.931 0.012 248)` | 20% |
+| Text | `#131C23` | `oklch(0.221 0.019 242)` | — |
+| Secondary text | `#626A71` | `oklch(0.52 0.015 244)` | — |
+| Accent | `#6E8CA8` | `oklch(0.628 0.054 247)` | 10% |
+| Second accent | `#A9890F` | `oklch(0.642 0.128 92)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#1B110C` | `oklch(0.189 0.02 48)` | 60% |
-| Panel | `#2A1F19` | `oklch(0.251 0.02 50)` | 20% |
-| Text | `#F4E8E3` | `oklch(0.939 0.015 44)` | — |
-| Secondary text | `#877F7B` | `oklch(0.602 0.011 49)` | — |
-| Accent | `#BE8B71` | `oklch(0.68 0.073 48)` | 10% |
-| Second accent | `#C88948` | `oklch(0.681 0.112 65)` | 5% |
+| Ground | `#2A2F36` | `oklch(0.303 0.014 257)` | 60% |
+| Panel | `#444C57` | `oklch(0.414 0.021 256)` | 20% |
+| Text | `#EDF0F3` | `oklch(0.954 0.005 248)` | — |
+| Secondary text | `#9A9D9F` | `oklch(0.694 0.005 237)` | — |
+| Accent | `#6E8CA8` | `oklch(0.628 0.054 247)` | 10% |
+| Second accent | `#E3C25A` | `oklch(0.823 0.128 92)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.90 | 15.46 |
-| ink / panel | 10.08 | 13.37 |
-| ink2 / ground | 4.95 | 4.73 |
-| accent / ground | 7.66 | 6.29 |
-| accent2 / ground | 3.01 | 6.30 |
+| ink / ground | 15.85 | 11.78 |
+| ink / panel | 14.08 | 7.60 |
+| ink2 / ground | 5.05 | 4.94 |
+| accent / ground | 3.23 | 3.84 |
+| accent2 / ground | 3.08 | 7.78 |
 
 ### Status colours
 
-- Success: `#22792C` / `#419547`
-- Warning: `#916000` / `#AC7300`
-- Error: `#B24743` / `#C95C57`
-- Info: `#116CB6` / `#3284D0`
+- Success: `#298032` / `#54A859`
+- Warning: `#996600` / `#C68B2E`
+- Error: `#B84D49` / `#E5756E`
+- Info: `#1B72BC` / `#499AE8`
 
 ### Chart colours
 
-- Categorical: `#935839` `#AAA965` `#26795F` `#63B0D1` `#66609A` `#CF8DAF`
-- Sequential: `#FAE2D7` `#E4BEAC` `#CD9B82` `#B67858` `#9E562D` `#813700` `#592300`
-- Diverging: `#6E3616` `#9C6141` `#C29B88` `#EEE6E2` `#81ACBF` `#2B7B9B` `#004F68`
+- Categorical: `#3A6D9A` `#B396D1` `#945260` `#CB9A66` `#5B7236` `#5AB7AE`
+- Sequential: `#D9EAFB` `#AECBE7` `#84ACD2` `#5A8EBD` `#2E70A8` `#00538A` `#00385F`
+- Diverging: `#154B75` `#4376A3` `#8AA8C5` `#E3E9EE` `#BC9F81` `#956733` `#673D00`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
@@ -140,9 +140,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 - Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
-- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 - Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 
 ## Baseline rules
 
@@ -261,7 +261,7 @@ Never, whatever the style:
 - `refs/luminism--scene.webp` https://byeskills.com/design/stimuli/img/luminism--scene.webp: American luminism (scene)
 - `refs/isotype--scene.webp` https://byeskills.com/design/stimuli/img/isotype--scene.webp: Isotype (scene)
 - `refs/ceramic-blue--still.webp` https://byeskills.com/design/stimuli/img/ceramic-blue--still.webp: Blue-and-white porcelain (still)
-- `refs/sicilian-cart--still.webp` https://byeskills.com/design/stimuli/img/sicilian-cart--still.webp: Sicilian cart painting (still)
+- `refs/steampunk--still.webp` https://byeskills.com/design/stimuli/img/steampunk--still.webp: Steampunk (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

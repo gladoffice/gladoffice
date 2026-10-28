@@ -3284,6 +3284,21 @@
       ],
       "extra": []
     },
+    "dark-tech": {
+      "tr": [
+        "donker techdesign",
+        "techdesign in donkere modus",
+        "bijna zwarte achtergrond",
+        "witte tekst op zwart",
+        "dunne lichtgevende lijnen",
+        "lichtgevende banen",
+        "subtiel donker kleurverloop",
+        "cijfers in de productinterface",
+        "AI-productpagina",
+        "donker SaaS-thema"
+      ],
+      "extra": []
+    },
     "de-stijl": {
       "tr": [
         "De Stijl",
@@ -3659,6 +3674,21 @@
         "kleine offsetdrukken",
         "goedkope papiertextuur",
         "luciferetiketten verzamelen"
+      ],
+      "extra": []
+    },
+    "editorial": {
+      "tr": [
+        "redactionele vormgeving",
+        "tijdschriftstijl",
+        "tijdschriftopmaak",
+        "grote kop in schreefletters",
+        "cursieve kop",
+        "kolommenraster",
+        "veel witruimte",
+        "verhaal gedragen door foto’s",
+        "bijschriften bij afbeeldingen",
+        "ingetogen kleurenpalet"
       ],
       "extra": []
     },
@@ -5473,6 +5503,21 @@
         "mat zwart en wit",
         "roestrode en okerkleurige verf",
         "gevormde wandpanelen"
+      ],
+      "extra": []
+    },
+    "immersive-3d": {
+      "tr": [
+        "immersieve 3D",
+        "immersieve 3D-scène",
+        "render van een zwevend eiland",
+        "zwevende architectuur",
+        "sfeervolle 3D-render",
+        "volumetrisch licht",
+        "filmisch randlicht",
+        "gloeiende accenten",
+        "dieptenevel",
+        "3D-wereld in de ruimte"
       ],
       "extra": []
     },
