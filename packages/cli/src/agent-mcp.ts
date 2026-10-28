@@ -239,7 +239,13 @@ export function isGladOfficeLauncher(command: string | null, args: string[] = []
   if (command && LAUNCHER_NAMES.has(fileName(command))) return true
   return args.some((a) => {
     const name = fileName(a)
-    return LAUNCHER_NAMES.has(name) || name === 'gladoffice.cjs' || /^gladoffice@/.test(name)
+    return (
+      LAUNCHER_NAMES.has(name) ||
+      name === 'gladoffice.mjs' ||
+      // the entry before the split (docs/spec/agent-connector.md#startup)
+      name === 'gladoffice.cjs' ||
+      /^gladoffice@/.test(name)
+    )
   })
 }
 

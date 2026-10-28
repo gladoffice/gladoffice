@@ -15,7 +15,7 @@ import { assertAllowed } from '../fs'
 import { CliError, EXIT, toJsonError, type JsonError } from '../result'
 import { runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
-import { LAYOUT_VARIANTS } from '@gladoffice/pipelines/slides'
+import { LAYOUT_VARIANTS } from '../../../pipelines/src/slides/outline'
 
 /** the layout ids each page type takes, for the outline description (the check lists them too) */
 const LAYOUTS = Object.entries(LAYOUT_VARIANTS)

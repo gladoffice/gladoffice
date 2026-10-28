@@ -48,6 +48,7 @@ import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { xlsxWasmPath } from '../resources'
+import type { ReadWhere } from '../commands/sheet'
 
 export type Scalar = string | number | boolean | null
 
@@ -305,8 +306,6 @@ export type FillEcho =
         stops: { position: number; color: StyleColorEcho }[]
       }
     }
-export type ReadWhere = 'formula' | 'error' | 'empty' | 'number' | 'text'
-export const READ_WHERE: readonly ReadWhere[] = ['formula', 'error', 'empty', 'number', 'text']
 
 const ERROR_VALUE = /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!|SPILL!|CALC!|GETTING_DATA)$/
 

@@ -107,10 +107,6 @@ export async function pdfInfo(bytes: Uint8Array, password?: string): Promise<Pdf
   }
 }
 
-/** Default per-page preview: a dense text page is 3-4k characters, so 20 pages stay under 80k. */
-export const PDF_PAGE_PREVIEW_CHARS = 4000
-export const PDF_DEFAULT_PAGES = 20
-
 export interface PdfPageText {
   page: number
   width_pt: number

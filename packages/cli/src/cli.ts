@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flagBool, parseArgs } from './args'
@@ -258,7 +258,17 @@ export function main(argv: readonly string[]): void {
   })
 }
 
-// `node dist/gladoffice.cjs …` runs the bundle directly
-if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
-  main(process.argv.slice(2))
+// build.mjs computes dist/mcp-schemas.json with the built entry
+export { computeTypedSchemas } from './mcp/op-schemas'
+
+// `node dist/gladoffice.mjs …` runs the entry directly; bin/gladoffice imports it and calls
+// main. This code may sit in a chunk beside the entry, so the entry is named by its file.
+if (process.argv[1] && isEntry(process.argv[1])) main(process.argv.slice(2))
+
+function isEntry(script: string): boolean {
+  try {
+    return realpathSync(script) === fileURLToPath(new URL('gladoffice.mjs', import.meta.url))
+  } catch {
+    return false
+  }
 }

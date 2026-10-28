@@ -1,7 +1,15 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { assertPackageWithinLimits, readZipDirectory, MAX_COMPRESSION_RATIO } from '../src/limits'
+import { DOCX_ZIP_LIMITS } from '@gladoffice/docx-engine'
+import { PPTX_ZIP_LIMITS } from '@gladoffice/pptx-engine'
+import { XLSX_ZIP_LIMITS } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import {
+  assertPackageWithinLimits,
+  PACKAGE_LIMITS,
+  readZipDirectory,
+  MAX_COMPRESSION_RATIO,
+} from '../src/limits'
 import { run, tempDir } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
@@ -220,5 +228,17 @@ describe('package limits', () => {
     expect(r.status).toBe('ok')
     const { entries } = readZipDirectory(path)!
     expect(entries.some((e) => e.name === 'word/document.xml')).toBe(true)
+  })
+})
+
+// the entry chunk checks packages without loading an engine (docs/spec/agent-connector.md#startup)
+describe('package limits', () => {
+  it("the CLI's package limits are the engines' own", () => {
+    expect(PACKAGE_LIMITS.docx).toEqual(DOCX_ZIP_LIMITS)
+    expect(PACKAGE_LIMITS.pptx).toEqual(PPTX_ZIP_LIMITS)
+    expect(PACKAGE_LIMITS.xlsx).toEqual({
+      ...XLSX_ZIP_LIMITS,
+      maxPartBytes: XLSX_ZIP_LIMITS.maxTotalBytes,
+    })
   })
 })

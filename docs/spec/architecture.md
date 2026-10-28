@@ -812,8 +812,17 @@ and transitions GladOffice has`.
   - Word, Excel and PowerPoint appear only as URL aliases, to signal compatibility; the
     interface and page titles never show those names.
 
-- **The `gladoffice` npm package** (`packages/cli`) is one esbuild bundle with the
-  workspace engines inside it; its `dependencies` list only what the bundle leaves
+- **The `gladoffice` npm package** (`packages/cli`) is one esbuild build with the
+  workspace engines inside it, split into ES module chunks: a small entry
+  (`dist/gladoffice.mjs`, started by `bin/gladoffice`) holds the argument parser, the
+  command list with every command's options, `bridge-host`, `live`, `mcp install` and
+  `skill`, and loads the MCP server (SDK and tool list) only for `mcp`; each other
+  command loads its engines (docx, xlsx and its WASM, pptx, PDFium, pdf2docx, design,
+  music, Markdown and jsdom, diagrams) as chunks on first use. The MCP tools' typed op
+  schemas are computed from the engines' op catalogs at build time
+  (`dist/mcp-schemas.json`), so `tools/list` needs no engine either
+  ([agent-connector.md](agent-connector.md#startup)). Its `dependencies` list only what
+  the bundle leaves
   external (`jsdom`), never a workspace package, which is private and not on npm
   (`packages/cli/tests/package-manifest.test.ts`: `declares only the runtime
 dependencies the bundle leaves external`).

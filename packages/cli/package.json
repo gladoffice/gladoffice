@@ -29,6 +29,7 @@
   "files": [
     "bin",
     "dist",
+    "!dist/build-meta.json",
     "README.md"
   ],
   "scripts": {

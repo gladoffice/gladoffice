@@ -339,7 +339,11 @@ cd packages/cli && bun pm pack --dry-run
 `build.mjs` bundles the CLI and every workspace engine it uses
 (`docx-engine`, `pptx-engine`, `pptx-ops`, `xlsx-gateway`, `pdf2docx`,
 `pipelines`, the docs editor's Tiptap modules, the artboard document model)
-into `dist/gladoffice.cjs` and copies the runtime assets beside it: `pdfium.wasm`,
+into ES module chunks in `dist/` and copies the runtime assets beside them. The entry
+`dist/gladoffice.mjs` starts `--version`, `bridge-host`, `live`, `skill` and the MCP server's
+tool list without loading an engine; every other command loads its engine chunks on first
+use, and `dist/mcp-schemas.json` holds the MCP tools' op schemas computed at build time.
+The assets are `pdfium.wasm`,
 the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`, the skill, the design
 validator's catalog (`design-catalog.json`), the licenses and
 `THIRD-PARTY-LICENSES.txt`. jsdom (needed for Word and Markdown) is the only

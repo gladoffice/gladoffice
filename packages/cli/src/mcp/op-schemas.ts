@@ -6,9 +6,9 @@ import {
   schemaOpsArray,
   shortDescription,
 } from '../../../platform/src/op-catalog'
-import { WRITE_CONTENT_INPUT } from '../../../artboard/src/agent/content'
-import { loadCatalog } from '../commands/guide'
+import { readFileSync } from 'node:fs'
 import type { JsonSchema } from '../op-catalog'
+import { mcpSchemasPath } from '../resources'
 
 /**
  * The typed parameter schemas of the MCP tools. Every client loads every tool schema into
@@ -83,8 +83,23 @@ export type TypedKey =
 
 export type TypedSchemas = Record<TypedKey, JsonSchema>
 
-/** Every typed parameter schema the tool table refers to; the catalogs load once per process. */
+/**
+ * Every typed parameter schema the tool table refers to. The built package reads them from
+ * dist/mcp-schemas.json, written by build.mjs, so the MCP server lists its tools without
+ * loading an engine (docs/spec/agent-connector.md#startup); the sources compute them.
+ */
 export async function loadTypedSchemas(): Promise<TypedSchemas> {
+  const built = mcpSchemasPath()
+  if (built) return JSON.parse(readFileSync(built, 'utf8')) as TypedSchemas
+  return computeTypedSchemas()
+}
+
+/** The typed schemas from the engines' op catalogs (build.mjs writes them to dist/mcp-schemas.json). */
+export async function computeTypedSchemas(): Promise<TypedSchemas> {
+  const [{ loadCatalog }, { WRITE_CONTENT_INPUT }] = await Promise.all([
+    import('../commands/guide-run'),
+    import('../../../artboard/src/agent/content'),
+  ])
   const [docs, sheets, slides, design, text, music] = await Promise.all(
     (['docs', 'sheets', 'slides', 'design', 'text', 'music'] as const).map(loadCatalog),
   )
