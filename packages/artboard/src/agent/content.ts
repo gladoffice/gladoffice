@@ -13,7 +13,7 @@ import {
   type ElementRole,
   type PageRole,
 } from '../roles'
-import type { ArtboardDocument, DocKind, Page, TextElement } from '../types'
+import type { ArtboardDocument, DocKind, GroupElement, Page, TextElement } from '../types'
 import { createPage, createText } from '../utils/factory'
 import { fitScriptFonts } from './script-fonts'
 
@@ -386,6 +386,14 @@ function repeatChrome(slides: ContentSlide[]): ContentSlide[] {
   }))
 }
 
+let nextGroup = 0
+const groupBase = (tag: string) => ({
+  id: `content-${tag}-${++nextGroup}`,
+  type: 'group' as const,
+  rotation: 0,
+  opacity: 1,
+})
+
 /**
  * The pages as role-carrying text (docs/spec/ai.md, Content as slides): stacked in the
  * order of the fields, list entries in rows (each row one role), so reading order is the
@@ -397,6 +405,7 @@ export function contentDeck(
   roles: (PageRole | undefined)[],
   size: { width: number; height: number },
   kind: DocKind = 'deck',
+  collections: ReadonlySet<number> = new Set(),
 ): Pages {
   const k = Math.min(1, Math.max(0.4, size.width / 1920))
   const margin = Math.round(size.width * 0.06)
@@ -425,17 +434,50 @@ export function contentDeck(
         ...extra,
       })
     }
-    const els: TextElement[] = []
+    const els: (TextElement | GroupElement)[] = []
     const add = (role: ElementRole, value: string | undefined, extra = {}) => {
       if (!value) return
       const el = box(role, value, margin, width, extra)
       els.push(el)
       y += el.height + gap
     }
-    /** one row per role, entries side by side */
+    /** one row per role, entries side by side; or, for a template page with a collection, one item each */
     const rows = (entries: Record<string, string>[], fields: [string, ElementRole][]) => {
       const space = Math.round(32 * k)
       const w = (width - space * (entries.length - 1)) / entries.length
+      if (collections.has(i)) {
+        const items = entries.map((entry, n): GroupElement => {
+          let iy = 0
+          const children = fields.flatMap(([field, role]) => {
+            if (!entry[field]) return []
+            const el = box(role, entry[field]!, 0, w)
+            el.y = iy
+            iy += el.height + gap
+            return [el]
+          })
+          return {
+            ...groupBase(`item-${i}-${n}`),
+            role: 'item',
+            x: n * (w + space),
+            y: 0,
+            width: w,
+            height: Math.max(1, iy - gap),
+            children,
+          }
+        })
+        const height = Math.max(...items.map((it) => it.height))
+        els.push({
+          ...groupBase(`collection-${i}`),
+          role: 'collection',
+          x: margin,
+          y,
+          width,
+          height,
+          children: items,
+        })
+        y += height + gap
+        return
+      }
       for (const [field, role] of fields) {
         const row = entries.flatMap((entry, n) =>
           entry[field] ? [box(role, entry[field]!, margin + n * (w + space), w)] : [],
@@ -491,7 +533,7 @@ export function contentDeck(
 
 /** what `writeContent` reports besides Keeping content's result */
 export interface WriteResult extends KeepResult {
-  /** pages split because their entries outnumbered the template page's slots */
+  /** pages added by splitting pages whose entries outnumbered the template page's slots */
   split: number
   /** texts given a family that draws their script */
   fonts: { from: string; to: string; count: number }[]
@@ -507,9 +549,16 @@ export function splitSlides(
   slides: ContentSlide[],
   roles: (PageRole | undefined)[],
   first: Pick<KeepResult, 'unplaced'>,
-): { slides: ContentSlide[]; roles: (PageRole | undefined)[]; split: number } | null {
+): {
+  slides: ContentSlide[]
+  roles: (PageRole | undefined)[]
+  /** the index of the page each came from */
+  from: number[]
+  split: number
+} | null {
   const out: ContentSlide[] = []
   const outRoles: (PageRole | undefined)[] = []
+  const from: number[] = []
   let split = 0
   slides.forEach((slide, i) => {
     const texts = first.unplaced.filter((u) => u.source === i).flatMap((u) => u.texts)
@@ -542,14 +591,16 @@ export function splitSlides(
               },
         )
         outRoles.push(roles[i])
+        from.push(i)
       }
       split++
       return
     }
     out.push(slide)
     outRoles.push(roles[i])
+    from.push(i)
   })
-  return split && out.length <= MAX_SLIDES ? { slides: out, roles: outRoles, split } : null
+  return split && out.length <= MAX_SLIDES ? { slides: out, roles: outRoles, from, split } : null
 }
 
 /**
@@ -566,16 +617,60 @@ export function writeContent(
   measurer?: LineMeasurer,
   kind: DocKind = 'deck',
 ): WriteResult {
-  const lay = (s: ContentSlide[], r: (PageRole | undefined)[]) =>
-    keepContent(contentDeck(s, r, size, kind), template, {
+  const lay = (s: ContentSlide[], r: (PageRole | undefined)[], c?: ReadonlySet<number>) =>
+    keepContent(contentDeck(s, r, size, kind, c), template, {
       spill: kind !== 'deck',
       reflow: true,
       ...(measurer ? { measurer } : {}),
     })
-  const first = lay(slides, roles)
+  let first = lay(slides, roles)
+  // entries left over may fit the template page's collection (an agenda's items in
+  // repeated item groups): offered as items of a collection, they fill it
+  const listed = new Set(
+    first.unplaced
+      .map((u) => u.source)
+      .filter((i) => LIST_FIELDS.some((f) => ((slides[i]?.[f] as unknown[]) ?? []).length > 1)),
+  )
+  let collections: ReadonlySet<number> = new Set()
+  if (listed.size) {
+    const grouped = lay(slides, roles, listed)
+    // kept where the template page has a collection and fewer texts are left over
+    // (a page without one would only get the entries as one list)
+    const lostOn = (r: Pick<KeepResult, 'unplaced'>, i: number) =>
+      r.unplaced.filter((u) => u.source === i).reduce((n, u) => n + u.texts.length, 0)
+    const kept = new Set(
+      [...listed].filter(
+        (i) => hasCollection(grouped.pages[pageOf(grouped, i)]) && lostOn(grouped, i) < lostOn(first, i),
+      ),
+    )
+    if (kept.size) {
+      first = kept.size === listed.size ? grouped : lay(slides, roles, kept)
+      collections = kept
+    }
+  }
   const again = splitSlides(slides, roles, first)
-  const result = again ? lay(again.slides, again.roles) : first
-  return { ...result, split: again?.split ?? 0, fonts: fitScriptFonts(result.pages) }
+  // continuation pages of a page laid as a collection are collections too
+  const result = again
+    ? lay(
+        again.slides,
+        again.roles,
+        new Set(again.from.flatMap((source, i) => (collections.has(source) ? [i] : []))),
+      )
+    : first
+  const split = again ? again.slides.length - slides.length : 0
+  return { ...result, split, fonts: fitScriptFonts(result.pages) }
+}
+
+
+/** where the page written from slide `i` is: each page is followed by its spill page, if any */
+const pageOf = (r: Pick<KeepResult, 'unplaced'>, i: number) =>
+  i + r.unplaced.filter((u) => u.source < i && typeof u.to === 'number').length
+
+/** the page holds a collection (repeated item groups) */
+function hasCollection(page: Page | undefined): boolean {
+  const walk = (els: Page['elements']): boolean =>
+    els.some((el) => el.type === 'group' && (el.role === 'collection' || walk(el.children)))
+  return !!page && walk(page.elements)
 }
 
 /** the text each page had no slot for, for the model: excerpts and where they went */

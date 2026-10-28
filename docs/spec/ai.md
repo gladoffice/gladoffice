@@ -349,7 +349,13 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     keeps the page role and takes the next entries, as many again. The template page
     choice already prefers a page that holds every entry; splitting comes after it. A
     page none of whose entries found a slot is not split (no template page of that kind
-    holds them), and the document stays within 60 pages.
+    holds them), and the document stays within 60 pages. `split` counts the pages added.
+  - **Collections first.** A page whose entries found no slot as loose texts is laid
+    again with its entries as the items of a collection; where the template page has a
+    collection (an agenda's repeated heading/body items) and fewer texts are left over,
+    that layout is kept, so a three-item agenda fills the agenda page's three items
+    instead of being split over three pages. A template page without a collection keeps
+    the loose layout (its stat slots), so the entries are not run together into one list.
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a
@@ -371,7 +377,7 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     `feat/responsive-web`) will later keep stacks for websites; this rule only places the
     written text once.
   - Acceptance: `write_content splits a page whose entries outnumber the template's
-slots`, `write_content lists the text that found no slot`, `write_content gives
+slots`, `write_content fills a template page's collection with the page's items`, `write_content lists the text that found no slot`, `write_content gives
 Chinese text a font that draws it`, `write_content grows a long body upward under its
 title` (`packages/artboard/src/agent/content.test.ts`).
 - **Tools** (in the artboard agent when the editor has a template library, and in MCP):
