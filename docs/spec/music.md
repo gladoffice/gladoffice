@@ -1640,7 +1640,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
   Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
   rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
-  parameters, mix/master settings and composer metadata are reported as lost; notation is represented by its
+  parameters, mix/master settings, composer metadata and lyrics (per track) are reported as lost; notation is represented by its
   arranged performance. Unrepresentable keys report a drop. An incomplete final
   measure is padded on import unless a meter event establishes its boundary. Export
   emits a redundant meter event after each partial bar, including at the end, so
@@ -1665,7 +1665,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
-- `music MIDI reports format losses and refuses exhausted melodic channels`
+- `music MIDI reports format losses (lyrics too) and refuses exhausted melodic channels`
 - `music MIDI preserves partial triplet beats and completing bars`
 - `music MIDI handles silent files, collapsed notes and missing offs`
 - `music MIDI retains the longer overlap and keeps chord velocities`
@@ -1790,7 +1790,11 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
 - Every track is a voice, in track order, with `%%MIDI program n` (`programForPreset`;
   reported when the program reads back as another preset) or, for a drum preset,
   `%%MIDI channel 10` (reported). Auto tracks are written out as their arranged notes,
-  as MusicXML does (`materialize`), and reported `auto track written out as notes`.
+  as MusicXML does (`materialize`), and reported `auto track written out as notes`. An
+  auto drum track's hits are written at its drum's General MIDI key (kick 36, snare 38,
+  hat 42; `drumKeyForPreset`), so they read back as that drum (its General MIDI sound,
+  `kickDrum`, `snareDrum`, `hiHat`), not as bongos (2026-10-28,
+  MCP test pass).
 - Sections are parts: `P:` in the header is the form, each section starts with `P:<label>`
   (the id upper-cased when it is one letter, else the next free letter; a `T:` line
   keeps a name that differs from the label). A score of one section `score` played
@@ -1843,6 +1847,7 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 - `music ABC picks a tune by X number and reports the others`
 - `music ABC reports what it cannot keep and never invents notes`
 - `music ABC round-trips feature fixtures deep-equal`
+- `music ABC writes auto drum hits at their General MIDI keys so they read back as drums`
 - `music ABC exports the Canon and reads back every note`
 - `music ABC exports the starter and reads back every note`
 - `music ABC exports chord symbols between notes on spacers`
@@ -2731,6 +2736,8 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
 | `convert`              | `convert <file> --to musicxml\|mid\|abc\|gladmusic`                                                                                           | `.gladmusic` → MusicXML (`.musicxml`), MIDI (`.mid`) or ABC (`.abc`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi`, `.abc` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                                        |
 | `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                                                           |
 
+- `info` on a `.gladmusic` gives the `music read` summary (title, tempo, key, meter,
+  sections, bars, tracks, issues), as for the other formats (2026-10-28).
 - `music_apply` advertises its ops by name only (`opNamesArray`), as `design_apply` does; the
   fields are in `guide music <group>` and the resource `gladoffice://guide/music`.
   `GuideDomain` lists `music`.
@@ -2741,7 +2748,8 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   have: `--format ogg` answers `unsupported` with the reason and points to MP3 or WAV.
   FLAC is `music-core`'s encoder (`@gladoffice/music-core/flac`), as in the editor. PDF
   and SVG are the editor's score export (`@gladoffice/music/score-export`) run in the
-  CLI's jsdom: text widths are estimated (no canvas), the Bravura bytes are read from
+  CLI's jsdom: jsdom has no canvas, so music glyphs are measured from Bravura's outlines
+  and words with the Times metrics (Score PDF and image, Command line and MCP), the Bravura bytes are read from
   `dist/bravura.woff2` or the checkout, and the PDF's words are in the standard Times
   faces (not embedded; characters outside WinAnsi are left out), since the CLI does not
   ship the GladOffice fonts. PNG is that SVG drawn at 2× in a local Chrome, Chromium or
@@ -2960,7 +2968,7 @@ Decided by the owner, not built yet:
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
-- `music MIDI reports format losses and refuses exhausted melodic channels`
+- `music MIDI reports format losses (lyrics too) and refuses exhausted melodic channels`
 - `music ABC reads header fields, keys with modes and explicit accidentals`
 - `music ABC reads lengths, broken rhythm, rests, ties, slurs and chords`
 - `music ABC reads triplets and general tuplets and flattens the rest`

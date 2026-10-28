@@ -141,12 +141,12 @@ export const musicCommand: CommandDef = {
     {
       name: 'tempo',
       value: 'list',
-      description: 'search: tempo bands, comma-separated (slow, medium, quick, fast)',
+      description: 'search: tempo bands, comma-separated (slow, medium, fast)',
     },
     {
       name: 'length',
       value: 'list',
-      description: 'search: length bands, comma-separated (short, medium, long)',
+      description: 'search: length bands, comma-separated (short, medium, long, extended)',
     },
     { name: 'loop', description: 'search: only pieces that loop seamlessly' },
     {
@@ -543,7 +543,9 @@ async function search(
     ...(limit ? { limit } : {}),
     ...(sort ? { sort: sort as LibrarySort } : {}),
   }
-  const { total, pieces } = await searchLibrary(ctx.env, flagString(args, 'lang') ?? 'en', request)
+  const lang = flagString(args, 'lang') ?? 'en'
+  const { total, pieces } = await searchLibrary(ctx.env, lang, request)
+  const instead = total ? undefined : await otherValues(ctx, lang, request)
   return {
     summary: pieces.length
       ? [
@@ -553,13 +555,54 @@ async function search(
               `  ${p.id}  "${p.name}" ${p.styleName}, ${p.bpm} BPM, ${p.key}, ${Math.round(p.seconds)} s${p.loop ? ', loop' : ''}: ${p.description}`,
           ),
         ].join('\n')
-      : 'no music matched: try fewer words or filters',
+      : `no music matched: try fewer words or filters${
+          instead && Object.keys(instead).length
+            ? ` (with the rest of the search: ${Object.entries(instead)
+                .map(([facet, values]) => `${facet} ${values.map((v) => v.value).join(', ')}`)
+                .join('; ')})`
+            : ''
+        }`,
     detail: {
       total,
       pieces,
+      ...(instead && Object.keys(instead).length ? { instead } : {}),
       next: 'copy one into a file with `gladoffice music open <id> --out <file.gladmusic>`',
     },
   }
+}
+
+const LIST_FACETS = {
+  mood: 'moods',
+  use: 'uses',
+  instrument: 'instruments',
+  place: 'places',
+} as const
+
+/**
+ * Nothing matched: for each list filter given (mood, use, instrument, place), the values
+ * the pieces matching the rest of the search have, most frequent first, so an agent
+ * learns the vocabulary (docs/spec/music-library.md, Agent tools).
+ */
+async function otherValues(
+  ctx: CommandContext,
+  lang: string,
+  request: Record<string, unknown>,
+): Promise<Record<string, { value: string; pieces: number }[]>> {
+  const instead: Record<string, { value: string; pieces: number }[]> = {}
+  for (const [facet, field] of Object.entries(LIST_FACETS)) {
+    if (!request[facet]) continue
+    const { [facet]: _dropped, limit: _limit, ...rest } = request
+    const { pieces } = await searchLibrary(ctx.env, lang, { ...rest, limit: 10_000 })
+    const counts = new Map<string, number>()
+    for (const piece of pieces)
+      for (const value of piece[field]) counts.set(value, (counts.get(value) ?? 0) + 1)
+    const values = [...counts]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 10)
+      .map(([value, n]) => ({ value, pieces: n }))
+    if (values.length) instead[facet] = values
+  }
+  return instead
 }
 
 async function open(

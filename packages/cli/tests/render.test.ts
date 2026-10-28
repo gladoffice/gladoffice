@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
 import { findBrowser } from '../src/formats/diagrams'
+import { imageBlocks } from '../src/mcp/run'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
 describe('gladoffice render', () => {
@@ -161,5 +162,18 @@ describe('gladoffice render', () => {
     ])
     expect(beyond.code).toBe(1)
     expect(beyond.json().message).toContain('out of range')
+  })
+
+  it('mcp render attaches only the contact sheet when there is one', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['one', 'two'])
+    const r = await run(['render', pdf, '--out', join(dir, 'shots'), '--grid', '--json'])
+    const ok = r.json()
+    expect(imageBlocks(ok)).toMatchObject({ images: [{ type: 'image' }], omitted: 0 })
+    expect(imageBlocks(ok).images[0]!.data).toBe(
+      readFileSync(ok.detail.grid.path).toString('base64'),
+    )
+    delete ok.detail.grid
+    expect(imageBlocks(ok).images).toHaveLength(2)
   })
 })

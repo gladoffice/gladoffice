@@ -26,7 +26,7 @@ import {
 } from '../model'
 import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
 import { lengthText, LETTERS } from './abc-keys'
-import { presetForProgram, programForPreset } from './gm'
+import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
 import type { InterchangeNote } from './report'
 
@@ -72,6 +72,17 @@ function partsOf(doc: MusicDoc, report: InterchangeNote[]): Part[] {
   })
   materialize(doc, occurrences.flat())
   const auto = doc.tracks.filter((t) => t.kind === 'auto')
+  // an auto drum's hits at its General MIDI key, so `%%MIDI channel 10` reads back as it
+  for (const track of auto) {
+    const key = DRUM_PRESETS.includes(track.instrument.preset)
+      ? drumKeyForPreset(track.instrument.preset)
+      : undefined
+    if (key === undefined) continue
+    for (const entry of occurrences.flat())
+      entry.bar.notes[track.id] = (entry.bar.notes[track.id] ?? []).map(
+        ({ chord: _chord, ...event }) => (event.pitch === null ? event : { ...event, pitch: key }),
+      )
+  }
   const letters = new Set<string>()
   const singleLetter = (s: Section) => (/^[a-z]$/i.test(s.id) ? s.id.toUpperCase() : undefined)
   for (const s of doc.sections) {

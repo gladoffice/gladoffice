@@ -485,6 +485,19 @@ describe('music command', () => {
     expect(nowhere.json().error).toBe('file_not_found')
   })
 
+  it('music search with no match lists the values the other filters allow', async () => {
+    const dir = tempDir()
+    const r = await cli(['music', 'search', '--place', 'ireland', '--mood', 'no-such-mood'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const { total, instead } = r.json().detail
+    expect(total).toBe(0)
+    expect(instead.mood.length).toBeGreaterThan(0)
+    expect(instead.mood[0]).toMatchObject({ value: expect.any(String), pieces: expect.any(Number) })
+    // dropping the place still leaves the unknown mood: nothing to suggest for it
+    expect(instead.place).toBeUndefined()
+    expect(r.json().summary).toContain('with the rest of the search: mood ')
+  })
+
   it('music open copies a library piece into a new file', async () => {
     const dir = tempDir()
     const [first] = (await cli(['music', 'search', '--limit', '1'], dir)).json().detail.pieces

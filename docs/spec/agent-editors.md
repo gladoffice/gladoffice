@@ -336,6 +336,9 @@ fonts lists the families`).
   steps, they are merged into one history entry. "Undo run" undoes it with the
   editor's own undo while it is the latest entry; otherwise `not-latest`.
 
+- **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
+  formats (2026-10-28, MCP test pass).
+
 ## Creation briefs and local edits
 
 Owner decision, 2026-10-20. These prompt rules apply only to the artboard agent
@@ -469,9 +472,11 @@ goes to a dead proxy): pictures are the document's data URLs and the fonts are t
 machine's own, so a family the computer lacks falls back (`detail.fonts` says so).
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
 Excel pages need the app's layout engines (pagination, the sheet's print layout): they
-answer `unsupported` with the formats `render` takes and the way to a PDF.
+answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
+the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
+  `mcp render attaches only the contact sheet when there is one`,
   `answers unsupported for Word and Excel with what it renders, and needs --out`
   (`packages/cli/tests/render.test.ts`)
 

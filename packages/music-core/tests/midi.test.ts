@@ -622,12 +622,20 @@ describe('Standard MIDI File interchange', () => {
       [5280, [64, 0]],
     ])
   })
-  it('music MIDI reports format losses and refuses exhausted melodic channels', () => {
+  it('music MIDI reports format losses (lyrics too) and refuses exhausted melodic channels', () => {
     const doc = score([{ chords: [{ beat: 1, symbol: 'C' }], notes: { p: [n(60, 1)] } }])
     doc.tracks[0]!.mix.pan = 0.5
     const report = exportMidi(doc).report
     expect(report.some((r) => /chord symbols/.test(r.what))).toBe(true)
     expect(report.some((r) => /mix/.test(r.what))).toBe(true)
+    expect(report.some((r) => /lyrics/.test(r.what))).toBe(false)
+    doc.sections[0]!.bars[0]!.notes.p![0]!.lyric = [{ text: 'la' }]
+    expect(exportMidi(doc).report).toContainEqual(
+      expect.objectContaining({
+        kind: 'dropped',
+        what: expect.stringMatching(/^lyrics are not written/),
+      }),
+    )
     doc.tracks = Array.from({ length: 16 }, (_, i) => ({ ...doc.tracks[0]!, id: `p${i}` }))
     expect(() => exportMidi(doc)).toThrow(/15 melodic tracks/i)
   })

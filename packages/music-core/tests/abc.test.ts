@@ -11,7 +11,15 @@ import { parseAbcKey, parseAbcMeter, parseAbcTempo } from '../src/interchange/ab
 import { exportMusicXml, importMusicXml } from '../src/interchange/musicxml'
 import { materialize } from '../src/interchange/musicxml-export'
 import { parseMusicFile } from '../src/file'
-import { barEvents, newScore, sectionContexts, type MusicDoc, type NoteEvent } from '../src/model'
+import {
+  barEvents,
+  DRUM_PRESETS,
+  newScore,
+  sectionContexts,
+  type MusicDoc,
+  type NoteEvent,
+} from '../src/model'
+import { drumKeyForPreset } from '../src/interchange/gm'
 
 const tune = (body: string, header = 'M:4/4\nL:1/8\nK:C') => `X:1\nT:Test\n${header}\n${body}\n`
 const bars = (doc: MusicDoc, section = 0) => doc.sections[section]!.bars
@@ -460,6 +468,20 @@ describe('music ABC import', () => {
 })
 
 describe('music ABC export', () => {
+  it('music ABC writes auto drum hits at their General MIDI keys so they read back as drums', () => {
+    // the new score's band: kick, snare and hat auto tracks
+    const doc = newScore()
+    const { text } = exportAbc(doc)
+    const back = importAbc(text).doc
+    // each comes back as its drum's General MIDI (acoustic) sound
+    const sounds = { kick: 'kickDrum', snare: 'snareDrum', hat: 'hiHat' }
+    for (const [drum, sound] of Object.entries(sounds)) {
+      expect(doc.tracks.some((t) => t.id === drum)).toBe(true)
+      expect(back.tracks.find((t) => t.id === drum)?.instrument.preset, drum).toBe(sound)
+    }
+    expect(back.tracks.some((t) => t.instrument.preset === 'bongos')).toBe(false)
+  })
+
   const FIXTURES = [
     tune(
       '"D"FA (3ABA d2 dc|"G"B>c dB "A7"A2 z2|[1 !p!(3efg ^g-g a4:|[2 [df]4 {/g}f2 !fermata!e2||\n' +
@@ -548,6 +570,12 @@ describe('music ABC export', () => {
     }))
     materialize(doc, written)
     expected.sections[0]!.bars = written.map((w) => w.bar)
+    // the drums' hits are written at their General MIDI keys
+    for (const track of expected.tracks.filter((t) => DRUM_PRESETS.includes(t.instrument.preset)))
+      for (const bar of expected.sections[0]!.bars)
+        bar.notes[track.id] = (bar.notes[track.id] ?? []).map((e) =>
+          e.pitch === null ? e : { ...e, pitch: drumKeyForPreset(track.instrument.preset)! },
+        )
     expected.tracks = expected.tracks.map((t) => ({ ...t, kind: 'notes' as const }))
     const { text, report } = exportAbc(doc)
     const back = importAbc(text, { defaultMix: false }).doc

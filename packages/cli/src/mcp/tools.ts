@@ -100,7 +100,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'info',
     readOnly: true,
     description:
-      'Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv): page or slide count, sheets, block count, size. Runs locally.',
+      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladmusic): page or slide count, sheets, block count, size; a song's tempo, key, bars and tracks. Runs locally.",
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -725,12 +725,15 @@ export const TOOLS: ToolSpec[] = [
     positionals: [{ key: 'query', description: 'words, any language', optional: true }],
     options: [
       { key: 'style', description: 'style ids, groups or regions' },
-      { key: 'mood', description: 'calm, happy, epic…' },
+      {
+        key: 'mood',
+        description: 'calm, happy, playful, epic… (no match lists the moods there are)',
+      },
       { key: 'use', description: 'video, podcast, game…' },
       { key: 'instrument', description: 'piano, guitar…' },
       { key: 'place', description: 'china, ireland…' },
-      { key: 'tempo', description: 'slow, medium, quick, fast' },
-      { key: 'length', description: 'short, medium, long' },
+      { key: 'tempo', description: 'slow, medium, fast' },
+      { key: 'length', description: 'short, medium, long, extended' },
       { key: 'loop', description: 'only seamless loops' },
       { key: 'sort', choices: LIBRARY_SORTS },
       'limit',

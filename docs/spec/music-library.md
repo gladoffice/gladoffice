@@ -365,6 +365,11 @@ styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, aut
   `sort` keeps Default (category order or search relevance); the viewer explicitly
   starts on Popularity. CLI `music search --sort <value>`, MCP and live workspace tools
   all accept it. Sorting runs before `limit`; results always include numeric popularity.
+  When nothing matches (CLI and MCP; 2026-10-28, MCP test pass: `place: ireland, mood:
+happy` found nothing while those pieces are tagged playful and light), `detail.instead`
+  lists for each `mood`, `use`, `instrument` and `place` filter given the values that the
+  pieces matching the rest of the search have, most frequent first (up to 10), and the
+  summary names them.
 - `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
   tab and waits until the editor has started, `{ tabId, kind, title }`; then
   `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
@@ -522,6 +527,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
 - `import measures length through the tempo map and names the main tempo`
+- `music search with no match lists the values the other filters allow`
 - `classical key corrections are listed in the record and change no notes`
 - `ready encoding selection excludes OMR, deferred, unusable and already imported pieces`
 - `ready encodings keep their recorded issues pending without weakening other classical imports`
