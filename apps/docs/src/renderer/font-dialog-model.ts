@@ -116,7 +116,7 @@ export function selectionRanges(sel: Selection): Array<{ from: number; to: numbe
 }
 
 /** Font-tab values the dialog edits; `touched` keys: fontLatin, fontEastAsia, size, color, vertAlign */
-export interface FontTabState {
+interface FontTabState {
   fontLatin: string
   fontEastAsia: string
   sizePt: number

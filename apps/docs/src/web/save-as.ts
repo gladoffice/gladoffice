@@ -83,7 +83,7 @@ export function savedName(name: string, format: DocsFormat): string {
   )
 }
 
-export interface DocsEncodeInput {
+interface DocsEncodeInput {
   /** the current document as a Word package (any of the four families) */
   docx(): Promise<Uint8Array>
   /** the live editor document */
@@ -93,7 +93,7 @@ export interface DocsEncodeInput {
   /** a converter format from the current DOCX */
   convert(format: DocsLegacyFormat, docx: Uint8Array): Promise<DocsConversionResult>
 }
-export interface DocsEncoded {
+interface DocsEncoded {
   bytes: Uint8Array
   diagnostics: MarkdownDiagnostic[]
 }

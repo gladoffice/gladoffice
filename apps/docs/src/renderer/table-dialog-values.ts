@@ -22,7 +22,7 @@ export type TableDialogKind =
 export type TablePropertiesTab = 'table' | 'row' | 'column' | 'cell' | 'alt'
 
 /** Host guards remain live while the captured table draft is open. */
-export interface TableDialogProps {
+interface TableDialogProps {
   editor: Editor
   onClose: () => void
   canEdit?: boolean
@@ -217,7 +217,7 @@ export interface CellValue {
   wrap: boolean
 }
 
-export interface Selection {
+interface Selection {
   top: number
   bottom: number
   left: number

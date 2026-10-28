@@ -13,7 +13,7 @@ import type {
 } from '@gladoffice/platform'
 import type { createDocsAgentSurface } from './agent-surface'
 
-export interface DocsAgentQueueOptions {
+interface DocsAgentQueueOptions {
   editor: Editor
   adapter: ReturnType<typeof createDocsAgentSurface>
   getItems(): readonly DocsEditQueueItem[]

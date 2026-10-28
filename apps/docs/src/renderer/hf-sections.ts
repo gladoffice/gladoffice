@@ -53,13 +53,13 @@ export interface HfResolved {
   owner: number
 }
 
-export interface HfCommitTarget {
+interface HfCommitTarget {
   /** editKey of the owner's own part */
   key: string
   owner: number
 }
 
-export function variantKey(kind: HfKind, variant: Exclude<HfView, 'default'>): HfVariantKey {
+function variantKey(kind: HfKind, variant: Exclude<HfView, 'default'>): HfVariantKey {
   return `${kind}${variant === 'first' ? 'First' : 'Even'}`
 }
 
@@ -226,7 +226,7 @@ export function withHfLink(
   return { edits: { ...state.edits, [key]: copy }, links }
 }
 
-export interface HfSaveOptions {
+interface HfSaveOptions {
   sectionHf?: Array<{
     lastBlockIndex: number
     kind: HfKind

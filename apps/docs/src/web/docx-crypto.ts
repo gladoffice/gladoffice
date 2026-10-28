@@ -7,7 +7,7 @@ import { hmac } from '@noble/hashes/hmac.js'
 import { sha1 } from '@noble/hashes/legacy.js'
 import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
 
-export type DocxCryptoFailure = 'wrong-password' | 'unsupported' | 'damaged'
+type DocxCryptoFailure = 'wrong-password' | 'unsupported' | 'damaged'
 export class DocxCryptoError extends Error {
   constructor(
     readonly reason: DocxCryptoFailure,
@@ -41,7 +41,7 @@ const BLOCK = {
 const HASHES = { SHA1: sha1, SHA256: sha256, SHA384: sha384, SHA512: sha512 }
 type HashName = keyof typeof HASHES
 
-export const isCompoundFile = (bytes: Uint8Array) =>
+const isCompoundFile = (bytes: Uint8Array) =>
   bytes.length >= 8 && CFB_MAGIC.every((value, index) => bytes[index] === value)
 
 /** A compound file with an EncryptedPackage stream: an encrypted Office package. */

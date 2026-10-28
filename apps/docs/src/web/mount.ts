@@ -76,7 +76,7 @@ const DOCS_EXPORT_FORMATS: readonly (SaveFormat & { id: DocsExportFormat })[] = 
   { id: 'html', extensions: ['html'], mimeType: 'text/html' },
 ]
 
-export interface DocsFormatOptions {
+interface DocsFormatOptions {
   converter?: DocsLegacyConverter
   onDiagnostics?(diagnostics: MarkdownDiagnostic[]): void
 }

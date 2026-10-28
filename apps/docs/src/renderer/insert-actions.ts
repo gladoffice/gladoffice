@@ -154,7 +154,7 @@ export function focusTextboxEditorAt(editor: Editor, pos: number): void {
 const DOC_SHAPES = SHAPE_GALLERY_GROUPS.flatMap((g) => g.shapes)
 
 /** Display label for a prst inserted from the gallery. */
-export function shapeLabel(prst: string): string {
+function shapeLabel(prst: string): string {
   const def = DOC_SHAPES.find((s) => s.prst === prst)
   return def ? t(def.labelKey as StringKey) : prst
 }

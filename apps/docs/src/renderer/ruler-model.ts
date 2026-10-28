@@ -9,13 +9,13 @@ import type { MeasurementUnit } from './units'
 export const MAX_RULER_INCHES = 50
 const MAX_RULER_TWIPS = MAX_RULER_INCHES * 1440
 /** Keyboard nudge step (Word snap grid) and Shift-nudge step. */
-export const RULER_SNAP_TWIPS = 60
+const RULER_SNAP_TWIPS = 60
 /** Word snaps indent and margin markers to 1/16 in (Option disables it). */
 export const INDENT_SNAP_TWIPS = 90
 /** Word refuses a margin drag that leaves less than half an inch of body. */
-export const MIN_BODY_TWIPS = 720
+const MIN_BODY_TWIPS = 720
 
-export interface RulerDims {
+interface RulerDims {
   /** finite page width in twips actually laid out */
   pageWidth: number
   marginLeft: number
@@ -48,7 +48,7 @@ const RULER_SCALES: Record<
   pi: { major: 1440, mid: 720, minor: 240, perMajor: 6 },
 }
 
-export interface RulerTick {
+interface RulerTick {
   /** twips from the page's left edge */
   pos: number
   kind: 'num' | 'mid' | 'minor'

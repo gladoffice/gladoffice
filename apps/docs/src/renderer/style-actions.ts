@@ -26,7 +26,7 @@ const DIRECT_TEXT_STYLE_ATTRS = ['color', 'sizeHalfPoints', 'font', 'fontAscii']
  * property covering more than half of the paragraph's text is dropped from the
  * whole paragraph (it was standing in for the style), a smaller run keeps it.
  */
-export function shedMajorityDirectFormatting(tr: Transaction, pos: number): void {
+function shedMajorityDirectFormatting(tr: Transaction, pos: number): void {
   const node = tr.doc.nodeAt(pos)
   if (!node?.isTextblock) return
   const total = node.textContent.length

@@ -31,7 +31,7 @@ export interface NumberingContext {
   linkStyle?: (styleId: string, numId: string, ilvl: number) => void
 }
 
-export function nextNumId(ctx: NumberingContext): string {
+function nextNumId(ctx: NumberingContext): string {
   let max = 2 // the blank template occupies 1/2
   for (const id of ctx.doc?.parsed.numbering.keys() ?? [])
     max = Math.max(max, parseInt(id, 10) || 0)
@@ -43,14 +43,14 @@ export function nextNumId(ctx: NumberingContext): string {
 }
 
 /** Instant display of editor markers: inject pending definitions into listNumbering storage (re-parsing takes over after save) */
-export function overlayNumberingDef(ctx: NumberingContext, def: NumberingDef): void {
+function overlayNumberingDef(ctx: NumberingContext, def: NumberingDef): void {
   if (!ctx.editor) return
   const store = ctx.editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
   store.defs = new Map(store.defs).set(def.numId, def)
 }
 
 /** Fallback when a new list can't reuse a numId: adopt an existing same-kind definition, otherwise create a new one */
-export function createNumberingDef(ctx: NumberingContext, kind: 'bullet' | 'ordered'): string {
+function createNumberingDef(ctx: NumberingContext, kind: 'bullet' | 'ordered'): string {
   // brand-new abstractNum + num (blank template style; when the part is missing the engine creates the part too)
   const numId = nextNumId(ctx)
   ctx.setPendingNumbering((p) => ({ ...p, newDefs: [...p.newDefs, { numId, kind }] }))
@@ -407,7 +407,7 @@ function rewriteNumIdForwardSteps(
 }
 
 /** From the cursor's block onward, move list items sharing the numId to a new numId (Word: restart applies to all later items of that list) */
-export function rewriteNumIdForward(
+function rewriteNumIdForward(
   ctx: NumberingContext,
   oldNumId: string,
   newNumId: string,

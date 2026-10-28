@@ -309,7 +309,7 @@ function styleDecls(cs: CSSStyleDeclaration, o: StyleOpts): string[] {
   )
 }
 
-export interface HtmlExportOptions {
+interface HtmlExportOptions {
   title: string
   lang?: string
   /** the language's direction; the content keeps the editor's own layout direction */

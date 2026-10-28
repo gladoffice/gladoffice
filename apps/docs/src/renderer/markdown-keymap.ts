@@ -6,7 +6,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
 
-export interface MarkdownKeymapOptions {
+interface MarkdownKeymapOptions {
   canEdit: () => boolean
   isCurrent: (editor: Editor) => boolean
 }

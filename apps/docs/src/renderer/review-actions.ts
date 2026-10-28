@@ -168,7 +168,7 @@ export function deleteNote(ctx: ReviewContext, kind: 'footnote' | 'endnote', id:
 // ---- Review: comments / revisions / compare / protection ----
 
 /** keeps the picked range highlighted while the composer holds focus */
-export function setPendingCommentRange(
+function setPendingCommentRange(
   ctx: ReviewContext,
   range: { from: number; to: number } | null,
 ): void {
