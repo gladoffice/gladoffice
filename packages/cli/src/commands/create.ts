@@ -179,7 +179,7 @@ async function createPptxFromSpec(
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const spec = flagString(args, 'spec')!
   const next =
-    'gladoffice slides audit <file> for the geometry audit; gladoffice slides render <file> --out <dir> for PNGs; gladoffice slides replace <file> --slide n --spec <page.json> to rebuild one page'
+    '`gladoffice slides audit <file>` for the geometry audit; `gladoffice render <file> --out <dir>` for PNGs; `gladoffice slides replace <file> --slide <n> --spec <page.json>` to rebuild one page'
   const outlinePath = flagString(args, 'outline')
   const dir = spec === '-' ? null : specDirectory(spec, ctx)
   if (dir) {
