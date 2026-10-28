@@ -24,7 +24,7 @@
  */
 import { parseAddress, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
-export interface ScaleCfvo {
+interface ScaleCfvo {
   kind: string
   value?: string | undefined
   gte?: boolean | undefined
@@ -351,7 +351,7 @@ export function clampColorScaleStops<T extends { kind: string; value?: string | 
 
 /// What the renderer knows about a dataBar rule after its thresholds have
 /// been folded to numbers where possible.
-export interface DataBarLayoutInput {
+interface DataBarLayoutInput {
   readonly cfvos: readonly ScaleCfvo[]
   /// Effective extents from the sidecar (% of the cell width); undefined
   /// from an older sidecar means Univer's native 0..100.

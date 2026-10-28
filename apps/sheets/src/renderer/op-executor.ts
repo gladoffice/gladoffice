@@ -125,7 +125,7 @@ import {
 } from './workbook-ops'
 import type { ChartEditData, ShapeEditChanges } from './WorkbookVisuals'
 
-export type PlannedOp = StructuralChange['op']
+type PlannedOp = StructuralChange['op']
 
 export interface LoadedImage {
   dataUrl: string
@@ -175,7 +175,7 @@ interface OpRun {
   readonly assertCurrent: () => void
 }
 
-export interface ApplyPlanOptions {
+interface ApplyPlanOptions {
   /** Shared agent only: throws to stop the plan between operations (Stop). */
   agentGuard?: { assertCurrent(): void }
 
@@ -191,7 +191,7 @@ export interface ApplyPlanOptions {
   images?: ReadonlyMap<string, LoadedImage>
 }
 
-export function richCellText(cell: unknown): string | null {
+function richCellText(cell: unknown): string | null {
   const stream = (cell as { p?: { body?: { dataStream?: unknown } } } | null | undefined)?.p?.body
     ?.dataStream
   return typeof stream === 'string' ? stream.replace(/\r\n$/, '').replace(/\r/g, '\n') : null
@@ -292,7 +292,7 @@ const SHEET_LIFECYCLE_OPS = new Set([
  * Image bytes load BEFORE any drift check and the (synchronous) mutation
  * loop, so a slow disk read can never interleave with edits.
  */
-export async function prefetchOpImages(
+async function prefetchOpImages(
   ops: readonly PlannedOp[],
   provided?: ReadonlyMap<string, LoadedImage>,
 ): Promise<Map<string, LoadedImage>> {

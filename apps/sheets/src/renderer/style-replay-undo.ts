@@ -17,13 +17,13 @@
 import { CommandType, ICommandService, type IMutationInfo } from '@univerjs/core'
 import type { UniverRuntime } from './univer-state'
 
-export const STYLE_REPLAY_MUTATION = 'gladoffice.mutation.replay-style'
+const STYLE_REPLAY_MUTATION = 'gladoffice.mutation.replay-style'
 const SET_RANGE_VALUES_MUTATION = 'sheet.mutation.set-range-values'
 const registered = new WeakSet<UniverRuntime['univer']>()
 
 /** Registers the replay mutation once per Univer instance. Idempotent; call it
  * before history that may contain the mutation is replayed on a runtime. */
-export function ensureStyleReplayMutation(runtime: UniverRuntime): void {
+function ensureStyleReplayMutation(runtime: UniverRuntime): void {
   if (registered.has(runtime.univer)) return
   registered.add(runtime.univer)
   runtime.univer

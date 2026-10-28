@@ -8,7 +8,7 @@ import { SHEET_ZOOM_MAX as MAX_PERCENT, SHEET_ZOOM_MIN as MIN_PERCENT } from './
 export const SHEET_ZOOM_MIN = MIN_PERCENT / 100
 export const SHEET_ZOOM_MAX = MAX_PERCENT / 100
 
-export interface WheelZoomTarget {
+interface WheelZoomTarget {
   readonly getZoom: () => number | undefined
   readonly setZoom: (zoom: number) => void
   readonly isCellEditing: () => boolean

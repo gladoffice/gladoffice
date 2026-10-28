@@ -589,7 +589,7 @@ export function handleCreateConsolidate(
 /// Outline groups: level edits journal directly (Univer has no outline
 /// model, so there is no command to undo); Hide/Show Detail rides the
 /// normal hidden-rows pipeline plus a collapsed flag on the summary line.
-export type OutlineAction = 'group' | 'ungroup' | 'hide-detail' | 'show-detail'
+type OutlineAction = 'group' | 'ungroup' | 'hide-detail' | 'show-detail'
 
 export function handleOutline(
   ctx: DataToolsContext,

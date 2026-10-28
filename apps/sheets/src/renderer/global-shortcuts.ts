@@ -15,7 +15,7 @@
  */
 import { formatShortcutCommand } from './excel-format-shortcuts'
 
-export const MODAL_MASK_SELECTOR = '.dialog-backdrop'
+const MODAL_MASK_SELECTOR = '.dialog-backdrop'
 
 export function isModalOpen(root: Pick<Document, 'querySelector'> | null = document): boolean {
   if (!root) return false

@@ -6,7 +6,7 @@ import type { FWorkbook, FWorksheet } from '@univerjs/sheets/facade'
 export type ControlRequest =
   { cmd: 'goto'; target: { kind: string; sheet?: string; range?: string } } | { cmd: 'selection' }
 
-export type ControlReply =
+type ControlReply =
   | { status: 'ok'; result: Record<string, unknown> }
   | { status: 'not_ready' }
   | {

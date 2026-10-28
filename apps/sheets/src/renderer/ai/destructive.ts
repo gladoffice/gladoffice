@@ -20,11 +20,11 @@ import {
 import { MAX_READ_RANGE_CELLS, type SheetsSkillDeps } from './tools'
 
 /** Deleting this many rows or columns in one batch is confirmed. */
-export const LARGE_LINE_COUNT = 10
+const LARGE_LINE_COUNT = 10
 /** Deleting or clearing a range of this many cells is confirmed. */
-export const LARGE_RANGE_CELLS = 100
+const LARGE_RANGE_CELLS = 100
 /** Overwriting this many cells that have content is confirmed. */
-export const OVERWRITE_CELLS = 10
+const OVERWRITE_CELLS = 10
 const MAX_CHECKED_CELLS = MAX_READ_RANGE_CELLS
 /** Cells read for one batch at most. */
 const MAX_BATCH_CHECKED_CELLS = 10 * MAX_READ_RANGE_CELLS

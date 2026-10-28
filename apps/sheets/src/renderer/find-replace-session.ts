@@ -69,7 +69,7 @@ export function scalarToText(value: unknown): string | null {
 }
 
 /** One row of the Find All results table. */
-export interface FindAllRow {
+interface FindAllRow {
   readonly sheetId: string
   readonly sheetName: string
   readonly address: string

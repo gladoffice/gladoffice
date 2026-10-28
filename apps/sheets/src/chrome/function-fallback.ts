@@ -4,7 +4,7 @@
 import type { FunctionCategory } from '../renderer/function-catalog'
 import type { SheetsKey } from './i18n'
 
-export interface FallbackSpec {
+interface FallbackSpec {
   readonly name: string
   readonly category: FunctionCategory
   readonly syntax: string

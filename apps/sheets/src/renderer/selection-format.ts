@@ -10,7 +10,7 @@ export const INDENT_STEP_PX = 8
 
 /// Univer left padding → OOXML indent steps (0 = none). Non-multiples round
 /// to the nearest step so foreign padding still echoes something sane.
-export function indentStepsOf(style: IStyleData): number {
+function indentStepsOf(style: IStyleData): number {
   const left = style.pd?.l
   if (typeof left !== 'number' || !Number.isFinite(left) || left <= 0) return 0
   return Math.min(250, Math.max(0, Math.round(left / INDENT_STEP_PX)))

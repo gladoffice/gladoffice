@@ -25,7 +25,7 @@ import { DocumentSkeleton, FontCache, GlyphType } from '@univerjs/engine-render'
 
 import { resolveBidiDirection } from './rtl-text-fix'
 
-export type BidiClass = 'L' | 'R' | 'AL' | 'EN' | 'AN' | 'ES' | 'ET' | 'CS' | 'NSM' | 'WS' | 'ON'
+type BidiClass = 'L' | 'R' | 'AL' | 'EN' | 'AN' | 'ES' | 'ET' | 'CS' | 'NSM' | 'WS' | 'ON'
 
 const HAS_RTL =
   /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}\u200F\u061C]/u
@@ -226,7 +226,7 @@ export const REORDERED_EDITOR_IDS: readonly string[] = [
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
 ]
 
-export function isReorderedDocumentId(id: string | undefined): boolean {
+function isReorderedDocumentId(id: string | undefined): boolean {
   return id === 'rich-cell' || REORDERED_EDITOR_IDS.includes(id ?? '')
 }
 

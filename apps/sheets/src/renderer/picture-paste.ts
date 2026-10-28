@@ -83,7 +83,7 @@ export function pointInRect(
   return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
 }
 
-export interface PictureTransferHost {
+interface PictureTransferHost {
   isCellEditing(): boolean
   cellAtPoint(clientX: number, clientY: number): PictureAnchor | null
   insert(file: File, anchor: PictureAnchor | null): void

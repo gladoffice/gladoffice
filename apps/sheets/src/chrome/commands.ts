@@ -123,7 +123,7 @@ export interface SelectMenu extends Common {
   readonly wide?: boolean
 }
 
-export interface CheckItem {
+interface CheckItem {
   readonly label: Label
   readonly tip: Label
   readonly checked: (c: RibbonContext) => boolean
@@ -179,7 +179,7 @@ export type RibbonItem =
   | Widget
   | AiButton
 
-export interface RibbonGroup {
+interface RibbonGroup {
   readonly label: Label
   readonly items: readonly RibbonItem[]
 }
@@ -187,7 +187,7 @@ export interface RibbonGroup {
 export type RibbonTabId =
   'Home' | 'Insert' | 'Page Layout' | 'Formulas' | 'Data' | 'Review' | 'View' | 'Chart Design'
 
-export interface RibbonTab {
+interface RibbonTab {
   readonly id: RibbonTabId
   readonly label: ChromeKey
   /// Contextual tabs show only while their object is selected.
@@ -1526,7 +1526,7 @@ export const CHROME_COMMANDS: readonly string[] = [
 ]
 
 /** What the chrome needs to run its own commands. */
-export interface ChromeCommandHost {
+interface ChromeCommandHost {
   readonly snapshot: ChromeSnapshot
   readonly actions: {
     pivotEditSeed(): PivotEditSeed | null

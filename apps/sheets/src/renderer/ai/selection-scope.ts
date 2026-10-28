@@ -18,7 +18,7 @@
 import { columnLabel, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { FrozenSelection } from './tools'
 
-export interface ScopeChip {
+interface ScopeChip {
   /** A1 notation to label the chip with; null shows no chip at all */
   readonly range: string | null
   /** the scope belongs to a run in flight, so it can no longer be dropped */
@@ -55,7 +55,7 @@ export interface DataExtent {
 }
 
 /** Grid size of the sheet; a selection that reaches its edge is a header click. */
-export interface SheetSize {
+interface SheetSize {
   readonly rowCount: number
   readonly columnCount: number
 }

@@ -606,7 +606,7 @@ export function renameChartRefsForSheet(
   }
 }
 
-export function pivotMemberCaption(
+function pivotMemberCaption(
   definition: PivotDefinition,
   field: number,
   member: number,
@@ -616,7 +616,7 @@ export function pivotMemberCaption(
   return String(definition.fields[field]?.sharedItems[item.x] ?? '')
 }
 
-export function pivotColLineLabel(
+function pivotColLineLabel(
   definition: PivotDefinition,
   line: PivotDefinition['colLines'][number],
 ): string {

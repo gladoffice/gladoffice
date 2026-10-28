@@ -23,7 +23,7 @@ export interface SheetError {
   readonly value: string
 }
 
-export interface StreamedErrorScan {
+interface StreamedErrorScan {
   readonly errors: SheetError[]
   readonly truncated: boolean
 }
@@ -56,7 +56,7 @@ export function pickNextError(
   return ordered.find((error) => compare(rank(error), activeRank) > 0) ?? ordered[0]!
 }
 
-export interface StreamedErrorScanOptions {
+interface StreamedErrorScanOptions {
   /** Live sheet ids in workbook order: session-added sheets included, deleted
       ones absent. Defaults to the file metas (tests). */
   liveSheetIds?: readonly string[]
@@ -149,7 +149,7 @@ export async function scanStreamedWorkbookErrors(
   return { errors, truncated }
 }
 
-export interface StreamedErrorCheckDeps {
+interface StreamedErrorCheckDeps {
   runtime: UniverRuntime
   lazyWorkbookRef: { current: LazyWorkbookState | null }
   setMessage: (message: string) => void

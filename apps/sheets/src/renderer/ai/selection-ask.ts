@@ -20,7 +20,7 @@ export interface SelectionAskAnchor {
   bounds: ViewportBounds
 }
 
-export const SELECTION_DRAG_THRESHOLD_PX = 4
+const SELECTION_DRAG_THRESHOLD_PX = 4
 
 /** Ignore pointer jitter so an ordinary cell click never summons Ask AI. */
 export function isSelectionDrag(

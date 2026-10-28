@@ -10,7 +10,7 @@ import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-ad
 import type { StructuralJournalOp } from './edit-journal'
 import { fileRangeToScreenRange, fileToScreen } from './view-transform'
 
-export interface ProtectedRangeEntry {
+interface ProtectedRangeEntry {
   readonly name: string
   readonly sqref: string
   readonly hasPassword: boolean

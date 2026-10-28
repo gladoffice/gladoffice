@@ -26,7 +26,7 @@ const MENU_ITEM_INPUT_COMPONENT = 'UI_PLUGIN_SHEETS_MENU_ITEM_INPUT_COMPONENT'
 const INSTALL_RETRIES = 20
 const INSTALL_RETRY_MS = 500
 
-export function wrapWithEnterActivation(
+function wrapWithEnterActivation(
   Original: ComponentType<Record<string, unknown>>,
 ): (props: Record<string, unknown>) => ReactElement {
   return function MenuItemInputWithEnter(props: Record<string, unknown>): ReactElement {

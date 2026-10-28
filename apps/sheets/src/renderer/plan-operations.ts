@@ -915,7 +915,7 @@ const SHEET_PART_EXEMPT_OPS = new Set([
  * tool reporting success on a cancelled command. */
 /** A gate refusal: the model-facing reason plus, where the ribbon shows the
  * same refusal today, its localized status-bar string. */
-export interface GateFailure {
+interface GateFailure {
   readonly reason: string
   readonly messageKey?: StringKey
 }

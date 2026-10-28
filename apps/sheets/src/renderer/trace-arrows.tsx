@@ -18,26 +18,26 @@ interface Disposable {
   dispose(): void
 }
 
-export interface CellArea {
+interface CellArea {
   readonly startRow: number
   readonly endRow: number
   readonly startColumn: number
   readonly endColumn: number
 }
 
-export interface CellPoint {
+interface CellPoint {
   readonly row: number
   readonly column: number
 }
 
-export interface SheetBounds {
+interface SheetBounds {
   readonly lastRow: number
   readonly lastColumn: number
   readonly maxRows: number
   readonly maxColumns: number
 }
 
-export interface PrecedentResult {
+interface PrecedentResult {
   /// Same-sheet referenced ranges, deduped, in formula order.
   readonly areas: CellArea[]
   /// References that resolve to another sheet — counted, not drawn.
@@ -102,7 +102,7 @@ export interface DependentsSource {
   >
 }
 
-export interface DependentResult {
+interface DependentResult {
   /// Formula cells on the active sheet that read the target cell.
   readonly cells: CellPoint[]
   /// Dependent formulas living on other sheets — counted, not drawn.
@@ -160,7 +160,7 @@ function formulaReadsCell(
   return false
 }
 
-export interface TraceArrow {
+interface TraceArrow {
   readonly from: CellPoint
   readonly to: CellPoint
 }

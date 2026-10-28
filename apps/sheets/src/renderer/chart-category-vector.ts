@@ -7,7 +7,7 @@ type Cell = string | number | boolean | null | undefined
  * column for column-oriented ones. Flattening it row-major would double the
  * category count and shift every label off its data point.
  */
-export type SeriesOrientation = 'row' | 'column'
+type SeriesOrientation = 'row' | 'column'
 
 export function chartCategoryVector(
   grid: readonly (readonly Cell[])[],
