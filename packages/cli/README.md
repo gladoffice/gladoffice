@@ -84,7 +84,8 @@ gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, inse
 
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
-gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages only
+gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
+gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 
 gladoffice skill list
@@ -202,10 +203,11 @@ binary and UTF-16 files are refused.
 
 ### Not available outside the app
 
-PDF output (`convert --to pdf`), pictures of Word, Excel, PowerPoint or design
-pages, and HTML→Word need the GladOffice app's layout engine. They answer
-`unsupported` with the routes that exist. `render` rasterizes PDF pages with
-PDFium.
+PDF output (`convert --to pdf`), pictures of Word and Excel pages, and HTML→Word
+need the GladOffice app's layout engine. They answer `unsupported` with the routes
+that exist. `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides
+and GladOffice design pages with the editor's own renderer in a local Chrome,
+Chromium or Edge (with the machine's fonts).
 
 ## MCP server
 

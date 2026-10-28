@@ -406,8 +406,8 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'One PNG per page of a PDF (rasterized with PDFium), written to a directory and returned as images, with rulers in PDF points. Other formats cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.',
-    positionals: [{ key: 'file', description: 'path of the .pdf' }],
+      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium (rulers in points), a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (rulers in page px; the machine's fonts). Word and Excel files cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.",
+    positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',

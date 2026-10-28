@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { PNG } from 'pngjs'
+import { findBrowser } from '../src/formats/diagrams'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
 describe('gladoffice render', () => {
@@ -86,17 +88,78 @@ describe('gladoffice render', () => {
     },
   )
 
-  it('answers unsupported for anything but PDF, and needs --out', async () => {
+  it('answers unsupported for Word and Excel with what it renders, and needs --out', async () => {
     const dir = tempDir()
     const txt = join(dir, 'notes.docx')
     writeFileSync(txt, 'x')
     const r = await run(['render', txt, '--out', join(dir, 'shots'), '--json'])
     expect(r.code).toBe(1)
     expect(r.json().error).toBe('unsupported')
-    expect(r.json().message).toContain('only PDF pages')
-    expect(r.json().detail.supported).toEqual(['pdf'])
+    expect(r.json().message).toContain(
+      'render takes a PDF, a PowerPoint deck (.pptx) or a GladOffice design (.glad)',
+    )
+    expect(r.json().detail.supported).toEqual(['pdf', 'pptx', 'glad'])
+    expect(r.json().suggestion).toContain('export the document to PDF')
     const noOut = await run(['render', writeMinimalPdf(join(dir, 'a.pdf')), '--json'])
     expect(noOut.code).toBe(1)
     expect(noOut.json().message).toContain('--out')
+  })
+
+  it('render draws a deck and a design with the editor renderer in a local browser', async () => {
+    const dir = tempDir()
+    const deck = join(dir, 'deck.pptx')
+    copyFileSync(
+      join(__dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+      deck,
+    )
+    const glad = join(dir, 'poster.glad')
+    const design = await run([
+      'design',
+      'create',
+      '--template',
+      'poster-sauerteig-48-stunden-tl026',
+      '--out',
+      glad,
+      '--json',
+    ])
+    expect(design.code, design.stdout).toBe(0)
+    if (!findBrowser()) {
+      const r = await run(['render', deck, '--out', join(dir, 'shots'), '--json'])
+      expect(r.code).toBe(1)
+      expect(r.json().error).toBe('unsupported')
+      expect(r.json().message).toMatch(/Chrome, Chromium or Edge/)
+      return
+    }
+    const r = await run(['render', deck, '--out', join(dir, 'shots'), '--rulers', '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const { files, via, rulers, formats } = r.json().detail
+    expect(via).toBe('browser')
+    expect(formats).toEqual(['pdf', 'glad', 'pptx'])
+    expect(rulers).toMatchObject({ unit: 'px' })
+    expect(files.length).toBeGreaterThan(1)
+    // a 16:9 slide (1920 px wide in this deck) plus the ruler bands, with ink on it
+    expect(files[0]).toMatchObject({
+      page: 1,
+      width: 1920 + rulers.left,
+      height: 1080 + rulers.top,
+    })
+    const png = PNG.sync.read(readFileSync(files[0].path))
+    const colours = new Set<number>()
+    for (let i = 0; i < png.data.length; i += 4 * 97) colours.add(png.data.readUInt32BE(i))
+    expect(colours.size).toBeGreaterThan(3)
+    const one = await run(['render', glad, '--out', join(dir, 'design'), '--page', '1', '--json'])
+    expect(one.code, one.stdout).toBe(0)
+    expect(one.json().detail.files).toHaveLength(1)
+    const beyond = await run([
+      'render',
+      glad,
+      '--out',
+      join(dir, 'design'),
+      '--page',
+      '9',
+      '--json',
+    ])
+    expect(beyond.code).toBe(1)
+    expect(beyond.json().message).toContain('out of range')
   })
 })

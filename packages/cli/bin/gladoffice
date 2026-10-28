@@ -24,9 +24,9 @@ const SOURCES = [
   'packages/pptx-ops/src',
   'packages/pptx-render/src',
   'packages/xlsx-gateway/src',
-  'packages/artboard/src/utils',
-  'packages/artboard/src/export',
-  'packages/artboard/src/text',
+  // the design renderer's page script draws with the canvas components (design-page.mjs)
+  'packages/artboard/src',
+  'packages/pptx-artboard/src',
   'packages/templates/scripts',
   'packages/docs-core/src',
   'skills/gladoffice',

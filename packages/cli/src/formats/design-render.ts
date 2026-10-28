@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Designs (.glad) and presentations (.pptx) as one PNG per page (docs/spec/agent-editors.md,
+ * Render): a .pptx goes through the Slides editor's import (pptx-artboard), then every
+ * page is drawn by the canvas's own PageRenderer in a local Chrome, Chromium or Edge
+ * (design-page.ts), which lays out text as the editor does, and captured with the
+ * browser's screenshot. Fonts are the machine's: the page fetches nothing.
+ */
+import { mkdirSync } from 'node:fs'
+import { basename, extname, join } from 'node:path'
+import { assertAllowed, readInput, writeOutput, type PathContext } from '../fs'
+import { designPageScript } from '../resources'
+import { CliError, EXIT } from '../result'
+import { parseDesign } from './design'
+import { DiagramBrowser, findBrowser } from './diagrams'
+import type { RenderedFile, RenderOptions } from './render'
+
+/** Drawn by the editor's renderer in a local browser. */
+export const DESIGN_RENDERABLE = ['glad', 'pptx']
+
+/** The document a design or presentation file opens as in the editor. */
+async function openDesign(path: string) {
+  const bytes = readInput(path)
+  if (extname(path).toLowerCase() === '.glad')
+    return parseDesign(new TextDecoder().decode(bytes), basename(path))
+  const { importPptx } = await import('../../../pptx-artboard/src/import')
+  try {
+    return (await importPptx(bytes, { name: basename(path, extname(path)) })).doc
+  } catch (err) {
+    throw new CliError(
+      EXIT.file,
+      `${basename(path)} could not be opened as a presentation: ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  }
+}
+
+/** One PNG per page (`<stem>-NN.png`, NN 1-based) of a .glad or .pptx in `outDir`. */
+export async function renderDesignToPngs(
+  path: string,
+  ctx: PathContext,
+  opts: RenderOptions,
+  find: () => string | null = () => findBrowser(ctx.env),
+): Promise<RenderedFile[]> {
+  const doc = await openDesign(path)
+  const count = doc.pages.length
+  if (opts.only !== undefined && (opts.only < 0 || opts.only >= count)) {
+    const flag = opts.range?.flag ?? 'page'
+    throw new CliError(
+      EXIT.usage,
+      `--${flag} ${opts.only + 1} is out of range: the document has ${count} page(s)`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: `pass --${flag} 1 to ${count}` },
+    )
+  }
+  const executable = find()
+  if (!executable)
+    throw new CliError(
+      EXIT.usage,
+      `rendering .${extname(path).slice(1).toLowerCase()} needs Chrome, Chromium or Edge, and none was found`,
+      undefined,
+      {
+        reason: 'unsupported',
+        suggestion:
+          'install Chrome or Chromium (or set CHROME_PATH), or export a PDF in the GladOffice app and render that',
+      },
+    )
+  const browser = await DiagramBrowser.launch(executable, designPageScript).catch((err) => {
+    throw new CliError(
+      EXIT.conversion,
+      `the browser did not start (${err instanceof Error ? err.message : String(err)})`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  })
+  try {
+    await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
+    mkdirSync(opts.outDir, { recursive: true })
+    const stem = basename(path, extname(path))
+    const pages = opts.only === undefined ? doc.pages.map((_, i) => i) : [opts.only]
+    const files: RenderedFile[] = []
+    for (const index of pages) {
+      const size = (await browser.limit(
+        browser.evaluate(`gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`),
+      )) as { width: number; height: number }
+      const png = await browser.screenshot(size.width, size.height, opts.scale)
+      const out = assertAllowed(
+        join(opts.outDir, `${stem}-${String(index + 1).padStart(2, '0')}.png`),
+        ctx.env,
+        'write',
+      )
+      writeOutput(out, png)
+      files.push({
+        page: index,
+        path: out,
+        width: Math.round(size.width * opts.scale),
+        height: Math.round(size.height * opts.scale),
+      })
+    }
+    return files
+  } finally {
+    await browser.close()
+  }
+}

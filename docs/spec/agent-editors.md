@@ -442,7 +442,7 @@ sees). It is a normal catalog entry with `effect: 'read'` (also offered on read-
 documents and in Slide Master view), its input has the shared `scale` (0.25 to 2, a
 multiplier on the default long side of 1,568 px), and its result carries the
 pictures as tool-result images ([agent-rpc.md](agent-rpc.md#images-in-tool-results)).
-The name matches the MCP server's `render` (which renders a PDF file on disk); the
+The name matches the MCP server's `render` (which renders a file on disk, below); the
 helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`,
 `renderRatio`, `renderPages`, `canvasImage`, `pixelsImage`, `bytesImage`,
 `svgCanvas`). Each editor's renderer is the one its exports use; every executor is
@@ -455,6 +455,25 @@ its own file.
 | Docs                          | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                  |
 | Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
 | Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                    |
+
+**The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
+pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
+PDFium as before. A PowerPoint deck (`.pptx`, through the Slides editor's import,
+`packages/pptx-artboard`) or a GladOffice design (`.glad`) is drawn by the canvas's own
+`PageRenderer` in a local Chrome, Chromium or Edge, started headless over its DevTools pipe
+as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the page script
+`src/design-page.ts`, bundled with its Svelte components and stylesheet by
+`design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
+`--scale` device px a page px, rulers in page px. The page fetches nothing (the network
+goes to a dead proxy): pictures are the document's data URLs and the fonts are the
+machine's own, so a family the computer lacks falls back (`detail.fonts` says so).
+Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
+Excel pages need the app's layout engines (pagination, the sheet's print layout): they
+answer `unsupported` with the formats `render` takes and the way to a PDF.
+
+- `render draws a deck and a design with the editor renderer in a local browser`,
+  `answers unsupported for Word and Excel with what it renders, and needs --out`
+  (`packages/cli/tests/render.test.ts`)
 
 **Rulers.** A picture for an AI carries coordinate rulers it can read (after vex's
 previews "with coordinate rulers that an AI agent can read"): a band along the top and
