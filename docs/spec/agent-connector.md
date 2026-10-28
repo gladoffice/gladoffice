@@ -85,8 +85,8 @@ how they are installed and started; their commands, MCP tools, protocol and file
 - **Where users get it:** the site page `gladoffice.com/connector`
   ([site-pages.md](site-pages.md#connector-page)) with one download per system and the
   developer line `npx gladoffice setup`. The files
-  themselves are release files; where they are hosted and how they are signed are owner
-  decisions (TODO.md).
+  themselves are assets of the GitHub Releases of the public repository (owner decision,
+  2026-10-28); how they are signed is an owner decision (TODO.md).
 - **Size.** About the size of a Node binary plus the bundle (roughly 100 MB unpacked);
   the installers are compressed.
 
@@ -187,7 +187,8 @@ installer's report says so.
    which the top bar always offers. Every registration names the app's own sidecar, so
    the harnesses, the skill and the browser extension all use the app's connector. This
    is a connector setting, not an in-app AI control: it is shown whether or not an AI
-   provider is configured, since the harness brings its own model.
+   provider is configured, since the harness brings its own model (owner decision,
+   2026-10-28).
 3. **With the app running**, the harness's live tools work in the app's window (its
    endpoint, `app: "desktop"`); the user allows the harness once per page load as in a
    browser.

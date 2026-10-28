@@ -30,7 +30,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
-- [ ] Decide: where the connector installers are hosted (GitHub Releases, like the converter package, or our own domain) (2026-10-28) — spec: docs/spec/agent-connector.md#standalone-connector
 - [ ] Decide: code signing for the connector installers (Apple Developer ID and notarization, Windows Authenticode) (2026-10-28) — spec: docs/spec/agent-connector.md#standalone-connector
 - [ ] Publish the `gladoffice` npm package under the `alpha` dist-tag, needed for `npx gladoffice setup` (2026-10-28) — spec: docs/spec/architecture.md#releases-and-version-numbers
 - [ ] Listen to classical batch 2 (87 ready encodings now imported; owner verdicts can follow, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
