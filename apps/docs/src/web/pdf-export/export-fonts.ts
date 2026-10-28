@@ -17,7 +17,7 @@ import { cleanFamily, drawnStyle, ownKey, type ExportFonts } from './faces'
 const CJK_FROM = 0x2e80
 const CJK_FAMILY = 'Noto Sans SC'
 
-export interface PreparedFonts {
+interface PreparedFonts {
   fonts: ExportFonts
   /** the subsets' bytes, by face URL */
   bytes: ReadonlyMap<string, Uint8Array>
@@ -29,7 +29,7 @@ export interface PreparedFonts {
  * Subsets of the CJK fallback that draw `text`, each with the characters of `text` it
  * draws; null when none can be read.
  */
-export type CjkFallback = (text: string) => Promise<SfntFace[] | null>
+type CjkFallback = (text: string) => Promise<SfntFace[] | null>
 
 interface Wanted {
   family: string
@@ -117,7 +117,7 @@ export async function exportFonts(
  * is answered from every subset cut so far, each given with just the characters of the
  * request it draws. Requests run one at a time.
  */
-export function cjkFallback(): CjkFallback {
+function cjkFallback(): CjkFallback {
   const asked = new Set<string>()
   const cut: SfntFace[] = []
   let queue: Promise<unknown> = Promise.resolve()

@@ -37,14 +37,14 @@ export const BUBBLE_RIGHT_PAD = 24
 
 export const BUBBLE_STACK_GAP = 8
 
-export const BUBBLE_FONT_PX = 12
+const BUBBLE_FONT_PX = 12
 
 export const BUBBLE_LINE_H = 16
 
-export const BUBBLE_PAD_H = 12
+const BUBBLE_PAD_H = 12
 
 /** revision balloons (.pv-rev-bubble): 11px/14px text, 2px padding, 1px border */
-export const REV_FONT_PX = 11
+const REV_FONT_PX = 11
 
 export const REV_LINE_H = 14
 
@@ -74,7 +74,7 @@ export type RevSpot = {
  *  its XML (document order within the block), and whether it sits inside a
  *  w:tbl (depth-aware — the block may be an SDT-wrapped table or a paragraph
  *  hosting a textbox table) */
-export type MarkerSpot = { docxIndex: number; off: number; inTbl: boolean }
+type MarkerSpot = { docxIndex: number; off: number; inTbl: boolean }
 
 /**
  * Range markers per comment id, from one scan over the parsed blocks. `start`
@@ -82,7 +82,7 @@ export type MarkerSpot = { docxIndex: number; off: number; inTbl: boolean }
  * prefers w:commentRangeEnd, matching where Word aligns the balloon and drops
  * the leader.
  */
-export function scanCommentMarkers(
+function scanCommentMarkers(
   blocks: AnchorBlock[] | undefined,
 ): Map<string, { start?: MarkerSpot; end?: MarkerSpot; ref?: MarkerSpot }> {
   const map = new Map<string, { start?: MarkerSpot; end?: MarkerSpot; ref?: MarkerSpot }>()
@@ -303,9 +303,9 @@ export function measureRevisionSpots(
   return spots
 }
 
-export type BubbleMetrics = { fontPx: number; lineH: number; padH: number }
+type BubbleMetrics = { fontPx: number; lineH: number; padH: number }
 
-export const COMMENT_METRICS: BubbleMetrics = {
+const COMMENT_METRICS: BubbleMetrics = {
   fontPx: BUBBLE_FONT_PX,
   lineH: BUBBLE_LINE_H,
   padH: BUBBLE_PAD_H,
@@ -445,7 +445,7 @@ export interface CloneChild {
  * ("Promise was collected"), so pages switch to pruned clones: blocks outside the
  * page window collapse into fixed-height spacers.
  */
-export const CLONE_PRUNE_BUDGET = 150_000
+const CLONE_PRUNE_BUDGET = 150_000
 
 /**
  * Blocks under-count a document whose blocks are individually huge (page-long
@@ -454,7 +454,7 @@ export const CLONE_PRUNE_BUDGET = 150_000
  * nodes and each chunked printToPDF took minutes. Elements are what Blink
  * pays for, so they get their own budget.
  */
-export const CLONE_PRUNE_ELEMENT_BUDGET = 2_000_000
+const CLONE_PRUNE_ELEMENT_BUDGET = 2_000_000
 
 /** window slack around a page (px): keeps neighbours whose floats/overflow bleed into the page */
 export const CLONE_PRUNE_PAD = 2000

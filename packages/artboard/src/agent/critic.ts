@@ -129,7 +129,7 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
 ]
 
 /** WCAG relative luminance */
-export function relLum([r, g, b]: Rgb): number {
+function relLum([r, g, b]: Rgb): number {
   const lin = (v: number) => {
     const s = v / 255
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
@@ -224,9 +224,9 @@ const GROUND_DECO = new Set(['ground', 'texture', 'ornament', 'drawing'])
 
 const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef]/
 /** may not start a line (closing punctuation, small kana, prolonged sound mark) */
-export const NO_LINE_START = new Set([...'、。，．,.)]}）］｝〕〉》」』】〙〗〟’”｠»ゝゞーァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゕゖㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～？！?!‼⁇⁈⁉・：；:;…‥'])
+const NO_LINE_START = new Set([...'、。，．,.)]}）］｝〕〉》」』】〙〗〟’”｠»ゝゞーァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゕゖㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～？！?!‼⁇⁈⁉・：；:;…‥'])
 /** may not end a line (opening punctuation) */
-export const NO_LINE_END = new Set([...'([{（［｛〔〈《「『【〘〖〝‘“｟«'])
+const NO_LINE_END = new Set([...'([{（［｛〔〈《「『【〘〖〝‘“｟«'])
 
 const HEADING_ROLES = new Set(['title', 'subtitle', 'heading'])
 

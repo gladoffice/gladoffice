@@ -15,9 +15,9 @@ import { debounceTime, distinctUntilChanged, map, type Observable } from 'rxjs'
 /// Must exceed Univer's 200ms stateUpdates$ throttle: its trailing emission
 /// runs _stopSearching for replace-mode typing and would kill a session we
 /// started earlier.
-export const REPLACE_AUTOSEARCH_DELAY_MS = 300
+const REPLACE_AUTOSEARCH_DELAY_MS = 300
 
-export interface ReplaceAutoSearchService {
+interface ReplaceAutoSearchService {
   readonly state$: Observable<IFindReplaceState>
   changeFindString(findString: string): void
   find(): void
@@ -37,7 +37,7 @@ const OPTION_KEYS: readonly (keyof SearchOptions)[] = [
 ]
 
 /** The slice of dialog state that decides whether to search. */
-export type SearchInputs = SearchOptions &
+type SearchInputs = SearchOptions &
   Pick<IFindReplaceState, 'revealed' | 'replaceRevealed' | 'findString' | 'inputtingFindString'>
 
 const INPUT_KEYS: readonly (keyof SearchInputs)[] = [
@@ -48,7 +48,7 @@ const INPUT_KEYS: readonly (keyof SearchInputs)[] = [
   ...OPTION_KEYS,
 ]
 
-export function pickSearchInputs(state: IFindReplaceState): SearchInputs {
+function pickSearchInputs(state: IFindReplaceState): SearchInputs {
   return {
     revealed: state.revealed,
     replaceRevealed: state.replaceRevealed,
@@ -62,11 +62,11 @@ export function pickSearchInputs(state: IFindReplaceState): SearchInputs {
   }
 }
 
-export function sameSearchInputs(a: SearchInputs, b: SearchInputs): boolean {
+function sameSearchInputs(a: SearchInputs, b: SearchInputs): boolean {
   return INPUT_KEYS.every((key) => a[key] === b[key])
 }
 
-export type AutoSearchAction = 'commit-and-search' | 'search' | null
+type AutoSearchAction = 'commit-and-search' | 'search' | null
 
 /**
  * Decides whether a debounced state snapshot needs a search. Option toggles

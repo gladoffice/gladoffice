@@ -1,0 +1,290 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { flagBool, flagString, type ParsedArgs } from '../args'
+import type { CommandContext, CommandDef } from '../registry'
+import { designGuideText, designOpCatalog } from '../formats/design'
+import { docsCatalog } from '../formats/docx'
+import { musicGuideText, musicOpCatalog } from '../formats/music'
+import { textGuideText, textOpCatalog } from '../formats/text'
+import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
+import {
+  opLines,
+  renderGroups,
+  withFingerprint,
+  type GuideDomain,
+  type OpCatalog,
+  type OpEntry,
+} from '../op-catalog'
+import { CliError, EXIT, type CommandResult } from '../result'
+import { didYouMean } from '../suggest'
+import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
+import { stylepickDataDir } from '../resources'
+import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../../../artboard/src/stylepicker/types'
+import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
+import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
+import { closestStyles, styleIds } from '../formats/style-ids'
+
+const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text', 'music']
+
+/**
+ * Every op reference is generated from the definition the executor validates against (the pptx-ops
+ * markdown, the sheets zod schema, the docs op registry and tool schemas), so the guide cannot
+ * drift from what `apply` accepts; `--json` returns the same catalog with each op's schema.
+ */
+export const run: CommandDef['run'] = async (args, ctx) => {
+  const surface = flagString(args, 'surface') ?? 'cli'
+  if (!(SURFACES as readonly string[]).includes(surface))
+    throw new CliError(EXIT.usage, `--surface must be ${SURFACES.join(' or ')}`, undefined, {
+      reason: 'invalid_argument',
+    })
+  const result = await guide(args, ctx)
+  return {
+    ...result,
+    summary: outsideApp(surfaceVariant(result.summary, surface as Surface), surface as Surface),
+  }
+}
+
+async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+  const [domain, topic] = args.positionals
+  const json = flagBool(args, 'json')
+  if (domain === 'style') return styleGuide(topic, args, ctx)
+  if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
+    return fingerprints(domain, json)
+  }
+  if (!isDomain(domain)) {
+    throw new CliError(
+      EXIT.usage,
+      'guides available for: slides, docs, sheets, design, text, music',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music' },
+      {
+        reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
+        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music`',
+      },
+    )
+  }
+  if (domain === 'design' && topic === 'check') {
+    const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
+    return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
+  }
+  if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
+    const { SLIDES_GUIDES } = await import('@gladoffice/pipelines/slides')
+    return { summary: SLIDES_GUIDES[topic].content }
+  }
+  const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
+  if (!topic) return { summary: text(), ...(json ? { detail: { ...catalog } } : {}) }
+  const group = catalog.groups.find((g) => g.name === topic)
+  if (group) {
+    const entries = catalog.ops.filter((e) => e.group === topic)
+    return {
+      summary: text(topic),
+      ...(json
+        ? { detail: { domain, fingerprint: catalog.fingerprint, group, ops: entries } }
+        : {}),
+    }
+  }
+  const entry = catalog.ops.find((e) => e.op === topic)
+  if (!entry) {
+    const names = [...catalog.groups.map((g) => g.name), ...catalog.ops.map((e) => e.op)]
+    const guess = didYouMean(topic, names)
+    throw new CliError(
+      EXIT.usage,
+      `unknown group or op: ${topic}`,
+      { groups: catalog.groups.map((g) => g.name) },
+      {
+        reason: 'invalid_argument',
+        suggestion: guess
+          ? `did you mean ${guess}?`
+          : `run \`gladoffice guide ${domain}\` for the groups and ops`,
+      },
+    )
+  }
+  return { summary: opText(entry), ...(json ? { detail: { ...entry } } : {}) }
+}
+
+function isDomain(value: string | undefined): value is GuideDomain {
+  return (DOMAINS as readonly string[]).includes(value ?? '')
+}
+
+interface Loaded {
+  catalog: OpCatalog
+  text: (group?: string) => string
+}
+
+/** The catalog `guide <domain> --json` prints; the MCP op schemas are built from the same object. */
+export async function loadCatalog(domain: GuideDomain): Promise<OpCatalog> {
+  return (await load(domain, undefined, false)).catalog
+}
+
+async function load(
+  domain: GuideDomain,
+  topic: string | undefined,
+  index: boolean,
+): Promise<Loaded> {
+  if (index && domain !== 'slides') {
+    const { catalog } = await load(domain, topic, false)
+    return { catalog, text: (group) => opIndex(catalog, group) }
+  }
+  if (domain === 'sheets') return { catalog: sheetCatalog(), text: sheetGuideText }
+  if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
+  if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
+  if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
+  if (domain === 'docs') {
+    const { catalog, htmlRules } = await docsCatalog()
+    return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }
+  }
+  const docs = await import('@gladoffice/pptx-ops/op-docs')
+  const catalog = slidesCatalog(docs)
+  return {
+    catalog,
+    text: (group) => {
+      if (index) return docs.opSignatureIndex()
+      if (group) return withFileOps(docs.opGuide(group)!)
+      return [
+        'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
+        docs.opGuideCatalog(),
+        '',
+        'Building a new deck: `gladoffice guide slides design` (the staged workflow: style sheet, outline, one page file at a time, build, QC) and `gladoffice guide slides spec` (the outline and page spec JSON for `gladoffice slides check` and `gladoffice create --type pptx --spec`).',
+        '',
+        'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
+        'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
+        'Vocabulary:',
+        docs.opVocabulary(),
+      ].join('\n')
+    },
+  }
+}
+
+type SlidesOpDocs = typeof import('@gladoffice/pptx-ops/op-docs')
+
+function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
+  const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
+    .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
+    .map(([op, d]) =>
+      FILE_OPS[op]
+        ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
+        : { op, group: d.group, signature: d.sig, doc: d.body, examples: d.examples },
+    )
+  const groups = docs.OP_GROUPS.map((g) => ({
+    name: g,
+    summary: docs.OP_GUIDES[g].summary,
+    ops: ops.filter((e) => e.group === g).map((e) => e.op),
+  }))
+  return withFingerprint({ domain: 'slides', groups, ops })
+}
+
+function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): string {
+  const lines = [
+    'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
+    'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
+    'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+    '',
+    ...renderGroups(catalog, group),
+  ]
+  if (!group || group === 'content') lines.push('', htmlRules)
+  return lines.join('\n')
+}
+
+/** `--index`: every op of each group (or of one group) on one line with what it does. */
+function opIndex(catalog: OpCatalog, group?: string): string {
+  const lines: string[] = []
+  for (const g of catalog.groups) {
+    if (group && g.name !== group) continue
+    lines.push(`${g.name}${g.summary ? ` (${g.summary})` : ''}:`)
+    for (const op of g.ops) {
+      const note = catalog.ops.find((e) => e.op === op)?.note
+      lines.push(`  ${op}${note ? ` — ${note}` : ''}`)
+    }
+  }
+  return lines.join('\n')
+}
+
+function opText(entry: OpEntry): string {
+  const lines = opLines(entry)
+  if (entry.doc) lines.push('', entry.doc)
+  else if (entry.schema) lines.push('', JSON.stringify(entry.schema, null, 2))
+  return lines.join('\n')
+}
+
+async function fingerprints(
+  domain: GuideDomain | undefined,
+  json: boolean,
+): Promise<CommandResult> {
+  const domains = domain ? [domain] : DOMAINS
+  const out: Record<string, string> = {}
+  for (const d of domains) out[d] = (await load(d, undefined, false)).catalog.fingerprint
+  return {
+    summary: Object.entries(out)
+      .map(([d, fp]) => `${d} ${fp}`)
+      .join('\n'),
+    ...(json ? { detail: { fingerprints: out } } : {}),
+  }
+}
+
+/**
+ * `guide style <style-id>` (docs/spec/agent-editors.md, Design items and the AI): the style's
+ * brief (tone of copy, layout tendency, what to avoid), for prompts.
+ */
+async function styleGuide(
+  style: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  if (!style)
+    throw new CliError(EXIT.usage, 'guide style needs a style id', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'gladoffice guide style woodcut',
+    })
+  const locale = flagString(args, 'lang') ?? 'en'
+  const prompt = flagBool(args, 'prompt')
+  const kind = flagString(args, 'kind')
+  if (kind !== undefined && !(STYLE_PROMPT_KINDS as readonly string[]).includes(kind))
+    throw new CliError(EXIT.usage, `kind must be one of: ${STYLE_PROMPT_KINDS.join(', ')}`)
+  const label = prompt ? 'prompt' : 'brief'
+  const data = ctx.env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir()
+  const read = async (path: string): Promise<unknown> => {
+    if (!data) throw new Error("stylepick's data is in a built checkout only")
+    return JSON.parse(readFileSync(join(data, path), 'utf8'))
+  }
+  let text: string
+  try {
+    if (prompt) {
+      const { createPrompts } = await import('../../../../apps/web/src/stylepick-prompt')
+      text = await createPrompts(read)(style, {
+        lang: locale,
+        purpose: 'ai',
+        ...(kind === undefined ? {} : { kind: kind as StylePromptKind }),
+      })
+    } else text = await createBriefs(read)(style, locale)
+  } catch (err) {
+    // the data is there but has no such style: name the closest ones
+    const known = data ? styleIds(data) : []
+    if (known.length && !known.includes(style)) {
+      const close = closestStyles(style, known)
+      throw new CliError(
+        EXIT.usage,
+        `no style "${style}" (${known.length} styles); closest: ${close.join(', ')}`,
+        { closest: close },
+        {
+          reason: 'invalid_argument',
+          suggestion: `use one of the ids in detail.closest, such as ${close[0]}`,
+        },
+      )
+    }
+    throw new CliError(
+      EXIT.file,
+      `no ${label} for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      {
+        reason: 'file_not_found',
+        suggestion:
+          "run from a GladOffice checkout after a web build (stylepick's data), or set GLADOFFICE_STYLEPICK_DATA to its folder",
+      },
+    )
+  }
+  return {
+    summary: prompt ? text : `The visual style "${style}":\n${text}`,
+    ...(flagBool(args, 'json') ? { detail: { style, lang: locale, [label]: text } } : {}),
+  }
+}

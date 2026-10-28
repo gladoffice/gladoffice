@@ -11,7 +11,7 @@ import { createImageObject, generateContent, insertObject } from './objects';
 
 export const FPDF_ANNOT_REDACT = 28;
 
-export interface RedactionMark extends AnnotationInfo {
+interface RedactionMark extends AnnotationInfo {
   overlayText: string;
 }
 
@@ -111,7 +111,7 @@ export function listRedactions(doc: PdfDocument): { pageIndex: number; mark: Red
   return out;
 }
 
-export interface ApplyOptions {
+interface ApplyOptions {
   /** Replace each affected page's content with a flattened image (safest). */
   rasterizePages?: boolean;
   /** Exact source-validated selected phrases, avoiding character-quad term expansion. */

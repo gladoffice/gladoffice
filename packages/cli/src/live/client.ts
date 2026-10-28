@@ -28,7 +28,7 @@ import {
 import { CliError, EXIT } from '../result'
 
 /** The control versions this CLI speaks (`CONTROL_VERSION` in apps/web/src/control.ts). */
-export const KNOWN_CONTROL_VERSIONS: readonly number[] = [1]
+const KNOWN_CONTROL_VERSIONS: readonly number[] = [1]
 
 /** The endpoint directory; `GLADOFFICE_HOME` moves it like the rest of the CLI's files. */
 export function liveDirectory(env: NodeJS.ProcessEnv): string {
@@ -39,7 +39,7 @@ export function liveDirectory(env: NodeJS.ProcessEnv): string {
 export const CONTROL_UNAVAILABLE = 'control-unavailable'
 
 /** No app to talk to, a declined connection or a lost one. */
-export function unavailable(message: string, suggestion?: string): CliError {
+function unavailable(message: string, suggestion?: string): CliError {
   return new CliError(EXIT.file, message, undefined, {
     reason: 'live_unavailable',
     ...(suggestion ? { suggestion } : {}),

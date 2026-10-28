@@ -61,7 +61,7 @@ export const PDF_REDACTION_TOOLS: readonly AgentToolDef[] = [
   },
 ];
 
-export interface PdfTextOperation {
+interface PdfTextOperation {
   index: number;
   find: string;
   replacement: string;

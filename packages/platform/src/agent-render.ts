@@ -9,6 +9,7 @@ import { MAX_TOOL_IMAGE_BASE64, type AgentImage } from '@gladoffice/agent-core'
 import type { AgentToolCapability } from './agent'
 import { AgentSurfaceError } from './agent-surface'
 import { markIssues, rulerBands, withRulers, type IssueMark } from './rulers'
+import { fromBase64, toBase64 } from './base64'
 
 export const RENDER_TOOL = 'render'
 /** The default long side in pixels: the largest Anthropic keeps without downscaling. */
@@ -148,14 +149,7 @@ const toBlob = (canvas: HTMLCanvasElement, type: string, quality?: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality))
 
 async function base64(blob: Blob): Promise<string> {
-  return base64Bytes(new Uint8Array(await blob.arrayBuffer()))
-}
-
-function base64Bytes(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
+  return toBase64(new Uint8Array(await blob.arrayBuffer()))
 }
 
 /** `canvas` redrawn at `ratio` of its size on white paper (JPEG has no alpha). */
@@ -210,7 +204,7 @@ export function compactSize(
  * already a JPEG of at most that size comes back as it is.
  */
 export async function compactImage(image: AgentImage): Promise<AgentImage> {
-  const bytes = Uint8Array.from(atob(image.base64), (c) => c.charCodeAt(0))
+  const bytes = fromBase64(image.base64)
   const bitmap = await createImageBitmap(new Blob([bytes], { type: image.mime }))
   try {
     const size = compactSize(bitmap.width, bitmap.height)
@@ -233,7 +227,7 @@ export async function compactImage(image: AgentImage): Promise<AgentImage> {
 
 /** An encoded picture (PNG or JPEG bytes) as a tool picture. */
 export function bytesImage(bytes: Uint8Array, mime: 'image/png' | 'image/jpeg'): AgentImage {
-  const base64 = base64Bytes(bytes)
+  const base64 = toBase64(bytes)
   if (base64.length > MAX_TOOL_IMAGE_BASE64)
     throw new AgentSurfaceError(
       'unsupported',

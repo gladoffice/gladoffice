@@ -98,7 +98,7 @@ function clipWidth(ctx: RenderFontCtxLike): number {
  * what fits across its overflow box, so cap the text handed to the layout and
  * let the overflow pass widen the few cells whose box turns out wider.
  */
-export const LONG_DOC_MAX_CHARS = 256
+const LONG_DOC_MAX_CHARS = 256
 
 type CellDoc = IDocumentData
 
@@ -144,10 +144,10 @@ export function truncateDocForLayout(
  * Auto row height of an unwrapped single-line paragraph does not depend on its
  * length (as long as one run sets the font), so that pass can keep far less.
  */
-export const AUTO_HEIGHT_DOC_CHARS = 64
+const AUTO_HEIGHT_DOC_CHARS = 64
 
 /** Plain strings longer than this are measured by prefix for overflow. */
-export const OVERFLOW_MEASURE_CHARS = 2048
+const OVERFLOW_MEASURE_CHARS = 2048
 
 let autoHeightPass = false
 
@@ -186,7 +186,7 @@ interface OverflowDocsConfig {
 }
 
 /** Scene pixels a spill can stay visible across: a 1600 px viewport at 25 % zoom shows 6400. */
-export const LAYOUT_SPAN_SCENE_PX = 8000
+const LAYOUT_SPAN_SCENE_PX = 8000
 
 /**
  * The cut document is narrower than the real text, so ask the skeleton how far
@@ -358,7 +358,7 @@ export function installLongTextRender(): void {
 const NUMERIC_LIKE_MAX_CHARS = 64
 const numericLikeCache = new Map<string, boolean>()
 
-export function numericLike(value: string): boolean {
+function numericLike(value: string): boolean {
   if (value.length > NUMERIC_LIKE_MAX_CHARS) return false
   const cached = numericLikeCache.get(value)
   if (cached !== undefined) return cached

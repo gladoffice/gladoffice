@@ -278,7 +278,7 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
 /// The silent chart↔data sync records no undo step, so an undo/redo that
 /// restores a whole journal snapshot may wipe synced series data. Queueing
 /// the chart's own references re-converges it onto the live cell values.
-export function queueChartRefResync(
+function queueChartRefResync(
   ctx: VisualSyncContext,
   state: LazyWorkbookState,
   editKey: string,

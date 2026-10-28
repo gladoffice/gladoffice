@@ -8,7 +8,7 @@
 import type { ArtboardDocument, ColorRamp } from '../types'
 import { formatColor, parseColor } from './color'
 
-export type Oklch = [l: number, c: number, h: number]
+type Oklch = [l: number, c: number, h: number]
 
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
 const toGamma = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
@@ -59,7 +59,7 @@ export function maxChroma(l: number, h: number, c = 0.4): number {
 }
 
 /** the OKLCH colour as `#rrggbb`, its chroma lowered (same L and hue) until it fits sRGB */
-export function oklchToHex([l, c, h]: Oklch): string {
+function oklchToHex([l, c, h]: Oklch): string {
   let rgb = oklchToLinear([l, c, h])
   if (!inGamut(rgb)) rgb = oklchToLinear([l, maxChroma(l, h, c), h])
   const hex = (v: number) =>
@@ -118,7 +118,7 @@ export function makeRamp(color: string, steps = 7): string[] {
 }
 
 /** at most this many ramps in a document */
-export const MAX_RAMPS = 8
+const MAX_RAMPS = 8
 
 /** adds the ramp of `color` to the document (replacing one of the same base); its colours */
 export function addRamp(doc: ArtboardDocument, color: string, steps = 7): string[] {

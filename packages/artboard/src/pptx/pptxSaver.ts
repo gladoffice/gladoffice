@@ -14,14 +14,14 @@ export type ToSaver =
   | { kind: 'picture'; id: number; picture: Picture }
 
 /** the saved file, and how many objects or changes it could not hold (the save notice) */
-export type SavedPptx = { bytes: Uint8Array; skipped: number }
+type SavedPptx = { bytes: Uint8Array; skipped: number }
 
 export type FromSaver =
   | { kind: 'saved'; id: number; bytes: Uint8Array; skipped: number }
   | { kind: 'failed'; id: number; message: string }
   | { kind: 'picture'; id: number; src: string }
 
-export interface PptxSaver {
+interface PptxSaver {
   /** the import's document as the editor holds it after loading */
   loaded(snapshot: ArtboardDocument): void
   save(doc: ArtboardDocument): Promise<SavedPptx>

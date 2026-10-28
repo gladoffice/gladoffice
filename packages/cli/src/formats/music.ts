@@ -29,6 +29,7 @@ import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } fr
 import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
+import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 /**
  * GladOffice music (`.gladmusic`, docs/spec/music.md, Command line and MCP): the score
@@ -167,9 +168,6 @@ function locator(i: Issue): string {
 
 // ── a new song ─────────────────────────────────────────────────────────
 
-export const MUSIC_STYLES = ['pop', 'ballad', 'ambient', 'piano'] as const
-export type MusicStyle = (typeof MUSIC_STYLES)[number]
-
 /** Each style is an op batch on the starter's band (pad, arpeggio, bass, kick, snare, hat). */
 const STYLE_OPS: Record<MusicStyle, { bpm: number; ops: Record<string, unknown>[] }> = {
   pop: { bpm: 100, ops: [] },
@@ -207,7 +205,7 @@ const STYLE_OPS: Record<MusicStyle, { bpm: number; ops: Record<string, unknown>[
   },
 }
 
-export interface NewSongOptions {
+interface NewSongOptions {
   title?: string
   key?: string
   bpm?: number
@@ -314,8 +312,6 @@ export function newSong(options: NewSongOptions): MusicDoc {
 
 // ── render ─────────────────────────────────────────────────────────────
 
-export const AUDIO_FORMATS = ['wav', 'mp3', 'flac'] as const
-export const SCORE_FORMATS = ['pdf', 'svg', 'png'] as const
 export const RENDER_FORMATS = ['wav', 'mp3', 'ogg', 'flac', 'pdf', 'svg', 'png'] as const
 export type RenderFormat = (typeof RENDER_FORMATS)[number]
 
@@ -352,7 +348,7 @@ async function loadMusicData(doc: MusicDoc): Promise<void> {
   await loadDataFor(doc)
 }
 
-export interface RenderOptions {
+interface RenderOptions {
   bits?: 16 | 24
   start?: number
   end?: number
@@ -503,7 +499,7 @@ type TimesFaces = Record<
 >
 
 /** A canvas `measureText` for a CSS font: Bravura glyphs from the font, words in Times. */
-export function measureCss(css: string, text: string, times: TimesFaces) {
+function measureCss(css: string, text: string, times: TimesFaces) {
   const m = /(\d+(?:\.\d+)?)(px|pt)\s+(.*)$/.exec(css)
   const size = m ? (m[2] === 'pt' ? (Number(m[1]) * 4) / 3 : Number(m[1])) : 10
   const music = /bravura/i.test(m?.[3]?.split(',')[0] ?? '')
@@ -660,5 +656,3 @@ export async function libraryPiece(
 
 // ── interchange ────────────────────────────────────────────────────────
 
-export const MUSIC_IMPORTS = ['musicxml', 'mxl', 'xml', 'mid', 'midi'] as const
-export const MUSIC_EXPORTS = ['musicxml', 'mid'] as const

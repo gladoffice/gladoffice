@@ -16,7 +16,7 @@ export interface PaintLine {
   marginLeftPx: number;
 }
 
-export interface PaintOptions {
+interface PaintOptions {
   font: string;
   fontSizePx: number;
   /**

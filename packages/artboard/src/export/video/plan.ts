@@ -13,7 +13,7 @@ export const CLICK_GAP = 1000
 /** ms a page without its own time stays after its last animation has ended */
 export const HOLD = 1500
 
-export interface VideoSettings {
+interface VideoSettings {
   /** the document's page indexes to play, in order (hidden slides are skipped) */
   pages: number[]
   /** ms a page without its own time (`advanceAfter`) stays */
@@ -113,7 +113,7 @@ export const frameCount = (plan: Pick<VideoPlan, 'duration'>, fps: number) =>
 /** ms on the video's clock of frame `n` */
 export const frameTime = (n: number, fps: number) => (n * 1000) / fps
 
-export interface VideoMoment {
+interface VideoMoment {
   /** the plan's page showing, and ms on its clock */
   current: number
   local: number
@@ -159,7 +159,7 @@ export function pageTexts(page: Page): Map<string, string> {
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2)
 
 /** the largest frame "page size" gives: 4K */
-export const PAGE_SIZE_CAP = { long: 3840, short: 2160 }
+const PAGE_SIZE_CAP = { long: 3840, short: 2160 }
 
 /**
  * The frame size for a page of `width` × `height`: `resolution` px on the short side with

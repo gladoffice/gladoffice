@@ -3,7 +3,7 @@
 import type { PdfDocument } from './document';
 import { readF64, withAlloc } from './memory';
 
-export interface DevicePoint {
+interface DevicePoint {
   x: number;
   y: number;
 }

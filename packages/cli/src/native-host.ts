@@ -14,17 +14,17 @@ import {
   NATIVE_HOST_NAME,
 } from '@gladoffice/bridge-protocol'
 
-export const BROWSERS = ['chrome', 'chromium', 'edge', 'brave', 'firefox'] as const
+const BROWSERS = ['chrome', 'chromium', 'edge', 'brave', 'firefox'] as const
 export type BrowserId = (typeof BROWSERS)[number]
 type Family = 'chrome' | 'firefox'
 
-export interface HostOptions {
+interface HostOptions {
   platform: NodeJS.Platform
   env: NodeJS.ProcessEnv
   home: string
 }
 
-export interface HostTarget {
+interface HostTarget {
   browser: BrowserId
   label: string
   family: Family
@@ -137,7 +137,7 @@ export function hostLauncherScript(platform: NodeJS.Platform, node: string, cli:
   return `#!/bin/sh\n# GladOffice browser bridge (gladoffice mcp install)\nexec ${shellQuote(node)} ${shellQuote(cli)} bridge-host -- "$@"\n`
 }
 
-export function hostManifest(family: Family, launcher: string): Record<string, unknown> {
+function hostManifest(family: Family, launcher: string): Record<string, unknown> {
   return {
     name: NATIVE_HOST_NAME,
     description:
@@ -158,7 +158,7 @@ export interface Registry {
 }
 
 /** `reg.exe` on Windows. */
-export const windowsRegistry: Registry = {
+const windowsRegistry: Registry = {
   get(key) {
     const r = spawnSync('reg', ['query', key, '/ve'], { encoding: 'utf8', windowsHide: true })
     if (r.status !== 0) return undefined
@@ -189,7 +189,7 @@ export interface HostRow {
   registryKey?: string
 }
 
-export interface HostIo extends HostOptions {
+interface HostIo extends HostOptions {
   registry?: Registry
 }
 

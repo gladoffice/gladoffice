@@ -102,7 +102,7 @@ export type PdfTake = (pdf: Uint8Array) => void
  * Receives an export instead of the shell's export (the workspace control's export,
  * docs/spec/agent-rpc.md): true once it took the file.
  */
-export type ExportTake = (file: ExportedFile) => Promise<boolean>
+type ExportTake = (file: ExportedFile) => Promise<boolean>
 /** Each page done of a long export; it keeps the workspace control's call alive. */
 export type ExportProgress = (done: number, total: number) => void
 /** An export waiting for the pagination preview to mount; resolve settles the caller's exportPdf promise. */
@@ -321,7 +321,7 @@ function applyDocLayoutSettings(editor: Editor, parsed: ParsedDocFull): void {
  * host to take it, falls back to a blank document) instead of leaving the tab on
  * "Opening…" forever.
  */
-export type LoadFileOutcome = 'ok' | 'canceled' | 'failed' | 'superseded'
+type LoadFileOutcome = 'ok' | 'canceled' | 'failed' | 'superseded'
 
 /** appends a streamed tail chunk at the document end, outside undo history and the AI freshness baseline */
 export function appendStreamedNodes(editor: Editor, nodes: PmNode[]): void {

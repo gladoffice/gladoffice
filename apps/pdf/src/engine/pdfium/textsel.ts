@@ -5,8 +5,8 @@ import type { Rect } from './links';
 import { readF64, withAlloc, withUtf16 } from './memory';
 import { withTextPage } from './text';
 
-export const FIND_MATCH_CASE = 1;
-export const FIND_WHOLE_WORD = 2;
+const FIND_MATCH_CASE = 1;
+const FIND_WHOLE_WORD = 2;
 
 /** Character index under a page-space point, or -1. */
 export function charIndexAt(

@@ -89,10 +89,10 @@ export interface MotionKeyframe extends MotionFrame {
   o: number
 }
 
-export type FrameProp = keyof MotionFrame
+type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
-export const REST: Required<
+const REST: Required<
   Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts' | 'skew'>
 > & {
   inset: [number, number, number, number]
@@ -199,7 +199,7 @@ const PROPS: FrameProp[] = [
 ]
 
 /** the properties a list of keyframes animates */
-export function propsOf(frames: readonly MotionFrame[]): FrameProp[] {
+function propsOf(frames: readonly MotionFrame[]): FrameProp[] {
   return PROPS.filter((p) => frames.some((f) => f[p] !== undefined))
 }
 

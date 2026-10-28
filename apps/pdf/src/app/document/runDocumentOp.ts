@@ -72,7 +72,7 @@ export interface DocumentOpGuard {
   run?: string;
 }
 
-export interface DocumentOpOptions extends DocumentOpGuard {
+interface DocumentOpOptions extends DocumentOpGuard {
   /** Custom serialisation (e.g. dropping encryption). */
   save?: (doc: PdfDocument) => Uint8Array;
   /** Password to reopen the result with: undefined keeps the current one, null clears it. */

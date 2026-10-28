@@ -1470,7 +1470,7 @@ function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
  * face. The blank line has no glyphs of its own to judge by, so the only honest
  * default is the font of the line it came from.
  */
-export function emptySlot(
+function emptySlot(
   baselineY: number,
   leftX: number,
   run: TextRun,

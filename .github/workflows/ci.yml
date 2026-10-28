@@ -149,6 +149,11 @@ jobs:
       - name: Build spreadsheet engine
         run: bun run build:wasm
 
+      # Unused files, exports, types and dependencies (knip.ts; quality.md → Code). After the
+      # fixtures and the WASM build, which code and tests import.
+      - name: Check for dead code
+        run: bun run check:dead-code
+
       - name: Test Music MP3 wrapper and fetch its locked notice sources
         run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
 

@@ -10,7 +10,7 @@ import type { PageRect, RGBA } from '@/engine/text/types';
 const MARGIN_POINTS = 6;
 const SAMPLE_SCALE = 1.5; // bitmap resolution (px per PDF point)
 
-export interface SampleResult {
+interface SampleResult {
   fill: RGBA;
   /** True when the sampler found at least one consensus background pixel. */
   confident: boolean;

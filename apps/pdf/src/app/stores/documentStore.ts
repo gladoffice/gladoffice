@@ -4,7 +4,7 @@ import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
 import type { OpenedFile } from '@/platform/types';
 import { historyStore } from './historyStore';
 
-export interface DocumentState {
+interface DocumentState {
   doc: PdfDocument | null;
   /** Logical open session; stable through edits, undo and Save As. */
   sourceGeneration: number;

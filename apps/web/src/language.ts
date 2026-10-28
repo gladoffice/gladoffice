@@ -8,7 +8,7 @@ const languageKey = 'gladoffice-lang'
 
 export { nativeLanguageNames } from './language-names'
 
-export function storedLanguage(): Lang | undefined {
+function storedLanguage(): Lang | undefined {
   try {
     const value = localStorage.getItem(languageKey)
     return isLang(value) ? value : undefined

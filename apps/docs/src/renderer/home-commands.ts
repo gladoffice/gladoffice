@@ -8,7 +8,7 @@ import {
 } from '@gladoffice/docs-core/editor/direction'
 import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 
-export interface HomeCommandContext {
+interface HomeCommandContext {
   editor: Editor
   /** Explicit target: the body, header/footer or focused text-box editor. */
   target(): Editor

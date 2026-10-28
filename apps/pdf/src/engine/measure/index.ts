@@ -14,7 +14,7 @@ export const UNITS = {
   ft: 1 / 864,
 } as const;
 export type MeasureUnit = keyof typeof UNITS;
-export interface Measurement {
+interface Measurement {
   kind: MeasureKind;
   points: Point[];
   unit: MeasureUnit;

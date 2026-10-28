@@ -226,7 +226,7 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
   )
 }
 
-export interface GatewayBuildInput {
+interface GatewayBuildInput {
   /** the batch, normalized (sheet names resolved to ids), in order; index = position in the batch */
   ops: readonly (WorkbookOperation & { readonly __index: number })[]
   /** sheet id → the name the file uses */
@@ -913,7 +913,7 @@ function filteredRows(draft: FilterDraft, sheet: WorksheetState | undefined): nu
 type CfRule = Extract<WorkbookOperation, { op: 'add_conditional_format' }>['rule']
 
 /** DSL rule → the Univer rule model the gateway serializes (what the editor would have built). */
-export function cfWireRule(rule: CfRule, bounds: RangeBounds): CfWireRule {
+function cfWireRule(rule: CfRule, bounds: RangeBounds): CfWireRule {
   const base = { ranges: [bounds], stopIfTrue: false }
   if (rule.kind === 'colorScale') {
     const stops = [
@@ -1004,7 +1004,7 @@ export function cfWireRule(rule: CfRule, bounds: RangeBounds): CfWireRule {
 
 type DvRule = NonNullable<Extract<WorkbookOperation, { op: 'set_data_validation' }>['validation']>
 
-export function dvWireRule(rule: DvRule): DvWireRule['rule'] {
+function dvWireRule(rule: DvRule): DvWireRule['rule'] {
   const common = { allowBlank: true, showErrorMessage: true }
   switch (rule.kind) {
     case 'list':
@@ -1035,7 +1035,7 @@ export function dvWireRule(rule: DvRule): DvWireRule['rule'] {
 }
 
 /** The chart the in-memory workbook built for add_chart → the gateway's chart part input (the app's toSaveVisualAdds). */
-export function chartAddFromVisual(chart: ChartVisualState): ChartAdd | null {
+function chartAddFromVisual(chart: ChartVisualState): ChartAdd | null {
   const types = chart.chartTypes
   const chartType: ChartAdd['chartType'] | null =
     types.includes('barChart') && types.includes('lineChart')

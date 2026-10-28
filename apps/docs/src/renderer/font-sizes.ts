@@ -2,13 +2,13 @@
 // Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
 
-export interface NamedFontSize {
+interface NamedFontSize {
   readonly name: string
   readonly pt: number
 }
 
-export const FONT_SIZE_MIN_PT = 1
-export const FONT_SIZE_MAX_PT = 1638
+const FONT_SIZE_MIN_PT = 1
+const FONT_SIZE_MAX_PT = 1638
 
 // Word's CJK size scale (chuhao ... bahao); zh-TW writes the "hao" character
 // in its Traditional form
@@ -80,7 +80,7 @@ export function fontSizeLabel(pt: number, lang: Lang): string {
   return namedFontSizes(lang).find((n) => sameSize(n.pt, pt))?.name ?? String(pt)
 }
 
-export function clampFontSize(pt: number): number {
+function clampFontSize(pt: number): number {
   return Math.min(FONT_SIZE_MAX_PT, Math.max(FONT_SIZE_MIN_PT, Math.round(pt * 2) / 2))
 }
 

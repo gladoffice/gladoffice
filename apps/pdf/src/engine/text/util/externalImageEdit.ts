@@ -4,25 +4,25 @@
 // Round-trip an image through the user's own editor: save the pixels as a PNG,
 // then hand the bytes back every time that file is re-saved.
 
-export interface ExternalEditPixels {
+interface ExternalEditPixels {
   rgba: Uint8Array | Uint8ClampedArray;
   width: number;
   height: number;
 }
 
-export interface ExternalEditWatch {
+interface ExternalEditWatch {
   readonly fileName: string;
   /** Idempotent - safe to call from an unmount path that may already have run. */
   stop(): void;
 }
 
-export type ExternalEditOutcome =
+type ExternalEditOutcome =
   | { status: 'unsupported' }
   | { status: 'cancelled' }
   | { status: 'failed'; error: unknown }
   | { status: 'watching'; watch: ExternalEditWatch };
 
-export interface ExternalImageEditOptions {
+interface ExternalImageEditOptions {
   pixels: ExternalEditPixels;
   onChange: (bytes: Uint8Array) => void;
   suggestedName?: string;

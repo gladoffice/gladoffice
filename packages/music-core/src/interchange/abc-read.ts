@@ -24,7 +24,7 @@ import {
   type AbcKey,
 } from './abc-keys'
 
-export type ReportFn = (kind: 'dropped' | 'approximated', what: string, voice?: Voice) => void
+type ReportFn = (kind: 'dropped' | 'approximated', what: string, voice?: Voice) => void
 
 /** One written note, chord or rest; `written` in ticks (fractional until checked). */
 export interface Item {

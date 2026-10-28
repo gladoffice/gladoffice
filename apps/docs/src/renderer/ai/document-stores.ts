@@ -63,7 +63,7 @@ const DIRTY_GROUPS = {
 const DIRTY_KEYS = Object.keys(DIRTY_GROUPS) as Array<keyof typeof DIRTY_GROUPS>
 export type DocsStoreKey = (typeof VALUE_KEYS)[number] | keyof typeof DIRTY_GROUPS
 export type DocsStoreSnapshot = Pick<FileActionContext, DocsStoreKey>
-export interface DocsStorePatch {
+interface DocsStorePatch {
   before: DocsStoreSnapshot
   after: DocsStoreSnapshot
 }
@@ -133,7 +133,7 @@ function rebaseStore(
 }
 
 /** Only writes are compared, so untouched later manual stores survive selective undo. */
-export function applyDocsStorePatch(
+function applyDocsStorePatch(
   current: DocsStoreSnapshot,
   patch: DocsStorePatch,
 ): DocsStoreSnapshot {

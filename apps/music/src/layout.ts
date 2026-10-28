@@ -164,7 +164,7 @@ export function clefFor(doc: MusicDoc, track: string): Clef {
  * The last system keeps its natural width when it fills less than this share of the line
  * (the editor's score); printed scores (score-export.ts) fill it from `PRINT_FILL_LAST`.
  */
-export const FILL_LAST = 0.7
+const FILL_LAST = 0.7
 export const PRINT_FILL_LAST = 0.3
 
 export function flowSystems(

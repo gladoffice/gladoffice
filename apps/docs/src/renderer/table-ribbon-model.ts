@@ -121,7 +121,7 @@ export const DEFAULT_TABLE_LOOK: TableLook = {
   bandedRows: true,
   bandedColumns: false,
 }
-export interface TablePen {
+interface TablePen {
   color: string
   width: number
   style: string

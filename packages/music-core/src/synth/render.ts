@@ -41,7 +41,7 @@ export interface SegmentSpec {
 const dbToGain = (db: number) => 10 ** (db / 20)
 
 /** Constant-power pan: −1 is left, 1 is right. */
-export function panGains(pan: number): [number, number] {
+function panGains(pan: number): [number, number] {
   const angle = ((pan + 1) * Math.PI) / 4
   return [Math.cos(angle), Math.sin(angle)]
 }

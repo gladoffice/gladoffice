@@ -76,11 +76,11 @@ function invoke<T>(command: string, args?: unknown, headers?: Record<string, str
   return internals()!.invoke<T>(command, args, headers ? { headers } : undefined)
 }
 
-export interface PathHandle extends BrowserFileHandle {
+interface PathHandle extends BrowserFileHandle {
   readonly path: string
 }
 
-export function pathHandle(path: string): PathHandle {
+function pathHandle(path: string): PathHandle {
   const name = path.split(/[\\/]/).pop() || path
   return {
     name,
@@ -114,11 +114,11 @@ export function pathHandle(path: string): PathHandle {
  * the name its provider gave it. It is only written, never read back: files open through
  * the file input.
  */
-export interface DocumentHandle extends BrowserFileHandle {
+interface DocumentHandle extends BrowserFileHandle {
   readonly uri: string
 }
 
-export function documentHandle(uri: string, name: string): DocumentHandle {
+function documentHandle(uri: string, name: string): DocumentHandle {
   return {
     name,
     uri,

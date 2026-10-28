@@ -13,7 +13,7 @@ import { pipeline } from 'node:stream/promises'
  * under `<root>/uploads`; outputs a tool wrote anywhere are exposed under an id
  * so the client can download them. Entries expire after `ttlMs` without access.
  */
-export interface StoredFile {
+interface StoredFile {
   id: string
   name: string
   path: string
@@ -22,7 +22,7 @@ export interface StoredFile {
 export const MAX_TRANSFER_BYTES = 256 * 1024 * 1024
 const DEFAULT_TTL_MS = 60 * 60 * 1000
 
-export const MIME_TYPES: Record<string, string> = {
+const MIME_TYPES: Record<string, string> = {
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -44,7 +44,7 @@ export function mimeOf(path: string): string {
 }
 
 /** Max safe file name chars (preserves extension when truncating). */
-export const MAX_SAFE_NAME_CHARS = 128
+const MAX_SAFE_NAME_CHARS = 128
 
 /** A client-supplied file name reduced to one safe path segment. */
 export function safeName(raw: string | undefined, fallback = 'file'): string {
@@ -207,7 +207,7 @@ function get(url: URL, pinned: Pinned[], signal: AbortSignal): Promise<IncomingM
   })
 }
 
-export interface FetchOptions {
+interface FetchOptions {
   timeoutMs?: number
   maxBytes?: number
 }

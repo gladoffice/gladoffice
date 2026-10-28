@@ -97,7 +97,7 @@ const DATA = FAMILIES as unknown as {
 
 export const FAMILY_IDS: readonly string[] = Object.keys(DATA.families)
 export const FAMILY_GROUPS: Readonly<Record<string, readonly string[]>> = DATA.groups
-export const TAXONOMY_FAMILIES: Readonly<Record<string, string>> = DATA.taxonomy
+const TAXONOMY_FAMILIES: Readonly<Record<string, string>> = DATA.taxonomy
 
 /** each style listed as a family's member */
 const MEMBER_OF = new Map<string, string>()
@@ -216,7 +216,7 @@ export function familySlots(choice: FamilyChoice): FamilySlots {
 export const specId = (spec: EffectSpec): string => (typeof spec === 'string' ? spec : spec.effect)
 
 /** the group a family is in (section 3's eleven groups) */
-export const groupOf = (family: string): string | undefined =>
+const groupOf = (family: string): string | undefined =>
   Object.entries(FAMILY_GROUPS).find(([, list]) => list.includes(family))?.[0]
 
 /**

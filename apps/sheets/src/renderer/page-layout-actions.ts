@@ -346,7 +346,7 @@ async function activeSheetPrintPayload(
 }
 
 /// What laying a sheet out for print needs (the AI's render tool has no status line).
-export type PrintPayloadContext = Pick<PageLayoutContext, 'requestVisualInstall'>
+type PrintPayloadContext = Pick<PageLayoutContext, 'requestVisualInstall'>
 
 /// `worksheet` (the active one) laid out as print HTML with its Page Layout
 /// settings; `printAreas` replaces its print areas (A1 ranges).
@@ -385,7 +385,7 @@ export async function sheetPrintPayload(
 }
 
 /// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md).
-export function pdfExportMessage(result: Awaited<ReturnType<DesktopApi['exportPdf']>>): string {
+function pdfExportMessage(result: Awaited<ReturnType<DesktopApi['exportPdf']>>): string {
   if (result.canceled) return t('appPdfCanceled')
   const fonts = result.substitutedFonts ?? []
   return fonts.length

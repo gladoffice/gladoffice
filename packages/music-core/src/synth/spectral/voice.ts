@@ -477,7 +477,7 @@ function levelAt(
 }
 
 /** Optional expressive controls; absent options preserve all existing voices exactly. */
-export interface SpectralRenderOptions {
+interface SpectralRenderOptions {
   note?: BlendedNote
   /** Per-64-sample pitch ratios, including vibrato and portamento. */
   pitchRatios?: Float64Array
@@ -707,7 +707,7 @@ export function renderSpectral(
  * exponentially decaying sinusoid (faster for higher partials and higher notes), damped
  * over PIZZ_DAMP_S after the written length. No data beyond the arco model.
  */
-export function renderPizzicato(model: SpectralModel, v: VoiceInput): Float64Array {
+function renderPizzicato(model: SpectralModel, v: VoiceInput): Float64Array {
   const { f, midi, hold, vel, p, sr, n, rng } = v
   const out = new Float64Array(n)
   const note = blend(model, midi, dynamicPosition(model, vel, p.brightness ?? 0.5))
@@ -787,7 +787,7 @@ export function spectralVoice(model: string, options: SpectralVoiceOptions): Voi
 }
 
 /** One instrument of a section and the lowest note it plays. */
-export interface SectionPart {
+interface SectionPart {
   from: number
   model: string
 }

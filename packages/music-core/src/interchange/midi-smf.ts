@@ -7,7 +7,7 @@ export interface MidiEvent {
   meta?: number
   data: Uint8Array
 }
-export interface MidiFile {
+interface MidiFile {
   ppq: number
   events: MidiEvent[]
   names: string[]

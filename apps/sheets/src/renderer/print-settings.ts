@@ -76,7 +76,7 @@ const MARGIN_PRESETS: Record<'normal' | 'wide' | 'narrow', PrintMargins> = {
 /// The export wire caps margins at 3in per side.
 const MAX_MARGIN_INCHES = 3
 
-export interface FilePrintNames {
+interface FilePrintNames {
   readonly printArea?: string | undefined
   readonly printTitles?: string | undefined
 }

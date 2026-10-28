@@ -7,7 +7,7 @@ import {
   sniffDelimiter,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 
-export interface CsvInfo {
+interface CsvInfo {
   rows: number
   columns: number
   delimiter: string

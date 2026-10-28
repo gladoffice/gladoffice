@@ -4,10 +4,10 @@
 // Ruler ticks and per-page guides. Pure and DOM-free so the geometry is
 // testable; positions are RAW PDF points, so they survive crop and rotation.
 
-export type GuideAxis = 'x' | 'y';
+type GuideAxis = 'x' | 'y';
 
 /** A guide before it has been assigned an id by the store. */
-export interface GuideSeed {
+interface GuideSeed {
   axis: GuideAxis;
   /** Raw PDF page-space coordinate (points) the guide holds constant. */
   position: number;
@@ -17,22 +17,22 @@ export interface Guide extends GuideSeed {
   id: string;
 }
 
-export interface GuideSnap {
+interface GuideSnap {
   value: number;
   guide: Guide | null;
 }
 
 /** Orientation of a guide once drawn on the rendered (rotated) page. */
-export type GuideOrientation = 'vertical' | 'horizontal';
+type GuideOrientation = 'vertical' | 'horizontal';
 
-export interface GuideLine {
+interface GuideLine {
   orientation: GuideOrientation;
   /** Display-PDF coordinate (points, y-up, origin at the page's lower-left). */
   position: number;
 }
 
 /** Structural slice of `DisplayTransform`, so this module stays model-free. */
-export interface GuideTransform {
+interface GuideTransform {
   apply(x: number, y: number): { x: number; y: number };
   invert(x: number, y: number): { x: number; y: number };
 }
@@ -48,7 +48,7 @@ const MULTIPLE_EPSILON = 1e-6;
 const MAX_TICKS = 4000;
 const STEP_LADDER = buildStepLadder();
 
-export interface RulerTick {
+interface RulerTick {
   /** Offset along the ruler from the page origin, in PDF points. */
   position: number;
   major: boolean;
@@ -56,7 +56,7 @@ export interface RulerTick {
   label: string | null;
 }
 
-export interface RulerScale {
+interface RulerScale {
   minorStep: number;
   majorStep: number;
   ticks: RulerTick[];

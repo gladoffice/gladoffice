@@ -3,7 +3,7 @@
 // serializing that sequence (docs/spec/pptx-media-timing.md).
 import { timingInsertPos } from '@gladoffice/pptx-engine'
 
-export interface MediaTiming {
+interface MediaTiming {
   spid: number
   kind: 'video' | 'audio'
   loop: boolean

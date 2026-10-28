@@ -16,9 +16,6 @@ import {
   describeDesign,
   designOpCatalogBody,
   newErrors,
-  type DesignOpName,
-  type DesignOpRecord,
-  type DesignSummary,
   type ElementSummary,
   type PageSummary,
 } from '../../../artboard/src/agent/design-ops'
@@ -40,7 +37,7 @@ import { didYouMean } from '../suggest'
 
 export type { ArtboardDocument }
 export { applyDesignOps, describeDesign, newErrors }
-export type { DesignOpName, DesignOpRecord, DesignSummary, ElementSummary, PageSummary }
+export type {    ElementSummary, PageSummary }
 
 // ── files ──────────────────────────────────────────────────────────────
 

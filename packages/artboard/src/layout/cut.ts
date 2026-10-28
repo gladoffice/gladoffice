@@ -197,7 +197,7 @@ function inkBox(el: CanvasElement, box: RBox): RBox {
   return { x, y, w: wide, h }
 }
 
-export function union(boxes: RBox[]): RBox {
+function union(boxes: RBox[]): RBox {
   const x = Math.min(...boxes.map((b) => b.x))
   const y = Math.min(...boxes.map((b) => b.y))
   return { x, y, w: Math.max(...boxes.map(right)) - x, h: Math.max(...boxes.map(bottom)) - y }
@@ -274,7 +274,7 @@ function flat(kind: 'rows' | 'cols', parts: RNode[]): RNode {
   return { kind, box: union(children.map((c) => c.box)), children }
 }
 
-export interface CutOptions {
+interface CutOptions {
   rtl?: boolean
 }
 

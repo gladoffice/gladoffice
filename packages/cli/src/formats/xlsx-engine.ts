@@ -28,14 +28,14 @@ function loadEngine(): Promise<void> {
   return ready
 }
 
-export interface CellRange {
+interface CellRange {
   startRow: number
   endRow: number
   startColumn: number
   endColumn: number
 }
 
-export interface RecalcInput {
+interface RecalcInput {
   path: string
   edits: readonly { sheet: string; row: number; column: number; input: string }[]
   reads: readonly { sheet: string; range: CellRange }[]

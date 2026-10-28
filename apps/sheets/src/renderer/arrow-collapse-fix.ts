@@ -33,7 +33,7 @@ import type { UniverRuntime } from './univer-state'
 /** gladoffice's Ctrl+Arrow data-edge jump (excel-jump-nav.ts) — same rule */
 const JUMP_MOVE_COMMAND = 'gladoffice.command.move-selection-excel-jump'
 
-export interface PrimaryBlock {
+interface PrimaryBlock {
   startRow: number
   startColumn: number
   endRow: number

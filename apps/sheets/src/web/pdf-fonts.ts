@@ -100,7 +100,7 @@ function cjkFamilies(lang: string): string[] {
   return [first, ...all.filter((family) => family !== first)]
 }
 
-export interface PdfFaces {
+interface PdfFaces {
   /** the faces to try for a computed style, best first */
   choose: FaceChooser
   load: FaceLoader

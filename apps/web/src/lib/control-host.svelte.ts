@@ -75,7 +75,7 @@ const conversing = (tab: Tab) => {
   return status === 'preparing' || status === 'running' || status === 'stopping'
 }
 
-export function createWorkspaceControlHost(): WorkspaceControlHost {
+function createWorkspaceControlHost(): WorkspaceControlHost {
   return {
     tabs: () =>
       workspace.tabs.map((tab): ControlTabInfo => ({

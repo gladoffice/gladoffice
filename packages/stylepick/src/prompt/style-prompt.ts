@@ -93,7 +93,7 @@ export interface PromptStrings {
   answerIn?: string
 }
 
-export interface PromptOptions {
+interface PromptOptions {
   purpose: PromptPurpose
   kind?: PromptKind
   length?: 'short' | 'full'

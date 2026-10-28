@@ -35,7 +35,7 @@ import { viewStore } from '@/app/stores/viewStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { trustedCertificateBytes } from './trustStore';
 
-export const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
+const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
 
 interface SignState {
   /** The digital ID loaded or created in this session. */
@@ -52,7 +52,7 @@ export const signStore = createStore<SignState>((set) => ({
   },
 }));
 
-export interface ProtectOptions {
+interface ProtectOptions {
   userPassword: string;
   ownerPassword: string;
   permissions: number;

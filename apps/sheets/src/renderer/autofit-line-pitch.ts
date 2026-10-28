@@ -168,7 +168,7 @@ const MAC_ROW_PITCH_PX: Record<string, Record<number, number>> = {
   carlito: { 12: 20 },
 }
 
-export interface LineMetrics {
+interface LineMetrics {
   fontBoundingBoxAscent: number
   fontBoundingBoxDescent: number
 }
@@ -201,7 +201,7 @@ export function excelRowPitchPx(family: string, sizePt: number, metrics: LineMet
 /// Converts Univer's wrap measure (lines x line box + padding) into
 /// `lines x Excel pitch`; `isDoc` for cell documents, whose line box is
 /// floored at the section linePitch.
-export function excelWrapHeight(measured: number, style: IStyleData, isDoc = false): number {
+function excelWrapHeight(measured: number, style: IStyleData, isDoc = false): number {
   const { fontCache, fontFamily, fontSize } = getFontStyleString(style)
   const metrics = FontCache.getMeasureText('A', fontCache)
   const lineHeight = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent
@@ -214,7 +214,7 @@ export function excelWrapHeight(measured: number, style: IStyleData, isDoc = fal
   return pitch > 0 ? lines * pitch : measured
 }
 
-export interface PitchSkeletonLike {
+interface PitchSkeletonLike {
   worksheet: {
     getCell(row: number, col: number): Nullable<ICellData>
     getComposedCellStyleByCellData(row: number, col: number, cell: Nullable<ICellData>): IStyleData

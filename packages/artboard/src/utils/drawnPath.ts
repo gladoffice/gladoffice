@@ -33,7 +33,7 @@ export function prng(seed: number): () => number {
 }
 
 /** a random value in [-1, 1] for lattice point `i` of channel `seed` */
-export function lattice(seed: number, i: number): number {
+function lattice(seed: number, i: number): number {
   let t = Math.imul(seed ^ Math.imul(i | 0, 0x9e3779b1), 0x85ebca6b)
   t ^= t >>> 13
   t = Math.imul(t, 0xc2b2ae35)
@@ -42,7 +42,7 @@ export function lattice(seed: number, i: number): number {
 }
 
 /** smooth value noise in [-1, 1]; with a period it wraps (closed outlines have no seam) */
-export function noise(seed: number, x: number, period = 0): number {
+function noise(seed: number, x: number, period = 0): number {
   const i = Math.floor(x)
   const f = x - i
   const u = f * f * (3 - 2 * f)
@@ -56,7 +56,7 @@ export function noise(seed: number, x: number, period = 0): number {
 }
 
 /** two octaves */
-export function fbm(seed: number, x: number, period = 0): number {
+function fbm(seed: number, x: number, period = 0): number {
   return (noise(seed, x, period) + 0.5 * noise(seed + 101, x * 2, period * 2)) / 1.5
 }
 
@@ -72,7 +72,7 @@ export function along(seed: number, s: number, wave: number, run: Run, octaves =
 
 // ───────────────────────────────────────────── paths
 
-export interface Poly {
+interface Poly {
   x: number[]
   y: number[]
   closed: boolean

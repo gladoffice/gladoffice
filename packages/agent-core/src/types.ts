@@ -83,7 +83,7 @@ export interface ToolExecution {
 
 // ---- run phase (drives the in-progress status line in chat UIs) ----
 
-export type AgentPhaseKind =
+type AgentPhaseKind =
   /** request sent, waiting for the model's first content block */
   | 'requesting'
   | 'thinking'

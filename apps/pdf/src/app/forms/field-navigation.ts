@@ -77,7 +77,7 @@ export function nextField(
   return fields[next]!.target;
 }
 
-export interface FieldControl {
+interface FieldControl {
   focus(): void;
   /** Reads the actual control, returning the existing blur commit when one is in flight. */
   commit?(): Promise<boolean>;

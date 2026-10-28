@@ -22,7 +22,7 @@ const SLOTS = [
 const decode = (bytes: Uint8Array | undefined) => (bytes ? new TextDecoder().decode(bytes) : '')
 
 /** the theme parts the slide masters use (theme1 when the relationships say nothing) */
-export function masterThemeParts(entries: Map<string, Uint8Array>): string[] {
+function masterThemeParts(entries: Map<string, Uint8Array>): string[] {
   const parts = new Set<string>()
   for (const [path, bytes] of entries) {
     if (!/^ppt\/slideMasters\/_rels\/slideMaster\d+\.xml\.rels$/.test(path)) continue

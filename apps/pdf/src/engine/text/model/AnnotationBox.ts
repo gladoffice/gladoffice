@@ -4,9 +4,9 @@
 /** Text-carrying annotation that the editor renders but cannot edit. */
 
 /** PDFium FPDF_ANNOTATION_SUBTYPE values the editor cares about. */
-export const ANNOT_SUBTYPE_FREETEXT = 3;
-export const ANNOT_SUBTYPE_STAMP = 13;
-export const ANNOT_SUBTYPE_WIDGET = 20;
+const ANNOT_SUBTYPE_FREETEXT = 3;
+const ANNOT_SUBTYPE_STAMP = 13;
+const ANNOT_SUBTYPE_WIDGET = 20;
 
 export type AnnotationKind = 'freetext' | 'widget' | 'stamp';
 

@@ -688,6 +688,37 @@ fetched again`). Engine WASM, once downloaded, is compiled in one
   was given has finished. Test: `a file the prefetch and an opening tab both ask for
 is fetched once`.
   Test: `closes the WASM compile worker once every compile it was given has finished`.
+- **Idle prefetch spares metered data** (owner, 2026-10-28). Without a click, the idle
+  prefetch of every editor costs about 21 MB, too much for a phone's data plan:
+  - A connection is metered when the browser says so: Save-Data on
+    (`navigator.connection.saveData`), a cellular connection (`connection.type`
+    `cellular`), or a slow one (`effectiveType` `slow-2g`, `2g` or `3g`). Only Chromium
+    browsers have `navigator.connection`, and `type` mostly only on Android and
+    ChromeOS; Firefox and Safari (every iOS browser) give no signal. Without a signal
+    (no `navigator.connection`, or no `type`), the device decides: a coarse primary
+    pointer (`matchMedia('(pointer: coarse)')`, phones and tablets) counts as metered,
+    any other device (desktop) as unmetered (owner decision, 2026-10-28).
+  - Unmetered connections keep prefetching every editor while idle.
+  - Metered connections prefetch only the editors this browser used most and last (one
+    or two), and nothing at all on a first visit. The history is a count and a time per
+    editor kind in `localStorage['gladoffice-editor-use']`, recorded when a tab is
+    created (not when a session restores one); it never leaves the browser and holds no
+    file names. Blocked storage means no history: nothing is prefetched.
+  - Hover, focus and touch on an editor's card, and opening a file, still prefetch that
+    editor on any connection, so an editor once opened is downloaded in full and works
+    offline (the service worker keeps what the fetches bring).
+  - Tests: `prefetches every editor while idle on an unmetered connection`, `a metered
+first visit prefetches nothing while idle`, `a metered connection prefetches only the
+editors used most and last`, `Save-Data, cellular and slow connections count as metered`,
+    `without a connection type a coarse pointer counts as metered, a desktop as unmetered`,
+    `reads the pointer from matchMedia when the connection gives no type`, `a metered
+connection still prefetches an editor the user points at`, `records editor use locally
+and survives blocked storage` (`apps/web/tests/prefetch.test.ts`), `records editor use
+when a tab is created, not when a session restores one`
+    (`apps/web/tests/workspace-tabs.test.ts`), (E2E,
+    `e2e/web/prefetch-metered.spec.ts`, Chromium) `Home on a metered first visit
+downloads no editor code`, `Home on a metered connection prefetches the editor used
+before`, `Home on an unmetered connection prefetches the editors`.
 
 ## New links
 
@@ -1051,8 +1082,9 @@ docs/spec/architecture.md). The shell shows how, without ever blocking the page.
     suggests Chrome, Edge or Safari.
 - **Offline.** The guide says the installed app opens without a connection after the
   first visit: the service worker precaches the shell and the shell prefetches the
-  editors while idle (docs/spec/architecture.md, Service worker); AI and templates or
-  pictures never opened still need a connection.
+  editors while idle (docs/spec/architecture.md, Service worker; on a metered
+  connection only the editors opened before, Home → Idle prefetch spares metered data);
+  AI and templates or pictures never opened still need a connection.
 - Tests (`apps/web/tests/install.test.ts`): `detects the browser and system from client
 hints, else the user agent`, `an iPad asking for the desktop page gets the iOS steps`,
   `each browser and system gets its own steps first`, `an installed app or the desktop

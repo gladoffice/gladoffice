@@ -29,7 +29,7 @@ export function writePlayOnEntry(on: boolean): void {
 }
 
 /** A one-beat score with the track alone playing the pitches as a quarter note. */
-export function previewDoc(doc: MusicDoc, trackId: string, pitches: number[]): MusicDoc | null {
+function previewDoc(doc: MusicDoc, trackId: string, pitches: number[]): MusicDoc | null {
   const track = doc.tracks.find((t) => t.id === trackId)
   if (!track || !pitches.length) return null
   const [pitch, ...chord] = pitches

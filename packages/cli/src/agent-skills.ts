@@ -21,7 +21,7 @@ import { join } from 'node:path'
  * unit-testable without touching the real dotfolders.
  */
 
-export const SKILL_NAME = 'gladoffice'
+const SKILL_NAME = 'gladoffice'
 
 /** app-settings.json key under which every install this machine's GladOffice wrote is remembered */
 export const LEDGER_KEY = 'agentSkillInstalls'
@@ -153,7 +153,7 @@ export function agentTarget(
   return { id: a.id, label: a.label, skillsDir: a.skills(a.probe(env, home)) }
 }
 
-export interface SkillFrontmatter {
+interface SkillFrontmatter {
   name: string
   version: string
 }
@@ -167,7 +167,7 @@ export function parseSkillFrontmatter(text: string): SkillFrontmatter | null {
   return name ? { name, version } : null
 }
 
-export function sha256(bytes: Uint8Array | string): string {
+function sha256(bytes: Uint8Array | string): string {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
@@ -215,7 +215,7 @@ export function bundledSkillFrom(bytes: Uint8Array): BundledSkill {
   return { bytes, text, version: fm?.version ?? '0.0.0', sha256: sha256(bytes) }
 }
 
-export function skillFilePath(skillsDir: string): string {
+function skillFilePath(skillsDir: string): string {
   return join(skillsDir, SKILL_NAME, 'SKILL.md')
 }
 

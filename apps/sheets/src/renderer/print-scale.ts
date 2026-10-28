@@ -17,7 +17,7 @@ export interface PrintAreaHeights {
   readonly rowHeightsPt: readonly number[]
 }
 
-export interface FitToPageInput {
+interface FitToPageInput {
   /// Paper minus the side margins / minus the top and bottom margins.
   readonly printableWidthPt: number
   readonly printableHeightPt: number

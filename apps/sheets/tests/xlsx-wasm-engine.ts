@@ -18,7 +18,7 @@ let ready: Promise<unknown> | undefined
 
 /** The spreadsheet engine the browser runs (packages/xlsx-wasm), loaded in
  * process. Run `bun run build:wasm` first; the generated module is not tracked. */
-export async function loadXlsxEngine(): Promise<XlsxEngine> {
+async function loadXlsxEngine(): Promise<XlsxEngine> {
   ready ??= initXlsxWasm({
     module_or_path: readFileSync(
       new URL(

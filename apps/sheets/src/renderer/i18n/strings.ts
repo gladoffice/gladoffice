@@ -14,7 +14,7 @@ import type { zh as dialogsZh } from './dialogs/zh'
  * (editors.md, Sheets chrome, First open).
  */
 export type StringKey = keyof typeof appEn | keyof typeof dialogsZh | keyof typeof aiZh
-export type SheetsStrings = Record<StringKey, string>
+type SheetsStrings = Record<StringKey, string>
 
 type Shard = Record<string, SheetsStrings>
 const SHARDS = {

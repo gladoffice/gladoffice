@@ -72,7 +72,7 @@ function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
   })
 }
 
-export interface FoundPivot {
+interface FoundPivot {
   sheetId: string
   pivot: WorkbookFile['sheets'][number]['pivotTables'][number]
   definition: WorkbookPivotDefinition | undefined
@@ -600,7 +600,7 @@ export function handleCreateSlicer(
 /// hidden entries, the layout is rebuilt and recomputed, and the output area is
 /// rewritten wholesale via the refresh "growth" path (the layout may shrink or
 /// recover). Returns an error message; null = success (incl. no-change no-ops).
-export function applySlicerSelection(
+function applySlicerSelection(
   ctx: PivotActionContext,
   // Both slicers and timelines apply through here (same hidden-items model).
   slicer: { readonly sheetId: string; readonly pivotPath: string; readonly field: number },

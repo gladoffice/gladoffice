@@ -10,7 +10,7 @@ const KEYS = {
   convert: 'appSheetsConverterConvert',
 } as const
 
-export interface ConversionProgress {
+interface ConversionProgress {
   update(phase: Phase, fraction?: number): void
   close(): void
 }

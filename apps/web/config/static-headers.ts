@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 
-export interface HeaderRule {
+interface HeaderRule {
   path: RegExp
   headers: Record<string, string>
 }

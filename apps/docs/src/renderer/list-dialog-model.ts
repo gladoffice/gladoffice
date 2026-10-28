@@ -14,7 +14,7 @@ export interface ListDialogProps {
 export type ListDialogKind = 'bullet' | 'number' | 'multi' | 'value' | 'indents'
 
 export type Suff = NonNullable<CustomNumberingLevel['suff']>
-export type Jc = NonNullable<CustomNumberingLevel['lvlJc']>
+type Jc = NonNullable<CustomNumberingLevel['lvlJc']>
 
 export const SUFF_OPTIONS: Array<{ value: Suff; labelKey: StringKey }> = [
   { value: 'tab', labelKey: 'ribbonFollowTab' },

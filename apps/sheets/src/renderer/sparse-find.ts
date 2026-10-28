@@ -42,7 +42,7 @@ export type SpillLookup = (unitId: string, sheetId: string) => IRange[]
 const SPARSE_PATCHED = Symbol('sparse-find-patched')
 
 /** Populated extent of one row (or column) on the other axis. */
-export interface AxisRun {
+interface AxisRun {
   index: number
   start: number
   end: number

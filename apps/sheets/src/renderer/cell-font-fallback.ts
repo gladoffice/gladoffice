@@ -112,7 +112,7 @@ export function rewriteScopedFamilies(
   return segments.join(',')
 }
 
-export interface CellFontAlias {
+interface CellFontAlias {
   readonly family: string
   /// local() face names, tried in order; genuine (Windows) names first so the
   /// alias is a no-op where the real font exists. Items containing '(' are

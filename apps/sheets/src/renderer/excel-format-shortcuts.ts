@@ -17,7 +17,7 @@ export function currencyStyle(symbol: string): string {
 
 export const RIBBON_CURRENCY_SYMBOL = '$'
 
-export const NUMBER_FORMAT_SHORTCUTS: Readonly<Record<string, string>> = {
+const NUMBER_FORMAT_SHORTCUTS: Readonly<Record<string, string>> = {
   Backquote: 'General',
   Digit1: '#,##0.00',
   Digit2: 'h:mm AM/PM',

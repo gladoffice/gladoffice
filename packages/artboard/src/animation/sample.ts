@@ -10,7 +10,7 @@ import { reduceTimeline, type MotionLevel } from './reduce'
 import { buildTimeline, groupEnd, type Step, type Timeline } from './timeline'
 import { scrollMath } from './scroll'
 
-export interface SampleOptions {
+interface SampleOptions {
   /** the page's size */
   width: number
   height: number

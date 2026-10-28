@@ -71,7 +71,7 @@ const OP_SCHEMAS = {
     .describe('Apply a unified diff; every hunk must match the current text'),
 } as const
 
-export type TextOpName = keyof typeof OP_SCHEMAS
+type TextOpName = keyof typeof OP_SCHEMAS
 const OP_NAMES = Object.keys(OP_SCHEMAS) as TextOpName[]
 type Op = { [K in TextOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[TextOpName]
 
@@ -141,7 +141,7 @@ interface Hunk {
   lines: { kind: ' ' | '-' | '+'; text: string }[]
 }
 
-export function parseUnifiedDiff(diff: string): Hunk[] {
+function parseUnifiedDiff(diff: string): Hunk[] {
   const hunks: Hunk[] = []
   let current: Hunk | null = null
   const rows = diff.replace(/\r\n/g, '\n').split('\n')
@@ -213,7 +213,7 @@ function applyHunks(file: TextFile, hunks: Hunk[]): void {
   }
 }
 
-export interface TextOpRecord {
+interface TextOpRecord {
   op: TextOpName
   lines: number
   changed: number

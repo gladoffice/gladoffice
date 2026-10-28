@@ -49,7 +49,7 @@ export interface SelectionShape {
   readonly columnCount: number
 }
 
-export function isWholeRowSelection({ range, columnCount }: SelectionShape): boolean {
+function isWholeRowSelection({ range, columnCount }: SelectionShape): boolean {
   return (
     range.rangeType === RANGE_TYPE.ROW ||
     range.rangeType === RANGE_TYPE.ALL ||
@@ -57,7 +57,7 @@ export function isWholeRowSelection({ range, columnCount }: SelectionShape): boo
   )
 }
 
-export function isWholeColumnSelection({ range, rowCount }: SelectionShape): boolean {
+function isWholeColumnSelection({ range, rowCount }: SelectionShape): boolean {
   return (
     range.rangeType === RANGE_TYPE.COLUMN ||
     range.rangeType === RANGE_TYPE.ALL ||
@@ -65,7 +65,7 @@ export function isWholeColumnSelection({ range, rowCount }: SelectionShape): boo
   )
 }
 
-export type CellsDecision = { kind: 'direct'; choice: CellsChoice } | { kind: 'dialog' }
+type CellsDecision = { kind: 'direct'; choice: CellsChoice } | { kind: 'dialog' }
 
 /** Whole rows/columns act at once like Excel; anything else needs the dialog. */
 export function decideCellsAction(shape: SelectionShape): CellsDecision {
@@ -89,7 +89,7 @@ export function cellsCommandParams(
   return undefined
 }
 
-export function currentSelectionShape(runtime: UniverRuntime): SelectionShape | null {
+function currentSelectionShape(runtime: UniverRuntime): SelectionShape | null {
   const injector = runtime.univer.__getInjector()
   const target = getSheetCommandTarget(injector.get(IUniverInstanceService))
   const range = injector.get(SheetsSelectionsService).getCurrentLastSelection()?.range

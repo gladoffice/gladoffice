@@ -23,7 +23,7 @@ function stringValue(doc: PdfDocument, annot: number): string {
   );
 }
 
-export type SignatureFieldValueStatus = 'empty' | 'present' | 'unreadable';
+type SignatureFieldValueStatus = 'empty' | 'present' | 'unreadable';
 
 const snapshots = new WeakMap<PdfDocument, CanonicalPdf>();
 

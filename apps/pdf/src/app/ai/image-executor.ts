@@ -67,7 +67,7 @@ export const PDF_IMAGE_TOOLS: readonly AgentToolDef[] = [
     },
   ),
 ];
-export type PdfImageOperation =
+type PdfImageOperation =
   | { kind: 'list'; indices: number[] }
   | { kind: 'edit'; index: number; imageIndex: number; edit: ImageToolEdit };
 interface ImageState {

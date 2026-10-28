@@ -26,11 +26,11 @@ export interface MarkTarget {
   selected: Address[]
 }
 
-export type TremoloChoice = 'none' | '1' | '2' | '3' | 'unmeasured'
-export type OrnamentChoice = 'none' | 'trill' | 'trillLine' | OrnamentType
-export type HairpinChoice = 'none' | 'cresc' | 'dim' | 'crescText' | 'dimText'
-export type OttavaChoice = 'none' | '8va' | '8vb'
-export type TechChoice = 'none' | 'pizz' | 'arco'
+type TremoloChoice = 'none' | '1' | '2' | '3' | 'unmeasured'
+type OrnamentChoice = 'none' | 'trill' | 'trillLine' | OrnamentType
+type HairpinChoice = 'none' | 'cresc' | 'dim' | 'crescText' | 'dimText'
+type OttavaChoice = 'none' | '8va' | '8vb'
+type TechChoice = 'none' | 'pizz' | 'arco'
 
 /** Common expression words offered as presets; Italian, as musicians write them. */
 export const EXPRESSION_PRESETS = [
@@ -79,7 +79,7 @@ function trackEvents(doc: MusicDoc, track: string): Located[] {
 
 const key = (a: Address) => `${a.section}/${a.bar}/${a.voice ?? 1}/${a.note}`
 
-export function eventAt(doc: MusicDoc, track: string, a: Address): NoteEvent | undefined {
+function eventAt(doc: MusicDoc, track: string, a: Address): NoteEvent | undefined {
   const section = doc.sections.find((s) => s.id === a.section)
   const bar = section?.bars[a.bar - 1]
   if (!section || !bar) return undefined

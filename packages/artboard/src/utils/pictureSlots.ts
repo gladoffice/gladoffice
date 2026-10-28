@@ -7,7 +7,7 @@ import { coverCrop } from '../keep/fill'
 import type { CanvasElement, ImageElement, Page } from '../types'
 
 /** a slot of a document: its page, its image's id and what the library sees */
-export interface SlotRef {
+interface SlotRef {
   page: number
   id: string
   slot: PictureSlot
@@ -82,7 +82,7 @@ const FULL_BLEED = 0.8
 const originOf = (el: ImageElement) => el.pictureOrigin ?? el.picture
 
 /** Whether an image is a slot whose picture follows the style: a template's, not chosen by hand. */
-export function followsStyle(el: CanvasElement): el is ImageElement {
+function followsStyle(el: CanvasElement): el is ImageElement {
   return (
     el.type === 'image' &&
     el.role === 'picture' &&

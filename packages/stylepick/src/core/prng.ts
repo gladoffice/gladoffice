@@ -41,9 +41,3 @@ export function createRng(seed: number): Rng {
   }
 }
 
-/** A fresh seed from the platform CSPRNG (design SPEC section 9). Tests pass fixed seeds instead. */
-export function freshSeed(): number {
-  const buf = new Uint32Array(1)
-  crypto.getRandomValues(buf)
-  return buf[0]!
-}

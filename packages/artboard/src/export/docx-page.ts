@@ -153,7 +153,7 @@ export function plainLineAxis(el: LineElement): 'h' | 'v' | null {
 }
 
 /** a box this thin (page px) across is a rule, filled bar or line alike */
-export const RULE_MAX_PX = 4
+const RULE_MAX_PX = 4
 /** a horizontal rule this close (page px) above or below text belongs to it */
 const RULE_TEXT_GAP_PX = 32
 /** …when that text spans at least this share of the rule */

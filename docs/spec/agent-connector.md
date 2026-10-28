@@ -37,7 +37,7 @@ the work below makes that step one download (or one command) and one click.
 
 ## One connector, three packagings
 
-The same code (`packages/cli`, one esbuild bundle) ships three ways. They differ only in
+The same code (`packages/cli`, one esbuild build; [Startup](#startup)) ships three ways. They differ only in
 how they are installed and started; their commands, MCP tools, protocol and files
 (`GLADOFFICE_HOME`, the endpoint directory) are the same.
 
@@ -122,6 +122,26 @@ the browser's own arguments (one `chrome-extension://…/` origin, optionally fo
 `--parent-window=…`; or Firefox's manifest path and add-on id), it runs `bridge-host`.
 The npm package keeps the launcher script, which names Node and the bundle
 ([browser-bridge.md](browser-bridge.md#native-host-registration)).
+
+### Startup
+
+The browser starts `bridge-host` for every connection and a harness starts the MCP
+server for every session, so neither may wait for the engines (owner decision,
+2026-10-28). The build is split into ES module chunks
+([architecture.md](architecture.md#build-and-hosting)): the entry chunk holds
+`--version`, `--help`, `bridge-host`, `live`, `mcp install`, `skill` and `setup` once it
+exists; `mcp` adds the server's own chunk (the MCP SDK and zod) and answers up to
+`tools/list` with the typed op schemas written at build time to `dist/mcp-schemas.json`.
+Every other command, and every MCP tool call that runs one, loads its engine chunks on
+first use. An engine constant the entry needs (the package size limits) is copied into
+the CLI, with a test that keeps it equal to the engine's.
+
+Measured on the development machine before the split (one 29 MB CommonJS bundle):
+`gladoffice --version` took 0.9–1.5 s (up to 6 s under load) and about 210 MB; an MCP
+`initialize` and `tools/list` round trip took 2.2 s and 530 MB, because it loaded every
+op catalog. After the split (same machine, load about 10): `--version` 0.1 s and 58 MB,
+`bridge-host` 0.1 s and 60 MB, the MCP round trip 0.26 s and 85 MB, `info` on a docx
+0.27 s and 92 MB.
 
 ## Setup
 
@@ -306,6 +326,15 @@ the extension and the desktop endpoint exist
 ([browser-bridge.md](browser-bridge.md), [ai.md](ai.md#outside-agents-cli-and-mcp)).
 
 ## Acceptance
+
+Startup (`packages/cli/tests/startup.test.ts`, against the built `dist/`):
+
+- `--version loads no engine chunk`
+- `bridge-host loads no engine chunk`
+- `an MCP initialize and tools/list round trip loads no engine chunk`
+- `an engine command loads its engine chunk on first use`
+- `the entry starts in a fraction of the time the engines take to load`
+- `setup loads no engine chunk` (with `setup`)
 
 Setup (`packages/cli/tests/setup.test.ts`, a temporary home with fake agents and
 browsers):

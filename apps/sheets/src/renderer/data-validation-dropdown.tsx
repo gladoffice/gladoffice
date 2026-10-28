@@ -35,7 +35,7 @@ interface ActiveValidationTarget {
   readonly worksheet: UniverWorksheet
 }
 
-export interface DataValidationInputMessage {
+interface DataValidationInputMessage {
   readonly title: string
   readonly prompt: string
 }

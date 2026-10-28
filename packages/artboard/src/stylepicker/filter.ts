@@ -40,7 +40,7 @@ function inCategory(card: StyleCard, category: string): boolean {
     : card.category === category || card.category.startsWith(`${category}/`)
 }
 
-export function matchesFilter(card: StyleCard, filter: StyleFilter): boolean {
+function matchesFilter(card: StyleCard, filter: StyleFilter): boolean {
   const f = card.facets
   if (filter.category && !inCategory(card, filter.category)) return false
   if (filter.era && !f.era.includes(filter.era)) return false

@@ -27,12 +27,12 @@ const STANDARD: [keyof Omit<Metadata, 'custom'>, string][] = [
   ['modDate', 'ModDate'],
 ];
 
-export function readMetaText(doc: PdfDocument, key: string): string {
+function readMetaText(doc: PdfDocument, key: string): string {
   const m = doc.m;
   return readUtf16(m, (buf, len) => m.FPDF_GetMetaText(doc.handle, key, buf, len));
 }
 
-export function writeMetaText(doc: PdfDocument, key: string, value: string | null): boolean {
+function writeMetaText(doc: PdfDocument, key: string, value: string | null): boolean {
   const m = doc.m;
   if (value === null || value === '') return m.EPDF_SetMetaText(doc.handle, key, 0);
   return withUtf16(m, value, (ptr) => m.EPDF_SetMetaText(doc.handle, key, ptr));

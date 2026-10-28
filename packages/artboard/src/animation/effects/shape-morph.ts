@@ -47,7 +47,7 @@ function polyline(d: string): [number, number][] {
 }
 
 /** `n` points evenly spaced along the closed outline of `d` */
-export function outlinePoints(d: string, n = POINTS): [number, number][] {
+function outlinePoints(d: string, n = POINTS): [number, number][] {
   const line = polyline(d)
   if (line.length < 2) return Array.from({ length: n }, () => [50, 50] as [number, number])
   const closed = [...line, line[0]!]
@@ -73,7 +73,7 @@ export function outlinePoints(d: string, n = POINTS): [number, number][] {
 }
 
 /** `from` turned and, if closer, reversed so that each point travels least to `to` */
-export function aligned(from: [number, number][], to: [number, number][]): [number, number][] {
+function aligned(from: [number, number][], to: [number, number][]): [number, number][] {
   let best = from
   let cost = Infinity
   for (const list of [from, [...from].reverse()])

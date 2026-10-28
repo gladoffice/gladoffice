@@ -9,7 +9,7 @@ import type { MotionEffect } from '../registry'
 import { r3 } from './units'
 
 /** how fast a layer travels against the page plane */
-export const layerSpeed = (depth: number) => (depth < 0 ? 1 + 0.4 * depth : 1 + 0.25 * depth)
+const layerSpeed = (depth: number) => (depth < 0 ? 1 + 0.4 * depth : 1 + 0.25 * depth)
 
 export const parallaxPush: MotionEffect = {
   id: 'parallax-push',

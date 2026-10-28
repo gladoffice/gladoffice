@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import type { ArtboardDocument, CanvasElement } from '../../types'
+import { fromBase64 } from '@gladoffice/platform/base64'
 
 const EXT: Record<string, string> = {
   'image/png': 'png',
@@ -31,10 +32,7 @@ export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } 
   if (!m) return null
   const mime = m[1] || 'text/plain'
   if (/;base64/i.test(m[2])) {
-    const bin = atob(m[3])
-    const bytes = new Uint8Array(bin.length)
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-    return { mime, bytes }
+    return { mime, bytes: fromBase64(m[3]) }
   }
   return { mime, bytes: new TextEncoder().encode(decodeURIComponent(m[3])) }
 }

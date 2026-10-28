@@ -110,7 +110,7 @@ export function cutoutDepths(
 }
 
 /** what a layered scene stands on: a cut-out, an inset picture or text over its backdrop */
-export type SceneKind = 'cutout' | 'inset' | 'text'
+type SceneKind = 'cutout' | 'inset' | 'text'
 
 /**
  * A layered scene (docs/spec/motion.md, 7.14): a backdrop picture with a cut-out, an inset

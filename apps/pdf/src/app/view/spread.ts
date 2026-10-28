@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ZoomMode } from '@/app/stores/viewStore';
 
-export const PAGE_GAP = 16;
+const PAGE_GAP = 16;
 export const STAGE_PADDING = 24;
-export interface PageSize {
+interface PageSize {
   width: number;
   height: number;
 }
@@ -12,18 +12,18 @@ export interface PageMarginGeometry {
   width: number;
   height?: number;
 }
-export type PageMargins = number | readonly (PageMarginGeometry | undefined)[];
+type PageMargins = number | readonly (PageMarginGeometry | undefined)[];
 const marginAt = (margins: PageMargins, index: number): PageMarginGeometry =>
   typeof margins === 'number'
     ? { side: 'right', width: Math.max(0, margins) }
     : (margins[index] ?? { side: 'right', width: 0 });
-export interface SpreadRow {
+interface SpreadRow {
   pages: number[];
   top: number;
   width: number;
   height: number;
 }
-export interface SpreadLayout {
+interface SpreadLayout {
   rows: SpreadRow[];
   tops: number[];
   lefts: number[];

@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import {
-  findFontForChar,
-  fontIsReusable,
-  styleClassFromName,
-} from '@/engine/text/charcode/fontLookup';
 
-/** Re-export so the emit path can do per-char font lookup. */
-export { findFontForChar, fontIsReusable, styleClassFromName };
 import {
   type CharcodeResolveResult,
   type CharcodeResolver,
@@ -20,7 +13,7 @@ import { CmapResolver } from '@/engine/text/charcode/CmapResolver';
 import { ContentStreamResolver } from '@/engine/text/charcode/ContentStreamResolver';
 
 /** Per-emit telemetry. */
-export interface CharcodeEvent {
+interface CharcodeEvent {
   timestamp: number;
   strategy: CharcodeStrategy;
   text: string;
@@ -79,7 +72,7 @@ const CLIENT_ORDER: readonly CharcodeStrategy[] = ['content-stream', 'cmap'];
 
 // Get the resolver for the currently active strategy. Returns null for
 // `helvetica` (the legacy "always fall back" mode).
-export function activeResolver(): CharcodeResolver | null {
+function activeResolver(): CharcodeResolver | null {
   const s = getActiveCharcodeStrategy();
   return resolvers[s];
 }

@@ -17,7 +17,7 @@ import {
   isViewMessage,
 } from './agent-view-rpc'
 
-export interface EditorAgentEndpointOptions {
+interface EditorAgentEndpointOptions {
   sessionId: string
   handle(): EditorHandle | undefined
   send(message: EditorToShell): void

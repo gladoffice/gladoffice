@@ -53,7 +53,7 @@ function clean(v: unknown, checks: Record<string, (v: unknown) => boolean>): Rec
 }
 
 /** a whole auto layout, or null: every required field valid */
-export function validAutoLayout(v: unknown): boolean {
+function validAutoLayout(v: unknown): boolean {
   if (!obj(v)) return false
   for (const k of ['direction', 'gap', 'padding', 'align', 'justify']) if (!AUTO[k]!(v[k])) return false
   return Object.entries(v).every(([k, x]) => AUTO[k]?.(x) ?? false)

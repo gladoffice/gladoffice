@@ -460,8 +460,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
 `gladoffice setup` connects the harnesses, browsers and skill in one step
 ([agent-connector.md](agent-connector.md)).
 
-- **Package.** `build.mjs` bundles the CLI and the workspace engines into
-  `dist/gladoffice.cjs` and copies the runtime assets beside it (PDFium and the
+- **Package.** `build.mjs` bundles the CLI and the workspace engines into ES module
+  chunks, entry `dist/gladoffice.mjs` (engines load on first use;
+  [agent-connector.md](agent-connector.md#startup)), and copies the runtime assets beside it (PDFium and the
   spreadsheet WASM, the skill, the design validator catalog, licenses and
   `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. Spreadsheets run
   on `packages/xlsx-wasm` in process (the browser's engine).

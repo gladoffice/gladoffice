@@ -19,7 +19,7 @@ import type {
 import { hfParasOf } from '@gladoffice/docs-core/editor/hf-text'
 import type { HfKind, HfResolved } from './hf-sections'
 
-export interface HfPhantomSpec {
+interface HfPhantomSpec {
   normal: HfParagraph
   headerLine: HfParagraph
 }

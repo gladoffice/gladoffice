@@ -21,7 +21,7 @@ const families = (
 ).families
 let catalog: ValidationCatalog | undefined
 
-export function designCatalog(): ValidationCatalog {
+function designCatalog(): ValidationCatalog {
   catalog ??= {
     FONTS: new Set([...Object.keys(families), ...SYSTEM_FONTS]),
     FONT_SCRIPTS: new Map(Object.entries(families).map(([f, m]) => [f, new Set(m.subsets)])),

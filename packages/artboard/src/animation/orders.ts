@@ -12,7 +12,7 @@ export interface Box {
   height: number
 }
 
-export interface RippleOptions {
+interface RippleOptions {
   /** where the wave starts: the reading start (top left; top right right to left), the centre, or the far corner */
   from?: 'start' | 'centre' | 'end'
   /** ms a step of grid distance */
@@ -60,7 +60,7 @@ export function gridRipple(boxes: readonly Box[], opts: RippleOptions = {}): num
 }
 
 /** a named seed point of a box, or a point in % of it ("30,70") */
-export type Origin =
+type Origin =
   | 'centre'
   | 'start'
   | 'end'
@@ -85,7 +85,7 @@ const ORIGINS: Record<string, [number, number]> = {
   right: [100, 50],
 }
 
-export interface RadialOptions {
+interface RadialOptions {
   /**
    * The seed point: a named point of the items' bounds (`start`: the reading start, top
    * left, top right right to left; `end` the opposite corner), "x,y" in % of the bounds,

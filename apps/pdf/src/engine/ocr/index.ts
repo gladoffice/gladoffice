@@ -8,9 +8,7 @@ import { createOcrWorker, recognizeImage, type OcrAssets, type OcrProgress } fro
 import { addInvisibleText, type ImageRotation } from './textLayer';
 import type { Worker } from 'tesseract.js';
 
-export { OCR_LANGUAGES } from './languages';
-export { type OcrAssets, type OcrProgress, type OcrWord } from './worker';
-export { addInvisibleText, type ImageRotation } from './textLayer';
+export { type OcrAssets } from './worker';
 
 export interface OcrOptions {
   langs?: string[];
@@ -34,7 +32,7 @@ export interface OcrOptions {
   }) => void;
 }
 
-export interface OcrResult {
+interface OcrResult {
   pagesProcessed: number;
   pagesSkipped: number;
   words: number;

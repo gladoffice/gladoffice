@@ -24,9 +24,9 @@ import type { FormScriptResult, ScriptFieldValue } from './sandbox';
 import type { FormScriptRunner } from './scriptRunner';
 
 /** PDFium's FPDF_ANNOT_AACTION_* event codes. */
-export const AACTION = { KEYSTROKE: 12, FORMAT: 13, VALIDATE: 14, CALCULATE: 15 } as const;
+const AACTION = { KEYSTROKE: 12, FORMAT: 13, VALIDATE: 14, CALCULATE: 15 } as const;
 
-export interface ScriptedField {
+interface ScriptedField {
   /** Object number of the field dictionary. */
   object: number;
   name: string;
@@ -37,7 +37,7 @@ export interface ScriptedField {
   validate?: string;
 }
 
-export interface FormScripts {
+interface FormScripts {
   fields: Map<number, ScriptedField>;
   byName: Map<string, ScriptedField>;
   widget(pageIndex: number, index: number): ScriptedField | undefined;

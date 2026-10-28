@@ -51,7 +51,7 @@ export interface LazyCellMatch extends IFindMatch {
   rawValue?: string | number | boolean | null | undefined
 }
 
-export interface LazyCellTexts {
+interface LazyCellTexts {
   /** Display/computed value stringified like Univer's extractPureValue. */
   value: string | null
   formula: string | undefined
@@ -67,7 +67,7 @@ export function planLazyFind(state: LazyWorkbookState | null): 'inactive' | 'ext
 
 /// Mirrors the built-in provider's _preprocessQuery: lowercase unless
 /// case-sensitive, then trim.
-export function preprocessNeedle(query: IFindQuery): string {
+function preprocessNeedle(query: IFindQuery): string {
   const raw = query.findString ?? ''
   return (query.caseSensitive === true ? raw : raw.toLowerCase()).trim()
 }
@@ -213,7 +213,7 @@ function makeCellMatch(
   }
 }
 
-export interface LazyFindBridgeDeps {
+interface LazyFindBridgeDeps {
   runtime: UniverRuntime
   lazyWorkbookRef: { current: LazyWorkbookState | null }
   setMessage: (message: string) => void
@@ -328,7 +328,7 @@ export function installLazyFindBridge(deps: LazyFindBridgeDeps): { dispose(): vo
  * materialized in the grid (the inner model re-runs on mutations and takes
  * over navigation there).
  */
-export class LazyExtendedFindModel extends FindModel {
+class LazyExtendedFindModel extends FindModel {
   readonly unitId: string
 
   readonly matchesUpdate$ = new Subject<IFindMatch[]>()

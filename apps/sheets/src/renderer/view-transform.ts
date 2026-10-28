@@ -9,7 +9,7 @@
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookRangeResult } from '../shared/desktop-api'
 
-export type Axis = 'row' | 'column'
+type Axis = 'row' | 'column'
 
 interface CellArea {
   readonly startRow: number

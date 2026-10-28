@@ -20,7 +20,7 @@ type CalcResult = ReturnType<BaseFunction['calculate']>
 
 import type { UniverRuntime } from './univer-state'
 
-export type WorkbookPathProvider = () => string | null | undefined
+type WorkbookPathProvider = () => string | null | undefined
 
 interface ValueLike {
   isError(): boolean

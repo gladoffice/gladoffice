@@ -3,7 +3,7 @@
 // but the CLI and MCP can: their bytes field takes a local file path, which the CLI reads
 // (docs/spec/ai.md, Slide pictures). The guide shows these entries instead of the app's.
 
-export interface FileOpDoc {
+interface FileOpDoc {
   sig: string
   body: string
 }

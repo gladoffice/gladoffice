@@ -18,7 +18,6 @@ import {
   parseKey,
   rests,
   sectionContexts,
-  spell,
   staffPitch,
   timeVoice,
   voiceEvents,
@@ -34,7 +33,7 @@ import {
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Address } from './controller.svelte'
 
-export type Op = Record<string, unknown>
+type Op = Record<string, unknown>
 /** A batch for one history step, the selection after it and the pitches to sound. */
 export interface Edit {
   ops: Op[]
@@ -62,7 +61,7 @@ export function voiceOf(
   return events.length ? events : rests(ticks)
 }
 
-export interface VoiceView {
+interface VoiceView {
   events: NoteEvent[]
   timed: TimedEvent[]
   ticks: number
@@ -92,7 +91,7 @@ export function voiceView(
 }
 
 /** One beat group: a dotted quarter in compound meters (6/8, 9/8, 12/8), else one beat. */
-export function beatGroup(timeSig: TimeSig): number {
+function beatGroup(timeSig: TimeSig): number {
   const [upper, lower] = timeSig
   const beat = TICKS_PER_WHOLE / lower
   return lower >= 8 && upper > 3 && upper % 3 === 0 ? beat * 3 : beat
@@ -107,7 +106,7 @@ const alignment = (unit: number, timeSig: TimeSig) =>
  * plain value (or the dotted beat group of a compound meter) that starts where its
  * value may start (a gap from beat 2 of 4/4 to the end: a quarter, then a half).
  */
-export function meterRests(start: number, length: number, timeSig: TimeSig): Duration[] {
+function meterRests(start: number, length: number, timeSig: TimeSig): Duration[] {
   const group = beatGroup(timeSig)
   const candidates = [
     ...DURATION_BASES.map((base) => ({ base })),
@@ -241,7 +240,7 @@ class Draft {
 }
 
 /** The bar after a bar in score order (sections in order), or undefined after the last. */
-export function nextBar(
+function nextBar(
   doc: MusicDoc,
   section: string,
   bar: number,
@@ -267,7 +266,7 @@ function previousBar(
 }
 
 /** The voice's event (not a grace note) that starts at `tick`, else the one sounding then. */
-export function indexAt(view: VoiceView, tick: number): number {
+function indexAt(view: VoiceView, tick: number): number {
   const exact = view.timed.find((t) => !t.event.grace && t.start === tick)
   if (exact) return exact.index
   let found = -1
@@ -667,7 +666,7 @@ export function walkChord(
 }
 
 /** The event after `address` in its voice, across bar lines; undefined after the last. */
-export function following(doc: MusicDoc, track: string, address: Address): Address | undefined {
+function following(doc: MusicDoc, track: string, address: Address): Address | undefined {
   const voice = address.voice ?? 1
   const view = voiceView(doc, track, address.section, address.bar, voice)
   if (!view) return undefined
@@ -774,17 +773,10 @@ export function letterPitch(letter: number, near: number, key: KeyInfo): number 
   return best
 }
 
-/** Staff steps from the top line down to a pitch as the key spells it. */
-export function staffStep(pitch: number, clef: 'treble' | 'bass' | 'percussion', key: KeyInfo) {
-  const s = spell(pitch, key)
-  const top = clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3
-  return top - (s.letter + 7 * s.octave)
-}
-
 // ── keys ───────────────────────────────────────────────────────────────
 
 /** Number keys as in MuseScore (owner, 2026-10-23): 1 = 64th … 7 = whole. */
-export const DURATION_KEYS: Record<string, Duration['base']> = {
+const DURATION_KEYS: Record<string, Duration['base']> = {
   '1': 64,
   '2': 32,
   '3': 16,
@@ -794,9 +786,9 @@ export const DURATION_KEYS: Record<string, Duration['base']> = {
   '7': 1,
 }
 /** Note names to letters, C = 0. */
-export const LETTER_KEYS: Record<string, number> = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 }
+const LETTER_KEYS: Record<string, number> = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 }
 
-export type EntryAction =
+type EntryAction =
   | { kind: 'letter'; letter: number; chord: boolean }
   | { kind: 'duration'; base: Duration['base'] }
   | { kind: 'dot' }

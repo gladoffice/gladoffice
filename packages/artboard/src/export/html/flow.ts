@@ -290,7 +290,7 @@ function strip(n: HTMLElement): HTMLElement {
  * An element's attribute selector. Ids are document content: every character but a letter,
  * a digit, `-` or `_` is a CSS escape, so no id can end the string or the `<style>` block.
  */
-export const elSel = (id: string): string =>
+const elSel = (id: string): string =>
   `[data-el-id="${id.replace(/[^A-Za-z0-9_-]/gu, (c) => `\\${c.codePointAt(0)!.toString(16)} `)}"]`
 
 const style = (d: Decls) => Object.entries(d).map(([k, v]) => `${k}:${v}`).join(';')
@@ -308,14 +308,14 @@ interface Rule {
 }
 
 /** the scroll motion's structure in the page: pins and sticking elements (flow-scroll.ts) */
-export interface FlowMotion {
+interface FlowMotion {
   /** pinned sections: their scroll length, `d` px plus `dv` viewports */
   pins?: { id: string; d: number; dv: number }[]
   /** sticking elements and the window (page px of the viewport's top) they stick over */
   sticks?: { id: string; from: number }[]
 }
 
-export interface FlowOptions {
+interface FlowOptions {
   motion?: FlowMotion
   rtl?: boolean
   /** an app screen (docs/spec/auto-layout.md, Apps): pinned bars, its own breakpoints */

@@ -6,7 +6,7 @@ import { fnv1a } from '../hash'
 /** The languages briefs are written in; others get English and a note. */
 export const BRIEF_LANGS = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const
 const NOTE = "Answer in the user's language."
-export const BRIEF_BUCKETS = 64
+const BRIEF_BUCKETS = 64
 
 const briefLang = (lang: string) =>
   (BRIEF_LANGS as readonly string[]).includes(lang) ? lang : 'en'

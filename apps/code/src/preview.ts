@@ -9,7 +9,7 @@ import { inertHtml, type InertHtml } from './inert-html'
 import type { MathSupport } from './math'
 
 /** What the preview renders beyond plain Markdown, once loaded. */
-export interface PreviewExtras {
+interface PreviewExtras {
   math?: MathSupport
   diagrams?: Diagrams
   /** the alt text of a rendered diagram, in the reader's language */
@@ -25,7 +25,7 @@ export interface PreviewExtras {
 }
 import { extensionOf } from './languages'
 
-export type PreviewKind = 'markdown' | 'html' | 'svg' | 'table'
+type PreviewKind = 'markdown' | 'html' | 'svg' | 'table'
 
 export function previewKindFor(name: string): PreviewKind | null {
   const extension = extensionOf(name)
@@ -75,7 +75,7 @@ const frontMatter = /^\uFEFF?(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(\r?\n|$)/
 export const markdownSource = (text: string): string => text.replace(frontMatter, '')
 
 /** the most rows a table preview shows (the editor holds the rest) */
-export const TABLE_PREVIEW_ROWS = 2000
+const TABLE_PREVIEW_ROWS = 2000
 
 /**
  * Rows of a CSV (commas, or semicolons when the first line has more of them) or TSV

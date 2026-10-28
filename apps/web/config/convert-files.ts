@@ -12,9 +12,7 @@ import { join, resolve } from 'node:path'
 import { constants, gzipSync } from 'node:zlib'
 
 /** Unpacked bytes per piece: gzip adds a few bytes per 16 KiB at worst, far under 20 MiB. */
-export const PIECE_BYTES = 16 * 1024 * 1024
-/** The most a packed piece may hold (the build check holds the converter to it). */
-export const PIECE_LIMIT = 20 * 1024 * 1024
+const PIECE_BYTES = 16 * 1024 * 1024
 
 /** What a module's `parts.json` lists: packed pieces in order, and their packed total. */
 export interface ConverterParts {

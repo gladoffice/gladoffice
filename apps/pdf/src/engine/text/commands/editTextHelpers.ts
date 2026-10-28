@@ -20,7 +20,7 @@ import { fallbackFontFor, fallbackSegments, familyFontFor } from '@/engine/fonts
 
 // Remove a PAGE-level object and FREE its PDFium allocation.
 // `FPDFPage_RemoveObject` only detaches the object.
-export function removeAndDestroyObject(m: WrappedPdfiumModule, pagePtr: number, ptr: number): void {
+function removeAndDestroyObject(m: WrappedPdfiumModule, pagePtr: number, ptr: number): void {
   if (!ptr) return;
   try {
     m.FPDFPage_RemoveObject(pagePtr, ptr);
@@ -521,13 +521,13 @@ export function resetOnPageAdvCache(): void {
 
 // Split a line into one chunk per word with the trailing whitespace stored as
 // an explicit `gapAfterPt`.
-export interface WordChunk {
+interface WordChunk {
   text: string;
   gapAfterPt: number;
   /** How many whitespace chars the gap after this chunk represents. */
   gapCharCount: number;
 }
-export function splitIntoWordChunks(
+function splitIntoWordChunks(
   line: string,
   fontFamily: string,
   fontSizePt: number,
@@ -1578,7 +1578,7 @@ interface InkModule {
 }
 
 /** Pen origin for one output line, in raw PDF page space. */
-export interface LineOrigin {
+interface LineOrigin {
   x: number;
   y: number;
 }
@@ -1625,7 +1625,7 @@ function paragraphLeading(slots: ParagraphLineSlot[]): number {
 }
 
 /** One re-emitted line: the objects created for it and where they landed. */
-export interface EmittedLine {
+interface EmittedLine {
   ptrs: number[];
   text: string;
   /** Text of each ptr, parallel to `ptrs`. Callers must not re-derive this:

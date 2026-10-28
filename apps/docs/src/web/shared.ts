@@ -3,6 +3,7 @@
 import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 type BrowserTheme = 'light' | 'dark' | 'system'
 import { DEFAULT_AI_PANEL_PREFS, onShellLanguageChanged } from '@gladoffice/ui'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 
 export function signal<T extends unknown[] = []>() {
   const listeners = new Set<(...args: T) => void>()
@@ -19,16 +20,6 @@ export function signal<T extends unknown[] = []>() {
   }
 }
 
-export function toBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
-  }
-  return btoa(binary)
-}
-export function fromBase64(value: string): Uint8Array {
-  return Uint8Array.from(atob(value), (char) => char.charCodeAt(0))
-}
 export function exactBuffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.slice().buffer
 }

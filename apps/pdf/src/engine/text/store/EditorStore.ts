@@ -34,9 +34,9 @@ function resetCharcodeCaches(): void {
   resetEmbeddedFaces();
 }
 
-export type InteractionMode = 'select' | 'addText';
+type InteractionMode = 'select' | 'addText';
 
-export interface LoadProgress {
+interface LoadProgress {
   /** Stage description shown in the loader: "Reading file", "Parsing PDF", "Loading page 3/60", etc. */
   stage: string;
   /** Completed work units (e.g. pages loaded). */
@@ -45,7 +45,7 @@ export interface LoadProgress {
   total: number;
 }
 
-export interface EditorViewState {
+interface EditorViewState {
   hasDocument: boolean;
   pageCount: number;
   pages: PageSnapshot[];
