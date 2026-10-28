@@ -224,7 +224,7 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_replace',
     description:
-      'Fix round: rewrite one page spec, check it against its outline entry and the style sheet, and rebuild only that slide of the built deck; the other slides keep their ids and content. When the check fails, the previous page file and the deck stay as they were.',
+      'Fix round: rewrite one page spec, check it against its outline entry and the style sheet, and rebuild only that slide of the built deck; the other slides keep their ids and content, the rebuilt slide gets a new id (detail.id). When the check fails, the previous page file and the deck stay as they were.',
     shape: {
       dir: DIR,
       index: z.number().int().nonnegative().describe('0-based page (slide) to rebuild'),

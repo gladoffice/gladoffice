@@ -25,7 +25,7 @@ import {
 } from '../formats/slide-spec'
 import { parseOutline } from '@gladoffice/pipelines/slides'
 import { readOpsInput } from '../ops-input'
-import type { TxnResult } from '@gladoffice/pptx-ops'
+import { slideDurableId, type TxnResult } from '@gladoffice/pptx-ops'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { txnDetail, txnFailure } from './txn'
@@ -417,6 +417,7 @@ async function replace(
   const specPath = resolveInput(specFile, ctx)
   const opened = await openDeck(readInput(path))
   const index = slideFlag(args, opened.deck.slides.length)!
+  const was = slideDurableId(opened.deck.slides[index]!)
   const explicit = flagString(args, 'outline')
   const stage = stageContext(
     dirname(specPath),
@@ -442,6 +443,9 @@ async function replace(
     outputPath: output,
     detail: {
       slide: index,
+      // the slide is a new part: its id changes, the other slides keep theirs
+      id: slideDurableId(opened.deck.slides[index]!),
+      replaced_id: was,
       issues: r.warnings,
       imageFailures: r.imageFailures,
       outline: stage.outline
@@ -449,7 +453,7 @@ async function replace(
         : null,
       offPalette: r.stage?.offPalette ?? [],
       notes: stage.notes,
-      next: 'element ids on the rebuilt slide are new: run `gladoffice slides read` before targeting them',
+      next: 'the rebuilt slide and its elements have new ids (detail.id): run `gladoffice slides read` before targeting them',
     },
   }
 }

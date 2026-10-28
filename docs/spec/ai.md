@@ -576,6 +576,9 @@ their page roles` (CLI).
   and MCP slides guide with `bytes` as a local file path, a data URL or base64
   (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
   deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
+- **Rebuilt slides.** `slides replace` and `deck_replace` build the slide as a new part,
+  so it gets a new id: the result gives it as `detail.id` (and the old one as
+  `replaced_id`); the other slides keep theirs.
 - **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
   the other edited documents: a temp file in the same directory renamed over the target,
   keeping an existing file's permissions. If a locked target still refuses replacement

@@ -628,6 +628,8 @@ describe('mcp server', () => {
     })
     expect(replaced.isError).toBe(false)
     expect(replaced.json().detail.slide).toBe(1)
+    expect(replaced.json().detail.id).toMatch(/^s_\d+$/)
+    expect(replaced.json().detail.id).not.toBe(replaced.json().detail.replaced_id)
     const read = await call('slides_read', { file: join(deck, 'deck.pptx'), slide: 1, full: true })
     expect(read.text).toContain('Thanks')
 
