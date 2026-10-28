@@ -9,13 +9,16 @@
  * Traditional Chinese (zh-Hant) is generated from zh.json with tools/zh-tw.mjs.
  * Every style and every look of the vocabularies is a concept too, its English name
  * lowercased, with the names of styles/i18n and looks/i18n (scripts/style-names.mjs);
- * their English search terms beyond the name make an `en` language.
+ * their English search terms beyond the name make an `en` language. Every occasion is one as
+ * well (occasions/occasions.json and occasions/i18n), with the date of a fixed-date occasion
+ * as every language writes it (scripts/occasion-names.mjs).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
 import { readLookNames, readLooks, readStyleNames, readStyles } from './style-names.mjs'
+import { occasionDateTerms, readOccasionNames, readOccasions } from './occasion-names.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const dir = join(here, '..', 'lexicon')
@@ -71,6 +74,7 @@ export function buildLexicon() {
   for (const [kind, rows, names] of [
     ['styles', readStyles(), readStyleNames()],
     ['looks', readLooks(), readLookNames()],
+    ['occasions', readOccasions(), readOccasionNames()],
   ]) {
     if (!rows.length) continue
     for (const [lang, table] of Object.entries(names)) {
@@ -92,6 +96,12 @@ export function buildLexicon() {
       if (ratio < MIN_COVERAGE) failed = true
     }
   }
+
+  // the dates of fixed-date occasions in every language of the lexicon: the UI language's
+  // shard always loads, so `12-25` is found whatever the UI language
+  for (const lang of new Set([...Object.keys(out), 'en']))
+    for (const row of readOccasions())
+      if (row.date) add(lang, row.en.toLowerCase(), occasionDateTerms(row.date, lang))
 
   if (failed) throw new Error('Search lexicon coverage is below 95%')
   return out

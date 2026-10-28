@@ -20,6 +20,7 @@ import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
 import { readLooks, readStyles, writeLookLabels } from './style-names.mjs'
+import { readOccasions } from './occasion-names.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import { buildLibrary, writeLibraryIndex } from './build-library.mjs'
@@ -31,8 +32,10 @@ const manifest = JSON.parse(
   readFileSync(join(here, '..', 'assets', 'manifest.json'), 'utf8'),
 ).assets
 
-// English names of styles and looks, searched with the weight of tags (`s` below)
-const styleNames = new Map([...readStyles(), ...readLooks()].map((s) => [s.id, s.en]))
+// English names of styles, looks and occasions, searched with the weight of tags (`s` below)
+const styleNames = new Map(
+  [...readStyles(), ...readLooks(), ...readOccasions()].map((s) => [s.id, s.en]),
+)
 
 const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
 const EXCERPT_MAX = 200
@@ -198,6 +201,8 @@ for (const fname of readdirSync(templatesDir)
   // style and look ids for the gallery's Style and Looks filters; their names are searched
   if (t.styles?.length) meta.styles = t.styles
   if (t.looks?.length) meta.looks = t.looks
+  // the days it is made for (template-semantics.md, Occasions)
+  if (t.occasions?.length) meta.occasions = t.occasions
   // the languages it has a text translation in (template-semantics.md, Translations)
   const tr = await translationLangs(t)
   if (tr.length) meta.tr = tr
@@ -229,7 +234,7 @@ for (const fname of readdirSync(templatesDir)
     x,
     f: facets(t, meta),
   }
-  const styles = [...(t.styles ?? []), ...(t.looks ?? [])]
+  const styles = [...(t.styles ?? []), ...(t.looks ?? []), ...(t.occasions ?? [])]
     .map((id) => styleNames.get(id))
     .filter(Boolean)
   if (styles.length) search[t.id].s = styles

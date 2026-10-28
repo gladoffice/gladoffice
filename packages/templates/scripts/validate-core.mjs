@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
+import { readOccasions } from './occasion-names.mjs'
 import { paletteGaps } from '../tools/import-delivery-core.mjs'
 import {
   checkColor,
@@ -71,6 +72,8 @@ export function loadCatalog() {
     STYLES,
     STYLE_ALIASES,
     LOOKS,
+    // the days of the year a template is made for (template-semantics.md, Occasions)
+    OCCASIONS: new Set(readOccasions().map((o) => o.id)),
     ASSETS: loadAssets(),
   }
 }
@@ -143,6 +146,14 @@ export function validateTemplate(t, fname, cat, notes = []) {
               ? `"${id}" is a style, not a look: put it in styles (styles/styles.json)`
               : `unknown look "${id}": use an id from looks/looks.json`,
           )
+  }
+  if (t.occasions !== undefined) {
+    if (!Array.isArray(t.occasions) || t.occasions.length > 2)
+      errors.push('occasions must be an array of 0-2 occasion ids')
+    else
+      for (const id of t.occasions)
+        if (!cat.OCCASIONS?.has(id))
+          errors.push(`unknown occasion "${id}": use an id from occasions/occasions.json`)
   }
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     errors.push('bad dimensions')

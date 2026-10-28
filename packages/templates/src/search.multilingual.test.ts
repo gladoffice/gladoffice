@@ -11,6 +11,7 @@ import {
 } from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readStyleNames } from '../scripts/style-names.mjs'
+import { readOccasionNames } from '../scripts/occasion-names.mjs'
 
 const index = TEST_INDEX
 const engine = buildTemplateSearch(index, { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS })
@@ -276,4 +277,29 @@ describe('styles and looks (real catalog)', () => {
         }
     },
   )
+})
+
+describe('occasions (real catalog)', () => {
+  const names = readOccasionNames() as Record<string, Record<string, string[]>>
+  const withOccasion = (q: string, id: string) =>
+    expect(
+      top(q).some((m) => m.occasions?.includes(id)),
+      `${q} → ${id}`,
+    ).toBe(true)
+
+  it("an occasion's name in any language and its date find its templates", { timeout: 60_000 }, () => {
+    const tagged = [...new Set(index.flatMap((m) => m.occasions ?? []))]
+    expect(tagged).toEqual(expect.arrayContaining(['halloween', 'mid-autumn-festival']))
+    for (const lang of Object.keys(names))
+      for (const id of tagged) {
+        const q = names[lang]![id]?.[0]
+        if (q) withOccasion(q, id)
+      }
+    // a fixed date as people type it
+    for (const q of ['10-31', '10/31', 'oct 31', 'October 31', '31 octobre', '31.10.', '10月31日', '10월 31일'])
+      withOccasion(q, 'halloween')
+    for (const q of ['07-07', 'july 7', '7 juillet', '7月7日']) withOccasion(q, 'world-chocolate-day')
+    // an English search term beyond the name
+    withOccasion('moon festival', 'mid-autumn-festival')
+  })
 })
