@@ -139,7 +139,7 @@
         class="overflow-hidden rounded-lg bg-ink-100"
         style:aspect-ratio="3 / 2"
         style:width="min(100%, 1200px, calc((100dvh - {(onChoose || onCopy ? 9.5 : 6.5) +
-          (description ? 5 : 0)}rem) * 1.5))"
+          (description ? 6 : 0)}rem) * 1.5))"
       >
         {#if pictures[index]}
           <img
