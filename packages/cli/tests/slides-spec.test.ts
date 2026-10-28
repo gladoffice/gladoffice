@@ -483,6 +483,23 @@ describe('staged deck folder: outline and style checks', () => {
     expect(second.json().summary).toContain('2 finding(s)')
   })
 
+  it('check takes a lone NN.json as outline entry N-1', async () => {
+    const { dir } = stagedDeck()
+    const spec = join(dir, 'spec')
+    mkdirSync(spec)
+    writeFileSync(
+      join(spec, '03.json'),
+      JSON.stringify({
+        title: 'Thanks',
+        layout: 'closing_cta',
+        elements: [text('Thanks', { x: 80, y: 300, w: 600, h: 60 })],
+      }),
+    )
+    const r = await run(['slides', 'check', join(spec, '03.json'), '--json'])
+    expect(r.json().detail.page).toBe(2)
+    expect(r.code).toBe(0)
+  })
+
   it('check exits 1 when the page file disagrees with its outline entry', async () => {
     const { pagesDir } = stagedDeck()
     writeFileSync(

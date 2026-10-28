@@ -238,7 +238,8 @@ later ops of the batch use it`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setBackground` (Format Background: reset, fill, picture, hide background
     graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
-    colour or font overrides), `findReplace` (Replace All, optionally one page),
+    colour or font overrides), `findReplace` (Replace All, optionally one page; case
+    counts unless `matchCase: false`),
     `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
     `addSection`, `renameSection`, `removeSection`, `moveSection`.
   - `design_read` shows what these change: each page's transition, advance timing,
@@ -386,7 +387,8 @@ text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, 
   prompts); `--lang` (default `en`) is the user's language. The CLI reads stylepick's data
   in a built checkout (`packages/stylepick/dist/static`) or the folder
   `GLADOFFICE_STYLEPICK_DATA` names. A style without a brief there is refused with a
-  message saying so.
+  message saying so; an id the data does not know at all is refused with the closest
+  ids it does know (`detail.closest`), not with a hint that the data is missing.
 - Acceptance (`packages/artboard/src/agent/surface-styles.test.ts`,
   `packages/cli/tests/guide-style.test.ts`, `apps/web/tests/stylepick-brief.test.ts`):
   `restyle_design with items changes them in one undo step`, `restyle_design with items is
@@ -511,7 +513,8 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     a call, those with text on pictures first); elsewhere the page background and
     every fill covering the text composited in paint order (a shape that is not a
     rectangle only by the middle 70 % of its box; pictures as anything from black to
-    white under the scrims above them). 4.5 for body text, 3 for large text (24 px,
+    white under the scrims above them; a turned fill only under text turned with it,
+    as a card and its text in a tilted group). 4.5 for body text, 3 for large text (24 px,
     or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
     error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
     opacity (watermarks) is skipped. The same finding on several texts of a page (one
@@ -558,6 +561,9 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
     the picture's header (PNG, JPEG, WebP, GIF); vector and generated pictures are
     skipped.
+- **One page.** With `page`, only that page's findings are listed (the validator's
+  findings of other pages too stay out) and the overlay is that page, drawn even when it
+  has no findings (`design check with a page keeps to that page and draws its overlay`).
 - **Overlay.** In the app each listed page with findings (at most 4) is drawn as
   `render` draws it, with rulers, and every finding boxed and numbered in its
   severity's colour (error red, warn orange, info blue), returned as tool-result
@@ -576,6 +582,7 @@ fixture per check):
 - `overlap flags text over text and passes text on its own card`
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
+- `contrast measures text on a card inside a turned group against the card`
 - `small-text uses the kind's minimum`
 - `orphan flags a single word or CJK character on the last line`
 - `kinsoku flags closing punctuation at a line start and opening at a line end`

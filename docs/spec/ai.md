@@ -349,7 +349,13 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     keeps the page role and takes the next entries, as many again. The template page
     choice already prefers a page that holds every entry; splitting comes after it. A
     page none of whose entries found a slot is not split (no template page of that kind
-    holds them), and the document stays within 60 pages.
+    holds them), and the document stays within 60 pages. `split` counts the pages added.
+  - **Collections first.** A page whose entries found no slot as loose texts is laid
+    again with its entries as the items of a collection; where the template page has a
+    collection (an agenda's repeated heading/body items) and fewer texts are left over,
+    that layout is kept, so a three-item agenda fills the agenda page's three items
+    instead of being split over three pages. A template page without a collection keeps
+    the loose layout (its stat slots), so the entries are not run together into one list.
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a
@@ -371,7 +377,7 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     `feat/responsive-web`) will later keep stacks for websites; this rule only places the
     written text once.
   - Acceptance: `write_content splits a page whose entries outnumber the template's
-slots`, `write_content lists the text that found no slot`, `write_content gives
+slots`, `write_content fills a template page's collection with the page's items`, `write_content lists the text that found no slot`, `write_content gives
 Chinese text a font that draws it`, `write_content grows a long body upward under its
 title` (`packages/artboard/src/agent/content.test.ts`).
 - **Tools** (in the artboard agent when the editor has a template library, and in MCP):
@@ -551,6 +557,34 @@ their page roles` (CLI).
   before, when the engine could not run). A sheet with more formula cells than the
   engine's formula index holds (100,000) leaves every cache of the batch unrefreshed,
   with a warning.
+- **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
+  objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
+  does; `cells` entries and their `style` too. A `cells` style takes the style
+  delta's fields and format_range's `horizontalAlign`, `verticalAlign` and `border`;
+  `type: "text"` writes a value starting with "=" as text. `edit_chart` takes the
+  chart id `sheet read` lists under `features.charts` (`visual-1`; the entry also
+  gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sort_range`
+  over rows with formulas moves the formulas whose references stay in their own row
+  (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
+  rows, shifted as Excel shifts them; a formula that refers to another row of the
+  block, or to a row of another sheet, is refused. A formula the batch wrote that
+  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`).
+  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `convert --to csv`
+  writes the displayed text on purpose (editors.md, Export CSV).
+- **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the
+  app's agent cannot call (it inserts web pictures with its own tools), are in the CLI
+  and MCP slides guide with `bytes` as a local file path, a data URL or base64
+  (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
+  deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
+- **Audit suggestions.** A `slides audit` suggestion that brings a box back onto the
+  slide puts it at the nearest place (8 px grid) where it overlaps no other content as
+  the overlap check counts it (`moves an off-slide box to the nearest place that
+overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
+- **Slide state in reads.** `slides read` gives a slide's `transition`, `advanceMs` and
+  `hidden` when set, and with `full` its review `comments` (author, date, text).
+- **Rebuilt slides.** `slides replace` and `deck_replace` build the slide as a new part,
+  so it gets a new id: the result gives it as `detail.id` (and the old one as
+  `replaced_id`); the other slides keep theirs.
 - **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
   the other edited documents: a temp file in the same directory renamed over the target,
   keeping an existing file's permissions. If a locked target still refuses replacement
@@ -603,6 +637,16 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply reports cached values when only independent unsupported formulas remain`
 - `sheet apply clears coordinate-dependent unsupported caches after inserting rows`
 - `sheet apply clears coordinate-dependent unsupported caches after inserting columns`
+- `edit_chart takes the chart id sheet read lists, and read lists the chart path`
+- `sort_range moves row-local formulas with their rows and refuses cross-row ones`
+- `sheet apply rejects an unknown op field with the closest one`
+- `cells write literal text with type text and refuse unknown fields`
+- `lists the picture ops with a local file path for bytes`
+- MCP workflows (`packages/cli/tests/mcp-workflows-office.test.ts`): `creates a workbook,
+edits values, formulas and formats, checks it and round-trips CSV`, `creates a short
+deck, adds a picture to it and reads transitions back`, `builds a staged deck page by
+page and audits it`, `creates a design, edits and checks it`, `finds a template, checks
+it unedited, applies it and writes content into it`
 - `a locked CLI output keeps the original intact and explains how to save`
 - `render refuses a page symlink outside the allowed roots without changing its target`
 - `render refuses a ruled page symlink outside the allowed roots without changing its target`

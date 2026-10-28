@@ -26,7 +26,7 @@ const SCALAR: JsonSchema = {
   anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }],
 }
 
-/** `sheet_apply` cells: `{ cell, sheet?, value? | formula?, style? }`; style is format_range's format object. */
+/** `sheet_apply` cells: `{ cell, sheet?, value? | formula?, type?, style? }`; style is format_range's format object. */
 export function cellsSchema(): JsonSchema {
   return {
     type: 'array',
@@ -37,6 +37,7 @@ export function cellsSchema(): JsonSchema {
         sheet: { type: 'string' },
         value: SCALAR,
         formula: { type: 'string' },
+        type: { type: 'string', enum: ['text'] },
         style: { type: 'object' },
       },
       required: ['cell'],

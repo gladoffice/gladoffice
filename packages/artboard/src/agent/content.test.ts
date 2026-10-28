@@ -13,6 +13,8 @@ import {
   writeContent,
   type ContentSlide,
 } from './content'
+import type { GroupElement } from '../types'
+import { createText } from '../utils/factory'
 import { scriptFamily } from './script-fonts'
 import {
   H,
@@ -123,6 +125,108 @@ describe('content first', () => {
     expect(result.pages[2]!.role).toBe('stats')
     expect(result.moved).toBe(0)
     expect(result.unplaced).toEqual([])
+  })
+
+  it("write_content fills a template page's collection with the page's items", () => {
+    // an agenda page whose three heading/body slots sit in a collection
+    const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+    const item = (i: number): GroupElement => ({
+      id: `item-${i}`,
+      type: 'group',
+      role: 'item',
+      x: i * 600,
+      y: 0,
+      width: 520,
+      height: 300,
+      rotation: 0,
+      opacity: 1,
+      children: [
+        createText({
+          id: `h-${i}`,
+          role: 'heading',
+          text: `Sample heading ${i}`,
+          x: 0,
+          y: 0,
+          width: 520,
+          height: 60,
+          fontSize: 40,
+        }),
+        createText({
+          id: `b-${i}`,
+          role: 'body',
+          text: `Sample body ${i}`,
+          x: 0,
+          y: 80,
+          width: 520,
+          height: 200,
+          fontSize: 28,
+        }),
+      ],
+    })
+    template.pages.push({
+      id: 'agenda',
+      background: '#ffffff',
+      role: 'agenda',
+      elements: [
+        createText({
+          id: 'at',
+          role: 'title',
+          text: 'Agenda',
+          x: 120,
+          y: 80,
+          width: 1680,
+          height: 100,
+          fontSize: 72,
+        }),
+        createText({
+          id: 'ab',
+          role: 'body',
+          text: 'Sample intro',
+          x: 120,
+          y: 200,
+          width: 1680,
+          height: 60,
+          fontSize: 32,
+        }),
+        {
+          id: 'col',
+          type: 'group',
+          role: 'collection',
+          x: 120,
+          y: 400,
+          width: 1720,
+          height: 300,
+          rotation: 0,
+          opacity: 1,
+          children: [0, 1, 2].map(item),
+        },
+      ],
+    })
+    const pages: ContentSlide[] = [
+      { role: 'title', title: 'Less waste' },
+      {
+        role: 'agenda',
+        title: 'Today',
+        items: [
+          { heading: 'What we changed', body: 'Forecasts' },
+          { heading: 'The numbers', body: 'Waste and revenue' },
+          { heading: 'Next steps', body: 'Two more shops' },
+        ],
+      },
+    ]
+    const result = writeContent(pages, slideRoles(pages), SIZE, template, halfEmMeasurer)
+    expect(result.unplaced).toEqual([])
+    expect(result.split).toBe(0)
+    expect(result.pages).toHaveLength(2)
+    expect(textsOf(result.pages[1]!).map((t) => t.text)).toEqual(
+      expect.arrayContaining([
+        'Today',
+        'What we changed',
+        'Forecasts',
+        'Next steps',
+        'Two more shops',
+      ]),
+    )
   })
 
   it('write_content splits entries that share a value', () => {

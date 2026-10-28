@@ -462,7 +462,11 @@ const CASES: [string, unknown[], () => void][] = [
   ],
   [
     'findReplace',
-    [{ op: 'findReplace', find: 'hello', replace: 'Hi' }],
+    // case counts unless matchCase is false
+    [
+      { op: 'findReplace', find: 'hello', replace: 'Bye' },
+      { op: 'findReplace', find: 'hello', replace: 'Hi', matchCase: false },
+    ],
     () => {
       expect(el<TextElement>('t').text).toBe('Hi world')
     },

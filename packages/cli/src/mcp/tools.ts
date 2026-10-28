@@ -38,6 +38,8 @@ export interface ParamSpec {
   required?: boolean
   /** a boolean flag passed unless the call sets it to false */
   defaultOn?: true
+  /** inline parameters: the file name the command sees (a sheet is named after it) */
+  stem?: string
 }
 
 export interface PositionalSpec {
@@ -69,6 +71,7 @@ export interface ResolvedParam extends Required<Pick<ParamSpec, 'key' | 'option'
   choices?: readonly string[]
   typed?: TypedKey
   defaultOn?: true
+  stem?: string
 }
 
 export interface ResolvedTool extends ToolSpec {
@@ -148,7 +151,9 @@ export const TOOLS: ToolSpec[] = [
         option: 'from',
         kind: OPS_JSON,
         typed: 'xlsx-data',
-        description: 'rows as a 2-D array, or { "sheets": [{ "name", "rows" }] }',
+        stem: 'Sheet1',
+        description:
+          'rows as a 2-D array (one sheet, Sheet1), or { "sheets": [{ "name", "rows" }] }',
       },
       { key: 'from', description: 'path of a .csv or .json file to build from' },
       'header',
@@ -347,7 +352,7 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Edit a .pptx with a batch of ops, advertised by name: read guide("slides", <group>) for their fields before the first use. ' +
       READ_THEN_APPLY +
-      "setText runs inherit the element's first run style unless a field is set. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
+      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       {
@@ -390,7 +395,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'replace',
     description:
-      'Rebuild one slide of a .pptx from a one-page spec file on disk (a deck the staged flow built); the other slides keep their ids and content. deck_replace does the same from an inline page.',
+      'Rebuild one slide of a .pptx from a one-page spec file on disk (a deck the staged flow built); the other slides keep their ids and content, the rebuilt slide gets a new id (detail.id). deck_replace does the same from an inline page.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       { key: 'slide', kind: 'integer', description: '0-based slide to rebuild', required: true },
@@ -495,7 +500,7 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     plainText: true,
     description:
-      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. Does not change any file.',
+      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. An unknown id answers with the closest ids (detail.closest). Does not change any file.',
     positionals: [{ key: 'style', description: 'the style id, for example woodcut' }],
     options: [{ key: 'kind', choices: STYLE_PROMPT_KINDS }, 'lang'],
   },
@@ -789,6 +794,7 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       ...(spec.choices ? { choices: spec.choices } : {}),
       ...(spec.typed ? { typed: spec.typed } : {}),
       ...(spec.defaultOn ? { defaultOn: true as const } : {}),
+      ...(spec.stem ? { stem: spec.stem } : {}),
     }
   })
   return { ...tool, params }
@@ -881,6 +887,8 @@ export interface InlineFile {
   option: string
   ext: string
   text: string
+  /** the file's name without extension, where the command reads it (create_xlsx: the sheet name) */
+  stem?: string
 }
 
 export interface BuiltCall {
@@ -913,7 +921,12 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       continue
     }
     if (p.kind === 'inline-json') {
-      inline.push({ option: p.option, ext: '.json', text: JSON.stringify(v) })
+      inline.push({
+        option: p.option,
+        ext: '.json',
+        text: JSON.stringify(v),
+        ...(p.stem ? { stem: p.stem } : {}),
+      })
       continue
     }
     if (p.kind === 'inline-md' || p.kind === 'inline-html' || p.kind === 'inline-abc') {

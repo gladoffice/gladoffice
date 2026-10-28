@@ -203,7 +203,7 @@ export const SLIDE_OP_SCHEMAS = {
       op: z.literal('findReplace'),
       find: z.string().min(1),
       replace: z.string(),
-      matchCase: z.boolean().optional(),
+      matchCase: z.boolean().optional().describe('default true'),
       wholeWords: z.boolean().optional(),
       page: pageRef.optional().describe('only this page (default: every page)'),
     })
@@ -416,7 +416,9 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
       return { op: op.op }
     }
     case 'findReplace': {
-      const options = { matchCase: !!op.matchCase, wholeWords: !!op.wholeWords }
+      // an agent writes the text it saw: case counts unless it says otherwise (an e-mail
+      // address in lower case is not the heading's word)
+      const options = { matchCase: op.matchCase ?? true, wholeWords: !!op.wholeWords }
       const scope =
         op.page === undefined ? doc : { ...doc, pages: [doc.pages[pageIndex(doc, op.page)]!] }
       return { op: op.op, changed: replaceAll(scope, op.find, op.replace, options) }

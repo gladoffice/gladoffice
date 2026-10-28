@@ -46,12 +46,48 @@ import type { PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { computedValues } from './xlsx'
+import { chartPathsById, computedValues } from './xlsx'
+import { sortWithFormulas } from './xlsx-sort'
+import { unknownOpField } from './xlsx-catalog'
 
 const OP_REJECTED: ErrorHints = {
   reason: 'op_rejected',
   suggestion: 'fix the op against `gladoffice guide sheets`, then resend the whole batch',
 }
+/**
+ * edit_chart takes the chart id sheet read lists (visual-1) as well as the chart's part
+ * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked.
+ */
+async function resolveChartIds(
+  rawOps: unknown[],
+  sourcePath: string | undefined,
+): Promise<unknown[]> {
+  const byId = (op: unknown): op is { op: 'edit_chart'; chartPath: string } =>
+    !!op &&
+    typeof op === 'object' &&
+    (op as { op?: unknown }).op === 'edit_chart' &&
+    typeof (op as { chartPath?: unknown }).chartPath === 'string' &&
+    /^visual-\d+$/.test((op as { chartPath: string }).chartPath)
+  if (!rawOps.some(byId)) return rawOps
+  const paths = sourcePath ? await chartPathsById(sourcePath) : new Map<string, string>()
+  return rawOps.map((op, index) => {
+    if (!byId(op)) return op
+    const path = paths.get(op.chartPath)
+    if (path) return { ...op, chartPath: path }
+    const known = [...paths.keys()]
+    const message = `no chart "${op.chartPath}" in the file${known.length ? ` (charts: ${known.join(', ')})` : ''}`
+    throw new CliError(
+      EXIT.usage,
+      `ops[${index}] (edit_chart) rejected: ${message}`,
+      pinned(index, 'edit_chart', message, 'target_not_found', { charts: known }),
+      {
+        reason: 'target_not_found',
+        suggestion: 'sheet read lists the charts under features.charts',
+      },
+    )
+  })
+}
+
 /** Pins a rejection to one op so a non-atomic `sheet apply` can drop that op and rerun the rest. */
 function pinned(
   index: number,
@@ -198,6 +234,7 @@ export async function runWorkbookDsl(
   ctx?: PathContext,
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
+  rawOps = await resolveChartIds(rawOps, opts.sourcePath)
   const imported = await readBasicWorkbook(source)
   const meta = await readWorkbookMeta(source)
   // readBasicWorkbook stops at cell values; the adapter's merge-overlap check needs the file's merges
@@ -240,17 +277,26 @@ export async function runWorkbookDsl(
     const normalized = normalizeOp(raw, index, new Map([...idByName, ...live]), fallbackId)
     // convert_to_values expands into several ops that all pin the caller's index
     const expanded =
-      normalized.op === 'convert_to_values'
-        ? await expandConvertToValues(
+      normalized.op === 'sort_range'
+        ? await expandFormulaSort(
             normalized,
             before,
             adapter.getSnapshot(),
             imported.sheetNamesById,
             opts.sourcePath,
-            convertWarnings,
-            frozen,
           )
-        : [normalized]
+        : normalized.op === 'convert_to_values'
+          ? await expandConvertToValues(
+              normalized,
+              before,
+              adapter.getSnapshot(),
+              imported.sheetNamesById,
+              opts.sourcePath,
+              convertWarnings,
+              frozen,
+            )
+          : [normalized]
+    const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)
       const position = ops.length - 1
@@ -281,7 +327,11 @@ export async function runWorkbookDsl(
             )
           }
         }
-        const label = isLayoutOp(typed) ? layoutOpLabel(typed) : structuralOpLabel(typed as never)
+        let label = isLayoutOp(typed) ? layoutOpLabel(typed) : structuralOpLabel(typed as never)
+        // the gateway's label leaves data labels out
+        if (typed.op === 'edit_chart' && typed.dataLabels !== undefined) {
+          label += `${label.endsWith(': ') ? '' : ', '}data labels ${typed.dataLabels}`
+        }
         const sheetId = 'sheetId' in typed ? typed.sheetId : undefined
         labels.push(sheetId ? label.replaceAll(sheetId, idByName_(live, sheetId)) : label)
         continue
@@ -300,7 +350,7 @@ export async function runWorkbookDsl(
         throw new CliError(
           EXIT.usage,
           `ops[${index}] (${op.op}) rejected: ${message}`,
-          pinned(index, op.op, message, undefined, { supported: [...SUPPORTED_DSL_OPS] }),
+          pinned(index, op.op, message),
           OP_REJECTED,
         )
       }
@@ -326,6 +376,14 @@ export async function runWorkbookDsl(
       if (plan.structuralChanges.length || plan.sheetRenames.length) {
         live = new Map(adapter.getSnapshot().sheets.map((s) => [s.name, s.id]))
       }
+    }
+    // a sort expanded into cell writes is still one sort in the plan
+    if (normalized.op === 'sort_range' && expanded[0] !== normalized) {
+      labels.splice(
+        labelsBefore,
+        labels.length - labelsBefore,
+        `Sort ${String(normalized.range)} by ${String(normalized.byColumn)} (${String(normalized.order)}), formulas moved with their rows`,
+      )
     }
   }
   const plan = mergePlans(plans)
@@ -680,6 +738,77 @@ async function expandConvertToValues(
   return replacements
 }
 
+/**
+ * A sort over rows with formulas, which the gateway refuses, becomes the cell writes of
+ * the sorted block when every formula stays in its own row (xlsx-sort.ts). A block
+ * without formulas is the gateway's own sort_range. Formula keys are the values the
+ * engine computes from the file, so cells an earlier op of the batch edited disqualify.
+ */
+async function expandFormulaSort(
+  op: NormalizedOp,
+  before: WorkbookSnapshot,
+  current: WorkbookSnapshot,
+  namesById: Record<string, string>,
+  sourcePath: string | undefined,
+): Promise<NormalizedOp[]> {
+  const index = op.__index
+  const parsed = workbookOperationSchema.safeParse(op)
+  if (!parsed.success || parsed.data.op !== 'sort_range') return [op]
+  const { sheetId, range, byColumn, order, hasHeader } = parsed.data
+  let bounds
+  try {
+    bounds = parseRange(range)
+  } catch {
+    return [op]
+  }
+  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
+  if (!rangeAddresses(bounds).some((address) => cells[address]?.formula)) return [op]
+  const sheetName =
+    current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
+  const reject = (message: string): never => {
+    throw new CliError(
+      EXIT.usage,
+      `ops[${index}] (sort_range) rejected: ${message}`,
+      pinned(index, op.op, message),
+      OP_REJECTED,
+    )
+  }
+  let values: Map<string, { value: unknown; isError: boolean }> | undefined
+  const keyColumn = parseAddress(`${byColumn}1`).column
+  const formulaKeys = rangeAddresses(bounds).some(
+    (address) => cells[address]?.formula && parseAddress(address).column === keyColumn,
+  )
+  if (formulaKeys) {
+    const edited = editedCells(before, current, (id) => namesById[id] ?? id)
+    if (edited.length) {
+      reject(
+        `the sort key ${byColumn} holds formulas and earlier ops in this batch edit cells (${edited.slice(0, 5).join(', ')}), which the formula engine cannot see; apply the edits in a previous batch, then sort`,
+      )
+    }
+    if (sourcePath === undefined) reject('needs the workbook file on disk')
+    values = await computedValues(sourcePath!, namesById[sheetId] ?? sheetName, bounds)
+  }
+  try {
+    const writes = sortWithFormulas(
+      { range, byColumn, order, hasHeader },
+      sheetName,
+      (address) => cells[address] ?? { value: null },
+      (address) => {
+        const { row, column } = parseAddress(address)
+        const v = values?.get(`${row}|${column}`)
+        return v && !v.isError ? (v.value as string | number | boolean | null) : null
+      },
+    )
+    return writes.map((w) =>
+      'formula' in w
+        ? { op: 'set_formula', sheetId, address: w.address, formula: w.formula, __index: index }
+        : { op: 'set_cell', sheetId, address: w.address, value: w.value, __index: index },
+    )
+  } catch (err) {
+    return reject(describeError(err))
+  }
+}
+
 function idByName_(idByName: Map<string, string>, id: string): string {
   return [...idByName].find(([, v]) => v === id)?.[0] ?? id
 }
@@ -780,10 +909,49 @@ function normalizeOp(
   }
   nameToId(op, 'sourceSheet', 'sourceSheetId')
   nameToId(op, 'targetSheet', 'targetSheetId')
-  if (NO_SHEET.has(op.op)) return op
-  nameToId(op, 'sheet', 'sheetId')
-  if (op.sheetId === undefined) op.sheetId = fallbackId
+  if (!NO_SHEET.has(op.op)) {
+    nameToId(op, 'sheet', 'sheetId')
+    if (op.sheetId === undefined) op.sheetId = fallbackId
+  }
+  rejectUnknownField(op, index)
   return op
+}
+
+/** A misspelt field (colour for color) is refused with the closest one, as design apply does. */
+function rejectUnknownField(op: NormalizedOp, index: number): void {
+  const { __index: _index, ...fields } = op
+  const hit = unknownOpField(fields)
+  if (!hit) return
+  const known = hit.known
+    .map((k) =>
+      k === 'sheetId'
+        ? 'sheet'
+        : k === 'sourceSheetId'
+          ? 'sourceSheet'
+          : k === 'targetSheetId'
+            ? 'targetSheet'
+            : k,
+    )
+    .filter((k) => k !== 'op')
+  const where = hit.path ? `${hit.path}.` : ''
+  const guess = didYouMean(hit.field, known)
+  const message = `unknown field "${where}${hit.field}"${guess ? ` (did you mean "${where}${guess}"?)` : ''}; ${hit.path ? hit.path : op.op} takes ${known.join(', ')}`
+  throw new CliError(
+    EXIT.usage,
+    `ops[${index}] (${op.op}) rejected: ${message}`,
+    {
+      failures: [
+        {
+          ...classifyOpError(index, op.op, message),
+          ...(guess ? { did_you_mean: guess } : {}),
+        },
+      ],
+    },
+    {
+      reason: 'op_rejected',
+      suggestion: `${guess ? `use "${guess}"` : `use one of the fields guide("sheets", "${op.op}") lists`}, then resend the whole batch`,
+    },
+  )
 }
 
 interface WorkbookMeta extends WorkbookFileState {

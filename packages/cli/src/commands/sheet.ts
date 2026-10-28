@@ -5,6 +5,7 @@ import { basename } from 'node:path'
 import { flagBool, flagString } from '../args'
 import {
   cellEditsFromInputs,
+  FORMAT_ONLY_STYLE,
   READ_WHERE,
   readSheet,
   workbookSummary,
@@ -13,7 +14,13 @@ import {
   type ReadWhere,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
-import { runWorkbookDsl, SUPPORTED_DSL_OPS, type DslOutcome } from '../formats/xlsx-dsl'
+import {
+  patchToStyleEdit,
+  runWorkbookDsl,
+  SUPPORTED_DSL_OPS,
+  type DslOutcome,
+} from '../formats/xlsx-dsl'
+import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
 import { readInput, resolveInput, resolveOutput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
@@ -377,15 +384,27 @@ function featureCounts(g: GatewayPayloads): Record<string, number> {
   return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0))
 }
 
+/** A cells style may use format_range's alignment and border names: they become the style delta's. */
+function formatStyle(input: CellInput): CellInput {
+  const style = input?.style as Record<string, unknown> | undefined
+  if (!style || typeof style !== 'object') return input
+  const named = FORMAT_ONLY_STYLE.filter((k) => style[k] !== undefined)
+  if (!named.length) return input
+  const rest = { ...style }
+  for (const k of named) delete rest[k]
+  const patch = Object.fromEntries(named.map((k) => [k, style[k]])) as CellFormatPatch
+  return { ...input, style: { ...rest, ...patchToStyleEdit(patch) } as CellInput['style'] }
+}
+
 async function applyCells(
   path: string,
   spec: string,
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const inputs = readJsonList(spec, '--cells', ctx)
+  const inputs = (readJsonList(spec, '--cells', ctx) as CellInput[]).map(formatStyle)
   // addresses are checked before the workbook engine is even started
-  cellEditsFromInputs(inputs as CellInput[], '')
+  cellEditsFromInputs(inputs, '')
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     fallback: path,
     force: flagBool(args, 'force'),
@@ -396,7 +415,7 @@ async function applyCells(
   const defaultSheet = flagString(args, 'sheet') ?? summary.activeSheet ?? summary.sheets[0]?.name
   if (!defaultSheet) throw new CliError(EXIT.conversion, 'workbook has no sheets')
   const known = new Set(summary.sheets.map((s) => s.name))
-  const edits = cellEditsFromInputs(inputs as CellInput[], defaultSheet)
+  const edits = cellEditsFromInputs(inputs, defaultSheet)
   const unknown = edits.find((e) => !known.has(e.sheetName))
   if (unknown) {
     throw new CliError(

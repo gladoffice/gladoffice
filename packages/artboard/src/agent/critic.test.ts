@@ -2,7 +2,7 @@
 // The design critic (docs/spec/agent-editors.md, Design critic): a positive and a negative
 // fixture per check, measured with the estimate layouter (the CLI's).
 import { describe, expect, it } from 'vitest'
-import type { CanvasElement, DocKind } from '../types'
+import type { CanvasElement, DocKind, GroupElement } from '../types'
 import { createDocument, createImage, createShape, createText } from '../utils/factory'
 import {
   critiqueDesign,
@@ -102,6 +102,20 @@ describe('design critic', () => {
     const card = createShape({ id: 'card', x: 50, y: 50, width: 800, height: 300, fill: '#1d2939' })
     const onCard = text({ id: 'on', text: 'White on navy', color: '#ffffff', fontSize: 16, width: 400 })
     expect(only(critique(doc('site', [card, onCard], [1440, 900])), 'contrast')).toEqual([])
+  })
+
+  it('contrast measures text on a card inside a turned group against the card', () => {
+    // a tilted card (a group turned 2°) on a dark page: its dark text sits on the white card
+    const card = createShape({ id: 'card', x: 0, y: 0, width: 570, height: 205, fill: '#ffffff', shapeId: 'rounded-rect' })
+    const heading = text({ id: 'heading', text: 'Anstellgut füttern', color: '#35231d', fontSize: 36, x: 23, y: 66, width: 522 })
+    const body = text({ id: 'body', text: 'Aktiven Ansatz mit Mehl und Wasser', color: '#35231d', fontSize: 22, x: 24, y: 121, width: 522 })
+    const accent = text({ id: 'accent', text: '0 h', color: '#ab3c31', fontSize: 30, x: 24, y: 15, width: 108 })
+    const group: GroupElement = { id: 'g', type: 'group', x: 95, y: 523, width: 570, height: 205, rotation: -2, opacity: 1, children: [card, accent, heading, body] }
+    expect(only(critique(doc('design', [group], [1296, 1728], '#35231d')), 'contrast')).toEqual([])
+    // a turned shape is still not trusted under text outside its own group
+    const tilted = createShape({ id: 'tilted', x: 95, y: 523, width: 570, height: 205, fill: '#ffffff', rotation: 8 })
+    const loose = text({ id: 'loose', text: 'Over a tilted card', color: '#ffffff', fontSize: 22, x: 120, y: 600, width: 400 })
+    expect(only(critique(doc('design', [tilted, loose], [1296, 1728], '#35231d')), 'contrast')).toEqual([])
   })
 
   it('contrast keeps colour alpha and composites element opacity in sRGB', () => {

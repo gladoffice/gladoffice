@@ -514,7 +514,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           reject(
             i,
             op.op,
-            'chartPath must be a chart part of the file (xl/charts/chartN.xml); `gladoffice info` lists them',
+            'chartPath must be a chart of the file: its id from sheet read (visual-1) or its part (xl/charts/chartN.xml)',
           )
         }
         if (op.seriesData !== undefined) {

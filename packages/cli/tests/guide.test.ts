@@ -6,6 +6,7 @@ import { fingerprint, signatureFromSchema } from '../src/op-catalog'
 import { SHEET_OP_GROUPS, sheetCatalog } from '../src/formats/xlsx-catalog'
 import { SUPPORTED_DSL_OPS } from '../src/formats/xlsx-dsl'
 import { REFUSED_DSL_OPS } from '../src/formats/xlsx-gateway-ops'
+import { FILE_OPS } from '../src/formats/pptx-file-ops'
 import { run } from './helpers'
 
 describe('op catalogs', () => {
@@ -24,6 +25,18 @@ describe('op catalogs', () => {
     }
     expect(catalog.fingerprint).toMatch(/^[0-9a-f]{12}$/)
     expect(catalog.fingerprint).toBe(sheetCatalog().fingerprint)
+  })
+
+  it('lists the picture ops with a local file path for bytes', async () => {
+    const one = (await run(['guide', 'slides', 'addPicture', '--json'])).json().detail
+    expect(one).toMatchObject({ op: 'addPicture', group: 'insert' })
+    expect(one.signature).toContain('bytes:path')
+    const group = await run(['guide', 'slides', 'insert'])
+    expect(group.stdout).toContain('### addPicture\n')
+    expect(group.stdout).not.toContain('insert_web_image')
+    expect(group.stdout).not.toContain('replace_image')
+    // media stays the app's
+    expect(group.stdout).toContain('### addMedia (not-ai-callable)')
   })
 
   it('renders signatures from a schema', () => {
@@ -81,8 +94,9 @@ describe('op catalogs', () => {
   it('exposes the slides ops as a catalog and prints a single op', async () => {
     const json = await run(['guide', 'slides', '--json'])
     const detail = json.json().detail
+    // the app's callable ops and the picture ops that take a file in the CLI
     const callable = Object.entries(OP_DOCS)
-      .filter(([, d]) => d.aiCallable !== false && !d.pending)
+      .filter(([n, d]) => (d.aiCallable !== false || FILE_OPS[n]) && !d.pending)
       .map(([n]) => n)
     expect(detail.ops.map((e: { op: string }) => e.op).sort()).toEqual(callable.sort())
     const one = await run(['guide', 'slides', 'setText'])

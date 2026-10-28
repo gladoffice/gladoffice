@@ -22,6 +22,8 @@ import { didYouMean } from '../suggest'
 import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../../../artboard/src/stylepicker/types'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
+import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
+import { closestStyles, styleIds } from '../formats/style-ids'
 
 const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text', 'music']
 
@@ -147,7 +149,7 @@ async function load(
     catalog,
     text: (group) => {
       if (index) return docs.opSignatureIndex()
-      if (group) return docs.opGuide(group)!
+      if (group) return withFileOps(docs.opGuide(group)!)
       return [
         'Op groups (gladoffice guide slides <group> prints one; gladoffice guide slides <op> prints one op):',
         docs.opGuideCatalog(),
@@ -167,8 +169,12 @@ type SlidesOpDocs = typeof import('@gladoffice/pptx-ops/op-docs')
 
 function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
   const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
-    .filter(([, d]) => d.aiCallable !== false && !d.pending)
-    .map(([op, d]) => ({ op, group: d.group, signature: d.sig, doc: d.body, examples: d.examples }))
+    .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
+    .map(([op, d]) =>
+      FILE_OPS[op]
+        ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
+        : { op, group: d.group, signature: d.sig, doc: d.body, examples: d.examples },
+    )
   const groups = docs.OP_GROUPS.map((g) => ({
     name: g,
     summary: docs.OP_GUIDES[g].summary,
@@ -247,6 +253,20 @@ async function styleGuide(
       })
     } else text = await createBriefs(read)(style, locale)
   } catch (err) {
+    // the data is there but has no such style: name the closest ones
+    const known = data ? styleIds(data) : []
+    if (known.length && !known.includes(style)) {
+      const close = closestStyles(style, known)
+      throw new CliError(
+        EXIT.usage,
+        `no style "${style}" (${known.length} styles); closest: ${close.join(', ')}`,
+        { closest: close },
+        {
+          reason: 'invalid_argument',
+          suggestion: `use one of the ids in detail.closest, such as ${close[0]}`,
+        },
+      )
+    }
     throw new CliError(
       EXIT.file,
       `no ${label} for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
