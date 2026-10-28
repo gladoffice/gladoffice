@@ -68,6 +68,9 @@ how they are installed and started; their commands, MCP tools, protocol and file
 
 ### Standalone connector
 
+After Alpha (Alpha installs by command: [Alpha scope](#alpha-scope)); the desktop
+sidecar uses the same build.
+
 - **Build** (`bun run --filter gladoffice build:connector`): the npm bundle plus its
   runtime assets (PDFium and spreadsheet WASM, the skill, the design catalog, the music
   models and font) and jsdom, packed into one executable per target with Node's
@@ -278,13 +281,18 @@ New work for the Alpha release (each a TODO.md line):
 1. **`gladoffice setup` and `setup --remove`** in `packages/cli`, built from
    `mcp install`, `skill install` and the native host registration, with the precedence
    rules and the report above.
-2. **Standalone connector build and installers:** `build:connector` (SEA), the native
-   host started without a launcher script, the `.msi`, `.pkg`, `.deb` and `.tar.gz`
-   with `install.sh`, in CI for every target.
+2. **Install by command (owner decision, 2026-10-28).** Alpha ships no standalone
+   build, no installers and no code signing. Users install with npm
+   (`npx gladoffice setup`) or with a one-line script: `install.sh` (macOS, Linux:
+   `curl -fsSL <release asset>/install.sh | bash`) and `install.ps1` (Windows
+   PowerShell). Each script checks for Node 22.12 or newer (if missing, it prints how
+   to install Node and stops), then runs `npx -y gladoffice@<version> setup`. The
+   scripts are GitHub Releases assets. The standalone build, the `.msi` / `.pkg` /
+   `.deb` / `.tar.gz` installers and signing come after Alpha.
 3. **The download page** `gladoffice.com/connector` (a site page, in every page
-   language).
-4. **Extension popup** detection and guidance (missing, forbidden, outdated; download
-   and command). New popup strings, and the site page, go to the Sol translator.
+   language); in Alpha it shows the commands of item 2 only.
+4. **Extension popup** detection and guidance (missing, forbidden, outdated; the
+   install commands of item 2). New popup strings, and the site page, go to the Sol translator.
 5. **Open files:** `open_check` / `open_status` in the protocol package, the page
    bridge's answer, the extension's fan-out, the relay and the desktop endpoint
    accepting it, `path` on `file_open` and `document_mark_saved`, and the check in the
