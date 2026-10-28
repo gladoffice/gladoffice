@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorKind } from '@gladoffice/platform'
+import { usedEditors } from './editor-use'
 
 interface PrefetchManifest {
   editors: Partial<Record<EditorKind, string[]>>
@@ -51,13 +52,32 @@ function scheduleIdle(callback: () => void, timeout = 6000): void {
   else globalThis.setTimeout(callback, 1500)
 }
 
-function hasReducedData(): boolean {
-  const connection = (
-    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-  ).connection
-  return (
-    connection?.saveData === true || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '')
-  )
+interface ConnectionHint {
+  saveData?: boolean
+  type?: string
+  effectiveType?: string
+}
+
+/**
+ * Whether idle downloads cost the user data (docs/spec/shell.md, Idle prefetch spares
+ * metered data): Save-Data, a cellular or slow connection, or, without a connection
+ * type (Firefox, Safari, desktop Chromium), a phone or tablet.
+ */
+export function isMetered(connection: ConnectionHint | undefined, coarsePointer: boolean): boolean {
+  if (connection?.saveData === true || connection?.type === 'cellular') return true
+  if (['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')) return true
+  return connection?.type ? false : coarsePointer
+}
+
+function meteredHere(): boolean {
+  const connection = (navigator as Navigator & { connection?: ConnectionHint }).connection
+  let coarse = false
+  try {
+    coarse = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false
+  } catch {
+    /* no media queries: a desktop */
+  }
+  return isMetered(connection, coarse)
 }
 
 function getManifest(): Promise<PrefetchManifest> {
@@ -137,7 +157,6 @@ export async function prefetchEditor(kind: EditorKind, intent = false): Promise<
     queued.add(kind)
     return
   }
-  if (!intent && hasReducedData()) return
   try {
     const preload = await getManifest()
     // what the editor opens with comes first; its parts for later use stay at low priority
@@ -196,11 +215,17 @@ export function startIdlePrefetch(): void {
       painted = true
       queued.forEach((kind) => void prefetchEditor(kind, true))
       queued.clear()
-      const kinds: EditorKind[] = ['docs', 'sheets', 'slides', 'pdf', 'code', 'music']
+      // A metered connection prefetches only the editors this browser used, and
+      // nothing on a first visit; hover, focus and opening still prefetch.
+      const metered = meteredHere()
+      const kinds: EditorKind[] = metered
+        ? usedEditors()
+        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music']
       let cursor = 0
       const next = () => {
-        if (cursor >= kinds.length || hasReducedData()) return
-        void prefetchEditor(kinds[cursor++]).then(() => scheduleIdle(next))
+        // a connection that turns metered (a phone leaving Wi-Fi) stops the rest
+        if (cursor >= kinds.length || (!metered && meteredHere())) return
+        void prefetchEditor(kinds[cursor++]!).then(() => scheduleIdle(next))
       }
       scheduleIdle(next)
     }),

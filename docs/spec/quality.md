@@ -666,8 +666,10 @@ drafts of its own.
   error notice once per message, and the tab stays unsaved. Storage that cannot open at
   all is a notice at start.
 - **Offline.** The service worker keeps the shell and every editor's files once fetched;
-  after the first visit the shell prefetches all editors when idle (not on Save-Data or
-  2G), so each opens offline for the first time. Offline, these need the network unless
+  after the first visit the shell prefetches all editors when idle, so each opens
+  offline for the first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
+  that gives no connection type) only
+  the editors this browser used before (shell.md, Idle prefetch spares metered data). Offline, these need the network unless
   used before: templates, library pictures and fonts from their sites, the office
   converter (.doc, .xls, .ppt, .odt…), OCR languages, interface languages never loaded,
   and the AI provider. Opening an editor that never downloaded shows the failure panel

@@ -10,6 +10,7 @@ function installBrowser(
   body: (url: string) => BodyInit = () => 'abcd',
 ) {
   const fetched: string[] = []
+  const requested: string[] = []
   vi.stubGlobal('window', globalThis)
   vi.stubGlobal('location', new URL(base))
   vi.stubGlobal('navigator', {})
@@ -17,12 +18,13 @@ function installBrowser(
   vi.stubGlobal('document', { baseURI: base })
   vi.stubGlobal('fetch', async (input: URL | string) => {
     const url = String(input)
+    requested.push(url)
     if (url.endsWith('editor-preload.json'))
       return new Response(JSON.stringify({ editors, opening, sizes }))
     fetched.push(url)
     return new Response(body(url))
   })
-  return { fetched }
+  return { fetched, requested }
 }
 
 async function prefetchMarkdown() {
@@ -185,5 +187,156 @@ describe('editor prefetch', () => {
     // a worker that crashes before answering is closed too
     workers[1]!.onerror?.()
     expect(workers[1]!.terminate).toHaveBeenCalledOnce()
+  })
+})
+
+function memoryStorage(initial: Record<string, string> = {}): Storage {
+  const items = new Map(Object.entries(initial))
+  return {
+    get length() {
+      return items.size
+    },
+    clear: () => items.clear(),
+    getItem: (key) => items.get(key) ?? null,
+    key: (index) => [...items.keys()][index] ?? null,
+    removeItem: (key) => void items.delete(key),
+    setItem: (key, value) => void items.set(key, String(value)),
+  }
+}
+
+const allEditors = {
+  docs: ['assets/docs.js'],
+  sheets: ['assets/sheets.js'],
+  slides: ['assets/slides.js'],
+  pdf: ['assets/pdf.js'],
+  code: ['assets/code.js'],
+  music: ['assets/music.js'],
+  design: ['assets/design.js'],
+}
+
+/** Run the idle prefetch to its end: each editor waits for the next idle moment. */
+async function runIdlePrefetch() {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const { startIdlePrefetch } = await import('../src/prefetch')
+  startIdlePrefetch()
+  for (let step = 0; step < 12; step++) await vi.advanceTimersByTimeAsync(2000)
+}
+
+describe('idle prefetch on metered connections', () => {
+  it('prefetches every editor while idle on an unmetered connection', async () => {
+    const browser = installBrowser(allEditors)
+    vi.stubGlobal('navigator', { connection: { type: 'wifi', effectiveType: '4g' } })
+    vi.stubGlobal('localStorage', memoryStorage())
+    await runIdlePrefetch()
+    expect([...browser.fetched].sort()).toEqual(
+      ['code', 'docs', 'music', 'pdf', 'sheets', 'slides'].map(
+        (kind) => `${base}assets/${kind}.js`,
+      ),
+    )
+  })
+
+  it('a metered first visit prefetches nothing while idle', async () => {
+    const browser = installBrowser(allEditors)
+    vi.stubGlobal('navigator', { connection: { saveData: true } })
+    vi.stubGlobal('localStorage', memoryStorage())
+    await runIdlePrefetch()
+    // not even the preload list
+    expect(browser.requested).toEqual([])
+  })
+
+  it('a metered connection prefetches only the editors used most and last', async () => {
+    const browser = installBrowser(allEditors)
+    vi.stubGlobal('navigator', { connection: { type: 'cellular', effectiveType: '4g' } })
+    vi.stubGlobal(
+      'localStorage',
+      memoryStorage({
+        'gladoffice-editor-use': JSON.stringify({
+          docs: { n: 5, at: 100 },
+          design: { n: 1, at: 900 },
+          code: { n: 2, at: 300 },
+        }),
+      }),
+    )
+    await runIdlePrefetch()
+    expect([...browser.fetched].sort()).toEqual([
+      `${base}assets/design.js`,
+      `${base}assets/docs.js`,
+    ])
+  })
+
+  it('a metered connection still prefetches an editor the user points at', async () => {
+    const browser = installBrowser(allEditors)
+    vi.stubGlobal('navigator', { connection: { saveData: true } })
+    vi.stubGlobal('localStorage', memoryStorage())
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { prefetchEditor, startIdlePrefetch } = await import('../src/prefetch')
+    startIdlePrefetch()
+    await prefetchEditor('sheets', true)
+    await vi.waitFor(() => expect(browser.fetched).toEqual([`${base}assets/sheets.js`]))
+  })
+
+  it('Save-Data, cellular and slow connections count as metered', async () => {
+    const { isMetered } = await import('../src/prefetch')
+    for (const coarse of [false, true]) {
+      expect(isMetered({ type: 'wifi', effectiveType: '4g', saveData: false }, coarse)).toBe(false)
+      expect(isMetered({ type: 'ethernet' }, coarse)).toBe(false)
+      expect(isMetered({ type: 'wifi', saveData: true }, coarse)).toBe(true)
+      expect(isMetered({ type: 'cellular', effectiveType: '4g' }, coarse)).toBe(true)
+      expect(isMetered({ type: 'wifi', effectiveType: '3g' }, coarse)).toBe(true)
+      expect(isMetered({ effectiveType: '2g' }, coarse)).toBe(true)
+      expect(isMetered({ effectiveType: 'slow-2g' }, coarse)).toBe(true)
+    }
+  })
+
+  it('without a connection type a coarse pointer counts as metered, a desktop as unmetered', async () => {
+    const { isMetered } = await import('../src/prefetch')
+    // Firefox and Safari: no navigator.connection
+    expect(isMetered(undefined, false)).toBe(false)
+    expect(isMetered(undefined, true)).toBe(true)
+    // desktop Chromium: a connection without a type
+    expect(isMetered({ effectiveType: '4g', saveData: false }, false)).toBe(false)
+    expect(isMetered({ effectiveType: '4g', saveData: false }, true)).toBe(true)
+  })
+
+  it('reads the pointer from matchMedia when the connection gives no type', async () => {
+    const browser = installBrowser(allEditors)
+    vi.stubGlobal('navigator', {})
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }))
+    vi.stubGlobal('localStorage', memoryStorage())
+    await runIdlePrefetch()
+    expect(browser.requested).toEqual([])
+  })
+
+  it('records editor use locally and survives blocked storage', async () => {
+    const storage = memoryStorage()
+    vi.stubGlobal('localStorage', storage)
+    const { recordEditorUse, usedEditors } = await import('../src/editor-use')
+    expect(usedEditors()).toEqual([])
+    recordEditorUse('sheets', 10)
+    recordEditorUse('sheets', 20)
+    recordEditorUse('music', 30)
+    expect(JSON.parse(storage.getItem('gladoffice-editor-use')!)).toEqual({
+      sheets: { n: 2, at: 20 },
+      music: { n: 1, at: 30 },
+    })
+    // most used first, then the last used
+    expect(usedEditors()).toEqual(['sheets', 'music'])
+    recordEditorUse('sheets', 40)
+    expect(usedEditors()).toEqual(['sheets'])
+    // a damaged record is no history
+    storage.setItem('gladoffice-editor-use', '{nope')
+    expect(usedEditors()).toEqual([])
+    recordEditorUse('docs', 50)
+    expect(usedEditors()).toEqual(['docs'])
+    // storage that throws records nothing and reads as no history
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError')
+    }
+    vi.stubGlobal('localStorage', {
+      getItem: blocked,
+      setItem: blocked,
+    } as unknown as Storage)
+    expect(() => recordEditorUse('docs')).not.toThrow()
+    expect(usedEditors()).toEqual([])
   })
 })

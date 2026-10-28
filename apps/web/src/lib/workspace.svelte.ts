@@ -33,6 +33,7 @@ import { messageForError } from './error-message'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { fromTemplate, isTemplate } from '../templates'
 import { downloadEditor, prefetchEditor } from '../prefetch'
+import { recordEditorUse } from '../editor-use'
 import {
   captureFailure,
   captureFailureError,
@@ -722,6 +723,8 @@ export function createTab(
       return existing
     }
   }
+  // the metered idle prefetch follows this browser's own use (shell.md, Home)
+  if (!saved) recordEditorUse(kind)
   const tab = new Tab(
     saved?.id ?? crypto.randomUUID(),
     kind,
