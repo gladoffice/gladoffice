@@ -2,7 +2,7 @@
 
 # GladOffice TODO
 
-Updated 2026-10-25. Status: the Alpha release is the web app only (with the PWA); the music editor is being finished; push and deploy wait for the owner to create the GitHub repository and the Cloudflare projects.
+Updated 2026-10-28. Status: the Alpha release is the web app (with the PWA), the browser extension and the agent connector; the music editor is being finished; push and deploy wait for the owner to create the GitHub repository and the Cloudflare projects.
 
 Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public launch), Beta (`1.0.0-beta.N`) and Stable (`1.0.0`); see `docs/spec/architecture.md` → Releases and version numbers. Under each, the `###` groups are always, in this order: Not started, In progress, Waiting on the owner, Waiting on Codex quota, Waiting on Claude quota, Done. One line per item: `- [ ] text (date)`, optionally followed on the same line by `— spec: …`, `report: …`, `branch: …`, `commit: …`; details go into specs, reports and commits, not here. Owner decisions to take start with "Decide:". This file is the source of `.status/status.js` (`tools/todo-status.mjs`, run by the git hooks). Rules: [`AGENTS.md`](AGENTS.md); background: [`docs/HANDOVER.md`](docs/HANDOVER.md); owner decisions: [`docs/spec/README.md`](docs/spec/README.md). The detailed ledger before 2026-10-25: `git show archive/ledger-20261025:TODO.md` (older: `archive/ledger-20261011`).
 
@@ -12,6 +12,13 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Agent connector: `gladoffice setup` and `setup --remove` (native host, MCP entries, skill, command shim; precedence desktop > standalone > npm; JSON report) (2026-10-28) — spec: docs/spec/agent-connector.md#setup
+- [ ] Agent connector: standalone build without Node (`build:connector`, Node SEA), executable started directly by the browser as `bridge-host`, installers `.msi`/`.pkg`/`.deb`/`.tar.gz` + `install.sh` running setup, CI per target (2026-10-28) — spec: docs/spec/agent-connector.md#standalone-connector
+- [ ] Agent connector: download page `gladoffice.com/connector` in every page language (translations: Sol) (2026-10-28) — spec: docs/spec/site-pages.md#connector-page
+- [ ] Agent connector: extension popup detects a missing, refusing or outdated connector and offers the download and `npx gladoffice setup`; update `apps/extension/STORE.md` (still says `npx gladoffice mcp install`); new popup strings to Sol (2026-10-28) — spec: docs/spec/agent-connector.md#browser-path-install-flow
+- [ ] Agent connector: open-file rule: `open_check`/`open_status` in the protocol, page bridge answer, extension fan-out, relay and desktop endpoint, `path` on `file_open`/`document_mark_saved`, refusal `file_open_in_app` in the CLI writer, `open_in_app_unsaved` on reads (2026-10-28) — spec: docs/spec/agent-connector.md#open-files
+- [ ] Agent connector: skill update (setup, open files) and the test that every command, op, MCP tool and error code SKILL.md names exists (2026-10-28) — spec: docs/spec/agent-connector.md#the-skill
+- [ ] Agent connector, desktop preparation: `gladoffice-connector` sidecar, `--connector`/`--mcp` forwarding, Connect AI agents in the AI settings dialog (strings to Sol); released with the desktop app (2026-10-28) — spec: docs/spec/agent-connector.md#desktop-app
 - [ ] QA: a small Alpha trial with a few real users for one or two weeks after the deploy (2026-10-25)
 - [ ] First push, assets packs and release `assets-20261018`, after the owner creates the repo (2026-10-18) — branch: feat/assets-packs
 - [ ] First GitHub CI run, including macOS and Windows (2026-10-18)
@@ -21,9 +28,11 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### In progress
 
-
 ### Waiting on the owner
 
+- [ ] Decide: where the connector installers are hosted (GitHub Releases, like the converter package, or our own domain) (2026-10-28) — spec: docs/spec/agent-connector.md#standalone-connector
+- [ ] Decide: code signing for the connector installers (Apple Developer ID and notarization, Windows Authenticode) (2026-10-28) — spec: docs/spec/agent-connector.md#standalone-connector
+- [ ] Publish the `gladoffice` npm package under the `alpha` dist-tag, needed for `npx gladoffice setup` (2026-10-28) — spec: docs/spec/architecture.md#releases-and-version-numbers
 - [ ] Listen to classical batch 2 (87 ready encodings now imported; owner verdicts can follow, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
 - [ ] Listen to classical batch 1 (144 ready encodings now imported; owner verdicts can follow; 3 cross-checked OMR pieces still excluded pending listening) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
@@ -328,7 +337,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Codex quota
 
-
 ### Waiting on Claude quota
 
 ### Done
@@ -358,7 +366,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on the owner
 
 ### Waiting on Codex quota
-
 
 ### Waiting on Claude quota
 

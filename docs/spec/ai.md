@@ -455,7 +455,10 @@ their page roles` (CLI).
 ## Outside agents: CLI and MCP
 
 `packages/cli` is the npm package `gladoffice` (`npx gladoffice …`). It runs on plain Node
-22+, with no Electron and no desktop app.
+22+, with no Electron and no desktop app. The same code is the _agent connector_, which
+also ships without Node as a standalone installer and inside the desktop app, and
+`gladoffice setup` connects the harnesses, browsers and skill in one step
+([agent-connector.md](agent-connector.md)).
 
 - **Package.** `build.mjs` bundles the CLI and the workspace engines into
   `dist/gladoffice.cjs` and copies the runtime assets beside it (PDFium and the
@@ -467,7 +470,8 @@ their page roles` (CLI).
   - `docs`, `sheet` and `slides` (read, apply, check; `slides audit`);
   - `pdf read`, `guide`, `render` for PDF pages (PDFium); `guide style <style-id>`
     prints a style's brief (agent-editors.md, Design items and the AI);
-  - `mcp` (stdio and HTTP), `mcp install|list|uninstall` and `skill install|list|path`.
+  - `mcp` (stdio and HTTP), `mcp install|list|uninstall`, `skill install|list|path` and
+    `setup [--remove]` ([agent-connector.md](agent-connector.md#setup)).
     HTTP without `--token` refuses requests whose `Origin` is not a loopback host
     (`refuses a browser page from another origin, so a website cannot fill the disk`,
     `still serves the MCP SDK client without a token`).
@@ -539,7 +543,10 @@ their page roles` (CLI).
     and `create --render`. They answer `unsupported`. Design export (PNG, PDF, HTML)
     needs the artboard renderer in a browser and is not in the CLI.
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
-  check, re-read.
+  check, re-read; and, for a file open in the app, the live tools
+  ([agent-connector.md](agent-connector.md#the-skill)).
+- **Files open in the app.** A write to a file a running GladOffice tab has open is
+  refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
 - **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting
   workbook, including existing formulas dependent on edited values and formulas on
   other sheets. Refresh their stored OOXML values in final row/column positions while

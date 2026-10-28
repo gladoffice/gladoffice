@@ -9,6 +9,9 @@ delegated the design (2026-10-17); this spec records it. Wave 2 builds it in fou
 the shared package and this spec (W2-0), the page bridge in `apps/web` (W2a), the CLI in
 `packages/cli` (W2b) and the extension in `apps/extension` (W2c). The desktop app
 (wave 3) serves the same protocol itself ([Desktop endpoint](#desktop-endpoint)).
+How users install the local side (the agent connector, in three packagings, with one
+`gladoffice setup`) and the rule for files open in the app are in
+[agent-connector.md](agent-connector.md).
 
 ## Shape
 
@@ -43,6 +46,7 @@ contract.
 | `cancel`     | client → page         | `id` (of a pending call)           | none; the call ends with its own `result` (`stale`)                                   |
 | `bye`        | either side           | `reason`                           | none; the page ends that client's runs (`endRuns()`)                                  |
 | `pages`      | client → extension    | `id?`                              | `pages { id?, pages: [{ pageId, title, focused }] }`                                  |
+| `open_check` | client → page         | `id`, `path`                       | `open_status { id, open: [{ pageId, tabId, title, dirty }] }`, without `hello`        |
 | `page_ready` | page → content script | —                                  | hop D only                                                                            |
 | `ext_ready`  | content script → page | —                                  | hop D only                                                                            |
 | `chunk`      | hop C, both ways      | `id`, `seq`, `last`, `data`        | hop C only                                                                            |
@@ -52,6 +56,11 @@ contract.
 - **Correlation.** Every request may carry an `id` (1 to 128 characters) and its answer
   echoes it; `call` and `cancel` must. The client chooses ids, unique among its pending
   requests. The `pages` request and its answer share the type; the answer has `pages`.
+- **`open_check`** asks whether any tab has a file of that real path open, before the
+  connector writes it ([agent-connector.md](agent-connector.md#open-files)). The page
+  answers it without a welcome and names only tabs holding that path; the extension
+  asks every GladOffice tab and merges the answers. It joins v1 before any release, so
+  no released peer lacks it.
 - **Versions.** `v` is the protocol version (`PROTOCOL_VERSION`, 1). The welcome's
   `app.controlVersion` is the page's `CONTROL_VERSION`; a client that does not know it
   sends `bye { reason: 'unsupported-version' }` and stops.
@@ -306,7 +315,7 @@ the page is still loading`).
   `endpointAddress(dir, 'web', pid)`, publishes its manifest, assigns each socket client
   a session, and relays between socket clients (NDJSON) and stdin/stdout (frames +
   chunks; nothing else is written to stdout). Socket clients may send only `hello`,
-  `list_tools`, `call`, `cancel`, `bye` and `pages`; anything else is dropped, and a
+  `list_tools`, `call`, `cancel`, `bye`, `pages` and `open_check`; anything else is dropped, and a
   `session` they set is replaced. Messages from the extension without a known session
   are dropped. The label is `Firefox` when the browser passed `FIREFOX_EXTENSION_ID`,
   else the parent process on Linux (`Chrome`, `Chromium`, `Edge`, `Brave`), else
@@ -314,7 +323,8 @@ the page is still loading`).
   went away), or on SIGTERM/SIGINT, it sends `bye { reason: 'page-closed' }` to every
   client, closes their sockets, removes its files and exits.
 - **`gladoffice mcp install`** also registers the native host (below) for every
-  supported browser found, and `mcp uninstall` removes it once no coding agent has
+  supported browser found (`gladoffice setup` does this, the MCP registration and the
+  skill in one step: [agent-connector.md](agent-connector.md#setup)), and `mcp uninstall` removes it once no coding agent has
   gladoffice registered any more (another agent may still use the bridge). `mcp list`
   shows each browser's registration.
 - The endpoint directory follows `GLADOFFICE_HOME` like the rest of the CLI (tests point
@@ -335,7 +345,10 @@ id), which `--` keeps from being read as options. Linux
 `~/.local/share/gladoffice/bridge-host`, macOS
 `~/Library/Application Support/GladOffice/bridge-host`, Windows
 `%LOCALAPPDATA%\GladOffice\bridge-host.cmd`. An install run from a temporary `npx`
-cache warns and recommends a global install.
+cache warns and recommends a global install. A packaged connector (the standalone
+executable or the desktop app's sidecar) needs no launcher: `path` names the executable,
+which runs `bridge-host` when started with the browser's arguments
+([agent-connector.md](agent-connector.md#native-host-the-program-the-browser-starts)).
 
 A browser is _found_ when its user data directory exists: Linux
 `$XDG_CONFIG_HOME` (else `~/.config`) `/google-chrome`, `/chromium`, `/microsoft-edge`,
@@ -416,8 +429,11 @@ remove).
   title and focus when they change. When the worker stops it reconnects after a second,
   once the tab is visible; it stops for good when the extension is gone (`runtime.id`).
 - **Popup:** whether the relay is installed and running and which tabs are connected (the
-  default one marked); if the native host is missing or refuses the extension, how to
-  install it (`npx gladoffice mcp install`, with Copy), and Try again. Opened without a
+  default one marked); if the native host is missing, refuses the extension or speaks
+  another protocol version, how to install or update the connector: a download link to
+  `https://gladoffice.com/connector` (new tab) and, for developers,
+  `npx gladoffice setup` with Copy; and Try again
+  ([agent-connector.md](agent-connector.md#browser-path-install-flow)). Opened without a
   GladOffice tab, it probes the host (opens the native port and closes it after
   `SETTLE_MS`) to tell installed from missing.
 - **Build.** `bun run --filter @gladoffice/extension build` (`scripts/build.ts`, Bun's
@@ -461,7 +477,7 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   without it.
 - **Hop B** is the relay's: NDJSON (split anywhere, a carriage return before the newline
   dropped, empty lines skipped, 96 MiB a line), one session per connection, only
-  `hello`, `list_tools`, `call`, `cancel`, `bye` and `pages` from clients, a client's
+  `hello`, `list_tools`, `call`, `cancel`, `bye`, `pages` and `open_check` from clients, a client's
   `session` replaced. Another `v`: `bye { reason: 'unsupported-version' }` and close; an
   oversize line: `bye { reason: 'too-large' }` and close; a line that is not a JSON
   object: dropped. Anything else goes to the page, which answers a malformed message as
@@ -633,6 +649,7 @@ To be written by W2a/b/c (names to keep):
   answering only its own sessions, the content script's envelopes, reconnection and
   state, the store zips' contents and reproducibility. More E2E in the same spec file:
   `the extension relays a page and a fake relay, with chunks both ways` (a stub page on
-  the dev server's origin) and `the popup shows how to install a missing native host`.
+  the dev server's origin) and `the popup shows how to install a missing connector`
+  (formerly `the popup shows how to install a missing native host`).
   Chromium (Linux, macOS) finds the test's native host manifest in the profile's own
   `NativeMessagingHosts` folder, so the test never touches the user's.

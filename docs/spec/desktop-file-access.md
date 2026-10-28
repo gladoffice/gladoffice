@@ -47,6 +47,10 @@ queue; the page drains it once after registering its listener. After that, each
 delivery is an `open-files` event only. A page load starts queueing again, so a
 reload never reopens earlier files and the queue never grows without bound.
 
+`--connector <args…>` and `--mcp` are not launch files: the app forwards them to its
+connector sidecar before launch-file handling and opens no window
+([agent-connector.md](agent-connector.md#desktop-app)).
+
 ## Acceptance (test names)
 
 - `grants admit only the granted file`

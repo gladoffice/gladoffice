@@ -243,7 +243,7 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   conversation runs: `tabId` defaults to that tab, and the bridge-only parts are left
   out of its `listTools()` and refused by `call` (`forbidden`): `tab_activate`,
   `document_mark_saved`, the `activate` property of `document_new` and `file_open`,
-  `file_open`'s `name` and `bytesBase64`, `music_library_open`'s `activate`, `deliver: "bytes"` and `tab_execute`'s
+  `file_open`'s `name`, `bytesBase64` and `path`, `document_mark_saved`'s `path`, `music_library_open`'s `activate`, `deliver: "bytes"` and `tab_execute`'s
   `pictures`.
   Activating another tab would stop the dock's own run (the dock follows the active
   tab), so documents the dock opens or creates open in the background, like other AI
@@ -272,10 +272,10 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `music_library_search` | read   | `{ query?, style?, mood?, use?, instrument?, place?, tempo?, length?, loop?, limit? }` | `{ total, pieces: [{ id, name, description, style, styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }` ([music-library.md](music-library.md)) |
 | `music_library_open`   | edit   | `{ id, activate? }`                                                                    | `{ tabId, kind, title }` once the editor has started: a copy of the piece in a new music tab                                                                                        |
 | `document_new`         | edit   | `{ kind, template?, width?, height?, activate? }`                                      | `{ tabId, kind, title }` once the editor has started                                                                                                                                |
-| `file_open`            | edit   | `{ recentId \| name, bytesBase64; activate? }`                                         | `{ tabId, kind, title }` once the editor has started                                                                                                                                |
+| `file_open`            | edit   | `{ recentId \| name, bytesBase64, path?; activate? }`                                  | `{ tabId, kind, title }` once the editor has started                                                                                                                                |
 | `document_save`        | edit   | `{ tabId?, deliver? }`                                                                 | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns `{ file, notices, revision }`                                                                    |
 | `document_save_as`     | edit   | `{ tabId?, format?, deliver? }`                                                        | as `document_save`; `deliver: "bytes"` returns `{ file, notices, revision? }` (`revision` only in the tab's own format)                                                             |
-| `document_mark_saved`  | edit   | `{ tabId, name, revision }`                                                            | `{ saved: true, name, dirty }` (bridge only)                                                                                                                                        |
+| `document_mark_saved`  | edit   | `{ tabId, name, revision, path? }`                                                     | `{ saved: true, name, dirty }` (bridge only)                                                                                                                                        |
 | `document_export`      | edit   | `{ tabId?, format?, deliver? }`                                                        | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                                                |
 | `undo`, `redo`         | edit   | `{ tabId? }`                                                                           | `{ changed }`: false when there was nothing to undo or redo                                                                                                                         |
 | `navigate`             | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }`                              | `{ moved }`                                                                                                                                                                         |
@@ -297,8 +297,10 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   `bytesBase64` (at most 64 MiB of file), exactly one source per call. Bytes carry no
   identity, so they always open a new tab; they become a recent file as a dropped file
   does, and a type GladOffice cannot open is `unsupported` before anything is stored.
-  The CLI reads a path and sends its bytes; a later wave may add `{ path }` for the
-  desktop app. Both wait until the editor has started (or failed, `stale` with its
+  The CLI reads a path and sends its bytes, with the file's real `path` beside them
+  (bridge only): the tab keeps it only to answer `open_check`, never to read or write
+  the file ([agent-connector.md](agent-connector.md#open-files)); a later wave may let
+  the desktop app open `{ path }` itself. Both wait until the editor has started (or failed, `stale` with its
   message).
 - **Saving** runs `saveTab`, the same flow as the Save button: a file with a known
   location is written back, a new or Save As target opens the save picker (a download
@@ -328,7 +330,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   delivered by `document_save` or `document_save_as` in the tab's own format come with
   an opaque `revision`; a conversion to another format has none (it is a copy, the tab
   stays as it is). After writing the file, the caller sends the revision with the
-  written file's `name`. The tab takes that name (it must keep the delivered file's
+  written file's `name` (and its real `path`, kept for `open_check` as with
+  `file_open`). The tab takes that name (it must keep the delivered file's
   extension when the editor saves several formats, as the name decides the next save's
   format) and the delivered content as its saved state: a recent file with no file
   handle, since the browser cannot write the harness's path, so the next Save in the

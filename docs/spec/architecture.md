@@ -24,7 +24,7 @@
 | `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                           | Apache-2.0              |
 | `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
 | `packages/agent-core`      | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
-| `packages/cli`             | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                               | Apache-2.0 + MIT |
+| `packages/cli`             | `gladoffice` npm package and the agent connector: Node CLI, MCP server and browser relay for outside agents ([agent-connector.md](agent-connector.md))                             | Apache-2.0 + MIT |
 | `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                 | Apache-2.0              |
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
@@ -823,7 +823,11 @@ dependencies the bundle leaves external`).
 Owner decision, 2026-10-25. GladOffice has three named releases:
 
 - **Alpha release**: the first public launch, the web app and its PWA. Versions
-  `1.0.0-alpha.N`, starting at `1.0.0-alpha.1`.
+  `1.0.0-alpha.N`, starting at `1.0.0-alpha.1`. It also ships what the user's own AI
+  harness needs to reach the web app: the browser extension and the agent connector
+  (standalone installers and the npm package; [agent-connector.md](agent-connector.md),
+  owner decision 2026-10-28). The desktop app's connector part is prepared with it and
+  released with the desktop app.
 - **Beta release**: the next release, with what was deferred past the launch (for
   example MuseScore `.mscz` and the SVG editor). Versions `1.0.0-beta.N`.
 - **Stable**: `1.0.0`, the first stable version.
@@ -837,6 +841,7 @@ are never translated. The other workspace packages are private and keep `0.1.0`.
 Stores and installers that accept only numeric versions use a mapping: Alpha is
 `0.1.x`, Beta `0.9.x`, Stable `1.0.0`. This covers the browser extension
 (`apps/extension/package.json`, which writes the Chrome and Firefox manifests), the
+standalone connector's installers ([agent-connector.md](agent-connector.md#standalone-connector)), the
 Tauri apps (`apps/desktop/package.json`, `src-tauri/tauri.conf.json` and `Cargo.toml`)
 and Android's `versionName` and `versionCode`, which Tauri derives from that version.
 All of them are `0.1.0` for the Alpha release.
@@ -857,6 +862,9 @@ release versions and keep their own numbers.
 - Bundles: Windows `nsis`, macOS `dmg` (arm64 and x64) and Linux `deb`. AppImage and rpm
   are not built.
 - File associations: docx, xlsx, pptx, pdf, gladoffice, md and txt.
+- The agent connector ships inside as the sidecar `gladoffice-connector`; `--connector`
+  and `--mcp` forward to it, and the AI settings dialog's Connect AI agents runs its
+  setup ([agent-connector.md](agent-connector.md#desktop-app)).
 
 ## Dependency rules
 

@@ -27,6 +27,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding         |
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts        |
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension      |
+| [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files |
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building            |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                            |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                             |
@@ -190,6 +191,13 @@ One line each; the details are in the spec named, and the open questions are in
 - 2026-10-26: Jev (TypeSafe's decision model) is removed completely, from the app, the
   desktop app, the CLI and MCP and the development tools; decisions are answered by the
   user's own chat model only ([ai.md](ai.md), In-app agent, Decisions).
+- 2026-10-28: the user's own AI harness reaches GladOffice two ways, the browser path
+  (extension) and the desktop path; what users must be able to install is the local
+  agent connector (MCP server and `bridge-host`), packaged in the desktop app, as a
+  standalone installer without Node, and as the npm package for developers, with one
+  `gladoffice setup`. The `gladoffice` command line as a product is optional. Ready in
+  the Alpha release; the desktop app's connector part is prepared too
+  ([agent-connector.md](agent-connector.md)).
 
 ### Decided by the agent (change if you disagree)
 
