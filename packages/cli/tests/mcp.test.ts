@@ -586,6 +586,23 @@ describe('mcp server', () => {
     expect(p0.isError).toBe(false)
     expect(p0.json().detail.missing_pages).toEqual([1])
     expect(p0.json().detail.next).toContain('page 1')
+    expect(p0.json().summary).toContain('01.json')
+    expect(p0.json().summary).not.toContain('pending')
+
+    // a page kept with an off-palette colour: the findings come before the next page
+    const offPalette = await call('deck_page', {
+      dir: deck,
+      index: 0,
+      page: {
+        title: 'Cover',
+        type: 'cover',
+        layout: 'cover_typography_hero',
+        elements: [text('Cover'), { type: 'shape', shape: 'rect', x: 80, y: 300, w: 300, h: 100, fill: '#00AA00' }],
+      },
+    })
+    expect(offPalette.isError).toBe(false)
+    expect(offPalette.json().detail.next).toMatch(/^fix the 1 finding/)
+    expect(offPalette.json().detail.next).toContain('index 0')
 
     const bad = await call('deck_page', { dir: deck, index: 5, page: { elements: [text('x')] } })
     expect(bad.isError).toBe(true)

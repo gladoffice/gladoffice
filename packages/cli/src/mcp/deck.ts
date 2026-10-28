@@ -9,12 +9,18 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { isAbsolute, join, resolve } from 'node:path'
+import { basename, isAbsolute, join, resolve } from 'node:path'
 import { z } from 'zod'
 import { assertAllowed } from '../fs'
 import { CliError, EXIT, toJsonError, type JsonError } from '../result'
 import { runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
+import { LAYOUT_VARIANTS } from '@gladoffice/pipelines/slides'
+
+/** the layout ids each page type takes, for the outline description (the check lists them too) */
+const LAYOUTS = Object.entries(LAYOUT_VARIANTS)
+  .map(([type, ids]) => `${type}: ${ids.join(', ')}`)
+  .join('; ')
 
 /**
  * The staged deck flow as tools. The deck directory is the state: style.md,
@@ -70,7 +76,7 @@ export const DECK_TOOLS: DeckTool[] = [
           'style.md: the deck style sheet in Markdown, naming the palette as #RRGGBB colors, the fonts, the layout variants and one sentence of style; pages are checked against these colors',
         ),
       outline: jsonObject.describe(
-        'the outline object: { "core_hook", "pages": [{ "title", "type": cover|content|data|closing, "layout", "brief" with the real figures, "image_queries": [] }] } (format: guide slides spec)',
+        `the outline object: { "core_hook", "pages": [{ "title", "type": cover|content|data|closing, "layout", "brief" with the real figures, "image_queries": [] }] } (format: guide slides spec). layout by type: ${LAYOUTS}`,
       ),
     },
     async run(args, ctx) {
@@ -146,9 +152,19 @@ export const DECK_TOOLS: DeckTool[] = [
           },
         }
       }
-      const then = missing.length
-        ? `write page ${missing[0]} ("${pages[missing[0]!] ?? ''}") with deck_page`
-        : 'every page has a file: build with deck_build'
+      // the page is kept, but its findings come first (the tool description says so)
+      const d = check.ok.detail as {
+        audit?: unknown[]
+        outline?: { findings?: unknown[] } | null
+        style?: { offPalette?: unknown[] } | null
+      }
+      const open =
+        (d.audit?.length ?? 0) + (d.outline?.findings?.length ?? 0) + (d.style?.offPalette?.length ?? 0)
+      const then = open
+        ? `fix the ${open} finding(s) above (audit, outline, style.offPalette) and call deck_page again with index ${index}; then ${missing.length ? `page ${missing[0]}` : 'deck_build'}`
+        : missing.length
+          ? `write page ${missing[0]} ("${pages[missing[0]!] ?? ''}") with deck_page`
+          : 'every page has a file: build with deck_build'
       return { ok: { ...check.ok, detail: { ...check.ok.detail, ...progress, next: then } } }
     },
   },
@@ -269,6 +285,10 @@ async function checkPending(
   try {
     const check = await runJson(['slides', 'check', pending, '--page', String(index)], ctx)
     if (check.ok) renameSync(pending, file)
+    // the messages name the page file, not the scratch name it was checked under
+    const named = (text: string) => text.split(basename(pending)).join(basename(file))
+    if (check.ok) check.ok.summary = named(check.ok.summary)
+    if (check.error) check.error.message = named(check.error.message)
     return check
   } finally {
     rmSync(pending, { force: true })

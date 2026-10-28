@@ -297,7 +297,10 @@ export async function buildDeckFromDir(
 }
 
 /** The position of a page file among its folder's page files: the slide it becomes. */
+/** The outline entry a page file is: NN.json is pages[N-1] (the spec guide), else its place in the folder. */
 export function pageIndexOf(file: string): number {
+  const numbered = /^(\d+)\.json$/i.exec(basename(file))
+  if (numbered && Number(numbered[1]) > 0) return Number(numbered[1]) - 1
   return listPageFiles(resolve(file, '..')).indexOf(resolve(file))
 }
 
