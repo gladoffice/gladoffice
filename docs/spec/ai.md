@@ -565,6 +565,11 @@ their page roles` (CLI).
   evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`).
   `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `convert --to csv`
   writes the displayed text on purpose (editors.md, Export CSV).
+- **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the
+  app's agent cannot call (it inserts web pictures with its own tools), are in the CLI
+  and MCP slides guide with `bytes` as a local file path, a data URL or base64
+  (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
+  deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
 - **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
   the other edited documents: a temp file in the same directory renamed over the target,
   keeping an existing file's permissions. If a locked target still refuses replacement
@@ -621,6 +626,7 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sort_range moves row-local formulas with their rows and refuses cross-row ones`
 - `sheet apply rejects an unknown op field with the closest one`
 - `cells write literal text with type text and refuse unknown fields`
+- `lists the picture ops with a local file path for bytes`
 - `a locked CLI output keeps the original intact and explains how to save`
 - `render refuses a page symlink outside the allowed roots without changing its target`
 - `render refuses a ruled page symlink outside the allowed roots without changing its target`

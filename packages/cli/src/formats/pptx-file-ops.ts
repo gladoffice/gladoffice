@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// Picture ops the app's agent cannot call (it inserts web images through its own tools)
+// but the CLI and MCP can: their bytes field takes a local file path, which the CLI reads
+// (docs/spec/ai.md, Slide pictures). The guide shows these entries instead of the app's.
+
+export interface FileOpDoc {
+  sig: string
+  body: string
+}
+
+export const FILE_OPS: Record<string, FileOpDoc> = {
+  addPicture: {
+    sig: '{bytes:path|dataURL|base64,ext?,offset:{x,y,cx,cy}}',
+    body: [
+      'Adds a picture to a slide. `bytes` is a local image file (png, jpg, gif, webp, svg; ext is',
+      'taken from its name), a data URL or base64 with `ext`. `offset` is the frame in EMU (or',
+      'with in/cm/mm/pt/px suffixes); give it the picture\'s aspect, or the picture is stretched',
+      '(slides_audit reports it).',
+      '',
+      '```json',
+      '{ "op": "addPicture", "target": { "slide": 1 }, "bytes": "photos/team.jpg", "offset": { "x": "1in", "y": "1.5in", "cx": "4in", "cy": "3in" } }',
+      '```',
+    ].join('\n'),
+  },
+  replacePicture: {
+    sig: '{bytes:path|dataURL|base64,ext?}',
+    body: 'Swaps the bytes of the target picture (`target.el`), keeping its frame, crop and effects. `bytes` as for addPicture.',
+  },
+  setImageFill: {
+    sig: '{source:{bytes:path|dataURL|base64,ext?}|{mediaPath},tile?}',
+    body: 'Fills the target shape with a picture (stretched, or tiled with `tile`). `source.bytes` as for addPicture.',
+  },
+}
+
+/** A group guide with the file ops' app-only blocks replaced by the CLI's. */
+export function withFileOps(markdown: string): string {
+  return markdown.replace(
+    /^### (\w+) \(not-ai-callable\)\n[\s\S]*?(?=^### |(?![\s\S]))/gm,
+    (block, name: string) => {
+      const doc = FILE_OPS[name]
+      return doc ? `### ${name}\n\n\`${doc.sig}\`\n\n${doc.body}\n\n` : block
+    },
+  )
+}

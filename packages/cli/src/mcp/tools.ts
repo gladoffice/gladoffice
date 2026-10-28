@@ -351,7 +351,7 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Edit a .pptx with a batch of ops, advertised by name: read guide("slides", <group>) for their fields before the first use. ' +
       READ_THEN_APPLY +
-      "setText runs inherit the element's first run style unless a field is set. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
+      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       {
