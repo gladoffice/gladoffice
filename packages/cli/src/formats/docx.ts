@@ -44,6 +44,7 @@ import { didYouMean } from '../suggest'
 import { readImageSource } from './image-source'
 import { imageSize } from './image-size'
 import { applySectionEdits, pageSetupAccess } from './docx-sections'
+import { escapeHtml } from '../escape-html'
 
 /**
  * The Word editing surface lives in @gladoffice/docs-core (Tiptap document,
@@ -549,13 +550,6 @@ export function notesMarkdown(markdown: string, notes: ExportHtml['notes']): str
   if (notes.length === 0) return out
   const defs = notes.map((n) => `[^${n.label}]: ${n.text.replace(/\n/g, '\n    ')}`)
   return `${out.trimEnd()}\n\n${defs.join('\n')}\n`
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
-  )
 }
 
 /** Replaces the whole body with a restricted-HTML fragment (the create_document contract). */

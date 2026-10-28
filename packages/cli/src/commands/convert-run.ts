@@ -34,6 +34,7 @@ import { extension, readInput, resolveInput, resolveOutput, writeOutput } from '
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { describeRoutes, ROUTES } from './convert'
+import { escapeHtml } from '../escape-html'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const input = resolveInput(args.positionals[0], ctx)
@@ -238,9 +239,3 @@ async function convertMusic(
   }
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
-  )
-}

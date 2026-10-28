@@ -29,6 +29,7 @@ import { readOpsStream } from '../ops-input'
 import type { OpenedPptx } from '@gladoffice/pptx-engine'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
+import { escapeHtml } from '../escape-html'
 
 const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g
 const FORMATS = ['docx', 'pptx', 'xlsx'] as const
@@ -301,14 +302,6 @@ function scanDocx(doc: OpenDocument): {
     for (const h of inBlock) found.push({ ...h, location: { block: b.index } })
   }
   return { found, tables, texts }
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
 }
 
 /**
