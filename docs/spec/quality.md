@@ -437,7 +437,8 @@ across categories`, which checks that an All search fetches each category's own 
   each below 128 KiB: after the lexicon grew to 4,791 tag
   concepts and the 1,108 styles (2026-10-19, Sol 6.1), one file would have been
   1,429 KiB. Since 2026-10-26 numbered hash buckets split languages as they grow.
-  A search loads the needed buckets of the UI language (none for English, whose
+  A search loads the needed buckets of the UI language (for English only its small shard
+  of style and look search terms, loaded by any query with a Latin letter; its other
   concepts are the keys), those of the writing systems a query uses (Han and kana: the
   Chinese, Japanese and Korean shards), and, when a Latin word matches nothing, the
   Latin-script ones. Concepts no template can match are left out. With 5,718 templates

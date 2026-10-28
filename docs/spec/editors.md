@@ -1333,8 +1333,9 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     `scripts/build-lexicon.mjs` fails when a language covers less than 95 % of the
     concepts, of the styles or of the looks. The lexicon comes one
     language at a time (`searchCatalog`): the UI language's, those of the query's writing
-    systems, and every Latin-script language once a Latin word matches nothing, so a
-    word typed in another language than the UI's is still found. Acceptance: `loads
+    systems, English's (style and look terms beyond their names, template-semantics.md) for
+    a query with a Latin letter, and every Latin-script language once a Latin word matches
+    nothing, so a word typed in another language than the UI's is still found. Acceptance: `loads
 the shards of the query's writing system`, `a Latin word that matches nothing loads
 the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - A search reads the search data of the categories in its scope only, one file per
