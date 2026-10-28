@@ -570,6 +570,110 @@ describe('sheet guard rails', () => {
     ])
   })
 
+  it('sort_range moves row-local formulas with their rows and refuses cross-row ones', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [
+      ['region', 'q1', 'q2', 'q3', 'total', 'share'],
+      ['North', 10, 20, 30, '=SUM(B2:D2)', '=E2/$H$1'],
+      ['South', 40, 50, 60, '=SUM(B3:D3)', '=E3/$H$1'],
+      ['East', 1, 2, 3, '=SUM(B4:D4)', '=E4/$H$1'],
+      ['West', 5, 5, 5, '=SUM(B5:D5)', '=E5/$H$1'],
+    ])
+    const sort = join(dir, 'sort.json')
+    writeFileSync(
+      sort,
+      JSON.stringify([
+        { op: 'sort_range', range: 'A1:F5', byColumn: 'E', order: 'desc', hasHeader: true },
+      ]),
+    )
+    const r = await run(['sheet', 'apply', xlsx, '--ops', sort, '--json'])
+    expect(r.json().warnings).toBeUndefined()
+    expect(r.code).toBe(0)
+    expect(r.json().detail.plan).toEqual([
+      'Sort A1:F5 by E (desc), formulas moved with their rows',
+    ])
+    const read = await run(['sheet', 'read', xlsx, '--range', 'A2:F5', '--json'])
+    const d = read.json().detail
+    expect(d.rows.map((row: unknown[]) => [row[0], row[4]])).toEqual([
+      ['South', 150],
+      ['North', 60],
+      ['West', 15],
+      ['East', 6],
+    ])
+    expect(d.formulas).toMatchObject({ E2: '=SUM(B2:D2)', E3: '=SUM(B3:D3)', F2: '=E2/$H$1' })
+
+    // a running total refers to the row above: sorting would break it
+    const running = await book(tempDir(), [
+      ['n', 'sum'],
+      [3, '=A2'],
+      [1, '=B2+A3'],
+      [2, '=B3+A4'],
+    ])
+    const sortRunning = join(dir, 'sort2.json')
+    writeFileSync(
+      sortRunning,
+      JSON.stringify([
+        { op: 'sort_range', range: 'A1:B4', byColumn: 'A', order: 'asc', hasHeader: true },
+      ]),
+    )
+    const refused = await run(['sheet', 'apply', running, '--ops', sortRunning, '--json'])
+    expect(refused.code).toBe(1)
+    expect(refused.json().message).toContain('B3')
+    expect(refused.json().message).toContain('another row')
+  })
+
+  it('cells write literal text with type text and refuse unknown fields', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [['a'], [1]])
+    const cells = join(dir, 'cells.json')
+    writeFileSync(cells, JSON.stringify([{ cell: 'A3', value: '=not a formula', type: 'text' }]))
+    expect((await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])).code).toBe(0)
+    const read = await run(['sheet', 'read', xlsx, '--range', 'A3', '--json'])
+    expect(read.json().detail.rows).toEqual([['=not a formula']])
+    expect(read.json().detail.formulas ?? {}).toEqual({})
+    writeFileSync(cells, JSON.stringify([{ cell: 'A3', value: 2, style: { colour: '#ff0000' } }]))
+    const bad = await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])
+    expect(bad.code).toBe(1)
+    expect(bad.json().message).toContain('style.colour')
+    // format_range's names work too, as the tool says
+    writeFileSync(cells, JSON.stringify([{ cell: 'A3', value: 2, style: { horizontalAlign: 'center' } }]))
+    expect((await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])).code).toBe(0)
+    const centred = await run(['sheet', 'read', xlsx, '--range', 'A3', '--formats', '--json'])
+    expect(centred.json().detail.formats.A3).toMatchObject({ horizontalAlign: 'center' })
+    // a formula pointing at a missing sheet is reported at once
+    writeFileSync(cells, JSON.stringify([{ cell: 'B3', value: '=Nosheet!A1*2' }]))
+    const missing = await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])
+    expect(missing.code).toBe(0)
+    expect(JSON.stringify(missing.json().warnings)).toContain('#REF!')
+    writeFileSync(cells, JSON.stringify([{ cell: 'A3', vlaue: 2 }]))
+    const typo = await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])
+    expect(typo.code).toBe(1)
+    expect(typo.json().message).toContain('did you mean "value"')
+  })
+
+  it('sheet apply rejects an unknown op field with the closest one', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [['a'], [1]])
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'format_range', range: 'A1', format: { bold: true }, colour: 'red' }]),
+    )
+    const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json().detail.failures[0]).toMatchObject({ index: 0, reason: 'op_rejected' })
+    expect(r.json().message).toContain('colour')
+    const nested = join(dir, 'nested.json')
+    writeFileSync(
+      nested,
+      JSON.stringify([{ op: 'format_range', range: 'A1', format: { bold: true, fontColour: '#ff0000' } }]),
+    )
+    const n = await run(['sheet', 'apply', xlsx, '--ops', nested, '--json'])
+    expect(n.code).toBe(1)
+    expect(n.json().message).toContain('fontColour')
+    expect(n.json().detail.failures[0].did_you_mean).toBe('fontColor')
+  })
+
   it('needs --force to write --out over another existing file, but edits in place freely', async () => {
     const dir = tempDir()
     const xlsx = await book(dir, [['a'], [1]])

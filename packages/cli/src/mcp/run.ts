@@ -95,15 +95,19 @@ export async function runWithInline(
   const paths: string[] = []
   const full = [...argv]
   for (const f of inline) {
-    const path = join(ctx.scratchDir, `${f.option}-${randomBytes(4).toString('hex')}${f.ext}`)
+    const id = randomBytes(4).toString('hex')
+    // a named file sits in its own folder so its name stays what the command sees
+    const dir = f.stem ? join(ctx.scratchDir, id) : ctx.scratchDir
+    if (f.stem) mkdirSync(dir, { recursive: true })
+    const path = join(dir, f.stem ? `${f.stem}${f.ext}` : `${f.option}-${id}${f.ext}`)
     writeFileSync(path, f.text)
-    paths.push(path)
+    paths.push(f.stem ? dir : path)
     full.push(`--${f.option}`, path)
   }
   try {
     return await runJson(full, ctx)
   } finally {
-    for (const p of paths) rmSync(p, { force: true })
+    for (const p of paths) rmSync(p, { force: true, recursive: true })
   }
 }
 

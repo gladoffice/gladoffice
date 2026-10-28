@@ -24,7 +24,10 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
-import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import {
+  workbookStyleEditSchema,
+  type WorkbookStyleEdit,
+} from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import {
   echoStyleColor,
   fillDisplayColor,
@@ -43,7 +46,7 @@ import { writeOutput } from '../fs'
 import { cellKey, changedFormulas, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
-import { sheetNotFoundHints } from '../suggest'
+import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { xlsxWasmPath } from '../resources'
 
 export type Scalar = string | number | boolean | null
@@ -85,6 +88,8 @@ interface OpenedWorkbook {
     id: string
     sheetId: string
     kind: string
+    /** the chart part (xl/charts/chartN.xml) of a chart that came with the file */
+    chartPath?: string
     anchor: { fromRow: number; fromColumn: number }
     chart?: { chartTypes: string[]; title: string; series: unknown[] }
   }[]
@@ -247,7 +252,15 @@ export interface SheetFeatures {
   filter: string | null
   /** merged ranges that touch the read range */
   merges: string[]
-  charts: { id: string; title: string; types: string[]; series: number; anchor: string }[]
+  /** id is what edit_chart takes (as chartPath), path the chart's part in the file */
+  charts: {
+    id: string
+    path?: string
+    title: string
+    types: string[]
+    series: number
+    anchor: string
+  }[]
   tables: { name: string | null; range: string }[]
   /** output ranges of the sheet's pivot tables */
   pivots: string[]
@@ -763,6 +776,7 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
       .filter((v) => v.sheetId === meta.id && v.kind === 'chart' && v.chart)
       .map((v) => ({
         id: v.id,
+        ...(v.chartPath ? { path: v.chartPath } : {}),
         title: v.chart!.title,
         types: v.chart!.chartTypes,
         series: v.chart!.series.length,
@@ -821,6 +835,15 @@ export interface SheetCsv {
  * same shape the app's Export as CSV writes. Rows are produced band by band so
  * a wide, sparse used range never needs a dense grid of the whole sheet.
  */
+/** The chart parts of a workbook by the visual id sheet read lists (visual-1 → xl/charts/chart1.xml). */
+export async function chartPathsById(path: string): Promise<Map<string, string>> {
+  return withOpenWorkbook(path, async (_client, wb) => {
+    const out = new Map<string, string>()
+    for (const v of wb.visuals ?? []) if (v.chartPath) out.set(v.id, v.chartPath)
+    return out
+  })
+}
+
 export async function sheetToCsv(path: string, opts: { sheet?: string }): Promise<SheetCsv> {
   return withOpenWorkbook(path, async (client, wb) => {
     const meta = pickSheet(wb, opts.sheet) as SheetMeta
@@ -925,8 +948,39 @@ export interface CellInput {
   cell: string
   value?: Scalar
   formula?: string
+  /** "text": a value starting with "=" is literal text, not a formula */
+  type?: 'text'
   style?: WorkbookStyleEdit
 }
+
+const CELL_FIELDS = ['cell', 'sheet', 'value', 'formula', 'type', 'style']
+
+/** A misspelt field of a cells entry or its style is refused with the closest one. */
+function checkCellFields(input: CellInput, i: number): void {
+  const fail = (field: string, known: readonly string[]): never => {
+    const guess = didYouMean(field.replace(/^style\./, ''), known)
+    const where = field.startsWith('style.') ? 'style.' : ''
+    throw new CliError(
+      EXIT.usage,
+      `cells[${i}]: unknown field "${field}"${guess ? ` (did you mean "${where}${guess}"?)` : ''}; ${where ? 'style' : 'a cell'} takes ${known.join(', ')}`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: guess ? `use "${where}${guess}"` : 'use the fields listed' },
+    )
+  }
+  for (const key of Object.keys(input)) if (!CELL_FIELDS.includes(key)) fail(key, CELL_FIELDS)
+  if (input.type !== undefined && input.type !== 'text') {
+    throw new CliError(EXIT.usage, `cells[${i}]: type must be "text"`, undefined, {
+      reason: 'invalid_argument',
+    })
+  }
+  if (input.style && typeof input.style === 'object') {
+    const known = [...Object.keys(workbookStyleEditSchema.shape), ...FORMAT_ONLY_STYLE]
+    for (const key of Object.keys(input.style)) if (!known.includes(key)) fail(`style.${key}`, known)
+  }
+}
+
+/** format_range's names a cells style may use beside the style delta's own (the tool says format fields) */
+export const FORMAT_ONLY_STYLE = ['horizontalAlign', 'verticalAlign', 'border'] as const
 
 export interface TableInput {
   name: string
@@ -1091,8 +1145,15 @@ export function cellEditsFromInputs(inputs: CellInput[], defaultSheet: string): 
           ? input.formula
           : `=${input.formula}`
         : (input.value ?? null)
+    checkCellFields(input, i)
     const styleOnly = input.value === undefined && input.formula === undefined
-    const edit = cellEdit(input.sheet ?? defaultSheet, coords.row, coords.column, raw, input.style)
+    const edit =
+      input.type === 'text' && input.formula === undefined
+        ? {
+            ...cellEdit(input.sheet ?? defaultSheet, coords.row, coords.column, null, input.style),
+            cell: { value: input.value === undefined || input.value === null ? null : String(input.value) },
+          }
+        : cellEdit(input.sheet ?? defaultSheet, coords.row, coords.column, raw, input.style)
     return styleOnly ? { ...edit, writeValue: false } : edit
   })
 }
@@ -1238,7 +1299,17 @@ export async function writeWorkbook(
         .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
     const uncached = a1(evaluated.uncached)
     const unparsed = a1(evaluated.unparsed)
-    if (uncached.length === 0 && unparsed.length === 0) return { ...base, cachedValues: true }
+    // a formula this batch wrote that points at a missing sheet or cell
+    const written = new Set(edits.filter((e) => e.cell.formula).map((e) => cellKey({ sheetName: e.sheetName, row: e.row, column: e.column })))
+    const broken = evaluated.refErrors
+      .filter((c) => written.has(cellKey(c)))
+      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
+    const brokenNote = broken.length
+      ? `${broken.length} formula(s) written by this batch evaluate to #REF! (${list(broken)}): a reference to a missing sheet or cell`
+      : undefined
+    if (uncached.length === 0 && unparsed.length === 0) {
+      return { ...base, cachedValues: true, ...(brokenNote ? { formulaError: brokenNote } : {}) }
+    }
     return {
       ...base,
       cachedValues: false,
@@ -1246,14 +1317,16 @@ export async function writeWorkbook(
       ...(unparsed.length ? { unparsed } : {}),
       ...(uncached.length
         ? {
-            warning: `${uncached.length} formula(s) use functions the local engine does not evaluate (${list(uncached)}); they have no cached value and recalculate on open`,
+            warning: `${uncached.length} formula(s) use functions or names the local engine does not know (${list(uncached)}); they have no cached value and recalculate on open (a misspelt name shows #NAME? in Excel too)`,
           }
         : {}),
       ...(unparsed.length
         ? {
-            formulaError: `${unparsed.length} formula(s) the local engine could not parse (${list(unparsed)}); check their references — they have no cached value and recalculate on open`,
+            formulaError: `${unparsed.length} formula(s) the local engine could not parse (${list(unparsed)}); check their references — they have no cached value and recalculate on open${brokenNote ? `; ${brokenNote}` : ''}`,
           }
-        : {}),
+        : brokenNote
+          ? { formulaError: brokenNote }
+          : {}),
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -1341,7 +1414,12 @@ async function evaluateFormulas(
   path: string,
   formulaCells: readonly FormulaCell[],
   renames: Record<string, string>,
-): Promise<{ values: SheetFormulaValues[]; uncached: SheetCell[]; unparsed: SheetCell[] }> {
+): Promise<{
+  values: SheetFormulaValues[]
+  uncached: SheetCell[]
+  unparsed: SheetCell[]
+  refErrors: SheetCell[]
+}> {
   const bySheet = new Map<string, FormulaCell[]>()
   for (const cell of formulaCells) {
     const cells = bySheet.get(cell.sheetName) ?? []
@@ -1356,6 +1434,7 @@ async function evaluateFormulas(
     const out: SheetFormulaValues[] = []
     const uncached: SheetCell[] = []
     const unparsed: SheetCell[] = []
+    const refErrors: SheetCell[] = []
     for (const [sheet, cells] of bySheet) {
       const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
       const values = evaluated
@@ -1373,6 +1452,7 @@ async function evaluateFormulas(
             return { row: cell.row, column: cell.column, value: null }
           }
           if (cell.isError) {
+            if (cell.formatted === '#REF!') refErrors.push({ sheetName: sheet, row: cell.row, column: cell.column })
             return { row: cell.row, column: cell.column, value: { error: cell.formatted } }
           }
           return {
@@ -1384,7 +1464,7 @@ async function evaluateFormulas(
       // the refresh is keyed like the edits, by the file's original sheet name
       if (values.length) out.push({ sheetName: sheet, cells: values })
     }
-    return { values: out, uncached, unparsed }
+    return { values: out, uncached, unparsed, refErrors }
   })
 }
 

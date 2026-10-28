@@ -551,6 +551,20 @@ their page roles` (CLI).
   before, when the engine could not run). A sheet with more formula cells than the
   engine's formula index holds (100,000) leaves every cache of the batch unrefreshed,
   with a warning.
+- **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
+  objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
+  does; `cells` entries and their `style` too. A `cells` style takes the style
+  delta's fields and format_range's `horizontalAlign`, `verticalAlign` and `border`;
+  `type: "text"` writes a value starting with "=" as text. `edit_chart` takes the
+  chart id `sheet read` lists under `features.charts` (`visual-1`; the entry also
+  gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sort_range`
+  over rows with formulas moves the formulas whose references stay in their own row
+  (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
+  rows, shifted as Excel shifts them; a formula that refers to another row of the
+  block, or to a row of another sheet, is refused. A formula the batch wrote that
+  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`).
+  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `convert --to csv`
+  writes the displayed text on purpose (editors.md, Export CSV).
 - **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
   the other edited documents: a temp file in the same directory renamed over the target,
   keeping an existing file's permissions. If a locked target still refuses replacement
@@ -603,6 +617,10 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply reports cached values when only independent unsupported formulas remain`
 - `sheet apply clears coordinate-dependent unsupported caches after inserting rows`
 - `sheet apply clears coordinate-dependent unsupported caches after inserting columns`
+- `edit_chart takes the chart id sheet read lists, and read lists the chart path`
+- `sort_range moves row-local formulas with their rows and refuses cross-row ones`
+- `sheet apply rejects an unknown op field with the closest one`
+- `cells write literal text with type text and refuse unknown fields`
 - `a locked CLI output keeps the original intact and explains how to save`
 - `render refuses a page symlink outside the allowed roots without changing its target`
 - `render refuses a ruled page symlink outside the allowed roots without changing its target`

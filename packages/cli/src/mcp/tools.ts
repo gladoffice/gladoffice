@@ -38,6 +38,8 @@ export interface ParamSpec {
   required?: boolean
   /** a boolean flag passed unless the call sets it to false */
   defaultOn?: true
+  /** inline parameters: the file name the command sees (a sheet is named after it) */
+  stem?: string
 }
 
 export interface PositionalSpec {
@@ -69,6 +71,7 @@ export interface ResolvedParam extends Required<Pick<ParamSpec, 'key' | 'option'
   choices?: readonly string[]
   typed?: TypedKey
   defaultOn?: true
+  stem?: string
 }
 
 export interface ResolvedTool extends ToolSpec {
@@ -148,7 +151,8 @@ export const TOOLS: ToolSpec[] = [
         option: 'from',
         kind: OPS_JSON,
         typed: 'xlsx-data',
-        description: 'rows as a 2-D array, or { "sheets": [{ "name", "rows" }] }',
+        stem: 'Sheet1',
+        description: 'rows as a 2-D array (one sheet, Sheet1), or { "sheets": [{ "name", "rows" }] }',
       },
       { key: 'from', description: 'path of a .csv or .json file to build from' },
       'header',
@@ -789,6 +793,7 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       ...(spec.choices ? { choices: spec.choices } : {}),
       ...(spec.typed ? { typed: spec.typed } : {}),
       ...(spec.defaultOn ? { defaultOn: true as const } : {}),
+      ...(spec.stem ? { stem: spec.stem } : {}),
     }
   })
   return { ...tool, params }
@@ -881,6 +886,8 @@ export interface InlineFile {
   option: string
   ext: string
   text: string
+  /** the file's name without extension, where the command reads it (create_xlsx: the sheet name) */
+  stem?: string
 }
 
 export interface BuiltCall {
@@ -913,7 +920,12 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       continue
     }
     if (p.kind === 'inline-json') {
-      inline.push({ option: p.option, ext: '.json', text: JSON.stringify(v) })
+      inline.push({
+        option: p.option,
+        ext: '.json',
+        text: JSON.stringify(v),
+        ...(p.stem ? { stem: p.stem } : {}),
+      })
       continue
     }
     if (p.kind === 'inline-md' || p.kind === 'inline-html' || p.kind === 'inline-abc') {

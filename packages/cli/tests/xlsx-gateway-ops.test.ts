@@ -435,6 +435,26 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(chart).toContain('Share by region')
     expect(chart).toContain('<c:legendPos val="b"/>')
   })
+
+  it('edit_chart takes the chart id sheet read lists, and read lists the chart path', async () => {
+    const dir = tempDir()
+    const out = await book(dir)
+    expect(
+      (await apply(out, [{ op: 'add_chart', chartType: 'bar', dataRange: 'A1:C4' }])).code,
+    ).toBe(0)
+    const read = await run(['sheet', 'read', out, '--json'])
+    const listed = read.json().detail.features.charts[0]
+    expect(listed).toMatchObject({ id: 'visual-1', path: 'xl/charts/chart1.xml' })
+    const byId = await apply(out, [
+      { op: 'edit_chart', chartPath: listed.id, title: 'By id', dataLabels: 'value' },
+    ])
+    expect(byId.code).toBe(0)
+    expect(byId.json().detail.plan.join('\n')).toContain('data labels value')
+    expect((await parts(out)).get('xl/charts/chart1.xml')!).toContain('By id')
+    const unknown = await apply(out, [{ op: 'edit_chart', chartPath: 'visual-9', title: 'x' }])
+    expect(unknown.code).toBe(1)
+    expect(unknown.json().message).toContain('visual-1')
+  })
 })
 
 describe('gladoffice sheet read: features and --formats', () => {

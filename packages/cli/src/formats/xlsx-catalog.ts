@@ -117,10 +117,11 @@ const NOTES: Record<string, string> = {
   add_chart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   edit_chart:
-    '`gladoffice sheet read` lists chart paths under features.charts; repointing a series at other cells needs the app',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app',
   add_image: 'path is a local file (absolute or relative) or an https URL',
   add_shape: 'shapeType "textbox" for a text box',
-  sort_range: 'hasHeader keeps the first row in place',
+  sort_range:
+    'hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
   remove_duplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
   copy_range: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
   duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
@@ -238,4 +239,80 @@ export function sheetGuideText(group?: string): string {
   const lines = [...HEADER, '', ...renderGroups(sheetCatalog(), group)]
   if (!group) lines.push('', ...FOOTER)
   return lines.join('\n')
+}
+
+let rawSchemas: Map<string, JsonSchema> | undefined
+
+/** The fields an object of this schema may have, or undefined when it is not a closed object. */
+function knownFields(schema: JsonSchema, value: Record<string, unknown>): Map<string, JsonSchema> | undefined {
+  const variants = schema.anyOf ?? schema.oneOf
+  if (variants) {
+    const objects = variants.filter((v) => v.properties)
+    if (!objects.length || objects.length !== variants.filter((v) => v.type !== 'null').length) {
+      return undefined
+    }
+    // a union of objects: the variant whose const fields match, else every variant's fields
+    const exact = objects.filter((v) =>
+      Object.entries(v.properties!).every(
+        ([k, p]) => p.const === undefined || value[k] === undefined || value[k] === p.const,
+      ),
+    )
+    const out = new Map<string, JsonSchema>()
+    for (const v of exact.length === 1 ? exact : objects) {
+      for (const [k, p] of Object.entries(v.properties!)) if (!out.has(k)) out.set(k, p)
+    }
+    return exact.length === 1 ? out : new Map([...out].map(([k]) => [k, {}]))
+  }
+  if (!schema.properties || (schema.additionalProperties !== undefined && schema.additionalProperties !== false)) {
+    return undefined
+  }
+  return new Map(Object.entries(schema.properties))
+}
+
+function findUnknown(
+  value: unknown,
+  schema: JsonSchema,
+  path: string,
+): { path: string; field: string; known: string[] } | undefined {
+  if (Array.isArray(value)) {
+    if (!schema.items) return undefined
+    for (const [i, item] of value.entries()) {
+      const hit = findUnknown(item, schema.items, `${path}[${i}]`)
+      if (hit) return hit
+    }
+    return undefined
+  }
+  if (!value || typeof value !== 'object') return undefined
+  const fields = knownFields(schema, value as Record<string, unknown>)
+  if (!fields) return undefined
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    const sub = fields.get(key)
+    if (!sub) return { path, field: key, known: [...fields.keys()] }
+    const hit = findUnknown(child, sub, path ? `${path}.${key}` : key)
+    if (hit) return hit
+  }
+  return undefined
+}
+
+/**
+ * The first field of a sheet op its schema does not have (`colour` for `color`), with
+ * where it sits and the fields that would be right there; undefined when every field is
+ * known. Unknown fields were dropped without a word before (docs/spec/ai.md, Sheet ops).
+ */
+export function unknownOpField(
+  op: Record<string, unknown>,
+): { path: string; field: string; known: string[] } | undefined {
+  if (!rawSchemas) {
+    const json = z.toJSONSchema(workbookOperationSchema, {
+      io: 'input',
+      unrepresentable: 'any',
+    }) as JsonSchema
+    rawSchemas = new Map()
+    for (const variant of json.oneOf ?? json.anyOf ?? []) {
+      const name = variant.properties?.op?.const
+      if (typeof name === 'string') rawSchemas.set(name, variant)
+    }
+  }
+  const schema = typeof op.op === 'string' ? rawSchemas.get(op.op) : undefined
+  return schema ? findUnknown(op, schema, '') : undefined
 }
