@@ -105,8 +105,8 @@ export const ja = {
   dlgPivotMoveDown: '下へ移動',
   dlgPivotRemoveLevel: 'このレベルを削除',
   dlgPivotAddField: '+フィールドを追加',
-  dlgPivotCalcNamePlaceholder: '名前（例:利益）',
-  dlgPivotCalcFormulaPlaceholder: '数式（例:売上-コスト）',
+  dlgPivotCalcNamePlaceholder: '名前（例: 利益）',
+  dlgPivotCalcFormulaPlaceholder: '数式（例: 売上-コスト）',
   dlgPivotAggSum: '合計',
   dlgPivotAggCount: 'データの個数',
   dlgPivotAggAverage: '平均',
@@ -291,7 +291,7 @@ export const ja = {
   dlgConsAllRefs: '統合元',
   dlgConsDelete: '削除',
   dlgConsDeleteRef: '{ref}を削除',
-  dlgConsLeftLabels: '統合の基準:左端列',
+  dlgConsLeftLabels: '統合の基準: 左端列',
   dlgConsNoteLabels:
     '各範囲は先頭列のラベルで行を照合します。結果は{target}から出力され、統合元を参照するライブ数式になります。',
   dlgConsNotePosition:

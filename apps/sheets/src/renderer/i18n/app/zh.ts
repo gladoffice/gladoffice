@@ -654,7 +654,7 @@ export const zh = {
   appChangeChartType: '更改图表类型',
   appChartCombo: '组合图（柱+线）',
   appGroupingBtn: '堆积',
-  appGroupingTitle: '簇状/堆积切换',
+  appGroupingTitle: '簇状 / 堆积切换',
   appGroupingClustered: '簇状（并列）',
   appGroupingStacked: '堆积',
   appGroupingPercent: '百分比堆积',

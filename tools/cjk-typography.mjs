@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Chinese and Japanese typography (docs/spec/i18n.md): no space between CJK and Latin
 // or digits, Simplified Chinese quotes with “ ” ‘ ’, Japanese ones with 「」『』.
+// The space after a half-width , ; : and the spaces around a spaced / belong to the
+// punctuation and stay.
 //   node tools/cjk-typography.mjs [--write]   checks (or fixes) the zh and ja dictionaries
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,8 +13,10 @@ import { pathToFileURL } from 'node:url'
 const CJK = '\\u3000-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uff00-\\uffef'
 // what sits next to CJK without a space: Latin, digits, placeholders and ASCII signs
 const LATIN = '[A-Za-z0-9{}()\\[\\]%#@&+*/<>$.,!?:;\'"_~=|^-]'
-const cjkThenLatin = new RegExp(`([${CJK}])[ \\u00a0]+(?=${LATIN})`, 'g')
-const latinThenCjk = new RegExp(`(${LATIN})[ \\u00a0]+(?=[${CJK}])`, 'g')
+// (but not before a slash that has a space after it)
+const cjkThenLatin = new RegExp(`([${CJK}])[ \\u00a0]+(?=${LATIN})(?!/[ \\u00a0])`, 'g')
+// (but not after a half-width , ; : or a slash that has a space before it)
+const latinThenCjk = new RegExp(`(${LATIN})(?<![,;:]|[ \\u00a0]/)[ \\u00a0]+(?=[${CJK}])`, 'g')
 const hasCjk = new RegExp(`[${CJK}]`)
 
 /** text without spaces between CJK and Latin, digits or placeholders */

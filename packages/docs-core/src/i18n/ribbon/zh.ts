@@ -663,7 +663,7 @@ export const zh = {
   ribbonSourceAuthor: '作者',
   ribbonSourceAuthorPh: '姓与名，用英文逗号分隔（如Wang,Ming）',
   ribbonSourceTitle: '标题',
-  ribbonSourceTitlePh: '书名/文章标题',
+  ribbonSourceTitlePh: '书名 / 文章标题',
   ribbonSourceYear: '年份',
   ribbonSourceJournalName: '期刊名',
   ribbonSourceSiteName: '网站名',
