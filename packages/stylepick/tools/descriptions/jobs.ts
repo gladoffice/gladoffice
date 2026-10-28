@@ -57,7 +57,7 @@ interface Taxon {
 }
 
 const dataPath = (lang: string) => `data/descriptions/${lang}.json`
-export function readDescriptions(lang: string): Record<string, string> {
+function readDescriptions(lang: string): Record<string, string> {
   const p = join(ROOT, dataPath(lang))
   return existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as Record<string, string>) : {}
 }
