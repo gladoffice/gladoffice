@@ -17,11 +17,13 @@ The build also writes a not-found page per page language (`404.html`, `zh/404.ht
 New links (`/new/<type>`, e.g. `/new/doc`, `/new/xlsx`, `/new/music`; `docs/spec/shell.md`, New links) are the app's hash routes written as paths: the host sends `/new/<type>` to `/#/new/<type>` and `/new` to `/`, and the app opens the document and replaces the address with `#/home`. The shipped `_redirects` does it on Cloudflare Pages (`/new/* /#/new/:splat 302`, `/new / 302`); `vite dev` and `vite preview` do it with a small middleware (`config/new-links.ts`). Other hosts need a temporary (302) redirect of the same shape, with no rewrite and no 200 response: the page's assets are relative, so they would not load under `/new/`. Netlify reads `_redirects` too (give each rule `302`, as in the file). nginx:
 
 ```nginx
-location ~* ^/new/?$ { return 302 /; }
-location ~* ^/new/(.+)$ { return 302 /#/new/$1; }
+location ~* ^/new/?$ { return 302 /$is_args$args; }
+location ~* ^/new/(.+)$ { return 302 /$is_args$args#/new/$1; }
 ```
 
-Apache: `RedirectMatch 302 (?i)^/new/(.+)$ /#/new/$1` and `RedirectMatch 302 (?i)^/new/?$ /`. Under a subdirectory prefix both with the mount point. The service worker answers an offline `/new/…` navigation itself, with the same redirect to the cached shell. The install shortcuts in `manifest.webmanifest` are `./#/new/<type>`, which need no server rule. Their labels are English: a manifest takes one language.
+Apache: `RedirectMatch 302 (?i)^/new/(.+)$ /#/new/$1` and `RedirectMatch 302 (?i)^/new/?$ /`.
+
+Each redirect keeps the query: `/new?template=<id>&lang=fr` must arrive as `/?template=<id>&lang=fr` (deep links, `docs/spec/shell.md`, Deep links). Cloudflare Pages and Netlify pass a query through a `_redirects` rule whose target has none, `config/new-links.ts` keeps it for `vite dev` and `vite preview`, nginx needs `$is_args$args` as above and Apache's `RedirectMatch` appends it by itself. The app reads `lang` and `template` once on load and removes them from the address. Under a subdirectory prefix both with the mount point. The service worker answers an offline `/new/…` navigation itself, with the same redirect to the cached shell. The install shortcuts in `manifest.webmanifest` are `./#/new/<type>`, which need no server rule. Their labels are English: a manifest takes one language.
 
 The service worker precaches only the shell. Editor assets are cached after requests, so an editor must have been opened or prefetched online before it is available offline. No provider API responses, user files, API keys, query-string URLs, or cross-origin resources enter service-worker caches. User documents and settings use the separate browser-local platform store. Updates wait for consent before reloading. Save important work before clearing site storage or switching browsers.
 

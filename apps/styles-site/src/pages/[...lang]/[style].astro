@@ -1,0 +1,50 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A style's page (docs/spec/styles-site.md, Style page), in the style's own colours and fonts.
+import Page from '../../layouts/Page.astro'
+import StyleTop from '../../components/StyleTop.astro'
+import TemplateGrid from '../../components/TemplateGrid.astro'
+import { PAGE_STYLES, SITE_LANGS, pagePath, pictureUrl, type SiteLang, type Style } from '../../lib/data'
+import { fill, stringsFor } from '../../lib/strings'
+import { styleVars } from '../../lib/style-vars'
+
+export const getStaticPaths = () =>
+  SITE_LANGS.flatMap((lang) =>
+    PAGE_STYLES.map((style) => ({
+      params: { lang: lang === 'en' ? undefined : lang, style: style.id },
+      props: { lang, style },
+    })),
+  )
+
+const { lang, style } = Astro.props as { lang: SiteLang; style: Style }
+const s = stringsFor(lang)
+const name = style.names[lang]
+const description =
+  style.description[lang] ??
+  fill(s.styleDescription, { name, count: style.templates.length.toLocaleString(lang) })
+const wide = style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0]
+const vars = `${styleVars(style.design)}${wide ? `\n:root{--poster-picture:url(${JSON.stringify(pictureUrl(wide.name))})}` : ''}`
+const classes = [
+  'style-page',
+  `v-${style.variant}`,
+  style.loud ? 'loud' : 'quiet',
+  style.design.shadow ? 'lifted' : 'flat',
+  style.design.outlined ? 'outlined' : '',
+  `lead-${style.design.lead}`,
+]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<Page
+  lang={lang}
+  pathIn={(l) => pagePath(l, style.id)}
+  title={`${fill(s.styleTitle, { name })} · GladOffice`}
+  description={description}
+  vars={vars}
+  fonts={[style.design.display.family, style.design.body.family]}
+  bodyClass={classes}
+>
+  <StyleTop lang={lang} style={style} />
+  <TemplateGrid lang={lang} style={style} />
+</Page>

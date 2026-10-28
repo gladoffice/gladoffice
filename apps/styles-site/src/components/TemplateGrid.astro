@@ -1,0 +1,82 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Every template that lists the style (docs/spec/styles-site.md, Style page): the same
+// place and behaviour on every page. A card opens the template in the app; Preview shows it.
+import {
+  TEMPLATES_BY_ID,
+  categoryLabel,
+  previewLink,
+  templateName,
+  thumbReady,
+  thumbUrl,
+  useLink,
+  type SiteLang,
+  type Style,
+} from '../lib/data'
+import { fill, plural, stringsFor } from '../lib/strings'
+
+interface Props {
+  lang: SiteLang
+  style: Style
+}
+const { lang, style } = Astro.props
+const s = stringsFor(lang)
+const cards = style.templates
+  .map((id) => TEMPLATES_BY_ID.get(id))
+  .filter((t) => t !== undefined)
+  // the style's own first, then by category and name
+  .sort(
+    (a, b) =>
+      a.category.localeCompare(b.category) ||
+      templateName(a, lang).localeCompare(templateName(b, lang), lang),
+  )
+---
+
+<section class="templates" aria-labelledby="templates-heading">
+  <header class="templates-head">
+    <h2 id="templates-heading">{s.templatesHeading}</h2>
+    <p class="templates-count">{plural(s, lang, 'templates', cards.length)}</p>
+  </header>
+  {cards.length === 0 && <p class="templates-none">{s.noTemplates}</p>}
+  <ul class="template-cards">
+    {
+      cards.map((t) => {
+        const name = templateName(t, lang)
+        const category = categoryLabel(t.category, lang)
+        const tall = t.height > t.width * 1.15
+        return (
+          <li class={tall ? 'tall' : 'wide'}>
+            <article class="template-card">
+              <a
+                class="template-use"
+                href={useLink(t.id, lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${fill(s.templateCard, { name, category })} (${s.newTab})`}
+                data-template={t.id}
+              >
+                <span class="template-thumb">
+                  {thumbReady(t.id) ? (
+                    <img src={thumbUrl(t.id)} alt="" loading="lazy" decoding="async" width={t.width} height={t.height} />
+                  ) : (
+                    <span class="template-blank" aria-hidden="true">{name}</span>
+                  )}
+                </span>
+                <span class="template-name">{name}</span>
+              </a>
+              <p class="template-meta">
+                <span class="template-category">{category}</span>
+                <a class="template-preview" href={previewLink(t.id, lang)} target="_blank" rel="noopener noreferrer">
+                  {s.previewTemplate}
+                  <span class="sr">
+                    {name} ({s.newTab})
+                  </span>
+                </a>
+              </p>
+            </article>
+          </li>
+        )
+      })
+    }
+  </ul>
+</section>

@@ -1,0 +1,26 @@
+{
+  "name": "@gladoffice/styles-site",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "styles.gladoffice.com: a static page for every visual style, in ten languages",
+  "scripts": {
+    "render": "node scripts/render.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --threshold error",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "9.1.2",
+    "astro": "7.4.2",
+    "svelte": "^5.57.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "svelte-check": "^4.7.6"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

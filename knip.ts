@@ -52,6 +52,7 @@ const config: KnipConfig = {
         'tools/*/*.mjs',
         'tools/**/tests/*.test.mjs',
         'e2e/web/**/*.spec.ts',
+        'e2e/styles-site/*.{spec,config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
       ],
@@ -79,6 +80,11 @@ const config: KnipConfig = {
     'apps/extension': {
       // Bundled by scripts/build.ts; the manifest names the outputs.
       entry: ['src/main-background.ts', 'src/main-content.ts', 'src/popup.ts'],
+    },
+    // the style site (docs/spec/styles-site.md): Astro pages and endpoints, its build scripts
+    'apps/styles-site': {
+      entry: ['scripts/*.{mjs,ts}', 'src/pages/**/*.{astro,ts}', 'tests/*.test.ts'],
+      project: ['src/**/*.{ts,mjs,astro,svelte}', 'scripts/**/*.{ts,mjs}', 'tests/**/*.ts'],
     },
     'apps/web': {
       entry: [
