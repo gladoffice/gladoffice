@@ -19,6 +19,20 @@ test('no space between CJK and Latin, digits or placeholders', () => {
   assert.equal(cjkSpacing('Save as PDF'), 'Save as PDF')
 })
 
+test('a space after a half-width comma, semicolon or colon and around a spaced slash stays', () => {
+  assert.equal(
+    cjkSpacing('The University Society 1918, 原資料 IMSLP00581'),
+    'The University Society 1918, 原資料IMSLP00581',
+  )
+  assert.equal(cjkSpacing('版号 14300，1900 / 版权年份 1899'), '版号14300，1900 / 版权年份1899')
+  assert.equal(cjkSpacing('A; 第二'), 'A; 第二')
+  assert.equal(cjkSpacing('Note: 注意'), 'Note: 注意')
+  assert.equal(cjkSpacing('乐谱 / PDF'), '乐谱 / PDF')
+  // a slash without a space on its other side is not spaced punctuation
+  assert.equal(cjkSpacing('A/B 文字'), 'A/B文字')
+  assert.equal(cjkSpacing('文字 /B'), '文字/B')
+})
+
 test('Simplified Chinese quotes with “” and ‘’', () => {
   assert.equal(zhQuotes('点击「保存」'), '点击“保存”')
   assert.equal(zhQuotes('『内』'), '‘内’')

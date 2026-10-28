@@ -13,7 +13,7 @@ export default {
   sort_default: '默认',
   sort_popularity: '热度',
   sort_name: '名称',
-  sort_author: '作曲者/作者',
+  sort_author: '作曲者 / 作者',
   sort_length: '时长',
   sort_tempo: '速度',
   facet_mood: '情绪',
