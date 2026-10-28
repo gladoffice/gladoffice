@@ -29,6 +29,7 @@ import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } fr
 import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
+import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 /**
  * GladOffice music (`.gladmusic`, docs/spec/music.md, Command line and MCP): the score
@@ -166,9 +167,6 @@ function locator(i: Issue): string {
 }
 
 // ── a new song ─────────────────────────────────────────────────────────
-
-export const MUSIC_STYLES = ['pop', 'ballad', 'ambient', 'piano'] as const
-export type MusicStyle = (typeof MUSIC_STYLES)[number]
 
 /** Each style is an op batch on the starter's band (pad, arpeggio, bass, kick, snare, hat). */
 const STYLE_OPS: Record<MusicStyle, { bpm: number; ops: Record<string, unknown>[] }> = {

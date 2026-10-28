@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// The gladoffice launcher: runs the bundle in dist/. In a repository checkout
-// the bundle is (re)built first when it is missing or older than the sources
+// The gladoffice launcher: runs the entry chunk dist/gladoffice.mjs. In a repository
+// checkout the build is (re)run first when it is missing or older than the sources
 // it is made from, so `node packages/cli/bin/gladoffice` always runs the current
 // code.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, statSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const bundle = join(root, 'dist', 'gladoffice.cjs')
+const bundle = join(root, 'dist', 'gladoffice.mjs')
 
 /** Source folders the bundle is built from (relative to the repository root). */
 const SOURCES = [
@@ -46,7 +45,7 @@ if (existsSync(join(root, 'build.mjs'))) {
   const dirs = SOURCES.map((d) => join(repo, d)).filter((d) => existsSync(d))
   const built = existsSync(bundle) ? statSync(bundle).mtimeMs : 0
   if (dirs.some((d) => newest(d) > built)) {
-    process.stderr.write('gladoffice: building dist/gladoffice.cjs from the checkout…\n')
+    process.stderr.write('gladoffice: building dist/ from the checkout…\n')
     const r = spawnSync(process.execPath, [join(root, 'build.mjs')], { stdio: ['ignore', 2, 2] })
     if (r.status !== 0) process.exit(r.status ?? 3)
   }
@@ -57,4 +56,5 @@ if (!existsSync(bundle)) {
   process.exit(3)
 }
 
-createRequire(import.meta.url)(bundle).main(process.argv.slice(2))
+const { main } = await import(pathToFileURL(bundle).href)
+main(process.argv.slice(2))

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Bundles the CLI and every workspace engine it uses into one CommonJS file,
-// dist/gladoffice.cjs, and copies the runtime assets beside it: the PDFium and
+// Bundles the CLI and every workspace engine it uses into ES module chunks in dist/: the
+// entry dist/gladoffice.mjs holds what starts without an engine (the argument parser, the
+// command list, bridge-host, live, mcp install, skill and the MCP server up to tools/list),
+// every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
+// It writes the MCP tools' typed op schemas (dist/mcp-schemas.json), the chunk inputs
+// (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, the music MP3 encoder and synthesizer data, the agent skill, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs) and the licenses
@@ -18,6 +22,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -30,7 +35,23 @@ const repo = resolve(here, '..', '..')
 const dist = join(here, 'dist')
 const { version } = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'))
 
-export const CLI_BUNDLE = join(dist, 'gladoffice.cjs')
+export const CLI_BUNDLE = join(dist, 'gladoffice.mjs')
+
+/**
+ * What every chunk needs from CommonJS: `require` (jsdom stays external and is required),
+ * `__filename` and `__dirname` (the CLI finds its assets beside the chunks). The names of the
+ * last two are private so a bundled module's own `__dirname` constant cannot clash with them.
+ */
+const CHUNK_BANNER = [
+  "import { createRequire as __cliCreateRequire } from 'node:module';",
+  "import { fileURLToPath as __cliFileURLToPath } from 'node:url';",
+  "import { dirname as __cliPathDirname } from 'node:path';",
+  'const require = __cliCreateRequire(import.meta.url);',
+  'const __cliFilename = __cliFileURLToPath(import.meta.url);',
+  'const __cliDirname = __cliPathDirname(__cliFilename);',
+  'const __cliImportMetaGlob = () => ({});',
+  'const __cliImportMetaEnv = {};',
+].join(' ')
 
 // Vite's `?raw` text imports (the pptx op guides are markdown files)
 const rawText = {
@@ -98,27 +119,28 @@ async function bundle() {
   // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean
   if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
   const { metafile } = await build({
-    entryPoints: [join(here, 'src/cli.ts')],
+    entryPoints: { gladoffice: join(here, 'src/cli.ts') },
     // metafile paths (the license list) are relative to this folder, whatever the caller's cwd
     absWorkingDir: here,
-    outfile: CLI_BUNDLE,
+    outdir: dist,
+    // flat: the chunks find their assets beside them, as the single bundle did
+    chunkNames: 'chunk-[hash]',
+    outExtension: { '.js': '.mjs' },
     bundle: true,
+    splitting: true,
     platform: 'node',
     target: 'node22',
-    format: 'cjs',
+    format: 'esm',
     logLevel: 'warning',
-    // esbuild leaves import.meta empty in cjs output; deps use import.meta.url
-    // for asset lookups, so give them the bundle's own location.
     define: {
-      'import.meta.url': '__cliImportMetaUrl',
+      __filename: '__cliFilename',
+      __dirname: '__cliDirname',
       // Vite-only: the music library's strings fall back to English, its files to the CLI's reader
       'import.meta.glob': '__cliImportMetaGlob',
       'import.meta.env': '__cliImportMetaEnv',
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },
-    banner: {
-      js: "const __cliImportMetaUrl = require('node:url').pathToFileURL(__filename).href; const __cliImportMetaGlob = () => ({}); const __cliImportMetaEnv = {};",
-    },
+    banner: { js: CHUNK_BANNER },
     jsx: 'automatic',
     // third-party licenses go to THIRD-PARTY-LICENSES.txt (below), not into the bundle
     legalComments: 'none',
@@ -134,6 +156,9 @@ async function bundle() {
     },
     plugins: [rawText, assetUrl],
   })
+  pruneStaleChunks(metafile)
+  writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
+  writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(typedSchemas()))
   for (const [from, to] of assets()) {
     mkdirSync(dirname(join(dist, to)), { recursive: true })
     copyFileSync(from, join(dist, to))
@@ -152,6 +177,34 @@ async function bundle() {
       inputs: { ...metafile.inputs, ...page.metafile.inputs, ...designPage.metafile.inputs },
     }),
   )
+}
+
+/**
+ * Chunks of an earlier build that this one no longer writes, and the single CommonJS bundle
+ * of the builds before the split. A checkout's dist/ is not cleaned (bin/gladoffice may be
+ * running it), so the leftovers go one by one.
+ */
+function pruneStaleChunks(metafile) {
+  const written = new Set(Object.keys(metafile.outputs).map((out) => resolve(here, out)))
+  for (const name of readdirSync(dist)) {
+    const stale = /^chunk-[A-Z0-9]+\.mjs$/.test(name) || name === 'gladoffice.cjs'
+    if (stale && !written.has(join(dist, name))) rmSync(join(dist, name), { force: true })
+  }
+}
+
+/** The MCP tools' typed op schemas, computed by the built entry (src/mcp/op-schemas.ts). */
+function typedSchemas() {
+  const r = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `const m = await import(${JSON.stringify(pathToFileURL(CLI_BUNDLE).href)}); process.stdout.write(JSON.stringify(await m.computeTypedSchemas()))`,
+    ],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  )
+  if (r.status !== 0) throw new Error(`computing the MCP schemas failed:\n${r.stderr}`)
+  return JSON.parse(r.stdout)
 }
 
 /** Name, version, license and license text of every npm package the bundle contains. */
