@@ -127,6 +127,40 @@ stays within its byte budget`
   `emits no schema construct that Gemini or strict clients reject, within the size budget`
   (`packages/cli/tests/mcp.test.ts`)
 
+## Guides per surface
+
+The command line and the MCP server share their guides and result hints, but each reader
+gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
+`gladoffice slides render`, `gladoffice search`, the app assistant's `generate_deck` and
+`insert_web_image`, and an op `setTextStyle` that does not exist).
+
+- **`guide --surface cli|mcp`** (default `cli`; the MCP `guide` tool, the
+  `gladoffice://guide/*` resources and `deck_start` pass `mcp`). A guide source marks a
+  passage for one surface with `<!-- cli -->…<!-- /cli -->` or `<!-- mcp -->…<!-- /mcp -->`
+  (`packages/pipelines/src/slides/guides/design.md`: over MCP the staged deck is
+  `deck_start`, `deck_page`, `deck_build`, `render`, `slides_audit` and `deck_replace`, and
+  there is no web search, image search or image generation); licence comments are left
+  out of every guide (`packages/cli/src/surface.ts`).
+- **The app assistant's tools** that the shared slides op reference names (`read_slide`,
+  `execute_slide_script`, `generate_deck`, `regenerate_slide`, `insert_web_image`,
+  `replace_image`, `set_slide_background`, `apply_ops`, `web_search`, the comments pane)
+  are rewritten for both surfaces to what an outside agent uses (`outsideApp`); the
+  pptx-ops markdown stays as the app's assistant reads it.
+- **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
+  as `next` and `suggestion`, errors) and guide the server returns has each backticked
+  `gladoffice …` command turned into its tool call, found from the tool table
+  (`slides_check {"file":"deck/outline.json"}`; inline ops and specs as `[…]`), and the
+  Docs assistant's `get_document_context` named `docs_read`. Document content (text,
+  cells, runs, HTML, Markdown) is never rewritten.
+- **`guide <domain> --index`** lists each group's ops with one line each, for every
+  domain (it was slides only); the music guide lists the instrument presets once.
+
+Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
+`mcp guides name MCP tools, never gladoffice commands or the app assistant tools`,
+`the command line keeps its own wording, without the app assistant tools`,
+`mcp results name the tool to call next`, `turns a gladoffice command into its tool call`,
+`keeps one surface of a guide and rewrites the app tools for each`.
+
 ## Lifecycle
 
 Both editors build their surface with `createAgentSurface` from

@@ -753,6 +753,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'guide',
     readOnly: true,
     plainText: true,
+    fixed: ['--surface', 'mcp'],
     description:
       'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also gladoffice://guide/* resources.',
     positionals: [

@@ -19,6 +19,7 @@ import {
 } from '../op-catalog'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
+import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../../../artboard/src/stylepicker/types'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
@@ -45,6 +46,12 @@ export const guideCommand: CommandDef = {
     },
     { name: 'index', description: 'one-line signature of every op instead of a group guide' },
     {
+      name: 'surface',
+      value: 'cli|mcp',
+      description:
+        'the reader: cli (default) names gladoffice commands, mcp the MCP tools (the MCP server sets it)',
+    },
+    {
       name: 'fingerprint',
       description:
         'only the catalog fingerprint (changes with any op or field); no domain = every domain',
@@ -57,61 +64,74 @@ export const guideCommand: CommandDef = {
     },
   ],
   async run(args, ctx) {
-    const [domain, topic] = args.positionals
-    const json = flagBool(args, 'json')
-    if (domain === 'style') return styleGuide(topic, args, ctx)
-    if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
-      return fingerprints(domain, json)
+    const surface = flagString(args, 'surface') ?? 'cli'
+    if (!(SURFACES as readonly string[]).includes(surface))
+      throw new CliError(EXIT.usage, `--surface must be ${SURFACES.join(' or ')}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    const result = await guide(args, ctx)
+    return {
+      ...result,
+      summary: outsideApp(surfaceVariant(result.summary, surface as Surface), surface as Surface),
     }
-    if (!isDomain(domain)) {
-      throw new CliError(
-        EXIT.usage,
-        'guides available for: slides, docs, sheets, design, text, music',
-        { usage: 'gladoffice guide slides|docs|sheets|design|text|music' },
-        {
-          reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-          suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music`',
-        },
-      )
-    }
-    if (domain === 'design' && topic === 'check') {
-      const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
-      return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
-    }
-    if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
-      const { SLIDES_GUIDES } = await import('@gladoffice/pipelines/slides')
-      return { summary: SLIDES_GUIDES[topic].content }
-    }
-    const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
-    if (!topic) return { summary: text(), ...(json ? { detail: { ...catalog } } : {}) }
-    const group = catalog.groups.find((g) => g.name === topic)
-    if (group) {
-      const entries = catalog.ops.filter((e) => e.group === topic)
-      return {
-        summary: text(topic),
-        ...(json
-          ? { detail: { domain, fingerprint: catalog.fingerprint, group, ops: entries } }
-          : {}),
-      }
-    }
-    const entry = catalog.ops.find((e) => e.op === topic)
-    if (!entry) {
-      const names = [...catalog.groups.map((g) => g.name), ...catalog.ops.map((e) => e.op)]
-      const guess = didYouMean(topic, names)
-      throw new CliError(
-        EXIT.usage,
-        `unknown group or op: ${topic}`,
-        { groups: catalog.groups.map((g) => g.name) },
-        {
-          reason: 'invalid_argument',
-          suggestion: guess
-            ? `did you mean ${guess}?`
-            : `run \`gladoffice guide ${domain}\` for the groups and ops`,
-        },
-      )
-    }
-    return { summary: opText(entry), ...(json ? { detail: { ...entry } } : {}) }
   },
+}
+
+async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+  const [domain, topic] = args.positionals
+  const json = flagBool(args, 'json')
+  if (domain === 'style') return styleGuide(topic, args, ctx)
+  if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
+    return fingerprints(domain, json)
+  }
+  if (!isDomain(domain)) {
+    throw new CliError(
+      EXIT.usage,
+      'guides available for: slides, docs, sheets, design, text, music',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music' },
+      {
+        reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
+        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music`',
+      },
+    )
+  }
+  if (domain === 'design' && topic === 'check') {
+    const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
+    return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
+  }
+  if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
+    const { SLIDES_GUIDES } = await import('@gladoffice/pipelines/slides')
+    return { summary: SLIDES_GUIDES[topic].content }
+  }
+  const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
+  if (!topic) return { summary: text(), ...(json ? { detail: { ...catalog } } : {}) }
+  const group = catalog.groups.find((g) => g.name === topic)
+  if (group) {
+    const entries = catalog.ops.filter((e) => e.group === topic)
+    return {
+      summary: text(topic),
+      ...(json
+        ? { detail: { domain, fingerprint: catalog.fingerprint, group, ops: entries } }
+        : {}),
+    }
+  }
+  const entry = catalog.ops.find((e) => e.op === topic)
+  if (!entry) {
+    const names = [...catalog.groups.map((g) => g.name), ...catalog.ops.map((e) => e.op)]
+    const guess = didYouMean(topic, names)
+    throw new CliError(
+      EXIT.usage,
+      `unknown group or op: ${topic}`,
+      { groups: catalog.groups.map((g) => g.name) },
+      {
+        reason: 'invalid_argument',
+        suggestion: guess
+          ? `did you mean ${guess}?`
+          : `run \`gladoffice guide ${domain}\` for the groups and ops`,
+      },
+    )
+  }
+  return { summary: opText(entry), ...(json ? { detail: { ...entry } } : {}) }
 }
 
 function isDomain(value: string | undefined): value is GuideDomain {
@@ -133,6 +153,10 @@ async function load(
   topic: string | undefined,
   index: boolean,
 ): Promise<Loaded> {
+  if (index && domain !== 'slides') {
+    const { catalog } = await load(domain, topic, false)
+    return { catalog, text: (group) => opIndex(catalog, group) }
+  }
   if (domain === 'sheets') return { catalog: sheetCatalog(), text: sheetGuideText }
   if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
@@ -149,7 +173,7 @@ async function load(
       if (index) return docs.opSignatureIndex()
       if (group) return docs.opGuide(group)!
       return [
-        'Op groups (gladoffice guide slides <group> prints one; gladoffice guide slides <op> prints one op):',
+        'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
         docs.opGuideCatalog(),
         '',
         'Building a new deck: `gladoffice guide slides design` (the staged workflow: style sheet, outline, one page file at a time, build, QC) and `gladoffice guide slides spec` (the outline and page spec JSON for `gladoffice slides check` and `gladoffice create --type pptx --spec`).',
@@ -179,13 +203,27 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
 
 function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): string {
   const lines = [
-    'Word ops (gladoffice docs apply --ops): a JSON array; every entry has "op".',
+    'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
     'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
     'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
     '',
     ...renderGroups(catalog, group),
   ]
   if (!group || group === 'content') lines.push('', htmlRules)
+  return lines.join('\n')
+}
+
+/** `--index`: every op of each group (or of one group) on one line with what it does. */
+function opIndex(catalog: OpCatalog, group?: string): string {
+  const lines: string[] = []
+  for (const g of catalog.groups) {
+    if (group && g.name !== group) continue
+    lines.push(`${g.name}${g.summary ? ` (${g.summary})` : ''}:`)
+    for (const op of g.ops) {
+      const note = catalog.ops.find((e) => e.op === op)?.note
+      lines.push(`  ${op}${note ? ` — ${note}` : ''}`)
+    }
+  }
   return lines.join('\n')
 }
 

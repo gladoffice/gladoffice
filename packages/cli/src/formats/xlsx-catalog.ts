@@ -127,7 +127,7 @@ const NOTES: Record<string, string> = {
 }
 
 const HEADER = [
-  'Excel ops (gladoffice sheet apply --ops): a JSON array; every entry has "op". Address a worksheet with',
+  'Excel ops (`gladoffice sheet apply --ops`): a JSON array; every entry has "op". Address a worksheet with',
   '"sheet": "<name>" (omitted = the active sheet; `gladoffice sheet read` lists names). Ranges are A1:D9,',
   'rows are 1-based, columns are letters. Strings starting with "=" are formulas.',
   'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',

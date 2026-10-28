@@ -12,6 +12,7 @@ import {
   parseChord,
   parseKey,
   parseMusicFile,
+  PRESET_NAMES,
   renderScore,
   type Issue,
   type IssueCode,
@@ -86,7 +87,7 @@ export function musicOpCatalog(): OpCatalog {
 }
 
 const MUSIC_GUIDE_INTRO = [
-  'Music ops (gladoffice music apply --ops): a JSON array; every entry has "op". A batch is atomic.',
+  'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is atomic.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5"; a paste clip\'s events take MIDI numbers and {base, dots?} durations); durations "1" "2" "4" "8" "16" "32" "64" with "." or ".." for dots. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
   'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of. `gladoffice music read <file>` shows the section ids, tracks and notes.',
@@ -104,7 +105,7 @@ export function musicGuideText(group?: string): string {
   const examples = catalog.ops
     .filter((e) => (!group || e.group === group) && e.examples?.length)
     .flatMap((e) => e.examples!)
-  return [
+  const text = [
     ...MUSIC_GUIDE_INTRO,
     '',
     ...renderGroups(typed, group),
@@ -112,6 +113,11 @@ export function musicGuideText(group?: string): string {
     '',
     '`gladoffice music check` lists what is still wrong; `gladoffice music render --out song.wav` lets you hear it.',
   ].join('\n')
+  // the instrument presets once, not in every field that takes one
+  const presets = PRESET_NAMES.join('|')
+  return text.includes(presets)
+    ? `${text.split(presets).join('<preset>')}\n\n<preset> is one of: ${PRESET_NAMES.join(', ')}.`
+    : text
 }
 
 export { applyMusicOps }

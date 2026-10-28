@@ -98,7 +98,7 @@ describe('mcp tool table', () => {
     expect(plain.argv).toEqual(['render', 'd.pdf', '--out', 'shots'])
 
     const guide = buildArgv(tools.get('guide')!, { domain: 'slides' })
-    expect(guide.argv).toEqual(['guide', 'slides'])
+    expect(guide.argv).toEqual(['guide', '--surface', 'mcp', 'slides'])
     expect(() => buildArgv(tools.get('info')!, {})).toThrow('missing file')
   })
 

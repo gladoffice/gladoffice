@@ -798,7 +798,7 @@ export function designGuideTopics(): GuideTopic[] {
 
 /** The introduction of `guide design`, before the op list. */
 export const DESIGN_GUIDE_INTRO = [
-  'Design ops (gladoffice design apply --ops): a JSON array; every entry has "op".',
+  'Design ops (`gladoffice design apply --ops`): a JSON array; every entry has "op".',
   'Coordinates are page pixels from the top-left; ids and page indexes come from `gladoffice design read`.',
   'Ops run in order on one copy of the document; the batch is atomic (one rejected op writes nothing).',
   'Styled text is exposed as paragraphs by design read. Use setRichText to write runs, or setText to replace them with plain text.',

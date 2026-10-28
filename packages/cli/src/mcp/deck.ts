@@ -81,8 +81,8 @@ export const DECK_TOOLS: DeckTool[] = [
       const check = await runJson(['slides', 'check', join(dir, 'outline.json')], ctx)
       if (check.error) return check
       const [design, spec] = await Promise.all([
-        runJson(['guide', 'slides', 'design'], ctx),
-        runJson(['guide', 'slides', 'spec'], ctx),
+        runJson(['guide', 'slides', 'design', '--surface', 'mcp'], ctx),
+        runJson(['guide', 'slides', 'spec', '--surface', 'mcp'], ctx),
       ])
       const pages = outlinePages(dir)
       return {

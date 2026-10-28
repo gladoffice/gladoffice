@@ -22,6 +22,7 @@ import {
   type Outcome,
 } from './run'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
+import { mcpEnvelope, mcpWording } from './wording'
 
 const ABOUT =
   'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic, plain text). Everything runs in this process; nothing is sent anywhere.'
@@ -118,7 +119,8 @@ export async function createMcpServer(
     { instructions: remote ? remoteInstructions(ctx.baseUrl ?? '') : INSTRUCTIONS },
   )
 
-  for (const tool of resolveTools(registry)) {
+  const tools = resolveTools(registry)
+  for (const tool of tools) {
     // there is no GladOffice window in front of a remote client
     server.registerTool(
       tool.name,
@@ -132,7 +134,7 @@ export async function createMcpServer(
       },
       async (args) => {
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
-        return toResult(outcome, { images: tool.images, plainText: tool.plainText, ctx })
+        return toResult(outcome, { images: tool.images, plainText: tool.plainText, ctx, tools })
       },
     )
   }
@@ -146,7 +148,7 @@ export async function createMcpServer(
         annotations: { readOnlyHint: tool.readOnly === true, openWorldHint: false },
       },
       async (args) =>
-        toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), { ctx }),
+        toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), { ctx, tools }),
     )
   }
 
@@ -159,8 +161,8 @@ export async function createMcpServer(
       g.uri,
       { description: g.description, mimeType: 'text/plain' },
       async (uri) => {
-        const r = await runJson(g.argv, ctx)
-        const text = r.ok ? r.ok.summary : `${r.error.message}`
+        const r = await runJson([...g.argv, '--surface', 'mcp'], ctx)
+        const text = mcpWording(r.ok ? r.ok.summary : `${r.error.message}`, tools)
         return { contents: [{ uri: uri.href, mimeType: 'text/plain', text }] }
       },
     )
@@ -187,20 +189,23 @@ async function runTool(
 
 function toResult(
   outcome: Outcome,
-  opts: { images?: boolean; plainText?: boolean; ctx: McpContext },
+  opts: { images?: boolean; plainText?: boolean; ctx: McpContext; tools: ResolvedTool[] },
 ): CallToolResult {
   if (outcome.error) {
-    return { isError: true, content: [{ type: 'text', text: JSON.stringify(outcome.error) }] }
+    const error = mcpEnvelope(outcome.error, opts.tools)
+    return { isError: true, content: [{ type: 'text', text: JSON.stringify(error) }] }
   }
-  const ok = outcome.ok
-  const outputs = opts.ctx.mode === 'http' ? attachOutputs(ok, opts.ctx) : []
+  // images and downloads read the result's own paths, before any rewording
+  const raw = outcome.ok
+  const ok = mcpEnvelope(raw, opts.tools)
+  const outputs = opts.ctx.mode === 'http' ? attachOutputs(raw, opts.ctx) : []
   const content: CallToolResult['content'] = [
     ...(ok.status === 'partial' ? [{ type: 'text' as const, text: partialSummary(ok) }] : []),
     { type: 'text', text: opts.plainText ? ok.summary : JSON.stringify(ok) },
     ...outputs,
   ]
   if (opts.images) {
-    const { images, omitted } = imageBlocks(ok)
+    const { images, omitted } = imageBlocks(raw)
     content.push(...images)
     if (omitted)
       content.push({

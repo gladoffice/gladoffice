@@ -100,7 +100,7 @@ export function textOpCatalogBody(): OpCatalogBody {
 
 /** The introduction of `guide text`, before the op list. */
 export const TEXT_GUIDE_INTRO = [
-  'Text ops (gladoffice text apply --ops): a JSON array; every entry has "op".',
+  'Text ops (`gladoffice text apply --ops`): a JSON array; every entry has "op".',
   'Line numbers are 1-based and refer to the text as the previous ops left it; `gladoffice text read` numbers the lines.',
   'The batch is atomic: one rejected op writes nothing. The file keeps its line ending and byte-order mark.',
 ]
