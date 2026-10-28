@@ -9,11 +9,11 @@ import type {
 import { record, id, keys, text } from './rpc-shapes'
 
 /** Same cap as the Docs writer's DOC_MAX_CHARS; the shell never sends more. */
-export const WRITER_MAX_HTML = 200_000
+const WRITER_MAX_HTML = 200_000
 /** The writer request builder reads at most these lengths. */
-export const WRITER_PLAN_MAX = 6000
-export const WRITER_CONTEXT_MAX = 8000
-export const WRITER_TITLE_MAX = 1000
+const WRITER_PLAN_MAX = 6000
+const WRITER_CONTEXT_MAX = 8000
+const WRITER_TITLE_MAX = 1000
 const ERROR_MAX = 256
 
 type Envelope = { type: 'agent-writer-request'; sessionId: string; requestId: string }
@@ -84,7 +84,7 @@ function validResult(value: unknown): value is AgentWriterResult {
     (value.error === undefined || text(value.error, ERROR_MAX))
   )
 }
-export function isWriterEvent(value: unknown): value is AgentWriterEvent {
+function isWriterEvent(value: unknown): value is AgentWriterEvent {
   if (
     !record(value) ||
     value.type !== 'agent-writer-event' ||

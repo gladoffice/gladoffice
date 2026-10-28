@@ -8,12 +8,12 @@ import { briefPath, styleBrief } from '@gladoffice/stylepick/picker'
 import type { ReadData } from './stylepick-data'
 
 /** one brief bucket: style id → brief text */
-export type BriefFile = Record<string, string>
+type BriefFile = Record<string, string>
 
 export { briefPath }
 
 /** a style's brief for a user of `lang` (any language) */
-export type StyleBriefs = (style: string, lang: string) => Promise<string>
+type StyleBriefs = (style: string, lang: string) => Promise<string>
 
 /**
  * The briefs over `read` (stylepick's static data folder), each bucket read once (a failed

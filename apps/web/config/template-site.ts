@@ -8,7 +8,7 @@ import { resolve } from 'node:path'
  * under the host's file limit. Public data: any page may read it (CORS), and the
  * main site's COEP accepts it (CORP same-site).
  */
-export const TEMPLATE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
+const TEMPLATE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
 /*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: same-site

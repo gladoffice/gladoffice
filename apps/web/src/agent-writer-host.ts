@@ -9,7 +9,7 @@ import { getAgentAccess, onAgentAccessChange, type AgentAccess } from '@gladoffi
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import { isWriterRequest, type AgentWriterEvent, type AgentWriterRequest } from './agent-writer-rpc'
 
-export interface AgentWriterHostOptions {
+interface AgentWriterHostOptions {
   sessionId: string
   send(message: AgentWriterEvent): void
   /** The tab's shell-owned agent session; a write must belong to its running run. */

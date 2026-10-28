@@ -36,7 +36,6 @@ export interface PickerModule {
   browse(locale: string): Promise<StyleBrowse>
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
 }
-export { loadEngine }
 
 /** a value per key, loaded once; a failed load is tried again */
 function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T> {

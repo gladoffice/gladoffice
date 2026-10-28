@@ -45,7 +45,7 @@ export function sessionStore(): SessionStore | undefined {
   }
 }
 
-export interface StaleChunkOptions {
+interface StaleChunkOptions {
   /** this page's build: its version and its entry script's URL */
   build: string
   storage: SessionStore | undefined

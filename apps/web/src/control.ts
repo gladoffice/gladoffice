@@ -86,7 +86,7 @@ export interface MusicLibraryRequest {
   limit: number
 }
 /** Home's create cards (docs/spec/shell.md, Create). */
-export const NEW_KINDS = [
+const NEW_KINDS = [
   'docs',
   'sheets',
   'slides',
@@ -605,7 +605,7 @@ function problem(schema: Schema, value: unknown, path: string): string | undefin
 // ---- results ----
 
 /** A file as JSON, its bytes in base64. */
-export function fileJson(file: OfficeFile): Json {
+function fileJson(file: OfficeFile): Json {
   if (file.bytes.byteLength > MAX_FILE_BYTES)
     throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
   let binary = ''

@@ -5,7 +5,7 @@
 // other card and section keeps a name of its own and slides to its new place.
 
 /** the transition name the moving item shares with the pill */
-export const ITEM_NAME = 'home-item'
+const ITEM_NAME = 'home-item'
 const MOVERS = '.create-slot, [data-home-section], #install-hint, .home-footer'
 const PILL = '.hidden-items-trigger'
 
