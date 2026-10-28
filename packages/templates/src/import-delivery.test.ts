@@ -789,6 +789,37 @@ describe("Dot's delivery report: packages A and B", () => {
     ])
   })
 
+  it('reads "未完全可换设计" after a long heading or an introductory sentence (D01, D02)', () => {
+    const long = [
+      '需要 Tom 抠图：无。',
+      '未完全可换设计（对象内部的固有材质仍是栅格；原生文字、数据、页面色块、可编辑线和布局不因此变成图片）：',
+      'presentation-x-g1\t插画内部材质不可逐项换色。',
+      '配图主题：本次新图记录的prompt均含精确的“Subject:”，没有需补列的无Subject图片。',
+    ].join('\n')
+    expect(parseReportSections(long)).toEqual({
+      subjects: [],
+      notRestylable: [['presentation-x-g1', '插画内部材质不可逐项换色。']],
+      cutouts: [],
+    })
+    const intro = [
+      '需要 Tom 抠图',
+      '无，限定于本次模板最终现用素材。',
+      '特别披露三张：',
+      'website-y-g2\thome/rope\trope-cut.webp',
+      '',
+      '未完全可换设计',
+      '以下每行是模板ID与原因：',
+      'website-y-g2\t图内材质可整体换图。',
+      '证据：notes/g2/result.md。',
+      'website-z-g3\tnot listed',
+    ].join('\n')
+    expect(parseReportSections(intro)).toEqual({
+      subjects: [],
+      notRestylable: [['website-y-g2', '图内材质可整体换图。']],
+      cutouts: [],
+    })
+  })
+
   it('reads "需要 Tom 抠图": template, page, element and picture in any separator', () => {
     const report = [
       '需要 Tom 抠图（3 条）',

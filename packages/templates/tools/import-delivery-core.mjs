@@ -412,10 +412,14 @@ export function parseReportSections(text, known = {}) {
   /** @type {{ template: string, page: string | null, element: string | null, picture: string | null, line: string }[]} */
   const cutouts = []
   let section = null
+  // entries read in the current section: an introductory sentence before the first one
+  // does not end a "not fully restylable" section (D01)
+  let entries = 0
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim()
     if (!line) continue
-    if (line.length < 40) {
+    // a short line, or one that starts with the heading (D02's has a long parenthesis)
+    if (line.length < 40 || /^(?:配图主题|未完全可换|需要\s*Tom\s*抠图)/i.test(line)) {
       const heading = /配图主题/.test(line)
         ? 'subjects'
         : RESTYLE_HEADING.test(line)
@@ -425,6 +429,7 @@ export function parseReportSections(text, known = {}) {
             : null
       if (heading) {
         section = heading
+        entries = 0
         continue
       }
     }
@@ -440,15 +445,18 @@ export function parseReportSections(text, known = {}) {
     }
     const bare = cleaned.match(/^[a-z0-9][a-z0-9._-]*$/i)
     if (section === 'restyle' && bare) {
+      entries++
       if (!known.ids || known.ids.has(bare[0])) notRestylable.push([bare[0], ''])
       continue
     }
     const m = cleaned.match(/^([a-z0-9][a-z0-9._-]*)(?:\t+|\s*[:：|]\s*|\s+)(.+)$/i)
     if (!m) {
       // a line that is not an entry ends the section (a new heading or a sentence)
+      if (section === 'restyle' && entries === 0) continue
       if (section && !/^[a-z0-9]/i.test(cleaned)) section = null
       continue
     }
+    entries++
     const [, name, rest] = m
     if (section === 'subjects') {
       const asset = /\.[a-z0-9]+$/i.test(name) ? name : `${name}.webp`
