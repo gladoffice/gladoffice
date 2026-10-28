@@ -5,7 +5,7 @@ import { readBytes, readI32, readU32, readUtf8, withAlloc } from '../pdfium/memo
 import { FPDF_PAGEOBJ_IMAGE } from '../pdfium/text';
 import { encodeRgbaAsPng } from './png';
 
-export interface ExtractedImage {
+interface ExtractedImage {
   pageIndex: number;
   /** Object index on the page. */
   objectIndex: number;

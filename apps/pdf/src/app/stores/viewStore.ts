@@ -39,7 +39,7 @@ export const RECT_TOOLS: readonly Tool[] = ['link', 'sign', 'redact-area'];
 export function isFormTool(t: Tool): t is FormTool {
   return t.startsWith('field-');
 }
-export const ANNOT_TOOLS: readonly AnnotTool[] = [
+const ANNOT_TOOLS: readonly AnnotTool[] = [
   'highlight',
   'underline',
   'strikeout',
@@ -71,10 +71,10 @@ export type LeftPanel = 'pages' | 'bookmarks' | 'attachments' | 'signatures' | '
 export type ZoomMode = 'custom' | 'fit-width' | 'fit-page';
 
 export const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8];
-export const MIN_ZOOM = 0.1;
-export const MAX_ZOOM = 8;
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 8;
 
-export interface ViewState {
+interface ViewState {
   facing: boolean;
   setFacing(value: boolean): void;
   readingKey: string | null;

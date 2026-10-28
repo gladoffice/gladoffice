@@ -42,7 +42,7 @@ export function exportXfdf(doc: PdfDocument, fileName = ''): string {
   return lines.join('\n');
 }
 
-export interface XfdfImportResult {
+interface XfdfImportResult {
   applied: number;
   missing: string[];
 }

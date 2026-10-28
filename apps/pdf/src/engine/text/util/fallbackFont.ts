@@ -23,21 +23,16 @@ interface ExtendedPdfiumRuntime {
 }
 
 /** Objects emitted in a chosen family's own face, per document. */
-let familyEmits = new WeakMap<EditorDocument, Map<string, number>>();
+const familyEmits = new WeakMap<EditorDocument, Map<string, number>>();
 
 /** How many objects this document has emitted in `family`'s own face. */
 export function familyEmitCount(doc: EditorDocument, family: string): number {
   return familyEmits.get(doc)?.get(family) ?? 0;
 }
 
-/** Test hook: forget the per-document emit counts. */
-export function resetFamilyEmits(): void {
-  familyEmits = new WeakMap();
-}
-
 // Embed a prepared subset into `doc` once and return its FPDF font handle, or 0.
 // Freed with the document, along with its backing WASM buffer.
-export function loadFontInto(doc: EditorDocument, font: FallbackFont): number {
+function loadFontInto(doc: EditorDocument, font: FallbackFont): number {
   const existing = doc.ownedFont(font.id);
   if (existing) return existing.pointer;
   const bytes = font.bytes;

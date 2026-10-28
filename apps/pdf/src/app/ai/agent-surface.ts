@@ -81,7 +81,7 @@ export interface PdfAgentSelection {
   range?: { start: number; count: number };
 }
 export type PdfAgentSurface = HostedAgentSurface<PdfAgentSelection>;
-export interface PdfAgentSurfaceOptions {
+interface PdfAgentSurfaceOptions {
   /** Opens a derived PDF (N-up, grid split) as a new unsaved tab (EditorContext.openNew). */
   openOutput?(file: OfficeFile): void;
   /** Reads a run attachment (AgentHostPort.readAttachment). */

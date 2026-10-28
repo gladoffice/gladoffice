@@ -15,21 +15,6 @@
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import type { ExtendedPdfiumRuntime } from '@/engine/text/pdfiumShim';
 
-/** FPDF_ANNOT_LINK */
-export const FPDF_ANNOT_LINK = 4;
-/** FPDF_ANNOT_WIDGET (form field) */
-export const FPDF_ANNOT_WIDGET = 20;
-/** FPDF_ANNOT_INK */
-export const FPDF_ANNOT_INK = 15;
-/** FPDF_ANNOT_LINE */
-export const FPDF_ANNOT_LINE = 3;
-/** PDFACTION_GOTO */
-export const PDFACTION_GOTO = 1;
-/** PDFACTION_URI */
-export const PDFACTION_URI = 3;
-/** FLAT_PRINT (for FPDFPage_Flatten) */
-export const FLAT_PRINT = 2;
-
 /**
  * Convert an RGBA pixel buffer to BGRA (PDFium's expected format) **in place
  * inside the WASM heap** with a single bulk memcpy.

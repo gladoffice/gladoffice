@@ -10,7 +10,6 @@ import { free, readF32, withAlloc, withUtf16, writeBytes } from './memory';
 import { fallbackFontFor, fallbackSegments, ensureFontsForText } from '../fonts/fallback';
 import {
   createBitmapImageObject,
-  embedJpegImageOnPage,
   type DecodedImage,
 } from '../text/pdfiumBitmapUtils';
 import { setCharcodesOn } from '../text/charcode/charcodeRegistry';
@@ -56,7 +55,7 @@ export function isLatin1(text: string): boolean {
 }
 
 /** A font handle for `text`: the base-14 face, or the fallback for non-Latin text. Returns 0 when nothing can draw it. */
-export function fontFor(
+function fontFor(
   doc: PdfDocument,
   text: string,
   base14: Base14,
@@ -81,7 +80,7 @@ export function fontFor(
   return { font, owned: false };
 }
 
-export interface Bounds {
+interface Bounds {
   left: number;
   bottom: number;
   right: number;
@@ -111,7 +110,7 @@ export function objectsBounds(doc: PdfDocument, objects: number[]): Bounds {
   };
 }
 
-export interface TextPlacement {
+interface TextPlacement {
   /** Anchor point in page user space. */
   x: number;
   y: number;
@@ -247,7 +246,7 @@ export function createTextObjects(
   }
 }
 
-export interface RectStyle {
+interface RectStyle {
   fill?: RGBA;
   stroke?: RGBA;
   strokeWidth?: number;
@@ -361,8 +360,6 @@ export function createImageObject(
   }
   return obj;
 }
-
-export { embedJpegImageOnPage };
 
 export function insertObject(
   doc: PdfDocument,

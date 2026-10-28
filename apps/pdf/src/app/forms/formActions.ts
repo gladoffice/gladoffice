@@ -77,7 +77,7 @@ export function pageFields(doc: PdfDocument, pageIndex: number, revision: number
   return list;
 }
 
-export interface SelectedField {
+interface SelectedField {
   pageIndex: number;
   index: number;
   name: string;
@@ -112,7 +112,7 @@ export const formFieldFocus = createFieldFocusController({
   onChange: () => formStore.setState((state) => ({ focusRevision: state.focusRevision + 1 })),
 });
 
-export interface FormFillResult {
+interface FormFillResult {
   status: 'complete' | 'missing' | 'rejected' | 'stale' | 'unavailable';
   missing: LogicalField[];
 }

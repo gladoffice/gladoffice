@@ -15,7 +15,7 @@ const MARGIN_RATIO = 0.22;
 /** Pixels stepped over while sampling; keeps the read cheap on wide runs. */
 const STEP = 3;
 
-export interface Rgb {
+interface Rgb {
   r: number;
   g: number;
   b: number;

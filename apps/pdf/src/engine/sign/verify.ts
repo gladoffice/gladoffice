@@ -3,7 +3,7 @@
 import forge from 'node-forge';
 import type { PdfDocument } from '../pdfium/document';
 import { readI32, readUtf16, readUtf8, withAlloc } from '../pdfium/memory';
-import { displayName, fromBinary, toBinary } from './pkcs12';
+import { displayName, toBinary } from './pkcs12';
 
 export interface SignatureReport {
   index: number;
@@ -135,7 +135,7 @@ export function rsaSignatureVerifies(
 }
 
 /** Verify one CMS blob over `data`. */
-export function verifyCms(
+function verifyCms(
   cmsDer: Uint8Array,
   data: Uint8Array,
 ): { intact: boolean; signer?: forge.pki.Certificate; signingTime?: Date; error?: string } {
@@ -328,4 +328,3 @@ function trimDer(bytes: Uint8Array): Uint8Array {
   return bytes.subarray(0, Math.min(bytes.length, i + len));
 }
 
-export { fromBinary };

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 export const VIEW_PREFERENCES_KEY = 'gladoffice-pdf-view-preferences';
-export interface ViewPreferences {
+interface ViewPreferences {
   sidebarWidth: number;
   night: boolean;
   ribbonCollapsed: boolean;

@@ -5,7 +5,7 @@
 // byte by byte, where a library fixture would hide the structural variation.
 import { fromLatin1 } from '@/engine/text/pdfdoc/bytes';
 
-export interface FixtureObject {
+interface FixtureObject {
   num: number;
   body: string;
 }

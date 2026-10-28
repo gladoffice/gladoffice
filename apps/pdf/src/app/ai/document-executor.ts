@@ -193,7 +193,7 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
   ),
 ];
 
-export type PdfDocumentOperation =
+type PdfDocumentOperation =
   | { kind: 'search'; indices: number[]; query: string; matchCase: boolean; wholeWord: boolean }
   | { kind: 'navigate'; index: number }
   | { kind: 'metadataRead' }

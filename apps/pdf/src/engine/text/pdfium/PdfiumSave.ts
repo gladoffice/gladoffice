@@ -11,7 +11,7 @@ interface SaveFlagsModule {
   FPDF_SaveAsCopy?: (doc: number, writer: number, flags: number) => boolean;
 }
 
-export interface SerializeOptions {
+interface SerializeOptions {
   // Append a revision instead of rewriting: the only way a signature stays
   // verifiable for the revision it signed.
   incremental?: boolean;

@@ -5,7 +5,7 @@ import { createBlankDocument, A4, LETTER } from '../../pdfium/create';
 import { insertBlankPage } from '../../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../../pdfium/objects';
 import { htmlDocument, sanitizeHtml } from './sanitize';
-export interface HtmlOptions {
+interface HtmlOptions {
   pageSize: 'a4' | 'letter';
   margin: number;
   signal?: AbortSignal;

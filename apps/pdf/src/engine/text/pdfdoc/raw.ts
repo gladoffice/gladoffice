@@ -22,7 +22,7 @@ const WHITESPACE = new Set([' ', '\t', '\r', '\n', '\f', '\0']);
 const DELIMITER = new Set(['(', ')', '<', '>', '[', ']', '{', '}', '/', '%']);
 
 /** Span of a dictionary entry's value inside an object body. */
-export interface ValueSpan {
+interface ValueSpan {
   /** Index of the first character of the value. */
   start: number;
   /** Index one past the last character of the value. */

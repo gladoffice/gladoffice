@@ -4,7 +4,7 @@ import './pdfium';
 import { getPdfium, type Pdfium } from '@/engine/pdfium/module';
 import { withAlloc, withUtf16 } from '@/engine/pdfium/memory';
 
-export type FixtureKind = 'blank' | 'two-pages' | 'rect' | 'text';
+type FixtureKind = 'blank' | 'two-pages' | 'rect' | 'text';
 
 export function saveDocumentBytes(m: Pdfium, doc: number, flags = 2): Uint8Array {
   const writer = m.PDFiumExt_OpenFileWriter();

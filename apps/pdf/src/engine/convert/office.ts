@@ -12,7 +12,7 @@ export interface OfficeConversionOptions {
   ocrLangs?: string[];
 }
 
-export interface OfficeConversion {
+interface OfficeConversion {
   bytes: Uint8Array;
   /** Most pages are scans: they come out as page images, not editable text. */
   scanned: boolean;

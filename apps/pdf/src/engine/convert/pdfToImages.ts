@@ -4,12 +4,12 @@ import type { PdfDocument } from '../pdfium/document';
 import { renderPage } from '../pdfium/render';
 import { encodeRgbaAsPng } from './png';
 
-export interface OutputFile {
+interface OutputFile {
   name: string;
   bytes: Uint8Array;
 }
 
-export interface RenderedPage {
+interface RenderedPage {
   pageIndex: number;
   width: number;
   height: number;

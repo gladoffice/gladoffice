@@ -30,7 +30,7 @@ function automaticRegion(lang: Lang, browserLanguage: string): CjkRegion {
       : 'SC';
 }
 
-export interface CjkPreferences {
+interface CjkPreferences {
   getSnapshot(): CjkPreference;
   subscribe(listener: () => void): () => void;
   set(preference: CjkPreference): boolean;

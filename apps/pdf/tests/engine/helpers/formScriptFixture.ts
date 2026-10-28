@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Hand-built AcroForm with calculation / validation scripts (PDFium cannot author /AA JavaScript). */
 
-export interface ScriptFieldSpec {
+interface ScriptFieldSpec {
   name: string;
   value?: string;
   calculate?: string;

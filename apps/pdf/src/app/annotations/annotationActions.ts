@@ -188,7 +188,7 @@ export const annotationActions = {
 };
 
 /** Re-find the selected annotation after a document swap (indices may shift). */
-export function reconcileSelection(): void {
+function reconcileSelection(): void {
   const { selected } = annotationStore.getState();
   const doc = documentStore.getState().doc;
   if (!selected || !doc) return;

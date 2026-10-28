@@ -13,7 +13,7 @@ import { errorMessage } from '@/app/error-message';
 export const LARGE_FILE_BYTES = 200 * 1024 * 1024;
 
 /** Ask the host (the GladOffice shell) to save the document or to open another file in a new tab. */
-export function requestSave(saveAs = false): void {
+function requestSave(saveAs = false): void {
   window.dispatchEvent(new CustomEvent('gladoffice-save-request', { detail: { saveAs } }));
 }
 

@@ -25,7 +25,7 @@ import {
   type RevisionObject,
 } from '@/engine/text/pdfdoc/revision';
 
-export interface ConsolidateResult {
+interface ConsolidateResult {
   bytes: Uint8Array;
   /** Page indices whose content streams were merged. */
   pages: number[];

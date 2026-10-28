@@ -33,7 +33,7 @@ import {
 
 const MARKED_CONTENT = new Set(['BDC', 'BMC', 'EMC', 'MP', 'DP']);
 
-export type ShadingPhase = 'all' | 'background' | 'foreground';
+type ShadingPhase = 'all' | 'background' | 'foreground';
 
 interface ExtractedShading {
   /** Content-stream fragment that redraws every shading on the page. */
@@ -159,7 +159,7 @@ function escapeName(name: string): string {
   return name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export interface PreserveShadingsOptions {
+interface PreserveShadingsOptions {
   /** Page indices that were regenerated and may have lost their shadings. */
   pages: number[];
 }
