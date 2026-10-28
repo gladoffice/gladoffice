@@ -5,6 +5,7 @@ import {
   createImage,
   createShape,
   createText,
+  textureFill,
   type ArtboardDocument,
   type CanvasElement,
 } from '@gladoffice/artboard/model'
@@ -102,6 +103,51 @@ describe('light and dark schemes', () => {
     expect(failures.some((f) => f.id === 'on-photo')).toBe(false)
     expect(at('dark')).not.toContain('body')
     expect(at('dark')).not.toContain('cta')
+  })
+
+  it('the contrast check reads a texture as part of its backdrop in both schemes', () => {
+    const doc = site()
+    expect(schemeContrast(doc, schemeOf(doc)).map((f) => f.id)).not.toContain('body')
+    // a heavy navy grain over the cream page: the navy body text no longer reads on it
+    doc.pages[0]!.backgroundImage = textureFill({
+      kind: 'noise',
+      seed: 1,
+      scale: 1,
+      contrast: 1,
+      colors: ['#1e2f5c', '#3a4a70'],
+      blend: 'normal',
+      opacity: 0.9,
+      base: '#fbf6ec',
+    })
+    const failures = schemeContrast(doc, schemeOf(doc))
+    const at = (set: string) => failures.filter((f) => f.set === set).map((f) => f.id)
+    expect(at('light')).toContain('body')
+    // in dark the grain follows the ground and darkens it as much: the pale text reads
+    expect(at('dark')).not.toContain('body')
+    // a photo fill is a picture: the text on it is skipped
+    doc.pages[0]!.backgroundImage = undefined
+    doc.pages[0]!.elements.push(
+      createShape({
+        id: 'framed',
+        fill: '#fbf6ec',
+        fillImage: { src: 'data:image/webp;base64,UklGRg==', mode: 'stretch' },
+        x: 40,
+        y: 600,
+        width: 400,
+        height: 150,
+      } as never),
+      createText({
+        id: 'on-framed',
+        role: 'body',
+        text: 'On the photo',
+        color: '#fbf6ec',
+        x: 60,
+        y: 650,
+        width: 300,
+        height: 30,
+      }),
+    )
+    expect(schemeContrast(doc, schemeOf(doc)).some((f) => f.id === 'on-framed')).toBe(false)
   })
 })
 

@@ -6,15 +6,16 @@
  * 4-bit indexed PNGs. Pure code with no DOM: the editor loads it as its own chunk
  * (`textures/index.ts`), Node and workers import it directly.
  */
-import { zlibSync } from 'fflate'
+import { unzlibSync, zlibSync } from 'fflate'
 import type { BackgroundImage, TextureKind, TextureSpec } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { parseColor } from '../utils/color'
+import { formatColor } from '../utils/color'
+import { chunk, indexedTile, LEVELS, texturePalette } from './tile'
+
+export { LEVELS, texturePalette }
 
 /** a tile's edge, px */
 export const TILE = 256
-/** mark strengths are quantised to this many levels */
-export const LEVELS = 16
 
 // ── seeded hashing and periodic fields (u, v in 0..1 on a torus)
 
@@ -293,81 +294,7 @@ export function textureLevels(
   return out
 }
 
-// ── colour
-
-type Rgba = [number, number, number, number]
-
-/** a colour as 0–1 channels and alpha; names, rgb() and #rrggbbaa as `parseColor` reads them */
-const rgbaOf = (c: string, fallback: Rgba): Rgba => {
-  const p = parseColor(c)
-  return p ? [p.r / 255, p.g / 255, p.b / 255, clamp01(p.a)] : fallback
-}
-
-const blendChannel = (mode: TextureSpec['blend'], base: number, top: number) =>
-  mode === 'multiply'
-    ? base * top
-    : mode === 'overlay'
-      ? base < 0.5
-        ? 2 * base * top
-        : 1 - 2 * (1 - base) * (1 - top)
-      : top
-
-/**
- * The colour (RGBA, 0–255) of each level. The colours' own alpha counts: a translucent
- * ink or ground marks less, and a base with no alpha (or `transparent`) gives a
- * translucent tile.
- */
-export function texturePalette(spec: TextureSpec): Uint8Array {
-  const [ink, ground] = spec.colors
-    ? [rgbaOf(spec.colors[0], [0, 0, 0, 1]), rgbaOf(spec.colors[1], [1, 1, 1, 1])]
-    : ([
-        [0, 0, 0, 1],
-        [1, 1, 1, 1],
-      ] as Rgba[])
-  const base: Rgba = spec.base === 'transparent' ? [0, 0, 0, 0] : rgbaOf(spec.base, [1, 1, 1, 1])
-  const translucent = base[3] === 0
-  const out = new Uint8Array(LEVELS * 4)
-  for (let k = 0; k < LEVELS; k++) {
-    const m = k / (LEVELS - 1)
-    let mark = [0, 1, 2, 3].map((i) => ground[i]! + (ink[i]! - ground[i]!) * m)
-    // no colour under it: tinted marks are ink by their strength, two colours are opaque
-    if (translucent && !spec.colors) mark = [ink[0]!, ink[1]!, ink[2]!, ink[3]! * m]
-    // the marks over the base: blended with it where there is one, then composited
-    const top = translucent ? mark : [0, 1, 2].map((i) => blendChannel(spec.blend, base[i]!, mark[i]!))
-    const over = clamp01(spec.opacity) * mark[3]!
-    const alpha = over + base[3]! * (1 - over)
-    for (let i = 0; i < 3; i++) {
-      const v = alpha ? (top[i]! * over + base[i]! * base[3]! * (1 - over)) / alpha : 0
-      out[k * 4 + i] = Math.round(clamp01(v) * 255)
-    }
-    out[k * 4 + 3] = Math.round(clamp01(alpha) * 255)
-  }
-  return out
-}
-
 // ── PNG (4-bit indexed, no filtering)
-
-const CRC = (() => {
-  const table = new Uint32Array(256)
-  for (let n = 0; n < 256; n++) {
-    let c = n
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
-    table[n] = c >>> 0
-  }
-  return table
-})()
-
-function chunk(type: string, data: Uint8Array): Uint8Array {
-  const out = new Uint8Array(12 + data.length)
-  const view = new DataView(out.buffer)
-  view.setUint32(0, data.length)
-  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i)
-  out.set(data, 8)
-  let c = 0xffffffff
-  for (const b of out.subarray(4, 8 + data.length)) c = CRC[(c ^ b) & 0xff]! ^ (c >>> 8)
-  view.setUint32(8 + data.length, (c ^ 0xffffffff) >>> 0)
-  return out
-}
 
 /** levels (one per pixel, < 16) as a 4-bit indexed PNG with the given RGBA palette */
 export function encodeIndexedPng(
@@ -449,4 +376,54 @@ export function textureFill(spec: TextureSpec, designScale = 1): BackgroundImage
     tile: { width: edge, height: edge },
     texture: { ...spec, ...(spec.colors ? { colors: [...spec.colors] } : {}) },
   }
+}
+
+/**
+ * The colour a tile shows on average (its pixels' mean, alpha-weighted, as `#rrggbb` or
+ * `#rrggbbaa`): what a texture counts as behind a text. Null for a picture that is not a
+ * generator tile (a 4-bit indexed PNG).
+ */
+export function tileColour(src: string): string | null {
+  const chunks = indexedTile(src)
+  if (!chunks) return null
+  const header = chunks[0]!.data
+  const size = new DataView(header.buffer, header.byteOffset).getUint32(0)
+  const height = new DataView(header.buffer, header.byteOffset).getUint32(4)
+  const plte = chunks.find((c) => c.type === 'PLTE')?.data
+  const trns = chunks.find((c) => c.type === 'tRNS')?.data
+  if (!plte) return null
+  let raw: Uint8Array
+  try {
+    const idat = chunks.filter((c) => c.type === 'IDAT').map((c) => c.data)
+    const all = new Uint8Array(idat.reduce((n, d) => n + d.length, 0))
+    let at = 0
+    for (const d of idat) {
+      all.set(d, at)
+      at += d.length
+    }
+    raw = unzlibSync(all)
+  } catch {
+    return null
+  }
+  // the levels' counts (rows start with a filter byte; the generator never filters)
+  const counts = new Float64Array(LEVELS)
+  const stride = Math.ceil(size / 2)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < size; x++) {
+      const byte = raw[y * (stride + 1) + 1 + (x >> 1)] ?? 0
+      counts[x & 1 ? byte & 15 : byte >> 4]! += 1
+    }
+  let r = 0
+  let g = 0
+  let b = 0
+  let a = 0
+  for (let k = 0; k < LEVELS; k++) {
+    const alpha = ((trns?.[k] ?? 255) / 255) * counts[k]!
+    r += (plte[k * 3] ?? 0) * alpha
+    g += (plte[k * 3 + 1] ?? 0) * alpha
+    b += (plte[k * 3 + 2] ?? 0) * alpha
+    a += alpha
+  }
+  if (!a) return '#00000000'
+  return formatColor({ r: r / a, g: g / a, b: b / a, a: a / (size * height) })
 }

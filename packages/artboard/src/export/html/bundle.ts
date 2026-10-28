@@ -24,7 +24,7 @@ import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
-import { schemeCss, schemeExport, schemeMarkup, type SchemeExport } from './scheme'
+import { schemeCss, schemeExport, schemeMarkup, schemeTextures, type SchemeExport } from './scheme'
 import { isPanel, keptElements } from '../../utils/scheme'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 import { sfxWav } from '@gladoffice/music-core/sfx'
@@ -290,7 +290,11 @@ export function buildHtmlFiles(
           width: doc.width,
           height: pageHeight(doc, p),
           markup: roles
-            ? schemeMarkup(markups[i]!, roles, keptElements(p, scheme!.scheme), panelIds(p))
+            ? schemeTextures(
+                schemeMarkup(markups[i]!, roles, keptElements(p, scheme!.scheme), panelIds(p)),
+                p,
+                scheme!.scheme,
+              )
             : markups[i]!,
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),

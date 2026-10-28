@@ -7,6 +7,8 @@ import { createDocument, createImage, createShape, createText } from './factory'
 import { createIconImage, createQrImage } from './generated'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { keptElements, roleOfColour, schemeMap, setSchemeColour, swapPage, useScheme } from './scheme'
+import { textureFill, textureSrc } from '../textures/procedural'
+import type { TextureSpec } from '../types'
 
 const scheme: ColorScheme = {
   light: {
@@ -165,5 +167,87 @@ describe('light and dark colours', () => {
     expect(dark[3]!.color).toBe('#ffffff')
     expect(dark[5]!.color).toBe('#111111')
     expect(dark[6]!.color).toBe('#eeeeee')
+  })
+
+  it('a texture follows the colour under it in the other scheme and the designed tile stays', () => {
+    const grain = (base: string, ink: string): TextureSpec => ({
+      kind: 'paper',
+      seed: 3,
+      scale: 1,
+      contrast: 0.5,
+      colors: [base, ink],
+      blend: 'multiply',
+      opacity: 0.3,
+      base,
+    })
+    const doc = sample()
+    const page = doc.pages[0]!
+    page.backgroundImage = textureFill(grain('#ffffff', '#e0e0e0'))
+    const card = page.elements[0] as ShapeElement
+    card.fillImage = textureFill(grain('#f2f2f2', '#d0d0d0'))
+    const odd = page.elements[2] as ShapeElement
+    odd.fillImage = textureFill(grain('#7a3e9d', '#5a1e7d'))
+    const designed = structuredClone(doc)
+
+    const dark = useScheme(doc, 'dark', scheme).pages[0]!
+    // the page: a grain 12 % of the way from white to black stays 12 % from the dark ground
+    expect(dark.backgroundImage!.texture).toMatchObject({
+      base: '#101418',
+      colors: ['#101418', '#0e1215'],
+    })
+    expect(dark.backgroundImage!.src).toBe(textureSrc(dark.backgroundImage!.texture!))
+    expect(dark.backgroundImage!.tile).toEqual(page.backgroundImage.tile)
+    // a card's texture follows its fill
+    const darkCard = dark.elements[0] as ShapeElement
+    expect(darkCard.fillImage!.texture).toMatchObject({
+      base: '#1c2128',
+      colors: ['#1c2128', '#181c22'],
+    })
+    // a fill of its own keeps its texture
+    expect((dark.elements[2] as ShapeElement).fillImage).toBe(odd.fillImage)
+    // the designed scheme is untouched, and the way back gives it back within rounding
+    expect(doc).toEqual(designed)
+    const back = useScheme(useScheme({ ...doc, colorScheme: scheme }, 'dark'), 'light').pages[0]!
+    const near = (a: string, b: string) =>
+      [1, 3, 5].every(
+        (i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= 8,
+      )
+    expect(back.backgroundImage!.texture!.base).toBe('#ffffff')
+    expect(near(back.backgroundImage!.texture!.colors![1], '#e0e0e0')).toBe(true)
+    expect(near((back.elements[0] as ShapeElement).fillImage!.texture!.colors![1], '#d0d0d0')).toBe(
+      true,
+    )
+
+    // a tile that is not the generator's is dropped in the other scheme
+    page.backgroundImage = { ...page.backgroundImage, src: 'data:image/webp;base64,UklGRg==' }
+    expect(useScheme(doc, 'dark', scheme).pages[0]!.backgroundImage).toBeUndefined()
+  })
+
+  it('what lies on a picture fill keeps its colours', () => {
+    const doc = sample()
+    const page = doc.pages[0]!
+    const photo = { src: 'data:image/webp;base64,UklGRg==', mode: 'stretch' as const }
+    page.backgroundImage = photo
+    page.elements = [
+      createShape({
+        id: 'framed',
+        fill: '#f2f2f2',
+        fillImage: photo,
+        x: 0,
+        y: 0,
+        width: 400,
+        height: 300,
+      } as Partial<ShapeElement>),
+      createText({ id: 'on-framed', color: '#111111', x: 50, y: 50, width: 100, height: 40 }),
+      createText({ id: 'on-page', color: '#111111', x: 500, y: 450, width: 100, height: 40 }),
+    ]
+    expect([...keptElements(page, scheme)].sort()).toEqual(['framed', 'on-framed', 'on-page'])
+    const dark = useScheme(doc, 'dark', scheme).pages[0]!
+    expect(dark.backgroundImage).toBe(photo)
+    expect((dark.elements[1] as TextElement).color).toBe('#111111')
+    expect((dark.elements[2] as TextElement).color).toBe('#111111')
+    // a faint picture over the page is not a backdrop: the page follows its ground
+    page.backgroundImage = { ...photo, transparency: 0.7 }
+    expect(keptElements(page, scheme).has('on-page')).toBe(false)
   })
 })

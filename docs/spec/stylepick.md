@@ -790,6 +790,10 @@ schemeContrast(doc, scheme) → failures                          // body text b
   colours, else the page background). Below 4.5:1 is a failure, 3:1 for large text (24 px, or
   18.66 px from weight 700). A text or backdrop with alpha below 1 is blended over what lies
   under it; a translucent backdrop over a picture skips the text.
+  A texture is part of its backdrop (owner decision, 2026-10-28): the page's or the shape's
+  texture tile counts as its mean colour (`tileColour`, the PNG's pixels averaged) laid over
+  the colour under it at its opacity; a picture fill without a texture at least half opaque
+  is a picture, and the text on it is skipped.
 - **The batch check** (`bun tools/engine/scheme-check.ts`): every website and mobile-app
   template, its derived scheme and the check in both schemes; it writes
   `packages/templates/reports/color-scheme-check.json` (per template: the scheme and the
@@ -798,7 +802,8 @@ schemeContrast(doc, scheme) → failures                          // body text b
   from its own colours by role`, `a dark document's shown set is dark and its light set is
   derived`, `the derived dark set reads at AA`, `a colour option is the document's scheme`,
   `applying a colour option records both sets`, `the contrast check lists text below AA in
-  either scheme and skips text on pictures`.
+  either scheme and skips text on pictures`, `the contrast check reads a texture as part of
+  its backdrop in both schemes`.
 
 ## 6. Picture library
 

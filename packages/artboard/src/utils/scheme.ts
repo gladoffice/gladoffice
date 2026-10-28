@@ -8,6 +8,7 @@
  */
 import type {
   ArtboardDocument,
+  BackgroundImage,
   CanvasElement,
   ColorScheme,
   Fill,
@@ -17,6 +18,7 @@ import type {
 } from '../types'
 import { colorKey, contrastRatio, formatColor, parseColor } from './color'
 import { refreshGenerated } from './generated'
+import { retintTile } from '../textures/tile'
 
 export const shownSet = (scheme: ColorScheme): SchemeName => scheme.shown ?? 'light'
 const otherSet = (set: SchemeName): SchemeName => (set === 'light' ? 'dark' : 'light')
@@ -170,14 +172,22 @@ export function backdropOf(all: Placed[], index: number): CanvasElement | null {
     if (b.el.type === 'group' || b.el.hidden || b.el.opacity === 0) continue
     if (cx < b.x || cx > b.x + b.el.width || cy < b.y || cy > b.y + b.el.height) continue
     if (b.el.type === 'media' || (b.el.type === 'image' && !b.el.generated)) return b.el
-    if (b.el.type === 'shape' && fillAlpha(b.el.fill) * (b.el.opacity ?? 1) >= 0.5) return b.el
+    if (b.el.type !== 'shape') continue
+    const image = b.el.fillImage ? 1 - (b.el.fillImage.transparency ?? 0) : 0
+    if (Math.max(fillAlpha(b.el.fill), image) * (b.el.opacity ?? 1) >= 0.5) return b.el
   }
   return null
 }
 
-/** a picture or a clip: what never changes colour */
+/** a picture fill (no texture) at least half opaque: a picture, on a page or a shape */
+const isPictureFill = (image: BackgroundImage | undefined) =>
+  !!image && !image.texture && (image.transparency ?? 0) <= 0.5
+
+/** a picture, a clip or a shape filled with a picture: what never changes colour */
 export const isPicture = (el: CanvasElement) =>
-  el.type === 'media' || (el.type === 'image' && !el.generated)
+  el.type === 'media' ||
+  (el.type === 'image' && !el.generated) ||
+  (el.type === 'shape' && isPictureFill(el.fillImage))
 
 /** dark: white reads better on it than black (relative luminance below 0.179) */
 const isDark = (c: string) => contrastRatio(c, '#ffffff') > contrastRatio(c, '#000000')
@@ -202,7 +212,7 @@ export function keptElements(
   }
   const all = placedElements(page.elements)
   const kept = new Set<string>()
-  const bare = stays(page.background, 'panel')
+  const bare = isPictureFill(page.backgroundImage) || stays(page.background, 'panel')
   all.forEach(({ el }, i) => {
     if (el.type === 'group') return
     const b = backdropOf(all, i)
@@ -216,6 +226,79 @@ export function keptElements(
       kept.add(el.id)
   })
   return kept
+}
+
+/**
+ * `c` moved as `from` became `to`, channel by channel: darker than `from`, the same share of
+ * the way to black; lighter, to white. Alpha kept.
+ */
+function moveWith(c: string, from: string, to: string): string {
+  const p = parseColor(c)
+  const u = parseColor(from)
+  const v = parseColor(to)
+  if (!p || !u || !v) return c
+  const at = (k: 'r' | 'g' | 'b') =>
+    p[k] <= u[k]
+      ? u[k]
+        ? (v[k] * p[k]) / u[k]
+        : v[k]
+      : 255 - ((255 - v[k]) * (255 - p[k])) / (255 - u[k])
+  return formatColor({ r: at('r'), g: at('g'), b: at('b'), a: p.a })
+}
+
+/**
+ * A texture after the colour under it (`under`, a page's background or a shape's fill)
+ * became `next` (Light and dark colours, Textures): its base takes the other set's colour of
+ * its role (`map`), else moves with the colour under it; its marks' colours move with the
+ * base (`moveWith`); the tile is retinted. Undefined (dropped) when the tile is not the
+ * generator's; the image itself when nothing changes or it is a picture.
+ */
+function swapTexture(
+  image: BackgroundImage,
+  under: string,
+  next: string,
+  map: Map<string, string> = new Map(),
+): BackgroundImage | undefined {
+  const spec = image.texture
+  if (!spec) return image
+  // what the marks lie on: the texture's own base, else (a translucent tile) the fill
+  const [from, to] =
+    spec.base === 'transparent'
+      ? [under, next]
+      : [
+          spec.base,
+          swapColour(spec.base, map) !== spec.base
+            ? swapColour(spec.base, map)
+            : moveWith(spec.base, under, next),
+        ]
+  if (colorKey(from) === colorKey(to)) return image
+  const texture = {
+    ...spec,
+    ...(spec.base === 'transparent' ? {} : { base: to }),
+    ...(spec.colors
+      ? { colors: spec.colors.map((c) => moveWith(c, from, to)) as [string, string] }
+      : {}),
+  }
+  const src = retintTile(image.src, texture)
+  return src ? { ...image, src, texture } : undefined
+}
+
+/** `owner`'s texture (`key`) after the colour under it became `next`; `map` its roles */
+const retextured = <T extends object>(
+  owner: T,
+  key: 'fillImage' | 'backgroundImage',
+  under: Fill | undefined,
+  next: Fill | undefined,
+  map: Map<string, string>,
+): T => {
+  const image = (owner as Record<string, BackgroundImage | undefined>)[key]
+  if (!image) return owner
+  const out = swapTexture(image, firstColour(under), firstColour(next), map)
+  if (out === image) return owner
+  const copy = { ...owner } as Record<string, unknown>
+  if (out) copy[key] = out
+  else delete copy[key]
+  return copy as T
 }
 
 function swapElement(el: CanvasElement, maps: SchemeMaps, kept: Set<string>): CanvasElement {
@@ -235,7 +318,10 @@ function swapElement(el: CanvasElement, maps: SchemeMaps, kept: Set<string>): Ca
       ? el
       : ({ ...out, children } as CanvasElement)
   }
-  const out = walk(el, maps, isPanel(el) ? 'panel' : 'fill')
+  const kind = isPanel(el) ? 'panel' : 'fill'
+  let out = walk(el, maps, kind)
+  if (out.type === 'shape' && el.type === 'shape')
+    out = retextured(out, 'fillImage', el.fill, out.fill, maps[kind])
   if (out !== el && out.type === 'image' && out.generated) {
     // the icon's picture is drawn from its recipe
     const icon = { ...out }
@@ -253,8 +339,12 @@ export function swapPage<P extends Page>(page: P, maps: SchemeMaps, kept: Set<st
   if (isEmpty(maps)) return page
   const elements = page.elements.map((el) => swapElement(el, maps, kept))
   const background = walk(page.background, maps, 'panel')
-  const same = background === page.background && elements.every((el, i) => el === page.elements[i])
-  return same ? page : { ...page, background, elements }
+  const textured = retextured(page, 'backgroundImage', page.background, background, maps.panel)
+  const same =
+    background === page.background &&
+    textured === page &&
+    elements.every((el, i) => el === page.elements[i])
+  return same ? page : { ...textured, background, elements }
 }
 
 /** the page as it shows in `to` (the editor's preview); itself when `to` is shown */
