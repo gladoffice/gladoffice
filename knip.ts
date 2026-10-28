@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Dead-code check (`bun run check:dead-code`, docs/spec/quality.md → Dead code).
+// Dead-code check (`bun run check:dead-code`, docs/spec/quality.md → Code).
 // Entry points knip cannot find on its own are declared here, each with the reason.
 import type { KnipConfig } from 'knip'
 
@@ -51,8 +51,6 @@ const config: KnipConfig = {
         'tools/*.mjs',
         'tools/*/*.mjs',
         'tools/**/tests/*.test.mjs',
-        // Root Vitest aggregation for editors that run every project at once.
-        'vitest.config.ts',
         'e2e/web/**/*.spec.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
@@ -80,11 +78,10 @@ const config: KnipConfig = {
     },
     'apps/extension': {
       // Bundled by scripts/build.ts; the manifest names the outputs.
-      entry: ['scripts/build.ts', 'src/main-background.ts', 'src/main-content.ts', 'src/popup.ts'],
+      entry: ['src/main-background.ts', 'src/main-content.ts', 'src/popup.ts'],
     },
     'apps/web': {
       entry: [
-        'src/main.ts',
         // html2docx.html's own script (Code & Text's HTML → Word frame).
         'src/html2docx-host.ts',
         // Read with readFileSync and inlined into the static site pages.

@@ -505,8 +505,11 @@ preview worker, within its gzip budget`.
 
 - **KISS.** One way to do a thing. A file over about 800 lines or a component with many
   unrelated states is a smell; split it while you are working in it.
-- **Delete promptly.** `knip` runs in CI to report unused files, exports and
-  dependencies.
+- **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
+  in CI and fails on unused files, exports, types and dependencies. The engine packages
+  are analysed for their imports but never reported. An export used only where knip
+  cannot follow (through a built bundle, or a `typeof import()` in a test) carries a
+  `@public` tag with the reason; an intended second name for an export, `@alias`.
 - **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under
   `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
   list of intended exceptions in the script). In the artboard editor's markup, a class
