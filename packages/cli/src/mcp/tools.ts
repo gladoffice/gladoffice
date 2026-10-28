@@ -499,7 +499,7 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     plainText: true,
     description:
-      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. Does not change any file.',
+      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. An unknown id answers with the closest ids (detail.closest). Does not change any file.',
     positionals: [{ key: 'style', description: 'the style id, for example woodcut' }],
     options: [{ key: 'kind', choices: STYLE_PROMPT_KINDS }, 'lang'],
   },

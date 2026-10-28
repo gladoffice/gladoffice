@@ -481,7 +481,9 @@ register({
     // An unmapped kind would serialize as literal element text ("undefined")
     if (!TRANSITION_KINDS.includes(op.kind as (typeof TRANSITION_KINDS)[number])) {
       throw new GuidedError(
-        `op "setTransition" needs "kind": one of [${TRANSITION_KINDS.join(', ')}].`,
+        op.kind === undefined
+          ? `op "setTransition" needs "kind": one of [${TRANSITION_KINDS.join(', ')}].`
+          : `op "setTransition": unknown kind ${JSON.stringify(op.kind)}; one of [${TRANSITION_KINDS.join(', ')}].`,
       )
     }
   },

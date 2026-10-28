@@ -70,7 +70,12 @@ describe('gladoffice guide style', () => {
     const { dir, env } = setup()
     const missing = await run(['guide', 'style', 'swiss', '--json'], { cwd: dir, env })
     expect(missing.code).not.toBe(0)
-    expect(missing.json().message).toMatch(/no brief for the style swiss/)
+    expect(missing.json().message).toMatch(/no style "swiss"/)
+    // a misspelt id gets the closest ones the data knows
+    const typo = await run(['guide', 'style', 'woodcat', '--json'], { cwd: dir, env })
+    expect(typo.code).toBe(1)
+    expect(typo.json().detail.closest[0]).toBe('woodcut')
+    expect(typo.json().message).not.toMatch(/web build/)
     const none = await run(['guide', 'style', '--json'], { cwd: dir, env })
     expect(none.code).not.toBe(0)
     expect(none.json().message).toMatch(/needs a style id/)

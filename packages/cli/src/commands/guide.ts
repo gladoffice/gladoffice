@@ -23,6 +23,7 @@ import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../../../artboard/src/stylepicker/types'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
+import { closestStyles, styleIds } from '../formats/style-ids'
 
 const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text', 'music']
 
@@ -252,6 +253,17 @@ async function styleGuide(
       })
     } else text = await createBriefs(read)(style, locale)
   } catch (err) {
+    // the data is there but has no such style: name the closest ones
+    const known = data ? styleIds(data) : []
+    if (known.length && !known.includes(style)) {
+      const close = closestStyles(style, known)
+      throw new CliError(
+        EXIT.usage,
+        `no style "${style}" (${known.length} styles); closest: ${close.join(', ')}`,
+        { closest: close },
+        { reason: 'invalid_argument', suggestion: `use one of the ids in detail.closest, such as ${close[0]}` },
+      )
+    }
     throw new CliError(
       EXIT.file,
       `no ${label} for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
