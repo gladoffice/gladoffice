@@ -111,7 +111,7 @@ export async function runWithInline(
   }
 }
 
-export interface ImageBlock {
+interface ImageBlock {
   type: 'image'
   data: string
   mimeType: 'image/png'

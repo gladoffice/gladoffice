@@ -14,7 +14,7 @@ import type { TypedKey, TypedSchemas } from './op-schemas'
  * scratch file whose path is passed to the option, so an MCP client without a
  * filesystem can still send ops, specs and Markdown.
  */
-export type ParamKind =
+type ParamKind =
   | 'string'
   | 'boolean'
   | 'integer'
@@ -24,7 +24,7 @@ export type ParamKind =
   | 'inline-html'
   | 'inline-abc'
 
-export interface ParamSpec {
+interface ParamSpec {
   /** parameter name in the tool schema */
   key: string
   /** the command option it becomes (`--<option>`); absent when key and option match */
@@ -42,13 +42,13 @@ export interface ParamSpec {
   stem?: string
 }
 
-export interface PositionalSpec {
+interface PositionalSpec {
   key: string
   description: string
   optional?: boolean
 }
 
-export interface ToolSpec {
+interface ToolSpec {
   name: string
   command: string
   verb?: string
@@ -895,7 +895,7 @@ export interface InlineFile {
   stem?: string
 }
 
-export interface BuiltCall {
+interface BuiltCall {
   /** argv without the trailing inline-file paths; `inline[i]` is appended as `--<option> <path>` once written */
   argv: string[]
   inline: InlineFile[]

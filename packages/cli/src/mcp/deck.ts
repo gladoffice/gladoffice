@@ -30,7 +30,7 @@ const LAYOUTS = Object.entries(LAYOUT_VARIANTS)
  * stage it depends on exists, pages are written in outline order, and a page
  * that fails its check never replaces the file on disk.
  */
-export interface DeckTool {
+interface DeckTool {
   name: string
   description: string
   shape: ZodShape

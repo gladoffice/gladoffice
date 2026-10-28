@@ -14,7 +14,7 @@ import { CliError, EXIT, type ErrorHints } from '../result'
 export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
 
 /** Row/column ops move every address after them; the batch is read in post-shift coordinates. */
-export const SHIFTING_OPS = new Set(['insert_rows', 'delete_rows', 'insert_cols', 'delete_cols'])
+const SHIFTING_OPS = new Set(['insert_rows', 'delete_rows', 'insert_cols', 'delete_cols'])
 /** Ops the in-memory workbook replays to reproduce the gateway's structural pass. */
 export const REPLAYED_OPS = new Set([...SHIFTING_OPS, 'add_sheet', 'delete_sheet'])
 

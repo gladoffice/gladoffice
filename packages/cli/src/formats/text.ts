@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   applyTextOps,
-  parseUnifiedDiff,
   TEXT_GUIDE_INTRO,
   textOpCatalogBody,
   type TextFile,
@@ -19,7 +18,7 @@ import { CliError, EXIT } from '../result'
  * refused, never rewritten with replacement characters.
  */
 
-export { applyTextOps, parseUnifiedDiff, type TextFile }
+export { applyTextOps }
 
 const BOM = '﻿'
 

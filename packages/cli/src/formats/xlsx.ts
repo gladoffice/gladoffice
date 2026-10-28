@@ -215,13 +215,13 @@ async function withOpenWorkbook<T>(
   })
 }
 
-export interface SheetSummary {
+interface SheetSummary {
   name: string
   rows: number
   columns: number
 }
 
-export interface WorkbookSummary {
+interface WorkbookSummary {
   sheets: SheetSummary[]
   definedNames: number
   activeSheet: string | null
@@ -248,7 +248,7 @@ export async function convertLegacyWorkbook(
 const READ_ROW_CAP = 500
 const READ_COL_CAP = 100
 
-export interface SheetFeatures {
+interface SheetFeatures {
   frozen: { rows: number; columns: number } | null
   filter: string | null
   /** merged ranges that touch the read range */
@@ -274,7 +274,7 @@ export interface SheetFeatures {
   hiddenSheet: boolean
 }
 
-export interface CellFormat {
+interface CellFormat {
   bold?: true
   italic?: true
   underline?: true
@@ -293,7 +293,7 @@ export interface CellFormat {
   numberFormat?: string
 }
 
-export type FillEcho =
+type FillEcho =
   | { pattern: string; fg: StyleColorEcho; bg?: StyleColorEcho }
   | {
       gradient: {
@@ -309,7 +309,7 @@ export type FillEcho =
 
 const ERROR_VALUE = /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!|SPILL!|CALC!|GETTING_DATA)$/
 
-export interface ReadOptions {
+interface ReadOptions {
   sheet?: string
   range?: string
   formats?: boolean
@@ -321,13 +321,13 @@ export interface ReadOptions {
   stats?: boolean
 }
 
-export interface MatchedCell {
+interface MatchedCell {
   ref: string
   value: Scalar
   formula?: string
 }
 
-export interface SheetStats {
+interface SheetStats {
   sheets: { name: string; rows: number; columns: number }[]
   usedRange: string | null
   rows: number
@@ -343,7 +343,7 @@ export interface SheetStats {
   merges: number
 }
 
-export interface SheetRead {
+interface SheetRead {
   sheet: string
   range: string
   rows: Scalar[][]
@@ -370,7 +370,7 @@ export interface SheetRead {
 const MAX_ROWS = 1_048_576
 const MAX_COLUMNS = 16_384
 
-export function parseAddressChecked(
+function parseAddressChecked(
   address: string,
   what = 'cell',
 ): { row: number; column: number } {
@@ -819,7 +819,7 @@ const RANGE_CELL_CAP = 100_000
 /** Same ceiling as the app's Export as CSV (MAX_CSV_EXPORT_CHARS in apps/sheets/src/shared/ipc-channels.ts). */
 const MAX_CSV_CHARS = 64_000_000
 
-export interface SheetCsv {
+interface SheetCsv {
   sheet: string
   sheets: number
   rows: number
@@ -1163,7 +1163,7 @@ export function cellEditsFromInputs(inputs: CellInput[], defaultSheet: string): 
   })
 }
 
-export interface WriteOutcome {
+interface WriteOutcome {
   cells: number
   formulas: number
   /** false when the engine could not fill formula caches in the written workbook */

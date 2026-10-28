@@ -1,6 +1,6 @@
 import { PNG } from 'pngjs'
 
-export interface GridTile {
+interface GridTile {
   page: number
   x: number
   y: number
@@ -8,7 +8,7 @@ export interface GridTile {
   h: number
 }
 
-export interface GridSheet {
+interface GridSheet {
   png: Buffer
   width: number
   height: number

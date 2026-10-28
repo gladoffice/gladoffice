@@ -60,7 +60,7 @@ interface SheetXml {
   xml: string
 }
 
-export interface WorkbookCheck {
+interface WorkbookCheck {
   issues: IssueDraft[]
   sheets: string[]
 }

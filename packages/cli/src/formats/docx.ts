@@ -273,7 +273,7 @@ export function closeDocument(doc: OpenDocument): void {
   doc.editor.destroy()
 }
 
-export interface BlockSummary {
+interface BlockSummary {
   index: number
   type: string
   level?: number
@@ -382,7 +382,7 @@ export function blockRangeHtml(doc: OpenDocument, start: number, end: number): s
   return doc.mods.protocol.serializeRangeToHtml(doc.editor, start, end)
 }
 
-export interface ExportHtml {
+interface ExportHtml {
   html: string
   /** blocks the export could not carry, by kind */
   skipped: { images: number; fields: number }
@@ -392,7 +392,7 @@ export interface ExportHtml {
   notes: Array<{ kind: NoteKind; label: string; text: string }>
 }
 
-export interface ExportHtmlOptions {
+interface ExportHtmlOptions {
   /**
    * Reference marks: "html" writes linked superscripts, "markers" writes a plain
    * placeholder (noteMarker) that survives the HTML → Markdown step.
@@ -429,7 +429,7 @@ const roman = (n: number): string => {
 }
 
 /** The Markdown placeholder of a note label; letters and digits only, so no converter escapes it. */
-export const noteMarker = (label: string): string => `GLADNOTE${label}Z`
+const noteMarker = (label: string): string => `GLADNOTE${label}Z`
 
 /**
  * The whole document as HTML for a human-facing export. The AI protocol's
@@ -611,7 +611,7 @@ const SIDE_TOOLS = new Set([
   'read_notes',
 ])
 
-export interface ApplyOptions {
+interface ApplyOptions {
   ctx?: PathContext
   /** folder of the ops file, for relative image paths */
   baseDir?: string
@@ -886,7 +886,7 @@ function notesAccess(doc: OpenDocument): AiNotesAccess {
   }
 }
 
-export interface NoteSummary {
+interface NoteSummary {
   kind: NoteKind
   id: string
   /** display number by document order of the reference marks; absent when the text has no mark */
@@ -926,7 +926,7 @@ export function listNotes(doc: OpenDocument): NoteSummary[] {
   return [...summarize('footnote', doc.side.footnotes), ...summarize('endnote', doc.side.endnotes)]
 }
 
-export interface FieldSummary {
+interface FieldSummary {
   blockIndex: number
   /** field keyword: SEQ, REF, DATE, PAGE, TOC … */
   type: string
@@ -1053,7 +1053,7 @@ export function listFields(doc: OpenDocument): FieldSummary[] {
 const slotOf = (kind: 'header' | 'footer', view: HfView): HfSlot =>
   view === 'default' ? kind : `${kind}${view === 'first' ? 'First' : 'Even'}`
 
-export interface HeaderFooterState {
+interface HeaderFooterState {
   header: string
   footer: string
   headerFirst: string | null
@@ -1067,7 +1067,7 @@ export interface HeaderFooterState {
   watermark: WatermarkState
 }
 
-export type WatermarkState =
+type WatermarkState =
   | { kind: 'none'; text: null }
   | { kind: 'text'; text: string }
   | { kind: 'picture'; text: null; widthPt: number; heightPt: number; washout: boolean }
@@ -1264,7 +1264,7 @@ function docExtras(doc: OpenDocument): DocExtras {
   }
 }
 
-export interface StyleSummary {
+interface StyleSummary {
   styleId: string
   name: string
   type: 'paragraph' | 'character' | 'table'
@@ -1329,7 +1329,7 @@ export function listStyles(doc: OpenDocument): StyleSummary[] {
   return [...out.values()]
 }
 
-export interface CommentSummary extends CommentInfo {
+interface CommentSummary extends CommentInfo {
   blockIndex?: number
   anchorText?: string
 }
@@ -1344,7 +1344,7 @@ export function listComments(doc: OpenDocument): CommentSummary[] {
   })
 }
 
-export interface RevisionSummary {
+interface RevisionSummary {
   /** positional: r1 = first pending change in document order; renumbered after every edit */
   id: string
   type: 'insertion' | 'deletion' | 'formatting' | 'move'

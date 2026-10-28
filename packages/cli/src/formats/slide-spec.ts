@@ -41,7 +41,7 @@ import { loadPdfium } from './pdf'
  */
 const metrics = new HeuristicMetrics()
 
-export interface BuiltDeck {
+interface BuiltDeck {
   bytes: Uint8Array
   pages: number
   issues: DeckPageIssue[]
@@ -114,7 +114,7 @@ function inputIndexed<T extends { page: number }>(failures: T[], issues: DeckPag
 }
 
 /** The `*.json` page files of a spec directory in name order: one file is one slide; an outline kept in the same folder is not a page. */
-export function listPageFiles(dir: string): string[] {
+function listPageFiles(dir: string): string[] {
   return readdirSync(dir)
     .filter(
       (f) =>
@@ -131,7 +131,7 @@ export function listPageFiles(dir: string): string[] {
  * folder) and one level up: `deck/pages/01.json` finds `deck/outline.json` and
  * `deck/style.md`.
  */
-export interface StageFiles {
+interface StageFiles {
   outline?: string
   style?: string
 }
@@ -148,7 +148,7 @@ export function findStageFiles(dir: string, ctx: PathContext): StageFiles {
 }
 
 /** What the page is checked against; the command layer resolves the files, this layer reads them. */
-export interface StageContext {
+interface StageContext {
   outline?: { file: string; outline: DeckOutline }
   style?: { file: string; palette: Set<string> }
   /** guidance when a stage file is missing */
@@ -184,13 +184,13 @@ export function stageContext(
   return out
 }
 
-export interface StageFindings {
+interface StageFindings {
   outline: OutlineIssue[]
   offPalette: string[]
 }
 
 /** One parsed page against its outline entry and the style sheet's palette. */
-export function stageFindings(
+function stageFindings(
   raw: unknown,
   spec: PageSpec,
   page: number,
@@ -214,7 +214,7 @@ export function stageFindings(
   }
 }
 
-export interface BuiltDeckFromDir extends BuiltDeck {
+interface BuiltDeckFromDir extends BuiltDeck {
   files: string[]
   stage: StageContext
   /** outline findings (warnings only; errors abort the build) keyed by page file */
@@ -304,13 +304,13 @@ export function pageIndexOf(file: string): number {
   return listPageFiles(resolve(file, '..')).indexOf(resolve(file))
 }
 
-export function readOutline(path: string): DeckOutline {
+function readOutline(path: string): DeckOutline {
   const r = parseOutline(readFileSync(path, 'utf-8'))
   if (!r.ok) throw new CliError(EXIT.usage, `${path}: ${r.error}`, undefined, INVALID)
   return r.outline
 }
 
-export interface PageCheck {
+interface PageCheck {
   warnings: string[]
   imageFailures: string[]
   audit: string[]
@@ -442,7 +442,7 @@ export function deckAuditDetail(pages: DeckAuditPage[]) {
   }
 }
 
-export interface RasterizedPage {
+interface RasterizedPage {
   index: number
   png: Uint8Array
   width: number

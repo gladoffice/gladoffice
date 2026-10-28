@@ -39,7 +39,7 @@ const IN_APP_RESULT: [RegExp, string][] = [
 const INLINE_JSON = '\u0000json\u0000'
 const INLINE_TEXT = '\u0000text\u0000'
 
-export interface McpCall {
+interface McpCall {
   tool: string
   args: Record<string, unknown>
   /** flags the tool does not take */
@@ -123,7 +123,7 @@ export function commandToCall(command: string, tools: ResolvedTool[]): McpCall |
 }
 
 /** A tool call as the guides write it: `name {"key":"value"}`, inline JSON as `[…]`. */
-export function callText(call: McpCall): string {
+function callText(call: McpCall): string {
   if (!Object.keys(call.args).length) return call.tool
   const args = JSON.stringify(call.args)
     .split(JSON.stringify(INLINE_JSON))

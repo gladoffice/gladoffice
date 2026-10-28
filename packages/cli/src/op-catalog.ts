@@ -6,11 +6,10 @@ import {
   type JsonSchema,
   type OpCatalogBody,
   type OpEntry,
-  type OpGroupEntry,
 } from '../../platform/src/op-catalog'
 
 // The catalog types are shared with the in-app agent (packages/platform/src/op-catalog.ts).
-export type { GuideDomain, JsonSchema, OpEntry, OpGroupEntry }
+export type { GuideDomain, JsonSchema, OpEntry }
 
 export interface OpCatalog extends OpCatalogBody {
   fingerprint: string

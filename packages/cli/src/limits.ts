@@ -3,7 +3,7 @@
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { CliError, EXIT } from './result'
 
-export interface ZipDirectoryEntry {
+interface ZipDirectoryEntry {
   name: string
   compressed: number
   uncompressed: number
@@ -71,7 +71,7 @@ function u64(buf: Buffer, at: number): number {
   return Number(buf.readBigUInt64LE(at))
 }
 
-export interface ZipDirectory {
+interface ZipDirectory {
   /** entries the end record declares; `entries` is left empty when it is over `maxEntries` */
   count: number
   entries: ZipDirectoryEntry[]

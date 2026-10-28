@@ -146,7 +146,7 @@ import {
  * the adapter validates but cannot hold (links, filters, rules, visuals, tab
  * state) become the gateway's declarative payloads (xlsx-gateway-ops.ts).
  */
-export const ADAPTER_DSL_OPS = [
+const ADAPTER_DSL_OPS = [
   'set_cell',
   'set_formula',
   'set_range',
