@@ -366,7 +366,8 @@ export default {
   'None — ready to edit': 'Geen — direct te bewerken',
   'Opens as your own copy — the template stays untouched.':
     'Opent als je eigen kopie — het sjabloon blijft ongewijzigd.',
-  'See all {count}': 'Alle {count} bekijken',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    '{templates, plural, one {# sjabloon} other {Alle # sjablonen}} bekijken ({styles, plural, one {# stijl} other {# stijlen}})',
   'See all': 'Alles bekijken',
   Portrait: 'Staand',
   Landscape: 'Liggend',

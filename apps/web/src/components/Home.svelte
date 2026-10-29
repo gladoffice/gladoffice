@@ -15,7 +15,6 @@
   import type { OfficeFile } from '@gladoffice/platform'
   import {
     homeCategories,
-    editors,
     kindForFile,
     formatBytes,
     gladKind,
@@ -329,20 +328,11 @@
                 type={bubble.id}
                 formats={bubble.formats}
                 label={t(bubble.label, { formats: bubble.formats.join(' ') })}
-                actionLabel={bubble.id === 'opensAndSaves'
-                  ? t('formatsOpenLabel', { formats: bubble.formats.join(' ') })
-                  : t('formatsCreateLabel', {
-                      action: t(`action_${id}`),
-                      formats: bubble.formats.join(' '),
-                    })}
-                onAction={() => {
-                  if (bubble.id === 'opensAndSaves')
-                    void openFiles([
-                      ...bubble.formats,
-                      ...(editors[kind].aliases ?? []).map((ext) => `.${ext}`),
-                    ])
-                  else createNew(category)
-                }}
+                actionLabel={t(
+                  bubble.id === 'opensAndSaves' ? 'formatsOpenSaveLabel' : 'formatsCreateLabel',
+                  { action: t(`action_${id}`), formats: bubble.formats.join(' ') },
+                )}
+                onAction={() => createNew(category)}
                 active={workspace.active === 'home'}
               />
             {/each}

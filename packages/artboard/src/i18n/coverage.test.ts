@@ -53,7 +53,8 @@ function literals(): Set<string> {
   return out
 }
 
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+const placeholders = (s: string) =>
+  [...s.matchAll(/\{(\w+)(?:\}|, plural,)/g)].map((m) => m[1]).sort()
 
 const dicts = import.meta.glob<{ default: Record<string, string> }>('./locales/*.ts', {
   eager: true,

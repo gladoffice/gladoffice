@@ -6,7 +6,7 @@
  * Regenerates the summary, shelf and category files from templates/*.json, then
  * the picture library's records and browser index (build-library.mjs).
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
@@ -241,6 +241,12 @@ for (const fname of readdirSync(templatesDir)
 }
 
 writeCatalog(join(here, '..'), metas, search, buildLexicon(), names)
+// the counts Home's template strip names (docs/spec/shell.md, Home › Templates): every
+// template, and every style of the vocabulary the style picker offers
+writeFileSync(
+  join(here, '..', 'src', 'counts.json'),
+  `${JSON.stringify({ templates: metas.length, styles: readStyles().length }, null, 2)}\n`,
+)
 writeLookLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)
 // the picture library's records and its browser index (IMAGES.md §12)

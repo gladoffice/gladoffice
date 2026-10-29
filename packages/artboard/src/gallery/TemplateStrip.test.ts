@@ -24,6 +24,7 @@ beforeAll(() => {
 afterEach(cleanup)
 
 const { default: TemplateStrip } = await import('./TemplateStrip.svelte')
+const { setLang } = await import('../i18n')
 
 const meta = (id: string, category: string): TemplateMeta => ({
   id,
@@ -51,13 +52,47 @@ describe('TemplateStrip', () => {
       library,
       onPreview: vi.fn(),
       total: 9131,
+      styles: 1106,
       onSeeAll,
     })
-    const button = screen.getByRole('button', { name: 'See all 9131' })
+    const button = screen.getByRole('button', { name: 'See all 9,131 templates (1,106 styles)' })
     expect(button.textContent).not.toContain('→')
     expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     await fireEvent.click(button)
     expect(onSeeAll).toHaveBeenCalledOnce()
+  })
+
+  it("See all names the template and style counts in the language's number and plural forms", async () => {
+    const seeAll = (total: number, styles: number) => {
+      const { unmount } = render(TemplateStrip, {
+        title: 'Templates',
+        items,
+        library,
+        onPreview: vi.fn(),
+        total,
+        styles,
+        onSeeAll: vi.fn(),
+      })
+      const text = document.querySelector('[data-see-all]')!.textContent!.trim()
+      unmount()
+      return text
+    }
+    expect(seeAll(1, 1)).toBe('See all 1 template (1 style)')
+    expect(seeAll(10102, 1106)).toBe('See all 10,102 templates (1,106 styles)')
+    expect(seeAll(9131, undefined as never)).toBe('See all')
+    await setLang('ru')
+    try {
+      const russian = seeAll(10102, 1106)
+      expect(russian).toContain(new Intl.NumberFormat('ru').format(10102))
+      expect(russian).toContain(new Intl.NumberFormat('ru').format(1106))
+      expect(russian).not.toContain('See all')
+      // 22 and 25 take Russian's "few" and "many" forms
+      const words = (n: number) => seeAll(n, n).replace(/\d(?:[\d\s]*\d)?/g, '')
+      expect(words(22)).not.toBe(words(25))
+      expect(words(22)).toBe(words(10102))
+    } finally {
+      await setLang('en')
+    }
   })
 
   it('shows one row of equal-height cards', () => {

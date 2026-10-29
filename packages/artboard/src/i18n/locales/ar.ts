@@ -361,7 +361,8 @@ export default {
   'None — ready to edit': 'لا شيء — جاهز للتحرير',
   'Opens as your own copy — the template stays untouched.':
     'يُفتح كنسخة خاصة بك — ويبقى القالب دون تغيير.',
-  'See all {count}': 'عرض الكل ({count})',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'عرض الكل: {templates, plural, zero {# قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}} ({styles, plural, zero {# أنماط} one {نمط واحد} two {نمطان} few {# أنماط} many {# نمطًا} other {# نمط}})',
   'See all': 'عرض الكل',
   Portrait: 'عمودي',
   Landscape: 'أفقي',

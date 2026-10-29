@@ -563,7 +563,8 @@ export const en = {
   'None — ready to edit': 'None — ready to edit',
   'Opens as your own copy — the template stays untouched.':
     'Opens as your own copy — the template stays untouched.',
-  'See all {count}': 'See all {count}',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})',
   'See all': 'See all',
   Portrait: 'Portrait',
   Landscape: 'Landscape',

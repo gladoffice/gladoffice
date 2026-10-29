@@ -366,7 +366,8 @@ export default {
   'None — ready to edit': 'Brak — gotowe do edycji',
   'Opens as your own copy — the template stays untouched.':
     'Otwiera się jako Twoja własna kopia — szablon pozostaje nietknięty.',
-  'See all {count}': 'Zobacz wszystkie ({count})',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'Zobacz wszystkie: {templates, plural, one {# szablon} few {# szablony} many {# szablonów} other {# szablonu}} ({styles, plural, one {# styl} few {# style} many {# stylów} other {# stylu}})',
   'See all': 'Zobacz wszystkie',
   Portrait: 'Pionowa',
   Landscape: 'Pozioma',

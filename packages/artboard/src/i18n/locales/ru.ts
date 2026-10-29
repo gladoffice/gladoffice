@@ -365,7 +365,8 @@ export default {
   'None — ready to edit': 'Нет — готово к редактированию',
   'Opens as your own copy — the template stays untouched.':
     'Откроется как ваша собственная копия — шаблон останется нетронутым.',
-  'See all {count}': 'Показать все ({count})',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'Показать все: {templates, plural, one {# шаблон} few {# шаблона} many {# шаблонов} other {# шаблона}} ({styles, plural, one {# стиль} few {# стиля} many {# стилей} other {# стиля}})',
   'See all': 'Показать все',
   Portrait: 'Книжная',
   Landscape: 'Альбомная',

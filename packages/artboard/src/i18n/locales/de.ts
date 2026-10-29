@@ -364,7 +364,8 @@ export default {
   'None — ready to edit': 'Keine — sofort bearbeitbar',
   'Opens as your own copy — the template stays untouched.':
     'Wird als Ihre eigene Kopie geöffnet — die Vorlage bleibt unverändert.',
-  'See all {count}': 'Alle {count} anzeigen',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    '{templates, plural, one {# Vorlage} other {Alle # Vorlagen}} anzeigen ({styles, plural, one {# Stil} other {# Stile}})',
   'See all': 'Alle anzeigen',
   Portrait: 'Hochformat',
   Landscape: 'Querformat',

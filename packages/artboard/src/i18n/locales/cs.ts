@@ -363,7 +363,8 @@ export default {
   'None — ready to edit': 'Žádné — připraveno k úpravám',
   'Opens as your own copy — the template stays untouched.':
     'Otevře se jako vaše vlastní kopie — šablona zůstane nedotčená.',
-  'See all {count}': 'Zobrazit vše ({count})',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'Zobrazit vše: {templates, plural, one {# šablona} few {# šablony} many {# šablony} other {# šablon}} ({styles, plural, one {# styl} few {# styly} many {# stylu} other {# stylů}})',
   'See all': 'Zobrazit vše',
   Portrait: 'Na výšku',
   Landscape: 'Na šířku',

@@ -357,7 +357,8 @@ export default {
   'None — ready to edit': '无，可直接编辑',
   'Opens as your own copy — the template stays untouched.':
     '将以您自己的副本打开，模板本身不受影响。',
-  'See all {count}': '查看全部{count}个',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    '查看全部{templates, plural, other {#个模板}}（{styles, plural, other {#种风格}}）',
   'See all': '查看全部',
   Portrait: '竖版',
   Landscape: '横版',

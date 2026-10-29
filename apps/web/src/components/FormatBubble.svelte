@@ -27,17 +27,7 @@
   let button: HTMLButtonElement
   let open = $state(false)
   let touch = $state(false)
-  const hint = $derived(
-    t(
-      type === 'opensAndSaves'
-        ? touch
-          ? 'formatsOpenTapHint'
-          : 'formatsOpenClickHint'
-        : touch
-          ? 'formatsCreateTapHint'
-          : 'formatsCreateClickHint',
-    ),
-  )
+  const hint = $derived(t(touch ? 'formatsCreateTapHint' : 'formatsCreateClickHint'))
   let press: { id: number; x: number; y: number } | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let suppressClick = false

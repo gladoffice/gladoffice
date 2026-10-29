@@ -360,7 +360,8 @@ export default {
   'None — ready to edit': 'אין — מוכן לעריכה',
   'Opens as your own copy — the template stays untouched.':
     'נפתח כעותק משלך — התבנית נשארת ללא שינוי.',
-  'See all {count}': 'הצג את כל ה-{count}',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'הצג הכול: {templates, plural, one {# תבנית} two {# תבניות} other {# תבניות}} ({styles, plural, one {# סגנון} two {# סגנונות} other {# סגנונות}})',
   'See all': 'הצג הכול',
   Portrait: 'לאורך',
   Landscape: 'לרוחב',
