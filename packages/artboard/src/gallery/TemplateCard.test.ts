@@ -68,6 +68,23 @@ describe('TemplateCard', () => {
     expect(onPreview).toHaveBeenCalledWith(expect.objectContaining({ pageCount: 7 }))
   })
 
+  // docs/spec/template-semantics.md, Creation time: ordering only, never shown
+  it('the card never shows the creation time', async () => {
+    const created = '2026-10-08T14:03:22Z'
+    const dated = { ...meta, created, author: 'Opus 4.8 xhigh', pageCount: 3 } as TemplateMeta
+    const library: TemplateLibrary = {
+      index: [dated],
+      loadCategory: async () => [dated],
+      categoryLabel: () => 'Poster',
+      load: vi.fn(async () => ({ ...template, created })),
+    }
+    const { container } = render(TemplateCard, { meta: dated, library, onPreview: vi.fn() })
+    await waitFor(() => expect(container.querySelector('[data-card-caption]')).toBeTruthy())
+    const html = container.innerHTML
+    expect(html).not.toContain(created)
+    expect(html).not.toMatch(/2026|14:03|Oct/)
+  })
+
   it('caption facets follow the host selection and omit single-page information', async () => {
     const { rerender } = renderCard({ author: 'Opus 4.8 xhigh', pageCount: 1 })
     const line = () => screen.getByTestId('template-card').querySelector('[data-card-meta]')!

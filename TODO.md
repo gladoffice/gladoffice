@@ -33,6 +33,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
+- [ ] Template creation times (owner, 2026-10-29): every template has `created` (ISO 8601 UTC to the second, right after `id`, never shown), backfilled from the first commit that added each file; the Template library lists templates newest first. In-flight template branches whose templates predate the field (feat/codex-d and the other pool branches) run `bun run --filter @gladoffice/templates created` before merging into next — spec: docs/spec/template-semantics.md#creation-time — branch: feat/template-created
 
 ### Waiting on the owner
 

@@ -81,6 +81,23 @@ describe('TemplateLinkPreview', () => {
     expect(onOpen).toHaveBeenCalledTimes(2)
   })
 
+  // docs/spec/template-semantics.md, Creation time: ordering only, never shown
+  it('the template page never shows the creation time', async () => {
+    const created = '2026-10-08T14:03:22Z'
+    const dated = { ...template, created, author: 'Opus 4.8 xhigh' }
+    const library: TemplateLibrary = {
+      index: [dated],
+      loadCategory: async () => [dated],
+      load: vi.fn(async () => dated),
+    }
+    render(TemplateLinkPreview, { meta: dated, library, onOpen: vi.fn(), onClose: vi.fn() })
+    const use = screen.getByRole('button', { name: 'Use this template' })
+    await waitFor(() => expect(use.hasAttribute('disabled')).toBe(false))
+    const html = document.body.innerHTML
+    expect(html).not.toContain(created)
+    expect(html).not.toMatch(/2026|14:03|Oct/)
+  })
+
   it('a template that fails to load can still be opened, to say it could not open', async () => {
     const missing = { ...meta, id: 'poster-missing' }
     const library: TemplateLibrary = {

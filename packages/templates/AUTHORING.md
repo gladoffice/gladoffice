@@ -11,6 +11,12 @@ validator prints `✓ … templates valid` for it.
 - Slug: lowercase `a-z0-9-`, starts with its category prefix (`poster-`, `flyer-`, `calendar-`,
   `story-` for social-story, `youtube-` for youtube-thumbnail, otherwise the category id).
 - Never run `scripts/build-index.mjs` and never edit `src/index.json` — the orchestrator does that once at the end.
+- Set `"created"` right after `"id"`: the moment the file was first written, ISO 8601 UTC to the
+  second (`"2026-10-29T14:03:22Z"`; template-semantics.md, Creation time). It never changes
+  afterwards: a rewrite, a fix, a relayout or a rebuild keeps it. The Template library lists
+  templates newest first by it; it is never shown to anyone. A file written without it gets
+  one from `bun run --filter @gladoffice/templates created` (the first commit that added the
+  file, or the current time if it is not committed yet).
 - Set `"author"` to the model authoring the file and its reasoning effort, placed right after
   `"category"`. Every template ships with an author string; the validator and catalog tests
   require it, and the gallery's model filter lists the strings as they are, so keep one format:
@@ -28,6 +34,7 @@ validator prints `✓ … templates valid` for it.
 ```jsonc
 {
   "id": "poster-example-slug",          // = filename
+  "created": "2026-10-29T14:03:22Z",     // first written, UTC to the second; never changed
   "name": "Premium English Name",        // >= 3 chars, distinctive, title-case
   "category": "poster",                  // one of the canonical ids in src/categories.ts
   "tags": ["poster", "…7-10 english tags…"],   // >= 3 required; include style, colors, mood, use
