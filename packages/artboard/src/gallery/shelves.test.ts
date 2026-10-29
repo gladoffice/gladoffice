@@ -27,20 +27,77 @@ describe('pickShelf', () => {
     m('d', { lang: 'en', images: 3 }),
     m('e', { category: 'poster', lang: 'zh', images: 1 }),
   ]
-  it('puts curated ids first, skipping missing or wrong-category ones', () => {
+  it('counts curated ids as featured, skipping missing or wrong-category ones', () => {
     const out = pickShelf(index, {
       category: 'presentation',
       count: 3,
-      locale: 'zh',
-      curated: ['d', 'gone', 'e'],
+      locale: 'en',
+      curated: ['a', 'gone', 'e'],
     })
-    expect(out.map((x) => x.id)[0]).toBe('d')
+    // a, English with empty frames, is featured: ahead of English artwork
+    expect(out.map((x) => x.id)).toEqual(['a', 'd', 'b'])
     expect(out.map((x) => x.id)).not.toContain('e')
   })
-  it('prefers the visitor language with artwork, then language without empty frames, then artwork', () => {
+  it('prefers the visitor language with artwork, then any language with artwork, then the rest', () => {
+    // c and a (empty frames) are both "everything else", in id-hash order: a before c
     expect(
       pickShelf(index, { category: 'presentation', count: 4, locale: 'zh' }).map((x) => x.id),
-    ).toEqual(['b', 'd', 'c', 'a'])
+    ).toEqual(['b', 'd', 'a', 'c'])
+  })
+  it("pools take tiers in order: featured, artwork, ready to edit; new before old; the visitor's language before any", () => {
+    const old = { author: 'Opus 4.8 max O' }
+    const tiers = [
+      m('t01', { lang: 'zh', photos: 3 }),
+      m('t02', { lang: 'zh', images: 1 }),
+      m('t03', { lang: 'zh' }),
+      m('t04', { lang: 'zh', photos: 3, ...old }),
+      m('t05', { lang: 'zh', images: 1, ...old }),
+      m('t06', { lang: 'zh', ...old }),
+      m('t07', { lang: 'en', photos: 3 }),
+      m('t08', { lang: 'und', images: 1 }),
+      m('t09', { lang: 'fr' }),
+      m('t10', { lang: 'en', photos: 3, ...old }),
+      m('t11', { lang: 'ja', images: 1, ...old }),
+      m('t12', { lang: 'en', ...old }),
+      m('t13', { lang: 'zh', photos: 3 }),
+      m('t14', { lang: 'en', photos: 1, author: 'GPT 6 Astra max' }),
+    ]
+    const curated = ['t01', 't04', 't07', 't10']
+    const out = pickShelf([...tiers].reverse(), {
+      category: 'presentation',
+      count: 20,
+      locale: 'zh-TW',
+      curated,
+    }).map((x) => x.id)
+    expect(out.slice(0, 12)).toEqual(tiers.slice(0, 12).map((t) => t.id))
+    expect(out.slice(12).sort()).toEqual(['t13', 't14'])
+    // the pool stops at its size, from the top tier down
+    expect(
+      pickShelf(tiers, { category: 'presentation', count: 3, locale: 'zh', curated }).map(
+        (x) => x.id,
+      ),
+    ).toEqual(['t01', 't02', 't03'])
+  })
+  it('within a tier the order follows the id hash, the same on every build', () => {
+    // FNV-1a 32-bit of the id, smallest first; 'a' hashes to 0xe40c292c (the reference vector)
+    const fnv = (id: string) => {
+      let h = 0x811c9dc5
+      for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193) >>> 0
+      return h
+    }
+    expect(fnv('a')).toBe(0xe40c292c)
+    const ids = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']
+    const list = ids.map((id) => m(id, { images: 1 }))
+    const want = [...ids].sort((x, y) => fnv(x) - fnv(y))
+    expect(want).toEqual(['p6', 'p5', 'p4', 'p3', 'p2', 'p1'])
+    for (const order of [
+      list,
+      [...list].reverse(),
+      [list[3]!, list[0]!, list[5]!, list[1]!, list[4]!, list[2]!],
+    ])
+      expect(
+        pickShelf(order, { category: 'presentation', count: 6, locale: 'en' }).map((x) => x.id),
+      ).toEqual(want)
   })
   it('never repeats, never exceeds count, and fills from any language', () => {
     const out = pickShelf(index, { category: 'presentation', count: 10, locale: 'sv' })

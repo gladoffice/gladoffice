@@ -141,7 +141,7 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
     // loads category files.
     if (!SHELF_CATEGORIES.includes(category)) continue
     for (const lang of SHELF_LANGS)
-      for (const meta of shelfPool([...index].sort(byId), lang, SHELF_POOL, curated)) {
+      for (const meta of shelfPool(index, lang, SHELF_POOL, curated)) {
         if (!shelf.has(meta.id)) shelf.set(meta.id, new Set())
         shelf.get(meta.id).add(lang)
       }

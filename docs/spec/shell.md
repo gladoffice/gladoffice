@@ -492,16 +492,27 @@ sizes, Any style and Clear bring every template back`.
     app, Social post, Poster, Flyer, Resume, Invitation, Infographic, Business card, Social
     story, Certificate), in that order: presentation, website and mobile app first (owner
     decision, 2026-10-22). The card changes once a day: each
-    category and interface language has a rotation of up to 10 templates, its pool,
+    category and interface language has a rotation of up to 15 templates, its pool,
     and the strip shows the pool entry for the visitor's local calendar date. Everyone
     with the same date and language sees the same strip, and it stays the same through
     the day, across reloads, offline and under the service worker; a page open across
-    midnight keeps its cards until it is loaded again. A pool lists the hand-picked
-    templates of that category (`packages/templates/src/featured.json`, empty since 2026-10-29 by the owner's choice: no template is featured for good) first, then the
-    usual preference: the visitor's language with artwork, the visitor's language ready
-    to edit (no empty photo frames), any language with artwork, ready to edit, anything
-    (Traditional Chinese uses the Chinese pool). Hand-picked templates take their turn
-    in the rotation like the others rather than being shown every day. The day number
+    midnight keeps its cards until it is loaded again. A pool is filled from thirteen
+    tiers in order until it holds 15 (owner decision, 2026-10-29), for the interface
+    language L (Traditional Chinese uses the Chinese pool): (1) L, featured, new;
+    (2) L, with artwork, new; (3) L, ready to edit (no empty photo frames), new; (4–6) the
+    same three for L, old; (7–9) the same three for any language, new; (10–12) the same
+    three for any language, old; (13) everything else. Featured templates are the
+    hand-picked ones in `packages/templates/src/featured.json` (all lists empty since
+    2026-10-29 by the owner's choice: no template is featured for good; the list keys are
+    not trusted, a featured template counts for its own category). With artwork means at
+    least one picture; old means an author ending in ` O`, a template made before
+    2026-10-08 (`packages/templates/AUTHORING.md`). A template sits in the first tier it
+    qualifies for, so it appears once; any language includes L's own leftovers and
+    templates without a detected language. Within a tier the order is fixed and
+    pseudo-random: by the FNV-1a 32-bit hash of the template id, ties by id, so the same
+    catalogue always gives the same pools, whatever order the templates are listed in.
+    Featured templates take their turn in the rotation like the others rather than
+    being shown every day. The day number
     is the count of days from 1970-01-01 to the local date; the category at position
     `i` of the strip shows pool entry `(day + i) mod pool size`, so neighbouring
     categories are one step apart in their rotations and do not all turn to the same
@@ -513,7 +524,11 @@ sizes, Any style and Clear bring every template back`.
 picks`, `the next day moves each category to its next candidate`, `the rotation keeps
 the visitor's language first`, `neighbouring categories are a step apart in their
 rotations`, `hand-picked templates join the rotation`, `the local calendar date sets
-the day` (`packages/artboard/src/gallery/shelves.test.ts`), `the Home strip starts with
+the day`, `pools take tiers in order: featured, artwork, ready to edit; new before old;
+the visitor's language before any`, `within a tier the order follows the id hash, the same
+on every build` (`packages/artboard/src/gallery/shelves.test.ts`), `a pool holds 15
+templates`, `the catalogue build and the shell pick the same pools`
+(`packages/templates/src/shelf-core.test.ts`), `the Home strip starts with
 presentation, website and mobile app` (`packages/templates/src/shelf-order.test.ts`), `Home shelf candidates give
 every UI language the rotation of the full catalogue`, `Home shelf candidates carry only
 what a card needs` (`packages/templates/src/catalog.test.ts`). The strip is its own
