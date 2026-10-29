@@ -175,6 +175,24 @@ describe('the gallery filters', () => {
     },
   )
 
+  // docs/spec/shell.md, Home › Templates: newest first is the catalogue's order
+  it('the gallery keeps the catalogue order with the interface language first', async () => {
+    const order = [
+      ['zeta', 'fr'],
+      ['alpha', 'en'],
+      ['mid', 'und'],
+      ['beta', 'fr'],
+      ['omega', 'en'],
+    ].map(([id, lang]) => ({ ...meta(id!, [], []), lang }))
+    const ids = () => screen.getAllByTestId('card').map((card) => card.textContent!.trim())
+    render(TemplateGallery, {
+      library: { index: order, loadCategory: async () => [...order].reverse(), load: vi.fn() },
+      onPreview: vi.fn(),
+    })
+    // My language first: English, then no language, then the others, each in catalogue order
+    await waitFor(() => expect(ids()).toEqual(['alpha', 'omega', 'mid', 'zeta', 'beta']))
+  })
+
   it('the Looks filter keeps templates with any chosen look, with counts that follow the other filters', async () => {
     await renderGallery()
     const button = screen.getByRole('button', { name: 'Looks' })

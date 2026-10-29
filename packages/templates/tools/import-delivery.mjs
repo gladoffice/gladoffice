@@ -37,6 +37,7 @@ import { serializeExclusions } from '../scripts/picture-records.mjs'
 import { navStateProblems } from '../scripts/validate-rules.mjs'
 import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
 import { completePaletteText } from './delivery/jobs-core.mjs'
+import { carryCreated } from './lib/created.mjs'
 import { fileURLToPath } from 'node:url'
 import {
   DELIVER_JSON,
@@ -113,6 +114,7 @@ const STEPS = [
     'new templates, pictures, sources, translations, manifest/remakes entries; no overwrite',
   ],
   ['relayout', 'relaid templates: overwrite or three-way merge per page; conflicts reported'],
+  ['dates', 'creation times: a relaid template keeps ours, a new one is dated now'],
   ['author', 'old author spellings to <model> <effort>'],
   ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
   ['ids', 'element ids unique within each page (later repeats renamed <id>-2 …)'],
@@ -620,6 +622,25 @@ const steps = {
       }
     }
     return `${relaidIds(state).length} relaid template(s): ${counts.overwritten} overwritten, ${counts.merged} merged per page, ${counts.same} already Dot's; ${state.relayoutConflicts.length} conflict(s), not written`
+  },
+
+  dates(state) {
+    // template-semantics.md, Creation time: set once, when the file is first written
+    const now = new Date()
+    let kept = 0
+    let dated = 0
+    for (const id of processedIds(state)) {
+      const path = templatePath(id)
+      const text = readFileSync(path, 'utf8')
+      const backup = state.backups[`${T_PREFIX}${id}.json`]
+      const previous = backup && existsSync(backup) ? readFileSync(backup, 'utf8') : null
+      const out = carryCreated(text, previous, now)
+      if (out === text) continue
+      writeFileSync(path, out)
+      if (previous && JSON.parse(previous).created) kept++
+      else dated++
+    }
+    return `${kept} relaid template(s) kept their creation time, ${dated} dated now`
   },
 
   async author(state) {

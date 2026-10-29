@@ -99,6 +99,54 @@ status bar above its header without changing content or layout`, `keeps unrelate
 status badges and reserved templates untouched`, `dry run leaves the template on
 disk unchanged and write fixes the rendered order`.
 
+## Creation time
+
+Owner decisions, 2026-10-29: every template has a creation time, and the Template library
+lists templates newest first. The time is internal metadata for ordering only.
+
+- **Field `created`** (top level, required), directly after `id`: the moment the file was
+  first written, ISO 8601 UTC to the second (`"2026-10-29T14:03:22Z"`). The validator
+  rejects a missing or malformed one (another form, fractions of a second, an offset, a
+  date that does not exist). It is set once, when the file is first written: by its author
+  (AUTHORING.md, File & identity), by the delivery import (`tools/import-delivery.mjs`, step
+  `created`) and by the TheGallery build (`tools/gallery/gallery.mjs`). Nothing changes it
+  afterwards: rewrites keep it, a template a delivery relays out or replaces keeps the time
+  of the file it replaces, and `gallery.mjs build --force` keeps the old file's.
+- **Backfill.** `bun run --filter @gladoffice/templates created`
+  (`tools/backfill-created.mjs`) fills the field where it is missing: the author time of the
+  earliest commit that added the file, following renames (one `git log` pass over the
+  history, a few seconds); a file not committed yet gets the current time. It never changes
+  an existing value, so a second run changes nothing, and it adds one line after `id`,
+  keeping every other byte. The first backfill (2026-10-29) dated each template by the
+  commit that brought it in, so a batch committed together shares one time. **An in-flight
+  template branch whose templates predate the field** (a pool that does not write it) runs
+  the backfill before it is merged into `next`.
+- **Order.** The catalogue build (`scripts/build-index.mjs`) writes `src/index.json` and the
+  category files newest first, ties by file name ascending; the gallery's own orders sit on
+  it (shell.md, Home › Templates), and so do the other lists in catalogue order (the agent
+  host's `templates` without a query, the CLI's `design search` without one, ties between
+  equally relevant search results). Home's strip pools do not follow it: within each
+  preference tier they pick by file name, as before (`scripts/shelf-core.mjs`), so a new
+  batch does not take over Home, and `src/shelf.json` lists its cards by file name.
+- **Never shown** (owner decision, 2026-10-29). No page shows the creation time: not the
+  template page (`/#/templates/<id>`), cards, captions, previews, the gallery, Home or
+  exported help. The catalogue metadata the browser loads (`index.json`, `catalog/*.json`,
+  `shelf.json`) leaves it out; the order is all it needs. A document made from a template
+  does not take it (`docFromTemplate`; the document's own `createdAt` is its own).
+
+Acceptance: `the validator requires created in ISO 8601 UTC to the second`, `the backfill
+dates a file by the first commit that added it, through renames`, `the backfill dates an
+uncommitted file now and never changes an existing created`, `the backfill adds one line
+after id and keeps every other byte`, `an import keeps the created time of the template it
+replaces and dates a new one now` (`packages/templates/src/created.test.ts`); `the
+catalogue lists templates newest first, ties by file name`, `the catalogue metadata carries
+no creation time`, `Home's pools pick by file name, not by creation time`
+(`packages/templates/src/catalog.test.ts`); `the gallery keeps the catalogue order with the
+interface language first` (`packages/artboard/src/gallery/filters.test.ts`); `the card never
+shows the creation time` (`packages/artboard/src/gallery/TemplateCard.test.ts`); `the
+template page never shows the creation time`
+(`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
+
 ## Styles and looks
 
 A template has two lists of ids (owner decision, 2026-10-20): `styles`, the styles of the

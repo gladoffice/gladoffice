@@ -220,6 +220,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     }
     const template = {
       id: 'poster-device-font',
+      created: '2026-10-08T14:03:22Z',
       name: 'Device font',
       category: 'poster',
       tags: ['a', 'b', 'c'],
@@ -263,6 +264,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
   it('template styles come from the picker vocabulary, looks from the look vocabulary', () => {
     const template = {
       id: 'poster-styles',
+      created: '2026-10-08T14:03:22Z',
       name: 'Styles',
       category: 'poster',
       tags: ['a', 'b', 'c'],
@@ -306,6 +308,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
   it('template occasions come from the occasion vocabulary', () => {
     const template = {
       id: 'poster-occasions',
+      created: '2026-10-08T14:03:22Z',
       name: 'Occasions',
       category: 'poster',
       tags: ['a', 'b', 'c'],

@@ -69,6 +69,50 @@ describe('category catalogue', () => {
       ).toEqual(['category', 'id'])
   })
 
+  // docs/spec/template-semantics.md, Creation time
+  it('the catalogue lists templates newest first, ties by file name', () => {
+    const dir = new URL('../templates/', import.meta.url)
+    const created = new Map(
+      readdirSync(dir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => {
+          // the time is right after the id, near the top of the file
+          const head = readFileSync(new URL(f, dir), 'utf8').slice(0, 4096)
+          return [f.replace(/\.json$/, ''), /"created":\s*"([^"]+)"/.exec(head)?.[1] ?? '']
+        }),
+    )
+    const expected = [...created.keys()].sort((a, b) =>
+      created.get(a)! !== created.get(b)!
+        ? created.get(a)! < created.get(b)!
+          ? 1
+          : -1
+        : a < b
+          ? -1
+          : 1,
+    )
+    const summary = (json('./index.json') as { id: string }[]).map((m) => m.id)
+    expect(summary).toEqual(expected)
+    // each category file keeps the same order
+    for (const category of new Set((json('./index.json') as { category: string }[]).map((m) => m.category))) {
+      const ids = (json(`./catalog/${category}.json`) as { id: string }[]).map((m) => m.id)
+      const rank = new Map(summary.map((id, i) => [id, i]))
+      expect(ids, category).toEqual([...ids].sort((a, b) => rank.get(a)! - rank.get(b)!))
+    }
+  })
+
+  it('the catalogue metadata carries no creation time', () => {
+    const files = ['./index.json', './shelf.json']
+    for (const file of readdirSync(new URL('./catalog/', import.meta.url)))
+      files.push(`./catalog/${file}`)
+    for (const file of files) expect(read(file).toString(), file).not.toMatch(/"created"/)
+  })
+
+  it("Home's pools pick by file name, not by creation time", () => {
+    // the rotation test below compares the pools with the catalogue in file-name order
+    const ids = (json('./shelf.json') as { id: string }[]).map((m) => m.id)
+    expect(ids).toEqual([...ids].sort())
+  })
+
   it("search data does not repeat a template's own tags", () => {
     const summary = json('./index.json') as { id: string; category: string }[]
     for (const category of new Set(summary.map((m) => m.category))) {

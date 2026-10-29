@@ -48,7 +48,8 @@ export const SHELF_LANGS = [
 ]
 
 /**
- * One category's pool for an interface language: hand-picked ids first, then the
+ * One category's pool for an interface language, from `index` in file-name order (the
+ * catalogue build passes it so; template-semantics.md, Creation time): hand-picked ids first, then the
  * visitor's language with artwork, the visitor's language ready to edit, any language
  * with artwork, ready to edit, anything. The same order as `pickShelf`
  * (packages/artboard/src/gallery/shelves.ts); the catalogue test checks they agree.

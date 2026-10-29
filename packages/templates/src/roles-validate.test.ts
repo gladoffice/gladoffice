@@ -47,6 +47,7 @@ const group = (id: string, children: unknown[], extra: Record<string, unknown> =
 
 const template = (category: string, page: Record<string, unknown>, elements: unknown[]) => ({
   id: `${category}-roles`,
+  created: '2026-10-08T14:03:22Z',
   name: 'Roles',
   category,
   tags: ['a', 'b', 'c'],

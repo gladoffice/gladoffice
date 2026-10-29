@@ -337,7 +337,14 @@ language's number and plural forms` (`packages/artboard/src/gallery/TemplateStri
 template and style counts` (`apps/web/tests/components/template-shelf.test.ts`).
   "See all" opens the gallery, which has search, category, size,
   colour, model, Style and Looks filters; it has no language or photo filter, and templates
-  in the interface language come first. The gallery adds cards in pages of 48 as it scrolls, and a card
+  in the interface language come first. Without a query the gallery lists templates newest
+  first (owner decision, 2026-10-29): the catalogue's order, by each template's `created`
+  time, ties by file name (template-semantics.md, Creation time); "My language first" moves
+  the interface language's templates ahead without changing the order within each group,
+  and a query orders by relevance. The creation time is never shown. Acceptance: `the
+  gallery keeps the catalogue order with the interface language first`
+  (`packages/artboard/src/gallery/filters.test.ts`), `the catalogue lists templates newest
+  first, ties by file name` (`packages/templates/src/catalog.test.ts`). The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
   Preview widths come from resize observations, without forcing a layout for each
