@@ -452,7 +452,7 @@ sizes, Any style and Clear bring every template back`.
     with the same date and language sees the same strip, and it stays the same through
     the day, across reloads, offline and under the service worker; a page open across
     midnight keeps its cards until it is loaded again. A pool lists the hand-picked
-    templates of that category (`packages/templates/src/featured.json`) first, then the
+    templates of that category (`packages/templates/src/featured.json`, empty since 2026-10-29 by the owner's choice: no template is featured for good) first, then the
     usual preference: the visitor's language with artwork, the visitor's language ready
     to edit (no empty photo frames), any language with artwork, ready to edit, anything
     (Traditional Chinese uses the Chinese pool). Hand-picked templates take their turn
