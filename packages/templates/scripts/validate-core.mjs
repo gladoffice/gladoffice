@@ -89,9 +89,14 @@ export const AUTHOR_NO_EFFORT = new Set([])
  * The one author format (AUTHORING.md, File & identity): `<model> <effort>`, words separated
  * by single spaces, no commas, semicolons, brackets or hyphens; GPT models as
  * `GPT <version> <Name>` (`GPT 6 Astra xhigh`, `GPT 6.1 Sol max`). Returns why `author` breaks
- * it, or null. An `unknown` effort passes here; scripts/validate.mjs warns about it.
+ * it, or null. An `unknown` effort passes here; scripts/validate.mjs warns about it. A template
+ * made before the move ends with ` O` (AUTHOR_OLD_BEFORE).
  */
+/** templates made before this time (the move into this project) end their author with ` O` */
+export const AUTHOR_OLD_BEFORE = '2026-10-08T18:42:00Z'
+
 export function authorProblem(author) {
+  if (author.endsWith(' O')) author = author.slice(0, -2)
   if (/[,;()[\]{}\-_]/.test(author) || /\s{2,}|^\s|\s$/.test(author))
     return 'use "<model> <effort>" with single spaces and no punctuation, e.g. "GPT 6 Astra xhigh"'
   if (/^gpt\b/i.test(author) && !/^GPT \d+(\.\d+)? [A-Z][a-z]+ /.test(`${author} `))
@@ -122,6 +127,14 @@ export function validateTemplate(t, fname, cat, notes = []) {
   else if (t.author !== undefined) {
     const problem = authorProblem(t.author)
     if (problem) errors.push(`author "${t.author}": ${problem}`)
+    else if (
+      !created &&
+      typeof t.created === 'string' &&
+      t.created < AUTHOR_OLD_BEFORE !== t.author.endsWith(' O')
+    )
+      errors.push(
+        `author "${t.author}": the old mark " O" belongs exactly on templates created before ${AUTHOR_OLD_BEFORE}`,
+      )
   }
   if (!Array.isArray(t.tags) || t.tags.length < 3) errors.push('at least 3 tags required')
   errors.push(...gallerySourceProblems(t))

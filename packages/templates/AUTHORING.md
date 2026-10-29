@@ -28,6 +28,12 @@ validator prints `✓ … templates valid` for it.
     without an effort setting is listed in `AUTHOR_NO_EFFORT` (`scripts/validate-core.mjs`) and
     written alone.
   - Only the authoring model: no notes such as "copy reviewed by …" or "(configured)".
+  - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
+    `2026-10-08T18:42:00Z`, when the Artboard templates moved into this project) end
+    with ` O` (old, original: made without the design rules of TASTE.md):
+    `Opus 4.8 max O`. Later templates never do (owner decision, 2026-10-29). The validator
+    checks both directions. Acceptance (`src/author-format.test.ts`): `accepts the old mark
+after the effort`, `requires the old mark exactly on templates made before the move`.
 
 ## Top-level schema
 
