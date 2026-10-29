@@ -4266,9 +4266,17 @@ effect is the grid's step, 2.2); to carry a wide group across the page, scrub `p
 the scroll module), under the 14,336 budget; the link runtime is outside it, in a page only
 when it needs it.
 
+**A link that repeats its group's link** (owner decision, 2026-10-29). Most links inside
+linked elements (1,347 of 1,451 in 398 templates) go where the element around them goes: a
+button group and its label linked to the same page. The export drops such an inner link (the
+same page and element, or the same web address), so the element around it is an ordinary
+`<a>`: middle and Ctrl/⌘ clicks open it in a new tab and its address can be copied. Only an
+inner link to another place keeps the `role="link"` fallback above; links a user nests on
+purpose are theirs.
+
 Acceptance (`export/html/html.test.ts`, `export/html/links.test.ts`,
 `animation/scroll.test.ts`, `animation/scroll-dom.test.ts`): `a link inside a linked group
-is the only anchor; the group links by keyboard and click`, `a group around a link follows
+is the only anchor; the group links by keyboard and click`, `an inner link to where its group goes is dropped and the group is the anchor`, `a group around a link follows
 its own link on a click outside it and on Enter`, `only pages with a link around links
 carry it`, `a scrubbed draw-on hides its line and draws it by its length on the page`, `the
 scroll module draws the stroke of a step that moves only its parts`, `a scroll value near

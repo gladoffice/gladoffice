@@ -157,6 +157,55 @@ describe('renderPageMarkup', () => {
     expect(group.contains(box.querySelector('[data-el-id="title"]'))).toBe(true)
   })
 
+  it('an inner link to where its group goes is dropped and the group is the anchor (docs/spec/motion.md, 9.21)', () => {
+    const d = doc()
+    const button = {
+      ...createShape({ id: 'button', x: 100, y: 100, width: 200, height: 60 }),
+      type: 'group',
+      link: { page: d.pages[1].id },
+      children: [
+        createText({
+          id: 'label',
+          x: 0,
+          y: 0,
+          width: 200,
+          height: 60,
+          text: 'About',
+          link: { page: d.pages[1].id },
+        }),
+      ],
+    } as unknown as GroupElement
+    const site = {
+      ...createShape({ id: 'site', x: 100, y: 300, width: 200, height: 60 }),
+      type: 'group',
+      link: { url: 'https://example.com' },
+      children: [
+        createText({
+          id: 'site-label',
+          x: 0,
+          y: 0,
+          width: 200,
+          height: 60,
+          text: 'Site',
+          link: { url: 'https://example.com' },
+        }),
+      ],
+    } as unknown as GroupElement
+    d.pages[0].elements = [button, site]
+    const html = renderPageMarkup(d, 0, (id) => (id === d.pages[1].id ? 'about.html' : null))
+    const box = document.createElement('div')
+    box.innerHTML = html
+    expect(box.querySelectorAll('a a')).toHaveLength(0)
+    expect(box.querySelector('[data-href]')).toBeNull()
+    const outer = box.querySelector<HTMLElement>('[data-el-id="button"]')!
+    expect(outer.tagName).toBe('A')
+    expect(outer.getAttribute('href')).toBe('about.html')
+    expect(outer.querySelector('[data-el-id="label"]')?.tagName).toBe('DIV')
+    const ext = box.querySelector<HTMLElement>('[data-el-id="site"]')!
+    expect(ext.tagName).toBe('A')
+    expect(ext.getAttribute('target')).toBe('_blank')
+  })
+
   it('elements carry their layer name and a stable class for whoever rebuilds the page', () => {
     const d = doc()
     d.pages[0].elements = [

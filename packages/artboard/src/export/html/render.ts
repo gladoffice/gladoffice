@@ -126,6 +126,17 @@ export function renderPageMarkup(
     const id = node.getAttribute('data-el-id') ?? ''
     if (targets.has(id) && byId.has(id)) node.id = anchorId(id)
   }
+  // a link that repeats the link around it (a button group and its label to the same page)
+  // is dropped, so the element around it is an ordinary anchor (docs/spec/motion.md, 9.21)
+  const LINK_ATTRS = ['data-link-page', 'data-link-url', 'data-link-element']
+  const sameLink = (a: Element, b: Element) =>
+    LINK_ATTRS.every((k) => a.getAttribute(k) === b.getAttribute(k))
+  for (const el of Array.from(
+    tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
+  )) {
+    const outer = el.parentElement?.closest('[data-link-page],[data-link-url]')
+    if (outer && sameLink(el, outer)) for (const k of LINK_ATTRS) el.removeAttribute(k)
+  }
   // innermost first: a link inside a linked element (a card's own button) stays the anchor,
   // and the element around it links without being one (docs/spec/motion.md, 9.21)
   for (const el of Array.from(
