@@ -152,7 +152,7 @@ async function controlledShell(page: Page) {
 }
 
 async function newWebsite(page: Page) {
-  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  await page.getByRole('link', { name: 'New Website', exact: true }).click()
   return editor(page, 'design')
 }
 

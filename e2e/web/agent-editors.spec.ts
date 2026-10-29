@@ -135,7 +135,7 @@ test('the dock describes, restyles and fills a design, then undoes it', async ({
     text('Your poster is ready.'),
   ])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  await page.getByRole('link', { name: 'New Design', exact: true }).click()
   const frame = await editor(page, 'design')
   await openDock(page)
   await send(page, 'Describe a launch poster in blue, for Ada.')
@@ -157,7 +157,7 @@ test('the dock edits a Slides placeholder and undoes it', async ({ page }) => {
     text('Title set.'),
   ])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')
   await openDock(page)
   await send(page, 'Title this deck "Quarterly review".')
@@ -178,7 +178,7 @@ test('two editor tabs keep separate agent sessions', async ({ page }) => {
   await expect(transcript(page)).toContainText('Answer about the text file.')
 
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  await page.getByRole('link', { name: 'New Design', exact: true }).click()
   await editor(page, 'design')
   await expect(dock(page)).toBeVisible()
   await expect(dock(page)).not.toContainText('not available in this editor')

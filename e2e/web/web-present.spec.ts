@@ -14,7 +14,7 @@ async function designReady(page: Page) {
 
 /** a new website, made from the first template the editor's Templates panel finds */
 async function fromTemplate(page: Page, query: string, category?: RegExp) {
-  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  await page.getByRole('link', { name: 'New Website', exact: true }).click()
   const frame = await designReady(page)
   const search = frame.getByPlaceholder('Search templates')
   await expect(async () => {

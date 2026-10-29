@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('New PDF opens a blank page that saves as a PDF', async ({ page }, testInfo) => {
-  await page.getByRole('button', { name: 'New PDF', exact: true }).click()
+  await page.getByRole('link', { name: 'New PDF', exact: true }).click()
   const frame = await editor(page, 'pdf')
   await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled PDF')

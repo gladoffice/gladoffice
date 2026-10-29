@@ -53,6 +53,72 @@ describe('TemplateLinkPreview', () => {
     }
   })
 
+  it('the size, author and tags link to the gallery filtered by them', async () => {
+    const card: Template = {
+      ...template,
+      width: 525,
+      height: 300,
+      author: 'GPT 6 Astra xhigh',
+      tags: ['business-card', 'true crime'],
+    }
+    const onOpen = vi.fn()
+    render(TemplateLinkPreview, {
+      meta: card,
+      library: { index: [card], loadCategory: async () => [card], load: async () => card },
+      onOpen,
+      onClose: vi.fn(),
+    })
+    const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
+    expect(href('525 × 300 px')).toBe('#/templates?size=525x300')
+    expect(href('GPT 6 Astra xhigh')).toBe('#/templates?model=GPT+6+Astra+xhigh')
+    expect(href('business-card')).toBe('#/templates?tag=business-card')
+    expect(href('true crime')).toBe('#/templates?tag=true+crime')
+    for (const name of ['525 × 300 px', 'GPT 6 Astra xhigh', 'true crime'])
+      expect(screen.getByRole('link', { name }).className).toMatch(/cursor-pointer/)
+    // Enter on a link follows it: it is not Use this template
+    const tag = screen.getByRole('link', { name: 'true crime' })
+    tag.focus()
+    await fireEvent.keyDown(tag, { key: 'Enter' })
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  it("the preview names the template's styles as gallery links, with the author at the end", async () => {
+    const { testPickerService } = await import('../stylepicker/test-picker')
+    const styled: Template = { ...template, author: 'Opus 5.5 xhigh', styles: ['woodcut'] }
+    render(TemplateLinkPreview, {
+      meta: styled,
+      library: { index: [styled], loadCategory: async () => [styled], load: async () => styled },
+      stylePicker: testPickerService(),
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+    })
+    const style = await screen.findByRole('link', { name: 'Woodcut' })
+    expect(style.getAttribute('href')).toBe('#/templates?style=woodcut')
+    expect(style.className).toMatch(/cursor-pointer/)
+    const row = style.closest('[data-style-row]')!
+    expect(row.className).toMatch(/justify-between/)
+    const author = screen.getByRole('link', { name: 'Opus 5.5 xhigh' })
+    // the style at the start, Made with at the end of the same row
+    expect(row.contains(author)).toBe(true)
+    expect(row.lastElementChild!.contains(author)).toBe(true)
+    expect(row.firstElementChild!.contains(style)).toBe(true)
+  })
+
+  it('a template without a style shows no style, and Made with stays at the end', () => {
+    const plain: Template = { ...template, author: 'Opus 5.5 xhigh' }
+    render(TemplateLinkPreview, {
+      meta: plain,
+      library: { index: [plain], loadCategory: async () => [plain], load: async () => plain },
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+    })
+    const row = document.querySelector('[data-style-row]')!
+    expect(row.querySelector('[data-styles]')).toBeNull()
+    expect(
+      row.lastElementChild!.contains(screen.getByRole('link', { name: 'Opus 5.5 xhigh' })),
+    ).toBe(true)
+  })
+
   it('Use this template opens once on a double click, and again after the host is done', async () => {
     const library: TemplateLibrary = {
       index: [meta],

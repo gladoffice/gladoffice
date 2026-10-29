@@ -20,10 +20,13 @@
     gladKind,
     tileKind,
     readHashRoute,
+    galleryRoute,
+    templateRoute,
   } from '../file-kind'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
-  import { newRoute } from '../new-links'
+  import { newCardRoute, newRoute } from '../new-links'
   import { templateCounts } from '../template-counts'
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
@@ -192,7 +195,7 @@
           : id === 'recent' || id === 'templates'
             ? `[data-home-section="${id}"] button`
             : `.create-card.${id}`
-      document.querySelector<HTMLButtonElement>(target)?.focus({ preventScroll: true })
+      document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true })
     })
   }
   function openHidden(id: HomeItem): void {
@@ -215,6 +218,16 @@
     layout.sections = [layout.sections[1], layout.sections[0]]
     writeHomeLayout(layout)
   }
+  /** a link's plain click stays in the app; a modified one is the browser's (a new tab) */
+  function follow(event: MouseEvent, action: () => void): void {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    action()
+  }
+  /** the gallery a card's template count leads to */
+  const libraryRoute = (id: HomeCard) =>
+    galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
+
   async function moveCard(id: HomeCard, direction: -1 | 1): Promise<void> {
     const other = visibleCards[visibleCards.indexOf(id) + direction]
     const index = layout.cards.indexOf(id)
@@ -284,32 +297,33 @@
         {@const { id, kind } = category}
         <div class="create-slot">
           <div class="create-surface">
-            <button
+            <a
               class="create-card {id}"
+              href={newCardRoute(id)}
               data-kind={id}
               aria-label={t(`action_${id}`)}
-              onclick={() => createNew(category)}
+              onclick={(event) => follow(event, () => createNew(category))}
               onpointerenter={() => prefetchEditor(kind, true)}
               onfocus={() => prefetchEditor(kind, true)}
               ><span class="card-heading"
                 ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
                   >{t(`label_${id}`)}</span
                 ></span
-              ><span class="card-description">{t(`description_${id}`)}</span></button
+              ><span class="card-description">{t(`description_${id}`)}</span></a
             >
             {#if id === 'slides' || id === 'design' || id === 'web'}
-              <button
-                type="button"
+              <a
                 class="card-templates {id}"
+                href={libraryRoute(id)}
                 title={t('openTemplateLibrary')}
-                onclick={() =>
-                  (ui.templateLink = {
-                    category:
-                      id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined,
-                  })}
+                onclick={(event) =>
+                  follow(
+                    event,
+                    () => (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
+                  )}
                 >{counts[id] !== undefined
                   ? t('templateCount', { n: number.format(counts[id]) })
-                  : t('templateGallery')}</button
+                  : t('templateGallery')}</a
               >
             {:else if id === 'music'}
               <button

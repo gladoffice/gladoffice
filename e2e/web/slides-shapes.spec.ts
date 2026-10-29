@@ -7,7 +7,7 @@ import { editor, fallbackFileApis, insertSlideShape } from './helpers'
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
 })
 
 const canvas = '[data-artboard-page]:not([data-page-thumb] *)'

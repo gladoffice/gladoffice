@@ -55,7 +55,7 @@ describe('TemplateStrip', () => {
       styles: 1106,
       onSeeAll,
     })
-    const button = screen.getByRole('button', { name: 'See all 9,131 templates (1,106 styles)' })
+    const button = screen.getByRole('link', { name: 'See all 9,131 templates (1,106 styles)' })
     expect(button.textContent).not.toContain('→')
     expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     await fireEvent.click(button)
@@ -119,8 +119,43 @@ describe('TemplateStrip', () => {
       chips: ['flyer', 'resume'],
       onCategory,
     })
-    await fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
+    await fireEvent.click(screen.getByRole('link', { name: 'Resume' }))
     expect(onCategory).toHaveBeenCalledWith('resume')
+  })
+
+  it("See all and the category chips are links to the gallery's addresses", () => {
+    const onSeeAll = vi.fn()
+    const onCategory = vi.fn()
+    render(TemplateStrip, {
+      title: 'Templates',
+      items,
+      library,
+      onPreview: vi.fn(),
+      onSeeAll,
+      chips: ['flyer', 'resume'],
+      onCategory,
+    })
+    const seeAll = screen.getByRole('link', { name: 'See all' })
+    expect(seeAll.getAttribute('href')).toBe('#/templates')
+    const chips = ['Flyer', 'Resume'].map((name) => screen.getByRole('link', { name }))
+    expect(chips.map((chip) => chip.getAttribute('href'))).toEqual([
+      '#/templates?category=flyer',
+      '#/templates?category=resume',
+    ])
+    expect(screen.getAllByTestId('template-card').map((card) => card.getAttribute('href'))).toEqual(
+      items.map((meta) => `#/templates/${meta.id}`),
+    )
+    // a modified click is the browser's (a new tab); a plain one stays in the page
+    for (const link of [seeAll, chips[1]!]) {
+      const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+      link.dispatchEvent(ctrl)
+      expect(ctrl.defaultPrevented).toBe(false)
+      const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
+      link.dispatchEvent(plain)
+      expect(plain.defaultPrevented).toBe(true)
+    }
+    expect(onSeeAll).toHaveBeenCalledOnce()
+    expect(onCategory).toHaveBeenCalledExactlyOnceWith('resume')
   })
 
   it('the scroll arrows follow the cards, not only the row’s size', async () => {

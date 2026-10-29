@@ -40,7 +40,12 @@ async function exportSite(
   doc: ArtboardDocument,
   outputPath: (name: string) => string,
 ): Promise<string> {
-  await dropFile(page, 'Night.glad', Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+  await dropFile(
+    page,
+    'Night.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
@@ -77,7 +82,16 @@ test('an exported website follows the system scheme and its toggle switches and 
   doc.kind = 'site'
   doc.pages[0]!.background = '#ffffff'
   doc.pages[0]!.elements = [
-    createText({ id: 'title', text: 'Night Market', color: '#111111', x: 80, y: 80, width: 800, height: 80, fontSize: 64 }),
+    createText({
+      id: 'title',
+      text: 'Night Market',
+      color: '#111111',
+      x: 80,
+      y: 80,
+      width: 800,
+      height: 80,
+      fontSize: 64,
+    }),
   ]
   doc.colorScheme = SCHEME
   const dir = await exportSite(page, doc, testInfo.outputPath.bind(testInfo))
@@ -97,7 +111,11 @@ test('an exported website follows the system scheme and its toggle switches and 
   // a dark system: the dark set
   await site.emulateMedia({ colorScheme: 'dark' })
   await site.goto(url)
-  expect(await colours()).toEqual({ body: 'rgb(16, 20, 24)', title: 'rgb(238, 238, 238)', theme: null })
+  expect(await colours()).toEqual({
+    body: 'rgb(16, 20, 24)',
+    title: 'rgb(238, 238, 238)',
+    theme: null,
+  })
   // a light system: the light set
   await site.emulateMedia({ colorScheme: 'light' })
   expect(await colours()).toMatchObject({ body: 'rgb(255, 255, 255)', title: 'rgb(17, 17, 17)' })
@@ -106,13 +124,25 @@ test('an exported website follows the system scheme and its toggle switches and 
   const toggle = site.getByRole('button', { name: 'Switch between light and dark' })
   await expect(toggle).toBeVisible()
   await toggle.click()
-  expect(await colours()).toEqual({ body: 'rgb(16, 20, 24)', title: 'rgb(238, 238, 238)', theme: 'dark' })
+  expect(await colours()).toEqual({
+    body: 'rgb(16, 20, 24)',
+    title: 'rgb(238, 238, 238)',
+    theme: 'dark',
+  })
   await site.reload()
-  expect(await colours()).toEqual({ body: 'rgb(16, 20, 24)', title: 'rgb(238, 238, 238)', theme: 'dark' })
+  expect(await colours()).toEqual({
+    body: 'rgb(16, 20, 24)',
+    title: 'rgb(238, 238, 238)',
+    theme: 'dark',
+  })
   // a light choice wins over a dark system
   await site.emulateMedia({ colorScheme: 'dark' })
   await toggle.click()
-  expect(await colours()).toEqual({ body: 'rgb(255, 255, 255)', title: 'rgb(17, 17, 17)', theme: 'light' })
+  expect(await colours()).toEqual({
+    body: 'rgb(255, 255, 255)',
+    title: 'rgb(17, 17, 17)',
+    theme: 'light',
+  })
 })
 
 test("an exported website's page texture switches with the scheme", async ({
@@ -136,7 +166,16 @@ test("an exported website's page texture switches with the scheme", async ({
     base: '#ffffff',
   })
   doc.pages[0]!.elements = [
-    createText({ id: 'title', text: 'Paper Room', color: '#111111', x: 80, y: 80, width: 800, height: 80, fontSize: 64 }),
+    createText({
+      id: 'title',
+      text: 'Paper Room',
+      color: '#111111',
+      x: 80,
+      y: 80,
+      width: 800,
+      height: 80,
+      fontSize: 64,
+    }),
   ]
   doc.colorScheme = SCHEME
   const light = doc.pages[0]!.backgroundImage!.src

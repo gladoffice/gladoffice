@@ -37,7 +37,7 @@ for (const [platform, open, saveAs] of [
     for (const item of [...created, { kind: 'pdf' as const, action: '' }]) {
       await page.getByRole('button', { name: 'GladOffice home' }).click()
       if (item.kind === 'pdf') await openFile(page, pdf)
-      else await page.getByRole('button', { name: item.action, exact: true }).click()
+      else await page.getByRole('link', { name: item.action, exact: true }).click()
       const frame = await editor(page, item.kind)
       // The trigger is a filled button in the editor's accent, never see-through.
       const trigger = frame.locator('.gladoffice-file-menu-trigger')
@@ -61,7 +61,7 @@ for (const [platform, open, saveAs] of [
 test('File > Open asks for a file from inside an editor', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await page.getByRole('link', { name: 'New Text', exact: true }).click()
   const frame = await editor(page, 'code')
   const chooser = page.waitForEvent('filechooser')
   await frame.locator('.gladoffice-file-menu-trigger').click()

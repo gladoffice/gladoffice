@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('the sound menu previews a sound and the show has a mute toggle', async ({ page }) => {
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')
   await page.keyboard.press('Escape')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()

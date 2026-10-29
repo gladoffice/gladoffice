@@ -14,7 +14,7 @@ const SHOTS = process.env.GLADOFFICE_SHOTS
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
 })
 
 async function exportAs(page: Page, frame: ReturnType<Page['frameLocator']>, format: string) {

@@ -142,7 +142,7 @@ const placeholderNote = (source: string | null) =>
 
 async function newSheet(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await opened(page, 'sheets')
   await controlLoads(page, frame)
   return frame

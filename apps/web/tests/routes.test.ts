@@ -7,25 +7,33 @@ import {
   galleryRoute,
   readHashRoute,
   showcaseRoute,
-  templateLinkRoute,
   templateRoute,
 } from '../src/file-kind'
+import { galleryHref, templateHref } from '../../../packages/artboard/src/gallery/galleryUrl'
 
 it('template routes name a template or the gallery', () => {
   const route = (hash: string) => templateRoute(readHashRoute(hash))
   expect(route('#/templates/accra-vinyl-listening-astra150')).toEqual({
     id: 'accra-vinyl-listening-astra150',
   })
-  expect(route('#/templates')).toEqual({})
-  expect(route('#/templates/')).toEqual({})
+  expect(route('#/templates')).toEqual({ params: '' })
+  expect(route('#/templates/')).toEqual({ params: '' })
   expect(route('#/templates/a%20b')).toEqual({ id: 'a b' })
-  expect(route('#/templates?category=poster')).toEqual({ category: 'poster' })
-  expect(route(galleryRoute('social-post'))).toEqual({ category: 'social-post' })
-  expect(route(galleryRoute())).toEqual({})
+  // the gallery's filters, which the gallery reads (galleryUrl.ts)
+  expect(route('#/templates?category=poster')).toEqual({ params: 'category=poster' })
+  // each parameter decodes on its own: an encoded & stays in its value
+  expect(route('#/templates?tag=a%26b&size=525x300')).toEqual({
+    params: 'tag=a%26b&size=525x300',
+  })
+  expect(route(galleryRoute('social-post'))).toEqual({ params: 'category=social-post' })
+  expect(route(galleryRoute())).toEqual({ params: '' })
+  // Home's gallery links are the gallery's own addresses
+  expect(galleryRoute('social-post')).toBe(galleryHref({ category: 'social-post' }))
+  expect(galleryRoute()).toBe(galleryHref())
   // a preview's address, which Copy link gives too
-  expect(templateLinkRoute('a b')).toBe('#/templates/a%20b')
-  expect(route(templateLinkRoute('a b'))).toEqual({ id: 'a b' })
-  expect(route('#/templates?other=1')).toEqual({})
+  expect(templateHref('a b')).toBe('#/templates/a%20b')
+  expect(route(templateHref('a b'))).toEqual({ id: 'a b' })
+  expect(route('#/templates?other=1')).toEqual({ params: 'other=1' })
   // tabs and Home are not template routes
   expect(route('#/home')).toBeUndefined()
   expect(route('#/2f6c1d0e-tab')).toBeUndefined()

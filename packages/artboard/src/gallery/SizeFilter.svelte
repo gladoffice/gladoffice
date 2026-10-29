@@ -21,6 +21,7 @@
   let open = $state(false)
   const radio = $props.id()
   const chosen = $derived(options.find((o) => o.value === value))
+  const label = (option: SizeOption) => (option.raw ? option.label : t(option.label))
   const tiers = $derived([
     { id: 'all', heading: '', list: options.filter((o) => o.tier === 'all') },
     {
@@ -33,7 +34,7 @@
 </script>
 
 <FilterPopover
-  label={chosen && value !== ALL_SIZES ? t(chosen.label) : t('All sizes')}
+  label={chosen && value !== ALL_SIZES ? label(chosen) : t('All sizes')}
   active={value !== ALL_SIZES}
   bind:open
   name="size"
@@ -66,7 +67,7 @@
             }}
             class="accent-brand-600"
           />
-          <span class="min-w-0 flex-1 truncate">{t(option.label)}</span>
+          <span class="min-w-0 flex-1 truncate">{label(option)}</span>
           <span class="text-xs text-ink-400 tabular-nums">{option.count}</span>
         </label>
       {/each}

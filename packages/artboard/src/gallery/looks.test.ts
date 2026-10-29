@@ -2,7 +2,7 @@
 // The gallery's Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery filters).
 import { describe, expect, it } from 'vitest'
 import type { TemplateMeta } from '../types'
-import { countIds, lookChoices, withLooks, withStyle } from './looks'
+import { countIds, lookChoices, withLooks, withStyle, withTag } from './looks'
 
 const meta = (id: string, styles?: string[], looks?: string[]) =>
   ({
@@ -62,5 +62,19 @@ describe('gallery filters', () => {
     ])
     // a look without a name in the file is not offered
     expect(lookChoices(new Map([['nameless', 3]]), names, 'en')).toEqual([])
+  })
+
+  it('the tag filter keeps templates with the tag in any of their languages', () => {
+    const tagged = [
+      { ...meta('own'), tags: ['Noir', 'blue'] },
+      { ...meta('translated'), tags: ['schwarz'] },
+      { ...meta('other'), tags: ['red'] },
+    ]
+    const translated = { translated: ['noir', '黑色电影'], other: ['rouge'] }
+    expect(withTag(tagged, 'noir', translated).map((m) => m.id)).toEqual(['own', 'translated'])
+    expect(withTag(tagged, '黑色电影', translated).map((m) => m.id)).toEqual(['translated'])
+    // until the translated tags are in, the own ones
+    expect(withTag(tagged, 'NOIR').map((m) => m.id)).toEqual(['own'])
+    expect(withTag(tagged, undefined)).toBe(tagged)
   })
 })

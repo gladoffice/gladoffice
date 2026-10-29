@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 async function galleryPicker(page: Page) {
   // every category: the most styles with templates
   await page
-    .getByRole('button', { name: /^See all / })
+    .getByRole('link', { name: /^See all / })
     .first()
     .click()
   const gallery = page.getByRole('dialog', { name: 'Template library' })

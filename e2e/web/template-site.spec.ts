@@ -58,7 +58,7 @@ async function designReady(page: Page) {
 async function openFromGallery(page: Page, category: string, index = 0) {
   await page
     .locator('.templates-section')
-    .getByRole('button', { name: category, exact: true })
+    .getByRole('link', { name: category, exact: true })
     .click()
   await useTemplate(
     page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').nth(index),
@@ -184,7 +184,7 @@ test('pictures of a further picture site come from that site', async ({ page, re
   await page.goto('/')
   await page
     .locator('.templates-section')
-    .getByRole('button', { name: 'Presentation', exact: true })
+    .getByRole('link', { name: 'Presentation', exact: true })
     .click()
   const gallery = page.getByRole('dialog', { name: 'Template library' })
   await gallery.getByPlaceholder('Search by name, tag or style').fill(title)
@@ -220,7 +220,7 @@ test('the gallery style picker loads thumbnails, full-size pictures and guide pi
   // A direct image request can succeed even when the worker-controlled picker fails.
   await serviceWorkerInControl(page)
   await page
-    .getByRole('button', { name: /^See all / })
+    .getByRole('link', { name: /^See all / })
     .first()
     .click()
   const gallery = page.getByRole('dialog', { name: 'Template library' })
@@ -272,7 +272,7 @@ test('gallery previews and opened templates load their pictures from the picture
   await page.goto('/')
   await page
     .locator('.templates-section')
-    .getByRole('button', { name: 'Website', exact: true })
+    .getByRole('link', { name: 'Website', exact: true })
     .click()
   // gallery previews show pictures straight from the picture site
   const previews = page
@@ -366,7 +366,7 @@ test.describe('without the service worker', () => {
     await page.goto('/')
     await page
       .locator('.templates-section')
-      .getByRole('button', { name: 'Presentation', exact: true })
+      .getByRole('link', { name: 'Presentation', exact: true })
       .click()
     await useTemplate(
       page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').first(),

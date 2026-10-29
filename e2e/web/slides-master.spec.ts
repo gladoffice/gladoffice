@@ -8,7 +8,7 @@ const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
 })
 
 test('slide master view edits a layout and the slides follow', async ({ page }) => {

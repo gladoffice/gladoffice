@@ -95,7 +95,7 @@ const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your m
 const transcript = (page: Page) => dock(page).getByRole('log', { name: 'Conversation' })
 
 async function newDoc(page: Page) {
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   return editor(page, 'docs')
 }
 async function openDock(page: Page) {
@@ -454,7 +454,7 @@ test('a citation in a Docs answer selects the cited paragraph; Copy reply copies
 test('a Sheets ribbon AI Check opens the dock and sends its trusted prompt', async ({ page }) => {
   const requests = await mockProvider(page, [text('No problems found.')])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await frame.locator('body').evaluate(() =>
     (
@@ -493,7 +493,7 @@ test('the dock merges attached spreadsheets into the open workbook', async ({ pa
     text('Merged both files.'),
   ])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await page.locator('#agent-dock-button').click()
   await expect(dock(page)).toBeVisible()

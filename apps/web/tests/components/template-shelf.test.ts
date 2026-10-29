@@ -68,9 +68,9 @@ it('the Home template strip waits for its interface language before showing labe
 
   dictionaries.fr.release()
   const french = await textIn('fr', 'Presentation')
-  await vi.waitFor(() => expect(within(target).getByRole('button', { name: french })).toBeTruthy())
+  await vi.waitFor(() => expect(within(target).getByRole('link', { name: french })).toBeTruthy())
   expect(target.querySelector('.templates-placeholder')).toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Presentation' })).toBeNull()
+  expect(within(target).queryByRole('link', { name: 'Presentation' })).toBeNull()
   expect(target.querySelector('[data-strip-row]')?.children.length).toBeGreaterThan(0)
 
   await setLanguage('de')
@@ -79,13 +79,13 @@ it('the Home template strip waits for its interface language before showing labe
   placeholder()
   dictionaries.de.release()
   const german = await textIn('de', 'Presentation')
-  await vi.waitFor(() => expect(within(target).getByRole('button', { name: german })).toBeTruthy())
-  expect(within(target).queryByRole('button', { name: french })).toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Presentation' })).toBeNull()
+  await vi.waitFor(() => expect(within(target).getByRole('link', { name: german })).toBeTruthy())
+  expect(within(target).queryByRole('link', { name: french })).toBeNull()
+  expect(within(target).queryByRole('link', { name: 'Presentation' })).toBeNull()
 
   await setLanguage('en')
   await vi.waitFor(() =>
-    expect(within(target).getByRole('button', { name: 'Presentation' })).toBeTruthy(),
+    expect(within(target).getByRole('link', { name: 'Presentation' })).toBeTruthy(),
   )
 })
 
@@ -105,7 +105,7 @@ it('Home category chips follow catalogue counts while recommendation cards keep 
   const counts = (category: string) =>
     templateLibrary.index.filter((m) => m.category === category).length
   const expected = [...SHELF_CATEGORIES].sort((a, b) => counts(b) - counts(a))
-  const chips = [...target.querySelectorAll('.artboard-scroll button')]
+  const chips = [...target.querySelectorAll('.artboard-scroll:not([data-strip-row]) > a')]
   expect(chips.map((chip) => chip.textContent?.trim())).toEqual(
     expected.map((id) => templateLibrary.categoryLabel!(id)),
   )
@@ -134,4 +134,33 @@ it("Home's strip names the catalogue build's template and style counts", async (
   expect(target.querySelector('[data-see-all]')?.textContent?.trim()).toBe(
     `See all ${CATALOGUE_COUNTS.templates.toLocaleString('en')} templates (${CATALOGUE_COUNTS.styles.toLocaleString('en')} styles)`,
   )
+})
+
+it("each Home category chip is a link to its category's address", async () => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(TemplateShelf, { target })
+  await vi.waitFor(() => expect(target.querySelector('[data-strip-row]')).toBeTruthy())
+  const chips = [
+    ...target.querySelectorAll<HTMLAnchorElement>('.artboard-scroll:not([data-strip-row]) > a'),
+  ]
+  expect(chips).toHaveLength(SHELF_CATEGORIES.length)
+  for (const chip of chips) {
+    const id = SHELF_CATEGORIES.find(
+      (c) => templateLibrary.categoryLabel!(c) === chip.textContent?.trim(),
+    )
+    expect(chip.getAttribute('href')).toBe(`#/templates?category=${id}`)
+    expect(chip.className).toMatch(/cursor-pointer/)
+  }
+  expect(target.querySelector('[data-see-all]')?.getAttribute('href')).toBe('#/templates')
+  const cards = [...target.querySelectorAll('[data-strip-row] [data-testid="template-card"]')]
+  for (const card of cards) expect(card.getAttribute('href')).toMatch(/^#\/templates\/[^/]+$/)
 })

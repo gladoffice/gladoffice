@@ -4,16 +4,19 @@
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
   import { nearView } from '@gladoffice/ui/in-view'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
   import { cachedTemplate, fetchTemplate, templateLang } from './templateCache'
   import { DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
+  import { templateHref } from './galleryUrl'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
-   * render of page 1. The whole card is one control: a click (or Enter, or Space) calls
-   * `onPreview`, and the host shows the template's preview, where it can be used.
+   * render of page 1. The whole card is one link to the template's address: a plain click
+   * (or Enter, or Space) calls `onPreview`, and the host shows the template's preview, where
+   * it can be used; a modified click is the browser's (a new tab on that address).
    */
   let {
     meta,
@@ -90,7 +93,7 @@
 </script>
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
-  <div
+  <a
     {@attach nearView(
       (n) => {
         near = n
@@ -98,12 +101,17 @@
       },
       { rootMargin: '300px' },
     )}
-    role="button"
-    tabindex="0"
+    href={templateHref(meta.id)}
     aria-label={loc.name}
     aria-haspopup="dialog"
-    onclick={() => onPreview(meta)}
+    onclick={(e) => {
+      if (!plainClick(e)) return
+      e.preventDefault()
+      onPreview(meta)
+    }}
     onkeydown={(e) => {
+      // Ctrl+Enter and the like are the browser's
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
         e.stopPropagation()
@@ -162,5 +170,5 @@
           >{/each}
       </div>
     </div>
-  </div>
+  </a>
 </div>

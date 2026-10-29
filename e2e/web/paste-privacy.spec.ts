@@ -242,7 +242,7 @@ test("pasting into a document's text field requests nothing from another origin"
 
 async function newSheet(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await controlLoads(page, frame)
   const grid = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
@@ -305,7 +305,7 @@ test("pasting HTML into a sheet's text box requests nothing from another origin"
 
 test('pasting HTML into a slide requests nothing from another origin', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')
   await controlLoads(page, frame)
   await copyHtml(page, remoteHtml(remote), 'Before after', true)

@@ -55,9 +55,9 @@ export interface TemplateView {
 
 // No language filter (templates show in the reader's language, which ranks first
 // through the language facet's default) and no photo filter, as in the Slides panel. The
-// gallery's size, Style and Looks filters are its own (sizes.ts, looks.ts).
+// gallery's size, model, Style and Looks filters are its own (sizes.ts, models.ts, looks.ts).
 export const DEFAULT_TEMPLATE_VIEW: TemplateView = {
-  filters: ['color', 'author'],
+  filters: ['color'],
   badges: ['author', 'pages'],
 }
 
@@ -104,6 +104,9 @@ const COLOR_FAMILIES: {
     test: (c) => luminance(c) > 0.9 && chroma(c) < 0.12,
   },
 ]
+
+/** the colour families' ids, which gallery addresses name (galleryUrl.ts) */
+export const COLOR_IDS = COLOR_FAMILIES.map((family) => family.id)
 
 export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
   language: {
@@ -154,23 +157,9 @@ export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
       minOptions: 1,
     },
   },
+  // the gallery's model filter is its own (models.ts); the author is a caption item
   author: {
     id: 'author',
-    filter: {
-      label: 'Made with',
-      control: 'select',
-      any: 'all',
-      options: (index) => [
-        { value: 'all', label: 'Made with: any model' },
-        // most recent model names sort first
-        ...[...new Set(index.map((meta) => meta.author).filter((a): a is string => !!a))]
-          .sort((a, b) => b.localeCompare(a))
-          .map((author) => ({ value: author, label: author, raw: true })),
-      ],
-      matches: (meta, value) => meta.author === value,
-      // the "any model" choice plus at least two models
-      minOptions: 3,
-    },
     badges: (meta) =>
       meta.author
         ? [

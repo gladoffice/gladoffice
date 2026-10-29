@@ -519,7 +519,7 @@ test('Home descriptions use the full card content width below the title row', as
 })
 
 test('Home See all uses a decorative SVG arrow that mirrors in RTL', async ({ page }) => {
-  const link = page.locator('.templates-section').getByRole('button', { name: /^See all / })
+  const link = page.locator('.templates-section').getByRole('link', { name: /^See all / })
   await expect(link).toBeVisible()
   await expect(link).not.toContainText('→')
   const arrow = link.locator('svg')

@@ -17,7 +17,7 @@ type SheetsWindow = Window & {
 test('Sheets background selection keeps the shell language menu open', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
   await expect(cellEditor).toBeAttached()
@@ -58,7 +58,7 @@ test('an uncommitted Sheets cell draft marks the tab unsaved and protects reload
 }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
   await expect(cellEditor).toBeAttached()

@@ -11,7 +11,7 @@ test('Insert Function loads descriptions before browsing and applies the formula
 }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Formulas', exact: true }).click()
   await frame.getByRole('button', { name: 'Insert Function', exact: true }).click()
@@ -57,7 +57,7 @@ for (const [help, input] of [
     try {
       await fallbackFileApis(page)
       await page.goto('/')
-      await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+      await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
       const frame = await editor(page, 'sheets')
       await frame.locator('#univer-container [contenteditable="true"]').first().focus()
       expect(requested).toBe(false)
@@ -112,7 +112,7 @@ test('an existing formula opens help from the formula bar after language changes
 }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await frame.locator('body').evaluate(() => {
     const api = (

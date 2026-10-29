@@ -19,7 +19,7 @@ async function slowNetwork(page: Page, context: BrowserContext): Promise<void> {
     uploadThroughput: 1_000_000,
   })
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'New Sheet', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'New Sheet', exact: true })).toBeVisible()
 }
 
 test.describe('a first open over a slow connection', () => {
@@ -35,7 +35,7 @@ test.describe('a first open over a slow connection', () => {
     context,
   }) => {
     await slowNetwork(page, context)
-    await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
     const bar = panelBar(page)
     await expect(bar).toBeVisible()
     await expect(bar).toHaveAttribute('aria-label', 'Downloading the Spreadsheet editor…')
@@ -71,7 +71,7 @@ test.describe('a first open over a slow connection', () => {
 
   test("the tab's own download line advances while Home is shown", async ({ page, context }) => {
     await slowNetwork(page, context)
-    await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
     await expect(panelBar(page)).toBeVisible()
     const tab = page.locator('.tab.sheets')
     const strip = await page.locator('.tab-strip').boundingBox()
@@ -124,12 +124,12 @@ test('an editor opened from a warm cache never shows a download bar', async ({ p
         }),
       )
   })
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   await editor(page, 'sheets')
   await closeActive(page)
   // a new page: nothing in memory, the editor's files in the browser's caches
   await page.reload()
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   await editor(page, 'sheets')
   expect(
     await page.evaluate(() => (window as unknown as { downloadBars: number }).downloadBars),

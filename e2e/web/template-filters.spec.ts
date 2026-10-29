@@ -21,7 +21,7 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
 }) => {
   await page
     .locator('.templates-section')
-    .getByRole('button', { name: 'Poster', exact: true })
+    .getByRole('link', { name: 'Poster', exact: true })
     .click()
   const gallery = page.getByRole('dialog', { name: 'Template library' })
   const all = await count(gallery)

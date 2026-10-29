@@ -40,7 +40,7 @@ async function artboard(page: Page): Promise<FrameLocator> {
 /** a template by name, from the gallery's search, as a new document */
 async function openTemplate(page: Page, name: string): Promise<FrameLocator> {
   await page
-    .getByRole('button', { name: /^See all / })
+    .getByRole('link', { name: /^See all / })
     .first()
     .click()
   const gallery = page.locator('#template-gallery')
@@ -188,7 +188,7 @@ test("back to the template's design restores it in one undo step", async ({ page
 
   // a blank design does not know a template: the action says why it cannot be used
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  await page.getByRole('link', { name: 'New Design', exact: true }).click()
   const blank = await artboard(page)
   const blankBack = (await designPanel(blank)).locator('[data-back-to-template]')
   await expect(blankBack).toHaveAttribute('aria-disabled', 'true')

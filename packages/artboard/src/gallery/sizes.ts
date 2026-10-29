@@ -53,7 +53,7 @@ export const SIZE_FORMATS: SizeFormat[] = [
   { id: 'email', label: 'Email', sizes: ['600x1100', '600x1200', '600x1300', '600x1400'] },
 ]
 
-const OTHER_SIZES = 'other'
+export const OTHER_SIZES = 'other'
 
 const BY_SIZE = new Map(SIZE_FORMATS.flatMap((f) => f.sizes.map((size) => [size, f.id])))
 
@@ -67,7 +67,10 @@ export function formatOf(meta: Pick<TemplateMeta, 'width' | 'height'>): string {
   return OTHER_SIZES
 }
 
-/** a size choice: `all`, an orientation (`o:portrait`) or a format (`f:poster`, `f:other`) */
+/**
+ * a size choice: `all`, an orientation (`o:portrait`), a format (`f:poster`, `f:other`) or,
+ * from an address, one exact size (`s:525x300`)
+ */
 export type SizeChoice = string
 
 export const ALL_SIZES = 'all'
@@ -76,13 +79,16 @@ export const ALL_SIZES = 'all'
 export function withSize(list: TemplateMeta[], choice: SizeChoice): TemplateMeta[] {
   if (choice.startsWith('o:')) return list.filter((meta) => `o:${orientationOf(meta)}` === choice)
   if (choice.startsWith('f:')) return list.filter((meta) => `f:${formatOf(meta)}` === choice)
+  if (choice.startsWith('s:'))
+    return list.filter((meta) => `s:${meta.width}x${meta.height}` === choice)
   return list
 }
 
 export interface SizeOption {
   value: SizeChoice
-  /** English label, translated by the gallery */
+  /** English label, translated by the gallery (`raw` labels are shown as is) */
   label: string
+  raw?: boolean
   count: number
   tier: 'all' | 'orientation' | 'format'
 }
@@ -96,7 +102,7 @@ const ORIENTATIONS: [Orientation, string][] = [
 /**
  * The size filter's options over `list` (the templates every other filter keeps): All
  * sizes, the orientations and the formats with templates, Other sizes last; the chosen
- * option stays listed at 0.
+ * option stays listed at 0. A chosen exact size follows All sizes.
  */
 export function sizeOptions(list: TemplateMeta[], chosen: SizeChoice = ALL_SIZES): SizeOption[] {
   const counts = new Map<string, number>()
@@ -109,8 +115,20 @@ export function sizeOptions(list: TemplateMeta[], chosen: SizeChoice = ALL_SIZES
     count: counts.get(value) ?? 0,
     tier,
   })
+  const exact = /^s:(\d+)x(\d+)$/.exec(chosen)
   return [
     { value: ALL_SIZES, label: 'All sizes', count: list.length, tier: 'all' as const },
+    ...(exact
+      ? [
+          {
+            value: chosen,
+            label: `${exact[1]} × ${exact[2]} px`,
+            raw: true,
+            count: withSize(list, chosen).length,
+            tier: 'all' as const,
+          },
+        ]
+      : []),
     ...ORIENTATIONS.map(([id, label]) => option(`o:${id}`, label, 'orientation')),
     ...SIZE_FORMATS.map((f) => option(`f:${f.id}`, f.label, 'format')),
     option(`f:${OTHER_SIZES}`, 'Other sizes', 'format'),

@@ -82,7 +82,7 @@ const outputTab = (page: Page) => page.locator('.tab', { hasText: 'Export' })
 async function runAndOpenOutput(page: Page) {
   await mockRun(page)
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   await editor(page, 'sheets')
   // the source workbook's frame: the output tab mounts a second Sheets frame after it
   const source = page.frameLocator('iframe[data-editor-kind="sheets"]').first()

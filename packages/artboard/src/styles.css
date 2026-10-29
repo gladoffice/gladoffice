@@ -1093,6 +1093,9 @@
 .gladoffice-artboard .gap-x-1 {
     column-gap: var(--spacing);
   }
+.gladoffice-artboard .gap-x-2 {
+    column-gap: calc(var(--spacing) * 2);
+  }
 .gladoffice-artboard .gap-x-3 {
     column-gap: calc(var(--spacing) * 3);
   }
@@ -1830,6 +1833,9 @@
   }
 .gladoffice-artboard .underline {
     text-decoration-line: underline;
+  }
+.gladoffice-artboard .underline-offset-2 {
+    text-underline-offset: 2px;
   }
 .gladoffice-artboard .accent-brand-600 {
     accent-color: var(--color-brand-600);

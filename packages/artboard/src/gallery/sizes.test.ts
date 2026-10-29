@@ -86,4 +86,16 @@ describe('the size filter', () => {
       'f:poster 0',
     ])
   })
+
+  it('an exact size keeps only templates of those dimensions and is listed while chosen', () => {
+    const list = [meta('a', 525, 300), meta('b', 1050, 600), meta('c', 525, 300)]
+    expect(withSize(list, 's:525x300').map((m) => m.id)).toEqual(['a', 'c'])
+    const exact = sizeOptions(list, 's:525x300').filter((o) => o.value === 's:525x300')
+    expect(exact).toEqual([
+      { value: 's:525x300', label: '525 × 300 px', raw: true, count: 2, tier: 'all' },
+    ])
+    // not chosen, an exact size is not an option
+    expect(sizeOptions(list).some((o) => o.value.startsWith('s:'))).toBe(false)
+    expect(sizeOptions([], 's:9x9').find((o) => o.value === 's:9x9')?.count).toBe(0)
+  })
 })

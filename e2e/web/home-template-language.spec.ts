@@ -21,7 +21,9 @@ test('a delayed template dictionary leaves Home usable and never flashes English
     const seen = window as unknown as { englishStripLabel: boolean }
     seen.englishStripLabel = false
     const watch = () => {
-      for (const button of document.querySelectorAll('.templates-section button')) {
+      for (const button of document.querySelectorAll(
+        '.templates-section button, .templates-section a',
+      )) {
         const label = button.getAttribute('aria-label') ?? button.textContent?.trim() ?? ''
         if (/^(Presentation|Website|Mobile app|Scroll forward|Scroll back|See all\b)/.test(label))
           seen.englishStripLabel = true
@@ -50,7 +52,7 @@ test('a delayed template dictionary leaves Home usable and never flashes English
     release()
   }
   const strip = page.locator('.templates-section')
-  await expect(strip.getByRole('button', { name: french.Presentation, exact: true })).toBeVisible()
+  await expect(strip.getByRole('link', { name: french.Presentation, exact: true })).toBeVisible()
   await expect(strip.locator('[data-strip-row]')).toBeVisible()
   expect(
     await page.evaluate(

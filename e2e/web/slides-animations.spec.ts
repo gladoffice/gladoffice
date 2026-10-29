@@ -73,7 +73,7 @@ test('a motion path from the gallery saves as a PowerPoint path', async ({ page 
 })
 
 test('a by-paragraph build plays paragraph by paragraph in the show', async ({ page }) => {
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')
   await page.keyboard.press('Escape')
   await page.keyboard.press('t')

@@ -43,7 +43,7 @@ test('the dock creates a document in the background and writes in it', async ({ 
     textReply('Done.'),
   ])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await page.getByRole('link', { name: 'New Text', exact: true }).click()
   await editor(page, 'code')
   const first = page.locator('.tab[aria-selected="true"]')
   const firstTitle = await first.getAttribute('title')
@@ -104,7 +104,7 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
     textReply('Undone twice.'),
   ])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const grid = await editor(page, 'sheets')
   await expect(grid.locator('#univer-container canvas').first()).toBeVisible()
   sheetId = await grid.locator('body').evaluate(() =>
@@ -121,7 +121,7 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
   )
   // the conversation runs in another tab: a tab's own conversation cannot undo under it
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await page.getByRole('link', { name: 'New Text', exact: true }).click()
   await editor(page, 'code')
   const workbookTab = page.locator('.tab').nth(0)
   const textTab = page.locator('.tab').nth(1)

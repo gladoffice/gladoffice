@@ -14,6 +14,7 @@ vi.mock(
 
 const { default: TemplateGallery } =
   await import('../../artboard/src/gallery/TemplateGallery.svelte')
+const { GALLERY_DEFAULTS } = await import('../../artboard/src/gallery/galleryUrl')
 
 afterEach(cleanup)
 
@@ -28,7 +29,7 @@ async function renderGallery(category?: string, view?: { filters: string[]; badg
   const rendered = render(TemplateGallery, {
     library: templateLibrary,
     onPreview: vi.fn(),
-    category,
+    filters: { ...GALLERY_DEFAULTS, category },
     ...(view ? { view } : {}),
   })
   await waitFor(() => expect(count()).toMatch(/^\d+ templates?$/), { timeout: 15_000 })
@@ -109,9 +110,11 @@ describe('TemplateGallery on the real catalog', () => {
 
   it('filters by author (model provenance)', async () => {
     await renderGallery()
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Made with' }), {
-      target: { value: 'Opus 4.8 xhigh' },
-    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
+    const panel = await screen.findByRole('dialog', { name: 'Made with' })
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 xhigh"] input')!,
+    )
     const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8 xhigh').length
     expectResults(opus)
     expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8 xhigh')).toBe(true)
@@ -125,7 +128,7 @@ describe('TemplateGallery on the real catalog', () => {
 
   // the default gallery has neither (docs/spec/shell.md, Templates); a host may list them
   const ALL_FILTERS = {
-    filters: ['language', 'color', 'photos', 'author'],
+    filters: ['language', 'color', 'photos'],
     badges: ['author', 'pages'],
   }
 
@@ -164,7 +167,7 @@ describe('TemplateGallery on the real catalog', () => {
 
   it('lists every category in the library’s order, with translated names', async () => {
     await renderGallery()
-    expect(screen.getAllByRole('button', { name: 'Social Post' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: 'Social Post' }).length).toBeGreaterThan(0)
   })
   it('the Looks filter lists the looks in scope with their counts and keeps those templates', async () => {
     await renderGallery('poster')

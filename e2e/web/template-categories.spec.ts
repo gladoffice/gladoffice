@@ -25,30 +25,27 @@ test('category lists follow catalogue counts on Home, in the gallery and in Desi
   await fallbackFileApis(page)
   await page.goto('/')
   const home = page.locator('.templates-section')
-  await expect(home.locator('.artboard-scroll button')).toHaveText(
+  await expect(home.locator('.artboard-scroll:not([data-strip-row]) > a')).toHaveText(
     labels(ordered(SHELF_CATEGORIES)),
   )
-  await home.getByRole('button', { name: 'Story', exact: true }).click()
+  await home.getByRole('link', { name: 'Story', exact: true }).click()
   const gallery = page.locator('#template-gallery')
   const categoryLabels = labels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id)))
-  await expect(gallery.locator('aside nav button')).toHaveText([
-    'Template library',
-    ...categoryLabels,
-  ])
+  await expect(gallery.locator('aside nav a')).toHaveText(['Template library', ...categoryLabels])
   await expect(gallery.getByTestId('template-count')).toHaveText(
     `${counts.get('social-story')} templates`,
   )
   await gallery
     .locator('aside nav')
-    .getByRole('button', { name: 'Mobile Video', exact: true })
+    .getByRole('link', { name: 'Mobile Video', exact: true })
     .click()
   await expect(gallery.getByTestId('template-count')).toHaveText(
     `${counts.get('mobile-video')} templates`,
   )
   await page.setViewportSize({ width: 390, height: 844 })
   const mobile = gallery.locator('main .lg\\:hidden')
-  await expect(mobile.locator('button')).toHaveText(['All', ...categoryLabels])
-  await mobile.getByRole('button', { name: 'Story', exact: true }).click()
+  await expect(mobile.locator('a')).toHaveText(['All', ...categoryLabels])
+  await mobile.getByRole('link', { name: 'Story', exact: true }).click()
   await expect(gallery.getByTestId('template-count')).toHaveText(
     `${counts.get('social-story')} templates`,
   )
@@ -56,7 +53,7 @@ test('category lists follow catalogue counts on Home, in the gallery and in Desi
   await expect(gallery).not.toBeVisible()
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  await page.getByRole('link', { name: 'New Design', exact: true }).click()
   const frame = await editor(page, 'design')
   const category = frame.getByRole('combobox', { name: 'Category', exact: true })
   if (!(await category.isVisible()))
