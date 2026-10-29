@@ -2,38 +2,41 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import type { TemplateMeta } from '../types'
-import { rankByLanguage } from '../utils/lang'
+
+/** FNV-1a 32-bit of an id: the fixed pseudo-random order within a tier. */
+function idHash(id: string): number {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 0x01000193) >>> 0
+  return hash
+}
 
 /**
- * Homepage shelf picks. Hand-picked ids first, then a deterministic preference:
- * visitor's language with artwork → visitor's language ready to edit (no empty
- * photo frames) → any language with artwork → ready to edit → anything.
+ * Homepage shelf picks (docs/spec/shell.md, Home › Templates › Home strip): thirteen
+ * tiers, each in id-hash order. Featured (curated ids), with artwork, ready to edit (no
+ * empty photo frames); new before old (an author ending in " O"); the visitor's
+ * language before any; then everything else. The same order as `shelfPool`
+ * (packages/templates/scripts/shelf-core.mjs).
  */
 export function pickShelf(
   index: TemplateMeta[],
   opts: { category: string; count: number; locale: string; curated?: string[] },
 ): TemplateMeta[] {
-  const pool = index.filter((t) => t.category === opts.category)
-  const byId = new Map(pool.map((t) => [t.id, t]))
-  const picks: TemplateMeta[] = []
-  const used = new Set<string>()
-  const take = (t: TemplateMeta | undefined) => {
-    if (!t || used.has(t.id) || picks.length >= opts.count) return
-    used.add(t.id)
-    picks.push(t)
-  }
-  for (const id of opts.curated ?? []) take(byId.get(id))
   const want = opts.locale.split('-')[0]
-  const ranked = rankByLanguage(pool, opts.locale)
-  const passes: ((t: TemplateMeta) => boolean)[] = [
-    (t) => t.lang === want && (t.images ?? 0) > 0,
-    (t) => t.lang === want && !t.photos,
-    (t) => (t.images ?? 0) > 0,
-    (t) => !t.photos,
-    () => true,
-  ]
-  for (const ok of passes) for (const t of ranked) if (ok(t)) take(t)
-  return picks
+  const featured = new Set(opts.curated)
+  const tier = (t: TemplateMeta) => {
+    const kind = featured.has(t.id) ? 0 : (t.images ?? 0) > 0 ? 1 : !t.photos ? 2 : -1
+    if (kind < 0) return 12
+    return (t.lang === want ? 0 : 6) + (t.author?.endsWith(' O') ? 3 : 0) + kind
+  }
+  return index
+    .filter((t) => t.category === opts.category)
+    .map((t) => ({ t, tier: tier(t), hash: idHash(t.id) }))
+    .sort(
+      (a, b) =>
+        a.tier - b.tier || a.hash - b.hash || (a.t.id < b.t.id ? -1 : a.t.id > b.t.id ? 1 : 0),
+    )
+    .slice(0, opts.count)
+    .map(({ t }) => t)
 }
 
 /** Days from 1970-01-01 to `date`'s local calendar date: the Home strip's day number. */
@@ -44,7 +47,7 @@ export function dayNumber(date: Date): number {
 /**
  * One template per category for the Home strip (docs/spec/shell.md, Home › Templates ›
  * Home strip). With `pool` above 1, each category takes turns among its best `pool`
- * templates (`pickShelf`, curated ids first), one a day: the category at position `i`
+ * templates (`pickShelf`), one a day: the category at position `i`
  * shows entry `(day + i) mod pool size` for the local date of `date` (default: now), so
  * the picks are the same all day and neighbouring categories are a step apart.
  */
