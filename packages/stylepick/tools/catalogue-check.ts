@@ -29,6 +29,7 @@ interface Style {
   stimulus: boolean
   batch: number | null
   copyVoice?: boolean
+  novelty?: boolean
   _covers?: string | null
   _mapExisting?: string
 }
@@ -109,6 +110,7 @@ if (idsArg >= 0) {
       else if (Math.sign(t[p[0]] ?? 0) !== p[1] || Math.abs(t[p[0]] ?? 0) < 1)
         err(w, `tag ${tag} disagrees with temperament ${p[0]}=${t[p[0]]}`)
     }
+    if ('novelty' in s && s.novelty !== true) err(w, 'novelty is true or absent')
     if (!s.prompt || /[㐀-鿿]/.test(s.prompt)) err(w, 'prompt must be an English sentence')
     if (!['image', 'image+pixelate', 'code'].includes(s.method))
       err(w, `unknown method ${s.method}`)

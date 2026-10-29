@@ -362,7 +362,8 @@ export default {
   'None — ready to edit': 'Tidak ada — siap diedit',
   'Opens as your own copy — the template stays untouched.':
     'Dibuka sebagai salinan milik Anda — template aslinya tidak berubah.',
-  'See all {count}': 'Lihat semua {count}',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'Lihat semua {templates, plural, other {# template}} ({styles, plural, other {# gaya}})',
   'See all': 'Lihat semua',
   Portrait: 'Potret',
   Landscape: 'Lanskap',

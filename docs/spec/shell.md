@@ -248,13 +248,13 @@ window` (`e2e/web/layout.spec.ts`).
       `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
       most five, never one the start bubble names. A category without such formats shows
       only the start bubble.
-    - **Actions** (owner, 2026-10-27): clicking, pressing Enter or Space, or a short
-      touch/pen tap on the start bubble opens the system file picker through the
-      existing File > Open flow. Its `accept` list is exactly the tooltip's formats
-      plus the editor's aliases (including `.midi`); the selected file opens as it
-      would through File > Open. The end bubble creates a new document exactly like
-      its card, including Website & App's website canvas. Accessible names describe
-      the action: "Open a file: {formats}" or "{action} (exports: {formats})".
+    - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
+      2026-10-27's start bubble that opened the system file picker): clicking, pressing
+      Enter or Space, or a short touch/pen tap on either bubble creates a new document
+      exactly like its card, including Website & App's website canvas. Opening a file
+      stays with File > Open and Home's "Open or drop a file" button. Accessible names
+      describe the action: "{action} (opens and saves: {formats})" or
+      "{action} (exports: {formats})".
     - Mouse hover or keyboard focus immediately shows a custom tooltip with
       the full list from `homeCategories`: "Opens and saves: .docx .doc .odt …" or
       "Exports: .pdf .html …" in the interface language. Extensions stay untranslated,
@@ -268,8 +268,8 @@ window` (`e2e/web/layout.spec.ts`).
       tap, Escape or blur. Native long-press context menus, text selection and selection
       callouts are suppressed on bubbles. Short taps perform the action.
     - Each tooltip has a small second line describing the action (owner, 2026-10-27):
-      "Click to open a file" / "Click to create a new file" for mouse and keyboard;
-      "Tap to open a file" / "Tap to create" for a triggering touch/pen pointer.
+      "Click to create a new file" for mouse and keyboard and "Tap to create" for a
+      triggering touch/pen pointer, on both bubbles.
       These action hints and accessible names follow the interface language, including
       an open tooltip during a live language switch.
     - Bubbles are keyboard-focusable buttons with `cursor: pointer`. Bubbles and tips use
@@ -284,7 +284,7 @@ only exports`. Component acceptance (`apps/web/tests/components/home.test.ts`):
       `format bubbles immediately explain every format on hover and update their language`,
       `format bubble action labels and pointer hints follow a live language switch`,
       `format bubbles show their tooltip on focus and dismiss on blur, leave or Escape`,
-      `start bubbles open the file picker with their displayed formats and aliases`,
+      `start bubbles create the same new document as their cards`,
       `end bubbles create the same new document as their cards`,
       `short touch and pen taps perform the bubble action`,
       `long presses show the action hint without opening or creating a file`,
@@ -298,7 +298,6 @@ without leading icons`, `format bubbles stay centred on card borders in one line
 extension after resizing and in right-to-left`,
       `format tooltips flip and shift inside the viewport`,
       `format tooltips open by keyboard and bubble actions work with Enter and Space`,
-      `start bubbles filter the picker and open the chosen file`,
       `touch bubble taps act and long presses explain without acting`.
       Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
       that bubbles never overlap another card or the template strip.
@@ -324,7 +323,19 @@ categories without creating a document` (`apps/web/tests/components/home.test.ts
     Acceptance: `the Design card opens a 1080 × 1080 design at once`
     (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
-  category filters. "See all" opens the gallery, which has search, category, size,
+  category filters. The strip's link reads "See all {n} templates ({m} styles)"
+  (owner decision, 2026-10-29): `n` is the number of templates in the catalogue and `m`
+  the number of styles the style picker offers (every style of the vocabulary,
+  `packages/templates/styles/styles.json`, stylepick's catalogue). Both numbers are
+  written by the catalogue build (`packages/templates/scripts/build-index.mjs` →
+  `src/counts.json`, exported as `CATALOGUE_COUNTS`), so Home loads no extra data for
+  them. Both use the interface language's number format and plural forms (ICU plurals,
+  [i18n.md](i18n.md)). Acceptance: `See all names the template and style counts in the
+language's number and plural forms` (`packages/artboard/src/gallery/TemplateStrip.test.ts`),
+  `the catalogue build writes the template and style counts Home names`
+  (`packages/templates/src/catalog.test.ts`), `Home's strip names the catalogue build's
+template and style counts` (`apps/web/tests/components/template-shelf.test.ts`).
+  "See all" opens the gallery, which has search, category, size,
   colour, model, Style and Looks filters; it has no language or photo filter, and templates
   in the interface language come first. The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the

@@ -8,6 +8,7 @@ interface CatalogueStyle {
   id: string
   family: string
   name: { en: string; zh: string }
+  novelty?: true
 }
 interface Row {
   id: string
@@ -15,6 +16,8 @@ interface Row {
   en: string
   zh: string
   byeskills?: true
+  /** A novelty or humorous style: never the primary template of an occasion (docs/spec/stylepick.md). */
+  novelty?: true
 }
 
 const json = (v: unknown) => JSON.stringify(v)
@@ -32,6 +35,7 @@ export function buildVocabulary(root: string): Map<string, string> {
     en: s.name.en,
     zh: s.name.zh,
     byeskills: true,
+    ...(s.novelty ? { novelty: true as const } : {}),
   }))
   const own = readJson<Row[]>('data/gladoffice-styles.json', root)
   const rows = byKey([...catalogue, ...own].map((r) => [r.id, r] as [string, Row])).map(

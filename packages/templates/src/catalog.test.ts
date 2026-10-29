@@ -19,6 +19,13 @@ const brotli = promisify(brotliCompress)
 const json = (file: string) => JSON.parse(read(file).toString())
 
 describe('category catalogue', () => {
+  it('the catalogue build writes the template and style counts Home names', () => {
+    expect(json('./counts.json')).toEqual({
+      templates: (json('./index.json') as unknown[]).length,
+      styles: (json('../styles/styles.json') as unknown[]).length,
+    })
+  })
+
   it('category files cover every template without duplicate metadata', () => {
     const summary = json('./index.json') as { id: string; category: string }[]
     const ids: string[] = []

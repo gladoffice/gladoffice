@@ -363,7 +363,8 @@ export default {
   'None — ready to edit': 'कोई नहीं — संपादन के लिए तैयार',
   'Opens as your own copy — the template stays untouched.':
     'आपकी अपनी कॉपी के रूप में खुलता है — टेम्पलेट जैसा है वैसा ही रहता है।',
-  'See all {count}': 'सभी {count} देखें',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    '{templates, plural, one {# टेम्पलेट} other {सभी # टेम्पलेट}} देखें ({styles, plural, one {# स्टाइल} other {# स्टाइल}})',
   'See all': 'सभी देखें',
   Portrait: 'पोर्ट्रेट',
   Landscape: 'लैंडस्केप',

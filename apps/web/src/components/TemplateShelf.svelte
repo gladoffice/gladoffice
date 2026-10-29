@@ -14,6 +14,7 @@
   } from '@gladoffice/artboard/gallery/home'
   import {
     templateLibrary,
+    CATALOGUE_COUNTS,
     FEATURED,
     SHELF_CANDIDATES,
     SHELF_CATEGORIES as categories,
@@ -292,7 +293,8 @@
       {items}
       library={templateLibrary}
       onPreview={showPreview}
-      total={templateLibrary.index.length}
+      total={CATALOGUE_COUNTS.templates}
+      styles={CATALOGUE_COUNTS.styles}
       onSeeAll={() => seeAll()}
       {chips}
       onCategory={seeAll}

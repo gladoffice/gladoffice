@@ -121,6 +121,20 @@ describe('htmlLang', () => {
 })
 
 describe('format', () => {
+  it('picks plural forms by the language and formats their numbers', () => {
+    const en =
+      '{n, plural, one {# template} other {# templates}} ({s, plural, one {# style} other {# styles}})'
+    expect(format(en, { n: 1, s: 1106 }, 'en')).toBe('1 template (1,106 styles)')
+    expect(format(en, { n: 10102, s: 2 })).toBe('10,102 templates (2 styles)')
+    const ru = '{n, plural, one {# шаблон} few {# шаблона} many {# шаблонов} other {# шаблона}}'
+    expect(format(ru, { n: 10102 }, 'ru')).toBe('10\u00a0102 шаблона')
+    expect(format(ru, { n: 1106 }, 'ru')).toBe('1\u00a0106 шаблонов')
+    expect(format(ru, { n: 21 }, 'ru')).toBe('21 шаблон')
+    expect(format('{n, plural, =0 {none} other {# left}}', { n: 0 }, 'fr')).toBe('none')
+    expect(format('{n, plural, other {# left}}', { n: 1.5 }, 'fr')).toBe('1,5 left')
+    expect(format('{n, plural, other {# left}} {x}', {})).toBe('{n, plural, other {# left}} {x}')
+  })
+
   it('fills placeholders and keeps unknown ones', () => {
     expect(format('已选 {n} 项', { n: 3 })).toBe('已选 3 项')
     expect(format('{a} and {b}', { a: 'x' })).toBe('x and {b}')

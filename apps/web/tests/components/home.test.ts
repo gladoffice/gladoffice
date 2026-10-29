@@ -228,7 +228,7 @@ it('format bubbles immediately explain every format on hover and update their la
         `${prefix} ${formats.join(' ')}`,
       )
       expect(tip.querySelector('.card-format-tooltip-hint')?.textContent).toBe(
-        type === 'opensAndSaves' ? 'Click to open a file' : 'Click to create a new file',
+        'Click to create a new file',
       )
       expect(bubble.getAttribute('aria-describedby')).toBe(tip.id)
       fireEvent.pointerLeave(bubble)
@@ -258,9 +258,9 @@ it('format bubble action labels and pointer hints follow a live language switch'
   for (const [type, labelKey, clickKey, tapKey, formats] of [
     [
       'opensAndSaves',
-      'formatsOpenLabel',
-      'formatsOpenClickHint',
-      'formatsOpenTapHint',
+      'formatsOpenSaveLabel',
+      'formatsCreateClickHint',
+      'formatsCreateTapHint',
       category.opensAndSaves,
     ],
     [
@@ -328,23 +328,22 @@ it('format bubbles show their tooltip on focus and dismiss on blur, leave or Esc
   expect(tip()).toBeNull()
 })
 
-it('start bubbles open the file picker with their displayed formats and aliases', () => {
+it('start bubbles create the same new document as their cards', () => {
   const target = showHome()
   for (const category of homeCategories) {
+    fireEvent.click(target.querySelector(`.create-card.${category.id}`)!)
+    const cardCall = vi.mocked(createTab).mock.calls.at(-1)
     const bubble = target.querySelector<HTMLButtonElement>(
       `.card-formats.${category.id}[data-formats="opensAndSaves"]`,
     )!
     expect(bubble.getAttribute('aria-label')).toBe(
-      `Open a file: ${category.opensAndSaves.join(' ')}`,
+      `${en[`action_${category.id}`]} (opens and saves: ${category.opensAndSaves.join(' ')})`,
     )
     fireEvent.click(bubble)
-    expect(openFiles).toHaveBeenLastCalledWith([
-      ...category.opensAndSaves,
-      ...(category.id === 'music' ? ['.midi'] : []),
-    ])
+    expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(openFiles).toHaveBeenCalledTimes(8)
-  expect(createTab).not.toHaveBeenCalled()
+  expect(createTab).toHaveBeenCalledTimes(16)
+  expect(openFiles).not.toHaveBeenCalled()
 })
 
 it('end bubbles create the same new document as their cards', () => {
@@ -400,8 +399,8 @@ it('short touch and pen taps perform the bubble action', () => {
       bubble.blur()
     }
   }
-  expect(openFiles).toHaveBeenCalledTimes(2)
-  expect(createTab).toHaveBeenCalledTimes(2)
+  expect(openFiles).not.toHaveBeenCalled()
+  expect(createTab).toHaveBeenCalledTimes(4)
 })
 
 it('long presses show the action hint without opening or creating a file', () => {
@@ -416,9 +415,7 @@ it('long presses show the action hint without opening or creating a file', () =>
       vi.advanceTimersByTime(450)
       flushSync()
       const tip = within(document.body).getByRole('tooltip')
-      expect(tip.querySelector('.card-format-tooltip-hint')?.textContent).toBe(
-        type === 'opensAndSaves' ? 'Tap to open a file' : 'Tap to create',
-      )
+      expect(tip.querySelector('.card-format-tooltip-hint')?.textContent).toBe('Tap to create')
       const contextMenu = new Event('contextmenu', { bubbles: true, cancelable: true })
       fireEvent(bubble, contextMenu)
       expect(contextMenu.defaultPrevented).toBe(true)

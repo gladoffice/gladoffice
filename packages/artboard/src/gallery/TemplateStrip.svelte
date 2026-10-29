@@ -17,6 +17,7 @@
     library,
     onPreview,
     total,
+    styles,
     onSeeAll,
     onCategory,
     badges,
@@ -32,6 +33,8 @@
     onPreview: (meta: TemplateMeta) => void
     /** how many templates "See all" leads to */
     total?: number
+    /** how many styles the style picker offers, named beside `total` */
+    styles?: number
     onSeeAll?: () => void
     onCategory?: (category: string) => void
     /** facet ids whose badges the cards show (default: see facets.ts) */
@@ -120,7 +123,12 @@
               onclick={onSeeAll}
               class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
             >
-              {total ? t('See all {count}', { count: total }) : t('See all')}
+              {total !== undefined && styles !== undefined
+                ? t(
+                    'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})',
+                    { templates: total, styles },
+                  )
+                : t('See all')}
               <svg
                 width="16"
                 height="16"

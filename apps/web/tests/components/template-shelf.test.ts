@@ -114,3 +114,24 @@ it('Home category chips follow catalogue counts while recommendation cards keep 
     SHELF_CATEGORIES.map((id) => templateLibrary.categoryLabel!(id)),
   )
 })
+
+it("Home's strip names the catalogue build's template and style counts", async () => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(TemplateShelf, { target })
+  await vi.waitFor(() => expect(target.querySelector('[data-see-all]')).toBeTruthy())
+  const { CATALOGUE_COUNTS } = await import('@gladoffice/templates')
+  expect(CATALOGUE_COUNTS.templates).toBe(templateLibrary.index.length)
+  expect(CATALOGUE_COUNTS.styles).toBeGreaterThan(1000)
+  expect(target.querySelector('[data-see-all]')?.textContent?.trim()).toBe(
+    `See all ${CATALOGUE_COUNTS.templates.toLocaleString('en')} templates (${CATALOGUE_COUNTS.styles.toLocaleString('en')} styles)`,
+  )
+})

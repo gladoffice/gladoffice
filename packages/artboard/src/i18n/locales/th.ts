@@ -359,7 +359,8 @@ export default {
   'None — ready to edit': 'ไม่มี — พร้อมแก้ไข',
   'Opens as your own copy — the template stays untouched.':
     'เปิดเป็นสำเนาของคุณเอง — เทมเพลตต้นฉบับจะไม่เปลี่ยนแปลง',
-  'See all {count}': 'ดูทั้งหมด {count} รายการ',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'ดู{templates, plural, other {เทมเพลตทั้งหมด # แบบ}} ({styles, plural, other {# สไตล์}})',
   'See all': 'ดูทั้งหมด',
   Portrait: 'แนวตั้ง',
   Landscape: 'แนวนอน',

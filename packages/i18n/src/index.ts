@@ -193,14 +193,34 @@ export function platformShortcuts(text: string, lang: Lang = 'en', isMac = IS_MA
 
 export type Params = Record<string, string | number>
 
-/** fill {name} placeholders; unknown or nullish ones are left as-is */
-export function format(template: string, params?: Params): string {
+const PLURAL = /\{(\w+), plural,((?:[^{}]|\{[^{}]*\})*)\}/g
+const PLURAL_CASE = /\s*(=\d+|zero|one|two|few|many|other)\s*\{([^{}]*)\}/g
+
+/**
+ * Fill `{name}` placeholders and ICU plural arguments
+ * (`{n, plural, =0 {…} one {# item} few {…} other {# items}}`, docs/spec/i18n.md): a
+ * plural picks its case by `lang`'s plural rules (an exact `=N` first, `other` when the
+ * language's case is missing) and writes `#` as the number in `lang`'s format. Unknown or
+ * nullish placeholders, and plurals without a number, are left as-is.
+ */
+export function format(template: string, params?: Params, lang: Lang = 'en'): string {
   if (!params) return template
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    // hasOwn guards inherited properties; the nullish check keeps an explicitly
-    // undefined param from rendering as the literal text "undefined"
-    Object.hasOwn(params, name) && params[name] != null ? String(params[name]) : match,
-  )
+  return template
+    .replace(PLURAL, (match, name: string, body: string) => {
+      const n = Object.hasOwn(params, name) ? params[name] : undefined
+      if (typeof n !== 'number') return match
+      const cases = new Map([...body.matchAll(PLURAL_CASE)].map(([, key, text]) => [key!, text!]))
+      const text =
+        cases.get(`=${n}`) ?? cases.get(new Intl.PluralRules(lang).select(n)) ?? cases.get('other')
+      return text === undefined
+        ? match
+        : text.replaceAll('#', new Intl.NumberFormat(lang).format(n))
+    })
+    .replace(/\{(\w+)\}/g, (match, name: string) =>
+      // hasOwn guards inherited properties; the nullish check keeps an explicitly
+      // undefined param from rendering as the literal text "undefined"
+      Object.hasOwn(params, name) && params[name] != null ? String(params[name]) : match,
+    )
 }
 
 /** per-language dictionaries; zh defines the key set, all others must match it */

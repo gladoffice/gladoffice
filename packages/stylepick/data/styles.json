@@ -2005,6 +2005,7 @@
       "intensity-exaggerated",
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 0,
@@ -9357,6 +9358,7 @@
       "fidelity-distorted",
       "boldness-bold"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 1,
@@ -39813,6 +39815,7 @@
       "era-nostalgic",
       "nature-artificial"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 2,
@@ -46765,6 +46768,7 @@
       "fidelity-distorted",
       "boldness-bold"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -46808,6 +46812,7 @@
       "nature-artificial",
       "maturity-childlike"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -46892,6 +46897,7 @@
       "fidelity-distorted",
       "nature-artificial"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 2,
@@ -46976,6 +46982,7 @@
       "nature-artificial",
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -47019,6 +47026,7 @@
       "sweetness-sweet",
       "nature-artificial"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 2,
@@ -47065,6 +47073,7 @@
       "nature-artificial",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -2,
       "nature": 2,
@@ -48376,6 +48385,7 @@
       "nature-artificial",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 2,
@@ -48418,6 +48428,7 @@
       "intensity-restrained",
       "maturity-childlike"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 0,
@@ -48461,6 +48472,7 @@
     "tags": [
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": -1,
@@ -48504,6 +48516,7 @@
       "fidelity-distorted",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 1,
@@ -48549,6 +48562,7 @@
       "intensity-exaggerated",
       "boldness-bold"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -48594,6 +48608,7 @@
       "fidelity-distorted",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 1,

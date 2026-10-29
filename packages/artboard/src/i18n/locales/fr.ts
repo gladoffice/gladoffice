@@ -364,7 +364,8 @@ export default {
   'None — ready to edit': 'Aucune — prêt à modifier',
   'Opens as your own copy — the template stays untouched.':
     'S’ouvre comme votre propre copie — le modèle reste intact.',
-  'See all {count}': 'Voir les {count}',
+  'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
+    'Voir {templates, plural, one {# modèle} many {tous les # modèles} other {tous les # modèles}} ({styles, plural, one {# style} many {# styles} other {# styles}})',
   'See all': 'Tout voir',
   Portrait: 'Portrait',
   Landscape: 'Paysage',

@@ -55,6 +55,7 @@ export function t(source: string, params?: Params): string {
   return format(
     platformShortcuts(text === source ? text.split('|')[0]! : text, locale.current),
     params,
+    locale.current,
   )
 }
 

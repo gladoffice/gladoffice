@@ -13,7 +13,7 @@ import { namesOf } from './style-names.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const occasionsDir = join(here, '..', 'occasions')
 
-/** `{ id, kind, date | rule + dates, en, zh }` rows */
+/** `{ id, kind, date | rule + dates, en, zh, humorous? }` rows */
 export function readOccasions(dir = occasionsDir) {
   const file = join(dir, 'occasions.json')
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
