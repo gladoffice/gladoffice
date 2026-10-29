@@ -35,10 +35,7 @@ function shellErrorReport(error: ShellError): string {
   })
 }
 
-const openIssues = {
-  label: () => t('openIssues'),
-  run: () => void window.open(BUG_REPORT_ISSUES, '_blank', 'noopener,noreferrer'),
-}
+const openIssues = { label: () => t('openIssues'), href: BUG_REPORT_ISSUES }
 
 /** Say where to send a copied report; when the clipboard refused, say so. */
 export function errorDetailsCopied(copied: boolean): void {

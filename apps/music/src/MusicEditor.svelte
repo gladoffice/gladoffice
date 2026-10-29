@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { LIBRARY_ICON } from './music-library-icon'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { onDestroy, untrack } from 'svelte'
@@ -79,7 +80,7 @@
     onAccompaniment,
     showTempo = false,
     onShowTempo = () => {},
-    onMusicLibrary,
+    musicLibrary,
     aiAvailable = false,
     onAi,
     failure = null,
@@ -101,7 +102,11 @@
     /** whether the score shows the opening tempo mark, and its toggle (off by default) */
     showTempo?: boolean
     onShowTempo?: (show: boolean) => void
-    onMusicLibrary?: () => void
+    /**
+     * the shell's music library: its address (the controls are links to it, so a middle,
+     * Ctrl or ⌘ click opens it in a new tab) and what a plain click does
+     */
+    musicLibrary?: { href: string; open: () => void }
     aiAvailable?: boolean
     onAi?: () => void
     /** a failed import, export or example from the host: shown in the status line */
@@ -120,6 +125,12 @@
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
+  /** a library link: the shell opens a plain click; any other click is the browser's */
+  function openMusicLibrary(event: MouseEvent): void {
+    if (!musicLibrary || !plainClick(event)) return
+    event.preventDefault()
+    musicLibrary.open()
+  }
   let message = $state<MusicMessage | null>(null)
   const statusMessage = $derived(player.error ?? message)
   $effect(() => {
@@ -929,21 +940,23 @@
             onSelect: () => onAccompaniment(!accompaniment),
           },
           { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
-          ...(onMusicLibrary ? [{ label: t('musicLibrary'), onSelect: onMusicLibrary }] : []),
+          ...(musicLibrary
+            ? [{ label: t('musicLibrary'), href: musicLibrary.href, onSelect: musicLibrary.open }]
+            : []),
         ]}
       />
     </div>
-    {#if onMusicLibrary}
-      <button
-        type="button"
+    {#if musicLibrary}
+      <a
         class="music-tool music-library-button"
+        href={musicLibrary.href}
         aria-label={t('libraryTooltip')}
         title={t('libraryTooltip')}
-        onclick={onMusicLibrary}
+        onclick={openMusicLibrary}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">{@html LIBRARY_ICON}</svg>
         <span class="music-tool-label">{t('libraryShort')}</span>
-      </button>
+      </a>
     {/if}
     <div class="music-group" role="group" aria-label={t('scoreView')}>
       <button
@@ -1426,9 +1439,9 @@
       <button type="button" class="music-tool" onclick={() => void onOpenExample()}
         >{t('openExample')}</button
       >
-      {#if onMusicLibrary}
-        <button type="button" class="music-tool" onclick={onMusicLibrary}
-          >{t('musicLibrary')}</button
+      {#if musicLibrary}
+        <a class="music-tool" href={musicLibrary.href} onclick={openMusicLibrary}
+          >{t('musicLibrary')}</a
         >
       {/if}
     </div>

@@ -12,13 +12,23 @@
     <div class="notice" class:notice-error={notice.error} role={notice.error ? 'alert' : 'status'}>
       <span>{noticeText(notice.message)}</span>
       {#each notice.actions as action, index (index)}
-        <button
-          class="quiet-button"
-          onclick={() => {
-            action.run()
-            dismiss(notice.id)
-          }}>{noticeText(action.label)}</button
-        >
+        {#if 'href' in action}
+          <a
+            class="quiet-button"
+            href={action.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick={() => dismiss(notice.id)}>{noticeText(action.label)}</a
+          >
+        {:else}
+          <button
+            class="quiet-button"
+            onclick={() => {
+              action.run()
+              dismiss(notice.id)
+            }}>{noticeText(action.label)}</button
+          >
+        {/if}
       {/each}
       {#if notice.error}
         <!-- docs/spec/quality.md, Bug reports -->
@@ -37,3 +47,16 @@
     </div>
   {/each}
 </div>
+
+<style>
+  /* a link action looks like the button actions beside it */
+  a.quiet-button {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  a.quiet-button:focus-visible {
+    outline: 2px solid var(--gladoffice-focus);
+    outline-offset: 3px;
+  }
+</style>

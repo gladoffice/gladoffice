@@ -88,7 +88,7 @@
   background: transparent;
   pointer-events: none;
 }
-.gladoffice-file-menu > .gladoffice-file-menu-panel > button {
+.gladoffice-file-menu > .gladoffice-file-menu-panel > :is(button, a) {
   appearance: auto;
   box-sizing: border-box;
   display: flex;
@@ -114,8 +114,8 @@
   cursor: pointer;
   transition: all 0s ease 0s;
 }
-.gladoffice-file-menu > .gladoffice-file-menu-panel > button:hover:not(:disabled),
-.gladoffice-file-menu > .gladoffice-file-menu-panel > button:focus-visible {
+.gladoffice-file-menu > .gladoffice-file-menu-panel > :is(button:hover:not(:disabled), a:hover),
+.gladoffice-file-menu > .gladoffice-file-menu-panel > :is(button, a):focus-visible {
   background: var(--hover);
   outline: none;
   box-shadow: none;

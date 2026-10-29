@@ -92,6 +92,22 @@ it('an error notice offers Copy error details; a status notice does not', async 
   expect(clipboard[0]).toContain('Editor: shell')
 })
 
+it('the copied-report notice links to the GitHub issues in a new tab', async () => {
+  component = mount(Notices, { target: document.body })
+  const { errorDetailsCopied } = await import('../../src/lib/bug-report')
+  errorDetailsCopied(true)
+  flushSync()
+  const link = within(document.body).getByRole('link', { name: 'openIssues' }) as HTMLAnchorElement
+  expect(link.getAttribute('href')).toBe('https://github.com/gladoffice/gladoffice/issues')
+  expect(link.target).toBe('_blank')
+  expect([...link.relList]).toEqual(['noopener', 'noreferrer'])
+  expect(within(document.body).queryByRole('button', { name: 'openIssues' })).toBeNull()
+  // following it leaves the notice
+  link.addEventListener('click', (event) => event.preventDefault())
+  await fireEvent.click(link)
+  expect(notices).toHaveLength(0)
+})
+
 it('says so when the clipboard refuses, still naming where to send it', async () => {
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,

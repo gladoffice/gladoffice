@@ -21,6 +21,7 @@
     "./in-view": "./src/in-view.ts",
     "./markdown.css": "./src/markdown.css",
     "./pasted-html": "./src/pasted-html.ts",
+    "./plain-click": "./src/plain-click.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",
     "./ribbon-collapse.css": "./src/ribbon-collapse.css",
     "./safe-external-url": "./src/safe-external-url.ts",

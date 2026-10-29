@@ -7,10 +7,8 @@
 type NoticeText = string | (() => string)
 export const noticeText = (text: NoticeText): string => (typeof text === 'function' ? text() : text)
 
-interface NoticeAction {
-  label: NoticeText
-  run(): void
-}
+/** A notice action runs something, or is a link to another site (opened in a new tab). */
+type NoticeAction = { label: NoticeText; run(): void } | { label: NoticeText; href: string }
 interface Notice {
   id: number
   message: NoticeText

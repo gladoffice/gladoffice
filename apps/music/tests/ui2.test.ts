@@ -308,9 +308,43 @@ describe('music example and library', () => {
     await vi.waitFor(() => expect(openNew).toHaveBeenCalled())
     expect(fetched[0]).toMatch(/pieces\/classical-pachelbel-canon\.gladmusic$/)
     expect(openNew.mock.calls[0]![0].name).toBe("Canon in D.gladmusic")
-    // the library is a click away in the toolbar
-    ui.click(en.libraryTooltip)
+    ui.handle.dispose()
+  })
+
+  it('music library controls are links to the library route that handle only a plain click', async () => {
+    const request = vi.fn()
+    const doc = starterScore('Song')
+    const ui = await open(doc, { request })
+    // the File menu item, the toolbar control and the empty-melody banner's
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href="#/music-library"]')]
+    expect(links.map((a) => a.textContent?.trim())).toEqual([
+      en.musicLibrary,
+      en.libraryShort,
+      en.musicLibrary,
+    ])
+    const toolbar = links[1]!
+    expect(toolbar.getAttribute('aria-label')).toBe(en.libraryTooltip)
+    // a Ctrl, ⌘ or middle click is the browser's: a new tab on the library
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { button: 1 }]) {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
+      flushSync(() => toolbar.dispatchEvent(event))
+      expect(event.defaultPrevented).toBe(false)
+    }
+    expect(request).not.toHaveBeenCalled()
+    const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
+    flushSync(() => toolbar.dispatchEvent(plain))
+    expect(plain.defaultPrevented).toBe(true)
     expect(request).toHaveBeenCalledWith('music-library')
+    // the File menu item is the same kind of link
+    const item = links[0]!
+    const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+    flushSync(() => item.dispatchEvent(ctrl))
+    expect(ctrl.defaultPrevented).toBe(false)
+    expect(request).toHaveBeenCalledTimes(1)
+    const menuPlain = new MouseEvent('click', { bubbles: true, cancelable: true })
+    flushSync(() => item.dispatchEvent(menuPlain))
+    expect(menuPlain.defaultPrevented).toBe(true)
+    expect(request).toHaveBeenCalledTimes(2)
     ui.handle.dispose()
   })
 })
