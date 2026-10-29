@@ -163,4 +163,5 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
 
 See `docs/spec/architecture.md`. In short: `apps/web` is the Svelte 5 shell and
 static build; `apps/*` are editors; `packages/*` are engines and shared libraries;
-`packages/cli` is the Node CLI and MCP server for outside agents.
+`packages/cli` is the Node CLI and MCP server for outside agents. `apps/styles-site` is the style site styles.gladoffice.com (Astro, static, a page per
+style in ten languages; docs/spec/styles-site.md).

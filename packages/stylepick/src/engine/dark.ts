@@ -10,8 +10,10 @@ import {
   isPicture,
   placedElements,
   shownSet,
+  tileColour,
   useScheme,
   type ArtboardDocument,
+  type BackgroundImage,
   type CanvasElement,
   type ColorScheme,
   type Fill,
@@ -223,11 +225,12 @@ export interface ContrastFailure {
   text: string
 }
 
-/** `colour` over `under` (both parsed), as one opaque hex */
-function over(colour: string, under: string): string | null {
+/** `colour` over `under` (both parsed) at `opacity`, as one opaque hex */
+function over(colour: string, under: string, opacity = 1): string | null {
   const c = parseColour(colour)
   if (!c) return null
-  return c.alpha >= 1 ? c.hex : mix(under, c.hex, c.alpha)
+  const a = c.alpha * opacity
+  return a >= 1 ? c.hex : mix(under, c.hex, a)
 }
 
 /** the text's colours: its own and every run's */
@@ -245,24 +248,38 @@ const isLarge = (el: TextElement) => {
 }
 
 /**
- * The opaque colour behind the element at `index`: its backdrop's fill blended over what
- * lies under that; null when a picture shows through (5.10).
+ * `colour` with the texture `image` over it (5.10): the tile's mean colour at its opacity
+ * (times `opacity`); null for a picture fill that is not a texture and shows (`isPicture`).
  */
-function behind(all: Placed[], index: number, base: string): string | null {
+function textured(colour: string, image: BackgroundImage | undefined, opacity = 1): string | null {
+  if (!image) return colour
+  const shows = 1 - (image.transparency ?? 0)
+  const tile = image.texture ? tileColour(image.src) : null
+  if (!tile) return shows >= 0.5 ? null : colour
+  return over(tile, colour, shows * opacity)
+}
+
+/**
+ * The opaque colour behind the element at `index`: its backdrop's fill and texture blended
+ * over what lies under that, the page's (`base`, null: a picture) at the bottom; null when a
+ * picture shows through (5.10).
+ */
+function behind(all: Placed[], index: number, base: string | null): string | null {
   const b = backdropOf(all, index)
   if (!b) return base
   if (isPicture(b) || b.type !== 'shape') return null
   const fill = parseColour(firstColour(b.fill))
-  if (!fill) return null
-  if (fill.alpha * (b.opacity ?? 1) >= 1) return fill.hex
-  const under = behind(all, all.findIndex((p) => p.el === b), base)
-  return under && mix(under, fill.hex, fill.alpha * (b.opacity ?? 1))
+  const opacity = b.opacity ?? 1
+  const share = fill ? fill.alpha * opacity : 0
+  const under = share >= 1 ? null : behind(all, all.findIndex((p) => p.el === b), base)
+  const painted = share >= 1 ? fill!.hex : under && (fill ? mix(under, fill.hex, share) : under)
+  return painted && textured(painted, b.fillImage, opacity)
 }
 
 function pageFailures(page: Page, index: number, set: SetName) {
   const out: ContrastFailure[] = []
   const all = placedElements(page.elements)
-  const base = hexOf(firstColour(page.background)) ?? '#ffffff'
+  const base = textured(hexOf(firstColour(page.background)) ?? '#ffffff', page.backgroundImage)
   all.forEach(({ el }, i) => {
     if (el.type !== 'text' || el.hidden || el.opacity === 0 || !el.text.trim()) return
     let backdrop = behind(all, i, base)

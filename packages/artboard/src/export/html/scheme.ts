@@ -5,10 +5,10 @@
  * applies by `prefers-color-scheme` or `data-theme`; a small toggle switches and remembers.
  * The script sets one attribute and never sizes or lays out anything.
  */
-import type { ColorScheme, SchemeName, SchemeRole } from '../../types'
+import type { CanvasElement, ColorScheme, Page, SchemeName, SchemeRole } from '../../types'
 import { SCHEME_ROLES } from '../../types'
 import { formatColor, parseColor } from '../../utils/color'
-import { roleOfColour, type RoleMaps } from '../../utils/scheme'
+import { pageInScheme, roleOfColour, shownSet, type RoleMaps } from '../../utils/scheme'
 
 /** the variable of a role */
 const cssVar = (role: SchemeRole) => `--gc-${role}`
@@ -93,6 +93,65 @@ export function schemeMarkup(
   return tpl.innerHTML
 }
 
+/**
+ * Markup with each texture whose tile differs in the other scheme written twice (Textures):
+ * the shown tile marked `data-gc-set="<shown>"`, a copy with the other tile `data-gc-set=
+ * "<other>"`; the page's tile layer, a CSS-tiled box and an SVG pattern's picture alike. A
+ * texture dropped in the other scheme is only marked.
+ */
+export function schemeTextures(html: string, page: Page, scheme: ColorScheme): string {
+  const shown = shownSet(scheme)
+  const other: SchemeName = shown === 'light' ? 'dark' : 'light'
+  const there = pageInScheme(page, scheme, other)
+  if (there === page) return html
+  const fills = (els: CanvasElement[], out = new Map<string, string>()) => {
+    for (const el of els) {
+      if (el.type === 'group') fills(el.children, out)
+      if (el.type === 'shape' && el.fillImage?.texture) out.set(el.id, el.fillImage.src)
+    }
+    return out
+  }
+  const before = fills(page.elements)
+  const after = fills(there.elements)
+  /** shown tile → other tile ('' when dropped), with the nodes' scope */
+  const swaps: { scope: string | null; from: string; to: string }[] = []
+  const bg = page.backgroundImage
+  if (bg?.texture && there.backgroundImage?.src !== bg.src)
+    swaps.push({ scope: null, from: bg.src, to: there.backgroundImage?.src ?? '' })
+  for (const [id, src] of before)
+    if (after.get(id) !== src) swaps.push({ scope: id, from: src, to: after.get(id) ?? '' })
+  if (!swaps.length) return html
+  const tpl = document.createElement('template')
+  tpl.innerHTML = html
+  const owner = (el: Element) => el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? null
+  for (const node of Array.from(tpl.content.querySelectorAll('[style], image'))) {
+    const style = node.getAttribute('style') ?? ''
+    const href = node.getAttribute('href') ?? node.getAttribute('xlink:href') ?? ''
+    const swap = swaps.find(
+      (w) =>
+        (w.scope === null ? node.hasAttribute('data-bg-image') : owner(node) === w.scope) &&
+        (href === w.from || style.includes(w.from)),
+    )
+    if (!swap) continue
+    node.setAttribute('data-gc-set', shown)
+    if (!swap.to) continue
+    const copy = node.cloneNode(true) as Element
+    copy.setAttribute('data-gc-set', other)
+    if (style.includes(swap.from)) copy.setAttribute('style', style.split(swap.from).join(swap.to))
+    for (const attr of ['href', 'xlink:href'])
+      if (copy.getAttribute(attr) === swap.from) copy.setAttribute(attr, swap.to)
+    node.after(copy)
+  }
+  return tpl.innerHTML
+}
+
+/** the tiles of the set not in effect are hidden, by the system's scheme and by `data-theme` */
+const TILE_SETS =
+  `@media not (prefers-color-scheme:dark){:root:not([data-theme="dark"]) [data-gc-set="dark"]{display:none}}` +
+  `:root[data-theme="light"] [data-gc-set="dark"]{display:none}` +
+  `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [data-gc-set="light"]{display:none}}` +
+  `:root[data-theme="dark"] [data-gc-set="light"]{display:none}`
+
 const declarations = (scheme: ColorScheme, set: SchemeName) =>
   SCHEME_ROLES.map((r) => `${cssVar(r)}:${scheme[set][r]}`).join(';')
 
@@ -135,7 +194,8 @@ export function schemeExport(scheme: ColorScheme, label: string): SchemeExport {
     `border:1px solid var(--gc-line);border-radius:18px;background:var(--gc-surface);color:var(--gc-text);` +
     `display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.9}` +
     `.gc-scheme:hover{opacity:1}.gc-scheme:focus-visible{outline:2px solid var(--gc-primary);outline-offset:2px}` +
-    `.gc-scheme .gc-sun{display:none}@media print{.gc-scheme{display:none}}`
+    `.gc-scheme .gc-sun{display:none}@media print{.gc-scheme{display:none}}` +
+    TILE_SETS
   const text = label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
   return {
     scheme,

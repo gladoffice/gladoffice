@@ -2900,6 +2900,21 @@ replaces, and only colours switch.
   before it that holds its centre) is a picture, a fill that is not a role colour, a role
   whose colour is dark (or light) in both sets (white text on an accent that stays dark), or
   an element that keeps its colours; on the page itself, when the page background stays.
+- **Textures** (owner decision, 2026-10-28): a procedural texture (`texture` on the page's
+  `backgroundImage` or a shape's `fillImage`) moves with the colour under it, the page
+  background or the shape's fill (a gradient's first stop). When that colour u becomes u',
+  each colour c of the texture's settings (`base` and both `colors`) keeps its place between
+  u and black, or white, per sRGB channel, alpha kept: c' = u' × c / u when c ≤ u, else
+  1 − (1 − u') × (1 − c) / (1 − u). A grain that darkens a light paper darkens the dark one
+  as much in proportion: marks stay on their side of the ground, never move towards the
+  other scheme's text, and nothing clamps. Kind, seed, scale, contrast, blend and opacity
+  stay, and the tile is the same marks in the new colours (`retintTile`: the PNG's palette
+  rewritten, the bytes `textureSrc` makes for the new settings). Swapping back gives the
+  texture back within rounding. The designed scheme's tile is never touched. A
+  tile that is not the generator's 4-bit indexed PNG is dropped in the other scheme (the
+  plain colour shows). A picture fill without `texture` (a photo, a fixed grain picture) is a
+  picture: when it is at least half opaque, what lies on it keeps its colours, on a page and
+  on a shape alike.
 - **Design panel › Light and dark** (after the items, before Shades): **Preview** Light /
   Dark shows the canvas in that scheme without changing the document (a view state, not
   saved, not an undo step); the eight role swatches of the previewed set, each a colour
@@ -2914,7 +2929,11 @@ replaces, and only colours switch.
   everything else a fill; the elements that keep their colours stay literal), in inline
   styles, SVG paint (`fill`, `stroke`, `stop-color`, `flood-color` move from attributes into
   the element's style, where variables work) and the page's CSS; a translucent one is
-  `color-mix(in srgb, var(--gc-<role>) <alpha>%, transparent)`. `:root` holds the light set
+  `color-mix(in srgb, var(--gc-<role>) <alpha>%, transparent)`. A texture whose tile differs
+  in the other scheme (Textures, above) is written twice: the page's tile layer, a CSS-tiled
+  box or an SVG pattern's picture carries `data-gc-set="<shown set>"`, a copy with the other
+  tile `data-gc-set="<other set>"`, and the scheme CSS hides (`display: none`) the one whose
+  set is not in effect, by the same media query and `data-theme`. `:root` holds the light set
   and `color-scheme: light dark`; `@media (prefers-color-scheme: dark)` on
   `:root:not([data-theme="light"])` and `:root[data-theme="dark"]` hold the dark set. A
   small round toggle (fixed, bottom left, sun and moon drawn in `currentColor`, its label
@@ -2932,17 +2951,20 @@ replaces, and only colours switch.
   `swapping to the other set and back gives the document back`, `pictures and QR codes keep
   their colours`, `editing a role of the shown set repaints the document, of the other set
   only the record`, `what lies on an accent as light or as dark in both sets keeps its
-  colours`, `what lies on a picture or on a colour of its own keeps its colours`, `a .glad
-  file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+  colours`, `what lies on a picture or on a colour of its own keeps its colours`, `a texture
+  follows the colour under it in the other scheme and the designed tile stays`, `what lies on
+  a picture fill keeps its colours`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
   writes role colours as variables with both sets`, `the dark set applies by
   prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
   paint attributes become styles that use the variables`, `colours not tied to a role stay
-  literal`, `the toggle keeps the choice and survives a storage that throws`, `decks and
+  literal`, `a texture is written in both schemes and each shows only in its own`, `the toggle keeps the choice and survives a storage that throws`, `decks and
   designs export without a scheme or toggle`. (`DesignPanel.test.ts`): `previewing dark shows
   the dark colours without changing the document`, `a swatch edited while previewing dark
   changes only the dark set in one undo step`, `use these colors rewrites the document in one
   undo step`. End to end (`e2e/web/export-color-scheme.spec.ts`, Chromium): `an exported
-  website follows the system scheme and its toggle switches and remembers it`.
+  website follows the system scheme and its toggle switches and remembers it`, `an exported
+  website's page texture switches with the scheme`. (`textures/procedural.test.ts`): `a
+  retinted tile is the tile the generator makes for the new colours`.
 
 ### Style picker (template gallery)
 
@@ -2995,6 +3017,21 @@ English`, `every build has the picker service, its data loaded only when asked`.
   style's pictures, the magnifier and lightbox, More like this, Not sure?, and the
   per-viewer favourites and recently used lists (localStorage, every access in try/catch).
   Only the rows near the viewport are in the DOM (`stylepicker/virtual.ts`).
+- **Description.** Below the list, a description bar shows the name and description
+  (stylepick.md 7.2) of the card last under the pointer or keyboard focus, at first of the
+  chosen style; it keeps the last text shown while the next loads, so the grid above does not
+  jump. The lightbox shows the description under its title.
+  `StylePickerService.description?(style, locale)` resolves the text or `undefined`;
+  `apps/web/src/stylepick-picker.ts` reads `descriptionPath(style, locale)` from the same data
+  folder, each bucket once. A language without descriptions, a style without one or a failed
+  load shows no bar (no error). The bar is a polite live region (`aria-live="polite"`), and a
+  card's choosing button is described by it (`aria-describedby`) while it shows that card.
+  Theme tokens only. Acceptance: `the description adapter reads one bucket of the language,
+once, and none without descriptions` (apps/web), `the description bar shows the hovered or
+focused style, else the chosen one, and nothing without a description`, `the lightbox shows
+the style's description` (`packages/artboard/src/stylepicker/description.test.ts`); end to
+  end `a style's description shows in the interface language` (`e2e/web/style-picker.spec.ts`,
+  Chromium).
 - **Copy prompt.** Every style card and its picture lightbox offer **Copy prompt**.
   The virtual card height contains both its title row and the copy action.
   It copies the style's Markdown with purpose `user`, the live interface language and

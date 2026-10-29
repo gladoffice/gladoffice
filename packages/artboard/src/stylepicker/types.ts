@@ -119,6 +119,11 @@ export interface StylePickerService {
   browse(locale: string): Promise<StyleBrowse>
   /** the search chunk of `locale`, fetched on the first keystroke */
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
+  /**
+   * a style's short description in `locale`, or undefined when the language or the style has
+   * none (stylepick.md 7.2); fetched when a card is first hovered or focused
+   */
+  description?(style: string, locale: string): Promise<string | undefined>
   /** a style picture's URL; with `thumb` its 600×400 thumbnail */
   pictureUrl(name: string, options?: { thumb?: boolean }): string
   /** live previews (a worker with the engine), created on first use */

@@ -6,7 +6,8 @@ import type { ArtboardDocument, ColorScheme, DocKind, ShapeElement } from '../..
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { exportHtmlFiles } from './bundle'
 import { SCHEME_KEY, schemeExport, schemeMarkup } from './scheme'
-import { roleOfColour } from '../../utils/scheme'
+import { roleOfColour, useScheme } from '../../utils/scheme'
+import { textureFill } from '../../textures/procedural'
 
 const scheme: ColorScheme = {
   light: {
@@ -101,6 +102,43 @@ describe('web export in light and dark', () => {
     expect(at('body')).toContain('var(--gc-text)')
     // what lies on a colour of its own keeps its colours
     expect(at('on-odd')).not.toContain('var(--gc-')
+  })
+
+  it('a texture is written in both schemes and each shows only in its own', async () => {
+    const doc = site()
+    const grain = (base: string, ink: string) =>
+      textureFill({
+        kind: 'paper',
+        seed: 3,
+        scale: 1,
+        contrast: 0.5,
+        colors: [base, ink],
+        blend: 'multiply',
+        opacity: 0.3,
+        base,
+      })
+    doc.pages[0]!.backgroundImage = grain('#ffffff', '#e0e0e0')
+    ;(doc.pages[0]!.elements[0] as ShapeElement).fillImage = grain('#f2f2f2', '#d0d0d0')
+    const dark = useScheme(doc, 'dark', scheme).pages[0]!
+    const html = (await page(doc))!
+    const body = document.createElement('template')
+    body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'))
+    const tiles = (set: string) =>
+      Array.from(body.content.querySelectorAll(`[data-gc-set="${set}"]`)).map((n) => n.outerHTML)
+    // the page's tile and the card's, each in both sets
+    expect(tiles('light')).toHaveLength(2)
+    expect(tiles('dark')).toHaveLength(2)
+    expect(tiles('light').join()).toContain(doc.pages[0]!.backgroundImage!.src)
+    expect(tiles('dark').join()).toContain(dark.backgroundImage!.src)
+    expect(tiles('dark').join()).toContain((dark.elements[0] as ShapeElement).fillImage!.src)
+    // the set not in effect is hidden, by the system's scheme and by the visitor's choice
+    const { css } = schemeExport(scheme, 'Switch')
+    expect(css).toContain(
+      '@media not (prefers-color-scheme:dark){:root:not([data-theme="dark"]) [data-gc-set="dark"]{display:none}}',
+    )
+    expect(css).toContain(':root[data-theme="light"] [data-gc-set="dark"]{display:none}')
+    expect(css).toContain(':root:not([data-theme="light"]) [data-gc-set="light"]{display:none}')
+    expect(css).toContain(':root[data-theme="dark"] [data-gc-set="light"]{display:none}')
   })
 
   it('the toggle keeps the choice and survives a storage that throws', () => {

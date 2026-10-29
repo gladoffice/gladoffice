@@ -8,7 +8,10 @@ import {
   textureLevels,
   texturePalette,
   texturePng,
+  textureSrc,
+  tileColour,
 } from './procedural'
+import { retintTile } from './tile'
 
 const SIZE = 128
 const spec = (kind: TextureSpec['kind'], extra: Partial<TextureSpec> = {}): TextureSpec => ({
@@ -109,5 +112,33 @@ describe('procedural textures', () => {
   it('a texture keeps its field when only the palette or contrast changes', () => {
     expect(textureField('terrazzo', 7, 64)).toBe(textureField('terrazzo', 7, 64))
     expect(textureField('terrazzo', 8, 64)).not.toBe(textureField('terrazzo', 7, 64))
+  })
+
+  it('a retinted tile is the tile the generator makes for the new colours', () => {
+    const light = spec('paper', { colors: ['#f3f5eb', '#d8dccb'], base: '#f3f5eb', opacity: 0.2 })
+    const dark = { ...light, colors: ['#1b1f17', '#363a29'] as [string, string], base: '#1b1f17' }
+    expect(retintTile(textureSrc(light, SIZE), dark)).toBe(textureSrc(dark, SIZE))
+    // a tile that is not the generator's indexed PNG cannot be retinted
+    expect(retintTile('data:image/webp;base64,UklGRg==', dark)).toBeNull()
+  })
+
+  it("a tile's colour is its pixels averaged", () => {
+    const flat = spec('paper', {
+      colors: ['#204060', '#204060'],
+      base: '#204060',
+      opacity: 1,
+      blend: 'normal',
+    })
+    expect(tileColour(textureSrc(flat, SIZE))).toBe('#204060')
+    const grain = spec('noise', {
+      colors: ['#000000', '#ffffff'],
+      base: '#ffffff',
+      opacity: 0.5,
+      blend: 'normal',
+    })
+    const mean = tileColour(textureSrc(grain, SIZE))!
+    expect(mean).toMatch(/^#[0-9a-f]{6}$/)
+    expect(mean).not.toBe('#ffffff')
+    expect(tileColour('data:image/webp;base64,UklGRg==')).toBeNull()
   })
 })

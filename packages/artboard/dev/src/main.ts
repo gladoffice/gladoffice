@@ -4,7 +4,7 @@ import { LANGS } from '@gladoffice/i18n'
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { mount, unmount } from 'svelte'
 import { templateLibrary } from '../../../templates/src/index'
-import { TemplateGallery, setLang, setTheme } from '../../src/gallery'
+import { TemplateGallery, setLang, setTheme, type TemplateMeta } from '../../src/gallery'
 import { mountEditor, type ArtboardEditorContext, type ArtboardEditorHandle } from '../../src/mount'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -107,7 +107,7 @@ $('gallery').onclick = () => {
     props: {
       library: templateLibrary,
       // the shell previews a chosen template first; this page opens it at once
-      onPreview: (meta) => {
+      onPreview: (meta: TemplateMeta) => {
         host.style.overflow = ''
         void open({ template: meta.id })
       },

@@ -790,6 +790,10 @@ schemeContrast(doc, scheme) → failures                          // body text b
   colours, else the page background). Below 4.5:1 is a failure, 3:1 for large text (24 px, or
   18.66 px from weight 700). A text or backdrop with alpha below 1 is blended over what lies
   under it; a translucent backdrop over a picture skips the text.
+  A texture is part of its backdrop (owner decision, 2026-10-28): the page's or the shape's
+  texture tile counts as its mean colour (`tileColour`, the PNG's pixels averaged) laid over
+  the colour under it at its opacity; a picture fill without a texture at least half opaque
+  is a picture, and the text on it is skipped.
 - **The batch check** (`bun tools/engine/scheme-check.ts`): every website and mobile-app
   template, its derived scheme and the check in both schemes; it writes
   `packages/templates/reports/color-scheme-check.json` (per template: the scheme and the
@@ -798,7 +802,8 @@ schemeContrast(doc, scheme) → failures                          // body text b
   from its own colours by role`, `a dark document's shown set is dark and its light set is
   derived`, `the derived dark set reads at AA`, `a colour option is the document's scheme`,
   `applying a colour option records both sets`, `the contrast check lists text below AA in
-  either scheme and skips text on pictures`.
+  either scheme and skips text on pictures`, `the contrast check reads a texture as part of
+  its backdrop in both schemes`.
 
 ## 6. Picture library
 
@@ -947,6 +952,56 @@ p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; 
   come from the still and scene pictures only.
 - Search indexing, favourites (tuned ones included) and recent belong to the app. A tuned
   favourite is `{ id, items }`, and `resolveStyle(id, items)` accepts any items.
+
+### 7.2 Style descriptions (owner decision, 2026-10-28)
+
+Every style of the catalogue has a short description: two or three plain sentences on what it
+looks like (forms, colours, materials, typical marks), where and when it comes from when it is a
+movement, tradition or craft (the region and the craft named correctly), and what it suits.
+Accurate and neutral: no marketing, no second person, no brand, product or living artist names,
+no invented facts. The picker shows it for the style under the pointer or focus (editors.md,
+Style picker).
+
+- **Languages.** Written in English (the source), French, Simplified Chinese, German, Spanish,
+  Japanese, Korean, Portuguese (Brazilian, the `pt` interface language) and Italian
+  (`DESCRIPTION_LANGS`); Traditional Chinese is generated from Simplified at build time with
+  `tools/zh-tw.mjs` (`toTraditional`), never translated. The other twelve interface languages
+  have no descriptions for now, and the picker shows none in them: never English text in
+  another language's interface (i18n.md, Runtime).
+- **Data.** `data/descriptions/<lang>.json`, `{ "<style id>": "text" }`, one style per line in
+  id order (about 0.4 MB for English, 3.5 MB for all nine). `data/descriptions/check-report.json`
+  keeps what the fact check changed or flagged.
+- **Static files** (written with the others, 5.8.11): `<hash>/describe/<lang>/<NN>.json`,
+  `{ [styleId]: text }` in the briefs' 64 buckets (FNV-1a of the id, 8), for the nine languages
+  and zh-TW. `descriptionPath(id, lang)` from the picker entry gives a style's bucket, or
+  `undefined` in a language without descriptions. One bucket is about 2 KB gzip, fetched when
+  a card is first hovered or focused; nothing of it is in the initial bundle, the browse or the
+  search files. A static style site reads the same buckets (or the data files).
+- **Production** (`tools/descriptions/jobs.ts`, `run.sh`; the script never writes a description):
+  1. `prepare write`: shards of 40 styles without English text, each with the style's id,
+     names, family, category, era, regions, uses, tags, summary, how it works, avoid list,
+     keywords, prompt and showcase-picture prompt and the rules; Codex `gpt-6.1-sol` at xhigh
+     writes them; `merge write` keeps those that pass the checks below.
+  2. `prepare check`: a second Codex `gpt-6.1-sol` xhigh pass checks every English text against
+     the same data and the rules; `merge check` applies its corrections (checked again) and
+     records each issue and remaining doubt in `check-report.json`.
+  3. `prepare translate --lang <l>`: shards of 140 with the English text and the style's name in
+     that language; Codex `gpt-6.1-sol` xhigh translates (glossary: i18n.md); `merge
+translate-<l>`.
+     `run.sh` runs at most eight shards at once, each only while 15 GB of memory are available,
+     and retries shards without a complete output twice. A new style is filled by the same steps,
+     which only take styles without text.
+- **Checks** (`tools/descriptions/check.ts`, `jobs.ts check`): every catalogue id has text in all
+  nine languages and no unknown id; English has 2-3 sentences and 140-460 characters, no CJK,
+  no exclamation mark, second person or marketing words; translations differ from English and
+  keep its length within a band per script; no line breaks, markup or placeholder characters;
+  Chinese and Japanese follow i18n.md's CJK typography (`tools/cjk-typography.mjs`, which checks
+  the zh and ja files too); French has non-breaking spaces before `: ; ! ?`.
+- Tests (`packages/stylepick/tests/descriptions.test.ts`): `every style has a description in the
+nine languages and no unknown id`, `every description passes the mechanical checks`, `the
+checks reject wrong sentence counts, lengths, markup and CJK spacing`, `description buckets are
+written for the nine languages and zh-TW, generated from zh`, `a language without descriptions
+has no description path`.
 
 ## 8. AI
 

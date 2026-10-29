@@ -24,7 +24,10 @@
     onZoom,
     onCopy,
     copying = false,
+    describedBy,
   }: {
+    /** the id of the description shown for this card, if any */
+    describedBy?: string
     onCopy: () => void
     copying?: boolean
     card: StyleCard
@@ -59,6 +62,7 @@
       class="absolute inset-0 rounded-md focus-visible:outline-2 focus-visible:outline-brand-500"
       aria-label={label}
       aria-current={current ? 'true' : undefined}
+      aria-describedby={describedBy}
       onclick={() => onPick(choice)}
     ></button>
     <StylePictures pictures={card.pictures} {url} {onZoom} />

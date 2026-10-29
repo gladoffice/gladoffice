@@ -176,6 +176,8 @@ loads the English shard of style and look terms`
   picker, listing the styles of the templates in scope) and a Looks filter (the looks in
   scope, several at a time). The look names come from `search/looks.<lang>.json`
   (`scripts/style-names.mjs`), fetched when the Looks filter first opens.
+- **Descriptions.** Each picker style also has a two-to-three-sentence description in nine
+  languages (stylepick.md 7.2, `packages/stylepick/data/descriptions/`); looks have none.
 
 ## Occasions
 
@@ -197,7 +199,7 @@ language and by its date.
   names, same-day observances) to the vocabulary's names, as for looks. The names are
   translated by Codex Sol (AGENTS.md, Who does what); Traditional Chinese is generated.
 - **Dates.** A fixed-date occasion is found by its date as people type it in each language:
-  `12-25`, `12/25`, `25/12`, `25.12.`, `Dec 25`, `December 25`, `25 décembre`, `12月25日`,
+  `12-25`, `12/25`, `25/12`, `25.12.`, `Dec 25`, `December 25`, `25 décembre`,
   `12월 25일`… These forms are not translated: `scripts/occasion-names.mjs` writes them from the
   date with the runtime's locale data (`Intl.DateTimeFormat`: the numeric, short and long
   month-day forms of each lexicon language, plus `MM-DD`), as search terms of the occasion in

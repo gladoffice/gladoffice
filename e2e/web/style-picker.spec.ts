@@ -2,8 +2,10 @@
 // The style picker (docs/spec/editors.md, Style picker), on stylepick's real picker data,
 // as the gallery's Style filter opens it. The filter itself: template-filters.spec.ts; the
 // editors' Design panel: design-panel.spec.ts.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { fallbackFileApis } from './helpers'
+import { fallbackFileApis, repoRoot } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -119,4 +121,35 @@ test('Copy prompt copies Markdown from a style card and its lightbox', async ({
   await lightbox.getByRole('button', { name: 'Copy prompt', exact: true }).click()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text)
   await expect(lightbox).toBeVisible()
+})
+
+test("a style's description shows in the interface language", async ({ page }) => {
+  // the French interface (docs/spec/stylepick.md 7.2, editors.md Style picker › Description)
+  const fr = JSON.parse(
+    readFileSync(join(repoRoot, 'packages/stylepick/data/descriptions/fr.json'), 'utf8'),
+  ) as Record<string, string>
+  const buckets: string[] = []
+  page.on('request', (request) => {
+    if (/\/describe\//.test(request.url())) buckets.push(request.url())
+  })
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
+  await page.reload()
+  await page
+    .getByRole('button', { name: /^Voir les / })
+    .first()
+    .click()
+  const gallery = page.getByRole('dialog', { name: 'Bibliothèque de modèles' })
+  await gallery.getByRole('button', { name: 'Style', exact: true }).click()
+  const picker = gallery.locator('[data-style-picker]')
+  await picker.locator('input[type="search"]').fill('woodcut')
+  const card = picker.locator('[data-style-card="woodcut"]')
+  await expect(card).toBeVisible({ timeout: 20_000 })
+  await card.hover()
+  const bar = picker.locator('[data-style-description="woodcut"]')
+  await expect(bar).toContainText(fr.woodcut!, { timeout: 15_000 })
+  expect(buckets.length).toBeGreaterThan(0)
+  expect(buckets.every((url) => /\/describe\/fr\//.test(url))).toBe(true)
+  // the lightbox shows it too
+  await card.locator('[data-zoom]').first().click()
+  await expect(gallery.locator('[data-lightbox-description]')).toHaveText(fr.woodcut!)
 })

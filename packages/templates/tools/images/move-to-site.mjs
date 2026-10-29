@@ -3,7 +3,8 @@
 /**
  * Moves template pictures to another picture site (docs/spec/architecture.md, Pictures
  * site): each picture takes the site's prefix, `img<N>-<name>`, in its file (and its
- * thumbnail), its manifest key, its picture library record and every template's
+ * thumbnail), its key in every table keyed by picture name (NAME_TABLES: the manifest, the
+ * picture library, its exclusions and stylepick's picture subjects) and every template's
  * `asset:` reference. Nothing else changes: the rewritten files parse to the same values
  * with the names replaced. The mapping, old name → new, is added to `--map`.
  *
@@ -18,6 +19,14 @@ import { fileURLToPath } from 'node:url'
 import { pictureSite } from '../../scripts/picture-sites.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+/** The files, relative to the package, whose keys or values are picture names. */
+export const NAME_TABLES = [
+  'assets/manifest.json',
+  'assets/library.json',
+  'assets/library-exclude.json',
+  '../stylepick/data/picture-subjects.json',
+]
 
 /** The name of picture `name` on picture site `site` (1 or above). */
 export function siteName(name, site) {
@@ -90,8 +99,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     changed.push(path)
     if (write) writeFileSync(path, out)
   }
-  rewrite(join(PKG, 'assets', 'manifest.json'), map)
-  rewrite(join(PKG, 'assets', 'library.json'), map)
+  for (const table of NAME_TABLES)
+    if (existsSync(join(PKG, table))) rewrite(join(PKG, table), map)
   const templates = join(PKG, 'templates')
   for (const file of readdirSync(templates).filter((f) => f.endsWith('.json')))
     rewrite(join(templates, file), assets)
@@ -105,6 +114,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(mapPath, `${JSON.stringify({ ...kept, ...map }, null, 2)}\n`)
   }
   console.log(
-    `${Object.keys(map).length} picture(s) ${write ? 'moved' : 'to move'} to site ${site}; ${changed.length} file(s) ${write ? 'rewritten' : 'to rewrite'} (manifest, library, ${changed.filter((p) => p.startsWith(templates)).length} template(s))`,
+    `${Object.keys(map).length} picture(s) ${write ? 'moved' : 'to move'} to site ${site}; ${changed.length} file(s) ${write ? 'rewritten' : 'to rewrite'} (name tables, ${changed.filter((p) => p.startsWith(templates)).length} template(s))`,
   )
 }
