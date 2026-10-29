@@ -149,18 +149,24 @@ describe('the generated style vocabulary', () => {
     const novelty = rows(built.get('styles.json')!)
       .filter((r) => (r as { novelty?: true }).novelty === true)
       .map((r) => r.id)
-    expect(novelty).toHaveLength(29)
-    for (const id of [
-      'gaudy-livestream',
+      .sort()
+    expect(novelty).toEqual([
+      'ai-brainrot',
+      'anti-design',
+      'caricature',
+      'cyber-temple',
+      'deep-fried',
+      'earnest-bad-drawing',
       'elder-meme',
+      'gaudy-livestream',
+      'office-clipart-kitsch',
+      'paint-program',
+      'photo-screen-moire',
+      'photogrammetry-melt',
       'rage-comic',
       'round-face-meme',
-      'ai-brainrot',
+      'stick-figure-comic',
     ])
-      expect(novelty, id).toContain(id)
-    // playful but sincere styles can be an occasion's primary
-    for (const id of ['rubberhose', 'tv-cartoon', 'sunday-strip', 'kidcore', 'bold-cartoon'])
-      expect(novelty, id).not.toContain(id)
   })
 
   test('every alias points to a vocabulary id', () => {

@@ -95,18 +95,21 @@ get English names that collide with no existing style name or category id
 English names of existing ids: the template search treats style words as hard, keyed on
 those names.
 
-**Novelty styles** (owner decision, 2026-10-29). A catalogue style that is humorous, a meme, a
-parody, ugly or crude on purpose, ironic or uncanny carries `"novelty": true` in
-`data/styles.json` (29 styles: memes such as `gaudy-livestream`, `elder-meme`, `rage-comic`,
-`round-face-meme`, `ai-brainrot`; crude or parody ones such as `earnest-bad-drawing`,
-`office-clipart-kitsch`, `web1`, `velvet-painting`; ironic or uncanny ones such as `vaporwave`,
-`dada`, `lit-absurdism`, `dreamcore`, `liminal`). Other styles have no such field. The vocabulary build copies it to the row
-(`{id, group, en, zh, byeskills, novelty}`). A novelty style is never the primary template of an
-occasion (`template-semantics.md`, Occasions); it can be used for a secondary one and anywhere
-else. Playful but sincere styles (`rubberhose`, `tv-cartoon`, `sunday-strip`, `kidcore`,
-`bold-cartoon`) are not novelty styles. On the look side, the joke looks (`joke-certificate`,
-`joke-flowchart`, `joke-venn`, `popup-ad-parody`) are the equivalent and follow the same rule.
-Test: `marks the novelty styles, and only those (owner, 2026-10-29)`
+**Novelty styles** (owner decisions, 2026-10-29). A catalogue style that is a meme or internet
+joke, or crude or a parody on purpose, carries `"novelty": true` in `data/styles.json`. There are 15:
+`gaudy-livestream`, `elder-meme`, `cyber-temple`, `ai-brainrot`, `deep-fried`, `rage-comic`,
+`round-face-meme`, `stick-figure-comic`, `photo-screen-moire`, `photogrammetry-melt`,
+`earnest-bad-drawing`, `paint-program`, `anti-design`, `office-clipart-kitsch`, `caricature`.
+Other styles have no such field. The vocabulary build copies it to the row
+(`{id, group, en, zh, byeskills, novelty}`). A novelty style is the primary template of a
+humorous occasion only (`humorous: true` in the occasion vocabulary, `template-semantics.md`,
+Occasions); on every other occasion it can be used only for a secondary template. Elsewhere it is
+used like any other style. Ironic, kitsch or uncanny styles (`vaporwave`, `velvet-painting`,
+`web1`, `lit-absurdism`, `dreamcore`, `liminal`…) and playful but sincere ones (`rubberhose`,
+`tv-cartoon`, `sunday-strip`, `kidcore`, `bold-cartoon`) are not novelty styles: they can be an
+occasion's primary when they fit its theme. On the look side, the joke looks
+(`joke-certificate`, `joke-flowchart`, `joke-venn`, `popup-ad-parody`) are the equivalent and
+follow the same rule. Test: `marks the novelty styles, and only those (owner, 2026-10-29)`
 (`packages/stylepick/tests/vocabulary.test.ts`).
 
 ## 4. Item libraries

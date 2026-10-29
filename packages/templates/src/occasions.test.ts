@@ -10,6 +10,7 @@ interface Occasion {
   dates?: Record<string, string[]>
   en: string
   zh: string
+  humorous?: true
 }
 const KINDS = [
   'un',
@@ -58,6 +59,24 @@ describe('occasions (template-semantics.md, Occasions)', () => {
         for (const d of list) expect(valid(d), `${r.id} ${d}`).toBe(true)
       }
     }
+  })
+
+  it('marks the humorous occasions, which may take a novelty style as their primary website', () => {
+    expect(rows.filter((r) => 'humorous' in r && r.humorous !== true)).toEqual([])
+    expect(
+      rows
+        .filter((r) => r.humorous)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual([
+      'april-fools-day',
+      'dance-like-a-chicken-day',
+      'festivus',
+      'international-strange-music-day',
+      'international-talk-like-a-pirate-day',
+      'lost-sock-memorial-day',
+      'tell-a-joke-day',
+    ])
   })
 
   it('writes the date of an occasion as each language writes it', () => {

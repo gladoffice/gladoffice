@@ -191,7 +191,8 @@ language and by its date.
   `{ id, kind, rule, dates, en, zh }` for a movable one (`rule` = one English sentence,
   `dates` = `{ "<year>": ["MM-DD", …] }` for 2026-2030, the first day when it lasts several, two
   dates when two countries keep it on different days). `kind` is one of `un`, `international`,
-  `religious`, `cultural`, `seasonal`, `awareness`, `fun`, `science`, `commercial`. Every
+  `religious`, `cultural`, `seasonal`, `awareness`, `fun`, `science`, `commercial`. A row may
+  add `"humorous": true` (see Primary and secondary below). Every
   calendar day, 29 February included, has exactly one occasion (the most international, best
   known, not political one; owner rules in TODO.md and `plans/366-days.md`); the movable ones
   are listed apart. `occasions/i18n/<lang>.json` (`{ "<id>": ["name", "search term", …] }`)
@@ -207,12 +208,17 @@ language and by its date.
 - **Templates.** `occasions` (after `looks`) lists 0-2 ids; the validator accepts only ids of
   the vocabulary. A template made for an occasion lists it; an existing template that fully
   fits an occasion gets it too instead of a new template.
-- **Primary and secondary** (owner decision, 2026-10-29). Every occasion has one primary
-  website: a mainstream style that most people would expect for that day, culturally fitting,
-  not sombre on a festive day and not playful on a solemn one. Novelty styles
-  (`"novelty": true` in the style vocabulary, `stylepick.md` §3) and joke looks are never the
-  primary. They, and other niche or one-culture styles, can make secondary templates of the
-  same occasion. The production rows record the role (`occasionRole: primary|secondary`).
+- **Primary and secondary** (owner decisions, 2026-10-29). Every occasion has one primary
+  website: a mainstream style that most people would expect for that day, fitting its theme
+  and culture, not sombre on a festive day and not playful on a solemn one. Novelty styles
+  (`"novelty": true` in the style vocabulary, `stylepick.md` §3) and joke looks are the primary
+  only on a humorous occasion (`"humorous": true` in `occasions.json`: April Fools' Day, Lost
+  Sock Memorial Day, Dance Like a Chicken Day, Tell a Joke Day, International Strange Music
+  Day, International Talk Like a Pirate Day, Festivus). On other occasions they, and other
+  styles that miss the day's theme or culture, make only secondary templates of the same
+  occasion. The production rows record the role (`occasionRole: primary|secondary`). Test:
+  `marks the humorous occasions, which may take a novelty style as their primary website`
+  (`packages/templates/src/occasions.test.ts`).
 - **Search.** As for styles and looks: the catalogue build adds every occasion to the search
   lexicon as a concept (its English name lowercased) with its names, search terms and date
   terms in every language, and a template's search data carries the English names of its
