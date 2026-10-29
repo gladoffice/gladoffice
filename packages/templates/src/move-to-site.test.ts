@@ -2,7 +2,7 @@
 // tools/images/move-to-site.mjs (docs/spec/architecture.md, Pictures site): pictures move
 // to another picture site by taking its prefix; only their names change.
 import { describe, expect, it } from 'vitest'
-import { renameStrings, siteName } from '../tools/images/move-to-site.mjs'
+import { NAME_TABLES, renameStrings, siteName } from '../tools/images/move-to-site.mjs'
 
 describe('moving pictures to another picture site', () => {
   it('moves pictures to another site, renaming only names', () => {
@@ -34,6 +34,19 @@ describe('moving pictures to another picture site', () => {
     expect(renameStrings(template, assets)).toBe(
       '{"elements":[{"src":"asset:img1-sea.webp"},{"src":"asset:keep.webp"}]}',
     )
+  })
+
+  it('renames the pictures in every table keyed by picture name, exclusions and subjects too', () => {
+    expect(NAME_TABLES).toEqual([
+      'assets/manifest.json',
+      'assets/library.json',
+      'assets/library-exclude.json',
+      '../stylepick/data/picture-subjects.json',
+    ])
+    const exclude = '{\n  "sea.webp": "poster-x-g1: the paper grain of sea.webp is painted in"\n}\n'
+    expect(JSON.parse(renameStrings(exclude, { 'sea.webp': 'img1-sea.webp' }))).toEqual({
+      'img1-sea.webp': 'poster-x-g1: the paper grain of sea.webp is painted in',
+    })
   })
 
   it('names a picture for a site and refuses one that is already on a site', () => {
