@@ -225,7 +225,7 @@ window` (`e2e/web/layout.spec.ts`).
   category), the category chips and See all (to the gallery's addresses), every template
   card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
   author and tags (Links, below). Acceptance: `a plain primary click is the only click an
-app link handles` (`packages/ui/src/plain-click.test.ts`), `each Home card has a new
+app link handles` (`packages/ui/tests/plain-click.test.ts`), `each Home card has a new
 link` (`apps/web/tests/new-links.test.ts`), `Home create cards and template counts are
 links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home category
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
@@ -636,7 +636,14 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       to the gallery filtered by that value: the exact size, the model, the tag (the tag
       shown, which is the catalogue's own or its translation). They keep their look, with
       a hover state and a pointer cursor. Following one closes the preview and opens the
-      gallery on that address; Back returns to the preview. Acceptance: `the size, author
+      gallery on that address; Back returns to the preview. The template's styles
+      (`styles`) share a row with Made with: the styles at the inline start, under the
+      label Style and named in the interface language as the Style filter names them
+      (the style picker's data, once loaded; the id without it), each a link to
+      the gallery on that style (`style=<id>`); Made with sits at the inline end. A template
+      without a style shows no style. Acceptance: `the preview names the template's styles
+as gallery links, with the author at the end`, `a template without a style shows no
+style, and Made with stays at the end`, `the size, author
 and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
