@@ -24,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { parseArgs } from '../images/lib.mjs'
 import { inlineAssetsForRender, withRenderPage, TEMPLATES_ROOT } from '../lib/browser.mjs'
+import { carryCreated } from '../lib/created.mjs'
 import {
   applyReplacements,
   mapLinks,
@@ -1364,7 +1365,10 @@ async function build(s) {
     return v
   })
   t.palette = [...seen]
-  writeFileSync(file, `${JSON.stringify(t, ordered, 2)}\n`)
+  // the creation time is set once: a rebuild (--force) keeps the old file's
+  // (template-semantics.md, Creation time)
+  const previous = existsSync(file) ? readFileSync(file, 'utf8') : null
+  writeFileSync(file, carryCreated(`${JSON.stringify(t, ordered, 2)}\n`, previous))
   // roles and decoration kinds the finish did not set (AUTHORING.md, Roles), then the
   // topbar's nav states and the hover policy (AUTHORING.md, Websites)
   for (const tool of ['infer-roles.mjs', 'infer-deco.mjs', 'nav-states.mjs', 'hover-policy.mjs'])

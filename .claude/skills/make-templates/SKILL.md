@@ -20,6 +20,10 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
 2. **Artwork** — write the art-direction checklist (IMAGES.md §3) per image, then generate via
    the decision tree (native → API → code-art). Register every image; never inline base64.
 3. **Layout** — write `templates/<slug>.json` (slug = `<category-prefix>-<stem>-g<N>`, next free N).
+   `created` right after `id`: the current time when you first write the file, ISO 8601 UTC to
+   the second (`date -u +%Y-%m-%dT%H:%M:%SZ`); never change it in later rewrites or fixes (it
+   orders the Template library, newest first, and is never shown). If a batch was written
+   without it, run `bun run --filter @gladoffice/templates created` before committing.
    `author` = the model actually running and its effort, `<model> <effort>` (e.g. `Opus 5.5 xhigh`,
    `GPT 6.1 Sol xhigh`; AUTHORING.md "File & identity"). Build it restylable (AUTHORING.md
    "Restylable templates"): roles on content, decoration as separate simple elements, texture

@@ -14,6 +14,7 @@
     "test": "vitest run",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "validate": "node scripts/validate.mjs",
+    "created": "node tools/backfill-created.mjs",
     "render": "node tools/render.mjs",
     "img:art": "node tools/images/art.mjs",
     "img:gen": "node tools/images/gen.mjs",

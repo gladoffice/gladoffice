@@ -19,6 +19,7 @@ import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
 import { paletteGaps } from '../tools/import-delivery-core.mjs'
+import { createdProblem } from '../tools/lib/created.mjs'
 import {
   checkColor,
   navStateProblems,
@@ -111,6 +112,9 @@ export function validateTemplate(t, fname, cat, notes = []) {
   const errors = []
   const expectedId = String(fname).replace(/\.json$/, '')
   if (t.id !== expectedId) errors.push(`id "${t.id}" must equal filename "${expectedId}"`)
+  // template-semantics.md, Creation time
+  const created = createdProblem(t.created)
+  if (created) errors.push(created)
   if (typeof t.name !== 'string' || t.name.length < 3) errors.push('name required')
   if (!cat.CATEGORIES.has(t.category)) errors.push(`unknown category "${t.category}"`)
   if (t.author !== undefined && (typeof t.author !== 'string' || t.author.length < 2))
