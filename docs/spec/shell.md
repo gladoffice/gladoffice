@@ -213,10 +213,30 @@ window` (`e2e/web/layout.spec.ts`).
     background colour transitions over 180 ms. Reduced motion keeps the colour
     transition without icon movement. Acceptance (`e2e/web/home-layout.spec.ts`):
     `Home Open quickly closes its folder then slowly opens once on hover and focus without motion when reduced`.
+- **Links to routes** (owner decision, 2026-10-29). A control that goes to a route is an
+  `<a href>` to that route, so a middle-click, Ctrl-click or ⌘-click opens it in a new tab
+  and the address can be copied. A plain primary click keeps the in-app behaviour (the
+  preview over the gallery, the gallery dialog, a new document): only an unmodified
+  primary click is intercepted (`plainClick`, `packages/ui/src/plain-click.ts`). Actions
+  that go nowhere (Hide, Move, Copy link, the format bubbles) stay buttons. Links look like
+  the controls they replace, with a hover state and `cursor: pointer`. On Home and the
+  templates side these are links: each create card (to its New link, `#/new/<type>`), the
+  template count on Presentation, Design and Website & App (to the gallery on its
+  category), the category chips and See all (to the gallery's addresses), every template
+  card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
+  author and tags (Links, below). Acceptance: `a plain primary click is the only click an
+app link handles` (`packages/ui/src/plain-click.test.ts`), `each Home card has a new
+link` (`apps/web/tests/new-links.test.ts`), `Home create cards and template counts are
+links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home category
+chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text, Music ([music.md](music.md)). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles; eight fit across a wide desktop.
+  Each card is a link to its New link (`#/new/doc`, `#/new/sheet`, `#/new/slides`,
+  `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`); a plain click
+  makes the document in place. The card's Hide and Move buttons, format bubbles and count
+  are its siblings, never inside the link.
   - **Format bubbles** (owner decision, 2026-10-26). Two rounded rectangles sit on each
     card's bottom edge, one at the inline start and one at the inline end. Each bubble's
     vertical centre sits on the bottom border line, half above and half below, at every
@@ -302,12 +322,14 @@ extension after resizing and in right-to-left`,
       Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
       that bubbles never overlap another card or the template strip.
   - **Library count buttons** (owner, 2026-10-27). The top-edge count on
-    Presentation, Design and Website & App ("256 templates") is a native button,
-    separate from the card's new-document button. Counts follow the editor each
+    Presentation, Design and Website & App ("256 templates") is a link to the gallery's
+    address on its category (`#/templates?category=presentation`, `#/templates`,
+    `#/templates?category=website`), separate from the card's own link; Music's is a
+    native button. Counts follow the editor each
     template opens in: presentations; websites and app screens; every other category.
     Presentation opens the Presentation category, Design opens the Template library,
     and Website & App opens Website. Music's piece count opens the Music library.
-    Enter, Space and pointer activation open the library without creating a document;
+    Enter and pointer activation open the library without creating a document;
     Back returns to Home. Native titles are "Open the template library" and "Open the
     music library". Buttons have a pointer cursor, a smooth token-based hover underline
     and a visible focus ring; reduced motion disables the transition. Before a count
@@ -387,7 +409,8 @@ counts while recommendation cards keep their order`
 counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec.ts`).
   - **Gallery filters: size, Style and Looks** (owner decisions, 2026-10-20;
     template-semantics.md, Styles and looks). The gallery never restyles: every card shows
-    its template as designed. These filters start at "all" each time the gallery opens,
+    its template as designed. These filters start at "all" each time the gallery opens
+    (unless its address names them: Links, below),
     like its other filters, are never part of the search text, and combine with the
     category, the other filters and the search (AND); each one's counts follow all the
     others. Each is a button opening a popover (a sheet on phones; Escape or a press
@@ -404,7 +427,9 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
       tall) and Email (600 wide, at least 1.6 times as tall); every other size is in
       **Other sizes** (42 of 5,754 templates on 2026-10-20). Each option shows its number of
       templates; those with none are hidden (the chosen one stays). The button names the
-      choice.
+      choice. An address can also choose one exact size (`size=525x300`, from the
+      preview's size link): it is listed under All sizes as "525 × 300 px" while chosen
+      and keeps only templates of those dimensions.
     - **Style:** a button opens the style picker in filter mode (editors.md, Style panel and
       picker › Filter mode): every style, the ones the templates in scope have first, each
       with its number of templates (0 for the rest). The style under the pointer or focus shows its
@@ -416,6 +441,11 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
       counts, most first then by name (a chosen look stays listed at 0), Clear and Done.
       A template matches when it has any chosen look (OR). Each chosen look is a chip with
       ✕. The names (`loadLookNames`) load when the popover first opens.
+    - **Tag** (owner request, 2026-10-29): no control of its own; the preview's tag links
+      and an address (`tag=<tag>`) choose it. It keeps the templates that have the tag
+      among their own tags or their translated ones (the search data's `t`, loaded for the
+      categories in scope while a tag is chosen), ignoring case, and shows as a chip with
+      ✕ beside the Style and Looks chips.
     - Acceptance: `the sizes most templates have are named formats, by use and aspect`,
       `every size is in one format at most, and about fifteen formats are named`, `filters by
 orientation or by format; All sizes keeps every template`, `lists All sizes, the
@@ -478,9 +508,9 @@ recent files`.
 before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
     `a delayed template dictionary leaves Home usable and never flashes English`
     (`e2e/web/home-template-language.spec.ts`).
-  - **Cards.** A card in the strip or the gallery is one control, named after the
-    template and marked as opening a dialog; it has no hover caption and no separate
-    preview button. Clicking it, or Enter or Space on it, opens the template's preview
+  - **Cards.** A card in the strip or the gallery is one link to the template's address
+    (`#/templates/<id>`), named after the template and marked as opening a dialog; it has no hover caption and no separate
+    preview button. A plain click on it, or Enter or Space on it, opens the template's preview
     (every page, its facts, **Use this template** and **Copy link**); only Use this
     template opens the template as a new design. The card consumes its activation
     key so the same Enter cannot also choose Use this template in the new preview.
@@ -492,6 +522,11 @@ takes focus, keeps Enter usable and returns focus on close`
     are the same preview. A preview whose template fails to load stops its spinner and
     keeps Use this template enabled: opening it then says it could not open, with Try
     again (Files › Opening, below), instead of leaving a preview that can do nothing.
+    A modified click (middle, Ctrl, ⌘, Shift) is left to the browser, which opens the
+    template's address in a new tab or window. Acceptance: `a card is a link to the
+template's address`, `a plain click previews; a modified click is left to the browser`
+    (`packages/artboard/src/gallery/TemplateCard.test.ts`), `See all and the category chips
+are links to the gallery's addresses` (`packages/artboard/src/gallery/TemplateStrip.test.ts`).
     The editor's own Templates panel is not this card: its tiles
     apply a layout to the open design (`docs/spec/template-semantics.md`).
     Tests: `a card asks the host to preview the template when clicked`, `previews from
@@ -543,8 +578,8 @@ preview's language list redraws the template and opens it in that language`
   - **Links.** `#/templates/<id>` opens Home with that template's preview (every page,
     its facts and Use this template); `#/templates` opens the gallery and
     `#/templates?category=<id>` the gallery on that category. The open gallery shows its
-    address: opening it adds a history entry, choosing a category replaces it, and Back
-    closes the gallery. An open preview shows its address too: opening one from a card
+    address: opening it adds a history entry, choosing a category or changing any other
+    filter replaces it (typing too), and Back closes the gallery. An open preview shows its address too: opening one from a card
     adds a history entry `#/templates/<id>`, and Back, Escape or its close button
     returns to the address it was opened from (`#/home`, or the gallery's address with
     its category, search and scroll position kept). After Use this template the history
@@ -560,6 +595,49 @@ preview's language list redraws the template and opens it in that language`
     `template routes name a template or the gallery` (`apps/web/tests/routes.test.ts`);
     acceptance: `a template link opens its preview, and Copy link gives it back`
     (`e2e/web/shell.spec.ts`).
+    - **Gallery addresses** (owner request, 2026-10-29). Every filter of the gallery has a
+      fixed query parameter, so every filtered view has a stable address; values are ids
+      or the catalogue's own values, never interface labels, and a filter at its default
+      is left out. In this order:
+
+      | Parameter  | Filter                   | Values (default left out)                                                               |
+      | ---------- | ------------------------ | --------------------------------------------------------------------------------------- |
+      | `q`        | search text              | the words, trimmed                                                                      |
+      | `category` | category                 | a category id                                                                           |
+      | `tag`      | tag                      | one tag, as the catalogue writes it                                                     |
+      | `size`     | size                     | `portrait`, `landscape`, `square`, a format id (`business-card`, `other`), or `<w>x<h>` |
+      | `color`    | colour                   | a colour family (`red` … `white`)                                                       |
+      | `model`    | model (Made with)        | the author as the catalogue writes it (`GPT 6 Astra xhigh`)                             |
+      | `style`    | Style                    | a style id                                                                              |
+      | `look`     | Looks, repeated per look | a look id                                                                               |
+      | `language` | language order           | `all` (no language first) or a language code (only designs in it); default: mine first  |
+
+      For example `#/templates?category=business-card&tag=noir&size=525x300&model=GPT+6+Astra+xhigh&look=split-layout`.
+      Opening such an address (a link, Back, Forward, an edited address or a reload)
+      opens the gallery with those filters; changing a filter replaces the address.
+      Values that are malformed or name nothing (an unknown size, colour, model, category
+      or parameter) are ignored, and the rest still apply. The encoding is one pure module
+      (`packages/artboard/src/gallery/galleryUrl.ts`). The gallery's category list (sidebar
+      and phone chips) is links to the gallery's address on each category, keeping the
+      other filters; Template library and All lead to the address without a category; the
+      chosen one has `aria-current="page"`. Acceptance (`packages/artboard/src/gallery/galleryUrl.test.ts`):
+      `a gallery address round-trips every filter`, `a gallery address leaves out the
+defaults`, `a gallery address ignores unknown values`, `sizes are addressed by
+orientation, format or exact dimensions`; `an exact size keeps only templates of those
+dimensions and is listed while chosen` (`packages/artboard/src/gallery/sizes.test.ts`),
+      `the tag filter keeps templates with the tag in any of their languages`
+      (`packages/artboard/src/gallery/looks.test.ts`), `the gallery restores its filters
+from the address and reports changes`, `the tag filter shows as a removable chip`,
+      `the gallery category lists are links to their filtered addresses`
+      (`packages/artboard/src/gallery/filters.test.ts`).
+
+    - **Preview facts link to the gallery** (owner request, 2026-10-29). In a preview the
+      size ("525 × 300 px"), the author ("GPT 6 Astra xhigh") and every tag chip are links
+      to the gallery filtered by that value: the exact size, the model, the tag (the tag
+      shown, which is the catalogue's own or its translation). They keep their look, with
+      a hover state and a pointer cursor. Following one closes the preview and opens the
+      gallery on that address; Back returns to the preview. Acceptance: `the size, author
+and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
   - **Clear history** (shown while the list has entries) asks first, then empties the
