@@ -8,7 +8,7 @@ import '../../../packages/ui/src/tokens.css'
 import './topbar.css'
 import './styles.css'
 import App from './App.svelte'
-import { readHashRoute, showcaseRoute, templateRoute } from './file-kind'
+import { musicLibraryParams, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
 import { newRoute } from './new-links'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage, storeLanguage } from './language'
@@ -58,7 +58,7 @@ const startupLink = templateRoute(startupRoute)
 // the motion showcase's address opens its documents once the session is back (motion.md, 9.15)
 const startupShowcase = showcaseRoute(startupRoute)
 // the music library's address opens Home with the library over it (music-library.md, Shell)
-const startupMusicLibrary = startupRoute === 'music-library'
+const startupMusicLibrary = musicLibraryParams(location.hash) !== undefined
 // a new link makes a document once the session is back (shell.md, New links)
 // a deep link's template wins over a new link's kind: one document, never two
 const startupNew = deepLink.template ? undefined : newRoute(startupRoute)
@@ -142,7 +142,7 @@ void import('@gladoffice/ai-web/settings')
     /* AI stays hidden if its settings cannot load. */
   })
 if (startupLink) ui.templateLink = startupLink
-if (startupMusicLibrary) followMusicLibraryRoute(startupRoute)
+if (startupMusicLibrary) followMusicLibraryRoute(location.hash)
 void restoreSession(
   startupDialog ||
     startupLink ||

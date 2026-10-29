@@ -38,7 +38,7 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
     await library.getByRole('searchbox').fill('Chopin')
     await sort.focus()
     await page.keyboard.press('Enter')
-    const tempo = library.locator('.ml-popover').getByRole('button', { name: 'Tempo', exact: true })
+    const tempo = library.locator('.ml-popover').getByRole('link', { name: 'Tempo', exact: true })
     // Tab through the same controls a keyboard user encounters.
     for (
       let step = 0;
@@ -62,19 +62,19 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
     await sort.click()
     await library
       .locator('.ml-popover')
-      .getByRole('button', { name: 'Popularity', exact: true })
+      .getByRole('link', { name: 'Popularity', exact: true })
       .click()
     await library.getByRole('searchbox').fill('')
     await expect(names.first()).toHaveText('Für Elise, WoO 59')
   }
   await sort.click()
-  await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
+  await library.locator('.ml-popover').getByRole('link', { name: 'Default', exact: true }).click()
   await expect(names.first()).toHaveText(
     'Air on the G String — Orchestral Suite No. 3, BWV 1068, II',
   )
   await page.setViewportSize({ width: 1280, height: 900 })
   await sort.click()
-  await library.locator('.ml-popover').getByRole('button', { name: 'Length', exact: true }).click()
+  await library.locator('.ml-popover').getByRole('link', { name: 'Length', exact: true }).click()
   const lengths = await library.locator('.ml-rows > li .ml-col-num:not([title])').allTextContents()
   const seconds = lengths.map((value) => {
     const [m, s] = value.split(':').map(Number)
@@ -95,7 +95,7 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
     .click()
   const library = page.locator('dialog.music-library')
   const nav = library.locator('nav')
-  await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
+  await nav.getByRole('link', { name: /^Classical masterpieces/ }).click()
   const count = library.locator('.ml-count')
   await expect(count).toHaveText(`232 of ${total} pieces`)
   for (const [name, pieces] of [
@@ -105,11 +105,11 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
     ['Early 20th century', 8],
     ['Folk and traditional', 13],
   ] as const) {
-    await nav.getByRole('button', { name: `${name} ${pieces}`, exact: true }).click()
+    await nav.getByRole('link', { name: `${name} ${pieces}`, exact: true }).click()
     await expect(count).toHaveText(`${pieces} of ${total} pieces`)
     await expect(library.locator('.ml-rows > li .ml-col-style').first()).toHaveText(name)
   }
-  await nav.getByRole('button', { name: /^Classical masterpieces/ }).click()
+  await nav.getByRole('link', { name: /^Classical masterpieces/ }).click()
   await library.getByRole('searchbox', { name: 'Search music' }).fill('Ode to Joy')
   const row = library.locator('.ml-rows > li')
   await expect(row).toHaveCount(1)
@@ -134,7 +134,7 @@ test('the music library aligns every duration, BPM and author cell with its head
     .click()
   const library = page.locator('dialog.music-library')
   await library.locator('[data-facet-button=sort]').click()
-  await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
+  await library.locator('.ml-popover').getByRole('link', { name: 'Default', exact: true }).click()
   const rows = library.locator('.ml-rows > li')
   await expect(rows.first()).toBeVisible()
   // Firefox clamps a single wheel delta before the end of this long list.
@@ -202,18 +202,18 @@ test('the music library searches, filters, previews and opens a piece', async ({
 
   const rows = library.locator('.ml-rows > li')
   await library.locator('[data-facet-button=sort]').click()
-  await library.locator('.ml-popover').getByRole('button', { name: 'Default', exact: true }).click()
+  await library.locator('.ml-popover').getByRole('link', { name: 'Default', exact: true }).click()
   await expect(rows.first().locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
   await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
   await library
     .locator('nav')
-    .getByRole('button', { name: /^Classical masterpieces/ })
+    .getByRole('link', { name: /^Classical masterpieces/ })
     .click()
   await expect(rows).toHaveCount(60)
   await expect(count).toHaveText(`232 of ${total} pieces`)
   await library
     .locator('nav')
-    .getByRole('button', { name: /^All music/ })
+    .getByRole('link', { name: /^All music/ })
     .click()
   await expect(rows.first().locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
   await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
@@ -246,7 +246,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
   // a style on the left
   await library
     .locator('nav')
-    .getByRole('button', { name: /^K-pop/ })
+    .getByRole('link', { name: /^K-pop/ })
     .click()
   await expect(rows).toHaveCount(10)
   await expect(rows.locator('.ml-col-style').first()).toHaveText('K-pop')

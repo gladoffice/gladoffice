@@ -25,18 +25,20 @@ const popular = sortPieces(catalog, catalog.pieces, 'popularity', 'en')
 
 afterEach(cleanup)
 
-async function mount(onOpen = vi.fn()) {
+async function mount(onOpen = vi.fn(), params = '') {
   const player = new FakePlayer()
+  const onParamsChange = vi.fn()
   const view = render(MusicLibrary, {
-    props: { lang: 'en', files: files(), player, onOpen, onClose: vi.fn() },
+    props: { lang: 'en', files: files(), player, onOpen, onClose: vi.fn(), params, onParamsChange },
   })
   await waitFor(() => expect(view.container.ownerDocument.querySelector('.ml-rows')).toBeTruthy())
-  return { ...view, player, onOpen }
+  return { ...view, player, onOpen, onParamsChange }
 }
 const rows = () => [...document.querySelectorAll<HTMLElement>('.ml-rows > li')]
 const count = () => document.querySelector('.ml-count')!.textContent
+/** a button, or a link of the left column or a popover (rows' links are left out) */
 const button = (name: string | RegExp) =>
-  [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+  [...document.querySelectorAll<HTMLElement>('button, nav a, .ml-popover a')].find((b) =>
     typeof name === 'string'
       ? b.textContent?.trim().startsWith(name)
       : name.test(b.textContent ?? ''),
@@ -44,7 +46,7 @@ const button = (name: string | RegExp) =>
 
 async function chooseSort(name: string) {
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-facet-button="sort"]')!)
-  const option = [...document.querySelectorAll<HTMLButtonElement>('.ml-popover button')].find(
+  const option = [...document.querySelectorAll<HTMLAnchorElement>('.ml-popover a')].find(
     (b) => b.textContent?.trim() === name,
   )!
   await fireEvent.click(option)
@@ -225,18 +227,16 @@ describe('library view', () => {
   it('a style on the left limits the list', async () => {
     await mount()
     const nav = document.querySelector('nav')!
-    const celtic = [...nav.querySelectorAll('button')].find((b) =>
+    const celtic = [...nav.querySelectorAll('a')].find((b) =>
       b.textContent?.startsWith('Celtic (Irish and Scottish)'),
     )!
     await fireEvent.click(celtic)
     await waitFor(() =>
       expect(rows().length).toBe(catalog.pieces.filter((p) => p.style === 'celtic').length),
     )
-    expect(celtic.getAttribute('aria-pressed')).toBe('true')
+    expect(celtic.getAttribute('aria-current')).toBe('page')
     // a region holds its styles
-    const europe = [...nav.querySelectorAll('button')].find((b) =>
-      b.textContent?.startsWith('Europe'),
-    )!
+    const europe = [...nav.querySelectorAll('a')].find((b) => b.textContent?.startsWith('Europe'))!
     await fireEvent.click(europe)
     const european = new Set(catalog.styles.filter((s) => s.region === 'europe').map((s) => s.id))
     await waitFor(() =>
@@ -249,14 +249,14 @@ describe('library view', () => {
   it('Classical masterpieces lists the Canon without a source line; its name tooltip is the full name', async () => {
     await mount()
     const nav = document.querySelector('nav')!
-    const entries = [...nav.querySelectorAll('button')]
+    const entries = [...nav.querySelectorAll('a')]
     const classical = entries.find((b) => b.textContent?.startsWith('Classical masterpieces'))!
     // right after All music
     expect(entries.indexOf(classical)).toBe(1)
     await fireEvent.click(classical)
     const pieces = catalog.pieces.filter((p) => p.collection === 'classical')
     await waitFor(() => expect(rows().length).toBe(Math.min(60, pieces.length)))
-    expect(classical.getAttribute('aria-pressed')).toBe('true')
+    expect(classical.getAttribute('aria-current')).toBe('page')
     const canon = rows().find((row) => row.textContent?.includes('Canon in D'))!
     expect(canon.querySelector('.ml-col-style')!.textContent).toBe('Baroque (c. 1600–1750)')
     expect(canon.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
@@ -282,7 +282,7 @@ describe('library view', () => {
   it('classical and original styles have separate navigation and unambiguous paths', async () => {
     await mount()
     const nav = document.querySelector('nav')!
-    const entries = [...nav.querySelectorAll('button')]
+    const entries = [...nav.querySelectorAll('a')]
     const period = entries.find((b) => b.textContent?.startsWith('Baroque (c.'))!
     const original = entries.find((b) => b.textContent?.startsWith('Baroque and classical'))!
     await fireEvent.click(period)
@@ -367,9 +367,7 @@ describe('library view', () => {
       expect(document.querySelector('[data-facet-button="author"]')!.textContent).toContain('作者'),
     )
     await fireEvent.click(button('清除筛选'))
-    await waitFor(() =>
-      expect(choices().some((b) => b.textContent?.startsWith('非AI'))).toBe(true),
-    )
+    await waitFor(() => expect(choices().some((b) => b.textContent?.startsWith('非AI'))).toBe(true))
   })
 
   it('▶ previews a row and another row switches the preview', async () => {
@@ -401,5 +399,142 @@ describe('library view', () => {
     expect(given.id).toBe(piece.id)
     expect(given.name).toBe(piece.name)
     expect(parseMusicFile(given.text).meta.composer).toBe(catalog.authors[piece.author])
+  })
+})
+
+describe('library links (docs/spec/music-library.md, Links)', () => {
+  const navLink = (name: string) =>
+    [...document.querySelectorAll<HTMLAnchorElement>('nav a')].find((a) =>
+      a.textContent?.startsWith(name),
+    )!
+  const search = () => document.querySelector<HTMLInputElement>('input[type=search]')!
+  const names = () => rows().map((r) => r.querySelector('.ml-name-text')!.textContent)
+
+  it('opening the library at an address restores its view', async () => {
+    const view = await mount(
+      vi.fn(),
+      'q=Chopin&style=classical&tempo=slow&sort=tempo&mood=glum-ish',
+    )
+    expect(search().value).toBe('Chopin')
+    expect(document.querySelector('[data-facet-button="sort"]')!.textContent).toContain('Tempo')
+    expect(navLink('Classical masterpieces').getAttribute('aria-current')).toBe('page')
+    expect(button('Slow').getAttribute('aria-pressed')).toBe('true')
+    const expected = sortPieces(
+      catalog,
+      catalog.pieces.filter((p) => catalog.authors[p.author] === 'Frédéric Chopin' && p.bpm < 80),
+      'tempo',
+      'en',
+    )
+    await waitFor(() => expect(names()).toEqual(expected.map((p) => p.name)))
+    // the unknown mood is dropped from the address once the catalogue has loaded
+    await waitFor(() =>
+      expect(view.onParamsChange).toHaveBeenLastCalledWith(
+        'q=Chopin&style=classical&tempo=slow&sort=tempo',
+      ),
+    )
+    // an edited address while open restores that view
+    await view.rerender({ params: 'style=celtic&loop=1' })
+    await waitFor(() => expect(navLink('Celtic').getAttribute('aria-current')).toBe('page'))
+    expect(search().value).toBe('')
+    expect(button('Loops').getAttribute('aria-pressed')).toBe('true')
+    expect(button('Slow').getAttribute('aria-pressed')).toBe('false')
+    expect(document.querySelector('[data-facet-button="sort"]')!.textContent).toContain(
+      'Popularity',
+    )
+  })
+
+  it('changing the view replaces the address with its parameters', async () => {
+    const { onParamsChange } = await mount()
+    expect(onParamsChange).not.toHaveBeenCalled()
+    await fireEvent.input(search(), { target: { value: 'rain' } })
+    await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith('q=rain'))
+    await fireEvent.click(button('Loops'))
+    await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith('q=rain&loop=1'))
+    await chooseSort('Name')
+    await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith('q=rain&loop=1&sort=name'))
+    await fireEvent.click(navLink('Genres'))
+    await waitFor(() =>
+      expect(onParamsChange).toHaveBeenLastCalledWith('q=rain&style=other&loop=1&sort=name'),
+    )
+    await chooseSort('Popularity')
+    await fireEvent.click(button('Clear filters'))
+    await fireEvent.input(search(), { target: { value: '' } })
+    await fireEvent.click(navLink('All music'))
+    await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith(''))
+  })
+
+  it('the left column and the sort choices are links that keep the other parameters', async () => {
+    await mount(vi.fn(), 'q=rain&loop=1')
+    const all = navLink('All music')
+    expect(all.getAttribute('href')).toBe('#/music-library?q=rain&loop=1')
+    expect(all.getAttribute('aria-current')).toBe('page')
+    expect(navLink('Celtic').getAttribute('href')).toBe(
+      '#/music-library?q=rain&style=celtic&loop=1',
+    )
+    expect(navLink('Celtic').hasAttribute('aria-current')).toBe(false)
+    expect(document.querySelector('nav [aria-pressed]')).toBeNull()
+    expect(document.querySelector('nav button')).toBeNull()
+    await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-facet-button="sort"]')!)
+    const choices = [...document.querySelectorAll<HTMLAnchorElement>('.ml-popover a')]
+    expect(choices.map((a) => a.getAttribute('href'))).toEqual(
+      ['default', 'popularity', 'name', 'author', 'length', 'tempo'].map(
+        (sort) => `#/music-library?q=rain&loop=1${sort === 'popularity' ? '' : `&sort=${sort}`}`,
+      ),
+    )
+    expect(
+      choices.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent),
+    ).toEqual(['Popularity'])
+    // Space chooses as Enter does
+    await fireEvent.keyDown(choices[2]!, { key: ' ' })
+    expect(document.querySelector('[data-facet-button="sort"]')!.textContent).toContain('Name')
+  })
+
+  it('a modified click on a library link is left to the browser', async () => {
+    const { onParamsChange } = await mount()
+    const celtic = navLink('Celtic')
+    for (const modifier of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { button: 1 },
+    ])
+      // fireEvent returns false when the default was prevented
+      expect(await fireEvent.click(celtic, modifier)).toBe(true)
+    expect(navLink('All music').getAttribute('aria-current')).toBe('page')
+    expect(onParamsChange).not.toHaveBeenCalled()
+    expect(await fireEvent.click(celtic)).toBe(false)
+    await waitFor(() => expect(celtic.getAttribute('aria-current')).toBe('page'))
+  })
+
+  it("a row's style, moods and author link to the library filtered by that value", async () => {
+    const { onParamsChange } = await mount(vi.fn(), 'q=rain&sort=name')
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0))
+    const original = (r: HTMLElement) =>
+      catalog.pieces.find(
+        (p) => p.name === r.querySelector('.ml-name-text')!.textContent && !p.collection,
+      )
+    const row = rows().find(original)!
+    const piece = original(row)!
+    const style = row.querySelector<HTMLAnchorElement>('a.ml-col-style')!
+    expect(style.getAttribute('href')).toBe(`#/music-library?style=${piece.style}&sort=name`)
+    const moods = [...row.querySelectorAll<HTMLAnchorElement>('a.ml-tag')]
+    expect(moods.map((a) => a.getAttribute('href'))).toEqual(
+      piece.moods.slice(0, 3).map((mood) => `#/music-library?mood=${mood}&sort=name`),
+    )
+    const author = row.querySelector<HTMLAnchorElement>('a.ml-col-author')!
+    expect(author.getAttribute('href')).toBe(
+      `#/music-library?author=${encodeURIComponent(catalog.authors[piece.author]!).replace(/%20/g, '+')}&sort=name`,
+    )
+    // a composer is not a filter value
+    await fireEvent.input(search(), { target: { value: 'Pachelbel' } })
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0))
+    expect(rows()[0]!.querySelector('a.ml-col-author')).toBeNull()
+    expect(rows()[0]!.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
+    // a click filters in place, on that value alone
+    await fireEvent.click(rows()[0]!.querySelector('a.ml-col-style')!)
+    await waitFor(() =>
+      expect(onParamsChange).toHaveBeenLastCalledWith('style=classical:baroque&sort=name'),
+    )
+    expect(search().value).toBe('')
   })
 })

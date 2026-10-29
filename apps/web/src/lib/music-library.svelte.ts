@@ -5,9 +5,12 @@
  * chunk of its own (`@gladoffice/music-library/view`), loaded on first open.
  */
 import type { OfficeFile } from '@gladoffice/platform'
-import { MUSIC_LIBRARY_ROUTE, readHashRoute } from '../file-kind'
+import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
 
-export const musicLibrary = $state({ open: false })
+/** `params`: the view's address parameters (docs/spec/music-library.md, Links) */
+export const musicLibrary = $state({ open: false, params: '' })
+
+const onLibrary = () => musicLibraryParams(location.hash) !== undefined
 
 /** the address the library was opened over, and whether opening it added a history entry */
 let returnTo = '#/home'
@@ -16,7 +19,8 @@ let ownEntry = false
 export function openMusicLibrary(): void {
   if (musicLibrary.open) return
   musicLibrary.open = true
-  if (readHashRoute(location.hash) === 'music-library') return
+  musicLibrary.params = musicLibraryParams(location.hash) ?? ''
+  if (onLibrary()) return
   returnTo = location.hash || '#/home'
   history.pushState(null, '', MUSIC_LIBRARY_ROUTE)
   ownEntry = true
@@ -25,18 +29,32 @@ export function openMusicLibrary(): void {
 /** The view closed itself: back to the address it was opened over. */
 export function musicLibraryClosed(): void {
   musicLibrary.open = false
-  if (readHashRoute(location.hash) !== 'music-library') return
+  if (!onLibrary()) return
   if (ownEntry) history.back()
   else history.replaceState(null, '', returnTo)
   ownEntry = false
 }
 
+/** The view changed: its parameters replace the address's, so Back still closes it. */
+export function musicLibraryViewChanged(params: string): void {
+  if (!musicLibrary.open || !onLibrary()) return
+  musicLibrary.params = params
+  history.replaceState(
+    history.state,
+    '',
+    params ? `${MUSIC_LIBRARY_ROUTE}?${params}` : MUSIC_LIBRARY_ROUTE,
+  )
+}
+
 /**
- * Back, Forward or an edited address: true when it names the library (which then shows
- * over whatever is in front, whose address `under` is); any other address closes it.
+ * Back, Forward or an edited address (the raw `location.hash`): true when it names the
+ * library (which then shows over whatever is in front, whose address `under` is, with the
+ * address's view); any other address closes it.
  */
-export function followMusicLibraryRoute(route: string, under = '#/home'): boolean {
-  if (route === 'music-library') {
+export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean {
+  const params = musicLibraryParams(hash)
+  if (params !== undefined) {
+    musicLibrary.params = params
     if (!musicLibrary.open) {
       returnTo = under
       ownEntry = false
@@ -68,7 +86,7 @@ export function libraryPieceFile(name: string, text: string): OfficeFile {
 export async function openLibraryPiece(piece: { name: string; text: string }): Promise<void> {
   const { activate, createTab } = await import('./workspace.svelte')
   musicLibrary.open = false
-  if (readHashRoute(location.hash) === 'music-library') history.replaceState(null, '', returnTo)
+  if (onLibrary()) history.replaceState(null, '', returnTo)
   ownEntry = false
   const tab = createTab('music', libraryPieceFile(piece.name, piece.text), undefined, false)
   // as a template: the first save asks where
