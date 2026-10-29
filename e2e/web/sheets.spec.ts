@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 test('manual sheet insertion stays undoable before the first AI request', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await frame.locator('#univer-container [contenteditable="true"]').first().focus()
   await page.keyboard.press('Shift+F11')
@@ -37,7 +37,7 @@ test('new sheet names keep their creation language while tab labels switch live'
 test('a narrow window folds ribbon groups instead of scrolling them away', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 700 })
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   const ribbon = frame.locator('.ribbon')
   await expect(ribbon.locator('.ribbon-group.folded').first()).toBeVisible()
@@ -63,7 +63,7 @@ for (const [kind, action] of [
 ] as const) {
   test(`a new ${kind} document is not marked unsaved before any edit`, async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: action, exact: true }).click()
+    await page.getByRole('link', { name: action, exact: true }).click()
     await editor(page, kind)
     // Give late layout passes time to report; none of them is a user edit.
     await page.waitForTimeout(1500)
@@ -73,7 +73,7 @@ for (const [kind, action] of [
 
 test('an editor never pulls focus out of an open shell menu', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   // A ribbon tab press makes the grid re-select its cell a moment later.
   await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Data', exact: true }).click()
@@ -93,7 +93,7 @@ const withWorkbook = (frame: FrameLocator, script: string) =>
 
 test('the floating panels open over the grid and act on the workbook', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   await withWorkbook(

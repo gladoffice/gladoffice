@@ -116,7 +116,7 @@ for (const item of [
   test(`${item.kind}: create, edit, save, and reopen real editor content`, async ({
     page,
   }, testInfo) => {
-    await page.getByRole('button', { name: item.action, exact: true }).click()
+    await page.getByRole('link', { name: item.action, exact: true }).click()
     const frame = await editor(page, item.kind)
     const input = frame.locator(item.selector).first()
     await expect(input).toBeVisible()
@@ -136,7 +136,7 @@ for (const item of [
 }
 
 test('sheets: edit A1, save and reopen workbook with the new value', async ({ page }, testInfo) => {
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   const input = frame.locator('#univer-container [contenteditable="true"]').first()

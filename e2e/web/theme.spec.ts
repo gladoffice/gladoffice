@@ -91,7 +91,7 @@ test('the theme spreads from the toggle in a circle', async ({ page }) => {
   await recordReveals(page)
   await page.goto('/')
   // an open editor takes the new theme before the new picture is taken
-  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  await page.getByRole('link', { name: 'New Design', exact: true }).click()
   await expect(page.locator('iframe[data-editor-kind="design"]')).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,

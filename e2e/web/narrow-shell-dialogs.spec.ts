@@ -79,7 +79,7 @@ test('Shell phone template gallery and preview keep filters pages and actions re
   context,
 }) => {
   await allowClipboard(context)
-  await clickReachable(page.getByRole('button', { name: /^See all / }))
+  await clickReachable(page.getByRole('link', { name: /^See all / }))
   const gallery = page.locator('#template-gallery')
   await expect(gallery.getByTestId('template-card').first()).toBeVisible()
   await gallery.getByPlaceholder('Search by name, tag or style').fill('Acorn Cloud Storytable')

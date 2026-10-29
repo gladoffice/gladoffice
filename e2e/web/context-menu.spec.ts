@@ -73,7 +73,7 @@ const custom: {
   },
   {
     kind: 'sheets',
-    open: () => (page) => page.getByRole('button', { name: 'New Sheet', exact: true }).click(),
+    open: () => (page) => page.getByRole('link', { name: 'New Sheet', exact: true }).click(),
     target: '#univer-container canvas',
     item: 'Copy',
   },
@@ -103,7 +103,7 @@ test('docs: Shift+right-click keeps the browser menu for native spelling suggest
 })
 
 test('code: without its own menu the browser menu stays available', async ({ page }) => {
-  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await page.getByRole('link', { name: 'New Text', exact: true }).click()
   const frame = await editor(page, 'code')
   expect(await rightClick(page, frame, '.cm-content')).toBe(false)
 })

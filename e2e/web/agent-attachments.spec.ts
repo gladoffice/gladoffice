@@ -75,7 +75,7 @@ function watchRequests(page: Page): { outside: string[]; local: string[] } {
 /** Attaches the files in a new Doc's dock, sends, and waits for the final answer. */
 async function attachAndSend(page: Page, paths: string[]): Promise<void> {
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   await editor(page, 'docs')
   await page.locator('#agent-dock-button').click()
   await expect(dock(page)).toBeVisible()
@@ -147,7 +147,7 @@ test('a picture reaches the provider as an image, with its recognized text only 
   }
   const requests = await mockProvider(page, [read(0), answer, read(0)])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   await editor(page, 'docs')
   await page.locator('#agent-dock-button').click()
   await expect(dock(page)).toBeVisible()

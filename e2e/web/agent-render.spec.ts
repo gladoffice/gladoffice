@@ -126,7 +126,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function newDocument(page: Page, button: string, kind: Kind) {
-  await page.getByRole('button', { name: button, exact: true }).click()
+  await page.getByRole('link', { name: button, exact: true }).click()
   return editor(page, kind)
 }
 

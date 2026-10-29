@@ -81,7 +81,7 @@ test('a table is inserted, edited, saved as pptx and reopened', async ({ page },
 })
 
 test('the grid picker inserts a table of the picked size', async ({ page }) => {
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-grid-cell="2x4"]').hover()
@@ -93,7 +93,7 @@ test('the grid picker inserts a table of the picked size', async ({ page }) => {
 })
 
 test('the Insert Table dialog takes any size', async ({ page }) => {
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-open-table-dialog]').click()

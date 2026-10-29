@@ -88,7 +88,7 @@ test.describe('Home on a desktop', () => {
       expect(row.x, selector).toBeLessThan(heading.x - 300)
       expect(row.x + row.width, selector).toBeLessThanOrEqual(panel.x + panel.width + 1)
     }
-    const seeAll = await box('.templates-section button:has-text("See all")')
+    const seeAll = await box('.templates-section [data-see-all]')
     expect(seeAll.x + seeAll.width).toBeGreaterThan(heading.x + heading.width + 300)
     const cards = await page
       .locator('.create-card')
@@ -118,7 +118,7 @@ test('the interface autospaces CJK and Latin; document content does not', async 
   // browsers without the property report nothing; Chromium supports it
   test.skip((await autospace('html')) === '', 'text-autospace is not supported here')
   expect(await autospace('html')).toBe('normal')
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = page.frameLocator('iframe[data-editor-kind="slides"]').last()
   const slide = frame.locator('[data-artboard-page]:not([data-page-thumb] *)').first()
   await expect(slide).toBeVisible()

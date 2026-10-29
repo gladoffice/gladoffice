@@ -56,7 +56,7 @@ test.beforeEach(async ({ page }) => {
 
 test('replace picture suggests pictures for the template', async ({ page }, testInfo) => {
   await page
-    .getByRole('button', { name: /^See all / })
+    .getByRole('link', { name: /^See all / })
     .first()
     .click()
   const gallery = page.locator('#template-gallery')

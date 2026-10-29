@@ -51,7 +51,7 @@ const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?
   { kind: 'slides', open: (page) => newDocument(page, 'New Slides'), dock: true },
 ]
 const newDocument = (page: Page, action: string) =>
-  page.getByRole('button', { name: action, exact: true }).click()
+  page.getByRole('link', { name: action, exact: true }).click()
 
 for (const item of editors) {
   test(`${item.kind}: no AI is visible until a provider is configured`, async ({ page }) => {
@@ -72,7 +72,7 @@ test('docs: AI hides again once the key is forgotten, also in newly opened edito
   page,
 }) => {
   await configureFakeProvider(page)
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.ai-entry').first()).toBeVisible()
   await page.getByRole('button', { name: 'AI settings', exact: true }).click()
@@ -84,7 +84,7 @@ test('docs: AI hides again once the key is forgotten, also in newly opened edito
 test('docs: AI controls outside Home are hidden too (Review, View, context menu)', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const frame = await editor(page, 'docs')
   for (const tab of ['Review', 'View']) {
     await frame.getByText(tab, { exact: true }).first().click()

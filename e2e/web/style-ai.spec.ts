@@ -24,7 +24,7 @@ const dock = (page: Page) => page.locator('#agent-dock')
 
 async function openTemplate(page: Page, name: string): Promise<FrameLocator> {
   await page
-    .getByRole('button', { name: /^See all / })
+    .getByRole('link', { name: /^See all / })
     .first()
     .click()
   const gallery = page.locator('#template-gallery')

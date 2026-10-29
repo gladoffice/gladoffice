@@ -22,7 +22,7 @@ const card = (frame: FrameLocator) => frame.locator('.ai-writer-card')
 /** Ask for a document; the model hands the writing to write_document. */
 async function startWrite(page: Page, provider: Awaited<ReturnType<typeof streamingProvider>>) {
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const frame = await editor(page, 'docs')
   await page.locator('#agent-dock-button').click()
   await composer(page).fill('Write a short report about tide pools.')

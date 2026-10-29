@@ -41,7 +41,9 @@ async function misfits(frame: Frame | Page): Promise<string[]> {
       }
       return false
     }
-    for (const e of document.querySelectorAll('button, [role=button], input, select, [role=tab]')) {
+    for (const e of document.querySelectorAll(
+      'button, [role=button], a[href], input, select, [role=tab]',
+    )) {
       const box = e.getBoundingClientRect()
       if (!box.width || getComputedStyle(e).visibility === 'hidden') continue
       if ((box.right > w + 1 || box.left < -1) && !slides(e))
@@ -100,7 +102,7 @@ interface Ribbon {
 }
 
 async function openDocs(page: Page) {
-  await page.locator('button.create-card[data-kind="docs"]').click()
+  await page.locator('a.create-card[data-kind="docs"]').click()
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.editor-scroll .tiptap').first()).toBeVisible()
   return frame

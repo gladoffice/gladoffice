@@ -63,7 +63,7 @@ test('picking a file that is already open switches to its tab', async ({ page },
 test('unsaved work marks the window title, guards leaving, and a save says where it went', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await page.getByRole('link', { name: 'New Text', exact: true }).click()
   const code = await editor(page, 'code')
   await code.locator('.cm-content').click()
   await page.keyboard.type('draft')
@@ -84,7 +84,7 @@ test('unsaved work marks the window title, guards leaving, and a save says where
 })
 
 test('an editor can ask the shell for a new document', async ({ page }) => {
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const docs = await editor(page, 'docs')
   await docs
     .locator('body')
@@ -104,7 +104,7 @@ test.describe('without a service worker', () => {
   test('an editor that does not start offers Try again', async ({ page }) => {
     await page.clock.install()
     await page.route('**/editor.html*', (route) => route.abort())
-    await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+    await page.getByRole('link', { name: 'New Doc', exact: true }).click()
     await page.clock.fastForward(16_000)
     const retry = page.getByRole('button', { name: 'Try again', exact: true })
     await expect(retry).toBeVisible()
@@ -154,7 +154,7 @@ test('dragging a tab reorders the strip and keeps every editor mounted', async (
   for (const path of paths) await writeFile(path, path)
   await pickFiles(page, paths)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   await editor(page, 'docs')
   await expect(page.locator('.tab')).toHaveCount(3)
   // mark the Docs frame: a reload would lose the mark

@@ -283,7 +283,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
 })
 
 test("the music library opens from the music editor's File menu", async ({ page }) => {
-  await page.getByRole('button', { name: 'New Score', exact: true }).click()
+  await page.getByRole('link', { name: 'New Score', exact: true }).click()
   await editor(page, 'music')
   const address = new URL(page.url()).hash
   await fileMenuItem(page, /^Music library/)

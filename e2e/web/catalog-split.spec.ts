@@ -41,7 +41,7 @@ const categoryPaths = (page: Page) => {
 }
 const gallery = (page: Page) => page.locator('#template-gallery')
 async function openCategory(page: Page, name = 'Poster') {
-  await page.locator('.templates-section').getByRole('button', { name, exact: true }).click()
+  await page.locator('.templates-section').getByRole('link', { name, exact: true }).click()
   await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
 }
 async function searchPosters(page: Page) {
@@ -138,7 +138,7 @@ test('Home search finds posters across categories', async ({ page }) => {
 test('editor template panels load only their category scope', async ({ page }) => {
   const paths = categoryPaths(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  await page.getByRole('link', { name: 'New Website', exact: true }).click()
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   const search = frame.getByPlaceholder('Search templates')
   await expect(search).toBeVisible()
@@ -258,7 +258,7 @@ test('a failed category load can be retried', async ({ browser, baseURL }) => {
     await page.goto('/')
     await page
       .locator('.templates-section')
-      .getByRole('button', { name: 'Poster', exact: true })
+      .getByRole('link', { name: 'Poster', exact: true })
       .click()
     await expect(gallery(page).getByRole('alert')).toContainText('Could not load template')
     await page.unroute('**/catalog/poster.json')
@@ -274,7 +274,7 @@ for (const kind of ['slides', 'design'] as const) {
     const paths = categoryPaths(page)
     await page.goto('/')
     await page
-      .getByRole('button', { name: kind === 'slides' ? 'New Slides' : 'New Design', exact: true })
+      .getByRole('link', { name: kind === 'slides' ? 'New Slides' : 'New Design', exact: true })
       .click()
     const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
     const search = frame.getByPlaceholder('Search templates')

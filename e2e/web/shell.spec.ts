@@ -23,7 +23,7 @@ test('each create card names its file types in two bubbles, and the template edi
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
   for (const id of ['slides', 'design', 'web'])
-    await expect(slot(id).getByRole('button', { name: /templates$/ })).toHaveText(
+    await expect(slot(id).getByRole('link', { name: /templates$/ })).toHaveText(
       /^[\d,]+ templates$/,
     )
   await expect(
@@ -321,10 +321,10 @@ test('home is an immediately useful suite without accounts or external requests'
 test('mobile home fits the viewport and keeps every editor reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'New Doc', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'New Doc', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await page.getByRole('button', { name: 'New Text', exact: true }).scrollIntoViewIfNeeded()
-  await expect(page.getByRole('button', { name: 'New Text', exact: true })).toBeInViewport()
+  await page.getByRole('link', { name: 'New Text', exact: true }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('link', { name: 'New Text', exact: true })).toBeInViewport()
 })
 
 test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', async ({ page }) => {
@@ -347,7 +347,7 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
   await page.keyboard.type(' Unsaved browser edit')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   await editor(page, 'docs')
   await page.getByRole('tab').filter({ hasText: 'work.md' }).click()
   await expect(text).toContainText('Unsaved browser edit')
@@ -417,7 +417,9 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       ['music', /pieces$/, 'Music library', '#/music-library'],
     ] as const) {
       const slot = page.locator(`.create-slot:has(.create-card.${id})`)
-      const button = slot.getByRole('button', { name: count })
+      // the template counts are links to the gallery's addresses, Music's a button
+      const button = slot.getByRole(id === 'music' ? 'button' : 'link', { name: count })
+      if (id !== 'music') await expect(button).toHaveAttribute('href', address)
       await expect(button).toHaveAttribute(
         'title',
         id === 'music' ? 'Open the music library' : 'Open the template library',
@@ -426,9 +428,9 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       await button.focus()
       await expect(button).toBeFocused()
       await expect(button).toHaveCSS('outline-style', 'solid')
-      // Exercise both native keyboard activation keys and pointer activation.
+      // Exercise the native keyboard activation keys and pointer activation.
       if (width === 390) await button.click()
-      else await button.press(id === 'web' ? 'Space' : 'Enter')
+      else await button.press(id === 'music' ? 'Space' : 'Enter')
       const library = page.getByRole('dialog', {
         name: id === 'music' ? 'Music library' : 'Template library',
         exact: true,
@@ -465,14 +467,14 @@ test('the Home template search opens the gallery with its results', async ({ pag
 test('the gallery has its address: a category in it, Back closes it', async ({ page }) => {
   await page.goto('/')
   const gallery = page.locator('#template-gallery')
-  await page.getByRole('button', { name: /See all/ }).click()
+  await page.getByRole('link', { name: /See all/ }).click()
   await expect(gallery).toBeVisible()
   await expect(page).toHaveURL(/#\/templates$/)
   // the gallery's own heading is its only title; no language or photo filter
   await expect(gallery.getByText('Template library', { exact: true })).toHaveCount(2)
   await expect(gallery.getByLabel('Language of the design')).toHaveCount(0)
   await expect(gallery.getByText('No photos needed')).toHaveCount(0)
-  await gallery.getByRole('button', { name: 'Poster', exact: true }).first().click()
+  await gallery.getByRole('link', { name: 'Poster', exact: true }).first().click()
   await expect(page).toHaveURL(/#\/templates\?category=poster$/)
   await page.goBack()
   await expect(gallery).toBeHidden()
@@ -576,7 +578,7 @@ test("a template card opens its preview at the template's address, and Back clos
   await expect(card).not.toContainText('Click to edit')
   const name = (await card.getAttribute('aria-label'))!
   await expect(
-    page.locator('.templates-section').getByRole('button', { name }).first(),
+    page.locator('.templates-section').getByRole('link', { name }).first(),
   ).toHaveAttribute('aria-haspopup', 'dialog')
   await card.click()
   const preview = page.getByRole('dialog', { name })
@@ -658,9 +660,9 @@ test("Use this template in a card's preview opens the design", async ({ page }) 
   // from the gallery: one Back reaches the gallery on its category, a second leaves it
   await page.goto('/')
   const gallery = page.locator('#template-gallery')
-  await page.getByRole('button', { name: /See all/ }).click()
+  await page.getByRole('link', { name: /See all/ }).click()
   await expect(gallery).toBeVisible()
-  await gallery.getByRole('button', { name: 'Poster', exact: true }).first().click()
+  await gallery.getByRole('link', { name: 'Poster', exact: true }).first().click()
   await expect(page).toHaveURL(/#\/templates\?category=poster$/)
   await gallery.getByTestId('template-card').first().click()
   await gallery

@@ -130,7 +130,7 @@ test('an editor prefetched on Home can be opened for the first time offline', as
         }),
       )
   })
-  await page.getByRole('button', { name: 'New Doc', exact: true }).hover()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).hover()
   const required = await page.evaluate(async () => {
     const manifest = (await (await fetch('editor-preload.json')).json()) as {
       editors: { docs: string[] }
@@ -160,7 +160,7 @@ test('an editor prefetched on Home can be opened for the first time offline', as
   await expect(page.locator('iframe')).toHaveCount(0)
   if (webkitCannotEmulateOffline(browserName)) return
   await context.setOffline(true)
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const offline = await editor(page, 'docs')
   const text = offline.locator('.tiptap').first()
   await text.click()
@@ -195,7 +195,7 @@ for (const item of [
           }),
         )
     })
-    await page.getByRole('button', { name: item.action, exact: true }).hover()
+    await page.getByRole('link', { name: item.action, exact: true }).hover()
     // Firefox's rel=prefetch fills the HTTP cache rather than Cache Storage;
     // both serve immutable assets offline, so wait for the fetches themselves.
     const required = await page.evaluate(async (kind) => {
@@ -210,7 +210,7 @@ for (const item of [
     await expect(page.locator('iframe')).toHaveCount(0)
     if (webkitCannotEmulateOffline(browserName)) return
     await context.setOffline(true)
-    await page.getByRole('button', { name: item.action, exact: true }).click()
+    await page.getByRole('link', { name: item.action, exact: true }).click()
     const frame = await editor(page, item.kind)
     await expect(frame.locator(item.ready).first()).toBeVisible()
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)

@@ -10,7 +10,7 @@ import { dropFile, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 
 async function newDocFile(page: Page, action: string) {
-  await page.getByRole('button', { name: action, exact: true }).click()
+  await page.getByRole('link', { name: action, exact: true }).click()
   const frame = page.frameLocator('iframe[data-editor-kind="docs"]').last()
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   return frame
@@ -94,7 +94,7 @@ test('a chosen language switches live and is remembered', async ({ page }) => {
 test('switching language keeps unsaved work in place and updates the editor', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const frame = await editor(page, 'docs')
   await frame.locator('.tiptap p').first().click()
   await page.keyboard.type('kept across languages')
@@ -116,7 +116,7 @@ test('switching language keeps unsaved work in place and updates the editor', as
 test('switching language updates shortcut labels live', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const frame = await editor(page, 'docs')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await expect(frame.getByRole('menuitem').filter({ hasText: 'Ctrl+Shift+S' })).toBeVisible()
@@ -140,7 +140,7 @@ test('switching language updates shortcut labels live', async ({ page }) => {
 test('French Letter paper is labelled Lettre US and changes the page size', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const frame = await editor(page, 'docs')
   await chooseLanguage(page, 'Français')
   await frame.locator('[data-ribbon-tab="layout"]').click()
@@ -181,7 +181,7 @@ test("an editor's own Ctrl+K wins over the command palette", async ({ page }) =>
   await page.goto('/')
   const palette = page.getByRole('dialog', { name: 'Commands' })
   // Docs: Ctrl+K inserts a link, as in Word.
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   await editor(page, 'docs')
   const docs = page.frameLocator('iframe[data-editor-kind="docs"]')
   await docs.locator('.tiptap').first().click()
@@ -191,7 +191,7 @@ test("an editor's own Ctrl+K wins over the command palette", async ({ page }) =>
   await page.keyboard.press('Escape')
   // Design: Ctrl+K opens the design editor's own commands.
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  await page.getByRole('link', { name: 'New Design', exact: true }).click()
   const design = await editor(page, 'design')
   await design.locator('body').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Control+k')
@@ -202,7 +202,7 @@ test("an editor's own Ctrl+K wins over the command palette", async ({ page }) =>
 test('switching language updates an in-page editor live', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await page.getByRole('link', { name: 'New Text', exact: true }).click()
   const code = await editor(page, 'code')
   await code.locator('.cm-content').click()
   await page.keyboard.type('still here')
@@ -218,7 +218,7 @@ test('Sheets chrome follows language and theme live', async ({ page }) => {
   await page.evaluate(
     () => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1),
   )
-  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   const tabs = frame.locator('.ribbon-tabs')
   await expect(tabs.getByRole('button', { name: 'Home', exact: true })).toBeVisible()

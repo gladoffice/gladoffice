@@ -52,7 +52,10 @@ type Saved = {
 }
 // A template may nest the kept text inside its own groups, so walk the tree.
 const textsOf = (els: SavedElement[]): string[] =>
-  els.flatMap((e) => [...(e.type === 'text' && e.text ? [e.text] : []), ...textsOf(e.children ?? [])])
+  els.flatMap((e) => [
+    ...(e.type === 'text' && e.text ? [e.text] : []),
+    ...textsOf(e.children ?? []),
+  ])
 const savedTexts = (doc: Saved, page: number) => textsOf(doc.pages[page]!.elements)
 
 test("applying a design template keeps a design's content", async ({ page }, testInfo) => {

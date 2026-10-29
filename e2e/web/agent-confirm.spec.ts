@@ -21,7 +21,7 @@ test('the dock asks before a destructive call and runs it only when allowed', as
     textReply('Deleted.'),
   ])
   await configureProvider(page)
-  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  await page.getByRole('link', { name: 'New Text', exact: true }).click()
   const code = await editor(page, 'code')
   await page.locator('#agent-dock-button').click()
   const dock = page.locator('#agent-dock')

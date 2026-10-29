@@ -12,7 +12,7 @@ const SHOTS = process.env.GLADOFFICE_ANNOTATE_SHOTS
 test('annotating a slide sends the marks and pictures to the dock', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const slides = await editor(page, 'slides')
   const viewport = slides.locator('.artboard-viewport')
   await expect(viewport.locator('[data-artboard-page]').first()).toBeVisible()

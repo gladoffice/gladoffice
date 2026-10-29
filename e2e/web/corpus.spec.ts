@@ -173,7 +173,7 @@ for (const item of created) {
     page,
   }) => {
     await page.setViewportSize(phone)
-    await page.getByRole('button', { name: item.action, exact: true }).click()
+    await page.getByRole('link', { name: item.action, exact: true }).click()
     await expectFitsPhone(page, item.kind)
   })
 }
