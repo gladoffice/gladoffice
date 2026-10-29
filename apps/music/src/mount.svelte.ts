@@ -282,8 +282,8 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
     audioFormats,
-    // the shell's music library (docs/spec/music-library.md, Shell)
-    onMusicLibrary: () => context.request?.('music-library'),
+    // the shell's music library at its route (docs/spec/music-library.md, Shell)
+    musicLibrary: { href: '#/music-library', open: () => context.request?.('music-library') },
     async onImport() {
       let source: OfficeFile | undefined
       try {

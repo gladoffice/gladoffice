@@ -519,6 +519,33 @@ preview worker, within its gzip budget`.
   (`on-brand`, `scrim`/`on-scrim`, `danger`/`danger-strong`, `warning`, `success`, `note`,
   `show`).
 - **English** in code and tracked docs (`check-english-comments`).
+- **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
+  we ship, every control whose action is to go to an address (a route such as `#/about`,
+  `#/music-library` or `#/templates/<id>`, a site page, another site) is an `<a href>` to
+  that address, so a middle, Ctrl or ⌘ click opens it in a new tab and it can be copied
+  as a link. In the app a plain primary click may keep the in-app behaviour (a dialog over
+  the current view, the shell's own navigation): the handler acts only on an unmodified
+  primary click (`plainClick`, `packages/ui/src/plain-click.ts`) and leaves every other
+  click to the browser. Actions that go nowhere (open a file picker, hide, move, toggle,
+  open a menu or popover, run a command) stay buttons. HTML allows no interactive content
+  inside `<a>`, so a card that goes somewhere and also holds action buttons is a stretched
+  link: its title is the `<a>`, whose `::after` covers the card, and the buttons sit above
+  it (`position: relative` and a `z-index`). A single-choice list that only picks a
+  filtered view of a page whose view is in its address is a list of links with
+  `aria-current="page"` on the current one, not buttons with `aria-pressed`. Links keep
+  the look, focus ring, keyboard behaviour and test ids of the controls they replace, with
+  `cursor: pointer`; links to other sites open in a new tab with
+  `rel="noopener noreferrer"`. Not links: workspace tabs (their ids live only in this
+  window), command palette entries (a listbox of commands), the agent panel's citations
+  (positions in the open document, not addresses) and the language choices (a live
+  switch). Home and the templates side are listed in shell.md (Home, Links to routes),
+  the music library in music-library.md (Links, Shell). Acceptance: `a plain primary click
+is the only click an app link handles` (`packages/ui/tests/plain-click.test.ts`), `the top
+bar brand, AI settings and About are links that handle only a plain click`
+  (`apps/web/tests/components/top-bar.test.ts`), `the copied-report notice links to the
+GitHub issues in a new tab` (`apps/web/tests/components/error-report-ui.test.ts`), `music
+library controls are links to the library route that handle only a plain click`
+  (`apps/music/tests/ui2.test.ts`).
 - **Licence headers and inventory:** `bun run licenses` and
   `tools/gen-web-notices.mjs`. Reviewed supplements for `@embedpdf/pdfium@2.15.1`
   include the enabled Anti-Grain Geometry 2.3, fast_float and Abseil code's exact
@@ -612,7 +639,9 @@ and copying makes no request. The user pastes it and sees what is sent.
   for it; the next report carries it under "Last uncaught error" with its time and
   stack, unless it is the error being reported.
 - After a copy the shell says "Error details copied" with an **Open GitHub Issues**
-  action (a link the user follows; no request is made for them). When the clipboard
+  action (a link the user follows, in a new tab; no request is made for them). Acceptance:
+  `the copied-report notice links to the GitHub issues in a new tab`
+  (`apps/web/tests/components/error-report-ui.test.ts`). When the clipboard
   refuses, it says so and still names both addresses.
 - The builder is `formatErrorReport` in `@gladoffice/platform` (shared by the shell and
   the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.

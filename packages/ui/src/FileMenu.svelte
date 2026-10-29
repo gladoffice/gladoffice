@@ -9,6 +9,11 @@
     /** an option that is on or off: shown with a check mark (menuitemcheckbox) */
     checked?: boolean
     separatorBefore?: boolean
+    /**
+     * the address an item that goes somewhere opens: the item is then a link, so a
+     * middle, Ctrl or ⌘ click opens it in a new tab; a plain click still runs onSelect
+     */
+    href?: string
     onSelect: () => void
   }
 </script>
@@ -17,6 +22,7 @@
   import { isLang, platformShortcuts } from '@gladoffice/i18n'
   import { FILE_MENU_LABELS } from './strings-file-menu'
   import { installPopoverDismiss } from './popover-dismiss'
+  import { plainClick } from './plain-click'
   import './tokens.css'
   import './file-menu.css'
 
@@ -56,7 +62,9 @@
     ...extraItems,
   ])
 
-  const enabled = () => [...panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+  const enabled = () => [
+    ...panel.querySelectorAll<HTMLElement>(':scope > button:not(:disabled), :scope > a[href]'),
+  ]
 
   function close(restoreFocus = false): void {
     panel.hidePopover()
@@ -106,7 +114,7 @@
 
   function menuKeydown(event: KeyboardEvent): void {
     const buttons = enabled()
-    const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const at = buttons.indexOf(document.activeElement as HTMLElement)
     switch (event.key) {
       case 'ArrowDown':
         buttons[(at + 1) % buttons.length]?.focus()
@@ -135,6 +143,19 @@
     event.stopPropagation()
   }
 </script>
+
+{#snippet content(item: FileMenuItem)}
+  <span class="gladoffice-file-menu-label"
+    >{#if item.checked !== undefined}<span class="gladoffice-file-menu-check" aria-hidden="true"
+        >{item.checked ? '✓' : ''}</span
+      >{/if}{item.label}</span
+  >
+  {#if item.shortcut}
+    <span class="gladoffice-file-menu-key"
+      >{platformShortcuts(item.shortcut, isLang(lang) ? lang : 'en')}</span
+    >
+  {/if}
+{/snippet}
 
 <div
   class="gladoffice-file-menu"
@@ -171,28 +192,31 @@
           class="gladoffice-file-menu-separator"
           role="separator"
         ></div>{/if}
-      <button
-        type="button"
-        role={open ? (item.checked === undefined ? 'menuitem' : 'menuitemcheckbox') : undefined}
-        aria-checked={item.checked}
-        disabled={item.disabled}
-        onclick={() => {
-          close(true)
-          item.onSelect()
-        }}
-      >
-        <span class="gladoffice-file-menu-label"
-          >{#if item.checked !== undefined}<span
-              class="gladoffice-file-menu-check"
-              aria-hidden="true">{item.checked ? '✓' : ''}</span
-            >{/if}{item.label}</span
+      {#if item.href && !item.disabled}
+        <a
+          href={item.href}
+          role={open ? 'menuitem' : undefined}
+          onclick={(event) => {
+            // a Ctrl or ⌘ click opens a new tab and leaves focus where the browser puts it
+            const plain = plainClick(event)
+            close(plain)
+            if (!plain) return
+            event.preventDefault()
+            item.onSelect()
+          }}>{@render content(item)}</a
         >
-        {#if item.shortcut}
-          <span class="gladoffice-file-menu-key"
-            >{platformShortcuts(item.shortcut, isLang(lang) ? lang : 'en')}</span
-          >
-        {/if}
-      </button>
+      {:else}
+        <button
+          type="button"
+          role={open ? (item.checked === undefined ? 'menuitem' : 'menuitemcheckbox') : undefined}
+          aria-checked={item.checked}
+          disabled={item.disabled}
+          onclick={() => {
+            close(true)
+            item.onSelect()
+          }}>{@render content(item)}</button
+        >
+      {/if}
     {/each}
   </div>
 </div>

@@ -20,6 +20,7 @@
   position: relative;
 }
 .gladoffice-music button,
+.gladoffice-music a[href],
 .gladoffice-music select,
 .gladoffice-music [role='button'],
 .gladoffice-music input[type='checkbox'],
@@ -62,6 +63,8 @@
   color: var(--text-secondary);
   font: inherit;
   white-space: nowrap;
+  /* the library controls are links (docs/spec/music-library.md, Shell) */
+  text-decoration: none;
 }
 .music-tool svg {
   width: 16px;

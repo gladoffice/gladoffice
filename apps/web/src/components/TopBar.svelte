@@ -4,6 +4,9 @@
   import { githubMark, icon } from '../icons'
   import type { TopBarProps } from '../topbar'
   import LanguageMenu from './LanguageMenu.svelte'
+  // the brand, AI settings and About are links to their routes: the app handles only a
+  // plain primary click, a Ctrl, ⌘ or middle click opens the route in a new tab
+  import { plainClick } from '@gladoffice/ui/plain-click'
 
   let {
     labels,
@@ -46,7 +49,7 @@
     aria-label={labels.brandHome}
     title="GladOffice {version}"
     aria-current={homeActive ? 'page' : undefined}
-    onclick={onHome}>{@html gladofficeLogo}</a
+    onclick={(event) => plainClick(event) && onHome?.(event)}>{@html gladofficeLogo}</a
   >
   <div class="tab-strip" role="tablist" aria-label={labels.openTabs} bind:this={strip}>
     {@render tabs?.()}
@@ -113,7 +116,7 @@
         href={aiHref}
         aria-label={labels.aiSettings}
         title={labels.aiSettingsTip}
-        onclick={onAiSettings}>{@html icon('ai')}</a
+        onclick={(event) => plainClick(event) && onAiSettings?.(event)}>{@html icon('ai')}</a
       >
     {/if}
     <a
@@ -131,7 +134,7 @@
       aria-label={labels.aboutGladOffice}
       title={labels.aboutGladOffice}
       aria-haspopup="dialog"
-      onclick={onAbout}>{@html icon('info')}</a
+      onclick={(event) => plainClick(event) && onAbout?.(event)}>{@html icon('info')}</a
     >
     <a
       class="icon-button"
