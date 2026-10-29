@@ -69,17 +69,26 @@ export function splitLexicon(lexicon) {
   }
 }
 
-/** Build tools and the CLI read category metadata without a monolithic catalogue. */
+/**
+ * Build tools and the CLI read category metadata without a monolithic catalogue, in the
+ * catalogue's order (`index.json`: newest first), so a rebuild from it keeps that order.
+ */
 export function readCatalog(root) {
+  const order = new Map(
+    JSON.parse(readFileSync(join(root, 'src/index.json'), 'utf8')).map((m, i) => [m.id, i]),
+  )
   return (
     readdirSync(join(root, 'src/catalog'))
       // `<category>.json` only: `<category>.<lang>.json` holds names (writeCatalog)
       .filter((file) => /^[a-z-]+\.json$/.test(file))
       .sort()
       .flatMap((file) => JSON.parse(readFileSync(join(root, 'src/catalog', file), 'utf8')))
-      .sort((a, b) => (a.id < b.id ? -1 : 1))
+      .sort((a, b) => order.get(a.id) - order.get(b.id))
   )
 }
+
+/** Home's pools and `shelf.json` go by file name, not by creation time (shelf-core.mjs). */
+const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 
 /**
  * The names files `writeCatalog` wrote, read back: language → template id → name, for
@@ -132,7 +141,7 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
     // loads category files.
     if (!SHELF_CATEGORIES.includes(category)) continue
     for (const lang of SHELF_LANGS)
-      for (const meta of shelfPool(index, lang, SHELF_POOL, curated)) {
+      for (const meta of shelfPool([...index].sort(byId), lang, SHELF_POOL, curated)) {
         if (!shelf.has(meta.id)) shelf.set(meta.id, new Set())
         shelf.get(meta.id).add(lang)
       }
@@ -166,7 +175,10 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   writeFileSync(join(root, 'src/lexicon-shards.json'), `${JSON.stringify(counts, null, 2)}\n`)
   write(
     'shelf.json',
-    metas.filter((m) => shelf.has(m.id)).map((m) => shelfCard(m, shelf.get(m.id), names)),
+    metas
+      .filter((m) => shelf.has(m.id))
+      .sort(byId)
+      .map((m) => shelfCard(m, shelf.get(m.id), names)),
   )
 }
 

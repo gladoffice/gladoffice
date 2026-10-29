@@ -171,10 +171,21 @@ const templates = []
 const search = {}
 // names outside the metadata (CATALOGUE_NAME_LANGS); zh-TW is generated from zh
 const names = Object.fromEntries(CATALOGUE_NAME_LANGS.map((lang) => [lang, {}]))
-for (const fname of readdirSync(templatesDir)
+// newest first by `created`, ties by file name (template-semantics.md, Creation time); the
+// time itself stays out of the metadata
+const sources = readdirSync(templatesDir)
   .filter((f) => f.endsWith('.json'))
-  .sort()) {
-  const t = JSON.parse(readFileSync(join(templatesDir, fname), 'utf8'))
+  .map((fname) => ({ fname, t: JSON.parse(readFileSync(join(templatesDir, fname), 'utf8')) }))
+  .sort((a, b) =>
+    a.t.created !== b.t.created
+      ? a.t.created < b.t.created
+        ? 1
+        : -1
+      : a.fname < b.fname
+        ? -1
+        : 1,
+  )
+for (const { t } of sources) {
   templates.push(t)
   const text = templateText(t)
   const meta = {
