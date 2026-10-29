@@ -472,6 +472,9 @@
 .gladoffice-artboard .me-2 {
     margin-inline-end: calc(var(--spacing) * 2);
   }
+.gladoffice-artboard .-mt-1 {
+    margin-top: calc(var(--spacing) * -1);
+  }
 .gladoffice-artboard .mt-0\.5 {
     margin-top: calc(var(--spacing) * 0.5);
   }
@@ -534,6 +537,18 @@
   }
 .gladoffice-artboard .ml-auto {
     margin-left: auto;
+  }
+.gladoffice-artboard .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+.gladoffice-artboard .line-clamp-4 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
   }
 .gladoffice-artboard .\!hidden {
     display: none !important;
@@ -804,6 +819,9 @@
   }
 .gladoffice-artboard .max-w-\[44rem\] {
     max-width: 44rem;
+  }
+.gladoffice-artboard .max-w-\[80ch\] {
+    max-width: 80ch;
   }
 .gladoffice-artboard .max-w-\[420px\] {
     max-width: 420px;

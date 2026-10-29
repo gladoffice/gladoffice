@@ -78,7 +78,7 @@ describe('the gallery filters', () => {
       library: {
         index,
         categories: ['resume', 'poster', 'flyer'],
-        loadCategory: async (category) => index.filter((m) => m.category === category),
+        loadCategory: async (category: string) => index.filter((m) => m.category === category),
         load: vi.fn(),
       },
       onPreview: vi.fn(),
