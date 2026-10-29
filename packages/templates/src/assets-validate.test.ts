@@ -33,7 +33,7 @@ const img = (src: string) => ({
 })
 const tpl = (src: string) => ({
   id: 'poster-asset-test',
-  created: '2026-10-08T14:03:22Z',
+  created: '2026-10-12T14:03:22Z',
   name: 'Asset Test',
   category: 'poster',
   author: 'Opus 5.5 xhigh',

@@ -113,11 +113,11 @@ describe('TemplateGallery on the real catalog', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
     const panel = await screen.findByRole('dialog', { name: 'Made with' })
     await fireEvent.click(
-      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 xhigh"] input')!,
+      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 xhigh O"] input')!,
     )
-    const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8 xhigh').length
+    const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8 xhigh O').length
     expectResults(opus)
-    expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8 xhigh')).toBe(true)
+    expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8 xhigh O')).toBe(true)
   })
 
   it('shows designs in the user’s language first', async () => {
