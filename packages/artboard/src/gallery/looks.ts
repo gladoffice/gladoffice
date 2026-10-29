@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The gallery's Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery
+// The gallery's Style, Looks and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
 // filters): a template's `styles` are the picker's styles, its `looks` the templates' own
 // layout and visual traits (template-semantics.md, Styles and looks).
 import type { TemplateMeta } from '../types'
@@ -46,4 +46,19 @@ export function lookChoices(
   return [...ids]
     .flatMap((id) => (names[id] ? [{ id, name: names[id], count: counts.get(id) ?? 0 }] : []))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, locale))
+}
+
+/**
+ * The templates with `tag` among their own tags or their translated ones (`translated`: id →
+ * the search data's i18n tags), ignoring case; every template without a tag.
+ */
+export function withTag(
+  list: TemplateMeta[],
+  tag: string | undefined,
+  translated: Record<string, string[] | undefined> = {},
+): TemplateMeta[] {
+  if (!tag) return list
+  const wanted = tag.toLowerCase()
+  const has = (tags: string[] | undefined) => !!tags?.some((t) => t.toLowerCase() === wanted)
+  return list.filter((meta) => has(meta.tags) || has(translated[meta.id]))
 }

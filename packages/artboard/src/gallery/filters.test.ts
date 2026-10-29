@@ -34,6 +34,8 @@ beforeAll(() => {
 afterEach(cleanup)
 
 const { default: TemplateGallery } = await import('./TemplateGallery.svelte')
+const { default: GalleryHost } = await import('./test/GalleryHost.svelte')
+const { GALLERY_DEFAULTS, decodeGalleryFilters } = await import('./galleryUrl')
 
 const meta = (id: string, styles: string[], looks: string[]): TemplateMeta => ({
   id,
@@ -84,7 +86,7 @@ describe('the gallery filters', () => {
       onPreview: vi.fn(),
     })
     const sidebar = container.querySelector('aside nav')!
-    const buttons = [...sidebar.querySelectorAll('button')]
+    const buttons = [...sidebar.querySelectorAll('a')]
     expect(buttons.map((button) => button.textContent?.trim())).toEqual([
       'Template library',
       'poster',
@@ -92,7 +94,7 @@ describe('the gallery filters', () => {
       'flyer',
     ])
     const mobile = container.querySelector('main .lg\\:hidden')!
-    expect([...mobile.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
+    expect([...mobile.querySelectorAll('a')].map((b) => b.textContent?.trim())).toEqual([
       'All',
       'poster',
       'resume',
@@ -104,8 +106,8 @@ describe('the gallery filters', () => {
       'resume',
       'resume',
     ])
-    expect([...sidebar.querySelectorAll('button')]).toEqual(buttons)
-    await fireEvent.click(mobile.querySelectorAll('button')[1]!)
+    expect([...sidebar.querySelectorAll('a')]).toEqual(buttons)
+    await fireEvent.click(mobile.querySelectorAll('a')[1]!)
     await waitFor(() => expect(count()).toBe('3 templates'))
     expect(
       screen.getAllByTestId('card').every((card) => card.getAttribute('data-cat') === 'poster'),
@@ -291,5 +293,121 @@ describe('the gallery filters', () => {
     const again = await screen.findByRole('dialog', { name: 'A4 / A5 portrait' })
     await fireEvent.click(again.querySelector<HTMLInputElement>('[data-size="all"] input')!)
     await waitFor(() => expect(count()).toBe('2 templates'))
+  })
+
+  it('the gallery restores its filters from the address and reports changes', async () => {
+    const sized = [
+      { ...meta('a', ['woodcut'], ['still-life']), width: 525, height: 300, author: 'Model A' },
+      { ...meta('b', ['woodcut'], ['still-life']), width: 525, height: 300, author: 'Model B' },
+      { ...meta('c', ['woodcut'], ['still-life']), width: 600, height: 300, author: 'Model A' },
+      { ...meta('d', [], []), width: 525, height: 300, author: 'Model C' },
+    ]
+    const address = 'size=525x300&model=Model+A&style=woodcut&look=still-life'
+    render(GalleryHost, {
+      library: { ...library, index: sized, loadCategory: async () => sized },
+      onPreview: vi.fn(),
+      stylePicker: testPickerService(),
+      filters: decodeGalleryFilters(address),
+    })
+    await waitFor(() => expect(count()).toBe('1 template'))
+    expect(screen.getAllByTestId('card').map((card) => card.textContent?.trim())).toEqual(['a'])
+    // the size button names the exact size, and the Style and Looks chips show
+    expect(screen.getByRole('button', { name: '525 × 300 px' })).toBeTruthy()
+    expect(document.querySelector('[data-filter-chip="style"]')).toBeTruthy()
+    expect(document.querySelector('[data-filter-chip="look"]')).toBeTruthy()
+    const shown = () => screen.getByTestId('address').textContent
+    expect(shown()).toBe(address)
+    // a change goes back to the host
+    await fireEvent.click(screen.getByRole('button', { name: 'Remove still-life' }))
+    await waitFor(() => expect(shown()).toBe('size=525x300&model=Model+A&style=woodcut'))
+    await fireEvent.change(screen.getByRole('combobox', { name: 'Made with' }), {
+      target: { value: 'all' },
+    })
+    await waitFor(() => expect(shown()).toBe('size=525x300&style=woodcut'))
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    await fireEvent.input(screen.getByPlaceholderText('Search by name, tag or style'), {
+      target: { value: 'b' },
+    })
+    await waitFor(() => expect(shown()).toBe('q=b&size=525x300&style=woodcut'))
+  })
+
+  it('a model the catalogue does not know is ignored', async () => {
+    const authored = ['Model A', 'Model B', 'Model A'].map((author, i) => ({
+      ...meta(String(i), [], []),
+      author,
+    }))
+    render(GalleryHost, {
+      library: { ...library, index: authored, loadCategory: async () => authored },
+      onPreview: vi.fn(),
+      filters: { ...GALLERY_DEFAULTS, author: 'Nobody' },
+    })
+    await waitFor(() => expect(count()).toBe('3 templates'))
+  })
+
+  it('the tag filter shows as a removable chip', async () => {
+    const tagged = [
+      { ...meta('own', [], []), tags: ['noir'] },
+      { ...meta('translated', [], []), tags: ['schwarz'] },
+      { ...meta('other', [], []), tags: ['red'] },
+    ]
+    const loadSearchResources = vi.fn(async () => ({
+      extras: { translated: { t: ['Noir'] } },
+    }))
+    render(GalleryHost, {
+      library: { ...library, index: tagged, loadCategory: async () => tagged, loadSearchResources },
+      onPreview: vi.fn(),
+      filters: { ...GALLERY_DEFAULTS, tag: 'noir' },
+    })
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    expect(loadSearchResources).toHaveBeenCalledWith('poster')
+    const chip = document.querySelector('[data-filter-chip="tag"]')!
+    expect(chip.textContent).toContain('noir')
+    await fireEvent.click(screen.getByRole('button', { name: 'Remove noir' }))
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    expect(screen.getByTestId('address').textContent).toBe('')
+    expect(document.querySelector('[data-filter-chip="tag"]')).toBeNull()
+  })
+
+  it('the gallery category lists are links to their filtered addresses', async () => {
+    const index = ['flyer', 'poster', 'poster'].map((category, i) => ({
+      ...meta(String(i), [], []),
+      category,
+    }))
+    const { container } = render(GalleryHost, {
+      library: {
+        index,
+        categories: ['poster', 'flyer'],
+        loadCategory: async (category: string) => index.filter((m) => m.category === category),
+        load: vi.fn(),
+      },
+      onPreview: vi.fn(),
+      filters: { ...GALLERY_DEFAULTS, category: 'flyer', color: 'blue' },
+    })
+    for (const list of [
+      container.querySelector('aside nav')!,
+      container.querySelector('main .lg\\:hidden')!,
+    ]) {
+      const links = [...list.querySelectorAll('a')]
+      expect(links.map((a) => a.getAttribute('href'))).toEqual([
+        '#/templates?color=blue',
+        '#/templates?category=poster&color=blue',
+        '#/templates?category=flyer&color=blue',
+      ])
+      expect(links.map((a) => a.getAttribute('aria-current'))).toEqual([null, null, 'page'])
+      expect(links.every((a) => !a.hasAttribute('aria-pressed'))).toBe(true)
+    }
+    const poster = container.querySelector<HTMLAnchorElement>('aside nav a[href*="poster"]')!
+    // a modified click is the browser's: the gallery stays on Flyer
+    const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+    poster.dispatchEvent(ctrl)
+    expect(ctrl.defaultPrevented).toBe(false)
+    expect(screen.getByTestId('address').textContent).toBe('category=flyer&color=blue')
+    // a plain click chooses the category in place
+    const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
+    poster.dispatchEvent(plain)
+    expect(plain.defaultPrevented).toBe(true)
+    await waitFor(() =>
+      expect(screen.getByTestId('address').textContent).toBe('category=poster&color=blue'),
+    )
   })
 })

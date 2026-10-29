@@ -3,6 +3,7 @@
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
   import { inView } from '@gladoffice/ui/in-view'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { locale, t } from '../i18n'
   import type { TemplateMeta } from '../types'
   import { rankByLanguage } from '../utils/lang'
@@ -16,33 +17,32 @@
   import TemplateCard from './TemplateCard.svelte'
   import LooksFilter from './LooksFilter.svelte'
   import SizeFilter from './SizeFilter.svelte'
-  import { ALL_SIZES, sizeOptions, withSize } from './sizes'
-  import { countIds, lookChoices, withLooks, withStyle } from './looks'
+  import { sizeOptions, withSize } from './sizes'
+  import { countIds, lookChoices, withLooks, withStyle, withTag } from './looks'
+  import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
   import { promptKindFor } from '../stylepicker/prompt-kind'
   import { docKindFor } from '../utils/pages'
-  import type { StyleChoice, StylePickerService } from '../stylepicker/types'
+  import type { StylePickerService } from '../stylepicker/types'
   import type StylePickerView from '../stylepicker/StylePicker.svelte'
 
   /**
    * The full template gallery: category list, search, the host's choice of facet
-   * filters (see facets.ts), the size, Style and Looks filters and an endlessly growing grid of
-   * cards. Templates are always shown as designed.
+   * filters (see facets.ts), the size, Style, Looks and Tag filters and an endlessly growing
+   * grid of cards. Templates are always shown as designed. Every filter is in `filters`, which
+   * the host binds to keep them in its address (galleryUrl.ts).
    */
   let {
     library,
     onPreview,
-    category = $bindable(),
-    query = $bindable(''),
+    filters = $bindable(GALLERY_DEFAULTS),
     view = DEFAULT_TEMPLATE_VIEW,
     stylePicker,
   }: {
     library: TemplateLibrary
     /** show a template's preview (a card was chosen; the host decides how) */
     onPreview: (meta: TemplateMeta) => void
-    /** category id to show; undefined shows every template */
-    category?: string
-    /** search text (bind it to keep it in the host's URL) */
-    query?: string
+    /** the category, search text and every other filter (bind it to keep them in the address) */
+    filters?: GalleryFilters
     /** which facets filter the gallery and badge the cards */
     view?: TemplateView
     /** the style picker's data: with it the gallery has a Style filter */
@@ -56,8 +56,12 @@
 
   const PAGE = 48
 
+  const category = $derived(filters.category)
+  const query = $derived(filters.query)
+  const set = (patch: Partial<GalleryFilters>) => (filters = { ...filters, ...patch })
+
   /** The facets this host shows, with their choices for the current catalogue */
-  const filters = $derived(
+  const facetFilters = $derived(
     view.filters
       .map((id) => TEMPLATE_FACETS[id])
       .filter((facet) => !!facet?.filter)
@@ -68,9 +72,24 @@
       }))
       .filter(({ filter, options }) => options.length >= (filter.minOptions ?? 2)),
   )
-  // each facet starts at its "no filter" choice
+  // each facet starts at its "no filter" choice; colour, model and language are in `filters`
+  const FIELDS: Record<string, 'color' | 'author' | 'language'> = {
+    color: 'color',
+    author: 'author',
+    language: 'language',
+  }
   let choices = $state<Record<string, string>>({})
-  const choice = (id: string) => choices[id] ?? TEMPLATE_FACETS[id]?.filter?.any ?? ''
+  /** a facet's choice; one its control does not offer (an address's unknown model) is none */
+  const choice = (id: string) => {
+    const any = TEMPLATE_FACETS[id]?.filter?.any ?? ''
+    const value = (FIELDS[id] ? filters[FIELDS[id]] : choices[id]) ?? any
+    const shown = facetFilters.find((facet) => facet.id === id)
+    return !shown || shown.options.some((option) => option.value === value) ? value : any
+  }
+  const setChoice = (id: string, value: string) => {
+    if (FIELDS[id]) set({ [FIELDS[id]]: value })
+    else choices[id] = value
+  }
 
   let loading = $state(true)
   let failed = $state(false)
@@ -128,7 +147,6 @@
       alive = false
     }
   })
-  const searching = $derived(loading || pending)
 
   /** the templates the query, category and facets keep, before the size, Style and Looks filters */
   const matched = $derived.by(() => {
@@ -139,22 +157,79 @@
       list = hits.map((id) => byId.get(id)).filter((meta): meta is TemplateMeta => !!meta)
     }
     if (category) list = list.filter((meta) => meta.category === category)
-    list = filterByFacets(list, Object.fromEntries(filters.map(({ id }) => [id, choice(id)])))
+    // the language order applies from an address too, without a control
+    const ids = new Set([...facetFilters.map(({ id }) => id), 'language'])
+    list = filterByFacets(list, Object.fromEntries([...ids].map((id) => [id, choice(id)])))
     // relevance order while searching; otherwise designs in the user's language first
     if (!query.trim() && choice('language') === 'mine') list = rankByLanguage(list, locale.current)
     return list
   })
 
-  // ── the size, Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery filters):
-  // none by default; a template matches the size, the style, any of the looks and everything else
-  let style = $state.raw<StyleChoice | undefined>()
-  let looks = $state<string[]>([])
-  let size = $state(ALL_SIZES)
-  const results = $derived(withSize(withLooks(withStyle(matched, style?.id), looks), size))
+  // ── the size, Style, Looks and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
+  // filters): none by default; a template matches the size, the style, any of the looks, the
+  // tag and everything else
+  const style = $derived(filters.style)
+  const looks = $derived(filters.looks)
+  const size = $derived(filters.size)
+  /** the chosen style's name, from the picker or looked up for an address's style */
+  let styleName = $state<{ id: string; name?: string }>()
+  $effect(() => {
+    const id = style
+    const lang = locale.current
+    if (!id || !stylePicker || styleName?.id === id) return
+    let alive = true
+    void stylePicker
+      .browse(lang)
+      .then((browse) => {
+        const name = browse.listStyles().find((card) => card.id === id)?.name
+        if (alive && name) styleName = { id, name }
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  })
+
+  // a tag matches translated tags too, which the categories' search data carries
+  let translatedTags = $state.raw<Record<string, string[] | undefined>>({})
+  let tagsPending = $state(false)
+  $effect(() => {
+    const tag = filters.tag
+    const load = library.loadSearchResources
+    const scope = category ? [category] : catalogCategories(library)
+    void retry
+    if (!tag || !load) {
+      tagsPending = false
+      return
+    }
+    let alive = true
+    tagsPending = true
+    void Promise.all(scope.map((id) => load(id)))
+      .then((parts) => {
+        if (!alive) return
+        const tags: Record<string, string[] | undefined> = {}
+        for (const part of parts)
+          for (const [id, extra] of Object.entries(part.extras ?? {})) tags[id] = extra.t
+        translatedTags = tags
+        tagsPending = false
+      })
+      .catch(() => {
+        if (!alive) return
+        failed = true
+        tagsPending = false
+      })
+    return () => {
+      alive = false
+    }
+  })
+  const tagged = $derived(withTag(matched, filters.tag, translatedTags))
+  const searching = $derived(loading || pending || tagsPending)
+
+  const results = $derived(withSize(withLooks(withStyle(tagged, style), looks), size))
   // each filter's counts follow every other filter
-  const styleCounts = $derived(countIds(withSize(withLooks(matched, looks), size), 'styles'))
-  const lookCounts = $derived(countIds(withSize(withStyle(matched, style?.id), size), 'looks'))
-  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(matched, style?.id), looks), size))
+  const styleCounts = $derived(countIds(withSize(withLooks(tagged, looks), size), 'styles'))
+  const lookCounts = $derived(countIds(withSize(withStyle(tagged, style), size), 'looks'))
+  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(tagged, style), looks), size))
   const hasStyles = $derived(index.some((meta) => meta.styles?.length))
   const hasLooks = $derived(index.some((meta) => meta.looks?.length))
 
@@ -192,6 +267,13 @@
     }
   }
 
+  /** a category link: a plain click chooses it in place, any other is the browser's */
+  function chooseCategory(event: MouseEvent, id: string | undefined) {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    set({ category: id })
+  }
+
   // a new result list starts again with its first page of cards
   let shown = $derived.by(() => {
     void results
@@ -200,29 +282,30 @@
 </script>
 
 {#snippet categoryButton(id: string | undefined, label: string)}
-  <button
-    type="button"
-    onclick={() => (category = id)}
-    aria-pressed={category === id}
-    class="rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors {category === id
+  <a
+    href={galleryHref({ ...filters, category: id })}
+    onclick={(event) => chooseCategory(event, id)}
+    aria-current={category === id ? 'page' : undefined}
+    class="cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors {category ===
+    id
       ? 'bg-brand-50 text-brand-700'
       : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'}"
   >
     {label}
-  </button>
+  </a>
 {/snippet}
 
 {#snippet categoryChip(id: string | undefined, label: string)}
-  <button
-    type="button"
-    onclick={() => (category = id)}
-    aria-pressed={category === id}
-    class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold {category === id
+  <a
+    href={galleryHref({ ...filters, category: id })}
+    onclick={(event) => chooseCategory(event, id)}
+    aria-current={category === id ? 'page' : undefined}
+    class="shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold {category === id
       ? 'bg-brand-600 text-on-brand'
       : 'bg-ink-100 text-ink-600'}"
   >
     {label}
-  </button>
+  </a>
 {/snippet}
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
@@ -261,14 +344,15 @@
             <path d="m20 20-3.5-3.5" stroke-linecap="round" />
           </svg>
           <input
-            bind:value={query}
+            value={query}
+            oninput={(event) => set({ query: event.currentTarget.value })}
             placeholder={t('Search by name, tag or style')}
             class="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
           />
           {#if query}
             <button
               type="button"
-              onclick={() => (query = '')}
+              onclick={() => set({ query: '' })}
               class="text-ink-400 hover:text-ink-700"
               title={t('Clear')}
             >
@@ -280,12 +364,15 @@
 
       <!-- the size, the host's facets in its order, then Style and Looks -->
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        <SizeFilter options={sizeChoices} bind:value={size} />
-        {#each filters as { id, filter, options } (id)}
+        <SizeFilter
+          options={sizeChoices}
+          bind:value={() => size, (value) => set({ size: value })}
+        />
+        {#each facetFilters as { id, filter, options } (id)}
           {#if filter.control === 'select'}
             <select
               value={choice(id)}
-              onchange={(event) => (choices[id] = event.currentTarget.value)}
+              onchange={(event) => setChoice(id, event.currentTarget.value)}
               aria-label={t(filter.label)}
               title={t(filter.label)}
               class="min-w-0 max-w-full rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
@@ -307,7 +394,7 @@
                   aria-label={t(option.label)}
                   aria-pressed={choice(id) === option.value}
                   onclick={() =>
-                    (choices[id] = choice(id) === option.value ? filter.any : option.value)}
+                    setChoice(id, choice(id) === option.value ? filter.any : option.value)}
                   class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {choice(
                     id,
                   ) === option.value
@@ -325,7 +412,7 @@
                 type="checkbox"
                 checked={choice(id) !== filter.any}
                 onchange={(event) =>
-                  (choices[id] = event.currentTarget.checked ? options[0]!.value : filter.any)}
+                  setChoice(id, event.currentTarget.checked ? options[0]!.value : filter.any)}
                 class="accent-brand-600"
               />
               {t(options[0]!.label)}
@@ -357,14 +444,14 @@
           <LooksFilter
             choices={lookOptions}
             failed={lookNamesFailed}
-            bind:selected={looks}
+            bind:selected={() => looks, (selected) => set({ looks: selected })}
             onOpen={() => (wantLookNames = true)}
           />
         {/if}
       </div>
 
-      {#if style || looks.length}
-        <!-- the chosen style and looks, each removable -->
+      {#if style || looks.length || filters.tag}
+        <!-- the chosen tag, style and looks, each removable -->
         <div class="mt-2 flex flex-wrap items-center gap-1.5" data-filter-chips>
           {#snippet chip(label: string, clear: () => void, kind: string)}
             <span
@@ -381,13 +468,20 @@
               >
             </span>
           {/snippet}
+          {#if filters.tag}
+            {@render chip(filters.tag, () => set({ tag: undefined }), 'tag')}
+          {/if}
           {#if style}
-            {@render chip(style.name ?? style.id, () => (style = undefined), 'style')}
+            {@render chip(
+              (styleName?.id === style && styleName.name) || style,
+              () => set({ style: undefined }),
+              'style',
+            )}
           {/if}
           {#each looks as id (id)}
             {@render chip(
               lookNames?.[id] ?? id,
-              () => (looks = looks.filter((x) => x !== id)),
+              () => set({ looks: looks.filter((x) => x !== id) }),
               'look',
             )}
           {/each}
@@ -449,10 +543,13 @@
       locale={locale.current}
       docKind={docKindFor(category ?? '')}
       promptKind={promptKindFor(category)}
-      current={style}
+      current={style
+        ? { id: style, name: styleName?.id === style ? styleName.name : undefined }
+        : undefined}
       counts={styleCounts}
       onPick={(choice) => {
-        style = choice
+        styleName = choice
+        set({ style: choice?.id })
         pickerOpen = false
       }}
       onClose={() => (pickerOpen = false)}

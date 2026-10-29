@@ -52,7 +52,7 @@ function renderCard(overrides: Partial<TemplateMeta> = {}, badges?: string[]) {
 describe('TemplateCard', () => {
   it('shows category, pages and author in a tight caption below a clean preview', async () => {
     const { onPreview } = renderCard({ author: 'Opus 4.8 xhigh', pageCount: 7 })
-    const card = screen.getByRole('button', { name: 'T' })
+    const card = screen.getByRole('link', { name: 'T' })
     const caption = card.querySelector('[data-card-caption]')!
     expect([...caption.children].map((line) => line.textContent?.trim())).toEqual([
       'T',
@@ -108,7 +108,7 @@ describe('TemplateCard', () => {
 
   it('a card asks the host to preview the template when clicked', async () => {
     const { onPreview, library } = renderCard()
-    const card = screen.getByRole('button', { name: 'T' })
+    const card = screen.getByRole('link', { name: 'T' })
     expect(card.getAttribute('aria-haspopup')).toBe('dialog')
     await fireEvent.click(card)
     expect(onPreview).toHaveBeenCalledWith(meta)
@@ -116,6 +116,38 @@ describe('TemplateCard', () => {
     expect(library.load).not.toHaveBeenCalled()
     expect(screen.queryByText('Click to edit')).toBeNull()
     expect(card.querySelector('button')).toBeNull()
+  })
+
+  it("a card is a link to the template's address", () => {
+    renderCard({ id: 'poster a/b' })
+    const card = screen.getByTestId('template-card')
+    expect(card.tagName).toBe('A')
+    expect(card.getAttribute('href')).toBe('#/templates/poster%20a%2Fb')
+    expect(card.hasAttribute('role')).toBe(false)
+    expect(card.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('a plain click previews; a modified click is left to the browser', () => {
+    const { onPreview } = renderCard()
+    const card = screen.getByTestId('template-card')
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) {
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
+      card.dispatchEvent(click)
+      expect(click.defaultPrevented).toBe(false)
+    }
+    // Ctrl+Enter is the browser's too
+    const ctrlEnter = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      ctrlKey: true,
+      cancelable: true,
+    })
+    card.dispatchEvent(ctrlEnter)
+    expect(ctrlEnter.defaultPrevented).toBe(false)
+    expect(onPreview).not.toHaveBeenCalled()
+    const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
+    card.dispatchEvent(plain)
+    expect(plain.defaultPrevented).toBe(true)
+    expect(onPreview).toHaveBeenCalledTimes(1)
   })
 
   it('previews from the keyboard', async () => {

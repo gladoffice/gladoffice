@@ -105,6 +105,9 @@ const COLOR_FAMILIES: {
   },
 ]
 
+/** the colour families' ids, which gallery addresses name (galleryUrl.ts) */
+export const COLOR_IDS = COLOR_FAMILIES.map((family) => family.id)
+
 export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
   language: {
     id: 'language',

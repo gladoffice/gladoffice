@@ -6,6 +6,7 @@
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
+  import type { StylePickerService } from '../stylepicker/types'
   import { fetchTemplate, templateLang } from './templateCache'
   import { defaultTemplateLanguage } from './templateLangs'
   import TemplatePreview from './TemplatePreview.svelte'
@@ -20,6 +21,7 @@
     onOpen,
     onClose,
     actions,
+    stylePicker,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
@@ -27,7 +29,31 @@
     onOpen: (meta: TemplateMeta, lang: string) => void | Promise<void>
     onClose: () => void
     actions?: Snippet<[TemplateMeta]>
+    /** the style picker's data, which names the template's styles as the Style filter does */
+    stylePicker?: StylePickerService
   } = $props()
+
+  /** the template's styles with their names in the interface language (ids without the picker) */
+  let styles = $state.raw<{ id: string; name: string }[]>([])
+  $effect(() => {
+    const ids = meta.styles ?? []
+    const lang = locale.current
+    styles = stylePicker ? [] : ids.map((id) => ({ id, name: id }))
+    if (!stylePicker || !ids.length) return
+    let alive = true
+    void stylePicker
+      .browse(lang)
+      .then((browse) => {
+        const names = new Map(browse.listStyles().map((card) => [card.id, card.name]))
+        if (alive) styles = ids.map((id) => ({ id, name: names.get(id) ?? id }))
+      })
+      .catch(() => {
+        if (alive) styles = ids.map((id) => ({ id, name: id }))
+      })
+    return () => {
+      alive = false
+    }
+  })
 
   let template = $state.raw<Template | null>(null)
   // opening a template that failed to load says it could not open (docs/spec/shell.md, Cards)
@@ -75,6 +101,7 @@
     {failed}
     {busy}
     {lang}
+    {styles}
     onLang={(code) => (picked = code)}
     categoryLabel={library.categoryLabel}
     onUse={() => void use()}

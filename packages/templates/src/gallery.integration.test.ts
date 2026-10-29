@@ -14,6 +14,7 @@ vi.mock(
 
 const { default: TemplateGallery } =
   await import('../../artboard/src/gallery/TemplateGallery.svelte')
+const { GALLERY_DEFAULTS } = await import('../../artboard/src/gallery/galleryUrl')
 
 afterEach(cleanup)
 
@@ -28,7 +29,7 @@ async function renderGallery(category?: string, view?: { filters: string[]; badg
   const rendered = render(TemplateGallery, {
     library: templateLibrary,
     onPreview: vi.fn(),
-    category,
+    filters: { ...GALLERY_DEFAULTS, category },
     ...(view ? { view } : {}),
   })
   await waitFor(() => expect(count()).toMatch(/^\d+ templates?$/), { timeout: 15_000 })
@@ -164,7 +165,7 @@ describe('TemplateGallery on the real catalog', () => {
 
   it('lists every category in the library’s order, with translated names', async () => {
     await renderGallery()
-    expect(screen.getAllByRole('button', { name: 'Social Post' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: 'Social Post' }).length).toBeGreaterThan(0)
   })
   it('the Looks filter lists the looks in scope with their counts and keeps those templates', async () => {
     await renderGallery('poster')

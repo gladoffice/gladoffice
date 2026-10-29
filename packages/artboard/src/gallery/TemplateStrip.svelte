@@ -3,13 +3,16 @@
   import type { Snippet } from 'svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { t } from '../i18n'
   import type { TemplateMeta } from '../types'
   import TemplateCard from './TemplateCard.svelte'
+  import { galleryHref } from './galleryUrl'
 
   /**
    * A titled, scrolling row of equal-height template cards (the Home template strip).
-   * `onSeeAll` adds a "See all" link; `chips` are category links above the cards.
+   * `onSeeAll` adds a "See all" link; `chips` are category links above the cards. They are
+   * links to the gallery's addresses: a plain click calls back, any other is the browser's.
    */
   let {
     title,
@@ -71,6 +74,12 @@
     observer.observe(row)
     return () => observer.disconnect()
   })
+  /** a link's plain click is the host's; a modified one opens its address in a new tab */
+  const follow = (event: MouseEvent, action: () => void) => {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    action()
+  }
   const scrollRow = (direction: 1 | -1) => {
     if (!row) return
     // in a right-to-left page the row starts on the right
@@ -117,11 +126,11 @@
         <div class="flex min-w-0 items-center gap-4">
           {@render headingTools?.()}
           {#if onSeeAll}
-            <button
-              type="button"
+            <a
+              href={galleryHref()}
               data-see-all
-              onclick={onSeeAll}
-              class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              onclick={(event) => follow(event, onSeeAll)}
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
             >
               {total !== undefined && styles !== undefined
                 ? t(
@@ -141,18 +150,18 @@
                 aria-hidden="true"
                 class="rtl:-scale-x-100"><path d="M5 12h14m-7-7 7 7-7 7" /></svg
               >
-            </button>
+            </a>
           {/if}
         </div>
       </div>
       {#if chips.length && onCategory}
         <div class="artboard-scroll -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
           {#each chips as id (id)}
-            <button
-              type="button"
-              onclick={() => onCategory?.(id)}
-              class="shrink-0 rounded-full border border-ink-100 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
-              >{categoryName(id)}</button
+            <a
+              href={galleryHref({ category: id })}
+              onclick={(event) => follow(event, () => onCategory?.(id))}
+              class="shrink-0 cursor-pointer rounded-full border border-ink-100 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+              >{categoryName(id)}</a
             >
           {/each}
         </div>

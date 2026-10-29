@@ -5,11 +5,14 @@
   import { locale, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
   import { pageHeight } from '../utils/pages'
+  import { galleryHref } from './galleryUrl'
   import { previewTexts, templateLanguageName, templateLanguages } from './templateLangs'
 
   /**
    * Look before you leap: a large preview of every page with the facts that
-   * matter (size, pages, language, how many photos you'll need to add).
+   * matter (size, pages, language, how many photos you'll need to add). The size, the author
+   * and the tags link to the gallery filtered by them (docs/spec/shell.md, Home › Templates ›
+   * Links).
    */
   let {
     meta,
@@ -17,6 +20,7 @@
     failed = false,
     busy,
     lang,
+    styles = [],
     onLang,
     categoryLabel = (id) => id,
     onUse,
@@ -33,6 +37,8 @@
      * (docs/spec/shell.md, Home › Templates › Preview language)
      */
     lang: string
+    /** the template's styles, named in the interface language */
+    styles?: { id: string; name: string }[]
     /** another of the template's languages was chosen */
     onLang: (lang: string) => void
     /** English category name; translated here */
@@ -62,18 +68,24 @@
     stageW && stageH ? Math.min(stageW, (stageH * meta.width) / meta.height) : 0,
   )
 
+  /** each fact: its label, its value and, for the size and the author, the gallery on it */
   const facts = $derived.by(() => {
-    const list: [string, string][] = [
-      [t('Size'), `${meta.width} × ${meta.height} px`],
+    const list: [string, string, string?][] = [
+      [
+        t('Size'),
+        `${meta.width} × ${meta.height} px`,
+        galleryHref({ size: `s:${meta.width}x${meta.height}` }),
+      ],
       [t('Pages'), String(meta.pageCount ?? pages.length ?? 1)],
     ]
     list.push([t('Photos to add'), meta.photos ? String(meta.photos) : t('None — ready to edit')])
-    if (meta.author) list.push([t('Made with'), meta.author])
     return list
   })
 
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Enter on a link follows it
+      if (e.key === 'Enter' && (e.target as Element | null)?.closest?.('a[href]')) return
       if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowRight') page = Math.min(pages.length - 1, page + 1)
       else if (e.key === 'ArrowLeft') page = Math.max(0, page - 1)
@@ -85,6 +97,19 @@
     return () => window.removeEventListener('keydown', onKey)
   })
 </script>
+
+{#snippet factRow([label, value, href]: [string, string, string?])}
+  <div>
+    <dt class="text-ink-400">{label}</dt>
+    <dd class="font-medium text-ink-800">
+      {#if href}<a
+          {href}
+          class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
+          >{value}</a
+        >{:else}{value}{/if}
+    </dd>
+  </div>
+{/snippet}
 
 <div
   role="presentation"
@@ -186,11 +211,8 @@
         <p class="text-sm leading-relaxed text-ink-500">{loc.description}</p>
       {/if}
       <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-        {#each facts.slice(0, 2) as [k, v] (k)}
-          <div>
-            <dt class="text-ink-400">{k}</dt>
-            <dd class="font-medium text-ink-800">{v}</dd>
-          </div>
+        {#each facts.slice(0, 2) as fact (fact[0])}
+          {@render factRow(fact)}
         {/each}
         {#if languages.length > 1}
           <div>
@@ -220,17 +242,47 @@
             <dd class="font-medium text-ink-800">{languageLabel(lang, false)}</dd>
           </div>
         {/if}
-        {#each facts.slice(2) as [k, v] (k)}
-          <div>
-            <dt class="text-ink-400">{k}</dt>
-            <dd class="font-medium text-ink-800">{v}</dd>
-          </div>
+        {#each facts.slice(2) as fact (fact[0])}
+          {@render factRow(fact)}
         {/each}
       </dl>
+      {#if styles.length || meta.author}
+        <!-- the styles at the start, Made with at the end of the same row -->
+        <div class="flex items-start justify-between gap-3 text-xs" data-style-row>
+          {#if styles.length}
+            <div class="min-w-0" data-styles>
+              <div class="text-ink-400">{t('Style')}</div>
+              <div class="flex flex-wrap gap-x-2 font-medium text-ink-800">
+                {#each styles as style (style.id)}
+                  <a
+                    href={galleryHref({ style: style.id })}
+                    class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
+                    >{style.name}</a
+                  >
+                {/each}
+              </div>
+            </div>
+          {/if}
+          {#if meta.author}
+            <div class="ms-auto min-w-0 text-end">
+              <div class="text-ink-400">{t('Made with')}</div>
+              <a
+                href={galleryHref({ author: meta.author })}
+                class="cursor-pointer font-medium text-ink-800 underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
+                >{meta.author}</a
+              >
+            </div>
+          {/if}
+        </div>
+      {/if}
       {#if loc.tags.length > 0}
         <div class="flex flex-wrap gap-1">
           {#each loc.tags.slice(0, 8) as tag, i (i)}
-            <span class="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] text-ink-600">{tag}</span>
+            <a
+              href={galleryHref({ tag })}
+              class="cursor-pointer rounded-full bg-ink-100 px-2 py-0.5 text-[11px] text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
+              >{tag}</a
+            >
           {/each}
         </div>
       {/if}
