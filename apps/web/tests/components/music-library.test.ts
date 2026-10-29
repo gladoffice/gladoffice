@@ -17,6 +17,7 @@ import {
   followMusicLibraryRoute,
   musicLibrary,
   musicLibraryClosed,
+  musicLibraryViewChanged,
   openLibraryPiece,
   openMusicLibrary,
 } from '../../src/lib/music-library.svelte'
@@ -24,6 +25,7 @@ import {
 beforeEach(() => {
   history.replaceState(null, '', '#/doc-1')
   musicLibrary.open = false
+  musicLibrary.params = ''
   created.tabs = []
 })
 afterEach(() => vi.restoreAllMocks())
@@ -39,13 +41,13 @@ it('opening the library adds its address, and closing it returns to where it was
   expect(back).toHaveBeenCalledTimes(1)
   // opened by its address (a link or a reload): closing leaves Home's address
   history.replaceState(null, '', '#/music-library')
-  expect(followMusicLibraryRoute('music-library')).toBe(true)
+  expect(followMusicLibraryRoute('#/music-library')).toBe(true)
   musicLibraryClosed()
   expect(back).toHaveBeenCalledTimes(1)
   expect(location.hash).toBe('#/home')
   // Back to another address closes it
   musicLibrary.open = true
-  expect(followMusicLibraryRoute('doc-1')).toBe(false)
+  expect(followMusicLibraryRoute('#/doc-1')).toBe(false)
   expect(musicLibrary.open).toBe(false)
 })
 
@@ -67,4 +69,37 @@ it('Open makes a new music tab from a copy, in place of the library in the histo
   expect(history.length).toBe(length + 1)
   await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' })
   expect((created.tabs[1] as unknown as { file: { id: string } }).file.id).not.toBe(tab.file.id)
+})
+
+it('the shell opens the library at an address with parameters and keeps them current', () => {
+  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  history.replaceState(null, '', '#/music-library?q=rain+%26+snow&mood=calm')
+  expect(followMusicLibraryRoute(location.hash)).toBe(true)
+  expect(musicLibrary.open).toBe(true)
+  // the raw parameters, not decoded: `%26` is part of the search
+  expect(musicLibrary.params).toBe('q=rain+%26+snow&mood=calm')
+  // the view's changes replace the address, so Back still closes the library in one step
+  const length = history.length
+  musicLibraryViewChanged('q=rain&sort=name')
+  expect(location.hash).toBe('#/music-library?q=rain&sort=name')
+  expect(musicLibrary.params).toBe('q=rain&sort=name')
+  musicLibraryViewChanged('')
+  expect(location.hash).toBe('#/music-library')
+  expect(history.length).toBe(length)
+  // an edited address while open
+  history.replaceState(null, '', '#/music-library?style=celtic')
+  expect(followMusicLibraryRoute(location.hash)).toBe(true)
+  expect(musicLibrary.params).toBe('style=celtic')
+  musicLibraryClosed()
+  expect(location.hash).toBe('#/home')
+  expect(back).not.toHaveBeenCalled()
+  // opened from Home: a fresh view, whatever the last one was
+  openMusicLibrary()
+  expect(musicLibrary.params).toBe('')
+  expect(location.hash).toBe('#/music-library')
+  // a closed library ignores a late change
+  musicLibrary.open = false
+  history.replaceState(null, '', '#/doc-1')
+  musicLibraryViewChanged('q=late')
+  expect(location.hash).toBe('#/doc-1')
 })

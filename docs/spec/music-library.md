@@ -277,7 +277,8 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   Default, Popularity, Name, Composer / author, Length and Tempo. A new viewer starts
   on Popularity, so All music opens with the best-known pieces first (owner, 2026-10-26).
   The choice stays while searching, filtering or changing categories in this viewer;
-  the library has no persisted search/filter preferences, so reopening starts fresh.
+  the library has no persisted search/filter preferences beyond its address (Links),
+  so reopening from Home or the File menu starts fresh.
   Default keeps category display order without a query and search relevance with one.
   Popularity is high to low; Name collates the displayed localized name with
   `Intl.Collator` for the interface language; Composer / author collates the catalogue
@@ -331,6 +332,62 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   `i18n/<lang>.json` when the interface language has one, else English. Authors (model
   names), keys and meters are not translated.
 
+### Links
+
+Every view of the library has its own address (owner, 2026-10-29), so a view can be
+bookmarked, shared or opened in a new tab: `#/music-library?<parameters>`. The
+parameters use the agent tool's names (Agent tools) and stable ids, never localized
+labels:
+
+| parameter                                      | value                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `q`                                            | the search text (`+` for a space)                                   |
+| `style`                                        | the left column's choice: a style id, a group (`world`) or a region |
+| `mood`, `use`, `instrument`, `place`, `author` | the chosen values, comma-separated (`mood=calm,dark`)               |
+| `tempo`, `length`                              | the chosen bands, comma-separated                                   |
+| `loop`                                         | `1` for Loops only                                                  |
+| `sort`                                         | `default`, `name`, `author`, `length` or `tempo`                    |
+
+- Defaults are omitted: no search, All music, no filters and the viewer's starting sort,
+  Popularity, give the bare `#/music-library`. Parameters come in the table's order and
+  list values in code-point order, so one view has one address. Example:
+  `#/music-library?q=rain&style=world&mood=calm,dark&tempo=slow&loop=1&sort=name`.
+- Opening an address restores its view; an unknown parameter, an unknown value (a style,
+  mood or author the catalogue does not have, a sort or band that does not exist) is
+  ignored, and the address is rewritten without it once the catalogue has loaded.
+- Every change (typing, a filter, a style, the sort) replaces the address
+  (`history.replaceState`), so Back still closes the library in one step. An edited
+  address while the view is open restores that view.
+- `src/url.ts` alone encodes and decodes the parameters (pure, no DOM).
+
+Links (owner, 2026-10-29; the template library follows the same rule, shell.md):
+
+- What navigates to a view is a real `<a href>` to that view's address: the left
+  column's entries and the sort choices. Middle-, Ctrl-, Cmd- or Shift-click opens the
+  link as the browser does; an unmodified primary click stays in the view. A single
+  choice is marked with `aria-current="page"` (never `aria-pressed`), with the same look.
+  The links keep the other active parameters. Space activates a sort choice as Enter
+  does.
+- A row's metadata that is a filter value links to the library on that value alone
+  (keeping only the sort): the style (`style=<id>`), each mood tag (`mood=<value>`) and
+  the author of a piece that is not a Classical masterpiece (`author=<model name>`; a
+  composer is not a filter value and stays text).
+- Multi-select chips (the filter lists, Tempo, Length, Loops), the chosen chips' ✕ and
+  Clear filters change the view in place and stay buttons. Rows do not navigate (a piece
+  has no address of its own; Open makes a tab), so a row is not a link.
+
+Acceptance (unit tests, `tests/url.test.ts` and `tests/view.test.ts`):
+
+- `the view parameters round-trip through the address`
+- `the default view encodes to no parameters`
+- `unknown parameters and values are ignored`
+- `opening the library at an address restores its view`
+- `changing the view replaces the address with its parameters`
+- `the left column and the sort choices are links that keep the other parameters`
+- `a modified click on a library link is left to the browser`
+- `a row's style, moods and author link to the library filtered by that value`
+- `the shell opens the library at an address with parameters and keeps them current`
+
 ## Shell
 
 - Home's Music card has a top-edge piece-count button, separate from the card's
@@ -341,8 +398,8 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   task after its first paint; neither the catalogue nor the library view enters the
   initial bundle. Until it loads, or if it fails, the button shows "Music library"
   instead of a count and remains usable.
-- `#/music-library` opens the view over whatever is shown; closing it returns to the
-  address before. A page loaded at that address opens Home with the view.
+- `#/music-library` (with or without view parameters, Links) opens the view over
+  whatever is shown; closing it returns to the address before. A page loaded at that address opens Home with the view.
 - The music editor's File menu has **Music library…**, which asks the shell
   (`context.request('music-library')`).
 - Open uses the shell's `createTab('music', file)` with a fresh file id; the tab is

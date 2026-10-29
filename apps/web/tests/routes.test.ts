@@ -3,6 +3,7 @@
 import { expect, it } from 'vitest'
 import {
   MUSIC_LIBRARY_ROUTE,
+  musicLibraryParams,
   galleryRoute,
   readHashRoute,
   showcaseRoute,
@@ -47,4 +48,11 @@ it('the music library has its own address', () => {
   expect(route).toBe('music-library')
   expect(templateRoute(route)).toBeUndefined()
   expect(showcaseRoute(route)).toBeUndefined()
+  // with its view parameters (docs/spec/music-library.md, Links), read from the raw hash
+  expect(musicLibraryParams(MUSIC_LIBRARY_ROUTE)).toBe('')
+  expect(musicLibraryParams('#/music-library?q=a+%26+b&sort=name')).toBe('q=a+%26+b&sort=name')
+  expect(musicLibraryParams('#music-library')).toBe('')
+  expect(musicLibraryParams('#/music-libraryx')).toBeUndefined()
+  expect(musicLibraryParams('#/home')).toBeUndefined()
+  expect(musicLibraryParams('')).toBeUndefined()
 })

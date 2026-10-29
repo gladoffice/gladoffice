@@ -104,7 +104,7 @@
       return
     }
     // the music library shows over whatever is in front (docs/spec/music-library.md, Shell)
-    if (followMusicLibraryRoute(route, `#/${workspace.active}`)) return
+    if (followMusicLibraryRoute(location.hash, `#/${workspace.active}`)) return
     // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)
     const showcase = showcaseRoute(route)
     if (showcase) {

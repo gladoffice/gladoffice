@@ -20,6 +20,13 @@
   import { LIBRARY_SORTS, sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
   import {
+    DEFAULT_VIEW,
+    decodeLibraryView,
+    encodeLibraryView,
+    libraryValues,
+    type LibraryView,
+  } from './url'
+  import {
     en,
     groupName,
     label,
@@ -37,6 +44,9 @@
     player = new PreviewPlayer(),
     onOpen,
     onClose,
+    params = '',
+    onParamsChange,
+    base = '#/music-library',
   }: {
     lang: string
     files?: LibraryFiles
@@ -44,6 +54,12 @@
     /** a copy of the piece to open in the music editor */
     onOpen(piece: { id: string; name: string; text: string }): void | Promise<void>
     onClose(): void
+    /** the view's address parameters (docs/spec/music-library.md, Links) */
+    params?: string
+    /** the view changed: its parameters, for the address */
+    onParamsChange?(params: string): void
+    /** the library's address, which the links add their parameters to */
+    base?: string
   } = $props()
 
   const PAGE = 60
@@ -57,20 +73,22 @@
   let strings = $state.raw<LibraryStrings>(en)
   let names = $state.raw<Record<string, [string, string]> | null>(null)
   let descriptions = $state.raw<Record<string, string> | null>(null)
-  let query = $state('')
+  // the address's view until the catalogue checks its values (docs/spec/music-library.md, Links)
+  const initial = untrack(() => decodeLibraryView(params))
+  let query = $state(initial.q)
   let selection = $state<Record<Exclude<Facet, 'style' | 'collection'>, string[]>>({
-    mood: [],
-    use: [],
-    instrument: [],
-    place: [],
-    tempo: [],
-    length: [],
-    loop: [],
-    author: [],
+    mood: initial.mood,
+    use: initial.use,
+    instrument: initial.instrument,
+    place: initial.place,
+    tempo: initial.tempo,
+    length: initial.length,
+    loop: initial.loop ? ['loop'] : [],
+    author: initial.author,
   })
   /** The left column: a group, region or style id; null is All music. */
-  let scope = $state<string | null>(null)
-  let sort = $state<LibrarySort>('popularity')
+  let scope = $state<string | null>(initial.style)
+  let sort = $state<LibrarySort>(initial.sort)
   let openFacet = $state<Listed | 'sort' | null>(null)
   let visible = $state(PAGE)
   let opening = $state<string | null>(null)
@@ -243,6 +261,95 @@
     for (const facet of Object.keys(selection) as (keyof typeof selection)[]) selection[facet] = []
   }
 
+  // the view and its address (docs/spec/music-library.md, Links)
+  const view = $derived<LibraryView>({
+    q: query,
+    style: scope,
+    mood: selection.mood,
+    use: selection.use,
+    instrument: selection.instrument,
+    place: selection.place,
+    author: selection.author,
+    tempo: selection.tempo,
+    length: selection.length,
+    loop: selection.loop.length > 0,
+    sort,
+  })
+  const address = $derived(encodeLibraryView(view))
+  const known = $derived(catalog ? libraryValues(catalog) : undefined)
+  function applyView(next: LibraryView): void {
+    query = next.q
+    scope = next.style
+    for (const facet of [
+      'mood',
+      'use',
+      'instrument',
+      'place',
+      'author',
+      'tempo',
+      'length',
+    ] as const)
+      selection[facet] = [...next[facet]]
+    selection.loop = next.loop ? ['loop'] : []
+    sort = next.sort
+  }
+  // a new address (an edited one, Back) restores its view; once the catalogue is in, the
+  // address's unknown values drop out
+  let restored: { params: string; known: unknown } = untrack(() => ({ params, known: undefined }))
+  /** the parameters the address has, as far as the view knows */
+  let published = untrack(() => params)
+  $effect(() => {
+    const current = { params, known }
+    if (current.params === restored.params && current.known === restored.known) return
+    restored = current
+    if (current.params !== published) published = current.params
+    const next = decodeLibraryView(current.params, current.known)
+    untrack(() => {
+      if (encodeLibraryView(next) !== address) applyView(next)
+    })
+  })
+  // every change of the view becomes the address
+  $effect(() => {
+    const current = address
+    if (!catalog || current === published) return
+    published = current
+    untrack(() => onParamsChange?.(current))
+  })
+  const href = (next: LibraryView): string => {
+    const query = encodeLibraryView(next)
+    return query ? `${base}?${query}` : base
+  }
+  /** the link to the library on one row value alone, keeping the sort */
+  const valueView = (facet: 'style' | 'mood' | 'author', value: string): LibraryView => ({
+    ...DEFAULT_VIEW,
+    sort,
+    ...(facet === 'style' ? { style: value } : { [facet]: [value] }),
+  })
+  /**
+   * A link to a view: an unmodified primary click stays in the view; any other click
+   * (a new tab, a new window) is the browser's.
+   */
+  function follow(event: MouseEvent, next: LibraryView): boolean {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return false
+    event.preventDefault()
+    applyView(next)
+    return true
+  }
+  /** Space chooses a link as Enter does */
+  function spaceClicks(event: KeyboardEvent): void {
+    if (event.key !== ' ') return
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).click()
+  }
+
   // a new search, filter or style starts the list from the top
   $effect(() => {
     void [query, chosen, sort]
@@ -396,15 +503,16 @@
         <div class="ml-popover" role="group" aria-label={t('sortBy')}>
           <div class="ml-popover-chips">
             {#each LIBRARY_SORTS as value (value)}
-              <button
-                type="button"
+              <a
                 class="ml-chip"
-                aria-pressed={sort === value}
-                onclick={() => {
-                  sort = value
+                href={href({ ...view, sort: value })}
+                aria-current={sort === value ? 'page' : undefined}
+                onkeydown={spaceClicks}
+                onclick={(event) => {
+                  if (!follow(event, { ...view, sort: value })) return
                   openFacet = null
                   dialog?.querySelector<HTMLElement>('[data-facet-button="sort"]')?.focus()
-                }}>{t(`sort_${value}`)}</button
+                }}>{t(`sort_${value}`)}</a
               >
             {/each}
           </div>
@@ -515,18 +623,18 @@
     {:else}
       <nav class="ml-styles" aria-label={t('styles')}>
         {#each nav as entry (entry.id ?? '')}
-          <button
-            type="button"
+          <a
             class="ml-style level-{entry.level}"
             class:is-group={entry.level === 0}
-            aria-pressed={scope === entry.id}
+            href={href({ ...view, style: entry.id })}
+            aria-current={scope === entry.id ? 'page' : undefined}
             title={entry.path}
-            onclick={() => (scope = entry.id)}
+            onclick={(event) => follow(event, { ...view, style: entry.id })}
             ><span class="ml-style-name"
               >{#if entry.path}<span class="ml-nav-label">{entry.label}</span><span
                   class="ml-nav-path">{entry.path}</span
                 >{:else}{entry.label}{/if}</span
-            ><span class="ml-n">{number.format(entry.count)}</span></button
+            ><span class="ml-n">{number.format(entry.count)}</span></a
           >
         {/each}
       </nav>
@@ -547,6 +655,7 @@
             {#each shown.slice(0, visible) as piece (piece.id)}
               {@const name = nameOf(piece)}
               {@const styleText = rowStyleName(piece)}
+              {@const author = catalog.authors[piece.author] ?? ''}
               {@const active = player.current === piece.id}
               {@const state = active
                 ? player.status === 'loading'
@@ -572,17 +681,17 @@
                   onclick={() => preview(piece)}>{@render playIcon(state)}</button
                 >
                 <span class="ml-name"
-                  ><span
-                    class="ml-name-text"
-                    title={name}>{name}</span
-                  >{#if piece.loop}<span class="ml-loop" title={t('loopTitle')}
-                      >{t('loopBadge')}</span
+                  ><span class="ml-name-text" title={name}>{name}</span>{#if piece.loop}<span
+                      class="ml-loop"
+                      title={t('loopTitle')}>{t('loopBadge')}</span
                     >{/if}</span
                 >
-                <span
+                <a
                   class="ml-col-style"
                   class:ml-style-path={styleText !== styleName(styles.get(piece.style), false)}
-                  title={styleName(styles.get(piece.style))}>{styleText}</span
+                  href={href(valueView('style', piece.style))}
+                  title={styleName(styles.get(piece.style))}
+                  onclick={(event) => follow(event, valueView('style', piece.style))}>{styleText}</a
                 >
                 <span class="ml-phone-meta" title={styleName(styles.get(piece.style))}
                   >{styleText} · {formatLength(piece.seconds)} · {t('bpmValue', {
@@ -590,17 +699,28 @@
                   })}</span
                 >
                 <span class="ml-col-moods"
-                  >{#each piece.moods.slice(0, 3) as mood (mood)}<span class="ml-tag"
-                      >{valueLabel('mood', mood)}</span
+                  >{#each piece.moods.slice(0, 3) as mood (mood)}<a
+                      class="ml-tag"
+                      href={href(valueView('mood', mood))}
+                      onclick={(event) => follow(event, valueView('mood', mood))}
+                      >{valueLabel('mood', mood)}</a
                     >{/each}</span
                 >
                 <span class="ml-col-num">{formatLength(piece.seconds)}</span>
                 <span class="ml-col-num" title={t('bpmValue', { n: number.format(piece.bpm) })}
                   >{number.format(piece.bpm)}</span
                 >
-                <span class="ml-col-author" title={catalog.authors[piece.author]}
-                  >{catalog.authors[piece.author] ?? ''}</span
-                >
+                {#if piece.collection}
+                  <!-- a composer is not a filter value -->
+                  <span class="ml-col-author" title={author}>{author}</span>
+                {:else}
+                  <a
+                    class="ml-col-author"
+                    href={href(valueView('author', author))}
+                    title={author}
+                    onclick={(event) => follow(event, valueView('author', author))}>{author}</a
+                  >
+                {/if}
                 <button
                   type="button"
                   class="ml-open"
@@ -652,12 +772,17 @@
     height: 16px;
     flex: none;
   }
-  button {
+  button,
+  a {
     cursor: pointer;
     font: inherit;
     color: inherit;
   }
+  a {
+    text-decoration: none;
+  }
   button:focus-visible,
+  a:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--kind-music-accent);
     outline-offset: 1px;
@@ -755,12 +880,14 @@
     color: var(--text);
   }
   .ml-chip[aria-pressed='true'],
+  .ml-chip[aria-current='page'],
   .ml-chosen-chip {
     border-color: var(--kind-music-accent);
     background: var(--kind-music-accent);
     color: var(--kind-music-on-accent);
   }
-  .ml-chip[aria-pressed='true'] .ml-n {
+  .ml-chip[aria-pressed='true'] .ml-n,
+  .ml-chip[aria-current='page'] .ml-n {
     color: inherit;
   }
   .ml-chip[aria-pressed='true'] .ml-badge {
@@ -888,11 +1015,11 @@
   .ml-style.level-2 {
     padding-inline-start: 28px;
   }
-  .ml-style[aria-pressed='true'] {
+  .ml-style[aria-current='page'] {
     background: var(--kind-music-accent);
     color: var(--kind-music-on-accent);
   }
-  .ml-style[aria-pressed='true'] .ml-n {
+  .ml-style[aria-current='page'] .ml-n {
     color: inherit;
   }
   .ml-style-name {
@@ -1003,6 +1130,11 @@
     white-space: nowrap;
     color: var(--text-secondary);
   }
+  a.ml-col-style:hover,
+  a.ml-col-author:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
   .ml-col-moods {
     display: flex;
     gap: 4px;
@@ -1023,6 +1155,10 @@
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
     font-size: 12px;
+  }
+  a.ml-tag:hover {
+    background: var(--hover);
+    color: var(--text);
   }
   .ml-col-num {
     color: var(--text-secondary);

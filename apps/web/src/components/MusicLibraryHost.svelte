@@ -4,7 +4,20 @@
   // initial bundle (docs/spec/music-library.md, Shell).
   import { MusicLibrary } from '@gladoffice/music-library/view'
   import { currentLang } from '../i18n/runtime.svelte'
-  import { musicLibraryClosed, openLibraryPiece } from '../lib/music-library.svelte'
+  import { MUSIC_LIBRARY_ROUTE } from '../file-kind'
+  import {
+    musicLibrary,
+    musicLibraryClosed,
+    musicLibraryViewChanged,
+    openLibraryPiece,
+  } from '../lib/music-library.svelte'
 </script>
 
-<MusicLibrary lang={currentLang()} onOpen={openLibraryPiece} onClose={musicLibraryClosed} />
+<MusicLibrary
+  lang={currentLang()}
+  onOpen={openLibraryPiece}
+  onClose={musicLibraryClosed}
+  params={musicLibrary.params}
+  onParamsChange={musicLibraryViewChanged}
+  base={MUSIC_LIBRARY_ROUTE}
+/>

@@ -354,6 +354,15 @@ export function galleryRoute(category?: string): string {
 export const MUSIC_LIBRARY_ROUTE = '#/music-library'
 
 /**
+ * The music library's view parameters from a raw (undecoded) hash
+ * (docs/spec/music-library.md, Links): '' for the bare address, undefined for another one.
+ */
+export function musicLibraryParams(hash: string): string | undefined {
+  const match = /^#\/?music-library\/?(?:\?(.*))?$/.exec(hash)
+  return match ? (match[1] ?? '') : undefined
+}
+
+/**
  * The motion showcase's address (docs/spec/motion.md, 9.15): `showcase/motion` opens every
  * showcase document, `showcase/motion/<key>` one of them; anything else is not one.
  */

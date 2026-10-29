@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: Apache-2.0
+// The library's view parameters (docs/spec/music-library.md, Links).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import type { LibraryCatalog } from '../src/catalog'
+import { DEFAULT_VIEW, decodeLibraryView, encodeLibraryView, libraryValues } from '../src/url'
+
+const catalog = JSON.parse(
+  readFileSync(join(import.meta.dirname, '..', 'library', 'catalog.json'), 'utf8'),
+) as LibraryCatalog
+
+describe('library view parameters', () => {
+  it('the view parameters round-trip through the address', () => {
+    const view = {
+      ...DEFAULT_VIEW,
+      q: 'rain & thunder, 100%',
+      style: 'world',
+      mood: ['dark', 'calm'],
+      author: ['not-ai'],
+      tempo: ['slow'],
+      length: ['short', 'long'],
+      loop: true,
+      sort: 'name' as const,
+    }
+    const params = encodeLibraryView(view)
+    expect(params).toBe(
+      'q=rain+%26+thunder%2C+100%25&style=world&mood=calm,dark&author=not-ai&tempo=slow&length=long,short&loop=1&sort=name',
+    )
+    expect(decodeLibraryView(params)).toEqual({
+      ...view,
+      mood: ['calm', 'dark'],
+      length: ['long', 'short'],
+    })
+    expect(encodeLibraryView({ ...DEFAULT_VIEW, style: 'classical:baroque' })).toBe(
+      'style=classical:baroque',
+    )
+    // a value holding a comma keeps it
+    const odd = { ...DEFAULT_VIEW, author: ['model, v2'] }
+    expect(decodeLibraryView(encodeLibraryView(odd))).toEqual(odd)
+    expect(decodeLibraryView(encodeLibraryView({ ...DEFAULT_VIEW, sort: 'default' })).sort).toBe(
+      'default',
+    )
+  })
+
+  it('the default view encodes to no parameters', () => {
+    expect(encodeLibraryView(DEFAULT_VIEW)).toBe('')
+    expect(encodeLibraryView({ ...DEFAULT_VIEW, q: '   ', sort: 'popularity' })).toBe('')
+    expect(decodeLibraryView('')).toEqual(DEFAULT_VIEW)
+  })
+
+  it('unknown parameters and values are ignored', () => {
+    expect(
+      decodeLibraryView('foo=1&sort=loudest&tempo=slow,warp&length=forever&loop=0&q=%E0%A4'),
+    ).toEqual({ ...DEFAULT_VIEW, tempo: ['slow'] })
+    const known = libraryValues(catalog)
+    const mood = catalog.pieces[0]!.moods[0]!
+    const style = catalog.styles[0]!.id
+    expect(
+      decodeLibraryView(
+        `style=nowhere&mood=${mood},glum-ish&author=not-ai,nobody&instrument=theremin-x`,
+        known,
+      ),
+    ).toEqual({ ...DEFAULT_VIEW, mood: [mood], author: ['not-ai'] })
+    expect(decodeLibraryView(`style=${style}`, known).style).toBe(style)
+    expect(decodeLibraryView('style=world', known).style).toBe('world')
+    expect(decodeLibraryView('style=europe', known).style).toBe('europe')
+  })
+})
