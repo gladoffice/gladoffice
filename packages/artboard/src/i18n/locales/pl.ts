@@ -354,7 +354,6 @@ export default {
   Clear: 'Wyczyść',
   'No photos needed': 'Zdjęcia niepotrzebne',
   'Made with': 'Utworzono za pomocą',
-  'Made with: any model': 'Utworzono za pomocą: dowolny model',
   'Searching…': 'Wyszukiwanie…',
   '1 template': '1 szablon',
   '{count} templates': 'Szablony: {count}',

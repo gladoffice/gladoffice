@@ -345,7 +345,6 @@ export default {
   Clear: '清除',
   'No photos needed': '无需添加照片',
   'Made with': '创作模型',
-  'Made with: any model': '创作模型：全部',
   'Searching…': '搜索中…',
   '1 template': '1个模板',
   '{count} templates': '{count}个模板',

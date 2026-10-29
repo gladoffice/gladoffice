@@ -354,7 +354,6 @@ export default {
   Clear: 'Wissen',
   'No photos needed': 'Geen foto’s nodig',
   'Made with': 'Gemaakt met',
-  'Made with: any model': 'Gemaakt met: elk model',
   'Searching…': 'Zoeken…',
   '1 template': '1 sjabloon',
   '{count} templates': '{count} sjablonen',

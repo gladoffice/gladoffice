@@ -350,7 +350,6 @@ export default {
   Clear: 'Xóa',
   'No photos needed': 'Không cần ảnh',
   'Made with': 'Tạo bằng',
-  'Made with: any model': 'Tạo bằng: bất kỳ mô hình nào',
   'Searching…': 'Đang tìm kiếm…',
   '1 template': '1 mẫu',
   '{count} templates': '{count} mẫu',

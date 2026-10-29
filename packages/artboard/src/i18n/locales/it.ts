@@ -352,7 +352,6 @@ export default {
   Clear: 'Cancella',
   'No photos needed': 'Nessuna foto necessaria',
   'Made with': 'Creato con',
-  'Made with: any model': 'Creato con: qualsiasi modello',
   'Searching…': 'Ricerca in corso…',
   '1 template': '1 modello',
   '{count} templates': '{count} modelli',

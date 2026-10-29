@@ -351,7 +351,6 @@ export default {
   Clear: 'साफ़ करें',
   'No photos needed': 'फ़ोटो की ज़रूरत नहीं',
   'Made with': 'इससे बनाया गया',
-  'Made with: any model': 'इससे बनाया गया: कोई भी मॉडल',
   'Searching…': 'खोज रहे हैं…',
   '1 template': '1 टेम्पलेट',
   '{count} templates': '{count} टेम्पलेट',

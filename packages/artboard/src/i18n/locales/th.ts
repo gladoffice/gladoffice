@@ -347,7 +347,6 @@ export default {
   Clear: 'ล้าง',
   'No photos needed': 'ไม่ต้องใช้รูปถ่าย',
   'Made with': 'สร้างด้วย',
-  'Made with: any model': 'สร้างด้วย: โมเดลใดก็ได้',
   'Searching…': 'กำลังค้นหา…',
   '1 template': '1 เทมเพลต',
   '{count} templates': '{count} เทมเพลต',

@@ -351,7 +351,6 @@ export default {
   Clear: 'Zurücksetzen',
   'No photos needed': 'Keine Fotos nötig',
   'Made with': 'Erstellt mit',
-  'Made with: any model': 'Erstellt mit: beliebigem Modell',
   'Searching…': 'Suche läuft…',
   '1 template': '1 Vorlage',
   '{count} templates': '{count} Vorlagen',

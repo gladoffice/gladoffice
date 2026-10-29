@@ -352,7 +352,6 @@ export default {
   Clear: 'クリア',
   'No photos needed': '写真は不要',
   'Made with': '作成モデル',
-  'Made with: any model': '作成モデル：すべて',
   'Searching…': '検索中…',
   '1 template': '1件のテンプレート',
   '{count} templates': '{count}件のテンプレート',

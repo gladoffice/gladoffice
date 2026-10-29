@@ -352,7 +352,6 @@ export default {
   Clear: 'Effacer',
   'No photos needed': 'Sans photos à ajouter',
   'Made with': 'Créé avec',
-  'Made with: any model': 'Créé avec : tous les modèles',
   'Searching…': 'Recherche…',
   '1 template': '1 modèle',
   '{count} templates': '{count} modèles',

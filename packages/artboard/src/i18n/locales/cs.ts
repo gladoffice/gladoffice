@@ -351,7 +351,6 @@ export default {
   Clear: 'Vymazat',
   'No photos needed': 'Fotografie nejsou potřeba',
   'Made with': 'Vytvořeno pomocí',
-  'Made with: any model': 'Vytvořeno pomocí: libovolný model',
   'Searching…': 'Hledá se…',
   '1 template': '1 šablona',
   '{count} templates': 'Šablon: {count}',

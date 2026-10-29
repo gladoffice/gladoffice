@@ -350,7 +350,6 @@ export default {
   Clear: '지우기',
   'No photos needed': '사진 필요 없음',
   'Made with': '제작 도구',
-  'Made with: any model': '제작 도구: 모든 모델',
   'Searching…': '검색 중…',
   '1 template': '템플릿 1개',
   '{count} templates': '템플릿 {count}개',

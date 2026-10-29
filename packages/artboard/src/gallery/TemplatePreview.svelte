@@ -267,7 +267,7 @@
             <div class="ms-auto min-w-0 text-end">
               <div class="text-ink-400">{t('Made with')}</div>
               <a
-                href={galleryHref({ author: meta.author })}
+                href={galleryHref({ authors: [meta.author] })}
                 class="cursor-pointer font-medium text-ink-800 underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
                 >{meta.author}</a
               >

@@ -441,6 +441,21 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
       counts, most first then by name (a chosen look stays listed at 0), Clear and Done.
       A template matches when it has any chosen look (OR). Each chosen look is a chip with
       ✕. The names (`loadLookNames`) load when the popover first opens.
+    - **Model** (owner request, 2026-10-29; replaces the Made with dropdown): a "Made
+      with" button (with the number chosen) opens the same popover as Looks (one
+      component, `ChoiceFilter.svelte`): a search box over the authors, the authors in
+      scope as checkboxes with their template counts (the newest model names first; a
+      chosen one stays listed at 0), Clear and Done; nothing chosen is every model, and a
+      template matches any chosen author (OR). Above the list, **All old** chooses every
+      author that ends in " O" (the old mark: templates made before 2026-10-08, e.g.
+      "Opus 4.8 max O") and **All new** every author without it; each is pressed
+      (`aria-pressed="true"`) exactly when the choice is that set. Each chosen author is a
+      chip with ✕. Acceptance: `the model filter keeps templates by any chosen author;
+none chosen keeps every template`, `lists the authors in scope newest first with
+counts, and keeps chosen ones at 0`, `an author that ends in " O" is old`
+      (`packages/artboard/src/gallery/models.test.ts`), `the model filter chooses authors,
+All old and All new, and marks the one its choice equals`
+      (`packages/artboard/src/gallery/filters.test.ts`).
     - **Tag** (owner request, 2026-10-29): no control of its own; the preview's tag links
       and an address (`tag=<tag>`) choose it. It keeps the templates that have the tag
       among their own tags or their translated ones (the search data's `t`, loaded for the
@@ -607,12 +622,14 @@ preview's language list redraws the template and opens it in that language`
       | `tag`      | tag                      | one tag, as the catalogue writes it                                                     |
       | `size`     | size                     | `portrait`, `landscape`, `square`, a format id (`business-card`, `other`), or `<w>x<h>` |
       | `color`    | colour                   | a colour family (`red` … `white`)                                                       |
-      | `model`    | model (Made with)        | the author as the catalogue writes it (`GPT 6 Astra xhigh`)                             |
+      | `model`    | Made with, repeated      | an author as the catalogue writes it (`GPT 6 Astra xhigh`)                              |
       | `style`    | Style                    | a style id                                                                              |
       | `look`     | Looks, repeated per look | a look id                                                                               |
       | `language` | language order           | `all` (no language first) or a language code (only designs in it); default: mine first  |
 
-      For example `#/templates?category=business-card&tag=noir&size=525x300&model=GPT+6+Astra+xhigh&look=split-layout`.
+      A list (`model`, `look`) is one parameter per value, sorted, without repeats; a
+      comma also separates values, so `model=A,B` is `model=A&model=B`. The preview's
+      author link names one model. For example `#/templates?category=business-card&tag=noir&size=525x300&model=GPT+6+Astra+xhigh&look=split-layout`.
       Opening such an address (a link, Back, Forward, an edited address or a reload)
       opens the gallery with those filters; changing a filter replaces the address.
       Values that are malformed or name nothing (an unknown size, colour, model, category

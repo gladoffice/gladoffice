@@ -19,8 +19,8 @@ export interface GalleryFilters {
   size: SizeChoice
   /** a colour family id; '' is any colour */
   color: string
-  /** the author ("Made with"); `all` is any model */
-  author: string
+  /** the authors ("Made with"), any of them; none is every model */
+  authors: string[]
   /** a style id */
   style?: string
   /** look ids (any of them) */
@@ -33,7 +33,7 @@ export const GALLERY_DEFAULTS: GalleryFilters = {
   query: '',
   size: ALL_SIZES,
   color: '',
-  author: 'all',
+  authors: [],
   looks: [],
   language: 'mine',
 }
@@ -62,6 +62,18 @@ const text = (value: string | null) => {
   return trimmed && trimmed.length <= MAX_TEXT ? trimmed : undefined
 }
 const id = (value: string | null) => (value && ID.test(value) ? value : undefined)
+/** a list parameter: one per value or comma-separated, sorted, without repeats */
+const list = (params: URLSearchParams, name: string, valid: (value: string) => boolean) =>
+  [
+    ...new Set(
+      params
+        .getAll(name)
+        .flatMap((value) => value.split(','))
+        .map((value) => value.trim())
+        .filter((value) => value && valid(value)),
+    ),
+  ].sort()
+const sorted = (values: readonly string[]) => [...new Set(values)].sort()
 
 /** The query string (without `?`) of a gallery view; '' when every filter is at its default. */
 export function encodeGalleryFilters(filters: Partial<GalleryFilters>): string {
@@ -73,9 +85,9 @@ export function encodeGalleryFilters(filters: Partial<GalleryFilters>): string {
   add('tag', f.tag)
   add('size', sizeParam(f.size))
   add('color', f.color)
-  add('model', f.author === GALLERY_DEFAULTS.author ? undefined : f.author)
+  for (const author of sorted(f.authors)) add('model', author)
   add('style', f.style)
-  for (const look of f.looks) add('look', look)
+  for (const look of sorted(f.looks)) add('look', look)
   add('language', f.language === GALLERY_DEFAULTS.language ? undefined : f.language)
   return params.toString()
 }
@@ -89,8 +101,8 @@ export function decodeGalleryFilters(search: string): GalleryFilters {
     query: text(params.get('q')) ?? '',
     size: sizeChoice(params.get('size')),
     color: color && COLOR_IDS.includes(color) ? color : '',
-    author: text(params.get('model')) ?? GALLERY_DEFAULTS.author,
-    looks: [...new Set(params.getAll('look').filter((look) => ID.test(look)))],
+    authors: list(params, 'model', (author) => !!text(author)),
+    looks: list(params, 'look', (look) => ID.test(look)),
     language: language && (language === 'all' || LANGUAGE.test(language)) ? language : 'mine',
   }
   const category = id(params.get('category'))

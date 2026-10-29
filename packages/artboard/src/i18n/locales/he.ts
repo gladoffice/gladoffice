@@ -348,7 +348,6 @@ export default {
   Clear: 'ניקוי',
   'No photos needed': 'אין צורך בתמונות',
   'Made with': 'נוצר באמצעות',
-  'Made with: any model': 'נוצר באמצעות: כל מודל',
   'Searching…': 'מחפש…',
   '1 template': 'תבנית אחת',
   '{count} templates': '{count} תבניות',

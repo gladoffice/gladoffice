@@ -349,7 +349,6 @@ export default {
   Clear: 'Kosongkan',
   'No photos needed': 'Tidak perlu foto',
   'Made with': 'Dibuat dengan',
-  'Made with: any model': 'Dibuat dengan: mana-mana model',
   'Searching…': 'Mencari…',
   '1 template': '1 templat',
   '{count} templates': '{count} templat',

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The gallery's Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery
 // filters), with the test picker standing in for stylepick's.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { TemplateMeta } from '../types'
@@ -206,7 +206,7 @@ describe('the gallery filters', () => {
     expect(rows()).toEqual(['Typographic 1'])
     await fireEvent.input(panel.querySelector('input[type="search"]')!, { target: { value: '' } })
     // Clear empties the selection
-    await fireEvent.click(panel.querySelector<HTMLButtonElement>('[data-looks-clear]')!)
+    await fireEvent.click(panel.querySelector<HTMLButtonElement>('[data-choices-clear]')!)
     await waitFor(() => expect(count()).toBe('4 templates'))
     expect(document.querySelector('[data-filter-chip]')).toBeNull()
     // Escape closes the popover
@@ -320,9 +320,7 @@ describe('the gallery filters', () => {
     // a change goes back to the host
     await fireEvent.click(screen.getByRole('button', { name: 'Remove still-life' }))
     await waitFor(() => expect(shown()).toBe('size=525x300&model=Model+A&style=woodcut'))
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Made with' }), {
-      target: { value: 'all' },
-    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Remove Model A' }))
     await waitFor(() => expect(shown()).toBe('size=525x300&style=woodcut'))
     await waitFor(() => expect(count()).toBe('2 templates'))
     await fireEvent.input(screen.getByPlaceholderText('Search by name, tag or style'), {
@@ -339,7 +337,7 @@ describe('the gallery filters', () => {
     render(GalleryHost, {
       library: { ...library, index: authored, loadCategory: async () => authored },
       onPreview: vi.fn(),
-      filters: { ...GALLERY_DEFAULTS, author: 'Nobody' },
+      filters: { ...GALLERY_DEFAULTS, authors: ['Nobody'] },
     })
     await waitFor(() => expect(count()).toBe('3 templates'))
   })
@@ -409,5 +407,55 @@ describe('the gallery filters', () => {
     await waitFor(() =>
       expect(screen.getByTestId('address').textContent).toBe('category=poster&color=blue'),
     )
+  })
+
+  it('the model filter chooses authors, All old and All new, and marks the one its choice equals', async () => {
+    const authored = [
+      'Opus 4.8 max O',
+      'Fable 5 high O',
+      'GPT 6 Astra xhigh',
+      'Opus 5.5 xhigh',
+    ].map((author, i) => ({ ...meta(String(i), [], []), author }))
+    render(GalleryHost, {
+      library: { ...library, index: authored, loadCategory: async () => authored },
+      onPreview: vi.fn(),
+      filters: GALLERY_DEFAULTS,
+    })
+    await waitFor(() => expect(count()).toBe('4 templates'))
+    expect(screen.queryByRole('combobox', { name: 'Made with' })).toBeNull()
+    await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
+    const panel = await screen.findByRole('dialog', { name: 'Made with' })
+    const old = within(panel).getByRole('button', { name: 'All old' })
+    const fresh = within(panel).getByRole('button', { name: 'All new' })
+    const pressed = () => [old.getAttribute('aria-pressed'), fresh.getAttribute('aria-pressed')]
+    expect(pressed()).toEqual(['false', 'false'])
+    // newest model names first, each with its count
+    expect(
+      [...panel.querySelectorAll<HTMLElement>('[data-model]')].map((row) => row.dataset.model),
+    ).toEqual(['Opus 5.5 xhigh', 'Opus 4.8 max O', 'GPT 6 Astra xhigh', 'Fable 5 high O'])
+    const address = () => screen.getByTestId('address').textContent
+    await fireEvent.click(old)
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    expect(address()).toBe('model=Fable+5+high+O&model=Opus+4.8+max+O')
+    expect(pressed()).toEqual(['true', 'false'])
+    await fireEvent.click(fresh)
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    expect(address()).toBe('model=GPT+6+Astra+xhigh&model=Opus+5.5+xhigh')
+    expect(pressed()).toEqual(['false', 'true'])
+    // one more author: neither set
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 max O"] input')!,
+    )
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    expect(pressed()).toEqual(['false', 'false'])
+    // the search box narrows the list
+    await fireEvent.input(within(panel).getByRole('searchbox'), { target: { value: 'gpt' } })
+    expect([...panel.querySelectorAll('[data-model]')].length).toBe(1)
+    // Clear: every model
+    await fireEvent.click(within(panel).getByRole('button', { name: 'Clear' }))
+    await waitFor(() => expect(count()).toBe('4 templates'))
+    expect(address()).toBe('')
+    await fireEvent.click(within(panel).getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Made with' })).toBeNull())
   })
 })

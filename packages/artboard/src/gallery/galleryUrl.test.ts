@@ -16,9 +16,9 @@ const every: GalleryFilters = {
   tag: 'true crime',
   size: 's:525x300',
   color: 'blue',
-  author: 'GPT 6 Astra xhigh',
+  authors: ['GPT 6 Astra xhigh', 'Opus 4.8 max O'],
   style: 'photo-lowkey',
-  looks: ['split-layout', 'full-bleed'],
+  looks: ['full-bleed', 'split-layout'],
   language: 'all',
 }
 
@@ -27,7 +27,8 @@ describe('gallery addresses', () => {
     const encoded = encodeGalleryFilters(every)
     expect(encoded).toBe(
       'q=night+caf%C3%A9&category=business-card&tag=true+crime&size=525x300&color=blue' +
-        '&model=GPT+6+Astra+xhigh&style=photo-lowkey&look=split-layout&look=full-bleed&language=all',
+        '&model=GPT+6+Astra+xhigh&model=Opus+4.8+max+O&style=photo-lowkey&look=full-bleed' +
+        '&look=split-layout&language=all',
     )
     expect(decodeGalleryFilters(encoded)).toEqual(every)
     expect(decodeGalleryFilters(`?${encoded}`)).toEqual(every)
@@ -35,6 +36,18 @@ describe('gallery addresses', () => {
     const french = { ...GALLERY_DEFAULTS, language: 'fr' }
     expect(decodeGalleryFilters(encodeGalleryFilters(french))).toEqual(french)
     expect(galleryHref(every)).toBe(`#/templates?${encoded}`)
+  })
+
+  it('a list is sorted, without repeats, and a comma separates values too', () => {
+    expect(encodeGalleryFilters({ authors: ['B', 'A', 'B'], looks: ['z', 'a'] })).toBe(
+      'model=A&model=B&look=a&look=z',
+    )
+    expect(decodeGalleryFilters('model=B,A&model=C&model=A').authors).toEqual(['A', 'B', 'C'])
+    // one model, as the preview's author link names it
+    expect(decodeGalleryFilters('model=GPT+6+Astra+xhigh').authors).toEqual(['GPT 6 Astra xhigh'])
+    expect(galleryHref({ authors: ['GPT 6 Astra xhigh'] })).toBe(
+      '#/templates?model=GPT+6+Astra+xhigh',
+    )
   })
 
   it('a gallery address leaves out the defaults', () => {

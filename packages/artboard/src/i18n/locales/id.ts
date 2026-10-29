@@ -350,7 +350,6 @@ export default {
   Clear: 'Hapus',
   'No photos needed': 'Tanpa perlu foto',
   'Made with': 'Dibuat dengan',
-  'Made with: any model': 'Dibuat dengan: model apa pun',
   'Searching…': 'Mencari…',
   '1 template': '1 template',
   '{count} templates': '{count} template',

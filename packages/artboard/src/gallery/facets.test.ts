@@ -48,14 +48,10 @@ describe('template facets', () => {
 
   it('combines several facet choices', () => {
     expect(orientationOf(index[0]!)).toBe('landscape')
-    expect(ids(filterByFacets(index, { author: 'Opus 4.8 xhigh', language: 'en' }))).toEqual(['a'])
+    expect(ids(filterByFacets(index, { language: 'en' }))).toContain('a')
     expect(ids(filterByFacets(index, { color: 'blue' }))).toEqual(['c'])
-    expect(ids(filterByFacets(index, { photos: 'none', author: 'Fable 5 xhigh' }))).toEqual([])
-  })
-
-  it('derives the model choices from the catalogue', () => {
-    const options = TEMPLATE_FACETS.author!.filter!.options(index, 'en').map((o) => o.value)
-    expect(options).toEqual(['all', 'Opus 4.8 xhigh', 'Fable 5 xhigh'])
+    // the model is the gallery's own filter (models.ts), not a facet's
+    expect(TEMPLATE_FACETS.author!.filter).toBeUndefined()
   })
 
   it('cards show only the caption facets the host asks for', () => {

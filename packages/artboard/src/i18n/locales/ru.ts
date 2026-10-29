@@ -353,7 +353,6 @@ export default {
   Clear: 'Очистить',
   'No photos needed': 'Фото не нужны',
   'Made with': 'Создано с помощью',
-  'Made with: any model': 'Модель: любая',
   'Searching…': 'Поиск…',
   '1 template': '1 шаблон',
   '{count} templates': 'Шаблонов: {count}',

@@ -349,7 +349,6 @@ export default {
   Clear: 'مسح',
   'No photos needed': 'لا حاجة لصور',
   'Made with': 'صُنع باستخدام',
-  'Made with: any model': 'صُنع باستخدام: أي نموذج',
   'Searching…': 'جارٍ البحث…',
   '1 template': 'قالب واحد',
   '{count} templates': '{count} قالب',

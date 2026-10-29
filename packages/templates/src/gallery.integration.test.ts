@@ -110,9 +110,11 @@ describe('TemplateGallery on the real catalog', () => {
 
   it('filters by author (model provenance)', async () => {
     await renderGallery()
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Made with' }), {
-      target: { value: 'Opus 4.8 xhigh' },
-    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
+    const panel = await screen.findByRole('dialog', { name: 'Made with' })
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 xhigh"] input')!,
+    )
     const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8 xhigh').length
     expectResults(opus)
     expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8 xhigh')).toBe(true)
@@ -126,7 +128,7 @@ describe('TemplateGallery on the real catalog', () => {
 
   // the default gallery has neither (docs/spec/shell.md, Templates); a host may list them
   const ALL_FILTERS = {
-    filters: ['language', 'color', 'photos', 'author'],
+    filters: ['language', 'color', 'photos'],
     badges: ['author', 'pages'],
   }
 

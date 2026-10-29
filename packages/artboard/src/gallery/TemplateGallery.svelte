@@ -15,10 +15,11 @@
   } from './facets'
   import { catalogCategories, loadCatalog, searchCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
-  import LooksFilter from './LooksFilter.svelte'
+  import ChoiceFilter from './ChoiceFilter.svelte'
   import SizeFilter from './SizeFilter.svelte'
   import { sizeOptions, withSize } from './sizes'
   import { countIds, lookChoices, withLooks, withStyle, withTag } from './looks'
+  import { authorChoices, isOldAuthor, withAuthors } from './models'
   import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
   import { promptKindFor } from '../stylepicker/prompt-kind'
   import { docKindFor } from '../utils/pages'
@@ -72,14 +73,13 @@
       }))
       .filter(({ filter, options }) => options.length >= (filter.minOptions ?? 2)),
   )
-  // each facet starts at its "no filter" choice; colour, model and language are in `filters`
-  const FIELDS: Record<string, 'color' | 'author' | 'language'> = {
+  // each facet starts at its "no filter" choice; colour and language are in `filters`
+  const FIELDS: Record<string, 'color' | 'language'> = {
     color: 'color',
-    author: 'author',
     language: 'language',
   }
   let choices = $state<Record<string, string>>({})
-  /** a facet's choice; one its control does not offer (an address's unknown model) is none */
+  /** a facet's choice; one its control does not offer (an address's unknown value) is none */
   const choice = (id: string) => {
     const any = TEMPLATE_FACETS[id]?.filter?.any ?? ''
     const value = (FIELDS[id] ? filters[FIELDS[id]] : choices[id]) ?? any
@@ -225,11 +225,25 @@
   const tagged = $derived(withTag(matched, filters.tag, translatedTags))
   const searching = $derived(loading || pending || tagsPending)
 
-  const results = $derived(withSize(withLooks(withStyle(tagged, style), looks), size))
+  // the model filter: the authors in scope; an address's unknown author is ignored
+  const scopeAuthors = $derived([
+    ...new Set(index.map((meta) => meta.author).filter((a): a is string => !!a)),
+  ])
+  const authors = $derived(filters.authors.filter((author) => scopeAuthors.includes(author)))
+  const oldAuthors = $derived(scopeAuthors.filter(isOldAuthor).sort())
+  const newAuthors = $derived(scopeAuthors.filter((author) => !isOldAuthor(author)).sort())
+  const chosenAre = (group: string[]) =>
+    group.length > 0 && [...authors].sort().join('\n') === group.join('\n')
+  const byModel = $derived(withAuthors(tagged, authors))
+
+  const results = $derived(withSize(withLooks(withStyle(byModel, style), looks), size))
   // each filter's counts follow every other filter
-  const styleCounts = $derived(countIds(withSize(withLooks(tagged, looks), size), 'styles'))
-  const lookCounts = $derived(countIds(withSize(withStyle(tagged, style), size), 'looks'))
-  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(tagged, style), looks), size))
+  const styleCounts = $derived(countIds(withSize(withLooks(byModel, looks), size), 'styles'))
+  const lookCounts = $derived(countIds(withSize(withStyle(byModel, style), size), 'looks'))
+  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(byModel, style), looks), size))
+  const modelOptions = $derived(
+    authorChoices(withSize(withLooks(withStyle(tagged, style), looks), size), authors),
+  )
   const hasStyles = $derived(index.some((meta) => meta.styles?.length))
   const hasLooks = $derived(index.some((meta) => meta.looks?.length))
 
@@ -440,8 +454,45 @@
             >
           </button>
         {/if}
+        {#if scopeAuthors.length > 1}
+          {#snippet modelGroups()}
+            <div class="mb-2 flex gap-1.5">
+              {#each [[t('All old'), oldAuthors], [t('All new'), newAuthors]] as const as [label, group] (label)}
+                <button
+                  type="button"
+                  disabled={!group.length}
+                  aria-pressed={chosenAre(group)}
+                  onclick={() => set({ authors: [...group] })}
+                  class="flex-1 rounded-lg border px-2 py-1 text-xs font-semibold disabled:opacity-50 {chosenAre(
+                    group,
+                  )
+                    ? 'border-brand-400 bg-brand-50 text-brand-700'
+                    : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{label}</button
+                >
+              {/each}
+            </div>
+          {/snippet}
+          <ChoiceFilter
+            label={t('Made with')}
+            name="model"
+            item="model"
+            texts={{ search: t('Search models'), empty: t('No models found') }}
+            choices={modelOptions}
+            bind:selected={() => authors, (selected) => set({ authors: selected })}
+            header={modelGroups}
+          />
+        {/if}
         {#if library.loadLookNames && hasLooks}
-          <LooksFilter
+          <ChoiceFilter
+            label={t('Looks')}
+            name="looks"
+            item="look"
+            texts={{
+              search: t('Search looks'),
+              loading: t('Loading looks…'),
+              failed: t('Could not load looks'),
+              empty: t('No looks found'),
+            }}
             choices={lookOptions}
             failed={lookNamesFailed}
             bind:selected={() => looks, (selected) => set({ looks: selected })}
@@ -450,8 +501,8 @@
         {/if}
       </div>
 
-      {#if style || looks.length || filters.tag}
-        <!-- the chosen tag, style and looks, each removable -->
+      {#if style || looks.length || filters.tag || authors.length}
+        <!-- the chosen tag, models, style and looks, each removable -->
         <div class="mt-2 flex flex-wrap items-center gap-1.5" data-filter-chips>
           {#snippet chip(label: string, clear: () => void, kind: string)}
             <span
@@ -471,6 +522,13 @@
           {#if filters.tag}
             {@render chip(filters.tag, () => set({ tag: undefined }), 'tag')}
           {/if}
+          {#each authors as author (author)}
+            {@render chip(
+              author,
+              () => set({ authors: authors.filter((x) => x !== author) }),
+              'model',
+            )}
+          {/each}
           {#if style}
             {@render chip(
               (styleName?.id === style && styleName.name) || style,
