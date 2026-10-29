@@ -319,33 +319,37 @@ export function messageForError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/**
+ * The route a hash names: its path decoded (`templates/a%20b` is `templates/a b`), its query,
+ * if any, kept as written so each parameter decodes on its own (`tag=a%26b`).
+ */
 export function readHashRoute(hash: string): string {
+  const route = hash.replace(/^#\/?/, '')
+  const at = route.indexOf('?')
   try {
-    return decodeURIComponent(hash.replace(/^#\/?/, '')) || 'home'
+    return (
+      (at < 0
+        ? decodeURIComponent(route)
+        : decodeURIComponent(route.slice(0, at)) + route.slice(at)) || 'home'
+    )
   } catch {
     return 'home'
   }
 }
 
 /**
- * A template link (docs/spec/shell.md, Home › Templates › Links): `templates/<id>`
- * names a template, `templates` the gallery and `templates?category=<id>` the gallery
- * on one category; anything else is not one.
+ * A template link (docs/spec/shell.md, Home › Templates › Links): `templates/<id>` names a
+ * template; `templates` and `templates?<params>` the gallery, `params` being its filters
+ * (the gallery reads them: galleryUrl.ts in the artboard); anything else is not one.
  */
-export function templateRoute(route: string): { id?: string; category?: string } | undefined {
+export function templateRoute(route: string): { id?: string; params?: string } | undefined {
   const match = /^templates(?:\/([^?]*))?(?:\?(.*))?$/.exec(route)
   if (!match) return undefined
   if (match[1]) return { id: match[1] }
-  const category = new URLSearchParams(match[2] ?? '').get('category')
-  return category ? { category } : {}
+  return { params: match[2] ?? '' }
 }
 
-/** The address of one template's preview, which Copy link gives too */
-export function templateLinkRoute(id: string): string {
-  return `#/templates/${encodeURIComponent(id)}`
-}
-
-/** The address of the gallery, on `category` when one is chosen */
+/** The address of the gallery, on `category` when one is chosen (Home's links to it) */
 export function galleryRoute(category?: string): string {
   return category ? `#/templates?category=${encodeURIComponent(category)}` : '#/templates'
 }

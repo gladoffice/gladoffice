@@ -166,20 +166,61 @@ it('Home template count buttons open their categories without creating a documen
   )
   const target = showHome()
   runIdle()
-  for (const [id, category] of [
-    ['slides', 'presentation'],
-    ['design', undefined],
-    ['web', 'website'],
+  for (const [id, params] of [
+    ['slides', 'category=presentation'],
+    ['design', ''],
+    ['web', 'category=website'],
   ] as const) {
     const slot = target.querySelector(`.create-card.${id}`)!.closest('.create-slot')! as HTMLElement
-    const button = await within(slot).findByRole('button', { name: '1 templates' })
-    expect(button.title).toBe('Open the template library')
-    expect(button.closest('.create-card')).toBeNull()
-    await fireEvent.click(button)
+    const link = await within(slot).findByRole('link', { name: '1 templates' })
+    expect(link.title).toBe('Open the template library')
+    expect(link.closest('.create-card')).toBeNull()
+    await fireEvent.click(link)
     flushSync()
-    expect(ui.templateLink).toEqual({ category })
+    expect(ui.templateLink).toEqual({ params })
     expect(createTab).not.toHaveBeenCalled()
   }
+})
+
+it('Home create cards and template counts are links to their routes', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(catalogue)),
+  )
+  const target = showHome()
+  runIdle()
+  const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
+  expect(cards.map((card) => [card.tagName, card.getAttribute('href')])).toEqual(
+    ['doc', 'sheet', 'slides', 'design', 'site', 'pdf', 'text', 'music'].map((type) => [
+      'A',
+      `#/new/${type}`,
+    ]),
+  )
+  // the card's actions are its siblings, never inside the link
+  for (const card of cards) expect(card.querySelector('a, button')).toBeNull()
+  const counts = await vi.waitFor(() => {
+    const found = [...target.querySelectorAll<HTMLAnchorElement>('a.card-templates')]
+    expect(found).toHaveLength(3)
+    return found
+  })
+  expect(counts.map((link) => link.getAttribute('href'))).toEqual([
+    '#/templates?category=presentation',
+    '#/templates',
+    '#/templates?category=website',
+  ])
+  // a modified click is the browser's: no document, no gallery
+  for (const link of [cards[3]!, counts[0]!]) {
+    const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+    link.dispatchEvent(ctrl)
+    expect(ctrl.defaultPrevented).toBe(false)
+  }
+  expect(createTab).not.toHaveBeenCalled()
+  expect(ui.templateLink).toBeUndefined()
+  // a plain click makes the document in place
+  const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
+  cards[3]!.dispatchEvent(plain)
+  expect(plain.defaultPrevented).toBe(true)
+  expect(createTab).toHaveBeenCalledTimes(1)
 })
 
 it('a failed music count request leaves the library button working without a false count', async () => {

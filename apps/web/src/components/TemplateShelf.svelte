@@ -6,10 +6,16 @@
   import { untrack } from 'svelte'
   import '@gladoffice/artboard/styles.css'
   import {
+    GALLERY_DEFAULTS,
     TemplateStrip,
+    decodeGalleryFilters,
+    encodeGalleryFilters,
+    galleryHref,
     pickOnePerCategory,
     setLang,
     setTheme,
+    templateHref,
+    type GalleryFilters,
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery/home'
   import {
@@ -22,7 +28,7 @@
   } from '@gladoffice/templates'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
   import { catalogCategories } from '@gladoffice/artboard/template-search'
-  import { galleryRoute, readHashRoute, templateLinkRoute, templateRoute } from '../file-kind'
+  import { readHashRoute, templateRoute } from '../file-kind'
   import { stylePickerService } from '../style-service'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -56,8 +62,8 @@
   })
   let dialog = $state<HTMLDialogElement>()
   let galleryOpen = $state(false)
-  let galleryCategory = $state<string | undefined>()
-  let galleryQuery = $state('')
+  /** the gallery's filters, which its address shows (docs/spec/shell.md, Gallery addresses) */
+  let galleryFilters = $state.raw<GalleryFilters>(GALLERY_DEFAULTS)
   let search = $state('')
   /**
    * the template whose preview is open: chosen on a card or named by a link
@@ -82,9 +88,11 @@
     untrack(() => {
       ui.templateLink = undefined
       if (!link.id) {
-        // Back from a preview over the gallery: the gallery keeps its search and place
-        if (galleryOpen) galleryCategory = knownCategory(link.category)
-        else seeAll(knownCategory(link.category))
+        const filters = knownFilters(link.params)
+        // Back from a preview over the gallery: the same filters keep the gallery's place
+        if (!galleryOpen) seeAll(filters)
+        else if (encodeGalleryFilters(filters) !== encodeGalleryFilters(galleryFilters))
+          galleryFilters = filters
         return
       }
       const summary = templateLibrary.index.find((meta) => meta.id === link.id)
@@ -120,16 +128,19 @@
   /** whether opening the gallery added the history entry its address is in */
   let galleryEntry = false
 
-  function knownCategory(category: string | undefined): string | undefined {
-    return category && templateLibrary.index.some((meta) => meta.category === category)
-      ? category
-      : undefined
+  /** an address's filters; an unknown category is the Template library */
+  function knownFilters(params = ''): GalleryFilters {
+    const filters = decodeGalleryFilters(params)
+    const { category } = filters
+    if (category && !templateLibrary.index.some((meta) => meta.category === category))
+      delete filters.category
+    return filters
   }
 
-  // The gallery's address follows the category shown, so it can be shared or reloaded.
+  // The gallery's address follows its filters, so it can be shared or reloaded.
   $effect(() => {
     if (!galleryOpen) return
-    const address = galleryRoute(galleryCategory)
+    const address = galleryHref(galleryFilters)
     untrack(() => {
       if (location.hash === address) return
       if (templateRoute(readHashRoute(location.hash))) history.replaceState(null, '', address)
@@ -157,7 +168,7 @@
   function showPreview(meta: TemplateMeta): void {
     // Keep the current preview while the user acts on it.
     if (linked) return
-    history.pushState(null, '', templateLinkRoute(meta.id))
+    history.pushState(null, '', templateHref(meta.id))
     previewEntry = true
     linked = meta
   }
@@ -168,7 +179,7 @@
     if (previewEntry) {
       previewEntry = false
       history.back()
-    } else if (galleryOpen) history.replaceState(null, '', galleryRoute(galleryCategory))
+    } else if (galleryOpen) history.replaceState(null, '', galleryHref(galleryFilters))
     else leaveLink()
   }
   /**
@@ -181,7 +192,7 @@
     const named = !!templateRoute(readHashRoute(location.hash))?.id
     const ownEntry = named && previewEntry
     if (named && !ownEntry)
-      history.replaceState(null, '', galleryOpen ? galleryRoute(galleryCategory) : '#/home')
+      history.replaceState(null, '', galleryOpen ? galleryHref(galleryFilters) : '#/home')
     dialog?.close()
     linked = undefined
     previewEntry = false
@@ -192,19 +203,18 @@
       activate(tab.id)
     }
   }
-  function seeAll(category?: string, query = ''): void {
-    galleryCategory = category
-    galleryQuery = query
+  function seeAll(filters: Partial<GalleryFilters> = {}): void {
+    galleryFilters = { ...GALLERY_DEFAULTS, ...filters }
     galleryOpen = true
     if (!dialog?.open) dialog?.showModal()
   }
   function submitSearch(event: SubmitEvent): void {
     event.preventDefault()
-    seeAll(undefined, search.trim())
+    seeAll({ query: search.trim() })
   }
 
   async function copyLink(meta: TemplateMeta): Promise<void> {
-    const link = `${location.origin}${location.pathname}${templateLinkRoute(meta.id)}`
+    const link = `${location.origin}${location.pathname}${templateHref(meta.id)}`
     try {
       await navigator.clipboard.writeText(link)
       copied = meta.id
@@ -246,6 +256,7 @@
           onOpen={open}
           onClose={closePreview}
           actions={linkButton}
+          {stylePicker}
         />
       {/if}
     {/await}
@@ -297,7 +308,7 @@
       styles={CATALOGUE_COUNTS.styles}
       onSeeAll={() => seeAll()}
       {chips}
-      onCategory={seeAll}
+      onCategory={(category) => seeAll({ category })}
       titleTools={sectionTools}
       headingTools={searchBox}
     />
@@ -331,8 +342,7 @@
           <module.TemplateGallery
             library={templateLibrary}
             onPreview={showPreview}
-            bind:category={galleryCategory}
-            bind:query={galleryQuery}
+            bind:filters={galleryFilters}
             {stylePicker}
           />
         {/if}

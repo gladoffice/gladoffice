@@ -54,6 +54,11 @@ const aliases = new Map<string, NewTarget>(
   ),
 )
 
+/** A Home card's new link (`#/new/<type>`), which its card is a link to: its first type. */
+export function newCardRoute(category: CategoryId): string {
+  return `#/new/${table.find(([id]) => id === category)![1][0]![0]}`
+}
+
 /**
  * What a hash route (`readHashRoute`) asks of the new-link feature: `undefined` for a route
  * that is not a new link, `{}` for `new` or a type nobody knows (Home), else the target.

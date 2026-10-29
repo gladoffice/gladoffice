@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
-import { readHashRoute } from '../src/file-kind'
-import { newRoute } from '../src/new-links'
+import { homeCategories, readHashRoute } from '../src/file-kind'
+import { newCardRoute, newRoute } from '../src/new-links'
 
 const route = (hash: string) => newRoute(readHashRoute(hash))
 
@@ -32,7 +32,11 @@ it('new links name a document and its first format', () => {
     ]),
     ...['text', 'txt', 'code'].map((a): [string, string, undefined] => [a, 'code', undefined]),
     ...['md', 'markdown'].map((a): [string, string, string] => [a, 'code', 'md']),
-    ...['music', 'sound', 'song', 'score', 'scores'].map((a): [string, string, undefined] => [a, 'music', undefined]),
+    ...['music', 'sound', 'song', 'score', 'scores'].map((a): [string, string, undefined] => [
+      a,
+      'music',
+      undefined,
+    ]),
   ]
   for (const [alias, category, format] of cases)
     expect(route(`#/new/${alias}`), alias).toEqual({
@@ -50,4 +54,19 @@ it('a new link ignores case and sends an unknown type to Home', () => {
   // other routes are not new links
   for (const hash of ['#/home', '#/newer', '#/2f6c-tab', '#/templates/new'])
     expect(route(hash), hash).toBeUndefined()
+})
+
+it('each Home card has a new link', () => {
+  expect(homeCategories.map(({ id }) => newCardRoute(id))).toEqual([
+    '#/new/doc',
+    '#/new/sheet',
+    '#/new/slides',
+    '#/new/design',
+    '#/new/site',
+    '#/new/pdf',
+    '#/new/text',
+    '#/new/music',
+  ])
+  for (const { id } of homeCategories)
+    expect(route(newCardRoute(id))).toEqual({ target: { category: id } })
 })
