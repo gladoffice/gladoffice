@@ -702,8 +702,9 @@ templates in the template cache and serves them offline`). The files under
     (`reports/codex-c-picture-renames.json`): `img0` then has 17,098 pictures and 2,594
     thumbnails (19,693 files with `_headers`), `img1` 3,188 pictures. The
     967 pictures of the next 197 package-C templates (2026-10-28) went to `img1` too (same
-    mapping file), and the 16 pictures of the last 3 templates of that run after them; `img1`
-    now has 5,710 pictures. Acceptance:
+    mapping file), and the 16 pictures of the last 3 templates of that run after them. The
+    1,676 pictures of the first 349 codex-d templates (2026-10-29) moved the same way
+    (`reports/codex-d-picture-renames.json`); `img1` now has 7,471 pictures. Acceptance:
     `every picture site holds at most 20,000 files`
     (`packages/templates/src/template-site.test.ts`),
     `moves pictures to another site, renaming only names` (`src/move-to-site.test.ts`),
