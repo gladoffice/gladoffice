@@ -145,6 +145,24 @@ describe('the generated style vocabulary', () => {
     expect(rows(built.get('styles.json')!).filter((r) => !('byeskills' in r))).toEqual([])
   })
 
+  test('marks the novelty styles, and only those (owner, 2026-10-29)', () => {
+    const novelty = rows(built.get('styles.json')!)
+      .filter((r) => (r as { novelty?: true }).novelty === true)
+      .map((r) => r.id)
+    expect(novelty).toHaveLength(29)
+    for (const id of [
+      'gaudy-livestream',
+      'elder-meme',
+      'rage-comic',
+      'round-face-meme',
+      'ai-brainrot',
+    ])
+      expect(novelty, id).toContain(id)
+    // playful but sincere styles can be an occasion's primary
+    for (const id of ['rubberhose', 'tv-cartoon', 'sunday-strip', 'kidcore', 'bold-cartoon'])
+      expect(novelty, id).not.toContain(id)
+  })
+
   test('every alias points to a vocabulary id', () => {
     const ids = new Set(rows(built.get('styles.json')!).map((r) => r.id))
     const targets = Object.values(JSON.parse(built.get('aliases.json')!) as Record<string, string>)

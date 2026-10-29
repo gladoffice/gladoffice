@@ -207,6 +207,12 @@ language and by its date.
 - **Templates.** `occasions` (after `looks`) lists 0-2 ids; the validator accepts only ids of
   the vocabulary. A template made for an occasion lists it; an existing template that fully
   fits an occasion gets it too instead of a new template.
+- **Primary and secondary** (owner decision, 2026-10-29). Every occasion has one primary
+  website: a mainstream style that most people would expect for that day, culturally fitting,
+  not sombre on a festive day and not playful on a solemn one. Novelty styles
+  (`"novelty": true` in the style vocabulary, `stylepick.md` §3) and joke looks are never the
+  primary. They, and other niche or one-culture styles, can make secondary templates of the
+  same occasion. The production rows record the role (`occasionRole: primary|secondary`).
 - **Search.** As for styles and looks: the catalogue build adds every occasion to the search
   lexicon as a concept (its English name lowercased) with its names, search terms and date
   terms in every language, and a template's search data carries the English names of its

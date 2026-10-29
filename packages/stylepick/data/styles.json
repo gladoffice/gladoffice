@@ -2005,6 +2005,7 @@
       "intensity-exaggerated",
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 0,
@@ -5208,6 +5209,7 @@
       "fidelity-distorted",
       "sweetness-grotesque"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 1,
@@ -5811,6 +5813,7 @@
       "sweetness-grotesque",
       "maturity-childlike"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 0,
@@ -9008,6 +9011,7 @@
       "nature-artificial",
       "sweetness-grotesque"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -9357,6 +9361,7 @@
       "fidelity-distorted",
       "boldness-bold"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 1,
@@ -9400,6 +9405,7 @@
       "maturity-childlike",
       "era-nostalgic"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 2,
@@ -10912,6 +10918,7 @@
       "nature-artificial",
       "sweetness-grotesque"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -10954,6 +10961,7 @@
       "fidelity-distorted",
       "sweetness-grotesque"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 0,
@@ -11813,6 +11821,7 @@
       "fidelity-distorted",
       "sweetness-grotesque"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 1,
@@ -12977,6 +12986,7 @@
       "maturity-childlike",
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 0,
@@ -39813,6 +39823,7 @@
       "era-nostalgic",
       "nature-artificial"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 2,
@@ -41595,6 +41606,7 @@
       "fidelity-distorted",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -1,
       "nature": 0,
@@ -44376,6 +44388,7 @@
       "boldness-bold",
       "era-nostalgic"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -2,
       "nature": 1,
@@ -45159,6 +45172,7 @@
       "sweetness-grotesque",
       "era-nostalgic"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -2,
       "nature": 1,
@@ -45812,6 +45826,7 @@
       "luminance-dark",
       "nature-natural"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -2,
       "nature": -2,
@@ -46765,6 +46780,7 @@
       "fidelity-distorted",
       "boldness-bold"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -46808,6 +46824,7 @@
       "nature-artificial",
       "maturity-childlike"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -46850,6 +46867,7 @@
       "sweetness-grotesque",
       "luminance-dark"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -2,
       "nature": 0,
@@ -46892,6 +46910,7 @@
       "fidelity-distorted",
       "nature-artificial"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 2,
@@ -46976,6 +46995,7 @@
       "nature-artificial",
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -47019,6 +47039,7 @@
       "sweetness-sweet",
       "nature-artificial"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 2,
@@ -47065,6 +47086,7 @@
       "nature-artificial",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -2,
       "nature": 2,
@@ -47325,6 +47347,7 @@
       "era-nostalgic",
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": -1,
       "nature": 1,
@@ -48376,6 +48399,7 @@
       "nature-artificial",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 1,
       "nature": 2,
@@ -48418,6 +48442,7 @@
       "intensity-restrained",
       "maturity-childlike"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 0,
@@ -48461,6 +48486,7 @@
     "tags": [
       "fidelity-distorted"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": -1,
@@ -48504,6 +48530,7 @@
       "fidelity-distorted",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 1,
@@ -48549,6 +48576,7 @@
       "intensity-exaggerated",
       "boldness-bold"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 0,
       "nature": 2,
@@ -48594,6 +48622,7 @@
       "fidelity-distorted",
       "intensity-exaggerated"
     ],
+    "novelty": true,
     "temperament": {
       "luminance": 2,
       "nature": 1,
