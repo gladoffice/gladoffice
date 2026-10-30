@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { fitFormats } from '../format-fit'
+  import { CARD_MOVE_EVENT } from '../home-card-move'
   import { t } from '../i18n/runtime.svelte'
 
   let {
@@ -103,6 +104,9 @@
     observer.observe(node)
     const slot = button.parentElement!
     slot.addEventListener('transitionend', place)
+    // a Move glides the whole card; the tip follows its bubble frame by frame
+    const card = button.closest('.create-slot')
+    card?.addEventListener(CARD_MOVE_EVENT, place)
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
     document.addEventListener('keydown', dismiss)
@@ -112,6 +116,7 @@
       destroy() {
         observer.disconnect()
         slot.removeEventListener('transitionend', place)
+        card?.removeEventListener(CARD_MOVE_EVENT, place)
         window.removeEventListener('resize', place)
         window.removeEventListener('scroll', place, true)
         document.removeEventListener('keydown', dismiss)

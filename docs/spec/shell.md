@@ -364,9 +364,9 @@ template and style counts` (`apps/web/tests/components/template-shelf.test.ts`).
   time, ties by file name (template-semantics.md, Creation time); "My language first" moves
   the interface language's templates ahead without changing the order within each group,
   and a query orders by relevance. The creation time is never shown. Acceptance: `the
-  gallery keeps the catalogue order with the interface language first`
+gallery keeps the catalogue order with the interface language first`
   (`packages/artboard/src/gallery/filters.test.ts`), `the catalogue lists templates newest
-  first, ties by file name` (`packages/templates/src/catalog.test.ts`). The gallery adds cards in pages of 48 as it scrolls, and a card
+first, ties by file name` (`packages/templates/src/catalog.test.ts`). The gallery adds cards in pages of 48 as it scrolls, and a card
   holds a live render of its first page only while it is within 300 CSS pixels of the
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
   Preview widths come from resize observations, without forcing a layout for each
@@ -529,7 +529,7 @@ the day`, `pools take tiers in order: featured, artwork, ready to edit; new befo
 the visitor's language before any`, `within a tier the order follows the id hash, the same
 on every build` (`packages/artboard/src/gallery/shelves.test.ts`), `a pool holds 15
 templates`, `the catalogue build and the shell pick the same pools`
-(`packages/templates/src/shelf-core.test.ts`), `the Home strip starts with
+    (`packages/templates/src/shelf-core.test.ts`), `the Home strip starts with
 presentation, website and mobile app` (`packages/templates/src/shelf-order.test.ts`), `Home shelf candidates give
 every UI language the rotation of the full catalogue`, `Home shelf candidates carry only
 what a card needs` (`packages/templates/src/catalog.test.ts`). The strip is its own
@@ -735,6 +735,26 @@ sorted by name and removed on its own`.
     swaps adjacent visible cards while hidden cards keep their saved slots; Restore
     returns a card to its saved place. Keyboard focus stays on the moved card's controls,
     using the other direction at an end. Card order is saved with the hidden items.
+  - **Card move motion** (owner, 2026-10-30). Move left and Move right are the only things
+    that reorder the create cards: the order is the saved layout, the same in every
+    language and at every window width (narrowing the window only wraps the cards into
+    fewer columns, and RTL mirrors the row). Hiding or restoring a card closes or opens
+    its gap with the Hide motion below. A move does not jump: the two swapped cards
+    glide from their old places to their new ones in 300 ms with a gentle ease-out
+    (`cubic-bezier`-style `cubicOut`), a FLIP move made with Svelte's `animate:`
+    directive on the keyed cards (`apps/web/src/home-card-move.ts`). The cards only
+    translate: they keep their size, and nothing fades out or in. Each card's Hide and
+    Move buttons, template count and format bubbles move with it, and an open format
+    tooltip follows its bubble. Only a Move animates; a change that has no Move behind it
+    (loading, hide and restore, which have their own motion) leaves the cards still.
+    Keyboard focus moves to the moved card's controls at once, as without motion, and
+    the card stays a link to its New link throughout. With
+    `prefers-reduced-motion: reduce` the cards change places at once. Acceptance
+    (`apps/web/tests/components/home-card-move.test.ts`): `a Home card move glides both
+swapped cards to their new places without resizing them`, `Home cards change places at
+once with reduced motion`, `only a Move animates the Home cards`; browser acceptance
+    (`e2e/web/home-card-move.spec.ts`): `a moved Home card glides to its new place and
+keeps focus and its link`.
   - All choices use one versioned JSON value in `localStorage['gladoffice-home-layout']`,
     read and written with try/catch. Missing, invalid or unknown-version values use the
     default layout. Storage failure leaves the controls usable for the current visit.

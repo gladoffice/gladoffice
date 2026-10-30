@@ -36,6 +36,7 @@ export default defineConfig({
           name: 'components',
           include: ['tests/components/**/*.test.ts'],
           environment: 'jsdom',
+          setupFiles: ['tests/components/web-animations.ts'],
           testTimeout: 30_000,
         },
       },
