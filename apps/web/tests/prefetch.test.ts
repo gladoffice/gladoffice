@@ -188,6 +188,37 @@ describe('editor prefetch', () => {
     workers[1]!.onerror?.()
     expect(workers[1]!.terminate).toHaveBeenCalledOnce()
   })
+
+  it('a file prefetched before the service worker takes control is fetched again through it', async () => {
+    const browser = installBrowser({ code: ['assets/code-a.js'] })
+    const container = Object.assign(new EventTarget(), { controller: null as object | null })
+    vi.stubGlobal('navigator', { serviceWorker: container })
+    await prefetchMarkdown()
+    await vi.waitFor(() => expect(browser.fetched).toEqual([`${base}assets/code-a.js`]))
+    // the worker installs slowly and takes control only now
+    container.controller = {}
+    container.dispatchEvent(new Event('controllerchange'))
+    await vi.waitFor(() =>
+      expect(browser.fetched).toEqual([`${base}assets/code-a.js`, `${base}assets/code-a.js`]),
+    )
+    // the session still counts it as fetched: an opening tab does not fetch it a third time
+    const { downloadEditor } = await import('../src/prefetch')
+    await downloadEditor('code', () => {})
+    container.dispatchEvent(new Event('controllerchange'))
+    await vi.advanceTimersByTimeAsync(100)
+    expect(browser.fetched).toHaveLength(2)
+  })
+
+  it('a file prefetched under the service worker is not fetched again', async () => {
+    const browser = installBrowser({ code: ['assets/code-a.js'] })
+    const container = Object.assign(new EventTarget(), { controller: {} as object | null })
+    vi.stubGlobal('navigator', { serviceWorker: container })
+    await prefetchMarkdown()
+    await vi.waitFor(() => expect(browser.fetched).toEqual([`${base}assets/code-a.js`]))
+    container.dispatchEvent(new Event('controllerchange'))
+    await vi.advanceTimersByTimeAsync(100)
+    expect(browser.fetched).toEqual([`${base}assets/code-a.js`])
+  })
 })
 
 function memoryStorage(initial: Record<string, string> = {}): Storage {

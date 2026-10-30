@@ -237,7 +237,7 @@ test('the extension relays a page and a fake relay, with chunks both ways', asyn
   }
 })
 
-test('the popup shows how to install a missing native host', async ({ baseURL }) => {
+test('the popup shows how to install a missing connector', async ({ baseURL }) => {
   const context = await launch('missing')
   try {
     await openStub(context, baseURL!)
@@ -246,6 +246,11 @@ test('the popup shows how to install a missing native host', async ({ baseURL })
     await expect(popup.locator('body')).toHaveAttribute('data-host', 'missing')
     await expect(popup.locator('#install')).toBeVisible()
     await expect(popup.locator('#command')).toHaveText('npx gladoffice setup')
+    const download = popup.locator('#download')
+    await expect(download).toBeVisible()
+    await expect(download).toHaveAttribute('href', 'https://gladoffice.com/connector')
+    await expect(download).toHaveAttribute('target', '_blank')
+    await expect(download).toHaveAttribute('rel', 'noopener noreferrer')
     await expect(popup.locator('#pages li')).toHaveText([/Bridge stub/])
   } finally {
     await context.close()

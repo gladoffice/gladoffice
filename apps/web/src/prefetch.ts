@@ -99,6 +99,46 @@ async function held(href: string): Promise<boolean> {
   }
 }
 
+/** Read a response to the end, telling `onBytes` of each chunk. */
+async function readToEnd(response: Response, onBytes?: (bytes: number) => void): Promise<void> {
+  const reader = response.body?.getReader()
+  for (;;) {
+    const chunk = await reader?.read()
+    if (!chunk || chunk.done) return
+    onBytes?.(chunk.value.byteLength)
+  }
+}
+
+/** Files fetched while no service worker controlled the page, still to pass through one. */
+const uncontrolled = new Set<string>()
+let watchingControl = false
+
+/**
+ * A file fetched before the service worker took control passed it by, so only the HTTP
+ * cache keeps it (docs/spec/shell.md, Offline after the first visit). Fetch it once more
+ * when a worker controls the page, so the worker stores it; the HTTP cache answers.
+ */
+function cacheOnControl(href: string, container: ServiceWorkerContainer): void {
+  uncontrolled.add(href)
+  const flush = () => {
+    if (!container.controller) return
+    for (const file of uncontrolled) {
+      uncontrolled.delete(file)
+      void fetch(file, { priority: 'low' } as RequestInit)
+        .then((response) => readToEnd(response))
+        .catch(() => {
+          /* still in the HTTP cache; the editor's own imports pass the worker later */
+        })
+    }
+  }
+  if (!watchingControl) {
+    watchingControl = true
+    container.addEventListener('controllerchange', flush)
+  }
+  // control came while the file downloaded: no change event is left to wait for
+  flush()
+}
+
 /**
  * Fetch a same-origin file once per page, reading it to the end and counting its bytes.
  * A file the service worker already holds is not read again: the editor gets it there.
@@ -116,15 +156,16 @@ function fetchOnce(href: string, priority: 'auto' | 'low'): Download {
       }
       // A plain fetch passes through the service worker, which caches the build file
       // for offline use, and fills the HTTP cache the editor's own imports then read.
+      const container = (navigator as Partial<Navigator>).serviceWorker
+      const controlled = !container || !!container.controller
       const response = await fetch(href, { priority } as RequestInit)
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const reader = response.body?.getReader()
-      for (;;) {
-        const chunk = await reader?.read()
-        if (!chunk || chunk.done) return true
-        download.received += chunk.value.byteLength
+      await readToEnd(response, (bytes) => {
+        download.received += bytes
         watchers.forEach((watch) => watch())
-      }
+      })
+      if (container && !controlled) cacheOnControl(href, container)
+      return true
     } catch {
       if (downloads.get(href) === download) downloads.delete(href)
       return false
