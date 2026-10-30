@@ -2613,146 +2613,188 @@
       "تصميم مرسوم باليد",
       "خط اليد",
       "دفتر رسم",
-      "صفحة دفتر"
+      "صفحة دفتر",
+      "رسم يدوي",
+      "رسوم توضيحية مرسومة باليد"
     ],
     "bn": [
       "হাতে আঁকা নকশা",
       "হাতের লেখা",
       "স্কেচবুক",
-      "খাতার পাতা"
+      "খাতার পাতা",
+      "হাতে আঁকা",
+      "হাতে আঁকা ইলাস্ট্রেশন"
     ],
     "cs": [
       "Ručně kreslený vzhled",
       "ručně psané",
       "skicák",
-      "stránka ze sešitu"
+      "stránka ze sešitu",
+      "ruční kresba",
+      "ručně kreslená ilustrace"
     ],
     "de": [
       "Handgezeichnet",
       "handschrift",
       "skizzenbuch",
-      "notizbuchstil"
+      "notizbuchstil",
+      "handgezeichnete Illustration"
     ],
     "el": [
       "Σχεδιασμένο στο χέρι",
       "χειρόγραφες σημειώσεις",
       "μπλοκ σκίτσων",
-      "σελίδα τετραδίου"
+      "σελίδα τετραδίου",
+      "σχέδιο στο χέρι",
+      "εικονογράφηση στο χέρι"
     ],
     "en": "Hand-drawn",
     "es": [
       "Dibujado a mano",
       "apuntes manuscritos",
       "cuaderno de bocetos",
-      "estilo cuaderno"
+      "estilo cuaderno",
+      "ilustración a mano"
     ],
     "fa": [
       "طراحی دستی",
       "دست‌نویس",
       "دفتر طراحی",
-      "کاغذ خط‌دار"
+      "کاغذ خط‌دار",
+      "تصویرسازی دستی"
     ],
     "fr": [
       "Dessiné à la main",
       "écriture manuscrite",
       "carnet de croquis",
-      "page de cahier"
+      "page de cahier",
+      "dessin à la main",
+      "illustration à la main"
     ],
     "he": [
       "עיצוב מצויר ביד",
       "כתב יד",
       "מחברת סקיצות",
-      "דף מחברת"
+      "דף מחברת",
+      "ציור ידני",
+      "איור ביד חופשית"
     ],
     "hi": [
       "हाथ से बना डिज़ाइन",
       "हस्तलिखित नोट्स",
       "स्केचबुक",
-      "कॉपी का पन्ना"
+      "कॉपी का पन्ना",
+      "हाथ से बना चित्र",
+      "हाथ से बना इलस्ट्रेशन"
     ],
     "id": [
       "Digambar dengan tangan",
       "tulisan tangan",
       "buku sketsa",
-      "halaman buku catatan"
+      "halaman buku catatan",
+      "gambar tangan",
+      "ilustrasi yang digambar tangan"
     ],
     "it": [
       "Disegnato a mano",
       "scrittura a mano",
       "taccuino da disegno",
-      "stile quaderno"
+      "stile quaderno",
+      "illustrazione a mano"
     ],
     "ja": [
       "手書き風",
       "手描き",
       "ノート風",
-      "スケッチブック"
+      "スケッチブック",
+      "手描きイラスト"
     ],
     "ko": [
       "손그림 스타일",
       "손글씨",
       "스케치북",
-      "노트 꾸미기"
+      "노트 꾸미기",
+      "손그림",
+      "손그림 일러스트"
     ],
     "ms": [
       "Gaya lukisan tangan",
       "tulisan tangan",
       "buku lakaran",
-      "kertas bergaris"
+      "kertas bergaris",
+      "lukisan tangan",
+      "ilustrasi dilukis tangan"
     ],
     "nl": [
       "Handgetekend",
       "handschrift",
       "schetsboek",
-      "notitieboek"
+      "notitieboek",
+      "handgetekende illustratie"
     ],
     "pl": [
       "Rysowany odręcznie",
       "pismo odręczne",
       "szkicownik",
-      "kartka z zeszytu"
+      "kartka z zeszytu",
+      "rysunek odręczny",
+      "odręczna ilustracja"
     ],
     "pt": [
       "Desenhado à mão",
       "letra manuscrita",
       "caderno de esboços",
-      "página de caderno"
+      "página de caderno",
+      "desenho à mão",
+      "ilustração à mão"
     ],
     "ru": [
       "Дизайн от руки",
       "рукописные заметки",
       "скетчбук",
-      "тетрадный лист"
+      "тетрадный лист",
+      "ручной рисунок",
+      "иллюстрация от руки"
     ],
     "sv": [
       "Handritad stil",
       "handskrift",
       "skissbok",
-      "anteckningsbok"
+      "anteckningsbok",
+      "handritat",
+      "handritad illustration"
     ],
     "th": [
       "สไตล์วาดมือ",
       "ลายมือ",
       "สมุดสเก็ตช์",
-      "สมุดบันทึก"
+      "สมุดบันทึก",
+      "วาดมือ",
+      "ภาพประกอบวาดมือ"
     ],
     "tr": [
       "El çizimi",
       "el yazısı",
       "eskiz defteri",
-      "defter sayfası"
+      "defter sayfası",
+      "elle çizim",
+      "elle çizilmiş illüstrasyon"
     ],
     "uk": [
       "Мальований від руки",
       "рукописні нотатки",
       "скетчбук",
-      "сторінка зошита"
+      "сторінка зошита",
+      "малюнок від руки",
+      "мальована ілюстрація"
     ],
     "vi": [
       "Phong cách vẽ tay",
       "chữ viết tay",
       "sổ phác thảo",
-      "trang vở"
+      "trang vở",
+      "vẽ tay",
+      "minh họa vẽ tay"
     ],
     "zh": "手绘"
   },
