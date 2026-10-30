@@ -48,7 +48,7 @@ const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'm
 
 /** A gladoffice command named in prose (a URI such as gladoffice://guide/… is not one). */
 const COMMAND =
-  /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|guide|create|convert|render|merge|info|pdf|live|mcp|skill|help|bridge-host)\b/
+  /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|guide|create|convert|render|merge|info|pdf|live|mcp|skill|setup|help|bridge-host)\b/
 /** A word shaped like a tool name: it must be an MCP tool, an op or a mirrored live tool. */
 const TOOLISH =
   /\b(?:docs|sheets?|slides|design|text|music|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
@@ -257,11 +257,11 @@ describe('guides and hints per surface', () => {
 
   it('every gladoffice command a hint in the sources names becomes a tool call over MCP', () => {
     const src = join(__dirname, '../src')
-    // the command line's own commands: help, installers and the live relay never answer an MCP call
+    // the command line's own commands: help, installers, setup and the live relay never answer an MCP call
     // `help` answers a verb no MCP tool sends; the sheet transaction label is not shown to anyone
     const unreachable = [/`gladoffice help [a-z]+`/, /summary: 'gladoffice sheet apply'/]
     const cliOnly =
-      /^(cli|launch|native-host|agent-[a-z-]+|commands\/(mcp|skill|live|bridge-host|help)|live\/.*|mcp\/.*)\.ts$/
+      /^(cli|launch|native-host|setup|agent-[a-z-]+|commands\/(mcp|skill|live|bridge-host|help|setup)|live\/.*|mcp\/.*)\.ts$/
     const files = (d: string): string[] =>
       readdirSync(d).flatMap((f) =>
         statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)],
