@@ -105,6 +105,30 @@ export interface PagesMessage extends Envelope {
   id?: string
   pages?: PageInfo[]
 }
+/**
+ * Is a file of this real path open in any tab? Answered without `hello`
+ * (docs/spec/agent-connector.md, Open files).
+ */
+export interface OpenCheckMessage extends Envelope {
+  type: 'open_check'
+  id: string
+  /** The real path, as the connector is about to write or read it. */
+  path: string
+}
+/** A tab holding the checked path. */
+export interface OpenTab {
+  pageId: string
+  tabId: string
+  title: string
+  /** The tab has unsaved changes. */
+  dirty: boolean
+}
+/** The answer to `open_check`: only the tabs holding that path. */
+export interface OpenStatusMessage extends Envelope {
+  type: 'open_status'
+  id: string
+  open: OpenTab[]
+}
 /** Hop D: the page bridge is listening. */
 export interface PageReadyMessage extends Envelope {
   type: 'page_ready'
@@ -132,6 +156,8 @@ export type BridgeMessage =
   | CancelMessage
   | ByeMessage
   | PagesMessage
+  | OpenCheckMessage
+  | OpenStatusMessage
   | PageReadyMessage
   | ExtReadyMessage
   | ChunkMessage
@@ -174,6 +200,7 @@ export type ParseResult = { ok: true; message: BridgeMessage } | ParseFailure
 const MAX_ID = 128
 const MAX_TEXT = 1024
 const MAX_PAGES = 256
+const MAX_PATH = 4096
 
 // No prototype check: a Firefox content script sees page messages through wrappers whose
 // prototype is the page's own Object.prototype. The control validates its input again.
@@ -261,6 +288,22 @@ function problem(type: MessageType, m: Record<string, unknown>): string | undefi
       )
       return bad ? 'Each page needs pageId, title and focused.' : undefined
     }
+    case 'open_check':
+      if (!isId(m.id)) return 'open_check needs an id.'
+      return isText(m.path, 1, MAX_PATH) ? undefined : 'open_check needs a path.'
+    case 'open_status': {
+      if (!isId(m.id)) return 'open_status needs an id.'
+      if (!Array.isArray(m.open) || m.open.length > MAX_PAGES) return 'open must be a list.'
+      const bad = m.open.some(
+        (tab) =>
+          !isObject(tab) ||
+          !isId(tab.pageId) ||
+          !isId(tab.tabId) ||
+          !isText(tab.title, 0, MAX_TEXT) ||
+          typeof tab.dirty !== 'boolean',
+      )
+      return bad ? 'Each open tab needs pageId, tabId, title and dirty.' : undefined
+    }
     case 'page_ready':
     case 'ext_ready':
       return undefined
@@ -284,6 +327,8 @@ const TYPES: readonly MessageType[] = [
   'cancel',
   'bye',
   'pages',
+  'open_check',
+  'open_status',
   'page_ready',
   'ext_ready',
   'chunk',

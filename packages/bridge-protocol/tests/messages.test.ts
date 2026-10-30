@@ -59,6 +59,28 @@ describe('bridge messages', () => {
     for (const sample of valid) expect(parseMessage(sample)).toEqual({ ok: true, message: sample })
   })
 
+  it('bridge protocol accepts open_check and open_status', () => {
+    const check = { v: 1, type: 'open_check', id: 'o1', path: '/home/u/a.docx' }
+    const status = {
+      v: 1,
+      type: 'open_status',
+      id: 'o1',
+      open: [{ pageId: 'p1', tabId: 't1', title: 'a.docx', dirty: true }],
+    }
+    expect(parseMessage(check)).toEqual({ ok: true, message: check })
+    expect(parseMessage(status)).toEqual({ ok: true, message: status })
+    expect(parseMessage({ ...status, open: [] }).ok).toBe(true)
+    // the check needs an id and a path; the status an id and well-formed entries
+    expect(parseMessage({ v: 1, type: 'open_check', path: '/a' }).ok).toBe(false)
+    expect(parseMessage({ v: 1, type: 'open_check', id: 'o1' }).ok).toBe(false)
+    expect(parseMessage({ v: 1, type: 'open_check', id: 'o1', path: '' }).ok).toBe(false)
+    expect(parseMessage({ v: 1, type: 'open_status', id: 'o1' }).ok).toBe(false)
+    expect(
+      parseMessage({ v: 1, type: 'open_status', id: 'o1', open: [{ pageId: 'p1', tabId: 't1' }] })
+        .ok,
+    ).toBe(false)
+  })
+
   it('bridge protocol accepts messages from another realm', () => {
     const foreign = runInNewContext(
       '({ v: 1, type: "call", id: "c1", tool: "tabs_list", input: {} })',
