@@ -163,6 +163,7 @@
         ? document.querySelector(`[data-home-section="${id}"]`)
         : document.querySelector(`.create-card.${id}`)?.closest('.create-slot')
   function hideItem(id: HomeItem, keyboard = false): void {
+    expectCardMove()
     void moveHomeItem(
       'hide',
       () => itemElement(id),
@@ -177,6 +178,7 @@
     })
   }
   function restoreItem(id: HomeItem): void {
+    expectCardMove()
     let last = false
     void moveHomeItem(
       'restore',

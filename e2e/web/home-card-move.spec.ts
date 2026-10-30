@@ -31,10 +31,23 @@ test('a moved Home card glides to its new place and keeps focus and its link', a
       .evaluateAll((cards) => cards.map((card) => card.getAttribute('data-kind')))
   const start = await boxes(page, 'docs')
   const target = await boxes(page, 'sheets')
+  // Move with Enter's effect, then look once the 300 ms glide is about 60 ms under way
   await page.getByRole('button', { name: 'Move Document right' }).focus()
-  await page.keyboard.press('Enter')
-  // halfway there: the card is between its old and new places, at its own size
-  await page.waitForTimeout(90)
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        ;(document.activeElement as HTMLButtonElement).click()
+        const slot = document.querySelector('.create-card.docs')!.closest('.create-slot')!
+        const frames = 30
+        const look = (left: number) => {
+          const time = Number(slot.getAnimations()[0]?.currentTime ?? 0)
+          if (time >= 60 || left === 0) resolve()
+          else requestAnimationFrame(() => look(left - 1))
+        }
+        requestAnimationFrame(() => look(frames))
+      }),
+  )
+  // on its way: the card is between its old and new places, at its own size
   const mid = await boxes(page, 'docs')
   expect(mid.running).toBeGreaterThan(0)
   expect(mid.slot.left).toBeGreaterThan(start.slot.left + 1)
