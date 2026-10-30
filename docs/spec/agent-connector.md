@@ -208,6 +208,10 @@ exactly this command.
    that refuses this extension (`forbidden`) or speaks another protocol version
    (`bye { reason: 'unsupported-version' }`) gets "Update the GladOffice connector"
    with the same download and command. The command is never inside a translated string.
+   The extension calls the second case `outdated`: a host message whose `v` is not this
+   extension's protocol version, or a `bye` with reason `unsupported-version` and no
+   session. It closes the native port and does not retry by itself; Try again (or a
+   GladOffice tab's focus) reaches the host again.
 3. The user runs the installer (or the command). Its last step is `gladoffice setup`:
    the browsers, the harnesses and the skill are registered at once. The popup's Try
    again, or the next focus of a GladOffice tab, then connects.
@@ -423,13 +427,16 @@ Extension (`apps/extension/tests/`, `e2e/web/browser-bridge.spec.ts`):
 - `the popup offers the connector download and the setup command when the host is missing`
 - `the popup asks to update the connector when it refuses the extension or the version`
 - `the popup download opens the connector page in a new tab`
+- `a host that speaks another protocol version leaves the host outdated without retrying`
 - E2E: `the popup shows how to install a missing connector` (replaces `the popup shows how
 to install a missing native host`)
 
 Site page (`apps/web/tests/site-pages.test.ts`):
 
-- `the connector page lists a download per system and the setup command`
+- `the connector page gives the install command per system and the setup command`
+  (Alpha; after Alpha `the connector page lists a download per system and the setup command`)
 - `the connector page links open in a new tab`
+- `the connector page is not in the top bar and About links it`
 
 Desktop (`cargo test` in `apps/desktop/src-tauri`; `apps/web/tests/`):
 

@@ -206,14 +206,29 @@ Acceptance (existing site-page test files):
 `https://gladoffice.com/connector` (`connector.html`, in every page language; owner
 decision 2026-10-28, [agent-connector.md](agent-connector.md#standalone-connector)) is
 where the browser extension's popup sends users whose computer lacks the agent connector.
-It says in two sentences why AI tools need a small program on the computer, lists one
-download per system (Windows, macOS, Linux `.deb` and `.tar.gz`; static, no script
-picks the system), says that the desktop app already contains it, and gives the developer
-line `npx gladoffice setup` (never translated) with Copy. Download links lead to the
-release files and open in a new tab; the page loads nothing from them. The site's top
-bar does not link it; the popup, About and `llms.txt` do. Acceptance:
-`the connector page lists a download per system and the setup command`, `the connector
-page links open in a new tab`.
+It says in two sentences why AI tools need a small program on the computer and how to
+install it. The site's top bar does not link it; the popup, About and `llms.txt` do.
+
+- **Alpha** ([agent-connector.md](agent-connector.md#alpha-scope)): one install command
+  per system, each with Copy: macOS and Linux
+  `curl -fsSL https://github.com/gladoffice/gladoffice/releases/latest/download/install.sh | bash`,
+  Windows (PowerShell)
+  `irm https://github.com/gladoffice/gladoffice/releases/latest/download/install.ps1 | iex`,
+  and for developers `npx gladoffice setup`. It says that the connector needs Node.js
+  22.12 or newer, that AI tools started before must restart and the extension's Try
+  again then connects, gives the removal command `npx gladoffice setup --remove` and links
+  the releases on GitHub (new tab). Commands are `<code dir="ltr">` and never inside a
+  translated string. Copy is a button the page's language script reveals and wires
+  (`data-copy`); without JavaScript the commands stay readable and selectable.
+- **After Alpha:** one download per system instead (Windows, macOS, Linux `.deb` and
+  `.tar.gz`; static, no script picks the system), a line saying that the desktop app
+  already contains the connector, and the developer line `npx gladoffice setup`.
+  Download links lead to the release files and open in a new tab; the page loads nothing
+  from them.
+
+Acceptance: `the connector page gives the install command per system and the setup
+command`, `the connector page links open in a new tab`, `the connector page is not in
+the top bar and About links it`.
 
 ## Acceptance (test names)
 
