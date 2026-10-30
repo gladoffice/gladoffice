@@ -155,7 +155,24 @@ exactly this command.
    `mcp install all` does today, with this connector's program as the command.
 3. **Skill.** Install the `gladoffice` skill into every harness that reads skills: what
    `skill install all` does today.
-4. **Command.** Write the `gladoffice` shim where a packaging asks for one (above).
+4. **Command.** Write the `gladoffice` shim where a packaging asks for one (above). The
+   npm package asks for one when it runs from the npx cache (the Alpha install command,
+   [Alpha scope](#alpha-scope)): `~/.local/bin/gladoffice` (Windows:
+   `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd`) running `npx -y gladoffice`, under the
+   same condition (no other `gladoffice` on `PATH`), so the skill's commands work after
+   `npx gladoffice setup`. A global npm install is on `PATH` already and asks for none.
+   A shim directory that is not on `PATH` is reported as the warning
+   `command_not_on_path`; on Windows setup does not edit the user's `Path` yet.
+
+- **Packagings by program.** The desktop sidecar is a program named
+  `gladoffice-connector`; the standalone connector is a `gladoffice` executable inside a
+  `gladoffice-connector` folder; any other GladOffice launcher (the launcher script, Node
+  on it, `npx gladoffice`) is the npm package. A host manifest's `path` is judged the same
+  way (every manifest of our host name is GladOffice's). Removal treats entries of the
+  same packaging as its own, so an older npm install's entries go with the current one's.
+- **Skill.** A copy edited by hand since setup wrote it, or a newer one, is `kept`
+  (`--force` replaces it); `--remove` deletes only an unedited copy setup wrote (the
+  `skill install` ledger).
 
 - **Idempotent.** A second run changes nothing and says so per item (`unchanged`). It
   updates what an older GladOffice install wrote (`updated`) and follows the precedence
@@ -172,7 +189,8 @@ exactly this command.
   `detail.agents`, `detail.skills` and `detail.command`, each item
   `{ id, label, status, path?, program?, snippet? }` with `status` one of `registered`,
   `updated`, `unchanged`, `kept`, `occupied`, `manual`, `absent` (nothing found),
-  `removed` or `failed`. The installers and the desktop app show this report.
+  `removed` or `failed`. The installers and the desktop app show this report. A run with a
+  failed item exits 1 with error `setup_failed`, whose `detail` is the same report.
 - `mcp install`, `mcp uninstall` and `skill install` keep working on their own; setup is
   built from them, not beside them.
 - **MCP.** Setup is not an MCP tool: a harness should not register itself.
@@ -306,8 +324,11 @@ New work for the Alpha release (each a TODO.md line):
    (`npx gladoffice setup`) or with a one-line script: `install.sh` (macOS, Linux:
    `curl -fsSL <release asset>/install.sh | bash`) and `install.ps1` (Windows
    PowerShell). Each script checks for Node 22.12 or newer (if missing, it prints how
-   to install Node and stops), then runs `npx -y gladoffice@<version> setup`. The
-   scripts are GitHub Releases assets. The standalone build, the `.msi` / `.pkg` /
+   to install Node and stops), then runs `npx -y gladoffice@<version> setup`; arguments
+   go to setup (`| bash -s -- --remove`). The scripts are
+   `packages/cli/connector/install.sh` and `install.ps1` (which never calls `exit`, since
+   `iex` would close the window), carry the npm package's version, and are GitHub Releases
+   assets. The standalone build, the `.msi` / `.pkg` /
    `.deb` / `.tar.gz` installers and signing come after Alpha.
 3. **The download page** `gladoffice.com/connector` (a site page, in every page
    language); in Alpha it shows the commands of item 2 only.
@@ -350,6 +371,16 @@ browsers):
 - `setup remove keeps the desktop app's registrations when run from the npm package`
 - `setup json lists browsers, agents, skills and the command with their status`
 - `isGladOfficeLauncher recognizes the desktop sidecar and the standalone connector`
+- `the npx run writes a command shim that runs npx when no gladoffice is on the path`
+- `no shim when another gladoffice is on the path`
+- `the desktop shim runs the sidecar`
+
+Install by command (`packages/cli/tests/install-scripts.test.ts`):
+
+- `install.sh runs npx setup with the package version when Node is new enough`
+- `install.sh stops with how to install Node when Node is missing or too old`
+- `install.ps1 checks Node 22.12 and runs npx setup with the package version`
+- `both scripts carry the package version`
 
 Standalone connector (`packages/cli/tests/connector-build.test.ts`, and CI per target):
 
