@@ -50,6 +50,10 @@ for (const { subject, path, javaScriptEnabled } of [
       )
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await page.goto(path)
+      // Home draws its template strip shortly after load; a long frame then could end the
+      // 0.2 s transition before transitionrun is dispatched, so open the menu after it.
+      if (path === '/')
+        await expect(page.locator('.templates-section [data-strip-row]').first()).toBeVisible()
       const button = page.locator('.language-button')
       const popup = page.locator('.language-list')
       // Pause the real CSS transitions as they start so their frames can be inspected
