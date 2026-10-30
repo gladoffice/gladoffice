@@ -250,7 +250,8 @@ save overwrites the agent's edit, or the agent's write hides unsaved changes in 
 tab. The rule:
 
 - **Writes to an open file are refused.** Before the connector writes a path (every
-  write goes through the CLI's atomic writer in `fs.ts`: `*_apply` in place or to
+  document write goes through the CLI's checked writer `writeChecked` in `fs.ts`; only
+  the connector's own files, such as agent configurations, use `writeOutput` directly: `*_apply` in place or to
   `--out`, `create`, `convert`, `merge`, `render` and `music_render` outputs,
   `deck_build`, `text_apply`, `live save` and `live export` to a path), it asks every
   running endpoint whether that path is open. If any tab has it open, nothing is
@@ -274,7 +275,8 @@ tab. The rule:
   `open_check { id, path }` to each, without `hello` and so without asking the user,
   and waits at most one second for `open_status { id, open: [{ pageId, tabId, title,
 dirty }] }`. An endpoint that does not answer in time counts as not having the file
-  open, with the warning `open_check_unanswered` naming it. The answer reveals only
+  open, with the warning `open_check_unanswered` naming it. Reads are checked once the
+  command has run (each file it read), so a read waits for the same answer. The answer reveals only
   whether a path the caller already knows is open: no other paths cross.
 - **Who knows a path.** The desktop app knows the path of every file it opened or saved
   (its file handles hold the path). A browser tab knows a path only when the connector

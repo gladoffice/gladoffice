@@ -19,7 +19,7 @@ import { liveDirectory } from './live/client'
 import { CliError, EXIT, type Warning } from './result'
 
 /** How long an endpoint may take to answer `open_check`. */
-export const OPEN_CHECK_TIMEOUT_MS = 1000
+const OPEN_CHECK_TIMEOUT_MS = 1000
 
 /** A tab of a running endpoint that has the path open. */
 export interface OpenHit extends OpenTab {

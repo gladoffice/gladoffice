@@ -47,7 +47,7 @@ const RETRY_MAX_MS = 30_000
 /** A connection that lasted this long resets the backoff. */
 const STABLE_MS = 10_000
 /** How long the tabs have to answer `open_check` before the open ones are reported. */
-export const OPEN_CHECK_MS = 500
+const OPEN_CHECK_MS = 500
 /** Focus and popup retries for a missing host are at most this frequent. */
 const EVENT_RETRY_MS = 1000
 

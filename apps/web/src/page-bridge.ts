@@ -70,7 +70,7 @@ export interface PageBridgeOptions {
 }
 
 /** Two real paths name the same file: exactly, or ignoring case where the system does. */
-export const samePath = (a: string, b: string, caseless = false): boolean =>
+const samePath = (a: string, b: string, caseless = false): boolean =>
   caseless ? a.toLowerCase() === b.toLowerCase() : a === b
 
 export interface PageBridge {

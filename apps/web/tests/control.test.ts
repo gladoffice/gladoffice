@@ -511,6 +511,7 @@ describe('workspace control', () => {
       'b',
       expect.objectContaining({ name: 'Final.docx', mimeType: 'application/octet-stream' }),
       7,
+      undefined,
     )
     const stored = host.markSaved.mock.calls[0]![1]
     expect(new TextDecoder().decode(stored.bytes)).toBe('DOC')
@@ -620,6 +621,13 @@ describe('workspace control', () => {
       message: 'GladOffice cannot open this type of file.',
     })
     expect(host.openBytes).toHaveBeenCalledTimes(3)
+    // the real path the connector read it from, kept to answer open_check
+    await bridge.call('file_open', {
+      name: 'Notes.md',
+      bytesBase64: btoa('# Hi'),
+      path: '/home/u/Notes.md',
+    })
+    expect(host.openBytes.mock.calls.at(-1)![0]).toMatchObject({ path: '/home/u/Notes.md' })
   })
 
   it("control converts and exports through the editor's formats", async () => {
