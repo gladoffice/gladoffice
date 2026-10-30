@@ -825,6 +825,15 @@ fetched again`). Engine WASM, once downloaded, is compiled in one
   was given has finished. Test: `a file the prefetch and an opening tab both ask for
 is fetched once`.
   Test: `closes the WASM compile worker once every compile it was given has finished`.
+- **Offline after the first visit, however slowly the service worker installs.** On a
+  first visit the prefetch can start before the worker controls the page; such fetches
+  pass the worker by and only the HTTP cache keeps them. Each file fetched while no
+  worker controlled the page is fetched once more, at low priority, once one does
+  (`controllerchange`, or at once when control came while it downloaded), so the
+  worker stores it for offline use; the HTTP cache answers that second fetch, and the
+  file still counts as fetched once for the session. Tests:
+  `a file prefetched before the service worker takes control is fetched again through it`,
+  `a file prefetched under the service worker is not fetched again`.
 - **Idle prefetch spares metered data** (owner, 2026-10-28). Without a click, the idle
   prefetch of every editor costs about 21 MB, too much for a phone's data plan:
   - A connection is metered when the browser says so: Save-Data on
