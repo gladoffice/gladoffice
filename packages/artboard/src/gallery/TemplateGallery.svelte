@@ -330,7 +330,7 @@
         {t('Categories')}
       </p>
       <nav class="flex flex-col gap-0.5">
-        {@render categoryButton(undefined, t('Template library'))}
+        {@render categoryButton(undefined, t('All'))}
         {#each categories as id (id)}
           {@render categoryButton(id, categoryName(id))}
         {/each}

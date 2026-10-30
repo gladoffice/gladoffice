@@ -88,7 +88,7 @@ describe('the gallery filters', () => {
     const sidebar = container.querySelector('aside nav')!
     const buttons = [...sidebar.querySelectorAll('a')]
     expect(buttons.map((button) => button.textContent?.trim())).toEqual([
-      'Template library',
+      'All',
       'poster',
       'resume',
       'flyer',

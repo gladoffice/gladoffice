@@ -401,8 +401,9 @@ with a decorative SVG arrow` (`packages/artboard/src/gallery/TemplateStrip.test.
     the catalogue loads. Equal counts keep the list's previous order: the canonical
     category order in the gallery, the twelve-category order below for Home's chips,
     and first appearance in the editor's summary for its category menu. Search,
-    language, size and other filters do not reorder categories. Template library / All
-    categories stays first. This applies to the gallery's sidebar and phone chips,
+    language, size and other filters do not reorder categories. The All entry (All
+    categories in the editors) stays first; the gallery's sidebar and phone chips both
+    label it All, and the gallery heading stays Template library. This applies to the gallery's sidebar and phone chips,
     Home's category chips and the editors' category controls. The Home strip's cards
     retain the deliberate order below; these cards are recommendations, not a category
     list. Acceptance: `orders catalogue categories by count and keeps ties in their
