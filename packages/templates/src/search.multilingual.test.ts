@@ -296,7 +296,8 @@ describe('occasions (real catalog)', () => {
       `${q} → ${id}`,
     ).toBe(true)
 
-  it("an occasion's name in any language and its date find its templates", { timeout: 60_000 }, () => {
+  // one search per tagged occasion and language: the time grows with every occasion templates use
+  it("an occasion's name in any language and its date find its templates", { timeout: 180_000 }, () => {
     const tagged = [...new Set(index.flatMap((m) => m.occasions ?? []))]
     expect(tagged).toEqual(expect.arrayContaining(['halloween', 'mid-autumn-festival']))
     for (const lang of Object.keys(names))
