@@ -558,17 +558,19 @@ function sectionsOf(
       .filter((c) => !c.hidden)
       .map((c) => ({ el: c, box: inkBox(c, boxOf(c, g.x, g.y)) })),
   }))
+  // page-tall art (not text) is the page's own: it joins no section (a page-wide ground drawn
+  // first would cover every section above the one around its middle)
+  const tall = (i: Item) => !isText(i.el) && i.box.h > 0.6 * H && H > 1800
   const loose: Item[] = []
   for (const el of shown) {
     if (isBand(el)) continue
     const box = inkBox(el, boxOf(el, 0, 0))
     const mid = box.y + box.h / 2
     const home = groups.find((g) => g.box.y <= mid && bottom(g.box) >= mid)
-    if (home) home.items.push({ el, box })
+    if (home && !tall({ el, box })) home.items.push({ el, box })
     else loose.push({ el, box })
   }
   // bands: merged vertical extents of what is left (page-tall art does not join bands)
-  const tall = (i: Item) => !isText(i.el) && i.box.h > 0.6 * H && H > 1800
   const bands: { box: RBox; items: Item[] }[] = []
   for (const it of [...loose].filter((i) => !tall(i)).sort((a, b) => a.box.y - b.box.y)) {
     const last = bands[bands.length - 1]

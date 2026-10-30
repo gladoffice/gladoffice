@@ -145,6 +145,78 @@ describe('convertPage', () => {
     }
   })
 
+  describe('keeps backgrounds behind text', () => {
+    /** ids in paint order (a group's children after it, in array order) */
+    const painted = (els: CanvasElement[], out: string[] = []): string[] => {
+      for (const e of els) {
+        out.push(e.id)
+        if (e.type === 'group') painted(e.children, out)
+      }
+      return out
+    }
+    const card = (x: number, y: number, w: number, h: number, id: string): CanvasElement =>
+      base(x, y, w, h, { type: 'shape', shapeId: 'rect', deco: 'card', fill: '#317579', id })
+    const group = (id: string, x: number, y: number, w: number, h: number, children: CanvasElement[], more: object = {}) =>
+      ({ id, type: 'group', x, y, width: w, height: h, rotation: 0, opacity: 1, children, ...more }) as never as CanvasElement
+
+    it('a card drawn behind part of a group stays behind its text', () => {
+      // an app screen: a band of colour behind the second of three fields
+      const field = (i: number) =>
+        group(`field-${i}`, 0, i * 100, 342, 92, [
+          text(0, 0, 342, 33, { role: 'label', id: `label-${i}` }),
+          text(0, 42, 342, 45, { id: `value-${i}` }),
+        ], { role: 'item' })
+      const els = [
+        card(0, 456, 390, 103, 'band'),
+        text(24, 115, 342, 90, { role: 'title', fontSize: 32 }),
+        group('fields', 24, 366, 342, 292, [field(0), field(1), field(2)], { role: 'collection' }),
+      ]
+      const c = convertPage(page(els, 844), 390, measure, { kind: 'app' })
+      const order = painted(c.page.elements)
+      expect(order.indexOf('band')).toBeLessThan(order.indexOf('label-1'))
+      expect(order.indexOf('band')).toBeLessThan(order.indexOf('value-1'))
+    })
+
+    it('a scaled bar draws its card behind its labels', () => {
+      // an app's bottom tab bar over a screen-wide picture: a card and the tabs on it, one box
+      const tab = (i: number) =>
+        group(`tabitem-${i}`, 7 + i * 96, 9, 96, 60, [text(0, 22, 96, 24, { role: 'nav', id: `tab-${i}` })], { role: 'item' })
+      const els = [
+        pic(0, 0, 390, 844),
+        text(22, 117, 346, 90, { role: 'title', fontSize: 32 }),
+        card(0, 758, 390, 86, 'bar'),
+        group('navigation', 0, 758, 390, 86, [tab(0), tab(1), tab(2), tab(3)], { role: 'collection' }),
+      ]
+      const c = convertPage(page(els, 844), 390, measure, { kind: 'app' })
+      const order = painted(c.page.elements)
+      for (let i = 0; i < 4; i++) expect(order.indexOf('bar')).toBeLessThan(order.indexOf(`tab-${i}`))
+    })
+
+    it('a page-wide ground stays behind every section', () => {
+      const ground = base(0, 0, 1440, 3500, { type: 'shape', shapeId: 'rect', deco: 'ground', fill: '#203B39', id: 'ground' })
+      const hero = group('hero', 0, 0, 1440, 900, [text(90, 145, 790, 150, { role: 'title', fontSize: 64, id: 'hero-title' })], { role: 'section' })
+      const sheet = group('sheet', 0, 900, 1440, 1000, [
+        card(0, 0, 1440, 1000, 'sheet-card'),
+        text(90, 75, 570, 100, { role: 'heading', fontSize: 40, id: 'sheet-title' }),
+      ], { role: 'section' })
+      const tail = group('tail', 0, 1900, 1440, 1600, [text(90, 100, 600, 40, { id: 'tail-text' })], { role: 'section' })
+      const c = convertPage(page([ground, hero, sheet, tail], 3500), 1440, measure)
+      const order = painted(c.page.elements)
+      for (const id of ['hero-title', 'sheet-card', 'sheet-title', 'tail-text'])
+        expect(order.indexOf('ground')).toBeLessThan(order.indexOf(id))
+      const { boxes } = resolveLayout(c.page, 390, measure, { designWidth: 1440 })
+      expect(boxes.get('ground')).toMatchObject({ x: 0, width: 390, hidden: false })
+    })
+
+    it('a mark drawn behind a text stays behind it', () => {
+      const words = text(120, 100, 600, 40, { role: 'title', fontSize: 32, id: 'words' })
+      const swash = base(100, 120, 200, 30, { type: 'shape', shapeId: 'rect', deco: 'accent', fill: '#f3c', id: 'swash' })
+      const c = convertPage(page([swash, words, text(120, 400, 600, 40)]), 1440, measure)
+      const order = painted(c.page.elements)
+      expect(order.indexOf('swash')).toBeLessThan(order.indexOf('words'))
+    })
+  })
+
   it('never drops an element, hidden ones included', () => {
     const a = text(120, 100, 600, 40)
     const ghost = text(120, 400, 600, 40, { hidden: true })
