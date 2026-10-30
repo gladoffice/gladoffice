@@ -23,13 +23,6 @@ const REPO = resolve(__dirname, '../../..')
 const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')
 const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music']
 
-/**
- * Codes of the open-file rule (docs/spec/agent-connector.md#open-files) the skill already
- * teaches while that rule is being built on its own branch. Each must not exist yet: once
- * it does, this test fails until it is taken off the list.
- */
-const AWAITING_OPEN_FILE_RULE = new Set(['file_open_in_app', 'open_in_app_unsaved'])
-
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */
 const TOOLISH =
   /\b(?:docs|sheets?|slides|design|text|music|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
@@ -155,8 +148,7 @@ describe('the skill', () => {
         !ops.has(word) &&
         !app.has(word) &&
         !reasons.has(word) &&
-        !literal(word) &&
-        !AWAITING_OPEN_FILE_RULE.has(word)
+        !literal(word)
       )
         problems.push(`no tool, op or code: ${word}`)
     for (const [, op] of SKILL.matchAll(/"op"\s*:\s*"([A-Za-z_]{2,})"/g))
@@ -169,9 +161,7 @@ describe('the skill', () => {
         .slice(1)
         .flatMap((m) => [...m[1]!.matchAll(/`([a-z_]+)`/g)].map((x) => x[1]!)),
     )
-    for (const code of named)
-      if (!reasons.has(code) && !AWAITING_OPEN_FILE_RULE.has(code))
-        problems.push(`no error code: ${code}`)
+    for (const code of named) if (!reasons.has(code)) problems.push(`no error code: ${code}`)
     for (const code of reasons)
       if (!named.has(code) && code !== 'invalid_usage')
         problems.push(`error code ${code} is not in the skill's error table`)
@@ -180,7 +170,7 @@ describe('the skill', () => {
     const warningLine =
       /A successful result may still carry `warnings\[\]`[^\n]*/.exec(table)?.[0] ?? ''
     for (const [, w] of warningLine.matchAll(/`([a-z]+_[a-z_]+)`/g))
-      if (!literal(w!) && !AWAITING_OPEN_FILE_RULE.has(w!)) problems.push(`no warning code: ${w}`)
+      if (!literal(w!)) problems.push(`no warning code: ${w}`)
 
     expect(problems).toEqual([])
   }, 120_000)
@@ -193,15 +183,5 @@ describe('the skill', () => {
     expect(open).toContain('open_in_app_unsaved')
     expect(open).toMatch(/live_pages|gladoffice live status/)
     expect(section('When a command fails')).toContain('`file_open_in_app`')
-  })
-
-  it('the codes awaiting the open-file rule do not exist yet', () => {
-    const reasons = errorReasons()
-    const code = sources([resolve(__dirname, '../src')])
-    for (const c of AWAITING_OPEN_FILE_RULE)
-      expect(
-        reasons.has(c) || code.includes(`'${c}'`),
-        `${c} exists now: take it off AWAITING_OPEN_FILE_RULE`,
-      ).toBe(false)
   })
 })
