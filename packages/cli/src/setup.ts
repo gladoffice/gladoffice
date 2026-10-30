@@ -81,7 +81,7 @@ export interface SetupReport {
   command: SetupItem
 }
 
-export type Packaging = 'desktop' | 'standalone' | 'npm'
+type Packaging = 'desktop' | 'standalone' | 'npm'
 
 const RANK: Record<Packaging, number> = { npm: 1, standalone: 2, desktop: 3 }
 
@@ -142,7 +142,7 @@ function runningFromNpx(launcher: string): boolean {
   return launcher.includes(`${path.sep}_npx${path.sep}`) || launcher.includes('/_npx/')
 }
 
-export function thisConnector(o: HostOptions): Connector {
+function thisConnector(o: HostOptions): Connector {
   if (isSea()) {
     const exe = process.execPath
     const packaging = packagingOf(exe) === 'desktop' ? 'desktop' : 'standalone'
@@ -165,7 +165,7 @@ export function thisConnector(o: HostOptions): Connector {
   }
 }
 
-export interface SetupOptions extends HostOptions {
+interface SetupOptions extends HostOptions {
   force: boolean
   remove: boolean
   bundledSkill: BundledSkill
@@ -372,7 +372,7 @@ function skills(o: SetupOptions): { items: SetupItem[]; dirty: boolean } {
 const SHIM_MARK = 'GladOffice command (gladoffice setup)'
 const shellQuote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`
 
-export interface CommandShim {
+interface CommandShim {
   path: string
   text: string
 }

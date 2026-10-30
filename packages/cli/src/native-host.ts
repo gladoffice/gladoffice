@@ -24,7 +24,7 @@ export interface HostOptions {
   home: string
 }
 
-export interface HostTarget {
+interface HostTarget {
   browser: BrowserId
   label: string
   family: Family
@@ -192,7 +192,7 @@ export interface HostRow {
   registryKey?: string
 }
 
-export interface HostIo extends HostOptions {
+interface HostIo extends HostOptions {
   registry?: Registry
 }
 
