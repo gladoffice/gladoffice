@@ -22,7 +22,7 @@ import { CliError, EXIT, type Warning } from './result'
 const OPEN_CHECK_TIMEOUT_MS = 1000
 
 /** A tab of a running endpoint that has the path open. */
-export interface OpenHit extends OpenTab {
+interface OpenHit extends OpenTab {
   /** The endpoint's kind (`web` or `desktop`), for `live_connect`'s `app`. */
   app: Endpoint['kind']
   pid: number

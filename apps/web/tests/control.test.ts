@@ -160,7 +160,7 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       return 'bytes'
     }),
     revision: vi.fn(() => revisions),
-    markSaved: vi.fn(async (_id: string, _file: OfficeFile, _revision: number) => ({
+    markSaved: vi.fn(async (_id: string, _file: OfficeFile, _revision: number, _path?: string) => ({
       dirty: revisions !== 7,
     })),
     exportFile: vi.fn(async () => true),
@@ -523,6 +523,19 @@ describe('workspace control', () => {
         revision: saved.revision,
       }),
     ).toMatchObject({ ok: false, code: 'stale' })
+    // the real path the connector wrote to, kept to answer open_check
+    const withPath = value(
+      await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' }),
+    ) as {
+      revision: string
+    }
+    await bridge.call('document_mark_saved', {
+      tabId: 'b',
+      name: 'Final.docx',
+      revision: withPath.revision,
+      path: '/home/u/Final.docx',
+    })
+    expect(host.markSaved.mock.calls.at(-1)![3]).toBe('/home/u/Final.docx')
     // in the tab's own format by Save As too
     const again = value(
       await bridge.call('document_save_as', { tabId: 'b', format: 'docx', deliver: 'bytes' }),
