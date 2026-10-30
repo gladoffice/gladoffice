@@ -223,13 +223,14 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format),
     revision: (tabId) => tabOf(tabId).generation,
-    async markSaved(tabId, file, revision) {
+    async markSaved(tabId, file, revision, path) {
       const tab = tabOf(tabId)
       if (tab.saving) throw new ControlError('busy', 'This tab is saving already.')
       await markTabSaved(tab, file, revision)
+      if (path !== undefined) tab.agentPath = path
       return { dirty: tab.dirty }
     },
-    async openBytes({ name, bytes }, show) {
+    async openBytes({ name, bytes, path }, show) {
       const mimeType = mimeTypeForName(name)
       if (!kindForFile({ name, mimeType, bytes }))
         throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
@@ -237,7 +238,10 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const tab = await openFile(file, { background: !show })
       if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
       // bytes carry no identity: the tab is new, and its first outside save replaces this copy
-      if (tab.file?.id === file.id) tab.outsideFileId = file.id
+      if (tab.file?.id === file.id) {
+        tab.outsideFileId = file.id
+        if (path !== undefined) tab.agentPath = path
+      }
       void refreshRecent()
       return tab.id
     },

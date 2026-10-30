@@ -97,12 +97,14 @@ function setup(
   kind: EndpointKind = 'web',
   failures = 0,
   allowedNames?: PageBridgeOptions['allowedNames'],
+  extra: Partial<PageBridgeOptions> = {},
 ) {
   const transport = memoryTransport(kind)
   const user = fakeUser()
   const controls: ReturnType<typeof fakeControl>[] = []
   const clients: string[][] = []
   const bridge: PageBridge = createPageBridge({
+    ...extra,
     transport,
     version: '1.2.3',
     controlVersion: 1,
@@ -167,6 +169,44 @@ describe('page bridge', () => {
     await vi.waitFor(() => expect(to('s5')).toHaveLength(1))
     expect(to('s5')[0]).toMatchObject({ type: 'denied', reason: 'declined' })
     expect(user.ask).toHaveBeenCalledTimes(2)
+  })
+
+  it('page bridge answers open_check without a welcome and reveals only that path', async () => {
+    const tabs = [
+      { tabId: 't1', title: 'Report.docx', dirty: true, path: '/home/u/Report.docx' },
+      { tabId: 't2', title: 'Other.docx', dirty: false, path: '/home/u/Other.docx' },
+      { tabId: 't3', title: 'Untitled', dirty: false },
+    ]
+    const { transport, user, to, controls } = setup('web', 0, undefined, {
+      tabPaths: () => tabs,
+    })
+    transport.deliver({ type: 'open_check', id: 'o1', path: '/home/u/Report.docx', session: 's1' })
+    transport.deliver({
+      type: 'open_check',
+      id: 'o2',
+      path: '/home/u/none.docx',
+      session: 's2',
+      pageId: '7',
+    })
+    // only the tab holding that path, without its path or anything else; nobody is asked
+    expect(to('s1')).toEqual([
+      {
+        v: 1,
+        type: 'open_status',
+        id: 'o1',
+        session: 's1',
+        open: [{ pageId: 'page', tabId: 't1', title: 'Report.docx', dirty: true }],
+      },
+    ])
+    expect(to('s2')).toEqual([{ v: 1, type: 'open_status', id: 'o2', session: 's2', open: [] }])
+    expect(user.ask).not.toHaveBeenCalled()
+    expect(controls).toHaveLength(0)
+    // case is ignored only where the file system ignores it
+    transport.deliver({ type: 'open_check', id: 'o3', path: '/HOME/u/report.DOCX', session: 's3' })
+    expect(to('s3')[0]).toMatchObject({ open: [] })
+    const caseless = setup('desktop', 0, undefined, { tabPaths: () => tabs, caselessPaths: true })
+    caseless.transport.deliver({ type: 'open_check', id: 'o4', path: '/HOME/u/report.DOCX' })
+    expect(caseless.to()[0]).toMatchObject({ open: [{ tabId: 't1' }] })
   })
 
   it('page bridge answers calls through the control and cancels them', async () => {

@@ -213,6 +213,11 @@ export interface Platform {
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
     lastSaveResult(id: string): SaveResult | undefined
+    /**
+     * The real path a file's handle holds: in the desktop app, whose pickers and launch
+     * files give real paths; undefined in a browser (docs/spec/agent-connector.md, Open files).
+     */
+    path?(id: string): string | undefined
   }
   settings: {
     get<T>(key: string, fallback: T): Promise<T>

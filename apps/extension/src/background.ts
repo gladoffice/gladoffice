@@ -13,6 +13,7 @@ import {
   parseMessage,
   replyToInvalid,
   type BridgeMessage,
+  type OpenTab,
   type PageInfo,
   type ParseFailure,
   type Reassembler,
@@ -45,6 +46,8 @@ const RETRY_MIN_MS = 1000
 const RETRY_MAX_MS = 30_000
 /** A connection that lasted this long resets the backoff. */
 const STABLE_MS = 10_000
+/** How long the tabs have to answer `open_check` before the open ones are reported. */
+export const OPEN_CHECK_MS = 500
 /** Focus and popup retries for a missing host are at most this frequent. */
 const EVENT_RETRY_MS = 1000
 
@@ -56,6 +59,14 @@ interface Page {
   readyAt: number
   ready: boolean
   reassembler: Reassembler
+}
+/** An `open_check` the tabs are answering. */
+interface OpenCheck {
+  /** The pages that have not answered yet. */
+  waiting: Set<string>
+  open: OpenTab[]
+  timer: ReturnType<typeof setTimeout>
+  answer(open: OpenTab[]): void
 }
 interface Session {
   pageId: string
@@ -90,6 +101,24 @@ export function createBackground(api: BackgroundApi) {
   let retryTimer: ReturnType<typeof setTimeout> | undefined
   let closeTimer: ReturnType<typeof setTimeout> | undefined
   let probe: Port | undefined
+  /** Open checks by session and id. */
+  const openChecks = new Map<string, OpenCheck>()
+  const checkKey = (session: string | undefined, id: string) => `${session ?? ''}\u0000${id}`
+  const finishCheck = (key: string) => {
+    const check = openChecks.get(key)
+    if (!check) return
+    openChecks.delete(key)
+    clearTimeout(check.timer)
+    check.answer(check.open)
+  }
+  /** A page answered, or left: the check ends once every page has. */
+  const pageAnswered = (key: string, pageId: string, open: OpenTab[]) => {
+    const check = openChecks.get(key)
+    if (!check?.waiting.delete(pageId)) return
+    // each tab is named under the pageId of the page that answered
+    for (const tab of open) check.open.push({ ...tab, pageId })
+    if (!check.waiting.size) finishCheck(key)
+  }
 
   const readyPages = () => [...pages.values()].filter((page) => page.ready)
   /** Where a hello without pageId goes: the last focused tab, else the newest. */
@@ -372,6 +401,25 @@ export function createBackground(api: BackgroundApi) {
           })
         return
       }
+      case 'open_check': {
+        // asked without hello: every GladOffice tab answers for its own documents
+        const asked = readyPages().filter(
+          (page) => msg.pageId === undefined || page.pageId === msg.pageId,
+        )
+        const answer = (open: OpenTab[]) =>
+          reply(msg, { type: 'open_status', id: msg.id, open })
+        if (!asked.length) return answer([])
+        const key = checkKey(msg.session, msg.id)
+        finishCheck(key)
+        openChecks.set(key, {
+          waiting: new Set(asked.map((page) => page.pageId)),
+          open: [],
+          timer: setTimeout(() => finishCheck(key), OPEN_CHECK_MS),
+          answer,
+        })
+        for (const page of asked) forward(page)
+        return
+      }
       case 'bye': {
         // the connector refuses our protocol version
         if (!msg.session && msg.reason === REASONS.unsupportedVersion) return outdated()
@@ -414,6 +462,8 @@ export function createBackground(api: BackgroundApi) {
       return
     }
     if (!page.ready) return log('dropped a message from a page that is not ready')
+    if (msg.type === 'open_status')
+      return pageAnswered(checkKey(msg.session, msg.id), page.pageId, msg.open)
     if (!msg.session) return log('dropped a page message without a session', msg.type)
     const session = sessions.get(msg.session)
     // a page answers only its own clients
@@ -443,6 +493,8 @@ export function createBackground(api: BackgroundApi) {
     if (pages.get(page.pageId) !== page) return
     pages.delete(page.pageId)
     page.reassembler.clear()
+    // a closed tab has nothing open
+    for (const key of [...openChecks.keys()]) pageAnswered(key, page.pageId, [])
     for (const [session, { pageId }] of sessions)
       if (pageId === page.pageId) {
         sessions.delete(session)

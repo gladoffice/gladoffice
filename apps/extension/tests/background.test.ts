@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CHUNK_THRESHOLD_BYTES, NATIVE_HOST_NAME, chunkMessage } from '@gladoffice/bridge-protocol'
+import {
+  CHUNK_THRESHOLD_BYTES,
+  NATIVE_HOST_NAME,
+  chunkMessage,
+  type OpenTab,
+} from '@gladoffice/bridge-protocol'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CLOSE_GRACE_MS, SETTLE_MS } from '../src/background'
 import { PAGE_PORT } from '../src/browser'
@@ -363,4 +368,62 @@ describe('messages from pages', () => {
     expect(lastStatus(popup).pages).toEqual([{ pageId: '1', title: 'One', focused: true }])
     expect(bg.natives).toHaveLength(2)
   })
+})
+
+it('extension asks every GladOffice tab and answers with the open ones', () => {
+  const bg = setup()
+  const one = bg.openPage(1, { title: 'One', focused: true })
+  const two = bg.openPage(2, { title: 'Two', focused: false })
+  const three = bg.openPage(3, { title: 'Three', focused: false })
+  const check = msg({ type: 'open_check', id: 'o1', session: 's1', path: '/home/u/a.docx' })
+  bg.native.receive(check)
+  // no hello: every tab is asked, each under its own pageId
+  expect(one.take()).toEqual([{ ...check, pageId: '1' }])
+  expect(two.take()).toEqual([{ ...check, pageId: '2' }])
+  expect(three.take()).toEqual([{ ...check, pageId: '3' }])
+  const status = (pageId: string, open: OpenTab[]) =>
+    msg({ type: 'open_status', id: 'o1', session: 's1', open, pageId })
+  one.receive({
+    msg: status('1', [{ pageId: 'page', tabId: 't1', title: 'a.docx', dirty: true }]),
+  })
+  two.receive({ msg: status('2', []) })
+  expect(bg.native.take()).toEqual([])
+  // the merged answer once all have answered, each tab under the pageId of its page
+  three.receive({
+    msg: status('3', [{ pageId: 'forged', tabId: 't4', title: 'a.docx', dirty: false }]),
+  })
+  expect(bg.native.take()).toEqual([
+    msg({
+      type: 'open_status',
+      id: 'o1',
+      session: 's1',
+      open: [
+        { pageId: '1', tabId: 't1', title: 'a.docx', dirty: true },
+        { pageId: '3', tabId: 't4', title: 'a.docx', dirty: false },
+      ],
+    }),
+  ])
+
+  // a tab that does not answer: the others' answer after 500 ms
+  bg.native.receive({ ...check, id: 'o2' })
+  for (const page of [one, two, three]) page.take()
+  two.receive({
+    msg: msg({
+      type: 'open_status',
+      id: 'o2',
+      session: 's1',
+      open: [{ pageId: '2', tabId: 't2', title: 'a.docx', dirty: false }],
+    }),
+  })
+  vi.advanceTimersByTime(499)
+  expect(bg.native.take()).toEqual([])
+  vi.advanceTimersByTime(1)
+  expect(bg.native.take()).toEqual([
+    msg({
+      type: 'open_status',
+      id: 'o2',
+      session: 's1',
+      open: [{ pageId: '2', tabId: 't2', title: 'a.docx', dirty: false }],
+    }),
+  ])
 })

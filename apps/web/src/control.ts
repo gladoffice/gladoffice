@@ -143,10 +143,18 @@ export interface WorkspaceControlHost {
    * The tab was saved by the caller (a file it captured when the counter was `revision`):
    * it takes the file as its saved state, and is clean unless edited since.
    */
-  markSaved(tabId: string, file: OfficeFile, revision: number): Promise<{ dirty: boolean }>
-  /** Open bytes the caller read as a new tab; rejects with a `ControlError` it cannot open. */
+  markSaved(
+    tabId: string,
+    file: OfficeFile,
+    revision: number,
+    path?: string,
+  ): Promise<{ dirty: boolean }>
+  /**
+   * Open bytes the caller read as a new tab; rejects with a `ControlError` it cannot open.
+   * `path` (bridge only) is the file's real path, kept to answer `open_check`.
+   */
   openBytes(
-    file: { name: string; bytes: Uint8Array<ArrayBuffer> },
+    file: { name: string; bytes: Uint8Array<ArrayBuffer>; path?: string },
     activate: boolean,
   ): Promise<string>
   /** The shell's export path (picker or download); false when the user closed it. */
@@ -239,6 +247,14 @@ const deliver: Schema = {
   enum: ['picker', 'bytes'],
   description:
     '"picker" (default) saves through the app: the open file, a picker or a download. "bytes" returns the file as base64 for the caller to write; the tab stays unsaved until document_mark_saved.',
+}
+/** The bridge-only real path a tab keeps to answer `open_check` (docs/spec/agent-connector.md). */
+const realPath: Schema = {
+  type: 'string',
+  minLength: 1,
+  maxLength: 4096,
+  description:
+    "The file's real path on disk, kept only to tell the connector the file is open here.",
 }
 /** A file name, never a path. */
 const fileName = (description: string): Schema => ({
@@ -401,8 +417,9 @@ const TOOLS: ToolSpec[] = [
         description: 'The file content in base64 (at most 64 MiB of file).',
       },
       activate: { type: 'boolean', description: 'Show the tab (default true).' },
+      path: realPath,
     },
-    bridgeOnly: ['name', 'bytesBase64', 'activate'],
+    bridgeOnly: ['name', 'bytesBase64', 'activate', 'path'],
   },
   {
     name: 'document_save',
@@ -450,6 +467,7 @@ const TOOLS: ToolSpec[] = [
       tabId: bridgeTabId,
       name: fileName('The written file name with its extension (no folders).'),
       revision: id('The revision that came with the bytes.'),
+      path: realPath,
     },
     required: ['tabId', 'name', 'revision'],
     bridgeOnly: true,
@@ -887,7 +905,8 @@ export function createWorkspaceControl(
       if (!decoded) throw new ControlError('invalid', 'bytesBase64 is not base64.')
       if (decoded.byteLength > MAX_FILE_BYTES)
         throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
-      return started(await host.openBytes({ name, bytes: decoded }, activate), signal)
+      const path = bridge && typeof input.path === 'string' ? { path: input.path } : {}
+      return started(await host.openBytes({ name, bytes: decoded, ...path }, activate), signal)
     },
     async document_save(input, signal, _onProgress, confirm) {
       const target = tab(input.tabId)
@@ -960,6 +979,7 @@ export function createWorkspaceControl(
         target.id,
         { ...delivery.file, name },
         delivery.revision,
+        typeof input.path === 'string' ? input.path : undefined,
       )
       return { saved: true, name, dirty }
     },

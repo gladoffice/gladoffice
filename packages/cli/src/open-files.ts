@@ -153,7 +153,7 @@ export async function assertNotOpen(
     },
     {
       reason: 'file_open_in_app',
-      suggestion: `edit the open document instead: live_connect with app "${hit.app}" and pageId "${hit.pageId}", then live_tab_inspect and live_tab_execute on tab "${hit.tabId}" (command line: gladoffice live inspect ${hit.tabId}, gladoffice live run), or ask the user to close the tab and try again`,
+      suggestion: `edit the open document instead: live_connect with app "${hit.app}" and pageId "${hit.pageId}", then live_tab_inspect and live_tab_execute on tab "${hit.tabId}" (command line: \`gladoffice live inspect ${hit.tabId}\`, then \`gladoffice live run ${hit.tabId} <tool> <json>\`), or ask the user to close the tab and try again`,
     },
   )
 }

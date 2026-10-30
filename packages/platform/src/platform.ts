@@ -372,6 +372,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       open: (openOptions) => visible('Open files', () => openFiles(openOptions)),
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
+      path(id) {
+        // desktop handles hold the path their native picker or launch file gave
+        const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
+        return typeof path === 'string' ? path : undefined
+      },
       save(file, saveOptions = {}) {
         // Snapshot immediately, before the caller can mutate a view into engine-owned memory.
         const snapshot = copyOfficeFile(file)

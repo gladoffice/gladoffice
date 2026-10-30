@@ -137,6 +137,11 @@ export class Tab {
    */
   named = false
   /**
+   * The real path an outside tool gave with `file_open` or `document_mark_saved`
+   * (bridge only): kept only to answer `open_check` (docs/spec/agent-connector.md).
+   */
+  agentPath?: string
+  /**
    * The document came from a file (opened, dropped, restored or an AI output), not
    * created here: its dock warns once that a file's text can carry instructions.
    */
@@ -495,6 +500,8 @@ export async function saveTab(
     tab.file = saved
     tab.title = saved.name
     tab.named = true
+    // the app saved it somewhere of its own: the outside tool's path is not this file's now
+    tab.agentPath = undefined
     if (tab.generation === generation) tab.dirty = false
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method

@@ -44,10 +44,13 @@ export function disconnectPageBridge(): void {
  * endpoint in the desktop app (`loadDesktopBridge`).
  */
 async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
-  const [{ createPageBridge }, { CONTROL_VERSION }] = await Promise.all([
-    import('../page-bridge'),
-    import('../control'),
-  ])
+  const [{ createPageBridge }, { CONTROL_VERSION }, { workspace }, { platform }] =
+    await Promise.all([
+      import('../page-bridge'),
+      import('../control'),
+      import('./workspace.svelte'),
+      import('@gladoffice/platform'),
+    ])
   const bridge: PageBridge = createPageBridge({
     transport,
     version: version.slice(0, 64),
@@ -56,6 +59,13 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
       import('./control-host.svelte').then((host) => host.createShellControl({ caller: 'bridge' })),
     ask: askBridgeApproval,
     allowedNames,
+    // the real path each tab knows: an outside tool's, or the desktop app's file handle
+    tabPaths: () =>
+      workspace.tabs.map((tab) => {
+        const path = tab.agentPath ?? (tab.file ? platform.files.path?.(tab.file.id) : undefined)
+        return { tabId: tab.id, title: tab.title, dirty: tab.dirty, ...(path ? { path } : {}) }
+      }),
+    caselessPaths: /Win|Mac/i.test(navigator.platform || navigator.userAgent),
     onClients(names) {
       bridges.set(bridge, names)
       publish()

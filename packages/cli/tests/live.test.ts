@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice live …` and the MCP live_* tools against a fake app that answers like the
 // workspace control (docs/spec/browser-bridge.md, CLI).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -33,7 +33,7 @@ describe('gladoffice live', () => {
       { tool: 'document_save', input: { tabId: 't1', deliver: 'bytes' } },
       {
         tool: 'document_mark_saved',
-        input: { tabId: 't1', name: 'Final.docx', revision: 'rev-1' },
+        input: { tabId: 't1', name: 'Final.docx', revision: 'rev-1', path: realpathSync(out) },
       },
     ])
     const json = r.json()
@@ -81,7 +81,11 @@ describe('gladoffice live', () => {
     expect(opened.code, opened.stdout).toBe(0)
     expect(app.calls[0]).toEqual({
       tool: 'file_open',
-      input: { name: 'Notes.md', bytesBase64: Buffer.from('# Notes\n').toString('base64') },
+      input: {
+        name: 'Notes.md',
+        bytesBase64: Buffer.from('# Notes\n').toString('base64'),
+        path: realpathSync(file),
+      },
     })
     expect(opened.json().detail).toEqual({ tabId: 't2', kind: 'docs', title: 'Notes.md' })
 
@@ -226,7 +230,12 @@ describe('MCP live tools', () => {
         'document_save',
         'document_mark_saved',
       ])
-      expect(app.calls[2]!.input).toEqual({ tabId: 't1', name: 'Saved.docx', revision: 'rev-1' })
+      expect(app.calls[2]!.input).toEqual({
+        tabId: 't1',
+        name: 'Saved.docx',
+        revision: 'rev-1',
+        path: realpathSync(out),
+      })
 
       const refused = await client.callTool({
         name: 'live_tab_execute',

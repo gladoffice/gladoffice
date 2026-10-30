@@ -21,6 +21,7 @@ import {
   type EndpointKind,
   type HelloMessage,
   type ListToolsMessage,
+  type OpenStatusMessage,
   type OwnWindow,
   type ParseResult,
   type Reply,
@@ -59,7 +60,18 @@ export interface PageBridgeOptions {
    * `sessionStorage`); without it they last one page load. Declines are never kept.
    */
   allowedNames?: { load(): string[]; save(names: string[]): void }
+  /**
+   * The open tabs with the real path the page knows for each (docs/spec/agent-connector.md,
+   * Open files), to answer `open_check`; without it every check answers that nothing is open.
+   */
+  tabPaths?(): { tabId: string; title: string; dirty: boolean; path?: string }[]
+  /** Paths ignore case (Windows and macOS). */
+  caselessPaths?: boolean
 }
+
+/** Two real paths name the same file: exactly, or ignoring case where the system does. */
+export const samePath = (a: string, b: string, caseless = false): boolean =>
+  caseless ? a.toLowerCase() === b.toLowerCase() : a === b
 
 export interface PageBridge {
   /** The user's Disconnect: `bye` to every session, their runs ended, the answers forgotten. */
@@ -282,6 +294,14 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
         return sessions.get(key)?.calls.get(msg.id)?.abort()
       case 'bye':
         return end(sessions.get(key))
+      case 'open_check': {
+        // answered without a welcome: it names only the tabs holding that path
+        const pageId = msg.pageId ?? 'page'
+        const open = (options.tabPaths?.() ?? [])
+          .filter((tab) => tab.path && samePath(tab.path, msg.path, options.caselessPaths))
+          .map(({ tabId, title, dirty }) => ({ pageId, tabId, title: title.slice(0, 1024), dirty }))
+        return send<OpenStatusMessage>(key, { type: 'open_status', id: msg.id, open })
+      }
       default:
       // answers, `pages` and the hop C and D messages are not for the page
     }
