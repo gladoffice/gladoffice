@@ -45,7 +45,7 @@ async function fixture() {
 
 it('site pages show current strings and renderer after source edits', async () => {
   const { root, url } = await fixture()
-  const pages = ['about', 'privacy', 'licenses']
+  const pages = ['about', 'privacy', 'licenses', 'connector']
   for (const page of pages) expect((await fetch(`${url}/${page}`)).status).toBe(200)
 
   const strings = resolve(root, 'site/en.ts')

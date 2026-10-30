@@ -13,9 +13,11 @@ import {
   CLOUDFLARE_PRIVACY,
   CONTACT,
   CONVERTER_BUILD,
+  CONNECTOR_COMMANDS,
   GITHUB,
   LIBREOFFICE_COMMIT,
   LIBREOFFICE_SOURCE,
+  NAV_PAGES,
   notFoundFiles,
   PRIVACY_UPDATED,
   SITE_PAGES,
@@ -122,7 +124,7 @@ const creditDestinations = [
 describe('site pages', () => {
   it('site pages ship only the eight approved languages in app menu order', () => {
     expect(siteLangs()).toEqual(approvedLangs)
-    expect(Object.keys(files)).toHaveLength(24)
+    expect(Object.keys(files)).toHaveLength(32)
     expect(Object.keys(notFound)).toHaveLength(8)
     for (const lang of approvedLangs) {
       const prefix = lang === 'en' ? '' : `${lang}/`
@@ -163,7 +165,7 @@ describe('site pages', () => {
           })),
           staticPage: true,
           siteLinks: [
-            ...SITE_PAGES.map((target) => ({
+            ...NAV_PAGES.map((target) => ({
               label:
                 en[
                   target === 'about'
@@ -204,11 +206,11 @@ describe('site pages', () => {
         strings.openApp,
       ])
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
-        ...SITE_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
+        ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
         '/',
       ])
       const current = nav.querySelector('[aria-current="page"]')
-      if (file.endsWith('404.html')) expect(current).toBeNull()
+      if (file.endsWith('404.html') || file.endsWith('connector.html')) expect(current).toBeNull()
       else
         expect(new URL((current as HTMLAnchorElement).href).pathname).toBe(
           `/${file.replace(/\.html$/, '')}`,
@@ -467,7 +469,9 @@ describe('site pages', () => {
     })
     expect(Object.keys(withFrench).sort()).toEqual([
       'about.html',
+      'connector.html',
       'fr/about.html',
+      'fr/connector.html',
       'fr/licenses.html',
       'fr/privacy.html',
       'licenses.html',
@@ -855,6 +859,81 @@ describe('site pages', () => {
       expect(notFound[lang === 'en' ? '404.html' : `${lang}/404.html`]).toContain(
         `href="/${sitePagePath('licenses', lang, siteLangs())}"`,
       )
+    }
+  })
+
+  it('the connector page gives the install command per system and the setup command', () => {
+    expect(CONNECTOR_COMMANDS).toEqual({
+      macLinux:
+        'curl -fsSL https://github.com/gladoffice/gladoffice/releases/latest/download/install.sh | bash',
+      windows:
+        'irm https://github.com/gladoffice/gladoffice/releases/latest/download/install.ps1 | iex',
+      npm: 'npx gladoffice setup',
+      remove: 'npx gladoffice setup --remove',
+    })
+    for (const lang of approvedLangs) {
+      const strings = SITE_DICTIONARIES[lang]!
+      const file = `${sitePagePath('connector', lang, approvedLangs)}.html`
+      const dom = new JSDOM(files[file]!)
+      const main = dom.window.document.querySelector('main')!
+      expect(main.querySelector('h1')!.textContent, file).toBe(strings.connectorTitle)
+      expect([...main.querySelectorAll('h3')].map((h) => h.textContent), file).toEqual([
+        strings.connectorMacLinux,
+        strings.connectorWindows,
+        strings.connectorDevelopers,
+      ])
+      const codes = [...main.querySelectorAll('code')]
+      expect(
+        codes.map((code) => code.textContent),
+        file,
+      ).toEqual(Object.values(CONNECTOR_COMMANDS))
+      for (const code of codes) {
+        expect(code.getAttribute('dir'), file).toBe('ltr')
+        const copy = code.parentElement!.querySelector('button[data-copy]')!
+        expect(copy.getAttribute('data-copy'), file).toBe(code.textContent)
+        expect(copy.textContent, file).toBe(strings.copy)
+        expect(copy.getAttribute('data-copied'), file).toBe(strings.copied)
+        expect(copy.hasAttribute('hidden'), file).toBe(true)
+      }
+      dom.window.close()
+    }
+    // the commands are never inside a translated string
+    for (const lang of approvedLangs)
+      for (const [key, text] of Object.entries(SITE_DICTIONARIES[lang]!))
+        expect(text, `${lang}.${key}`).not.toMatch(/npx |curl |install\.(?:sh|ps1)/)
+  })
+
+  it('the connector page links open in a new tab', () => {
+    for (const lang of approvedLangs) {
+      const file = `${sitePagePath('connector', lang, approvedLangs)}.html`
+      const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
+      const links = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('main a')]
+      expect(links.map((a) => a.href), file).toContain(`${GITHUB}/releases`)
+      for (const a of links) {
+        expect(new URL(a.href).origin, file).not.toBe('https://gladoffice.com')
+        expect(a.target, file).toBe('_blank')
+        expect(a.rel, file).toBe('noopener noreferrer')
+      }
+      dom.window.close()
+    }
+  })
+
+  it('the connector page is not in the top bar and About links it', () => {
+    expect(SITE_PAGES).toContain('connector')
+    expect(NAV_PAGES).not.toContain('connector')
+    for (const [file, html] of Object.entries({ ...files, ...notFound }))
+      expect(
+        new JSDOM(html).window.document.querySelector('header')!.innerHTML,
+        file,
+      ).not.toContain('connector')
+    for (const lang of approvedLangs) {
+      const file = `${sitePagePath('about', lang, approvedLangs)}.html`
+      const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
+      const link = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('main a')].find(
+        (a) => new URL(a.href).pathname === `/${sitePagePath('connector', lang, approvedLangs)}`,
+      )
+      expect(link?.textContent, file).toBe(SITE_DICTIONARIES[lang]!.connectorTitle)
+      dom.window.close()
     }
   })
 
