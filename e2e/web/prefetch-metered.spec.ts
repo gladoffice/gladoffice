@@ -45,6 +45,25 @@ const editorFile = (path: string) => /\.(?:js|css|wasm)$/.test(path)
 
 test('Home on a metered first visit downloads no editor code', async ({ page }) => {
   const home = await openHome(page, { type: 'cellular', effectiveType: '4g' })
+  // Home's template strip draws its previews with chunks the design and slides editors
+  // share (PageThumbnail, PageRenderer…): let it settle, a preview drawn and the network
+  // quiet for a second, before counting what comes later
+  await expect(
+    page.locator('.templates-section [data-card-frame] [dir="ltr"]').first(),
+  ).toBeVisible({
+    timeout: 30_000,
+  })
+  let seen = -1
+  await expect
+    .poll(
+      () => {
+        const was = seen
+        seen = home.requested.length
+        return seen === was
+      },
+      { intervals: [1000], timeout: 20_000 },
+    )
+    .toBe(true)
   const before = new Set(home.requested)
   // longer than the idle prefetch takes to start on an unmetered connection
   await page.waitForTimeout(10_000)
@@ -53,6 +72,9 @@ test('Home on a metered first visit downloads no editor code', async ({ page }) 
     ['docs', 'sheets', 'slides', 'pdf', 'code', 'music'].flatMap(home.files),
   )
   expect(later.filter((path) => allEditorFiles.has(path))).toEqual([])
+  // over the whole visit: no file only one editor uses, and no spreadsheet engine
+  for (const kind of ['docs', 'sheets', 'pdf', 'code'])
+    expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
   expect(home.requested.some((path) => path.endsWith('.wasm'))).toBe(false)
 })
 
