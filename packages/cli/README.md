@@ -16,9 +16,16 @@ Node 22.12 or newer.
 ```bash
 npx -y gladoffice --version          # run without installing (with Bun: bunx gladoffice --version)
 npm install -g gladoffice            # or put `gladoffice` on the PATH (with Bun: bun add -g gladoffice)
-gladoffice skill install all         # teach the coding agents on this machine the workflow
-gladoffice mcp install all           # and/or register the MCP server with them
+npx -y gladoffice setup              # connect the browsers and coding agents on this machine
+gladoffice setup --remove            # take it away again
 ```
+
+`gladoffice setup` registers, in one step, the browser extension's native host for every
+browser found, the MCP server with every coding agent found and the gladoffice skill, and,
+when run from the npx cache with no other `gladoffice` on the `PATH`, a `gladoffice` command
+in `~/.local/bin`. Running it again changes nothing. It never replaces another vendor's
+`gladoffice` entry or the desktop app's connector without `--force`; `--json` lists every
+item with its status. `skill install` and `mcp install` (below) do one part each.
 
 ## Usage
 

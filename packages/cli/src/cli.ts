@@ -19,6 +19,7 @@ import { bridgeHostCommand } from './commands/bridge-host'
 import { pdfCommand } from './commands/pdf'
 import { renderCommand } from './commands/render'
 import { sheetCommand } from './commands/sheet'
+import { setupCommand } from './commands/setup'
 import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
@@ -69,6 +70,7 @@ export function defaultRegistry(): CommandRegistry {
     .register(liveCommand)
     .register(bridgeHostCommand)
     .register(skillCommand)
+    .register(setupCommand)
 }
 
 export interface RunIo {

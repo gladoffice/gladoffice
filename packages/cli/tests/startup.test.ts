@@ -3,7 +3,7 @@
 // starts bridge-host per connection and a harness starts the MCP server per session, so
 // these paths, and --version, run from the entry chunk without any engine chunk.
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -77,13 +77,14 @@ function start(
   args: string[],
   input = '',
   done: (stdout: string) => boolean = () => true,
+  extraEnv: (home: string) => NodeJS.ProcessEnv = () => ({}),
 ): Promise<Start> {
   const log = join(work, `run-${++runs}.log`)
   const home = mkdtempSync(join(work, 'home-'))
   return new Promise((resolvePromise, reject) => {
     const t0 = performance.now()
     const child = spawn(process.execPath, ['--import', join(work, 'register.mjs'), bin, ...args], {
-      env: { ...process.env, STARTUP_LOG: log, GLADOFFICE_HOME: home },
+      env: { ...process.env, STARTUP_LOG: log, GLADOFFICE_HOME: home, ...extraEnv(home) },
       stdio: ['pipe', 'pipe', 'pipe'],
     })
     let stdout = ''
@@ -190,6 +191,34 @@ describe('startup', () => {
     // the typed op schemas come from dist/mcp-schemas.json
     const docsApply = tools.find((t) => t.name === 'docs_apply')
     expect(JSON.stringify(docsApply?.inputSchema)).toContain('"enum"')
+    const engines = engineChunksOf(s)
+    expect(engines, describeEngines(engines)).toEqual([])
+    expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
+  })
+
+  it('setup loads no engine chunk', async () => {
+    // a temporary home with one agent and one browser, and nothing of the real home
+    const s = await start(
+      ['setup', '--json'],
+      '',
+      () => true,
+      (home) => {
+        mkdirSync(join(home, '.cursor'), { recursive: true })
+        mkdirSync(join(home, '.mozilla'), { recursive: true })
+        return {
+          HOME: home,
+          XDG_CONFIG_HOME: join(home, '.config'),
+          GLADOFFICE_CONFIG_DIR: join(home, 'gladoffice-config'),
+          GLADOFFICE_AUDIT_LOG: 'off',
+          CLAUDE_CONFIG_DIR: '',
+          CODEX_HOME: '',
+          LOCALAPPDATA: join(home, 'AppData', 'Local'),
+          APPDATA: join(home, 'AppData', 'Roaming'),
+        }
+      },
+    )
+    expect(s.code, s.stdout).toBe(0)
+    expect(JSON.parse(s.stdout).command).toBe('setup')
     const engines = engineChunksOf(s)
     expect(engines, describeEngines(engines)).toEqual([])
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)

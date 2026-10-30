@@ -253,7 +253,7 @@ function skillFile(): string {
   return path
 }
 
-function bundled(): BundledSkill {
+export function bundled(): BundledSkill {
   return bundledSkillFrom(readFileSync(skillFile()))
 }
 
@@ -269,12 +269,12 @@ function readSettings(env: NodeJS.ProcessEnv): Record<string, unknown> {
   return {}
 }
 
-function readLedger(env: NodeJS.ProcessEnv): SkillLedger {
+export function readLedger(env: NodeJS.ProcessEnv): SkillLedger {
   return ledgerFromSettings(readSettings(env))
 }
 
 /** Same file and key the app uses; replaced atomically so a concurrent app write never sees a half file. */
-function writeLedger(env: NodeJS.ProcessEnv, ledger: SkillLedger): void {
+export function writeLedger(env: NodeJS.ProcessEnv, ledger: SkillLedger): void {
   const path = settingsPath(env)
   const next = { ...readSettings(env), [LEDGER_KEY]: ledger }
   const tmp = `${path}.${process.pid}.tmp`

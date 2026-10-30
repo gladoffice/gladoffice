@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# GladOffice connector, Alpha install by command (docs/spec/agent-connector.md#alpha-scope):
+#   irm <release>/install.ps1 | iex
+# Checks for Node.js 22.12 or newer, then runs `npx -y gladoffice@<version> setup`, which
+# connects this computer's browsers and coding agents to GladOffice. To remove it again:
+#   & ([scriptblock]::Create((irm <release>/install.ps1))) --remove
+
+$GladOfficeVersion = '1.0.0-alpha.1'
+$NodeMinMajor = 22
+$NodeMinMinor = 12
+
+# never `exit`: run through `iex`, that would close the user's PowerShell window
+function Show-NoNode([string] $Reason) {
+  Write-Host $Reason
+  Write-Host "The GladOffice connector needs Node.js $NodeMinMajor.$NodeMinMinor or newer."
+  Write-Host 'Install it from https://nodejs.org (the LTS version), or with: winget install OpenJS.NodeJS.LTS'
+  Write-Host 'then open a new PowerShell window and run this command again.'
+  $global:LASTEXITCODE = 1
+}
+
+function Install-GladOfficeConnector([string[]] $SetupArgs) {
+  # set here, not in the session that runs `iex`
+  $ErrorActionPreference = 'Stop'
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Show-NoNode 'Node.js was not found.'; return }
+  $version = (& node -p 'process.versions.node' 2>$null | Out-String).Trim()
+  if ($version -notmatch '^(\d+)\.(\d+)') { Show-NoNode 'Node.js did not report its version.'; return }
+  $major = [int] $Matches[1]
+  $minor = [int] $Matches[2]
+  if ($major -lt $NodeMinMajor -or ($major -eq $NodeMinMajor -and $minor -lt $NodeMinMinor)) {
+    Show-NoNode "Node.js $version is too old."
+    return
+  }
+  if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Show-NoNode "npx was not found beside Node.js $version."; return }
+  Write-Host "Setting up the GladOffice connector $GladOfficeVersion with Node.js $version"
+  & npx -y "gladoffice@$GladOfficeVersion" setup @SetupArgs
+}
+
+Install-GladOfficeConnector $args
