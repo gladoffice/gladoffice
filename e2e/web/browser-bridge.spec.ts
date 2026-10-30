@@ -245,7 +245,7 @@ test('the popup shows how to install a missing native host', async ({ baseURL })
     await popup.goto(POPUP)
     await expect(popup.locator('body')).toHaveAttribute('data-host', 'missing')
     await expect(popup.locator('#install')).toBeVisible()
-    await expect(popup.locator('#command')).toHaveText('npx gladoffice mcp install')
+    await expect(popup.locator('#command')).toHaveText('npx gladoffice setup')
     await expect(popup.locator('#pages li')).toHaveText([/Bridge stub/])
   } finally {
     await context.close()
