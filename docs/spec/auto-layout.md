@@ -619,11 +619,20 @@ approximation (catalogue reports only).
 - Columns keep their texts' anchors: a centred text's column stays centred on its designed
   box, a right-aligned one keeps its right edge; a section's own stack (outside columns)
   reaches its texts' real boxes. Art running down most of the page (taller than 60 % of a
-  long page) is the page's own background art, at its edge, hidden below desktop.
+  long page) is the page's own background art, at its edge, hidden below desktop; it joins
+  no section (not even the one around its middle, which would draw it over every section
+  above). A page-wide one (at least 90 % of the width) is the page's ground: drawn first,
+  `left-right` × `top-bottom` over the whole page, at every width.
 - Sections over one another (a header over the hero's ground) merge: the later section
   group becomes a group of the first's content.
 - New wrapper groups get ids `<page>-al-<n>`, no role. Element ids, roles, links,
   animations and translations are untouched.
+- **Paint order.** Siblings that overlap keep the design's paint order: a canvas, and a
+  host with its riders, draw their parts in the design's order, not the cut's (a tab bar's
+  card stays behind its tabs); decoration taken out of a group's flow (a card or band
+  behind part of a group) goes behind the group's content, unless the design drew it over
+  everything there it overlaps (a stamp on a card). A card or picture drawn behind a text
+  is never put over it.
 - Text designed over 22 px gets a phone `fontSize` (the type minimum) and, from 40 px, a
   tablet one (`max(minimum, 0.68 × size)`, under the 0.71 a 1024 px window gives, so the
   desktop range is plain proportion).
@@ -641,4 +650,6 @@ approximation (catalogue reports only).
 Acceptance (`layout/convert.test.ts`): `rows become a column group`, `columns become a row
 group with fill weights`, `a canvas becomes a scaleContent group`, `the converted page
 relayouts to its design boxes`, `columns stack on phone`, `the topbar collapses below
-1024`.
+1024`; keeps backgrounds behind text: `a card drawn behind part of a group stays behind its
+text`, `a scaled bar draws its card behind its labels`, `a page-wide ground stays behind
+every section`, `a mark drawn behind a text stays behind it`.

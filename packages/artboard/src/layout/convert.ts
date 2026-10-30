@@ -141,6 +141,45 @@ function realBox(ctx: Ctx, id: string, fallback: RBox): RBox {
   return p ? { x: p.x, y: p.y, w: p.el.width, h: p.el.height } : fallback
 }
 
+/** paint order: an element's place in the design's drawing order (`ctx.els` is in it) */
+const zIndex = new WeakMap<Map<string, Placed>, Map<string, number>>()
+function z(ctx: Ctx, id: string): number {
+  let m = zIndex.get(ctx.els)
+  if (!m) zIndex.set(ctx.els, (m = new Map([...ctx.els.keys()].map((k, i) => [k, i]))))
+  return m.get(id) ?? -1
+}
+
+/** elements in the design's paint order (Converter, Paint order) */
+const painted = (ctx: Ctx, els: CanvasElement[]) =>
+  [...els].sort((a, b) => z(ctx, a.id) - z(ctx, b.id))
+
+/**
+ * Decoration taken out of a group's flow goes behind its content, unless the design drew it
+ * over everything of that content it overlaps (a stamp on a card): a card or band drawn
+ * behind a text is never put over it (Converter, Paint order).
+ */
+function drawnOver(ctx: Ctx, id: string, box: RBox, group: string): boolean {
+  const g = ctx.els.get(group)?.el
+  if (g?.type !== 'group') return false
+  const under: string[] = []
+  const visit = (els: CanvasElement[]) => {
+    for (const e of els) {
+      if (e.id === id) continue
+      if (e.type === 'group') {
+        visit(e.children)
+        continue
+      }
+      const p = ctx.els.get(e.id)
+      if (!p) continue
+      const w = Math.min(p.x + e.width, box.x + box.w) - Math.max(p.x, box.x)
+      const h = Math.min(p.y + e.height, box.y + box.h) - Math.max(p.y, box.y)
+      if (w > 0 && h > 0) under.push(e.id)
+    }
+  }
+  visit(g.children)
+  return under.length > 0 && under.every((u) => z(ctx, u) < z(ctx, id))
+}
+
 /** text: the phone (and tablet) sizes of display type */
 function typeOverrides(ctx: Ctx, el: CanvasElement): CanvasElement {
   if (el.type !== 'text' || el.fontSize <= 22) return el
@@ -238,28 +277,31 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
         return wrapper(
           ctx,
           host,
-          [
+          painted(ctx, [
             withLayout(leaf, { width: 'fill' }),
             ...riders.map((r) => over(ctx, r, 'phone', { hidden: true })),
-          ],
+          ]),
           {
             autoLayout: auto({}),
             layout: { width: 'fixed', height: 'hug' },
           },
         )
       // in the design's paint order: a plane drawn behind the picture stays behind it
-      const z = (e: CanvasElement) => [...ctx.els.keys()].indexOf(e.id)
-      const all = [
+      const all = painted(ctx, [
         withLayout(leaf, { constraints: { h: 'scale', v: 'scale' } }),
         ...riders.map((r) => withLayout(r, { absolute: false })),
-      ].sort((a, b) => z(a) - z(b))
+      ])
       return wrapper(ctx, host, all, {
         scaleContent: true,
         layout: { width: 'fixed', height: 'ratio' },
       })
     }
     case 'canvas': {
-      const kids = node.ids.map((id) => at(ctx, id)).filter((e): e is CanvasElement => !!e)
+      // in the design's paint order, not the cut's (a bar's card stays behind its tabs)
+      const kids = painted(
+        ctx,
+        node.ids.map((id) => at(ctx, id)).filter((e): e is CanvasElement => !!e),
+      )
       // an app's art grows on a tablet only a little: its text would grow with it
       const cap = ctx.app ? { maxWidth: Math.round(node.box.w * 1.25) } : {}
       return wrapper(ctx, node.box, kids, {
@@ -322,11 +364,21 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       if (!p || p.el.type !== 'group') return null
       const inner = build(ctx, node.inner)
       // the group keeps its id, role, link and motion; its content is laid out inside it
-      const kids: CanvasElement[] = inner ? [placeInner(node.box, node.inner.box, inner)] : []
+      // decoration behind the content, unless the design drew it over all it overlaps
+      const behind: CanvasElement[] = []
+      const above: CanvasElement[] = []
       for (const f of node.floaters) {
         const e = at(ctx, f.id)
-        if (e) kids.push(withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } }))
+        if (!e) continue
+        const k = withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } })
+        if (drawnOver(ctx, f.id, f.box, node.id)) above.push(k)
+        else behind.push(k)
       }
+      const kids: CanvasElement[] = [
+        ...behind,
+        ...(inner ? [placeInner(node.box, node.inner.box, inner)] : []),
+        ...above,
+      ]
       return {
         ...p.el,
         x: node.box.x,
@@ -1170,6 +1222,9 @@ export function convertPage(
     .map((a) => at(ctx, a.id))
     .filter((e): e is CanvasElement => !!e)
     .map((e) => {
+      // a page-wide one is the page's ground: over the whole page, at every width
+      if (e.width >= 0.9 * width)
+        return withLayout(e, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } })
       const side = e.x + e.width / 2 > width / 2 ? 'right' : 'left'
       return over(
         ctx,
