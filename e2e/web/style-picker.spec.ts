@@ -135,7 +135,7 @@ test("a style's description shows in the interface language", async ({ page }) =
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
   await page.reload()
   await page
-    .getByRole('button', { name: /^Voir les / })
+    .getByRole('link', { name: /^Voir tous les / })
     .first()
     .click()
   const gallery = page.getByRole('dialog', { name: 'Bibliothèque de modèles' })
