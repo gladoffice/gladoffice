@@ -51,6 +51,8 @@ export const TILT_MAX: number
 export function movingHover(a: unknown): boolean
 export function largeCard(el: unknown): boolean
 export function hoverMotionProblems(t: Record<string, unknown>): string[]
+/** reading texts in scaled art of a website or app template (docs/spec/auto-layout.md, Template validator) */
+export function scaledTextProblems(t: Record<string, unknown>): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]

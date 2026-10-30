@@ -3,6 +3,7 @@
 // Template validator).
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
+import { scaledTextProblems } from '../scripts/validate-rules.mjs'
 
 const cat = loadCatalog()
 
@@ -53,5 +54,18 @@ describe('auto layout in the validator', () => {
     expect(errors(doc('site', [shape('a', { responsive: { desktop: { hidden: true }, phone: { colour: 'red' } } })]))).toMatch(
       /only tablet and phone[\s\S]*colour is not an override/,
     )
+  })
+
+  it('flags reading text in scaled art in a template', () => {
+    const text = (id: string, role: string, extra: Record<string, unknown> = {}) => ({ ...shape(id, { type: 'text', role, src: undefined, text: 'Hello', fontSize: 16 }), ...extra })
+    const art = (children: unknown[]) => ({ ...shape('art', { type: 'group', role: undefined, src: undefined, children }), scaleContent: true })
+    const tpl = (category: string, elements: unknown[]) => ({ category, pages: [{ id: 'home', elements }] })
+    const inner = { ...shape('inner', { type: 'group', role: undefined, src: undefined }), children: [text('t2', 'body')] }
+    const bad = tpl('website', [art([text('t1', 'heading'), inner, text('lbl', 'label'), text('gone', 'body', { hidden: true })])])
+    expect(scaledTextProblems(bad)).toEqual(['page home: reading text in scaled art (scaleContent), it shrinks with the page on a phone: t1, t2'])
+    expect(scaledTextProblems(tpl('mobile-app', [art([text('t1', 'nav')])]))).toHaveLength(1)
+    // outside scaled art, a label in it, or a deck: nothing to report
+    expect(scaledTextProblems(tpl('website', [text('t1', 'heading'), art([text('lbl', 'label')])]))).toEqual([])
+    expect(scaledTextProblems(tpl('presentation', [art([text('t1', 'heading')])]))).toEqual([])
   })
 })

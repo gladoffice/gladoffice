@@ -1358,6 +1358,31 @@ export function movingHover(a) {
 /** a card that may lift or tilt on hover: a group with both sides at least 200 px */
 export const largeCard = (el) => el?.type === 'group' && el.width >= 200 && el.height >= 200
 
+/** the texts a reader reads (layout/cut.ts, READING); a chart's own labels are `label` */
+const READING_ROLES = new Set(['title', 'heading', 'subtitle', 'body', 'list', 'quote', 'cta', 'nav', 'eyebrow', 'stat', 'caption', 'price', 'contact'])
+
+/**
+ * Reading text in scaled art (docs/spec/auto-layout.md, Template validator): in a website or
+ * app template, a shown text with a reading role (or none) inside a `scaleContent` group
+ * shrinks with the page on a phone; it belongs in the flow.
+ */
+export function scaledTextProblems(t) {
+  if (!['website', 'mobile-app'].includes(t?.category) || !Array.isArray(t.pages)) return []
+  const out = []
+  for (const p of t.pages) {
+    const ids = []
+    const walk = (els, inArt) => {
+      for (const e of Array.isArray(els) ? els : []) {
+        if (e?.type === 'group') walk(e.children, inArt || e.scaleContent === true)
+        else if (inArt && e?.type === 'text' && !e.hidden && (!e.role || READING_ROLES.has(e.role)) && String(e.text ?? '').trim()) ids.push(e.id)
+      }
+    }
+    walk(p?.elements, false)
+    if (ids.length) out.push(`page ${p.id}: reading text in scaled art (scaleContent), it shrinks with the page on a phone: ${ids.join(', ')}`)
+  }
+  return out
+}
+
 /**
  * Hovers that move (docs/spec/motion.md, 9.31; AUTHORING.md, Animations): never on a link,
  * a nav item or a button; else only on a large card, lifting at most 6 px or tilting at
