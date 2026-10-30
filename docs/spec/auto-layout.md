@@ -226,13 +226,23 @@ dropped`.
   1 px (`layoutGeometryProblems`, `packages/artboard/src/layout/validate.ts`). The `.mjs`
   validator cannot run the TypeScript engine, so the tools that write auto layout (the
   converter, the editor's relayout) run this check.
+- `scaled-text` (templates only, websites and apps; `scaledTextProblems`): no shown text
+  with a reading role (title, heading, subtitle, body, list, quote, cta, nav, eyebrow, stat,
+  caption, price, contact) or none inside a `scaleContent` group, charts and drawings
+  included: it would shrink with the page on a phone (owner, 2026-10-29). Such a text goes
+  in the flow; a turned one is a flow child of its own (its rotation drawn, its box
+  unturned); a chart's or diagram's parts become an absolute group without `scaleContent`
+  whose children follow it by `scale` constraints, so the drawing follows the group's width
+  while its texts keep their sizes (a `minWidth` in a swipe row, or a smaller breakpoint
+  `fontSize`, where the drawing gets too small for them). A chart's own axis and tick labels
+  (`label`) may stay in scaled art.
 - the rough "text likely overflows its box" estimate skips a text whose `layout.height` is
   `hug`: the layout engine measures it and grows its box to its lines, whatever its stored
   `autoHeight`.
 
 Acceptance: `src/layout-validate.test.ts` (templates): `accepts auto layout, sizing and
 website breakpoints`, `flags invalid auto layout and auto layout on a non-group`, `flags
-responsive overrides outside websites`; `layout/validate.test.ts` (artboard): `flags stored
+responsive overrides outside websites`, `flags reading text in scaled art in a template`; `layout/validate.test.ts` (artboard): `flags stored
 boxes that differ from the resolved desktop layout`; `src/elements-validate.test.ts`
 (templates): `a paragraph may wrap inside its box; a word wider than the box, or a fixed box
 too short, fails` (a hugging text passes).
@@ -590,8 +600,9 @@ approximation (catalogue reports only).
   group: everything reaching into the plot's box (widened by 48 px sideways, 32 px up and
   down for axis labels) joins it, except headings and running text. A shape drawn by its
   own path counts only its path's extent (`pathBox`), so a line drawn over a page-sized box
-  is where its line is. Labels in it scale with it (a hand pass if they would fall under
-  11 px on a phone).
+  is where its line is. Labels in it scale with it; in a template, its reading texts
+  (values, headings, captions) are then moved out by hand (Template validator,
+  `scaled-text`).
 - **Text partly over art** (a title over the edge of a picture or plain shape) is cut from
   it when the overlap is at most a third of the text's extent on that axis; the overlap
   stays as a negative margin, so the desktop is the design and a phone stacks them apart.
@@ -622,7 +633,9 @@ approximation (catalogue reports only).
   document's width (the desktop breakpoint, or an app's base) with the group at its own
   width and the design's own insets, so nothing moves; the group keeps its id, place, role, link, motion and own `layout`.
 - Run on the six review sites first; report the rate over the catalogue
-  (`packages/templates/tools/responsive-report.ts` in Node, the harness in a browser);
+  (`packages/templates/tools/responsive-report.ts` in Node, the harness in a browser; the
+  report measures a page already in auto layout as stored, its `scaleContent` groups and the
+  reading texts in them, and converts only absolute pages);
   migrate nothing else until the owner agrees.
 
 Acceptance (`layout/convert.test.ts`): `rows become a column group`, `columns become a row

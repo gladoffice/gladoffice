@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 // How the website templates convert to responsive flow (docs/spec/responsive-web.md, Plan):
 // per template, the reading texts left in canvases and the canvases' share of the content.
+// A page already in auto layout is measured as stored (its scaleContent groups and the
+// reading texts in them); only an absolute page is converted.
 // usage: bun tools/responsive-report.ts [--apps] [--json out.json]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { estimateTextHeight, responsiveLayout, type RNode } from '../../artboard/src/layout/cut'
 import { convertPage } from '../../artboard/src/layout/convert'
-import type { Page } from '../../artboard/src/types'
+import type { CanvasElement, Page } from '../../artboard/src/types'
 
 const DIR = process.env.TEMPLATES_DIR ?? join(import.meta.dir, '..', 'templates')
 const RTL = /[\u0590-\u08ff]/
@@ -33,7 +35,23 @@ function canvases(n: RNode | null, out: RNode[] = []): RNode[] {
   return out
 }
 
+/** the texts a reader reads (layout/cut.ts, READING) */
+const READING = new Set(['title', 'heading', 'subtitle', 'body', 'list', 'quote', 'cta', 'nav', 'eyebrow', 'stat', 'caption', 'price', 'contact'])
+
+/** a stored auto-layout page: its outermost scaleContent groups and the reading texts in them */
+function storedArt(els: CanvasElement[], art: CanvasElement[] = [], stuck: string[] = [], inArt = false) {
+  for (const e of els) {
+    if (e.type === 'group') {
+      if (e.scaleContent && !inArt) art.push(e)
+      storedArt(e.children, art, stuck, inArt || !!e.scaleContent)
+    } else if (inArt && e.type === 'text' && !e.hidden && (!e.role || READING.has(e.role)) && e.text.trim()) stuck.push(e.id)
+  }
+  return { art, stuck }
+}
+
 const rows: Row[] = []
+/** pages already in auto layout, measured as stored */
+let stored = 0
 const APPS = process.argv.includes('--apps')
 const prefix = APPS ? 'mobile-app-' : 'website-'
 for (const f of readdirSync(DIR).filter((f) => f.startsWith(prefix) && f.endsWith('.json'))) {
@@ -45,6 +63,15 @@ for (const f of readdirSync(DIR).filter((f) => f.startsWith(prefix) && f.endsWit
   let drift = 0
   let failed: string | undefined
   for (const p of t.pages as Page[]) {
+    if (p.autoLayout) {
+      const { art, stuck: ids } = storedArt(p.elements)
+      stuck += ids.length
+      count += art.length
+      for (const a of art) widest = Math.max(widest, a.width / t.width)
+      // the stored desktop is the layout engine's result (Template validator, layout-geometry)
+      stored++
+      continue
+    }
     try {
       const c = convertPage({ ...p, height: p.height ?? t.height }, t.width, (el, w, size) => estimateTextHeight(el, w, size), { rtl, ...(APPS ? { kind: 'app' as const } : {}) })
       drift = Math.max(drift, c.drift)
@@ -79,6 +106,7 @@ for (let i = 0; i < hist.length - 1; i++) {
 // auto layout: clean, and the converted desktop within a few px of the design
 const exact = (d: number) => rows.filter((r) => r.clean && !r.failed && r.drift <= d).length
 console.log(`auto layout, clean and desktop within 4 px: ${exact(4)} (${pct(exact(4))}); within 16 px: ${exact(16)} (${pct(exact(16))})`)
+console.log(`pages already in auto layout (measured as stored): ${stored}`)
 console.log(`converter failures: ${rows.filter((r) => r.failed).length}`)
 const out = process.argv.indexOf('--json')
 if (out > 0) writeFileSync(process.argv[out + 1]!, JSON.stringify(rows, null, 1))
