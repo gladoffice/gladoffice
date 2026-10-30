@@ -56,7 +56,10 @@ describe('popup', () => {
     expect(CONNECTOR_URL).toBe('https://gladoffice.com/connector')
     const link = tag('download')!
     expect(link).toMatch(/^<a\b/)
-    expect(attr(link, 'href')).toBe(CONNECTOR_URL)
+    // the page sets the address (the store package's HTML names no URL)
+    expect(readFileSync(join(app, 'src/popup.ts'), 'utf8')).toContain(
+      "$<HTMLAnchorElement>('download').href = CONNECTOR_URL",
+    )
     expect(attr(link, 'target')).toBe('_blank')
     expect(attr(link, 'rel')).toBe('noopener noreferrer')
   })

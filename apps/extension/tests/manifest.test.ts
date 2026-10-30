@@ -64,11 +64,11 @@ it('the popup shows install steps only when the host is missing or refuses the e
   const page = { pageId: '1', title: 'Report.docx', focused: true }
   expect(popupView({ host: 'missing', pages: [], clients: 0 })).toEqual({
     status: 'statusMissing',
-    install: true,
+    install: 'install',
     retry: false,
     pages: [],
   })
-  expect(popupView({ host: 'forbidden', pages: [], clients: 0 }).install).toBe(true)
+  expect(popupView({ host: 'forbidden', pages: [], clients: 0 }).install).toBe('update')
   expect(
     popupView({ host: 'failed', detail: 'Native host has exited.', pages: [], clients: 0 }),
   ).toEqual({

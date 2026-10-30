@@ -49,7 +49,7 @@ The version is `version` in `apps/extension/package.json`; raise it before each 
   is in GladOffice's 21 languages.
 - **Icons:** `icons/icon-128.png` (store icon); 16, 32 and 48 are in the package.
 - **Screenshots** (owner, 1280×800 or 640×400): the popup connected with two tabs; the
-  popup when the helper is missing; GladOffice's approval prompt; the "Outside AI
+  popup when the connector is missing; GladOffice's approval prompt; the "Outside AI
   connected" indicator.
 - **Website:** `https://gladoffice.com`; **support:** the GitHub issues page once the
   repository is public.
