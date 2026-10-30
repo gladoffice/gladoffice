@@ -29,7 +29,9 @@ const lexiconPaths = (query: string, langs: string[]) =>
       ),
     )
     .sort()
-const hanPaths = lexiconPaths('海报', ['ja', 'ko', 'zh-TW', 'zh'])
+// the English UI's own shard comes with every query (searchCatalog, catalogSearch.ts)
+const uiPaths = (query: string) => lexiconPaths(query, ['en'])
+const hanPaths = [...lexiconPaths('海报', ['ja', 'ko', 'zh-TW', 'zh']), ...uiPaths('海报')].sort()
 
 const categoryPaths = (page: Page) => {
   const paths = new Set<string>()
@@ -75,7 +77,7 @@ test('a category gallery searches and opens a template without other categories'
   await openCategory(page)
   expect([...paths]).toEqual(['/catalog/poster.json'])
   await searchPosters(page)
-  // a Chinese query under the English UI: the shards of the Han-script languages
+  // a Chinese query under the English UI: the shards of the Han-script languages and the UI's
   expect([...paths].sort()).toEqual(['/catalog/poster.json', ...hanPaths, '/search/poster.json'])
   await useTemplate(gallery(page).getByTestId('template-card').first())
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
@@ -96,7 +98,12 @@ test('Thai gallery search loads only the required numbered shard', async ({ page
   expect(needed).toHaveLength(1)
   expect(lexiconShards.th).toBeGreaterThan(1)
   expect([...paths].sort()).toEqual(
-    ['/catalog/invitation.json', ...needed, '/search/invitation.json'].sort(),
+    [
+      '/catalog/invitation.json',
+      ...needed,
+      ...uiPaths('วันเกิด'),
+      '/search/invitation.json',
+    ].sort(),
   )
   await useTemplate(gallery(page).getByTestId('template-card').first())
   await expect(
@@ -152,12 +159,15 @@ test('editor template panels load only their category scope', async ({ page }) =
   await search.fill('app')
   await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
   await expect(frame.locator('button.group[title]').first()).toBeVisible()
-  expect([...paths].sort()).toEqual([
-    '/catalog/mobile-app.json',
-    '/catalog/website.json',
-    // an English word under the English UI needs no lexicon shard
-    '/search/mobile-app.json',
-  ])
+  expect([...paths].sort()).toEqual(
+    // an English word under the English UI needs only the English shard
+    [
+      '/catalog/mobile-app.json',
+      '/catalog/website.json',
+      ...uiPaths('app'),
+      '/search/mobile-app.json',
+    ].sort(),
+  )
   await frame.locator('button.group[title]').first().click()
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
@@ -200,10 +210,14 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
           }),
         )
     })
-    // the code the page fetches from here on, all through the worker
+    // the code the page fetches from here on, all through the worker; a request started
+    // before the worker took control (the idle prefetch) may still finish later, past it
     const code = new Set<string>()
+    const controlled = new WeakSet<object>()
+    page.on('request', (request) => controlled.add(request))
     page.on('requestfinished', (request) => {
-      if (/\/assets\/[^/]+\.js$/.test(new URL(request.url()).pathname)) code.add(request.url())
+      if (controlled.has(request) && /\/assets\/[^/]+\.js$/.test(new URL(request.url()).pathname))
+        code.add(request.url())
     })
     await openCategory(page)
     await searchPosters(page)
@@ -237,9 +251,9 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
       .toBe(true)
     await stop()
     await expect(request.get(origin, { timeout: 5000 })).rejects.toThrow()
-    // the gallery has its own address: the reload reopens it on Poster
+    // the gallery has its own address: the reload reopens it on Poster, with the query
     await page.reload()
-    await expect(page).toHaveURL(/#\/templates\?category=poster/)
+    await expect(page).toHaveURL(/#\/templates\?q=%E6%B5%B7%E6%8A%A5&category=poster/)
     await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
     await searchPosters(page)
     await expect(gallery(page).getByTestId('template-count')).toHaveText(count!)
@@ -295,7 +309,9 @@ for (const kind of ['slides', 'design'] as const) {
     await expect(tile).toBeVisible()
     const searchPaths = [...paths].filter((path) => path.startsWith('/search/')).sort()
     expect(searchPaths).toEqual(
-      kind === 'slides' ? ['/search/presentation.json'] : [...hanPaths, '/search/poster.json'],
+      kind === 'slides'
+        ? [...uiPaths('annual report'), '/search/presentation.json'].sort()
+        : [...hanPaths, '/search/poster.json'],
     )
     if (kind === 'slides')
       expect([...paths].filter((path) => path.startsWith('/catalog/'))).toEqual([

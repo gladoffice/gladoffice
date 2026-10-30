@@ -206,7 +206,10 @@ test('Docs Font dialog font list previews only the rows near the viewport', asyn
 test('the template gallery keeps live renders near the viewport', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/')
-  await page.getByRole('button', { name: /See all/ }).click()
+  await page
+    .getByRole('link', { name: /See all/ })
+    .first()
+    .click()
   const gallery = page.locator('#template-gallery')
   await gallery.getByTestId('template-card').first().waitFor()
   const result = await scrollAndTime(gallery.locator('.template-gallery-body'), 20)
@@ -221,7 +224,10 @@ test('the template gallery keeps live renders near the viewport', async ({ page 
 
 test('scrolling templates keeps earlier fonts loaded', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: /See all/ }).click()
+  await page
+    .getByRole('link', { name: /See all/ })
+    .first()
+    .click()
   const gallery = page.locator('#template-gallery')
   const first = gallery.getByTestId('template-card').first().locator('[data-artboard-page]')
   await expect(first).toBeVisible()
