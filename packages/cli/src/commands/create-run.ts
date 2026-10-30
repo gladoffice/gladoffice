@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname, isAbsolute, resolve } from 'node:path'
 import { flagBool, flagString } from '../args'
-import { assertAllowed, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { applyOps, blankDeck, inlineLocalFiles, parseOps, saveDeck } from '../formats/pptx'
 import {
   auditDeckBytes,
@@ -61,7 +61,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   })
   if (type === 'docx') {
     const r = await createDocx(args, ctx)
-    writeOutput(output, r.bytes)
+    await writeChecked(output, r.bytes)
     return { summary: `created ${basename(output)}`, outputPath: output, detail: r.detail }
   }
   if (type === 'xlsx') {
@@ -76,7 +76,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     flagString(args, 'spec') !== undefined
       ? await createPptxFromSpec(args, ctx)
       : await createPptx(args, ctx)
-  writeOutput(output, result.bytes)
+  await writeChecked(output, result.bytes)
   const detail: Record<string, unknown> = { ...result.detail }
   // The deck is already on disk: an audit failure must not turn the
   // command into an error that hides outputPath.

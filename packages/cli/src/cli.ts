@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { withOpenScope } from './open-files'
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -172,7 +173,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       cwd: ctx.cwd,
     })
   try {
-    const run = await def.run(args, ctx)
+    const run = await withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run

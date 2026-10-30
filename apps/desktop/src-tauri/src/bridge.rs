@@ -23,7 +23,15 @@ pub const PAGE_ID: &str = "main";
 pub const MAX_QUEUED: usize = 64;
 
 /// What a socket client may send toward the page; the rest belongs to other hops.
-const FROM_CLIENT: [&str; 6] = ["hello", "list_tools", "call", "cancel", "bye", "pages"];
+const FROM_CLIENT: [&str; 7] = [
+    "hello",
+    "list_tools",
+    "call",
+    "cancel",
+    "bye",
+    "pages",
+    "open_check",
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Os {
@@ -283,6 +291,10 @@ fn refusal(kind: &str, id: Option<&Value>) -> Option<String> {
                 "reply": { "ok": false, "code": "stale", "message": "No GladOffice page is open." },
             }))
         }),
+        // another page has nothing open
+        "open_check" => id.filter(|id| id.is_string()).map(|id| {
+            reply(json!({ "type": "open_status", "id": id, "open": [] }))
+        }),
         _ => None,
     }
 }
@@ -411,6 +423,14 @@ impl Router {
                 // the page answered for its only page: the client learns its id
                 Some("welcome") => {
                     message.insert("pageId".into(), json!(PAGE_ID));
+                }
+                // the page names its tabs; the only page has this id
+                Some("open_status") => {
+                    if let Some(Value::Array(open)) = message.get_mut("open") {
+                        for tab in open.iter_mut().filter_map(Value::as_object_mut) {
+                            tab.insert("pageId".into(), json!(PAGE_ID));
+                        }
+                    }
                 }
                 Some("denied") | Some("bye") => state.bound = false,
                 _ => {}
@@ -660,6 +680,39 @@ mod tests {
         assert_eq!(
             b.take(),
             [json!({ "v": 1, "type": "result", "id": "c1", "reply": { "ok": true } })]
+        );
+    }
+
+    #[test]
+    fn the_router_passes_open_check_to_the_page_without_a_hello() {
+        let mut router = Router::default();
+        let a = client(&mut router, "s1");
+        router.take_outbox();
+        assert!(send(
+            &mut router,
+            "s1",
+            json!({ "v": 1, "type": "open_check", "id": "o1", "path": "/home/u/a.docx" })
+        ));
+        let mail = page_mail(&mut router);
+        assert_eq!(mail[0]["type"], "open_check");
+        assert_eq!(mail[0]["session"], "s1");
+        assert_eq!(mail[0]["path"], "/home/u/a.docx");
+        router.from_page(b"{\"v\":1,\"type\":\"open_status\",\"id\":\"o1\",\"session\":\"s1\",\"open\":[{\"pageId\":\"page\",\"tabId\":\"t1\",\"title\":\"a.docx\",\"dirty\":true}]}\n");
+        assert_eq!(
+            a.take(),
+            [
+                json!({ "v": 1, "type": "open_status", "id": "o1", "open": [{ "pageId": "main", "tabId": "t1", "title": "a.docx", "dirty": true }] })
+            ]
+        );
+        // another page id has nothing open
+        assert!(!send(
+            &mut router,
+            "s1",
+            json!({ "v": 1, "type": "open_check", "id": "o2", "pageId": "7", "path": "/a" })
+        ));
+        assert_eq!(
+            a.take(),
+            [json!({ "v": 1, "type": "open_status", "id": "o2", "open": [] })]
         );
     }
 

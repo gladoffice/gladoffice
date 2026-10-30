@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: Apache-2.0
+// The open-file rule (docs/spec/agent-connector.md, Open files) against a fake endpoint.
+import { readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { createContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { askOpen } from '../src/open-files'
+import { run } from './helpers'
+import { DOCX_BYTES, liveEnv, shortHome, startFakeApp, type FakeApp } from './live-helpers'
+
+let app: FakeApp | undefined
+afterEach(async () => {
+  await app?.close()
+  app = undefined
+})
+
+/** A text file in the fake app's home, and a text apply that rewrites it. */
+function notes(home: string): string {
+  const path = join(home, 'notes.md')
+  writeFileSync(path, 'one\n')
+  return path
+}
+async function applyText(path: string, env: NodeJS.ProcessEnv) {
+  const ops = join(env.GLADOFFICE_HOME!, 'ops.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'replaceText', find: 'one', replace: 'one two' }]))
+  return run(['text', 'apply', path, '--ops', ops, '--json'], { env })
+}
+const tab = (tabId: string, dirty = false) => ({ pageId: 'p1', tabId, title: 'notes.md', dirty })
+
+describe('open files', () => {
+  it('a write to a file open in the app is refused with file_open_in_app and writes nothing', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openTabs = (asked) => (asked === realpathSync(path) ? [tab('t1', true)] : [])
+    const r = await applyText(path, app.env)
+    expect(r.code).toBe(1)
+    expect(r.json()).toMatchObject({ status: 'error', error: 'file_open_in_app' })
+    expect(readFileSync(path, 'utf8')).toBe('one\n')
+    // an unrelated file is written
+    app.openTabs = () => []
+    expect((await applyText(path, app.env)).code).toBe(0)
+  })
+
+  it('the refusal names the endpoint, the page and the tab and the live tools to use', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openTabs = () => [tab('t1', true)]
+    const error = (await applyText(path, app.env)).json()
+    expect(error.detail).toEqual({
+      path: realpathSync(path),
+      app: 'desktop',
+      pid: process.pid,
+      pageId: 'p1',
+      tabId: 't1',
+      title: 'notes.md',
+      dirty: true,
+    })
+    expect(error.suggestion).toContain('live_connect')
+    expect(error.suggestion).toContain('live_tab_execute')
+    expect(error.suggestion).toContain('close the tab')
+  })
+
+  it('live save may write the path its own tab has open but not one another tab has open', async () => {
+    app = await startFakeApp()
+    const out = join(app.env.GLADOFFICE_HOME!, 'Report.docx')
+    app.openTabs = () => [tab('t1')]
+    const own = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
+    expect(own.code, own.stdout).toBe(0)
+    expect(readFileSync(out)).toEqual(DOCX_BYTES)
+    expect(app.calls.find((c) => c.tool === 'document_mark_saved')!.input).toMatchObject({
+      path: realpathSync(out),
+    })
+    app.openTabs = () => [tab('t1'), tab('t9')]
+    const other = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
+    expect(other.code).toBe(1)
+    expect(other.json()).toMatchObject({ error: 'file_open_in_app', detail: { tabId: 't9' } })
+  })
+
+  it('live open and live save give the tab its real path', async () => {
+    app = await startFakeApp()
+    const file = join(app.env.GLADOFFICE_HOME!, 'Notes.md')
+    writeFileSync(file, '# Notes\n')
+    expect((await run(['live', 'open', file, '--json'], { env: app.env })).code).toBe(0)
+    expect(app.calls[0]!.input.path).toBe(realpathSync(file))
+  })
+
+  it('a read of a file open with unsaved changes warns open_in_app_unsaved', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openTabs = () => [tab('t1', true)]
+    const r = await run(['text', 'read', path, '--json'], { env: app.env })
+    expect(r.code).toBe(0)
+    expect(r.json().warnings).toEqual([expect.objectContaining({ code: 'open_in_app_unsaved' })])
+    // a clean tab: the disk copy is what the user sees
+    app.openTabs = () => [tab('t1')]
+    const clean = await run(['text', 'read', path, '--json'], { env: app.env })
+    expect(clean.json().warnings).toBeUndefined()
+  })
+
+  it('with no endpoint running the writer asks nothing', async () => {
+    const env = liveEnv(shortHome())
+    const path = notes(env.GLADOFFICE_HOME!)
+    const started = Date.now()
+    expect((await applyText(path, env)).code).toBe(0)
+    expect(Date.now() - started).toBeLessThan(5000)
+    expect(await askOpen(env, path)).toEqual({ open: [], unanswered: [] })
+  })
+
+  it('an endpoint that does not answer in time counts as closed with a warning', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openTabs = () => undefined
+    const r = await applyText(path, app.env)
+    expect(r.code).toBe(0)
+    expect(readFileSync(path, 'utf8')).toContain('two')
+    expect(r.json().warnings).toContainEqual(
+      expect.objectContaining({ code: 'open_check_unanswered' }),
+    )
+  })
+
+  it('paths are compared by their real path, ignoring case on Windows and macOS', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    if (process.platform !== 'win32') {
+      const link = join(app.env.GLADOFFICE_HOME!, 'link.md')
+      symlinkSync(path, link)
+      await applyText(link, app.env)
+      // the endpoint is asked about the file the link points to
+      expect(app.openChecks).toContain(realpathSync(path))
+      expect(app.openChecks).not.toContain(link)
+    }
+  })
+
+  it('an MCP apply on a file open in the app answers file_open_in_app with the live tools to call', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openTabs = () => [tab('t1', true)]
+    const ctx = createContext({ cwd: app.env.GLADOFFICE_HOME!, env: app.env, log: () => {} })
+    const server = await createMcpServer(ctx)
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+    await server.connect(serverSide)
+    const client = new Client({ name: 'claude-code', version: '9' })
+    await client.connect(clientSide)
+    try {
+      const r = await client.callTool({
+        name: 'text_apply',
+        arguments: { file: path, ops: [{ op: 'replaceText', find: 'one', replace: 'one two' }] },
+      })
+      expect(r.isError).toBe(true)
+      const text = (r.content as any)[0].text as string
+      expect(text).toContain('file_open_in_app')
+      expect(text).toContain('live_connect')
+      expect(readFileSync(path, 'utf8')).toBe('one\n')
+    } finally {
+      await client.close()
+    }
+  })
+})

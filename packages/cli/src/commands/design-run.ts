@@ -23,7 +23,7 @@ import { templateQuery } from '../../../artboard/src/agent/templates'
 import { critiqueDesign, estimateLayouter } from '../../../artboard/src/agent/critic'
 import { overlayPng } from '../formats/design-overlay'
 import { outputDirectory } from '../formats/render'
-import { assertAllowed, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -122,7 +122,7 @@ function outline(pages: PageSummary[]): string[] {
   return lines
 }
 
-function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const ops = parseOpsArray(text, source)
@@ -169,7 +169,7 @@ function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  writeOutput(output, serializeDesign(result.doc))
+  await writeChecked(output, serializeDesign(result.doc))
   return {
     summary: `applied ${ops.length} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
     outputPath: output,
@@ -177,7 +177,7 @@ function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
   }
 }
 
-function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   let doc: ArtboardDocument
   try {
@@ -223,12 +223,13 @@ function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
       only !== undefined
         ? [only]
         : [...new Set(issues.map((i) => i.page))].sort((a, b) => a - b).slice(0, 4)
-    const files = pages.map((page) => {
+    const files: { page: number; path: string }[] = []
+    for (const page of pages) {
       // each file checked itself: a link already at that name may point out of the roots
       const target = assertAllowed(join(out, `${stem}-check-p${page}.png`), ctx.env, 'write')
-      writeOutput(target, overlayPng(doc, page, issues))
-      return { page, path: target }
-    })
+      await writeChecked(target, overlayPng(doc, page, issues))
+      files.push({ page, path: target })
+    }
     result.detail = { ...result.detail, files }
     result.outputPath = out
   }
@@ -238,7 +239,7 @@ function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
 const CRITIC_NOTE =
   'Layout findings measure text with per-script estimates (the app measures with the real fonts and the pixels behind text); mark numbers the --overlay boxes, box is [x, y, w, h] in page px.'
 
-function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const template = flagString(args, 'template')
   const blank = flagString(args, 'blank')
   if ((template === undefined) === (blank === undefined)) {
@@ -281,7 +282,7 @@ function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
   } else {
     doc = blankDesign(blank!, name, kind as ArtboardDocument['kind'] | undefined)
   }
-  writeOutput(output, serializeDesign(doc))
+  await writeChecked(output, serializeDesign(doc))
   const s = describeDesign(doc)
   return {
     summary: `created ${basename(output)} (${s.width}x${s.height}, ${s.pageCount} page(s), ${s.elementCount} element(s))`,
@@ -313,7 +314,7 @@ function templateFlag(args: ParsedArgs, ctx: CommandContext) {
 }
 
 /** write the changed design in place or to --out */
-function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: CommandContext) {
+async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: CommandContext) {
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -321,7 +322,7 @@ function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: Comman
     fresh: out !== undefined,
   })
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
-  writeOutput(output, serializeDesign(doc))
+  await writeChecked(output, serializeDesign(doc))
   return { output, errors: errors.length }
 }
 
@@ -364,11 +365,11 @@ async function search(
   }
 }
 
-function applyTemplate(
+async function applyTemplate(
   file: string | undefined,
   args: ParsedArgs,
   ctx: CommandContext,
-): CommandResult {
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const template = templateFlag(args, ctx)
   if (!template)
@@ -376,7 +377,7 @@ function applyTemplate(
       reason: 'missing_argument',
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
-  const { output, errors } = save(path, result.doc, args, ctx)
+  const { output, errors } = await save(path, result.doc, args, ctx)
   return {
     summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}`,
     outputPath: output,
@@ -384,7 +385,7 @@ function applyTemplate(
   }
 }
 
-function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx, 'content')
   let input: unknown
@@ -399,7 +400,7 @@ function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
-  const { output, errors } = save(path, result.doc, args, ctx)
+  const { output, errors } = await save(path, result.doc, args, ctx)
   return {
     summary: `wrote ${String(result.detail.slides)} slide(s) to ${basename(output)}`,
     outputPath: output,

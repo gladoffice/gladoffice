@@ -11,6 +11,7 @@ import {
   message,
   type BridgeMessage,
   type Json,
+  type OpenTab,
   type Reply,
   type ToolInfo,
 } from '@gladoffice/bridge-protocol'
@@ -126,6 +127,10 @@ export interface FakeApp {
   answer: (call: FakeCall) => Reply | Promise<Reply>
   /** How many list_tools to deny as a loading page does (control-unavailable). */
   loading: number
+  /** The paths `open_check` asked about. */
+  openChecks: string[]
+  /** The tabs that have `path` open; undefined leaves the check unanswered. */
+  openTabs: (path: string) => OpenTab[] | undefined
   /** Sends bye to every connected client (the tab was closed). */
   closeTab(): void
   close(): Promise<void>
@@ -188,6 +193,8 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
     calls: [],
     answer: defaultAnswer,
     loading: 0,
+    openChecks: [],
+    openTabs: () => [],
     closeTab() {
       for (const socket of sockets)
         socket.write(encodeLine(message({ type: 'bye', reason: 'page-closed' })))
@@ -247,6 +254,12 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
             }),
           )
           break
+        case 'open_check': {
+          app.openChecks.push(msg.path)
+          const open = app.openTabs(msg.path)
+          if (open) send(message({ type: 'open_status', id: msg.id, open }))
+          break
+        }
         case 'call': {
           const call = { tool: msg.tool, input: msg.input }
           app.calls.push(call)

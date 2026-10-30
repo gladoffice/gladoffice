@@ -9,11 +9,13 @@ import { MAX_FILE_BYTES, type Json, type Reply } from '@gladoffice/bridge-protoc
 import {
   extension,
   readInput,
+  realizedPath,
   resolveInput,
   resolveOutput,
-  writeOutput,
+  writeChecked,
   type PathContext,
 } from '../fs'
+import type { OwnTab } from '../open-files'
 import { CliError, EXIT } from '../result'
 import { LiveConnection, liveDirectory } from './client'
 import { listEndpoints } from '@gladoffice/bridge-protocol/node'
@@ -131,6 +133,8 @@ export async function openPath(
     {
       name: basename(abs),
       bytesBase64: Buffer.from(bytes).toString('base64'),
+      // the tab keeps the real path to answer open_check (docs/spec/agent-connector.md)
+      path: realizedPath(abs),
       ...(input.activate !== undefined ? { activate: input.activate } : {}),
     },
     signal,
@@ -153,7 +157,12 @@ async function pinTab(session: LiveSession, tabId: string | undefined, signal?: 
  * Writes a delivered file to `path`. The extension must be the delivered file's, so a
  * docx never lands in report.odt (another format is `format`).
  */
-function writeDelivered(file: DeliveredFile, path: string, ctx: PathContext): string {
+async function writeDelivered(
+  file: DeliveredFile,
+  path: string,
+  ctx: PathContext,
+  own?: OwnTab,
+): Promise<string> {
   const abs = resolveOutput(path, ctx)
   const want = extension(file.name)
   if (want && extension(abs) !== want)
@@ -166,7 +175,10 @@ function writeDelivered(file: DeliveredFile, path: string, ctx: PathContext): st
         suggestion: "change the path, or pass format for another of the tab's formats",
       },
     )
-  writeOutput(abs, Buffer.from(file.base64, 'base64'))
+  await writeChecked(abs, Buffer.from(file.base64, 'base64'), {
+    env: ctx.env,
+    ...(own ? { own } : {}),
+  })
   return abs
 }
 
@@ -195,7 +207,12 @@ export async function saveToPath(
     signal,
   )
   const file = delivered.file as unknown as DeliveredFile
-  const path = writeDelivered(file, input.path, ctx)
+  // the tab being saved may write the path it has open itself
+  const own: OwnTab | undefined =
+    session.pageId !== undefined
+      ? { pid: session.app.pid as number, pageId: session.pageId, tabId }
+      : undefined
+  const path = await writeDelivered(file, input.path, ctx, own)
   const result: JsonObject = { tabId, path, ...fileFacts(file) }
   const notices = (delivered.notices as string[] | undefined) ?? []
   if (notices.length) result.notices = notices
@@ -205,7 +222,7 @@ export async function saveToPath(
   }
   const marked = await session.call(
     'document_mark_saved',
-    { tabId, name: basename(path), revision: delivered.revision },
+    { tabId, name: basename(path), revision: delivered.revision, path: realizedPath(path) },
     signal,
   )
   if (marked.ok) Object.assign(result, { marked: true, ...(marked.value as JsonObject) })
@@ -236,5 +253,5 @@ export async function exportToPath(
     signal,
   )
   const file = delivered.file as unknown as DeliveredFile
-  return { path: writeDelivered(file, input.path, ctx), ...fileFacts(file) }
+  return { path: await writeDelivered(file, input.path, ctx), ...fileFacts(file) }
 }

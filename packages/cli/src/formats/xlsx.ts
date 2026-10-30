@@ -42,7 +42,7 @@ import {
   type StylesheetFormats,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
 import { readFile } from 'node:fs/promises'
-import { writeOutput } from '../fs'
+import { writeChecked } from '../fs'
 import { cellKey, changedFormulas, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
@@ -1255,7 +1255,7 @@ export async function writeWorkbook(
       { reason: 'op_rejected' },
     )
   }
-  writeOutput(outputPath, first.buffer)
+  await writeChecked(outputPath, first.buffer)
   const base = {
     cells: edits.length,
     formulas: edits.filter((e) => e.cell.formula).length,
@@ -1297,7 +1297,7 @@ export async function writeWorkbook(
         cells: sheet.cells.filter((c) => !kept.has(cellKey({ sheetName: sheet.sheetName, ...c }))),
       }))
       .filter((sheet) => sheet.cells.length)
-    if (values.length) writeOutput(outputPath, (await save(values)).buffer)
+    if (values.length) await writeChecked(outputPath, (await save(values)).buffer)
     const a1 = (cells: readonly SheetCell[]) =>
       cells
         .filter((c) => stale.has(cellKey(c)))

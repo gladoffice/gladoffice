@@ -35,6 +35,7 @@ export type ErrorReason =
   | 'conversion_failed'
   | 'live_unavailable'
   | 'live_refused'
+  | 'file_open_in_app'
   | 'invalid_usage'
   | 'setup_failed'
 

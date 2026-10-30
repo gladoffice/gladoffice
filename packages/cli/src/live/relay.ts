@@ -42,6 +42,7 @@ const FROM_CLIENT: ReadonlySet<MessageType> = new Set([
   'cancel',
   'bye',
   'pages',
+  'open_check',
 ])
 
 interface RelayOptions {

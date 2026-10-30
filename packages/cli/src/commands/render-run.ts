@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
-import { assertAllowed, resolveInput, writeOutput } from '../fs'
+import { assertAllowed, resolveInput, writeChecked } from '../fs'
 import { contactSheet } from '../formats/png'
 import { outputDirectory, parseScale, RENDERABLE, renderToPngs } from '../formats/render'
 import { DESIGN_RENDERABLE, renderDesignToPngs } from '../formats/design-render'
@@ -31,7 +31,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   let bands: { top: number; left: number } | undefined
   if (flagBool(args, 'rulers'))
     for (const f of files) {
-      const ruled = addRulers(
+      const ruled = await addRulers(
         assertAllowed(f.path, ctx.env, 'write'),
         scale,
         flagBool(args, 'ruler-grid'),
@@ -56,7 +56,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       positive(flagString(args, 'tile'), DEFAULT_TILE_PX, 'tile'),
     )
     const out = assertAllowed(join(outDir, `${stem}-grid.png`), ctx.env, 'write')
-    writeOutput(out, sheet.png)
+    await writeChecked(out, sheet.png)
     detail.grid = {
       path: out,
       width: sheet.width,
@@ -75,7 +75,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 }
 
 /** The PNG at `path` again with rulers in points (`scale` px a point; Render, Rulers). */
-function addRulers(path: string, scale: number, grid: boolean) {
+async function addRulers(path: string, scale: number, grid: boolean) {
   const png = PNG.sync.read(readFileSync(path))
   const ruled = withRulers(png, {
     pageWidth: png.width / scale,
@@ -84,7 +84,7 @@ function addRulers(path: string, scale: number, grid: boolean) {
   })
   const out = new PNG({ width: ruled.width, height: ruled.height })
   out.data = Buffer.from(ruled.data.buffer, ruled.data.byteOffset, ruled.data.byteLength)
-  writeOutput(path, PNG.sync.write(out))
+  await writeChecked(path, PNG.sync.write(out))
   return ruled
 }
 

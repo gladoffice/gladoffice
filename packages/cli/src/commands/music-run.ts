@@ -26,7 +26,7 @@ import {
   type MusicDoc,
   type VoiceNo,
 } from '../../../music-core/src/index'
-import { readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -132,7 +132,7 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
   return { summary: `${head}\n${text}` }
 }
 
-function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const ops = parseOpsArray(text, source)
@@ -165,7 +165,7 @@ function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  writeOutput(output, serialize(result.doc))
+  await writeChecked(output, serialize(result.doc))
   return {
     summary: `applied ${ops.length} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
@@ -194,7 +194,7 @@ function check(file: string | undefined, ctx: CommandContext): CommandResult {
 /** the starter's options, which a song from ABC notation does not take */
 const STARTER_FLAGS = ['key', 'bpm', 'meter', 'chords', 'style'] as const
 
-function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const abc = flagString(args, 'abc')
   if (abc !== undefined) return createFromAbc(abc, args, ctx)
   const bpmRaw = flagString(args, 'bpm')
@@ -211,7 +211,7 @@ function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  writeOutput(output, serialize(doc))
+  await writeChecked(output, serialize(doc))
   const s = musicSummary(doc)
   return {
     summary: `created ${basename(output)} (${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.bars} bar(s), ${s.tracks} track(s))`,
@@ -224,7 +224,7 @@ function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
 }
 
 /** `music create --abc`: the first tune of an ABC file as a new song (music.md, ABC). */
-function createFromAbc(abc: string, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function createFromAbc(abc: string, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const mixed = STARTER_FLAGS.filter((name) => flagString(args, name) !== undefined)
   if (mixed.length)
     throw new CliError(
@@ -252,7 +252,7 @@ function createFromAbc(abc: string, args: ParsedArgs, ctx: CommandContext): Comm
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  writeOutput(output, serialize(doc))
+  await writeChecked(output, serialize(doc))
   if (report.length)
     ctx.warn({
       code: 'music_deviations',
@@ -306,7 +306,7 @@ async function render(
     const result = await renderScoreFile(doc, format, {
       accompaniment: !flagBool(args, 'no-accompaniment'),
     })
-    writeOutput(output, result.bytes)
+    await writeChecked(output, result.bytes)
     return {
       summary: `rendered the score of ${basename(path)} → ${basename(output)}${result.detail.pages ? ` (${String(result.detail.pages)} pages)` : ''}`,
       outputPath: output,
@@ -330,7 +330,7 @@ async function render(
     ...(start !== undefined ? { start } : {}),
     ...(end !== undefined ? { end } : {}),
   })
-  writeOutput(output, result.bytes)
+  await writeChecked(output, result.bytes)
   if (result.detail.silent)
     ctx.warn({
       code: 'silent_render',
@@ -492,7 +492,7 @@ async function open(
     fresh: true,
   })
   const { text, doc } = await libraryPiece(ctx.env, id)
-  writeOutput(output, text)
+  await writeChecked(output, text)
   const s = musicSummary(doc)
   return {
     summary: `copied the library piece ${id} to ${basename(output)} ("${s.title}", ${s.bpm} BPM, ${s.key}, ${s.bars} bar(s))`,

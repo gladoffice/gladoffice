@@ -24,6 +24,7 @@ import {
   sep,
 } from 'node:path'
 import { assertPackageWithinLimits } from './limits'
+import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 
 const MISSING: ErrorHints = { reason: 'missing_argument' }
@@ -98,6 +99,7 @@ export function resolveInput(path: string | undefined, ctx: PathContext): string
   if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
   if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
   assertPackageWithinLimits(abs, extension(abs))
+  noteInput(realizedPath(abs))
   return abs
 }
 
@@ -106,10 +108,25 @@ const RETRYABLE_RENAME = new Set(['EPERM', 'EACCES', 'EBUSY'])
 const RENAME_RETRIES = 4
 
 /**
+ * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
+ * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), except for the tab
+ * `own` that is being saved; then `writeOutput` writes it.
+ */
+export async function writeChecked(
+  abs: string,
+  bytes: Uint8Array | string,
+  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
+): Promise<void> {
+  await assertNotOpen(realizedPath(abs), options)
+  writeOutput(abs, bytes)
+}
+
+/**
  * Same-directory temp file + rename: an interrupted `apply` leaves the old
- * file or the new one, never a truncated one. The only writer of CLI outputs:
- * the target's mode is kept and a locked target is retried with backoff.
- * If replacement still fails, the original stays intact.
+ * file or the new one, never a truncated one. The target's mode is kept and a
+ * locked target is retried with backoff. If replacement still fails, the
+ * original stays intact. Documents go through `writeChecked`; this writes the
+ * CLI's own files (agent configurations) directly.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
   const tmp = join(dirname(abs), `.${basename(abs)}.${randomBytes(6).toString('hex')}.tmp`)

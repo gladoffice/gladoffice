@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { mkdirSync } from 'node:fs'
 import { basename, extname, isAbsolute, join, resolve } from 'node:path'
-import { assertAllowed, readInput, writeOutput, type PathContext } from '../fs'
+import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { CliError, EXIT } from '../result'
 import { rasterizePdf } from './slide-spec'
 
@@ -68,13 +68,15 @@ export async function renderToPngs(
   const pages = await rasterizePdf(readInput(path), opts.scale, opts.only, opts.range)
   mkdirSync(opts.outDir, { recursive: true })
   const stem = basename(path, extname(path))
-  return pages.map((p) => {
+  const written = []
+  for (const p of pages) {
     const out = assertAllowed(
       join(opts.outDir, `${stem}-${String(p.index + 1).padStart(2, '0')}.png`),
       ctx.env,
       'write',
     )
-    writeOutput(out, p.png)
-    return { page: p.index, path: out, width: p.width, height: p.height }
-  })
+    await writeChecked(out, p.png)
+    written.push({ page: p.index, path: out, width: p.width, height: p.height })
+  }
+  return written
 }

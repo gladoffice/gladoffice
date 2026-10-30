@@ -200,6 +200,30 @@ describe('gladoffice bridge-host', () => {
     expect(relay.received.some((m) => m.type === 'page_ready' || m.type === 'chunk')).toBe(false)
   })
 
+  it('bridge host and the desktop endpoint accept open_check from socket clients', async () => {
+    const relay = await startRelay()
+    const client = await connectClient(relay)
+    // no hello: an open check never asks the user
+    client.send(message({ type: 'open_check', id: 'o1', path: '/home/u/a.docx' }))
+    const check = await until(() => relay.received.find((m) => m.type === 'open_check'))
+    expect(check).toMatchObject({ type: 'open_check', id: 'o1', path: '/home/u/a.docx' })
+    relay.send(
+      message({
+        type: 'open_status',
+        id: 'o1',
+        open: [{ pageId: '7', tabId: 't1', title: 'a.docx', dirty: false }],
+        session: check.session!,
+      }),
+    )
+    const status = await until(() => client.lines.find((m) => m.type === 'open_status'))
+    expect(status).toEqual({
+      v: 1,
+      type: 'open_status',
+      id: 'o1',
+      open: [{ pageId: '7', tabId: 't1', title: 'a.docx', dirty: false }],
+    })
+  })
+
   it('bridge host publishes its endpoint and removes it when stdin closes', async () => {
     const relay = await startRelay(['/path/to/com.gladoffice.bridge.json', FIREFOX_EXTENSION_ID])
     const [endpoint] = await listEndpoints(relay.dir)

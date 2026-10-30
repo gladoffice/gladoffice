@@ -8,7 +8,7 @@
  */
 import { mkdirSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { assertAllowed, readInput, writeOutput, type PathContext } from '../fs'
+import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { designPageScript } from '../resources'
 import { CliError, EXIT } from '../result'
 import { parseDesign } from './design'
@@ -90,7 +90,7 @@ export async function renderDesignToPngs(
         ctx.env,
         'write',
       )
-      writeOutput(out, png)
+      await writeChecked(out, png)
       files.push({
         page: index,
         path: out,

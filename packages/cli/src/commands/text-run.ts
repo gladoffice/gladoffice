@@ -2,7 +2,7 @@
 import { basename } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { applyTextOps, decodeText, encodeText } from '../formats/text'
-import { readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -89,7 +89,7 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
   }
 }
 
-function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   const text = decodeText(readInput(path), path)
   const { text: opsText, source } = readOpsInput(args, ctx)
@@ -117,7 +117,7 @@ function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  writeOutput(output, encodeText(result.file))
+  await writeChecked(output, encodeText(result.file))
   return {
     summary: `applied ${ops.length} op(s) to ${basename(output)} (${result.file.lines.length} lines)`,
     outputPath: output,

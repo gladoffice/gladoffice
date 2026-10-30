@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The open-file rule (docs/spec/agent-connector.md, Open files): before the CLI writes a
+ * path it asks every running GladOffice endpoint whether a tab has that file open, and
+ * refuses the write when one does; a read of a file open with unsaved changes warns.
+ * No endpoint running, no question.
+ */
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { createConnection } from 'node:net'
+import {
+  createLineDecoder,
+  encodeLine,
+  message,
+  type OpenCheckMessage,
+  type OpenTab,
+} from '@gladoffice/bridge-protocol'
+import { listEndpoints, type Endpoint } from '@gladoffice/bridge-protocol/node'
+import { liveDirectory } from './live/client'
+import { CliError, EXIT, type Warning } from './result'
+
+/** How long an endpoint may take to answer `open_check`. */
+export const OPEN_CHECK_TIMEOUT_MS = 1000
+
+/** A tab of a running endpoint that has the path open. */
+export interface OpenHit extends OpenTab {
+  /** The endpoint's kind (`web` or `desktop`), for `live_connect`'s `app`. */
+  app: Endpoint['kind']
+  pid: number
+}
+
+export interface OpenAnswer {
+  open: OpenHit[]
+  /** Endpoints that did not answer in time; they count as not having the file open. */
+  unanswered: Endpoint[]
+}
+
+/** The tab `live save` writes for: it may write the path it has open itself. */
+export interface OwnTab {
+  pid: number
+  pageId: string
+  tabId: string
+}
+
+/** What one command run gives the open-file checks (set by `runCli`). */
+interface OpenScope {
+  env: NodeJS.ProcessEnv
+  warn(warning: Warning): void
+  /** The real paths the command read (`resolveInput`), checked for unsaved changes after it ran. */
+  inputs: Set<string>
+}
+
+const scope = new AsyncLocalStorage<OpenScope>()
+
+/** Run one command with its environment and warnings for the open-file checks. */
+export function withOpenScope<T>(
+  env: NodeJS.ProcessEnv,
+  warn: (warning: Warning) => void,
+  run: () => Promise<T>,
+): Promise<T> {
+  const current: OpenScope = { env, warn, inputs: new Set() }
+  return scope.run(current, async () => {
+    const result = await run()
+    await warnUnsavedInputs(current)
+    return result
+  })
+}
+
+/** `resolveInput` read this real path. */
+export function noteInput(real: string): void {
+  scope.getStore()?.inputs.add(real)
+}
+
+/** Ask one endpoint; undefined when it did not answer in time. */
+function askEndpoint(endpoint: Endpoint, path: string, ms: number): Promise<OpenTab[] | undefined> {
+  return new Promise((resolve) => {
+    const socket = createConnection(endpoint.address)
+    const id = 'open-check'
+    let settled = false
+    const done = (open: OpenTab[] | undefined) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      socket.destroy()
+      resolve(open)
+    }
+    const timer = setTimeout(() => done(undefined), ms)
+    const decoder = createLineDecoder((result) => {
+      if (result.ok && result.message.type === 'open_status' && result.message.id === id)
+        done(result.message.open)
+    })
+    socket.on('connect', () =>
+      socket.write(encodeLine(message<OpenCheckMessage>({ type: 'open_check', id, path }))),
+    )
+    socket.on('data', (data: Buffer) => decoder.push(data))
+    // a refused connection is a stale endpoint: it has nothing open
+    socket.on('error', () => done([]))
+    socket.on('close', () => done(undefined))
+  })
+}
+
+/** Which tabs of the running endpoints have this real path open. */
+export async function askOpen(
+  env: NodeJS.ProcessEnv,
+  path: string,
+  ms = OPEN_CHECK_TIMEOUT_MS,
+): Promise<OpenAnswer> {
+  const endpoints = await listEndpoints(liveDirectory(env)).catch(() => [] as Endpoint[])
+  const answers = await Promise.all(endpoints.map((e) => askEndpoint(e, path, ms)))
+  const answer: OpenAnswer = { open: [], unanswered: [] }
+  answers.forEach((open, i) => {
+    const endpoint = endpoints[i]!
+    if (!open) answer.unanswered.push(endpoint)
+    else
+      for (const tab of open) answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
+  })
+  return answer
+}
+
+const unansweredWarning = (endpoint: Endpoint): Warning => ({
+  code: 'open_check_unanswered',
+  message: `${endpoint.label} (${endpoint.kind} ${endpoint.pid}) did not say in time whether it has the file open`,
+  suggestion: 'if the file is open in GladOffice, edit it there with the live tools',
+})
+
+/**
+ * Refuse to write a real path a GladOffice tab has open (`file_open_in_app`), except
+ * the tab `own` that is being saved. Called by the CLI's only writer.
+ */
+export async function assertNotOpen(
+  real: string,
+  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
+): Promise<void> {
+  const { own } = options
+  const current = scope.getStore()
+  const answer = await askOpen(options.env ?? current?.env ?? process.env, real)
+  for (const endpoint of answer.unanswered) current?.warn(unansweredWarning(endpoint))
+  const hit = answer.open.find(
+    (tab) =>
+      !own || tab.pid !== own.pid || tab.pageId !== own.pageId || tab.tabId !== own.tabId,
+  )
+  if (!hit) return
+  throw new CliError(
+    EXIT.usage,
+    `${real} is open in GladOffice (${hit.title}${hit.dirty ? ', with unsaved changes' : ''}); nothing was written`,
+    {
+      path: real,
+      app: hit.app,
+      pid: hit.pid,
+      pageId: hit.pageId,
+      tabId: hit.tabId,
+      title: hit.title,
+      dirty: hit.dirty,
+    },
+    {
+      reason: 'file_open_in_app',
+      suggestion: `edit the open document instead: live_connect with app "${hit.app}" and pageId "${hit.pageId}", then live_tab_inspect and live_tab_execute on tab "${hit.tabId}" (command line: gladoffice live inspect ${hit.tabId}, gladoffice live run), or ask the user to close the tab and try again`,
+    },
+  )
+}
+
+async function warnUnsavedInputs(current: OpenScope): Promise<void> {
+  for (const real of current.inputs) {
+    const answer = await askOpen(current.env, real)
+    for (const endpoint of answer.unanswered) current.warn(unansweredWarning(endpoint))
+    const dirty = answer.open.find((tab) => tab.dirty)
+    if (dirty)
+      current.warn({
+        code: 'open_in_app_unsaved',
+        message: `${real} is open in GladOffice with unsaved changes (${dirty.title}); this read the older copy on disk`,
+        suggestion: `read the open document with live_tab_inspect on tab "${dirty.tabId}" (live_connect with app "${dirty.app}" and pageId "${dirty.pageId}")`,
+      })
+  }
+}

@@ -22,7 +22,7 @@ import {
 import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { listSections } from '../formats/docx-sections'
-import { readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
@@ -197,7 +197,7 @@ async function apply(
       // in-place edits overwrite by design; --out onto another existing file needs --force
       fresh: flagString(args, 'out') !== undefined,
     })
-    writeOutput(output, await saveDocument(doc))
+    await writeChecked(output, await saveDocument(doc))
     return batchResult(
       {
         summary: `applied ${results.length} of ${ops.length} ops to ${basename(output)}`,

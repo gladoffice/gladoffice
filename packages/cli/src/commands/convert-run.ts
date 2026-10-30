@@ -30,7 +30,7 @@ import {
   serialize,
   type InterchangeNote,
 } from '../../../music-core/src/index'
-import { extension, readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { describeRoutes, ROUTES } from './convert'
@@ -68,7 +68,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     fresh: true,
   })
   const result = await produce(input, from, to, output, args, ctx)
-  if (result.bytes) writeOutput(output, result.bytes)
+  if (result.bytes) await writeChecked(output, result.bytes)
   return {
     summary: `converted ${basename(input)} → ${basename(output)}`,
     outputPath: output,

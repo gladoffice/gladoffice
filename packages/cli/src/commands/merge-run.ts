@@ -24,7 +24,7 @@ import {
 } from '../formats/pptx'
 import { readSheet, workbookSummary, writeWorkbook } from '../formats/xlsx'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
-import { extension, readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { readOpsStream } from '../ops-input'
 import type { OpenedPptx } from '@gladoffice/pptx-engine'
 import type { CommandContext, CommandDef } from '../registry'
@@ -349,7 +349,7 @@ async function mergeDocx(path: string, values: Values, output: string): Promise<
     if (ops.length) await applyDocOps(doc, ops, { mode: 'best_effort' })
     const after = ops.length ? scanDocx(doc).texts : texts
     const bytes = ops.length ? await saveDocument(doc) : source
-    return { found, before: texts, after, write: async () => writeOutput(output, bytes) }
+    return { found, before: texts, after, write: async () => await writeChecked(output, bytes) }
   } finally {
     closeDocument(doc)
   }
@@ -407,7 +407,7 @@ async function mergePptx(path: string, values: Values, output: string): Promise<
   }
   const after = changed ? scanDeck(opened).texts : texts
   const bytes = changed ? await saveDeck(opened) : source
-  return { found, before: texts, after, write: async () => writeOutput(output, bytes) }
+  return { found, before: texts, after, write: async () => await writeChecked(output, bytes) }
 }
 
 /**
@@ -460,7 +460,7 @@ async function mergeXlsx(
     found,
     before,
     write: async () => {
-      if (!ops.length) return writeOutput(output, readInput(path))
+      if (!ops.length) return await writeChecked(output, readInput(path))
       const source = readFileSync(path)
       const r = await runWorkbookDsl(source, ops, undefined, ctx, { sourcePath: path })
       await writeWorkbook(source, r.edits, output, {
