@@ -15,6 +15,7 @@ Key facts:
 - [Privacy](https://gladoffice.com/privacy): what is and is not collected (no analytics, no tracking, no accounts, no cookies sent to a server)
 - [About (Simplified Chinese)](https://gladoffice.com/zh/about), [Privacy (Simplified Chinese)](https://gladoffice.com/zh/privacy)
 - [About (Traditional Chinese)](https://gladoffice.com/zh-TW/about), [Privacy (Traditional Chinese)](https://gladoffice.com/zh-TW/privacy)
+- [GladOffice connector](https://gladoffice.com/connector): how to install the small local program (MCP server and browser bridge) through which AI tools on the user's computer work with GladOffice (`npx gladoffice setup`)
 - [The app](https://gladoffice.com/): one address for every interface language
 
 ## Formats

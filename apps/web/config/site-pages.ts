@@ -37,7 +37,18 @@ const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
   ko: shellKo,
 }
 
-export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses']
+/** every page the build writes */
+export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses', 'connector']
+/** the pages the top bar links; the connector page is linked from the popup and About */
+export const NAV_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses']
+const RELEASE_ASSETS = 'https://github.com/gladoffice/gladoffice/releases/latest/download'
+/** the connector page's commands (docs/spec/site-pages.md#connector-page); never translated */
+export const CONNECTOR_COMMANDS = {
+  macLinux: `curl -fsSL ${RELEASE_ASSETS}/install.sh | bash`,
+  windows: `irm ${RELEASE_ASSETS}/install.ps1 | iex`,
+  npm: 'npx gladoffice setup',
+  remove: 'npx gladoffice setup --remove',
+} as const
 /** the day the privacy text last changed; update it with the text, never per build */
 export const PRIVACY_UPDATED = '2026-10-26'
 export const CONTACT = 'contact@gladoffice.com'
@@ -102,7 +113,7 @@ const fileHref = (href: string) => ` data-file-href="${escape(href)}"`
 const link = (href: string, text: string) => {
   const attrs = /^(https:|mailto:)/.test(href)
     ? ' target="_blank" rel="noopener noreferrer"'
-    : /(?:about|privacy|licenses)$/.test(href)
+    : /(?:about|privacy|licenses|connector)$/.test(href)
       ? fileHref(`${href}.html`)
       : ''
   return `<a href="${escape(href)}"${attrs}>${escape(text)}</a>`
@@ -233,7 +244,7 @@ function topbar(
       aboutHref: `${home}#/about`,
       aboutFileHref: `${root}index.html#/about`,
       siteLinks: [
-        ...SITE_PAGES.map((target) => {
+        ...NAV_PAGES.map((target) => {
           const path = sitePagePath(target, lang, langs)
           return {
             label:
@@ -288,6 +299,8 @@ function renderPage(
   const p = (body: string, className = '') =>
     `<p${className ? ` class="${className}"` : ''}>${body}</p>`
   const h2 = (key: SiteKey) => `<h2>${text(key)}</h2>`
+  const command = (code: string) =>
+    `<div class="site-command"><code dir="ltr">${escape(code)}</code><button type="button" data-copy="${escape(code)}" data-copied="${escape(strings.copied)}" hidden>${escape(strings.copy)}</button></div>`
   const list = (keys: SiteKey[]) =>
     `<ul>${keys.map((key) => `<li>${text(key)}</li>`).join('')}</ul>`
 
@@ -305,114 +318,147 @@ function renderPage(
           h2('versionHeading'),
           p(text('version', { version: escape(options.version) })),
           p(text('licensesPointer', { licenses: link(here('licenses'), strings.licensesTitle) })),
+          p(
+            text('connectorPointer', {
+              connector: link(here('connector'), strings.connectorTitle),
+            }),
+          ),
           h2('contactHeading'),
           p(text('contactText', { email })),
           p(text('privacyPointer', { privacy: link(here('privacy'), strings.navPrivacy) })),
         ]
-      : page === 'privacy'
+      : page === 'connector'
         ? [
-            `<h1>${text('privacyTitle')}</h1>`,
-            p(text('privacyIntro'), 'site-lead'),
-            h2('noneHeading'),
-            list([
-              'noneAnalytics',
-              'noneTracking',
-              'noneAccounts',
-              'noneCookies',
-              'noneFonts',
-              'noneResources',
-            ]),
-            h2('documentsHeading'),
-            p(text('documentsText')),
-            h2('aiHeading'),
-            p(text('aiText')),
-            h2('externalHeading'),
-            p(text('externalText')),
-            h2('logsHeading'),
+            `<h1>${text('connectorTitle')}</h1>`,
+            p(text('connectorIntro'), 'site-lead'),
+            h2('connectorInstallHeading'),
+            p(text('connectorNode')),
+            `<h3>${text('connectorMacLinux')}</h3>`,
+            command(CONNECTOR_COMMANDS.macLinux),
+            `<h3>${text('connectorWindows')}</h3>`,
+            command(CONNECTOR_COMMANDS.windows),
+            `<h3>${text('connectorDevelopers')}</h3>`,
+            command(CONNECTOR_COMMANDS.npm),
+            p(text('connectorAfter')),
             p(
-              text('logsText', {
-                cloudflarePolicy: link(CLOUDFLARE_PRIVACY, strings.cloudflarePolicy),
+              text('connectorReleases', {
+                releases: link(
+                  `${GITHUB}/releases`,
+                  `${GITHUB.replace(/^https:\/\//, '')}/releases`,
+                ),
               }),
             ),
-            p(text('logsOtherSites')),
-            h2('extensionHeading'),
-            p(text('extensionText')),
-            h2('desktopHeading'),
-            p(text('desktopText')),
-            h2('changesHeading'),
-            p(text('changesText')),
-            h2('questionsHeading'),
-            p(text('questionsText', { github, email })),
-            p(
-              text('updated', {
-                date: `<time datetime="${PRIVACY_UPDATED}">${escape(date)}</time>`,
-              }),
-              'site-updated',
-            ),
+            h2('connectorRemoveHeading'),
+            p(text('connectorRemove')),
+            command(CONNECTOR_COMMANDS.remove),
           ]
-        : [
-            `<h1>${text('licensesTitle')}</h1>`,
-            h2('openSourceHeading'),
-            p(text('openSourceText', { license, github })),
-            h2('ownershipHeading'),
-            p(text('ownershipText')),
-            h2('permissionHeading'),
-            p(text('permissionText')),
-            p(text('permissionScope')),
-            h2('templatesHeading'),
-            p(text('templatesText')),
-            p(text('templatesGallery')),
-            h2('picturesHeading'),
-            p(text('picturesText')),
-            p(text('picturesGallery', { notice })),
-            h2('iconsHeading'),
-            p(text('iconsText', { notices })),
-            h2('fontsHeading'),
-            p(text('fontsText', { notice, notices })),
-            h2('musicHeading'),
-            p(text('musicIntro')),
-            p(
-              text('musicScores', {
-                scoreLicense: link(
-                  `${root}licenses/packages/music-library/library/LICENSE-CONTENT`,
-                  strings.scoreLicenseLink,
-                ),
-              }),
-            ),
-            p(text('musicSources', { notice })),
-            p(text('musicSynth', { notice, assets })),
-            p(text('musicEffects', { assets })),
-            p(text('musicExports')),
-            h2('builtOnHeading'),
-            p(text('builtOnIntro')),
-            `<ul>${[
-              text('builtOnSvelte'),
-              text('builtOnText'),
-              text('builtOnDocs'),
-              text('builtOnSheets'),
-              text('builtOnPdf'),
-              text('builtOnCode'),
-              text('builtOnMusic'),
-              text('builtOnLayout'),
-              text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') }),
-              text('converterText', {
-                libreoffice: link(
-                  LIBREOFFICE_SOURCE,
-                  `git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT.slice(0, 12)}`,
-                ),
-                buildScripts: link(CONVERTER_BUILD, CONVERTER_BUILD.replace(/^https:\/\//, '')),
-              }),
+        : page === 'privacy'
+          ? [
+              `<h1>${text('privacyTitle')}</h1>`,
+              p(text('privacyIntro'), 'site-lead'),
+              h2('noneHeading'),
+              list([
+                'noneAnalytics',
+                'noneTracking',
+                'noneAccounts',
+                'noneCookies',
+                'noneFonts',
+                'noneResources',
+              ]),
+              h2('documentsHeading'),
+              p(text('documentsText')),
+              h2('aiHeading'),
+              p(text('aiText')),
+              h2('externalHeading'),
+              p(text('externalText')),
+              h2('logsHeading'),
+              p(
+                text('logsText', {
+                  cloudflarePolicy: link(CLOUDFLARE_PRIVACY, strings.cloudflarePolicy),
+                }),
+              ),
+              p(text('logsOtherSites')),
+              h2('extensionHeading'),
+              p(text('extensionText')),
+              h2('desktopHeading'),
+              p(text('desktopText')),
+              h2('changesHeading'),
+              p(text('changesText')),
+              h2('questionsHeading'),
+              p(text('questionsText', { github, email })),
+              p(
+                text('updated', {
+                  date: `<time datetime="${PRIVACY_UPDATED}">${escape(date)}</time>`,
+                }),
+                'site-updated',
+              ),
             ]
-              .map((item) => `<li>${item}</li>`)
-              .join('')}</ul>`,
-            p(text('enginesText', { notice, notices })),
-            h2('trademarksHeading'),
-            p(text('trademarksText')),
-            p(text('sourceStatementText')),
-            h2('copyrightHeading'),
-            p(text('copyrightText', { email })),
-          ]
-  const title = page === 'about' ? strings.aboutTitle : `${strings[`${page}Title`]} · GladOffice`
+          : [
+              `<h1>${text('licensesTitle')}</h1>`,
+              h2('openSourceHeading'),
+              p(text('openSourceText', { license, github })),
+              h2('ownershipHeading'),
+              p(text('ownershipText')),
+              h2('permissionHeading'),
+              p(text('permissionText')),
+              p(text('permissionScope')),
+              h2('templatesHeading'),
+              p(text('templatesText')),
+              p(text('templatesGallery')),
+              h2('picturesHeading'),
+              p(text('picturesText')),
+              p(text('picturesGallery', { notice })),
+              h2('iconsHeading'),
+              p(text('iconsText', { notices })),
+              h2('fontsHeading'),
+              p(text('fontsText', { notice, notices })),
+              h2('musicHeading'),
+              p(text('musicIntro')),
+              p(
+                text('musicScores', {
+                  scoreLicense: link(
+                    `${root}licenses/packages/music-library/library/LICENSE-CONTENT`,
+                    strings.scoreLicenseLink,
+                  ),
+                }),
+              ),
+              p(text('musicSources', { notice })),
+              p(text('musicSynth', { notice, assets })),
+              p(text('musicEffects', { assets })),
+              p(text('musicExports')),
+              h2('builtOnHeading'),
+              p(text('builtOnIntro')),
+              `<ul>${[
+                text('builtOnSvelte'),
+                text('builtOnText'),
+                text('builtOnDocs'),
+                text('builtOnSheets'),
+                text('builtOnPdf'),
+                text('builtOnCode'),
+                text('builtOnMusic'),
+                text('builtOnLayout'),
+                text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') }),
+                text('converterText', {
+                  libreoffice: link(
+                    LIBREOFFICE_SOURCE,
+                    `git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT.slice(0, 12)}`,
+                  ),
+                  buildScripts: link(CONVERTER_BUILD, CONVERTER_BUILD.replace(/^https:\/\//, '')),
+                }),
+              ]
+                .map((item) => `<li>${item}</li>`)
+                .join('')}</ul>`,
+              p(text('enginesText', { notice, notices })),
+              h2('trademarksHeading'),
+              p(text('trademarksText')),
+              p(text('sourceStatementText')),
+              h2('copyrightHeading'),
+              p(text('copyrightText', { email })),
+            ]
+  const title =
+    page === 'about' || page === 'connector'
+      ? strings[`${page}Title`]
+      : `${strings[`${page}Title`]} · GladOffice`
   const description = strings[`${page}Description`]
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -536,7 +582,9 @@ export function sitePages(options: SiteOptions): Plugin {
       server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
         if (
-          !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:about|privacy|licenses)(?:\.html)?$/.test(pathname)
+          !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:about|privacy|licenses|connector)(?:\.html)?$/.test(
+            pathname,
+          )
         )
           return next()
         try {

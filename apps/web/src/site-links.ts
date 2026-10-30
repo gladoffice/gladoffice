@@ -4,7 +4,7 @@
 // interface language, or the English page when that language has none.
 import type { Lang } from '@gladoffice/i18n'
 
-export type SitePage = 'about' | 'privacy' | 'licenses'
+export type SitePage = 'about' | 'privacy' | 'licenses' | 'connector'
 
 /** the page's path relative to the site root, without `.html` (clean URL) */
 export function sitePagePath(

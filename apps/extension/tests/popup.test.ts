@@ -10,8 +10,7 @@ const app = join(import.meta.dirname, '..')
 const html = readFileSync(join(app, 'src/popup.html'), 'utf8')
 /** The opening tag of the element with this id. */
 const tag = (id: string) => html.match(new RegExp(`<[a-z]+\\b[^>]*\\bid="${id}"[^>]*>`))?.[0]
-const attr = (source: string, name: string) =>
-  source.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]
+const attr = (source: string, name: string) => source.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]
 const view = (host: HostState) => popupView({ host, pages: [], clients: 0 })
 const en = JSON.parse(readFileSync(join(app, '_locales/en/messages.json'), 'utf8')) as Record<
   string,

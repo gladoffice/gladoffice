@@ -35,7 +35,9 @@ function render(status: Status) {
   $('detail').hidden = !view.detail
   $('install').hidden = !view.install
   if (view.install) {
-    $('install-heading').textContent = t(view.install === 'update' ? 'updateHeading' : 'installHeading')
+    $('install-heading').textContent = t(
+      view.install === 'update' ? 'updateHeading' : 'installHeading',
+    )
     $('install-hint').textContent = t(view.install === 'update' ? 'updateHint' : 'installHint')
   }
   $('retry').hidden = !view.retry

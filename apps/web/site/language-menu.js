@@ -1,7 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-/* global document, window */
-// Enhance the native disclosure with Home's hover and keyboard behaviour.
+/* global document, window, navigator, setTimeout */
+// Enhance the native disclosure with Home's hover and keyboard behaviour, and reveal the
+// connector page's Copy buttons (the commands stay readable without JavaScript).
 ;(() => {
+  for (const copy of document.querySelectorAll('button[data-copy]')) {
+    copy.hidden = false
+    const label = copy.textContent
+    copy.addEventListener('click', () => {
+      navigator.clipboard.writeText(copy.dataset.copy).then(
+        () => {
+          copy.textContent = copy.dataset.copied
+          setTimeout(() => (copy.textContent = label), 1500)
+        },
+        () => {},
+      )
+    })
+  }
   document.addEventListener('keydown', (event) => {
     if (event.key === ' ' && event.target.matches('a[role="button"]')) {
       event.preventDefault()

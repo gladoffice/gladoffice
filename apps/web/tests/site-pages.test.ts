@@ -505,6 +505,7 @@ describe('site pages', () => {
       GITHUB,
       CONVERTER_BUILD,
       `${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx`,
+      `${GITHUB}/releases`,
       LIBREOFFICE_SOURCE,
       `mailto:${CONTACT}`,
     ])
@@ -531,7 +532,9 @@ describe('site pages', () => {
       // nothing else reaches out: no stylesheet, font or picture from elsewhere
       expect(html, file).not.toMatch(/url\(\s*['"]?(?:https?:)?\/\//)
       expect(html, file).not.toMatch(/@import|<link rel="stylesheet"|<img|<iframe/)
-      expect(html.includes(`href="mailto:${CONTACT}"`), file).toBe(true)
+      // the connector page is install steps only; the other pages name the contact
+      if (!file.endsWith('connector.html'))
+        expect(html.includes(`href="mailto:${CONTACT}"`), file).toBe(true)
     }
     expect(files['privacy.html']).toContain(`href="${CLOUDFLARE_PRIVACY}"`)
     expect(files['licenses.html']).toContain('href="licenses/THIRD-PARTY-NOTICES.txt"')
@@ -877,11 +880,10 @@ describe('site pages', () => {
       const dom = new JSDOM(files[file]!)
       const main = dom.window.document.querySelector('main')!
       expect(main.querySelector('h1')!.textContent, file).toBe(strings.connectorTitle)
-      expect([...main.querySelectorAll('h3')].map((h) => h.textContent), file).toEqual([
-        strings.connectorMacLinux,
-        strings.connectorWindows,
-        strings.connectorDevelopers,
-      ])
+      expect(
+        [...main.querySelectorAll('h3')].map((h) => h.textContent),
+        file,
+      ).toEqual([strings.connectorMacLinux, strings.connectorWindows, strings.connectorDevelopers])
       const codes = [...main.querySelectorAll('code')]
       expect(
         codes.map((code) => code.textContent),
@@ -908,7 +910,10 @@ describe('site pages', () => {
       const file = `${sitePagePath('connector', lang, approvedLangs)}.html`
       const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
       const links = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('main a')]
-      expect(links.map((a) => a.href), file).toContain(`${GITHUB}/releases`)
+      expect(
+        links.map((a) => a.href),
+        file,
+      ).toContain(`${GITHUB}/releases`)
       for (const a of links) {
         expect(new URL(a.href).origin, file).not.toBe('https://gladoffice.com')
         expect(a.target, file).toBe('_blank')
@@ -921,11 +926,14 @@ describe('site pages', () => {
   it('the connector page is not in the top bar and About links it', () => {
     expect(SITE_PAGES).toContain('connector')
     expect(NAV_PAGES).not.toContain('connector')
-    for (const [file, html] of Object.entries({ ...files, ...notFound }))
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
+      const header = new JSDOM(html).window.document.querySelector('header')!
+      const links = [...header.querySelectorAll('a:not(.language-list a)')]
       expect(
-        new JSDOM(html).window.document.querySelector('header')!.innerHTML,
+        links.map((a) => a.getAttribute('href')),
         file,
-      ).not.toContain('connector')
+      ).not.toContainEqual(expect.stringContaining('connector'))
+    }
     for (const lang of approvedLangs) {
       const file = `${sitePagePath('about', lang, approvedLangs)}.html`
       const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
