@@ -11,6 +11,7 @@
   import HiddenHomeItems from './HiddenHomeItems.svelte'
   import HomeSectionTools from './HomeSectionTools.svelte'
   import { moveHomeItem } from '../home-motion'
+  import { cardMove, expectCardMove } from '../home-card-move'
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
   import {
@@ -232,6 +233,7 @@
     const other = visibleCards[visibleCards.indexOf(id) + direction]
     const index = layout.cards.indexOf(id)
     const next = layout.cards.indexOf(other)
+    expectCardMove(id, other)
     layout.cards[index] = other
     layout.cards[next] = id
     writeHomeLayout(layout)
@@ -295,7 +297,7 @@
     <div class="create-grid">
       {#each cards as category, index (category.id)}
         {@const { id, kind } = category}
-        <div class="create-slot">
+        <div class="create-slot" animate:cardMove>
           <div class="create-surface">
             <a
               class="create-card {id}"
