@@ -6,28 +6,43 @@
     "message": "افتح GladOffice في علامة تبويب للاتصال."
   },
   "statusInstalled": {
-    "message": "تم تثبيت البرنامج المساعد لـ GladOffice. افتح GladOffice في علامة تبويب للاتصال."
+    "message": "تم تثبيت موصّل GladOffice. افتح GladOffice في علامة تبويب للاتصال."
   },
   "statusConnecting": {
-    "message": "جارٍ الاتصال بالبرنامج المساعد لـ GladOffice…"
+    "message": "جارٍ الاتصال بموصّل GladOffice…"
   },
   "statusConnected": {
     "message": "تم الاتصال. يمكن لأدوات الذكاء الاصطناعي على هذا الكمبيوتر طلب العمل في علامات تبويب GladOffice لديك."
   },
   "statusMissing": {
-    "message": "غير متصل: البرنامج المساعد لـ GladOffice غير مثبّت على هذا الكمبيوتر."
+    "message": "غير متصل: موصّل GladOffice غير مثبّت على هذا الكمبيوتر."
   },
   "statusForbidden": {
-    "message": "غير متصل: البرنامج المساعد لـ GladOffice المثبّت لا يقبل هذا الامتداد. شغّل أمر التثبيت مرة أخرى."
+    "message": "غير متصل: موصّل GladOffice على هذا الكمبيوتر لا يقبل هذا الامتداد. حدّث الموصّل."
+  },
+  "statusOutdated": {
+    "message": "غير متصل: موصّل GladOffice على هذا الكمبيوتر لا يتوافق مع هذا الإصدار من الامتداد. حدّث الموصّل."
   },
   "statusFailed": {
-    "message": "غير متصل: توقف البرنامج المساعد لـ GladOffice."
+    "message": "غير متصل: توقف موصّل GladOffice."
   },
   "installHeading": {
-    "message": "تثبيت البرنامج المساعد"
+    "message": "تثبيت موصّل GladOffice"
   },
   "installHint": {
-    "message": "شغّل هذا الأمر في الوحدة الطرفية (يتطلب Node.js)، ثم حدّد «إعادة المحاولة»:"
+    "message": "تصل أدوات الذكاء الاصطناعي إلى علامات تبويب GladOffice لديك عبر برنامج صغير على هذا الكمبيوتر، وهو موصّل GladOffice. نزّله، ثم حدّد «إعادة المحاولة»."
+  },
+  "updateHeading": {
+    "message": "تحديث موصّل GladOffice"
+  },
+  "updateHint": {
+    "message": "ثبّت أحدث إصدار من موصّل GladOffice فوق الإصدار الموجود على هذا الكمبيوتر، ثم حدّد «إعادة المحاولة»."
+  },
+  "download": {
+    "message": "تنزيل موصّل GladOffice"
+  },
+  "developerHint": {
+    "message": "يمكن للمطوّرين الذين لديهم Node.js 22.12 أو أحدث تشغيل هذا الأمر في الوحدة الطرفية بدلًا من ذلك:"
   },
   "copy": {
     "message": "نسخ"

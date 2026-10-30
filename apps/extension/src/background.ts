@@ -213,15 +213,7 @@ export function createBackground(api: BackgroundApi) {
     port.onDisconnect.addListener(() => {
       if (native !== port) return
       const error = port.error?.message ?? api.lastError()
-      native = undefined
-      clearTimer(settleTimer)
-      nativeReassembler.clear()
-      // the relay is gone, and with it every client: the pages end their runs
-      for (const [session, { pageId }] of sessions) {
-        const page = pages.get(pageId)
-        if (page) toPage(page, message({ type: 'bye', session, reason: REASONS.closed }))
-      }
-      sessions.clear()
+      dropNative()
       const lived = Date.now() - openedAt
       if (lived >= STABLE_MS) attempts = 0
       const closed = classifyClose(error)
@@ -236,6 +228,30 @@ export function createBackground(api: BackgroundApi) {
         }, delay)
       }
     })
+  }
+
+  /** Forget the native port: the relay is gone, and with it every client. */
+  function dropNative() {
+    native = undefined
+    clearTimer(settleTimer)
+    nativeReassembler.clear()
+    // the pages end their runs
+    for (const [session, { pageId }] of sessions) {
+      const page = pages.get(pageId)
+      if (page) toPage(page, message({ type: 'bye', session, reason: REASONS.closed }))
+    }
+    sessions.clear()
+  }
+
+  /**
+   * The connector speaks another protocol version: close it and wait for the user to
+   * update it (Try again, or a tab's focus, reaches it again); no retry timer.
+   */
+  function outdated() {
+    const port = native
+    dropNative()
+    port?.disconnect()
+    setHost('outdated')
   }
 
   function closeNative() {
@@ -301,7 +317,11 @@ export function createBackground(api: BackgroundApi) {
 
   function fromNative(value: unknown) {
     const parsed = parseMessage(value)
-    if (!parsed.ok) return invalid(parsed, toNative)
+    if (!parsed.ok) {
+      if (parsed.reason !== 'unsupported-version') return invalid(parsed, toNative)
+      invalid(parsed, toNative)
+      return outdated()
+    }
     const whole = nativeReassembler.push(parsed.message)
     if (!whole) return
     if (!whole.ok) return invalid(whole, toNative)
@@ -353,6 +373,8 @@ export function createBackground(api: BackgroundApi) {
         return
       }
       case 'bye': {
+        // the connector refuses our protocol version
+        if (!msg.session && msg.reason === REASONS.unsupportedVersion) return outdated()
         // a client that never said hello (`live status`, a probe) has nothing to end
         if (msg.session && !session) return
         const page = target()

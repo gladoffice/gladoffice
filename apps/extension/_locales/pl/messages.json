@@ -6,28 +6,43 @@
     "message": "Otwórz GladOffice w karcie, aby się połączyć."
   },
   "statusInstalled": {
-    "message": "Program pomocniczy GladOffice jest zainstalowany. Otwórz GladOffice w karcie, aby się połączyć."
+    "message": "Łącznik GladOffice jest zainstalowany. Otwórz GladOffice w karcie, aby się połączyć."
   },
   "statusConnecting": {
-    "message": "Łączenie z programem pomocniczym GladOffice…"
+    "message": "Łączenie z łącznikiem GladOffice…"
   },
   "statusConnected": {
     "message": "Połączono. Narzędzia AI na tym komputerze mogą prosić o pracę w Twoich kartach GladOffice."
   },
   "statusMissing": {
-    "message": "Brak połączenia: program pomocniczy GladOffice nie jest zainstalowany na tym komputerze."
+    "message": "Brak połączenia: łącznik GladOffice nie jest zainstalowany na tym komputerze."
   },
   "statusForbidden": {
-    "message": "Brak połączenia: zainstalowany program pomocniczy GladOffice nie akceptuje tego rozszerzenia. Uruchom polecenie instalacji ponownie."
+    "message": "Brak połączenia: łącznik GladOffice na tym komputerze nie akceptuje tego rozszerzenia. Zaktualizuj łącznik."
+  },
+  "statusOutdated": {
+    "message": "Brak połączenia: łącznik GladOffice na tym komputerze nie jest zgodny z tą wersją rozszerzenia. Zaktualizuj łącznik."
   },
   "statusFailed": {
-    "message": "Brak połączenia: program pomocniczy GladOffice przestał działać."
+    "message": "Brak połączenia: łącznik GladOffice przestał działać."
   },
   "installHeading": {
-    "message": "Zainstaluj program pomocniczy"
+    "message": "Zainstaluj łącznik GladOffice"
   },
   "installHint": {
-    "message": "Uruchom to polecenie w terminalu (wymaga Node.js), a następnie wybierz Spróbuj ponownie:"
+    "message": "Narzędzia AI uzyskują dostęp do Twoich kart GladOffice za pomocą małego programu na tym komputerze, łącznika GladOffice. Pobierz go, a następnie wybierz Spróbuj ponownie."
+  },
+  "updateHeading": {
+    "message": "Zaktualizuj łącznik GladOffice"
+  },
+  "updateHint": {
+    "message": "Zainstaluj najnowszą wersję łącznika GladOffice w miejsce obecnej na tym komputerze, a następnie wybierz Spróbuj ponownie."
+  },
+  "download": {
+    "message": "Pobierz łącznik GladOffice"
+  },
+  "developerHint": {
+    "message": "Programiści korzystający z Node.js w wersji 22.12 lub nowszej mogą zamiast tego uruchomić to polecenie w terminalu:"
   },
   "copy": {
     "message": "Kopiuj"

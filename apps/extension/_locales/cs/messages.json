@@ -6,28 +6,43 @@
     "message": "Pro připojení otevřete GladOffice na kartě."
   },
   "statusInstalled": {
-    "message": "Pomocný program GladOffice je nainstalován. Pro připojení otevřete GladOffice na kartě."
+    "message": "Konektor GladOffice je nainstalován. Pro připojení otevřete GladOffice na kartě."
   },
   "statusConnecting": {
-    "message": "Připojování k pomocnému programu GladOffice…"
+    "message": "Připojování ke konektoru GladOffice…"
   },
   "statusConnected": {
     "message": "Připojeno. Nástroje AI v tomto počítači mohou žádat o práci na vašich kartách GladOffice."
   },
   "statusMissing": {
-    "message": "Nepřipojeno: pomocný program GladOffice není v tomto počítači nainstalován."
+    "message": "Nepřipojeno: konektor GladOffice není v tomto počítači nainstalován."
   },
   "statusForbidden": {
-    "message": "Nepřipojeno: nainstalovaný pomocný program GladOffice toto rozšíření nepřijímá. Spusťte instalační příkaz znovu."
+    "message": "Nepřipojeno: konektor GladOffice v tomto počítači toto rozšíření nepřijímá. Aktualizujte konektor."
+  },
+  "statusOutdated": {
+    "message": "Nepřipojeno: konektor GladOffice v tomto počítači neodpovídá této verzi rozšíření. Aktualizujte konektor."
   },
   "statusFailed": {
-    "message": "Nepřipojeno: pomocný program GladOffice se zastavil."
+    "message": "Nepřipojeno: konektor GladOffice se zastavil."
   },
   "installHeading": {
-    "message": "Instalace pomocného programu"
+    "message": "Instalace konektoru GladOffice"
   },
   "installHint": {
-    "message": "Spusťte tento příkaz v terminálu (vyžaduje Node.js) a poté vyberte Zkusit znovu:"
+    "message": "Nástroje AI se k vašim kartám GladOffice připojují přes malý program v tomto počítači, konektor GladOffice. Stáhněte ho a poté vyberte Zkusit znovu."
+  },
+  "updateHeading": {
+    "message": "Aktualizace konektoru GladOffice"
+  },
+  "updateHint": {
+    "message": "Nainstalujte nejnovější verzi konektoru GladOffice přes stávající verzi v tomto počítači a poté vyberte Zkusit znovu."
+  },
+  "download": {
+    "message": "Stáhnout konektor GladOffice"
+  },
+  "developerHint": {
+    "message": "Vývojáři s Node.js 22.12 nebo novějším mohou místo toho spustit tento příkaz v terminálu:"
   },
   "copy": {
     "message": "Kopírovat"

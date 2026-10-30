@@ -116,9 +116,21 @@ button {
 #retry,
 #retry-install {
   margin-top: 8px;
+}
+#retry,
+.button {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--brand-text);
+}
+.button {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid var(--brand);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
 }
 ul {
   margin: 0;

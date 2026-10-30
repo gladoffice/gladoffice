@@ -6,28 +6,43 @@
     "message": "Ouvrez GladOffice dans un onglet pour vous connecter."
   },
   "statusInstalled": {
-    "message": "Le programme auxiliaire GladOffice est installé. Ouvrez GladOffice dans un onglet pour vous connecter."
+    "message": "Le connecteur GladOffice est installé. Ouvrez GladOffice dans un onglet pour vous connecter."
   },
   "statusConnecting": {
-    "message": "Connexion au programme auxiliaire GladOffice…"
+    "message": "Connexion au connecteur GladOffice…"
   },
   "statusConnected": {
     "message": "Connecté. Les outils d’IA de cet ordinateur peuvent demander à travailler dans vos onglets GladOffice."
   },
   "statusMissing": {
-    "message": "Non connecté : le programme auxiliaire GladOffice n’est pas installé sur cet ordinateur."
+    "message": "Non connecté : le connecteur GladOffice n’est pas installé sur cet ordinateur."
   },
   "statusForbidden": {
-    "message": "Non connecté : le programme auxiliaire GladOffice installé n’accepte pas cette extension. Exécutez de nouveau la commande d’installation."
+    "message": "Non connecté : le connecteur GladOffice sur cet ordinateur n’accepte pas cette extension. Mettez le connecteur à jour."
+  },
+  "statusOutdated": {
+    "message": "Non connecté : le connecteur GladOffice sur cet ordinateur n’est pas compatible avec cette version de l’extension. Mettez le connecteur à jour."
   },
   "statusFailed": {
-    "message": "Non connecté : le programme auxiliaire GladOffice s’est arrêté."
+    "message": "Non connecté : le connecteur GladOffice s’est arrêté."
   },
   "installHeading": {
-    "message": "Installer le programme auxiliaire"
+    "message": "Installer le connecteur GladOffice"
   },
   "installHint": {
-    "message": "Exécutez cette commande dans un terminal (Node.js est requis), puis sélectionnez Réessayer :"
+    "message": "Les outils d’IA accèdent à vos onglets GladOffice via un petit programme sur cet ordinateur, le connecteur GladOffice. Téléchargez-le, puis sélectionnez Réessayer."
+  },
+  "updateHeading": {
+    "message": "Mettre à jour le connecteur GladOffice"
+  },
+  "updateHint": {
+    "message": "Installez la dernière version du connecteur GladOffice par-dessus celle de cet ordinateur, puis sélectionnez Réessayer."
+  },
+  "download": {
+    "message": "Télécharger le connecteur GladOffice"
+  },
+  "developerHint": {
+    "message": "Les développeurs disposant de Node.js 22.12 ou d’une version ultérieure peuvent à la place exécuter cette commande dans un terminal :"
   },
   "copy": {
     "message": "Copier"

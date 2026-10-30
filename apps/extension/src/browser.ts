@@ -37,12 +37,20 @@ export interface PageState {
 export type PagePortMessage = { msg: unknown } | { state: PageState }
 
 /**
- * Where the native host stands: `idle` (no GladOffice tab, not tried), `installed` (a
- * probe reached it), `connecting`, `connected`, `missing` (not installed), `forbidden`
- * (installed for other extension ids) or `failed` (it exited or could not start).
+ * Where the native host (the agent connector) stands: `idle` (no GladOffice tab, not
+ * tried), `installed` (a probe reached it), `connecting`, `connected`, `missing` (not
+ * installed), `forbidden` (installed for other extension ids), `outdated` (it speaks
+ * another bridge protocol version) or `failed` (it exited or could not start).
  */
 export type HostState =
-  'idle' | 'installed' | 'connecting' | 'connected' | 'missing' | 'forbidden' | 'failed'
+  | 'idle'
+  | 'installed'
+  | 'connecting'
+  | 'connected'
+  | 'missing'
+  | 'forbidden'
+  | 'outdated'
+  | 'failed'
 
 /** Background → popup on the `popup` port, whenever it changes. */
 export interface Status {
@@ -58,5 +66,7 @@ export interface RetryRequest {
   retry: true
 }
 
-/** The command the popup shows when the native host is missing. */
-export const INSTALL_COMMAND = 'npx gladoffice mcp install'
+/** Where the popup sends users to install or update the connector (a new tab). */
+export const CONNECTOR_URL = 'https://gladoffice.com/connector'
+/** The developers' command the popup shows beside the download; never translated. */
+export const SETUP_COMMAND = 'npx gladoffice setup'

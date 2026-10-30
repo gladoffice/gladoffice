@@ -6,28 +6,43 @@
     "message": "Buka GladOffice dalam tab untuk menyambung."
   },
   "statusInstalled": {
-    "message": "Program pembantu GladOffice telah dipasang. Buka GladOffice dalam tab untuk menyambung."
+    "message": "Penyambung GladOffice telah dipasang. Buka GladOffice dalam tab untuk menyambung."
   },
   "statusConnecting": {
-    "message": "Menyambung kepada program pembantu GladOffice…"
+    "message": "Menyambung kepada penyambung GladOffice…"
   },
   "statusConnected": {
     "message": "Disambungkan. Alat AI pada komputer ini boleh meminta untuk berfungsi dalam tab GladOffice anda."
   },
   "statusMissing": {
-    "message": "Tidak disambungkan: program pembantu GladOffice tidak dipasang pada komputer ini."
+    "message": "Tidak disambungkan: penyambung GladOffice tidak dipasang pada komputer ini."
   },
   "statusForbidden": {
-    "message": "Tidak disambungkan: program pembantu GladOffice yang dipasang tidak menerima ekstensi ini. Jalankan semula arahan pemasangan."
+    "message": "Tidak disambungkan: penyambung GladOffice pada komputer ini tidak menerima ekstensi ini. Kemas kini penyambung."
+  },
+  "statusOutdated": {
+    "message": "Tidak disambungkan: penyambung GladOffice pada komputer ini tidak serasi dengan versi ekstensi ini. Kemas kini penyambung."
   },
   "statusFailed": {
-    "message": "Tidak disambungkan: program pembantu GladOffice telah berhenti."
+    "message": "Tidak disambungkan: penyambung GladOffice telah berhenti."
   },
   "installHeading": {
-    "message": "Pasang program pembantu"
+    "message": "Pasang penyambung GladOffice"
   },
   "installHint": {
-    "message": "Jalankan arahan ini dalam terminal (memerlukan Node.js), kemudian pilih Cuba lagi:"
+    "message": "Alat AI mengakses tab GladOffice anda melalui program kecil pada komputer ini, iaitu penyambung GladOffice. Muat turun program tersebut, kemudian pilih Cuba lagi."
+  },
+  "updateHeading": {
+    "message": "Kemas kini penyambung GladOffice"
+  },
+  "updateHint": {
+    "message": "Pasang versi terkini penyambung GladOffice menggantikan versi pada komputer ini, kemudian pilih Cuba lagi."
+  },
+  "download": {
+    "message": "Muat turun penyambung GladOffice"
+  },
+  "developerHint": {
+    "message": "Pembangun yang menggunakan Node.js 22.12 atau lebih baharu boleh menjalankan arahan ini dalam terminal sebagai alternatif:"
   },
   "copy": {
     "message": "Salin"

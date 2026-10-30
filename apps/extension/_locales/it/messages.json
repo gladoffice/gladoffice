@@ -6,28 +6,43 @@
     "message": "Apri GladOffice in una scheda per connetterti."
   },
   "statusInstalled": {
-    "message": "Il programma di supporto di GladOffice è installato. Apri GladOffice in una scheda per connetterti."
+    "message": "Il connettore GladOffice è installato. Apri GladOffice in una scheda per connetterti."
   },
   "statusConnecting": {
-    "message": "Connessione al programma di supporto di GladOffice…"
+    "message": "Connessione al connettore GladOffice…"
   },
   "statusConnected": {
     "message": "Connesso. Gli strumenti di IA su questo computer possono chiedere di lavorare nelle tue schede di GladOffice."
   },
   "statusMissing": {
-    "message": "Non connesso: il programma di supporto di GladOffice non è installato su questo computer."
+    "message": "Non connesso: il connettore GladOffice non è installato su questo computer."
   },
   "statusForbidden": {
-    "message": "Non connesso: il programma di supporto di GladOffice installato non accetta questa estensione. Esegui di nuovo il comando di installazione."
+    "message": "Non connesso: il connettore GladOffice su questo computer non accetta questa estensione. Aggiorna il connettore."
+  },
+  "statusOutdated": {
+    "message": "Non connesso: il connettore GladOffice su questo computer non è compatibile con questa versione dell’estensione. Aggiorna il connettore."
   },
   "statusFailed": {
-    "message": "Non connesso: il programma di supporto di GladOffice si è arrestato."
+    "message": "Non connesso: il connettore GladOffice si è arrestato."
   },
   "installHeading": {
-    "message": "Installa il programma di supporto"
+    "message": "Installa il connettore GladOffice"
   },
   "installHint": {
-    "message": "Esegui questo comando in un terminale (richiede Node.js), quindi seleziona Riprova:"
+    "message": "Gli strumenti di IA accedono alle tue schede di GladOffice tramite un piccolo programma su questo computer, il connettore GladOffice. Scaricalo, quindi seleziona Riprova."
+  },
+  "updateHeading": {
+    "message": "Aggiorna il connettore GladOffice"
+  },
+  "updateHint": {
+    "message": "Installa l’ultima versione del connettore GladOffice sostituendo quella presente su questo computer, quindi seleziona Riprova."
+  },
+  "download": {
+    "message": "Scarica il connettore GladOffice"
+  },
+  "developerHint": {
+    "message": "Gli sviluppatori che usano Node.js 22.12 o versioni successive possono invece eseguire questo comando in un terminale:"
   },
   "copy": {
     "message": "Copia"

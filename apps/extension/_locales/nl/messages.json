@@ -6,28 +6,43 @@
     "message": "Open GladOffice in een tabblad om verbinding te maken."
   },
   "statusInstalled": {
-    "message": "Het GladOffice-hulpprogramma is geïnstalleerd. Open GladOffice in een tabblad om verbinding te maken."
+    "message": "De GladOffice-connector is geïnstalleerd. Open GladOffice in een tabblad om verbinding te maken."
   },
   "statusConnecting": {
-    "message": "Verbinden met het GladOffice-hulpprogramma…"
+    "message": "Verbinden met de GladOffice-connector…"
   },
   "statusConnected": {
     "message": "Verbonden. AI-tools op deze computer kunnen vragen om in je GladOffice-tabbladen te werken."
   },
   "statusMissing": {
-    "message": "Niet verbonden: het GladOffice-hulpprogramma is niet geïnstalleerd op deze computer."
+    "message": "Niet verbonden: de GladOffice-connector is niet geïnstalleerd op deze computer."
   },
   "statusForbidden": {
-    "message": "Niet verbonden: het geïnstalleerde GladOffice-hulpprogramma accepteert deze extensie niet. Voer de installatieopdracht opnieuw uit."
+    "message": "Niet verbonden: de GladOffice-connector op deze computer accepteert deze extensie niet. Werk de connector bij."
+  },
+  "statusOutdated": {
+    "message": "Niet verbonden: de GladOffice-connector op deze computer is niet compatibel met deze versie van de extensie. Werk de connector bij."
   },
   "statusFailed": {
-    "message": "Niet verbonden: het GladOffice-hulpprogramma is gestopt."
+    "message": "Niet verbonden: de GladOffice-connector is gestopt."
   },
   "installHeading": {
-    "message": "Hulpprogramma installeren"
+    "message": "GladOffice-connector installeren"
   },
   "installHint": {
-    "message": "Voer deze opdracht uit in een terminal (Node.js is vereist) en selecteer daarna Opnieuw proberen:"
+    "message": "AI-tools bereiken je GladOffice-tabbladen via een klein programma op deze computer: de GladOffice-connector. Download het en selecteer daarna Opnieuw proberen."
+  },
+  "updateHeading": {
+    "message": "GladOffice-connector bijwerken"
+  },
+  "updateHint": {
+    "message": "Installeer de nieuwste GladOffice-connector over de versie op deze computer en selecteer daarna Opnieuw proberen."
+  },
+  "download": {
+    "message": "GladOffice-connector downloaden"
+  },
+  "developerHint": {
+    "message": "Ontwikkelaars met Node.js 22.12 of nieuwer kunnen in plaats daarvan deze opdracht in een terminal uitvoeren:"
   },
   "copy": {
     "message": "Kopiëren"

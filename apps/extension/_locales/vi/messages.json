@@ -6,28 +6,43 @@
     "message": "Mở GladOffice trong một tab để kết nối."
   },
   "statusInstalled": {
-    "message": "Chương trình trợ giúp GladOffice đã được cài đặt. Mở GladOffice trong một tab để kết nối."
+    "message": "Trình kết nối GladOffice đã được cài đặt. Mở GladOffice trong một tab để kết nối."
   },
   "statusConnecting": {
-    "message": "Đang kết nối với chương trình trợ giúp GladOffice…"
+    "message": "Đang kết nối với trình kết nối GladOffice…"
   },
   "statusConnected": {
     "message": "Đã kết nối. Các công cụ AI trên máy tính này có thể yêu cầu làm việc trong các tab GladOffice của bạn."
   },
   "statusMissing": {
-    "message": "Chưa kết nối: chương trình trợ giúp GladOffice chưa được cài đặt trên máy tính này."
+    "message": "Chưa kết nối: trình kết nối GladOffice chưa được cài đặt trên máy tính này."
   },
   "statusForbidden": {
-    "message": "Chưa kết nối: chương trình trợ giúp GladOffice đã cài đặt không chấp nhận tiện ích này. Hãy chạy lại lệnh cài đặt."
+    "message": "Chưa kết nối: trình kết nối GladOffice trên máy tính này không chấp nhận tiện ích này. Hãy cập nhật trình kết nối."
+  },
+  "statusOutdated": {
+    "message": "Chưa kết nối: trình kết nối GladOffice trên máy tính này không tương thích với phiên bản tiện ích này. Hãy cập nhật trình kết nối."
   },
   "statusFailed": {
-    "message": "Chưa kết nối: chương trình trợ giúp GladOffice đã dừng."
+    "message": "Chưa kết nối: trình kết nối GladOffice đã dừng."
   },
   "installHeading": {
-    "message": "Cài đặt chương trình trợ giúp"
+    "message": "Cài đặt trình kết nối GladOffice"
   },
   "installHint": {
-    "message": "Chạy lệnh này trong terminal (cần có Node.js), sau đó chọn Thử lại:"
+    "message": "Các công cụ AI truy cập các tab GladOffice của bạn thông qua trình kết nối GladOffice, một chương trình nhỏ trên máy tính này. Hãy tải xuống rồi chọn Thử lại."
+  },
+  "updateHeading": {
+    "message": "Cập nhật trình kết nối GladOffice"
+  },
+  "updateHint": {
+    "message": "Cài đè phiên bản mới nhất của trình kết nối GladOffice lên phiên bản trên máy tính này, sau đó chọn Thử lại."
+  },
+  "download": {
+    "message": "Tải xuống trình kết nối GladOffice"
+  },
+  "developerHint": {
+    "message": "Thay vào đó, nhà phát triển dùng Node.js 22.12 trở lên có thể chạy lệnh này trong terminal:"
   },
   "copy": {
     "message": "Sao chép"

@@ -6,28 +6,43 @@
     "message": "פתח את GladOffice בכרטיסייה כדי להתחבר."
   },
   "statusInstalled": {
-    "message": "תוכנית העזר של GladOffice מותקנת. פתח את GladOffice בכרטיסייה כדי להתחבר."
+    "message": "המחבר של GladOffice מותקן. פתח את GladOffice בכרטיסייה כדי להתחבר."
   },
   "statusConnecting": {
-    "message": "מתחבר לתוכנית העזר של GladOffice…"
+    "message": "מתחבר למחבר של GladOffice…"
   },
   "statusConnected": {
     "message": "מחובר. כלי בינה מלאכותית במחשב הזה יכולים לבקש לעבוד בכרטיסיות GladOffice שלך."
   },
   "statusMissing": {
-    "message": "לא מחובר: תוכנית העזר של GladOffice אינה מותקנת במחשב הזה."
+    "message": "לא מחובר: המחבר של GladOffice אינו מותקן במחשב הזה."
   },
   "statusForbidden": {
-    "message": "לא מחובר: תוכנית העזר של GladOffice המותקנת אינה מקבלת את התוסף הזה. הפעל שוב את פקודת ההתקנה."
+    "message": "לא מחובר: המחבר של GladOffice במחשב הזה אינו מקבל את התוסף הזה. עדכן את המחבר."
+  },
+  "statusOutdated": {
+    "message": "לא מחובר: המחבר של GladOffice במחשב הזה אינו תואם לגרסה הזו של התוסף. עדכן את המחבר."
   },
   "statusFailed": {
-    "message": "לא מחובר: תוכנית העזר של GladOffice הפסיקה לפעול."
+    "message": "לא מחובר: המחבר של GladOffice הפסיק לפעול."
   },
   "installHeading": {
-    "message": "התקנת תוכנית העזר"
+    "message": "התקנת המחבר של GladOffice"
   },
   "installHint": {
-    "message": "הפעל את הפקודה הזו בטרמינל (נדרש Node.js) ואז בחר באפשרות “נסה שוב”:"
+    "message": "כלי בינה מלאכותית ניגשים לכרטיסיות GladOffice שלך באמצעות תוכנית קטנה במחשב הזה, המחבר של GladOffice. הורד אותו ואז בחר באפשרות “נסה שוב”."
+  },
+  "updateHeading": {
+    "message": "עדכון המחבר של GladOffice"
+  },
+  "updateHint": {
+    "message": "התקן את הגרסה העדכנית של המחבר של GladOffice על גבי הגרסה שבמחשב הזה ואז בחר באפשרות “נסה שוב”."
+  },
+  "download": {
+    "message": "הורד את המחבר של GladOffice"
+  },
+  "developerHint": {
+    "message": "מפתחים עם Node.js 22.12 או גרסה חדשה יותר יכולים במקום זאת להפעיל את הפקודה הזו בטרמינל:"
   },
   "copy": {
     "message": "העתק"

@@ -6,28 +6,43 @@
     "message": "接続するには、タブでGladOfficeを開いてください。"
   },
   "statusInstalled": {
-    "message": "GladOfficeヘルパーはインストールされています。接続するには、タブでGladOfficeを開いてください。"
+    "message": "GladOfficeコネクタはインストールされています。接続するには、タブでGladOfficeを開いてください。"
   },
   "statusConnecting": {
-    "message": "GladOfficeヘルパーに接続しています…"
+    "message": "GladOfficeコネクタに接続しています…"
   },
   "statusConnected": {
     "message": "接続しました。このコンピューター上のAIツールが、GladOfficeのタブでの作業を要求できます。"
   },
   "statusMissing": {
-    "message": "未接続：このコンピューターにGladOfficeヘルパーがインストールされていません。"
+    "message": "未接続：このコンピューターにGladOfficeコネクタがインストールされていません。"
   },
   "statusForbidden": {
-    "message": "未接続：インストールされているGladOfficeヘルパーはこの拡張機能を受け付けません。インストールコマンドをもう一度実行してください。"
+    "message": "未接続：このコンピューターのGladOfficeコネクタはこの拡張機能を受け付けません。コネクタを更新してください。"
+  },
+  "statusOutdated": {
+    "message": "未接続：このコンピューターのGladOfficeコネクタはこのバージョンの拡張機能に対応していません。コネクタを更新してください。"
   },
   "statusFailed": {
-    "message": "未接続：GladOfficeヘルパーが停止しました。"
+    "message": "未接続：GladOfficeコネクタが停止しました。"
   },
   "installHeading": {
-    "message": "ヘルパーをインストール"
+    "message": "GladOfficeコネクタをインストール"
   },
   "installHint": {
-    "message": "ターミナルでこのコマンドを実行し（Node.jsが必要です）、「再試行」を選択してください："
+    "message": "AIツールは、このコンピューター上の小さなプログラム「GladOfficeコネクタ」を通じてGladOfficeのタブにアクセスします。ダウンロードしてから「再試行」を選択してください。"
+  },
+  "updateHeading": {
+    "message": "GladOfficeコネクタを更新"
+  },
+  "updateHint": {
+    "message": "このコンピューターにGladOfficeコネクタの最新版を上書きインストールしてから「再試行」を選択してください。"
+  },
+  "download": {
+    "message": "GladOfficeコネクタをダウンロード"
+  },
+  "developerHint": {
+    "message": "Node.js 22.12以降を使用している開発者は、代わりにターミナルで次のコマンドを実行できます："
   },
   "copy": {
     "message": "コピー"

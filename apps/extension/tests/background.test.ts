@@ -273,6 +273,32 @@ describe('the native port', () => {
     expect(bg.natives).toHaveLength(2)
   })
 
+  it('a host that speaks another protocol version leaves the host outdated without retrying', () => {
+    const bg = setup()
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    const popup = bg.openPopup()
+    void page
+    // a newer or older connector: its messages carry another protocol version
+    bg.native.receive({ ...msg({ type: 'bye', reason: 'unsupported-version' }), v: 2 })
+    expect(bg.natives[bg.natives.length - 1]!.disconnected).toBe(true)
+    expect(lastStatus(popup).host).toBe('outdated')
+    const count = bg.natives.length
+    vi.advanceTimersByTime(60_000)
+    expect(bg.natives).toHaveLength(count) // no retry timer
+    expect(lastStatus(popup).host).toBe('outdated')
+    // a connector that answers our v1 with bye unsupported-version
+    popup.receive({ retry: true })
+    expect(bg.natives).toHaveLength(count + 1)
+    bg.native.receive(msg({ type: 'bye', reason: 'unsupported-version' }))
+    expect(bg.natives.at(-1)!.disconnected).toBe(true)
+    expect(lastStatus(popup).host).toBe('outdated')
+    // after an update, Try again connects
+    vi.advanceTimersByTime(1000)
+    popup.receive({ retry: true })
+    vi.advanceTimersByTime(SETTLE_MS)
+    expect(lastStatus(popup).host).toBe('connected')
+  })
+
   it('opening the popup reaches a missing host again, for the open tabs', () => {
     const bg = setup()
     const page = bg.openPage(1, { title: 'One', focused: true })

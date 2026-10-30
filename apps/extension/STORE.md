@@ -34,8 +34,10 @@ The version is `version` in `apps/extension/package.json`; raise it before each 
   > a tool can open, edit and save documents in the GladOffice tab you have open, using
   > the same actions as GladOffice's own AI assistant.
   >
-  > How it works: the extension talks only to the GladOffice helper, a small program on
-  > your computer that you install with `npx gladoffice mcp install` (it needs Node.js).
+  > How it works: the extension talks only to the GladOffice connector, a small program
+  > on your computer. The extension's popup links its download page
+  > (https://gladoffice.com/connector); developers can run `npx gladoffice setup`
+  > instead (it needs Node.js 22.12 or newer).
   > When a tool asks to connect, GladOffice asks you first ("<tool> wants to control
   > GladOffice"), and shows a "Disconnect" button for as long as it is connected.
   >
@@ -56,11 +58,12 @@ The version is `version` in `apps/extension/package.json`; raise it before each 
 ## Chrome Web Store: Privacy practices tab
 
 - **Single purpose:** Lets AI tools on this computer work in GladOffice tabs. The
-  extension relays messages between GladOffice pages and the GladOffice helper program
+  extension relays messages between GladOffice pages and the GladOffice connector program
   installed on the same computer; it does nothing else.
 - **Permission justification, `nativeMessaging`:** The extension's only job is to pass
-  messages between GladOffice pages and the GladOffice helper, a native program the user
-  installs (`npx gladoffice mcp install`) that AI tools on the same computer connect to.
+  messages between GladOffice pages and the GladOffice connector, a native program the
+  user installs (https://gladoffice.com/connector, or `npx gladoffice setup`) that AI
+  tools on the same computer connect to.
   Native messaging is the only way an extension can talk to such a program.
 - **Host access (content script on `https://gladoffice.com/*`):** The content script
   forwards messages between the GladOffice page and the extension. It runs on
@@ -80,9 +83,10 @@ The same zip and the same answers as Chrome. Edge asks for the description, the 
 policy URL and a "Notes for certification":
 
 > The extension connects to a native messaging host (`com.gladoffice.bridge`) that the
-> user installs with `npx gladoffice mcp install`. Without it, the popup says how to
-> install it. To test: install Node.js, run that command, open https://gladoffice.com,
-> then run `npx gladoffice live status` in a terminal.
+> user installs from https://gladoffice.com/connector or with `npx gladoffice setup`.
+> Without it, the popup says how to install it. To test: install Node.js 22.12 or newer,
+> run `npx gladoffice setup`, open https://gladoffice.com, then run
+> `npx gladoffice live status` in a terminal.
 
 ## Firefox Add-ons (AMO)
 
@@ -115,7 +119,8 @@ policy URL and a "Notes for certification":
 
 Each store assigns the extension an id (Chrome Web Store, Edge Add-ons). Add both to
 `CHROME_STORE_EXTENSION_IDS` in `packages/bridge-protocol/src/constants.ts`, so
-`gladoffice mcp install` lists them in the native host's `allowed_origins`; users then
-run the install command again. Until then the store builds show "does not accept this
-extension" (`forbidden`) with the install command. Firefox's id is fixed by the
+`gladoffice setup` lists them in the native host's `allowed_origins`; users then run
+setup again. Until then the store builds show "does not accept this extension"
+(`forbidden`) with "Update the GladOffice connector", the download and the setup
+command. Firefox's id is fixed by the
 manifest and needs nothing.

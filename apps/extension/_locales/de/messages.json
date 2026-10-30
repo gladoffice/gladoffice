@@ -6,28 +6,43 @@
     "message": "Öffnen Sie GladOffice in einem Tab, um die Verbindung herzustellen."
   },
   "statusInstalled": {
-    "message": "Das GladOffice-Hilfsprogramm ist installiert. Öffnen Sie GladOffice in einem Tab, um die Verbindung herzustellen."
+    "message": "Der GladOffice-Konnektor ist installiert. Öffnen Sie GladOffice in einem Tab, um die Verbindung herzustellen."
   },
   "statusConnecting": {
-    "message": "Verbindung mit dem GladOffice-Hilfsprogramm wird hergestellt…"
+    "message": "Verbindung mit dem GladOffice-Konnektor wird hergestellt…"
   },
   "statusConnected": {
     "message": "Verbunden. KI-Tools auf diesem Computer können anfragen, in Ihren GladOffice-Tabs zu arbeiten."
   },
   "statusMissing": {
-    "message": "Nicht verbunden: Das GladOffice-Hilfsprogramm ist auf diesem Computer nicht installiert."
+    "message": "Nicht verbunden: Der GladOffice-Konnektor ist auf diesem Computer nicht installiert."
   },
   "statusForbidden": {
-    "message": "Nicht verbunden: Das installierte GladOffice-Hilfsprogramm akzeptiert diese Erweiterung nicht. Führen Sie den Installationsbefehl erneut aus."
+    "message": "Nicht verbunden: Der GladOffice-Konnektor auf diesem Computer akzeptiert diese Erweiterung nicht. Aktualisieren Sie den Konnektor."
+  },
+  "statusOutdated": {
+    "message": "Nicht verbunden: Der GladOffice-Konnektor auf diesem Computer ist mit dieser Version der Erweiterung nicht kompatibel. Aktualisieren Sie den Konnektor."
   },
   "statusFailed": {
-    "message": "Nicht verbunden: Das GladOffice-Hilfsprogramm wurde beendet."
+    "message": "Nicht verbunden: Der GladOffice-Konnektor wurde beendet."
   },
   "installHeading": {
-    "message": "Hilfsprogramm installieren"
+    "message": "GladOffice-Konnektor installieren"
   },
   "installHint": {
-    "message": "Führen Sie diesen Befehl in einem Terminal aus (Node.js ist erforderlich) und wählen Sie dann „Erneut versuchen“:"
+    "message": "KI-Tools greifen über ein kleines Programm auf diesem Computer auf Ihre GladOffice-Tabs zu: den GladOffice-Konnektor. Laden Sie ihn herunter und wählen Sie dann „Erneut versuchen“."
+  },
+  "updateHeading": {
+    "message": "GladOffice-Konnektor aktualisieren"
+  },
+  "updateHint": {
+    "message": "Installieren Sie den neuesten GladOffice-Konnektor über die vorhandene Version auf diesem Computer und wählen Sie dann „Erneut versuchen“."
+  },
+  "download": {
+    "message": "GladOffice-Konnektor herunterladen"
+  },
+  "developerHint": {
+    "message": "Entwickler mit Node.js 22.12 oder neuer können stattdessen diesen Befehl in einem Terminal ausführen:"
   },
   "copy": {
     "message": "Kopieren"

@@ -6,28 +6,43 @@
     "message": "Buka GladOffice di sebuah tab untuk terhubung."
   },
   "statusInstalled": {
-    "message": "Program pembantu GladOffice sudah terpasang. Buka GladOffice di sebuah tab untuk terhubung."
+    "message": "Konektor GladOffice sudah terpasang. Buka GladOffice di sebuah tab untuk terhubung."
   },
   "statusConnecting": {
-    "message": "Menghubungkan ke program pembantu GladOffice…"
+    "message": "Menghubungkan ke konektor GladOffice…"
   },
   "statusConnected": {
     "message": "Terhubung. Alat AI di komputer ini dapat meminta untuk bekerja di tab GladOffice Anda."
   },
   "statusMissing": {
-    "message": "Tidak terhubung: program pembantu GladOffice belum terpasang di komputer ini."
+    "message": "Tidak terhubung: konektor GladOffice belum terpasang di komputer ini."
   },
   "statusForbidden": {
-    "message": "Tidak terhubung: program pembantu GladOffice yang terpasang tidak menerima ekstensi ini. Jalankan lagi perintah pemasangan."
+    "message": "Tidak terhubung: konektor GladOffice di komputer ini tidak menerima ekstensi ini. Perbarui konektor."
+  },
+  "statusOutdated": {
+    "message": "Tidak terhubung: konektor GladOffice di komputer ini tidak kompatibel dengan versi ekstensi ini. Perbarui konektor."
   },
   "statusFailed": {
-    "message": "Tidak terhubung: program pembantu GladOffice berhenti."
+    "message": "Tidak terhubung: konektor GladOffice berhenti."
   },
   "installHeading": {
-    "message": "Pasang program pembantu"
+    "message": "Pasang konektor GladOffice"
   },
   "installHint": {
-    "message": "Jalankan perintah ini di terminal (memerlukan Node.js), lalu pilih Coba lagi:"
+    "message": "Alat AI mengakses tab GladOffice Anda melalui program kecil di komputer ini, yaitu konektor GladOffice. Unduh program tersebut, lalu pilih Coba lagi."
+  },
+  "updateHeading": {
+    "message": "Perbarui konektor GladOffice"
+  },
+  "updateHint": {
+    "message": "Pasang konektor GladOffice terbaru untuk menggantikan yang ada di komputer ini, lalu pilih Coba lagi."
+  },
+  "download": {
+    "message": "Unduh konektor GladOffice"
+  },
+  "developerHint": {
+    "message": "Pengembang yang memakai Node.js 22.12 atau lebih baru dapat menjalankan perintah ini di terminal sebagai alternatif:"
   },
   "copy": {
     "message": "Salin"
