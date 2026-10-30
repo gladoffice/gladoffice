@@ -28,7 +28,7 @@ export interface OpenHit extends OpenTab {
   pid: number
 }
 
-export interface OpenAnswer {
+interface OpenAnswer {
   open: OpenHit[]
   /** Endpoints that did not answer in time; they count as not having the file open. */
   unanswered: Endpoint[]
@@ -110,8 +110,7 @@ export async function askOpen(
   answers.forEach((open, i) => {
     const endpoint = endpoints[i]!
     if (!open) answer.unanswered.push(endpoint)
-    else
-      for (const tab of open) answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
+    else for (const tab of open) answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
   })
   return answer
 }
@@ -135,8 +134,7 @@ export async function assertNotOpen(
   const answer = await askOpen(options.env ?? current?.env ?? process.env, real)
   for (const endpoint of answer.unanswered) current?.warn(unansweredWarning(endpoint))
   const hit = answer.open.find(
-    (tab) =>
-      !own || tab.pid !== own.pid || tab.pageId !== own.pageId || tab.tabId !== own.tabId,
+    (tab) => !own || tab.pid !== own.pid || tab.pageId !== own.pageId || tab.tabId !== own.tabId,
   )
   if (!hit) return
   throw new CliError(

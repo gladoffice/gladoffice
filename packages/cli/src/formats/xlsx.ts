@@ -370,10 +370,7 @@ interface SheetRead {
 const MAX_ROWS = 1_048_576
 const MAX_COLUMNS = 16_384
 
-function parseAddressChecked(
-  address: string,
-  what = 'cell',
-): { row: number; column: number } {
+function parseAddressChecked(address: string, what = 'cell'): { row: number; column: number } {
   let parsed: { row: number; column: number }
   try {
     parsed = parseAddress(address.toUpperCase())

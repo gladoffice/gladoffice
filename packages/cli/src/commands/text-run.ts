@@ -89,7 +89,11 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
   }
 }
 
-async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   const text = decodeText(readInput(path), path)
   const { text: opsText, source } = readOpsInput(args, ctx)
