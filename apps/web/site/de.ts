@@ -29,6 +29,8 @@ export default {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Quellcode, Lizenzen und Nutzungsrechte: {licenses}.',
+  connectorPointer:
+    'KI-Tools auf Ihrem Computer wie Claude Code oder Codex können über den {connector} in GladOffice arbeiten.',
   licenseLink: 'Lizenz',
   thirdPartyNotices: 'Drittanbieterhinweise',
   noticeLink: 'Hinweise',
@@ -108,6 +110,27 @@ export default {
     'Bei urheberrechtlichen Anliegen wenden Sie sich bitte an {email} und nennen Sie das betroffene Material sowie die Einzelheiten, damit wir den Sachverhalt prüfen können.',
   scoreLicenseLink: 'Partiturlizenz (CC0 1.0)',
   assetModificationsLink: 'Änderungen an Ressourcen',
+
+  // Connector (connector.html)
+  connectorTitle: 'GladOffice-Konnektor',
+  connectorDescription:
+    'Installieren Sie den GladOffice-Konnektor, ein kleines Programm, mit dem KI-Tools auf Ihrem Computer mit GladOffice arbeiten können.',
+  connectorIntro:
+    'KI-Tools auf Ihrem Computer wie Claude Code, Codex oder Cursor arbeiten über ein kleines Programm auf demselben Computer mit GladOffice: den GladOffice-Konnektor. Eine Webseite oder Browsererweiterung kann diese Aufgabe nicht übernehmen. Deshalb installieren Sie ihn einmalig außerhalb des Browsers.',
+  connectorInstallHeading: 'Installieren',
+  connectorNode:
+    'Der Konnektor benötigt Node.js 22.12 oder neuer. Führen Sie den Befehl für Ihr System in einem Terminal aus: Er verbindet Ihre Browser und KI-Tools in einem Schritt.',
+  connectorMacLinux: 'macOS und Linux',
+  connectorWindows: 'Windows (PowerShell)',
+  connectorDevelopers: 'Entwickler (npm)',
+  connectorAfter:
+    'Starten Sie anschließend die bereits laufenden KI-Tools neu, damit sie den Konnektor finden, und wählen Sie in der GladOffice-Browsererweiterung „Erneut versuchen“.',
+  connectorRemoveHeading: 'Entfernen',
+  connectorRemove: 'Um die Verbindung zwischen Ihren Browsern und KI-Tools zu trennen, führen Sie aus:',
+  connectorReleases:
+    'Die Installationsskripte sind Teil jeder GladOffice-Version ({releases}). Sie prüfen, ob Node.js vorhanden ist, und führen dann den obigen Einrichtungsbefehl aus.',
+  copy: 'Kopieren',
+  copied: 'Kopiert',
 
   // Privacy
   privacyTitle: 'Datenschutz',

@@ -29,6 +29,8 @@ export default {
   versionHeading: 'Versión',
   version: 'Versión {version}',
   licensesPointer: 'Código fuente, licencias y permisos: {licenses}.',
+  connectorPointer:
+    'Las herramientas de IA de tu ordenador, como Claude Code o Codex, pueden trabajar en GladOffice a través del {connector}.',
   licenseLink: 'Licencia',
   thirdPartyNotices: 'Avisos de terceros',
   noticeLink: 'Avisos',
@@ -107,6 +109,27 @@ export default {
     'Si tienes alguna inquietud sobre derechos de autor, contacta con {email} e indica el elemento y los detalles para que podamos investigarlo.',
   scoreLicenseLink: 'Licencia de las partituras (CC0 1.0)',
   assetModificationsLink: 'Modificaciones de los recursos',
+
+  // Connector (connector.html)
+  connectorTitle: 'Conector de GladOffice',
+  connectorDescription:
+    'Instala el conector de GladOffice, un pequeño programa que permite a las herramientas de IA de tu ordenador trabajar con GladOffice.',
+  connectorIntro:
+    'Las herramientas de IA de tu ordenador, como Claude Code, Codex o Cursor, trabajan con GladOffice a través de un pequeño programa en ese mismo ordenador: el conector de GladOffice. Ese programa no puede ser una página web ni una extensión del navegador, así que lo instalas una sola vez, fuera del navegador.',
+  connectorInstallHeading: 'Instalar',
+  connectorNode:
+    'El conector necesita Node.js 22.12 o posterior. Ejecuta en una terminal el comando para tu sistema: conecta tus navegadores y tus herramientas de IA en un solo paso.',
+  connectorMacLinux: 'macOS y Linux',
+  connectorWindows: 'Windows (PowerShell)',
+  connectorDevelopers: 'Desarrolladores (npm)',
+  connectorAfter:
+    'Después, reinicia las herramientas de IA que ya estaban en ejecución para que detecten el conector y selecciona Reintentar en la extensión de navegador de GladOffice.',
+  connectorRemoveHeading: 'Eliminar',
+  connectorRemove: 'Para desconectar tus navegadores y herramientas de IA, ejecuta:',
+  connectorReleases:
+    'Los scripts de instalación forman parte de cada versión de GladOffice ({releases}). Comprueban si Node.js está instalado y luego ejecutan el comando de configuración anterior.',
+  copy: 'Copiar',
+  copied: 'Copiado',
 
   // Privacy
   privacyTitle: 'Privacidad',

@@ -28,6 +28,8 @@ export default {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Code source, licences et autorisations : {licenses}.',
+  connectorPointer:
+    'Les outils d’IA de votre ordinateur, comme Claude Code ou Codex, peuvent travailler dans GladOffice grâce au {connector}.',
   licenseLink: 'Licence',
   thirdPartyNotices: 'Mentions des tiers',
   noticeLink: 'Mentions',
@@ -107,6 +109,27 @@ export default {
     'Pour toute question relative au droit d’auteur, contactez {email} en précisant l’élément concerné et les détails afin que nous puissions examiner la situation.',
   scoreLicenseLink: 'Licence des partitions (CC0 1.0)',
   assetModificationsLink: 'Modifications des ressources',
+
+  // Connector (connector.html)
+  connectorTitle: 'Connecteur GladOffice',
+  connectorDescription:
+    'Installez le connecteur GladOffice, un petit programme qui permet aux outils d’IA de votre ordinateur de travailler avec GladOffice.',
+  connectorIntro:
+    'Les outils d’IA de votre ordinateur, comme Claude Code, Codex ou Cursor, travaillent avec GladOffice grâce à un petit programme sur ce même ordinateur : le connecteur GladOffice. Une page web ou une extension de navigateur ne peut pas remplir ce rôle ; vous l’installez donc une seule fois, en dehors du navigateur.',
+  connectorInstallHeading: 'Installer',
+  connectorNode:
+    'Le connecteur nécessite Node.js 22.12 ou une version ultérieure. Exécutez dans un terminal la commande correspondant à votre système : elle relie vos navigateurs et vos outils d’IA en une seule étape.',
+  connectorMacLinux: 'macOS et Linux',
+  connectorWindows: 'Windows (PowerShell)',
+  connectorDevelopers: 'Développeurs (npm)',
+  connectorAfter:
+    'Redémarrez ensuite les outils d’IA qui étaient déjà ouverts pour qu’ils détectent le connecteur, puis sélectionnez Réessayer dans l’extension de navigateur GladOffice.',
+  connectorRemoveHeading: 'Supprimer',
+  connectorRemove: 'Pour déconnecter vos navigateurs et vos outils d’IA, exécutez :',
+  connectorReleases:
+    'Les scripts d’installation font partie de chaque version de GladOffice ({releases}). Ils vérifient la présence de Node.js, puis exécutent la commande de configuration ci-dessus.',
+  copy: 'Copier',
+  copied: 'Copié',
 
   // Privacy
   privacyTitle: 'Confidentialité',

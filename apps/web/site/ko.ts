@@ -28,6 +28,8 @@ export default {
   versionHeading: '버전',
   version: '버전 {version}',
   licensesPointer: '소스 코드, 라이선스 및 사용 허가: {licenses}.',
+  connectorPointer:
+    '컴퓨터에서 실행하는 Claude Code나 Codex 같은 AI 도구는 {connector}를 통해 GladOffice에서 작업할 수 있습니다.',
   licenseLink: '라이선스',
   thirdPartyNotices: '타사 고지',
   noticeLink: '고지',
@@ -104,6 +106,27 @@ export default {
     '저작권 관련 우려 사항이 있으면 확인할 수 있도록 해당 항목과 자세한 내용을 {email}로 보내 주세요.',
   scoreLicenseLink: '악보 라이선스(CC0 1.0)',
   assetModificationsLink: '에셋 수정 사항',
+
+  // Connector (connector.html)
+  connectorTitle: 'GladOffice 커넥터',
+  connectorDescription:
+    '컴퓨터의 AI 도구가 GladOffice를 사용할 수 있게 해 주는 작은 프로그램인 GladOffice 커넥터를 설치하세요.',
+  connectorIntro:
+    'Claude Code, Codex, Cursor 같은 컴퓨터의 AI 도구는 같은 컴퓨터에 있는 작은 프로그램인 GladOffice 커넥터를 통해 GladOffice를 사용합니다. 웹 페이지나 브라우저 확장 프로그램은 이 프로그램의 역할을 할 수 없으므로 브라우저와 별도로 한 번 설치해야 합니다.',
+  connectorInstallHeading: '설치',
+  connectorNode:
+    '커넥터에는 Node.js 22.12 이상이 필요합니다. 터미널에서 운영체제에 맞는 명령을 실행하면 브라우저와 AI 도구의 연결을 한 번에 설정할 수 있습니다.',
+  connectorMacLinux: 'macOS 및 Linux',
+  connectorWindows: 'Windows(PowerShell)',
+  connectorDevelopers: '개발자용(npm)',
+  connectorAfter:
+    '그런 다음 이미 실행 중이던 AI 도구를 다시 시작해 커넥터를 찾을 수 있게 하고, GladOffice 브라우저 확장 프로그램에서 ‘다시 시도’를 선택하세요.',
+  connectorRemoveHeading: '제거',
+  connectorRemove: '브라우저와 AI 도구의 연결을 해제하려면 다음 명령을 실행하세요:',
+  connectorReleases:
+    '설치 스크립트는 GladOffice의 각 릴리스에 포함되어 있습니다({releases}). Node.js를 확인한 다음 위의 설정 명령을 실행합니다.',
+  copy: '복사',
+  copied: '복사됨',
 
   // Privacy
   privacyTitle: '개인정보 보호',

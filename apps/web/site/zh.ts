@@ -27,6 +27,8 @@ export default {
   versionHeading: '版本',
   version: '版本{version}',
   licensesPointer: '源代码、许可证和使用授权：{licenses}。',
+  connectorPointer:
+    '你电脑上的AI工具（如Claude Code或Codex）可以通过{connector}在GladOffice中工作。',
   licenseLink: '许可证',
   thirdPartyNotices: '第三方声明',
   noticeLink: '声明',
@@ -96,6 +98,27 @@ export default {
   copyrightText: '如有版权问题，请将相关项目及具体情况发送至{email}，以便我们核查。',
   scoreLicenseLink: '乐谱许可（CC0 1.0）',
   assetModificationsLink: '资源修改说明',
+
+  // Connector (connector.html)
+  connectorTitle: 'GladOffice连接器',
+  connectorDescription:
+    '安装GladOffice连接器。这个小型程序可让你电脑上的AI工具使用GladOffice。',
+  connectorIntro:
+    '你电脑上的AI工具（如Claude Code、Codex或Cursor）通过同一台电脑上名为GladOffice连接器的小型程序来使用GladOffice。网页或浏览器扩展无法充当这个程序，因此需要在浏览器之外安装一次。',
+  connectorInstallHeading: '安装',
+  connectorNode:
+    '连接器需要Node.js 22.12或更高版本。在终端中运行适用于你系统的命令，即可一次完成浏览器和AI工具的连接设置。',
+  connectorMacLinux: 'macOS和Linux',
+  connectorWindows: 'Windows（PowerShell）',
+  connectorDevelopers: '开发者（npm）',
+  connectorAfter:
+    '然后重新启动已在运行的AI工具，让它们找到连接器，再在GladOffice浏览器扩展中选择“重试”。',
+  connectorRemoveHeading: '移除',
+  connectorRemove: '要断开浏览器和AI工具的连接，请运行：',
+  connectorReleases:
+    '每个GladOffice版本都包含安装脚本（{releases}）。脚本会检查Node.js，然后运行上面的设置命令。',
+  copy: '复制',
+  copied: '已复制',
 
   // Privacy
   privacyTitle: '隐私',

@@ -29,6 +29,8 @@ export default {
   versionHeading: 'バージョン',
   version: 'バージョン{version}',
   licensesPointer: 'ソースコード、ライセンス、利用許諾：{licenses}。',
+  connectorPointer:
+    'Claude CodeやCodexなど、コンピューター上のAIツールは、{connector}を介してGladOfficeで作業できます。',
   licenseLink: 'ライセンス',
   thirdPartyNotices: 'サードパーティーに関する表記',
   noticeLink: '表記',
@@ -106,6 +108,27 @@ export default {
     '著作権に関する懸念がある場合は、調査できるよう、該当する項目と詳細を{email}までお知らせください。',
   scoreLicenseLink: '楽譜のライセンス（CC0 1.0）',
   assetModificationsLink: 'アセットの変更',
+
+  // Connector (connector.html)
+  connectorTitle: 'GladOfficeコネクター',
+  connectorDescription:
+    'GladOfficeコネクターをインストールします。コンピューター上のAIツールからGladOfficeを操作できるようにする小さなプログラムです。',
+  connectorIntro:
+    'Claude Code、Codex、Cursorなどのコンピューター上のAIツールは、同じコンピューター上の小さなプログラム、GladOfficeコネクターを介してGladOfficeを操作します。Webページやブラウザー拡張機能ではこのプログラムの役割を果たせないため、ブラウザーとは別に一度だけインストールします。',
+  connectorInstallHeading: 'インストール',
+  connectorNode:
+    'コネクターにはNode.js 22.12以降が必要です。ターミナルでお使いのシステム用のコマンドを実行してください。ブラウザーとAIツールの接続を一度に設定できます。',
+  connectorMacLinux: 'macOSとLinux',
+  connectorWindows: 'Windows（PowerShell）',
+  connectorDevelopers: '開発者向け（npm）',
+  connectorAfter:
+    '続いて、起動済みのAIツールを再起動してコネクターを検出できるようにし、GladOfficeのブラウザー拡張機能で「再試行」を選択してください。',
+  connectorRemoveHeading: '削除',
+  connectorRemove: 'ブラウザーとAIツールの接続を解除するには、次を実行してください：',
+  connectorReleases:
+    'インストールスクリプトはGladOfficeの各リリースに含まれています（{releases}）。Node.jsの有無を確認し、上記のセットアップコマンドを実行します。',
+  copy: 'コピー',
+  copied: 'コピーしました',
 
   // Privacy
   privacyTitle: 'プライバシー',
