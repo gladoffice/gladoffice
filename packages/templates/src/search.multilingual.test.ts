@@ -262,6 +262,15 @@ describe('styles and looks (real catalog)', () => {
       ).toBe(true)
   })
 
+  it('the search terms of the look hand-drawn find its templates', () => {
+    // parked terms moved in once the look landed (2026-10-30)
+    for (const q of ['手绘插画风', 'handgezeichnete Illustration', '手描きイラスト', 'vẽ tay'])
+      expect(
+        engine.search(q).some((id) => byId.get(id)!.looks?.includes('hand-drawn')),
+        q,
+      ).toBe(true)
+  })
+
   it(
     "a look's or a style's name in any language finds templates with it",
     { timeout: 60_000 },
