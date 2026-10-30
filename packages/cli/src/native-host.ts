@@ -18,13 +18,13 @@ const BROWSERS = ['chrome', 'chromium', 'edge', 'brave', 'firefox'] as const
 export type BrowserId = (typeof BROWSERS)[number]
 type Family = 'chrome' | 'firefox'
 
-interface HostOptions {
+export interface HostOptions {
   platform: NodeJS.Platform
   env: NodeJS.ProcessEnv
   home: string
 }
 
-interface HostTarget {
+export interface HostTarget {
   browser: BrowserId
   label: string
   family: Family
@@ -137,7 +137,10 @@ export function hostLauncherScript(platform: NodeJS.Platform, node: string, cli:
   return `#!/bin/sh\n# GladOffice browser bridge (gladoffice mcp install)\nexec ${shellQuote(node)} ${shellQuote(cli)} bridge-host -- "$@"\n`
 }
 
-function hostManifest(family: Family, launcher: string): Record<string, unknown> {
+export function hostManifest(
+  family: 'chrome' | 'firefox',
+  launcher: string,
+): Record<string, unknown> {
   return {
     name: NATIVE_HOST_NAME,
     description:
@@ -158,7 +161,7 @@ export interface Registry {
 }
 
 /** `reg.exe` on Windows. */
-const windowsRegistry: Registry = {
+export const windowsRegistry: Registry = {
   get(key) {
     const r = spawnSync('reg', ['query', key, '/ve'], { encoding: 'utf8', windowsHide: true })
     if (r.status !== 0) return undefined
@@ -189,7 +192,7 @@ export interface HostRow {
   registryKey?: string
 }
 
-interface HostIo extends HostOptions {
+export interface HostIo extends HostOptions {
   registry?: Registry
 }
 
@@ -201,7 +204,7 @@ const readText = (file: string) => {
   }
 }
 
-function registered(t: HostTarget, o: HostIo): boolean {
+export function registered(t: HostTarget, o: HostIo): boolean {
   if (!existsSync(t.manifest)) return false
   if (!t.registryKey) return true
   return (o.registry ?? windowsRegistry).get(t.registryKey) === t.manifest

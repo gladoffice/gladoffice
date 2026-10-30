@@ -31,6 +31,8 @@ export interface McpEntryState {
   status: McpEntryStatus
   /** the program the existing entry starts, when readable */
   command: string | null
+  /** its arguments, when readable */
+  args?: string[]
 }
 
 interface JsonShape {
@@ -184,9 +186,9 @@ export function readMcpEntry(id: AgentId, file: string, launch: McpLaunch): McpE
   if (entry === undefined) return { status: 'absent', command: null }
   const { command, args } = def.shape.launchOf(entry)
   if (JSON.stringify(entry) === JSON.stringify(def.shape.entry(launch))) {
-    return { status: 'registered', command }
+    return { status: 'registered', command, args }
   }
-  return { status: isGladOfficeLauncher(command, args) ? 'stale' : 'occupied', command }
+  return { status: isGladOfficeLauncher(command, args) ? 'stale' : 'occupied', command, args }
 }
 
 /** Set the gladoffice entry (replacing any existing one); the caller has already decided that is allowed. */
@@ -228,12 +230,19 @@ export function removeMcpEntry(id: AgentId, file: string): boolean {
   return true
 }
 
-const LAUNCHER_NAMES = new Set(['gladoffice', 'gladoffice.cmd', 'gladoffice.exe'])
+const LAUNCHER_NAMES = new Set([
+  'gladoffice',
+  'gladoffice.cmd',
+  'gladoffice.exe',
+  // the desktop app's sidecar (docs/spec/agent-connector.md#desktop-app)
+  'gladoffice-connector',
+  'gladoffice-connector.exe',
+])
 
 /**
  * Any gladoffice launcher, whatever install it came from (an older path is ours
- * to update): the launcher script, node on the launcher or the bundle, or
- * `npx gladoffice`.
+ * to update): the launcher script, node on the launcher or the bundle,
+ * `npx gladoffice`, the desktop sidecar or the standalone connector.
  */
 export function isGladOfficeLauncher(command: string | null, args: string[] = []): boolean {
   if (command && LAUNCHER_NAMES.has(fileName(command))) return true
@@ -335,11 +344,11 @@ function tomlState(text: string, launch: McpLaunch): McpEntryState {
   const block = own ? lines.slice(own[0], own[1]) : []
   const command = tomlString(block, 'command')
   const written = ranges.flatMap(([s, e]) => meaningful(lines.slice(s, e)))
-  if (written.join('\n') === meaningful(tomlTable(launch).split('\n')).join('\n')) {
-    return { status: 'registered', command }
-  }
   const args = tomlStrings(block, 'args')
-  return { status: isGladOfficeLauncher(command, args) ? 'stale' : 'occupied', command }
+  if (written.join('\n') === meaningful(tomlTable(launch).split('\n')).join('\n')) {
+    return { status: 'registered', command, args }
+  }
+  return { status: isGladOfficeLauncher(command, args) ? 'stale' : 'occupied', command, args }
 }
 
 function tomlValue(block: string[], key: string): string | null {

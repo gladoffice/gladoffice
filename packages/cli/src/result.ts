@@ -36,6 +36,7 @@ export type ErrorReason =
   | 'live_unavailable'
   | 'live_refused'
   | 'invalid_usage'
+  | 'setup_failed'
 
 export interface ErrorHints {
   reason?: ErrorReason
