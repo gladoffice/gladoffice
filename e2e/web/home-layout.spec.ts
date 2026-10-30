@@ -67,6 +67,8 @@ test('Home sections reorder by keyboard and retain their order after reload', as
   await expect(sections.first()).toHaveAttribute('data-home-section', 'templates')
   await page.getByRole('button', { name: 'Hide Templates', exact: true }).click()
   await page.getByRole('button', { name: 'Hide Recent files', exact: true }).click()
+  // a hide is saved after its motion starts: reload only once both are in the Hidden menu
+  await expect(page.getByRole('button', { name: /^Hidden \(2\)/ })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Recent files' })).toHaveCount(0)
   await page.getByRole('button', { name: /^Hidden \(/ }).hover()

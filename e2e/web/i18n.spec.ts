@@ -88,7 +88,7 @@ test('a chosen language switches live and is remembered', async ({ page }) => {
     await page.evaluate(() => (window as Window & { gladofficeMarker?: number }).gladofficeMarker),
   ).toBe(1)
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Neues Dokument', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Neues Dokument', exact: true })).toBeVisible()
 })
 
 test('switching language keeps unsaved work in place and updates the editor', async ({ page }) => {

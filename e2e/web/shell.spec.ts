@@ -296,7 +296,7 @@ test('home is an immediately useful suite without accounts or external requests'
     }),
   ).toBeVisible()
   for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Score'])
-    await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name, exact: true })).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Open or drop a file', exact: false }),
   ).toBeVisible()
@@ -623,7 +623,7 @@ test("a gallery card's preview returns to the gallery on Back", async ({ page })
   await page.goBack()
   await expect(preview).toBeHidden()
   await expect(gallery).toBeVisible()
-  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  await expect(page).toHaveURL(/#\/templates\?q=poster&category=poster$/)
   await expect(search).toHaveValue('poster')
   // the close button returns there too, by the same history entry
   await card.click()
@@ -631,7 +631,7 @@ test("a gallery card's preview returns to the gallery on Back", async ({ page })
   await preview.getByRole('button', { name: 'Close' }).click()
   await expect(preview).toBeHidden()
   await expect(gallery).toBeVisible()
-  await expect(page).toHaveURL(/#\/templates\?category=poster$/)
+  await expect(page).toHaveURL(/#\/templates\?q=poster&category=poster$/)
   // the link opened the gallery: closing it leaves Home
   await gallery.getByRole('button', { name: 'Close' }).first().click()
   await expect(gallery).toBeHidden()

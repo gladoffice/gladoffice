@@ -75,6 +75,8 @@ for (const width of [1280, 768, 390])
       test(`File menus match Docs and stay topmost at ${width}px in ${theme} ${direction}`, async ({
         page,
       }) => {
+        // eight editors open one after another: 45-65 s at 1280 px beside other workers
+        test.slow()
         await page.setViewportSize({ width, height: 900 })
         await fallbackFileApis(page)
         await page.addInitScript(
@@ -260,7 +262,7 @@ for (const width of [1280, 768, 390])
           for (const separator of result.separators)
             expect(separator, `${kind} separator matches Docs`).toEqual(docsSeparator)
           await page.keyboard.press('End')
-          await expect(menu.locator('button:not(:disabled)').last()).toBeFocused()
+          await expect(menu.locator('button:not(:disabled), a[href]').last()).toBeFocused()
           await page.keyboard.press('Home')
           await expect(menu.getByRole('menuitem').first()).toBeFocused()
           await expect(menu.getByRole('menuitem').first()).toHaveCSS('box-shadow', 'none')
@@ -289,7 +291,7 @@ for (const width of [1280, 768, 390])
             expect(focusEffect.filter).toBe('none')
           }
           await page.keyboard.press('ArrowUp')
-          await expect(menu.locator('button:not(:disabled)').last()).toBeFocused()
+          await expect(menu.locator('button:not(:disabled), a[href]').last()).toBeFocused()
           await page.keyboard.press('Tab')
           await expect(trigger).toHaveAttribute('aria-expanded', 'false')
           await expect(trigger).not.toBeFocused()
