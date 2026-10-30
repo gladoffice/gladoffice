@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/* global document, window, navigator, setTimeout */
+/* global document, window */
 // Enhance the native disclosure with Home's hover and keyboard behaviour, and reveal the
 // connector page's Copy buttons (the commands stay readable without JavaScript).
 ;(() => {
