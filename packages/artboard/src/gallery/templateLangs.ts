@@ -21,14 +21,20 @@ const menuOrder = (code: string) => {
 /**
  * The template's own language first, then the translations its catalogue entry lists
  * (`tr`, which holds Traditional Chinese wherever it can be generated) in the language
- * menu's order.
+ * menu's order. A Chinese template's Traditional Chinese is its own text converted, not
+ * a translation: it is an original too, next to Simplified Chinese.
  */
 export function templateLanguages(meta: Pick<TemplateMeta, 'lang' | 'tr'>): TemplateLanguage[] {
   const own = meta.lang || 'und'
-  const translated = [...new Set(meta.tr ?? [])]
-    .filter((code) => code !== own)
+  const tr = new Set(meta.tr ?? [])
+  const originals = own === 'zh' && tr.has('zh-TW') ? [own, 'zh-TW'] : [own]
+  const translated = [...tr]
+    .filter((code) => !originals.includes(code))
     .sort((a, b) => menuOrder(a) - menuOrder(b))
-  return [{ code: own, original: true }, ...translated.map((code) => ({ code, original: false }))]
+  return [
+    ...originals.map((code) => ({ code, original: true })),
+    ...translated.map((code) => ({ code, original: false })),
+  ]
 }
 
 /** The interface language when the template has it, else the template's own. */

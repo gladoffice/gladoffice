@@ -41,14 +41,29 @@ describe('template languages', () => {
     // a Simplified Chinese original: the catalogue lists its generated zh-TW
     expect(templateLanguages(meta('zh', ['zh-TW', 'en'])).map((l) => l.code)).toEqual([
       'zh',
-      'en',
       'zh-TW',
+      'en',
     ])
     // a Traditional Chinese original has no zh-TW to generate: never offered twice
     expect(templateLanguages(meta('zh', ['en', 'fr'])).map((l) => l.code)).toEqual([
       'zh',
       'en',
       'fr',
+    ])
+  })
+
+  it('a Chinese template marks both Simplified and Traditional Chinese as original', () => {
+    // Traditional Chinese is the same text converted, not a translation: both scripts
+    // are the original, side by side, before the translations
+    expect(templateLanguages(meta('zh', ['en', 'zh-TW', 'fr']))).toEqual([
+      { code: 'zh', original: true },
+      { code: 'zh-TW', original: true },
+      { code: 'en', original: false },
+      { code: 'fr', original: false },
+    ])
+    // a template in another language translated into Chinese has neither as its original
+    expect(templateLanguages(meta('ja', ['zh', 'zh-TW'])).filter((l) => l.original)).toEqual([
+      { code: 'ja', original: true },
     ])
   })
 

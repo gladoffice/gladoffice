@@ -578,7 +578,11 @@ card's preview opens the design` (`e2e/web/shell.spec.ts`).
   - **Preview language** (owner request, 2026-10-22). The preview's Language fact is a
     list of the languages the template can be read in: its own language (the
     catalogue's `lang`), marked "(original)", then the languages its catalogue entry
-    lists in `tr`, in the language menu's order (i18n.md). Traditional Chinese is
+    lists in `tr`, in the language menu's order (i18n.md). A Chinese template (`lang`
+    `zh`) marks both Simplified and Traditional Chinese "(original)", Traditional right
+    after Simplified and before the translations: the generated Traditional Chinese is
+    the same text converted, not a translation (owner decision, 2026-10-30; i18n.md,
+    Traditional Chinese). Traditional Chinese is
     generated from Simplified with OpenCC, and the catalogue already lists it wherever
     the template has Simplified Chinese (template-semantics.md, Translations), so the
     list takes it from `tr` too and never offers a language the loader cannot give. When
@@ -598,7 +602,8 @@ card's preview opens the design` (`e2e/web/shell.spec.ts`).
     arrow keys and Enter on it are its own, not page turning or Use this template;
     Escape still closes the preview. Tests: `lists the template's own language first,
 then its translations in the language menu's order`, `takes Traditional Chinese from
-the catalogue only`, `names Simplified and Traditional Chinese when both are offered`,
+the catalogue only`, `a Chinese template marks both Simplified and Traditional Chinese
+as original`, `names Simplified and Traditional Chinese when both are offered`,
     `starts on the interface language when the template has it, else its own`
     (`packages/artboard/src/gallery/templateLangs.test.ts`), `choosing a language draws
 the template and its name in that language`, `Use this template opens in the chosen

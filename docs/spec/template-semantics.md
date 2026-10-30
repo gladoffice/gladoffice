@@ -818,7 +818,10 @@ Chinese reader sees a Japanese template in its converted zh translation` (E2E; e
   language first (`lang`, unless it is undetermined; it may be one no reader language
   translates into, such as German, and then shows the original), then every language of
   `tr` in the order of `READER_LANGS`; a template written in Chinese is `zh` and has
-  `zh-TW` in `tr`. For each of them, `loadTemplate(id, lang)` returns the
+  `zh-TW` in `tr`. That `zh-TW` is the template's own text converted, not a translation:
+  where the interface marks the original language, a Chinese template's original is both
+  Simplified and Traditional Chinese (owner decision, 2026-10-30; shell.md, Preview
+  language). For each of them, `loadTemplate(id, lang)` returns the
   template in that language (its texts, fonts and sizes, from which previews are drawn)
   with `name`, and `i18n[lang]` holding the name, description and tags in that
   language: English is the template's own fields; French and Chinese its `i18n`;
