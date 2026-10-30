@@ -28,6 +28,7 @@ export const en = {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Source code, licences and permissions: {licenses}.',
+  connectorPointer: 'AI tools on your computer, such as Claude Code or Codex, can work in GladOffice through the {connector}.',
   licenseLink: 'Licence',
   thirdPartyNotices: 'Third-party notices',
   noticeLink: 'Notice',
@@ -105,6 +106,27 @@ export const en = {
     'If you have a copyright concern, please contact {email} with the item and the details so we can investigate.',
   scoreLicenseLink: 'Score licence (CC0 1.0)',
   assetModificationsLink: 'Asset modifications',
+
+  // Connector (connector.html)
+  connectorTitle: 'GladOffice connector',
+  connectorDescription:
+    'Install the GladOffice connector, the small program that lets AI tools on your computer work with GladOffice.',
+  connectorIntro:
+    'AI tools on your computer, such as Claude Code, Codex or Cursor, work with GladOffice through a small program on the same computer: the GladOffice connector. A web page or a browser extension cannot be that program, so you install it once, outside the browser.',
+  connectorInstallHeading: 'Install',
+  connectorNode:
+    'The connector needs Node.js 22.12 or newer. Run the command for your system in a terminal: it connects your browsers and your AI tools in one step.',
+  connectorMacLinux: 'macOS and Linux',
+  connectorWindows: 'Windows (PowerShell)',
+  connectorDevelopers: 'Developers (npm)',
+  connectorAfter:
+    'Then restart the AI tools that were already running, so they find the connector, and select Try again in the GladOffice browser extension.',
+  connectorRemoveHeading: 'Remove',
+  connectorRemove: 'To disconnect your browsers and AI tools again, run:',
+  connectorReleases:
+    'The install scripts are part of each GladOffice release ({releases}). They check for Node.js and then run the setup command above.',
+  copy: 'Copy',
+  copied: 'Copied',
 
   // Privacy
   privacyTitle: 'Privacy',
