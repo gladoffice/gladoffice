@@ -2,17 +2,24 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import { htmlLang } from '@gladoffice/i18n'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import type { HomeItem } from '../home-layout'
 
+  /**
+   * Hidden Home items (docs/spec/shell.md, Home choices). An item with `href` opens by a
+   * link to that address (a library); one with `open: false` has Restore only.
+   */
   let {
     items,
     onOpen,
     onRestore,
+    onRestoreAll,
   }: {
-    items: { id: HomeItem; label: string }[]
+    items: { id: HomeItem; label: string; open: boolean; href?: string }[]
     onOpen: (id: HomeItem) => void
     onRestore: (id: HomeItem) => void
+    onRestoreAll: () => void
   } = $props()
   let open = $state(false)
   let root: HTMLDivElement
@@ -86,15 +93,28 @@
     {#each items as item (item.id)}
       <div class="hidden-home-item" role="group" aria-label={item.label}>
         <span>{item.label}</span>
+        {#if item.href}
+          <a
+            class="quiet-button"
+            href={item.href}
+            onclick={(event) => {
+              if (!plainClick(event)) return
+              event.preventDefault()
+              open = false
+              onOpen(item.id)
+            }}>{t('openHiddenItem')}</a
+          >
+        {:else if item.open}
+          <button
+            class="quiet-button"
+            onclick={() => {
+              open = false
+              onOpen(item.id)
+            }}>{t('openHiddenItem')}</button
+          >
+        {/if}
         <button
-          class="quiet-button"
-          onclick={() => {
-            open = false
-            onOpen(item.id)
-          }}>{t('openHiddenItem')}</button
-        >
-        <button
-          class="quiet-button"
+          class="quiet-button hidden-item-restore"
           onclick={() => {
             trigger.focus({ preventScroll: true })
             onRestore(item.id)
@@ -102,5 +122,16 @@
         >
       </div>
     {/each}
+    {#if items.length > 1}
+      <div class="hidden-items-footer">
+        <button
+          class="quiet-button"
+          onclick={() => {
+            open = false
+            onRestoreAll()
+          }}>{t('restoreAll')}</button
+        >
+      </div>
+    {/if}
   </div>
 </div>

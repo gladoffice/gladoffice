@@ -137,7 +137,8 @@ The app's own routes are hash routes, so they never reach it.
   The site's CSP permits both exact inline scripts by SHA-256 hash, without allowing
   arbitrary inline scripts. Without JavaScript the native disclosure and links still work
   on the hosted pages; local 404 language links need the inline path adjustment.
-- **In the app** the Home panel's footer and the About dialog link all three pages. The links
+- **In the app** the About dialog links all three pages, and the Home panel's footer links
+  them and the style site's home with the top bar's labels (shell.md, Home › Footer). The links
   open the page in the interface language, or the English page when that language has
   none (`apps/web/src/site-links.ts`; the build passes the page languages as
   `GLADOFFICE_SITE_LANGS`). They open in a new tab, so open documents stay.
@@ -281,7 +282,7 @@ Browser (`e2e/web/site-pages.spec.ts`):
 - `following a static external link opens a new tab and keeps the page in place`
 - `About, Privacy and Licences open in every approved page language with no third-party request`
 - `the About dialog links all three pages in the interface language`
-- `the Home panel's footer links all three pages in the interface language`
+- `the Home panel's footer links all four pages in the interface language`
 - `the header's About button opens the About dialog`
 - `the site language dropdown navigates the same page with and without JavaScript`
 - `the site language dropdown fits phone screens in both themes and text directions`

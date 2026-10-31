@@ -18,6 +18,7 @@
   onOpen={openLibraryPiece}
   onClose={musicLibraryClosed}
   params={musicLibrary.params}
+  focusSearch={musicLibrary.search}
   onParamsChange={musicLibraryViewChanged}
   base={MUSIC_LIBRARY_ROUTE}
 />

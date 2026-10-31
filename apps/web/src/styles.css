@@ -1597,8 +1597,23 @@ a.card-templates {
 .hidden-home-item > span {
   overflow-wrap: anywhere;
 }
-.hidden-home-item .quiet-button {
+.hidden-home-item .quiet-button,
+.hidden-items-footer .quiet-button {
   padding: 6px 8px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* Restore keeps its column when a row has no Open (Recent files) */
+.hidden-item-restore {
+  grid-column: 3;
+}
+.hidden-items-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  padding: 8px 4px 0;
+  border-top: 1px solid var(--border);
 }
 /* Hiding and restoring morph the item to and from the hidden pill while the rest slides
    (docs/spec/shell.md, Hide motion; home-motion.ts, which skips it for reduced motion). */

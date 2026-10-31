@@ -730,7 +730,21 @@ style, and Made with stays at the end`, `the size, author
 and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
 - **Music** (owner, 2026-10-31). Below Templates by default, a section titled "Music"
   with the same Move up, Move down and Hide heading buttons as Recent files and Templates
-  (Home choices). Directly under its heading row is one horizontally scrolling strip, with
+  (Home choices). The heading row ends, like Templates', with two links at its inline end
+  (owner, 2026-10-31): **Search music**, with a magnifier, and **See all {n} pieces**, with
+  the template strip's decorative arrow (mirrored in RTL), `n` the library's piece count
+  in the interface language's number format ("See all" until the catalogue loads). Both
+  are links to `#/music-library`: a plain click opens the music library over Home, Search
+  music with the library's search focused (on every pointer, so a phone opens its
+  keyboard); a modified click is the browser's. They take the template See all's look
+  (bold, small, accent colour, pointer cursor) and wrap under the title on narrow phones
+  without horizontal page scroll. Acceptance (`apps/web/tests/components/home-music.test.ts`):
+  `the Home music heading links search and see all of the music library`; browser
+  (`e2e/web/home-music.spec.ts`): `Home music heading opens the library to search or see
+all`; the library
+  (`packages/music-library/tests/view.test.ts`): `focusSearch focuses the search on
+any pointer`.
+  Directly under its heading row is one horizontally scrolling strip, with
   the template strip's scroll arrows (shown on hover-capable pointers when there is more to
   see in that direction, mirrored in RTL) and touch scrolling; it never wraps.
   - **Which pieces.** Ten pieces of the music library's Classical masterpieces
@@ -812,9 +826,16 @@ sorted by name and removed on its own`.
   icon and the localized label "Hidden ({count})", with a locale-formatted count and
   visible token-based border and background. Its dropdown opens on
   pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus leaving or
-  pointer leaving closes it. Every row offers Open and Restore. Open creates the card's
-  document, opens the install guide, or reveals and scrolls to the section for this visit;
-  Restore returns the item permanently. Opening keeps the saved hidden choice.
+  pointer leaving closes it. Every row offers Restore, which returns the item permanently;
+  every row but Recent files also offers Open (owner, 2026-10-31). Open creates the card's
+  document or opens the install guide; for Templates and Music it opens their library (the
+  template gallery, `#/templates`, and the music library, `#/music-library`), as links to
+  those addresses (a plain click opens the library here, a modified one is the browser's).
+  Opening keeps the saved hidden choice. With two or more items listed, a **Restore all**
+  button at the end of the list returns them all at once (with the restore motion; the
+  pill then goes away). Acceptance (`apps/web/tests/components/home.test.ts`):
+  `hidden Templates and Music open their libraries and Recent files has no Open`,
+  `Restore all appears with two or more hidden items and restores them all`.
   - Recent files, Templates and Music have Move up, Move down and Hide heading buttons.
     The default order is Templates, Music, Recent files; a saved layout from before Music
     existed gets Music right after Templates. Move up and Move down swap a section with
@@ -912,8 +933,14 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   reserves space for its library button (owner, 2026-10-26). Acceptance:
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
-- No footer (user decision, 2026-10-14): the licences and notices still ship with the
-  site under `licenses/`.
+- **Footer** (owner, 2026-10-31). Home ends with the static site's top-bar links, in its
+  order and with its labels: About, Privacy, Licenses and Styles (site-pages.md; the style
+  site's home, styles-site.md). Each opens the page in the interface language, or in
+  English when the site has none in it, in a new tab so open documents stay. Acceptance:
+  `Home's footer links About, Privacy, Licenses and Styles like the site's top bar`
+  (`apps/web/tests/components/home.test.ts`), `the app links the style site in the
+interface language or else in English` (`apps/web/tests/site-links.test.ts`), `the Home panel's footer links all four pages
+in the interface language` (`e2e/web/site-pages.spec.ts`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
   | Types                                                              | Editor      |

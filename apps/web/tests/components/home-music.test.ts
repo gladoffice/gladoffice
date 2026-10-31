@@ -19,9 +19,11 @@ const files = vi.hoisted(() => ({
   piece: vi.fn(async (id: string) => `score of ${id}`),
 }))
 const openMusicPiece = vi.hoisted(() => vi.fn(async (_id: string) => {}))
+const openMusicLibrary = vi.hoisted(() => vi.fn((_options?: { search?: boolean }) => {}))
 vi.mock('../../src/lib/music-library.svelte', () => ({
   newLibraryFiles: async () => files,
   openMusicPiece,
+  openMusicLibrary,
 }))
 
 import HomeMusic from '../../src/components/HomeMusic.svelte'
@@ -191,4 +193,32 @@ it('a Home music item is a link to its piece that opens it on a plain click only
   expect(openMusicPiece).toHaveBeenCalledWith(id, expect.any(Promise))
   // Play is not part of the link
   expect(link.contains(items(target)[0]!.querySelector('button'))).toBe(false)
+})
+
+it('the Home music heading links search and see all of the music library', async () => {
+  const target = show()
+  const heading = target.querySelector('.home-music-heading')!
+  const search = within(heading as HTMLElement).getByRole('link', { name: 'Search music' })
+  const seeAll = heading.querySelector<HTMLAnchorElement>('[data-see-all]')!
+  expect(search.getAttribute('href')).toBe('#/music-library')
+  expect(seeAll.getAttribute('href')).toBe('#/music-library')
+  // the count once the catalogue is in, in the interface language's number format
+  const total = catalog.pieces.length
+  await vi.waitFor(() =>
+    expect(seeAll.textContent!.trim()).toBe(`See all ${total.toLocaleString('en')} pieces`),
+  )
+  const arrow = seeAll.querySelector('svg')!
+  expect(arrow.getAttribute('aria-hidden')).toBe('true')
+  expect(arrow.classList.contains('directional-icon')).toBe(true)
+  // a modified click is the browser's
+  expect(await fireEvent.click(search, { ctrlKey: true })).toBe(true)
+  expect(await fireEvent.click(seeAll, { button: 1 })).toBe(true)
+  expect(openMusicLibrary).not.toHaveBeenCalled()
+  expect(await fireEvent.click(search)).toBe(false)
+  expect(openMusicLibrary).toHaveBeenLastCalledWith({ search: true })
+  expect(await fireEvent.click(seeAll)).toBe(false)
+  expect(openMusicLibrary).toHaveBeenLastCalledWith()
+  await setLanguage('de')
+  flushSync()
+  await vi.waitFor(() => expect(seeAll.textContent).toContain(total.toLocaleString('de')))
 })

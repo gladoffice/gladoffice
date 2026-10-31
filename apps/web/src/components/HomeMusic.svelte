@@ -13,10 +13,13 @@
     type ComposerNames,
   } from '@gladoffice/music-library/composers'
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { htmlLang } from '@gladoffice/i18n'
   import { homeMusicItems, type HomeMusicItem } from '../home-music'
   import { musicPieceRoute } from '../new-links'
+  import { MUSIC_LIBRARY_ROUTE } from '../file-kind'
+  import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { newLibraryFiles, openMusicPiece } from '../lib/music-library.svelte'
+  import { newLibraryFiles, openMusicLibrary, openMusicPiece } from '../lib/music-library.svelte'
   import { workspace } from '../lib/workspace.svelte'
 
   let {
@@ -125,6 +128,14 @@
   })
   onDestroy(() => player?.dispose())
 
+  /** the heading's library links: a plain click opens the library here, any other is the browser's */
+  function toLibrary(event: MouseEvent, search: boolean): void {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    if (search) openMusicLibrary({ search })
+    else openMusicLibrary()
+  }
+
   /** a plain click opens the piece here; any other is the browser's (a new tab) */
   function open(event: MouseEvent, id: string): void {
     if (!plainClick(event)) return
@@ -196,6 +207,30 @@
       <h2 id="home-music-heading">{t('homeMusic')}</h2>
       {@render sectionTools?.()}
     </div>
+    <!-- as the template strip's heading: the library's search and See all at the end -->
+    <div class="home-music-links">
+      <a href={MUSIC_LIBRARY_ROUTE} onclick={(event) => toLibrary(event, true)}
+        >{@html icon('search')}{t('searchMusic')}</a
+      >
+      <a href={MUSIC_LIBRARY_ROUTE} data-see-all onclick={(event) => toLibrary(event, false)}
+        >{catalog
+          ? t('seeAllPieces', {
+              n: new Intl.NumberFormat(htmlLang(currentLang())).format(catalog.pieces.length),
+            })
+          : t('seeAllMusic')}<svg
+          class="directional-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7" /></svg
+        ></a
+      >
+    </div>
   </div>
   <div class="home-music-strip">
     {#if ready}
@@ -258,7 +293,34 @@
     margin-top: 28px;
   }
   .home-music-heading {
+    flex-wrap: wrap;
+    row-gap: 8px;
     margin-bottom: 12px;
+  }
+  /* the template strip's See all: small, bold, accent colour */
+  .home-music-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    min-width: 0;
+  }
+  .home-music-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent-dark);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .home-music-links a:hover {
+    color: color-mix(in srgb, var(--accent-dark) 75%, var(--text-primary));
+  }
+  .home-music-links :global(.icon) {
+    width: 16px;
+    height: 16px;
   }
   .home-music-strip {
     position: relative;

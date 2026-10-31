@@ -39,7 +39,8 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await guide.getByRole('button', { name: 'Close', exact: true }).click()
   await trigger.hover()
   let remaining = await menu.getByRole('group').count()
-  while (remaining > 0) {
+  const restoreAll = menu.getByRole('button', { name: 'Restore all', exact: true })
+  while (remaining > 2) {
     await menu
       .getByRole('group')
       .first()
@@ -47,6 +48,8 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
       .click()
     await expect(menu.getByRole('group')).toHaveCount(--remaining)
   }
+  // two or more listed: Restore all returns them together
+  await restoreAll.click()
   await expect(trigger).toHaveCount(0)
   await expect(page.locator('.create-card')).toHaveCount(8)
   await expect(page.locator('#install-hint')).toBeVisible()
@@ -79,11 +82,21 @@ test('Home sections reorder by keyboard and retain their order after reload', as
   await expect(page.getByRole('heading', { name: 'Recent files' })).toHaveCount(0)
   await page.getByRole('button', { name: /^Hidden \(/ }).hover()
   const menu = page.locator('#home-hidden-items')
+  // Recent files has nothing to open; Templates opens the gallery, its section stays hidden
+  await expect(
+    menu
+      .getByRole('group', { name: 'Recent files', exact: true })
+      .getByText('Open', { exact: true }),
+  ).toHaveCount(0)
   await menu
     .getByRole('group', { name: 'Templates', exact: true })
-    .getByRole('button', { name: 'Open', exact: true })
+    .getByRole('link', { name: 'Open', exact: true })
     .click()
-  await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
+  await expect(page.locator('#template-gallery')).toBeVisible()
+  await expect(page).toHaveURL(/#\/templates$/)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#template-gallery')).toBeHidden()
+  await expect(page.locator('.templates-section')).toBeHidden()
   expect(
     await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).hidden, hiddenKey),
   ).toContain('templates')

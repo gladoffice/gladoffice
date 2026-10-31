@@ -192,9 +192,7 @@ test('the About dialog links all three pages in the interface language', async (
   await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'licenses')
 })
 
-test("the Home panel's footer links all three pages in the interface language", async ({
-  page,
-}) => {
+test("the Home panel's footer links all four pages in the interface language", async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
   })
@@ -203,16 +201,20 @@ test("the Home panel's footer links all three pages in the interface language", 
   await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'zh/about')
   await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'zh/privacy')
   await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'zh/licenses')
+  await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/zh/')
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ko'))
   await page.reload()
   await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'ko/about')
   await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'ko/privacy')
   await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'ko/licenses')
+  await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/ko/')
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
   await page.reload()
   await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'about')
   await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'privacy')
   await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'licenses')
+  // the style site has Portuguese
+  await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/pt/')
   const opened = page.waitForEvent('popup')
   await home.locator('#home-licenses-link').click()
   const credits = await opened

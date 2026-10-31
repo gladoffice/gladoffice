@@ -65,3 +65,23 @@ test('Home music strip plays a piece in place and opens it in the Music editor',
   await expect(music.locator('.music-title')).toHaveText(title)
   await expect(music.locator('.music-system-svg .vf-notehead').first()).toBeVisible()
 })
+
+test('Home music heading opens the library to search or see all', async ({ page }) => {
+  await page.goto('/')
+  const heading = page.locator('[data-home-section="music"] .home-music-heading')
+  const seeAll = heading.locator('[data-see-all]')
+  await expect(seeAll).toHaveText(/^See all [\d,]+ pieces$/)
+  // on the title row, at its end
+  const title = (await heading.getByRole('heading', { name: 'Music' }).boundingBox())!
+  const link = (await seeAll.boundingBox())!
+  expect(Math.abs(link.y + link.height / 2 - (title.y + title.height / 2))).toBeLessThan(6)
+  await heading.getByRole('link', { name: 'Search music' }).click()
+  const library = page.locator('dialog[aria-labelledby="music-library-title"]')
+  await expect(library).toBeVisible()
+  await expect(page).toHaveURL(/#\/music-library$/)
+  await expect(library.locator('input[type="search"]')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(library).toBeHidden()
+  await seeAll.click()
+  await expect(library).toBeVisible()
+})

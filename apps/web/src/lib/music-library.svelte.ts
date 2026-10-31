@@ -9,8 +9,11 @@ import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
 
-/** `params`: the view's address parameters (docs/spec/music-library.md, Links) */
-export const musicLibrary = $state({ open: false, params: '' })
+/**
+ * `params`: the view's address parameters (docs/spec/music-library.md, Links); `search`:
+ * the view opens with its search focused on every pointer (Home's Search music)
+ */
+export const musicLibrary = $state({ open: false, params: '', search: false })
 
 const onLibrary = () => musicLibraryParams(location.hash) !== undefined
 
@@ -18,8 +21,9 @@ const onLibrary = () => musicLibraryParams(location.hash) !== undefined
 let returnTo = '#/home'
 let ownEntry = false
 
-export function openMusicLibrary(): void {
+export function openMusicLibrary({ search = false }: { search?: boolean } = {}): void {
   if (musicLibrary.open) return
+  musicLibrary.search = search
   musicLibrary.open = true
   musicLibrary.params = musicLibraryParams(location.hash) ?? ''
   if (onLibrary()) return
@@ -60,6 +64,7 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     if (!musicLibrary.open) {
       returnTo = under
       ownEntry = false
+      musicLibrary.search = false
     }
     musicLibrary.open = true
     return true

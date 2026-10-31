@@ -23,6 +23,7 @@
     readHashRoute,
     galleryRoute,
     templateRoute,
+    MUSIC_LIBRARY_ROUTE,
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
@@ -32,7 +33,7 @@
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { sitePagePath } from '../site-links'
+  import { sitePagePath, stylesSitePath } from '../site-links'
   import {
     clearRecent,
     forgetRecent,
@@ -141,10 +142,9 @@
   })
 
   let layout = $state(readHomeLayout())
-  let opened = $state<HomeItem[]>([])
   const visibleCards = $derived(layout.cards.filter((id) => !layout.hidden.includes(id)))
   const cards = $derived(visibleCards.map((id) => homeCategories.find((card) => card.id === id)!))
-  const shown = (id: HomeItem) => !layout.hidden.includes(id) || opened.includes(id)
+  const shown = (id: HomeItem) => !layout.hidden.includes(id)
   const itemName = (id: HomeItem) =>
     t(
       id === 'recent'
@@ -160,7 +160,14 @@
   const hiddenItems = $derived(
     layout.hidden
       .filter((id) => id !== 'install' || installHintShown())
-      .map((id) => ({ id, label: itemName(id) })),
+      .map((id) => ({
+        id,
+        label: itemName(id),
+        // Recent files has nothing to open; Templates and Music open their libraries
+        open: id !== 'recent',
+        href:
+          id === 'templates' ? galleryRoute() : id === 'music' ? MUSIC_LIBRARY_ROUTE : undefined,
+      })),
   )
 
   const isSection = (id: HomeItem): id is HomeSection => layout.sections.includes(id as HomeSection)
@@ -178,7 +185,6 @@
       () => itemElement(id),
       async () => {
         if (!layout.hidden.includes(id)) layout.hidden.push(id)
-        opened = opened.filter((item) => item !== id)
         writeHomeLayout(layout)
         await tick()
       },
@@ -194,33 +200,47 @@
       () => itemElement(id),
       async () => {
         layout.hidden = layout.hidden.filter((item) => item !== id)
-        opened = opened.filter((item) => item !== id)
         writeHomeLayout(layout)
         last = !hiddenItems.length
         await tick()
       },
     ).then(() => {
-      if (!last) return
-      const target =
-        id === 'install'
-          ? '#install-hint-open'
-          : isSection(id)
-            ? `[data-home-section="${id}"] button`
-            : `.create-card.${id}`
-      document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true })
+      if (last) focusItem(id)
     })
   }
+  /** Restore all: every listed item at once; focus goes to the first, as the pill goes */
+  function restoreAll(): void {
+    const ids = hiddenItems.map((item) => item.id)
+    expectCardMove()
+    void moveHomeItem(
+      'restore',
+      () => null,
+      async () => {
+        layout.hidden = layout.hidden.filter((item) => !ids.includes(item))
+        writeHomeLayout(layout)
+        await tick()
+      },
+    ).then(() => {
+      if (ids[0]) focusItem(ids[0])
+    })
+  }
+  function focusItem(id: HomeItem): void {
+    const target =
+      id === 'install'
+        ? '#install-hint-open'
+        : isSection(id)
+          ? `[data-home-section="${id}"] button`
+          : `.create-card.${id}`
+    document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true })
+  }
   function openHidden(id: HomeItem): void {
-    const card = homeCategories.find((category) => category.id === id)
-    if (card) void createNew(card)
+    // Music and Templates open their libraries (the Music card shares the section's id)
+    if (id === 'music') return openMusicLibrary()
+    if (id === 'templates') ui.templateLink = templateRoute(readHashRoute(galleryRoute()))
     else if (id === 'install') install.open = true
     else {
-      opened.push(id)
-      void tick().then(() => {
-        const section = document.querySelector<HTMLElement>(`[data-home-section="${id}"]`)
-        section?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
-        section?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
-      })
+      const card = homeCategories.find((category) => category.id === id)
+      if (card) void createNew(card)
     }
   }
   function moveSection(id: HomeSection, direction: -1 | 1): void {
@@ -231,6 +251,12 @@
     layout.sections[next] = id
     writeHomeLayout(layout)
   }
+  const footerLinks = () => [
+    { id: 'about', href: sitePagePath('about', currentLang()), label: t('footerAbout') },
+    { id: 'privacy', href: sitePagePath('privacy', currentLang()), label: t('privacyLink') },
+    { id: 'licenses', href: sitePagePath('licenses', currentLang()), label: t('footerLicenses') },
+    { id: 'styles', href: stylesSitePath(currentLang()), label: t('footerStyles') },
+  ]
   /** a link's plain click stays in the app; a modified one is the browser's (a new tab) */
   function follow(event: MouseEvent, action: () => void): void {
     if (!plainClick(event)) return
@@ -304,7 +330,12 @@
   <section class="create-section" aria-label={t('startNew')}>
     {#if hiddenItems.length}
       <div class="home-layout-bar">
-        <HiddenHomeItems items={hiddenItems} onOpen={openHidden} onRestore={restoreItem} />
+        <HiddenHomeItems
+          items={hiddenItems}
+          onOpen={openHidden}
+          onRestore={restoreItem}
+          onRestoreAll={restoreAll}
+        />
       </div>
     {/if}
     <div class="create-grid">
@@ -345,7 +376,7 @@
                 type="button"
                 class="card-templates music"
                 title={t('openMusicLibrary')}
-                onclick={openMusicLibrary}
+                onclick={() => openMusicLibrary()}
                 >{pieceCount !== undefined
                   ? t('pieceCount', { n: number.format(pieceCount) })
                   : t('musicLibrary')}</button
@@ -557,24 +588,13 @@
       >
     </div>
   {/if}
+  <!-- the static site's top-bar links, in its order (docs/spec/shell.md, Home › Footer);
+       a new tab keeps the open documents -->
   <footer class="home-footer">
-    <a
-      id="home-about-link"
-      href={sitePagePath('about', currentLang())}
-      target="_blank"
-      rel="noopener noreferrer">{t('aboutGladOffice')}</a
-    >
-    <a
-      id="home-privacy-link"
-      href={sitePagePath('privacy', currentLang())}
-      target="_blank"
-      rel="noopener noreferrer">{t('privacyLink')}</a
-    >
-    <a
-      id="home-licenses-link"
-      href={sitePagePath('licenses', currentLang())}
-      target="_blank"
-      rel="noopener noreferrer">{t('licensesLink')}</a
-    >
+    {#each footerLinks() as link (link.id)}
+      <a id="home-{link.id}-link" href={link.href} target="_blank" rel="noopener noreferrer"
+        >{link.label}</a
+      >
+    {/each}
   </footer>
 </section>

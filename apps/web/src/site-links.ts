@@ -14,3 +14,11 @@ export function sitePagePath(
 ): string {
   return lang !== 'en' && langs.includes(lang) ? `${lang}/${page}` : page
 }
+
+/** the style site's languages, in its order (docs/spec/styles-site.md, Languages) */
+export const STYLE_SITE_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it']
+
+/** the style site's home in `lang`, or in English when it has none, from the site root */
+export function stylesSitePath(lang: Lang): string {
+  return lang !== 'en' && STYLE_SITE_LANGS.includes(lang) ? `styles/${lang}/` : 'styles/'
+}

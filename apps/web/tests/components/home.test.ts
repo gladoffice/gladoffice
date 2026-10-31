@@ -594,12 +594,107 @@ it('Home sections move and hide with keyboard controls', () => {
   flushSync()
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Recent files' })).getByRole('button', {
-      name: 'Open',
+      name: 'Restore',
     }),
   )
   flushSync()
   expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
-  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toContain('recent')
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
+})
+
+it('hidden Templates and Music open their libraries and Recent files has no Open', () => {
+  localStorage.setItem(
+    'gladoffice-home-layout',
+    JSON.stringify({
+      version: 1,
+      hidden: ['templates', 'music', 'recent'],
+      sections: ['templates', 'music', 'recent'],
+      cards: homeCategories.map(({ id }) => id),
+    }),
+  )
+  const target = showHome()
+  const row = (name: string) => within(within(target).getByRole('group', { name }))
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
+  flushSync()
+  expect(row('Recent files').queryByRole('button', { name: 'Open' })).toBeNull()
+  expect(row('Recent files').queryByRole('link', { name: 'Open' })).toBeNull()
+  expect(row('Recent files').getByRole('button', { name: 'Restore' })).toBeTruthy()
+
+  const music = row('Music').getByRole('link', { name: 'Open' })
+  expect(music.getAttribute('href')).toBe('#/music-library')
+  expect(fireEvent.click(music, { ctrlKey: true })).toBe(true)
+  expect(musicLibrary.open).toBe(false)
+  expect(fireEvent.click(music)).toBe(false)
+  flushSync()
+  expect(musicLibrary.open).toBe(true)
+  expect(location.hash).toBe('#/music-library')
+  expect(createTab).not.toHaveBeenCalled()
+
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
+  flushSync()
+  const templates = row('Templates').getByRole('link', { name: 'Open' })
+  expect(templates.getAttribute('href')).toBe('#/templates')
+  expect(fireEvent.click(templates)).toBe(false)
+  flushSync()
+  expect(ui.templateLink).toEqual({ params: '' })
+  // opening a library neither shows nor restores the section
+  expect(target.querySelector<HTMLElement>('[data-home-section="templates"]')!.hidden).toBe(true)
+  expect(target.querySelector<HTMLElement>('[data-home-section="music"]')!.hidden).toBe(true)
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([
+    'templates',
+    'music',
+    'recent',
+  ])
+})
+
+it('Restore all appears with two or more hidden items and restores them all', () => {
+  const target = showHome()
+  const restoreAll = () => within(target).queryByRole('button', { name: 'Restore all' })
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Document' }))
+  flushSync()
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
+  flushSync()
+  expect(restoreAll()).toBeNull()
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Spreadsheet' }))
+  fireEvent.click(within(target).getByRole('button', { name: 'Hide Recent files' }))
+  flushSync()
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
+  flushSync()
+  const button = restoreAll()!
+  expect(button).toBeTruthy()
+  // after the rows
+  const rows = within(target).getAllByRole('group')
+  expect(rows).toHaveLength(3)
+  expect(rows.at(-1)!.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+  fireEvent.click(button)
+  flushSync()
+  expect(target.querySelector('.hidden-items-trigger')).toBeNull()
+  expect(target.querySelector('.create-card.docs')).not.toBeNull()
+  expect(target.querySelector('.create-card.sheets')).not.toBeNull()
+  expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
+})
+
+it("Home's footer links About, Privacy, Licenses and Styles like the site's top bar", async () => {
+  const target = showHome()
+  const footer = target.querySelector('footer')!
+  const links = [...footer.querySelectorAll('a')]
+  expect(links.map((link) => link.textContent)).toEqual(['About', 'Privacy', 'Licenses', 'Styles'])
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    'about',
+    'privacy',
+    'licenses',
+    'styles/',
+  ])
+  for (const link of links) {
+    expect(link.target).toBe('_blank')
+    expect(link.rel).toBe('noopener noreferrer')
+  }
+  await setLanguage('fr')
+  flushSync()
+  expect(footer.querySelectorAll('a')).toHaveLength(4)
 })
 
 it('a hidden Home Music section is listed among the hidden items and restores', () => {
