@@ -267,6 +267,12 @@ language and by its date.
   occasion. The production rows record the role (`occasionRole: primary|secondary`). Test:
   `marks the humorous occasions, which may take a novelty style as their primary website`
   (`packages/templates/src/occasions.test.ts`).
+- **Pictures and motif of an occasion template** (owner decisions, 2026-10-30). A style's
+  showcase pictures (`asset:<style>--still.webp`, `--scene`, `--person`) are never the first
+  picture of a page (the hero) and are used further down only where they truly fit. The hero
+  picture shows the occasion's own subject. Every occasion template carries at least one
+  graphic motif of its own occasion drawn with shapes and lines, not baked into a picture
+  (olive branches for World Olive Tree Day, circles and arcs for Tau Day).
 - **Search.** As for styles and looks: the catalogue build adds every occasion to the search
   lexicon as a concept (its English name lowercased) with its names, search terms and date
   terms in every language, and a template's search data carries the English names of its
