@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Keeping content in Design and Website & App (docs/spec/template-semantics.md, Keeping
 // content): a design's or website's text and pictures survive a template of their kind
-// from the Templates panel, whose tiles draw the page's own content; text with no slot
+// from the Templates panel, whose tiles draw the page's own content once switched to it
+// (Preview); text with no slot
 // goes to a new page, and one undo brings the document back.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -45,6 +46,17 @@ async function templateTile(frame: FrameLocator, name: string) {
   return tile
 }
 
+/** the panel's preview switch: tiles drawn with the page's own content */
+async function showMyContent(frame: FrameLocator) {
+  const preview = frame.locator('[data-template-preview]')
+  await expect(preview).toBeVisible()
+  await preview.getByRole('button', { name: 'My content' }).click()
+  await expect(preview.getByRole('button', { name: 'My content' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+}
+
 type SavedElement = { type: string; text?: string; src?: string; children?: SavedElement[] }
 type Saved = {
   kind?: string
@@ -86,8 +98,11 @@ test("applying a design template keeps a design's content", async ({ page }, tes
   const pages = frame.locator('[data-page-thumb]')
   await expect(pages).toHaveCount(1)
 
-  // the tile draws the template with the page's own content
+  // the tile shows the template as it is, then, switched, with the page's own content
   const tile = await templateTile(frame, FLYER)
+  await expect(tile.locator('[data-el-type="text"]').first()).toBeVisible({ timeout: 15_000 })
+  await expect(tile).not.toContainText('Jazz night')
+  await showMyContent(frame)
   await expect(tile).toContainText('Jazz night', { timeout: 15_000 })
   await expect(tile).toContainText('Harbour Hall')
 
@@ -166,6 +181,7 @@ test("applying a website template keeps a site's content", async ({ page }, test
   await expect(pages).toHaveCount(2)
 
   const tile = await templateTile(frame, SITE)
+  await showMyContent(frame)
   await expect(tile).toContainText('Bright Bakery', { timeout: 15_000 })
   await tile.click()
   await frame.getByRole('button', { name: /Apply to every page/ }).click()

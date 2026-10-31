@@ -2468,4 +2468,9 @@ export default {
     'Laman web dan aplikasi yang dieksport bertukar antara mod cerah dan gelap mengikut tetapan sistem pelawat.',
   'The colors could not be worked out.': 'Warna tidak dapat ditentukan.',
   'Switch between light and dark': 'Tukar antara mod cerah dan gelap',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Templat',
+  'My content': 'Kandungan saya',
+  'Each template with its own sample content': 'Setiap templat dengan kandungan contohnya sendiri',
+  'Each template with this page’s content': 'Setiap templat dengan kandungan halaman ini',
 } satisfies Record<MessageKey, string>

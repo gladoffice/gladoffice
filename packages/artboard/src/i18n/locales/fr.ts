@@ -2485,4 +2485,9 @@ export default {
     'Les sites web et applications exportés basculent entre les modes clair et sombre selon les paramètres système du visiteur.',
   'The colors could not be worked out.': 'Impossible de déterminer les couleurs.',
   'Switch between light and dark': 'Basculer entre les modes clair et sombre',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Modèle',
+  'My content': 'Mon contenu',
+  'Each template with its own sample content': 'Chaque modèle avec son propre contenu d’exemple',
+  'Each template with this page’s content': 'Chaque modèle avec le contenu de cette page',
 } satisfies Record<MessageKey, string>

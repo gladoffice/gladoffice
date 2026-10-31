@@ -2431,4 +2431,9 @@ export default {
     '書き出したウェブサイトやアプリでは、訪問者のシステム設定に合わせてライトモードとダークモードが切り替わります。',
   'The colors could not be worked out.': '配色を生成できませんでした。',
   'Switch between light and dark': 'ライトモードとダークモードを切り替え',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'テンプレート',
+  'My content': '自分の内容',
+  'Each template with its own sample content': '各テンプレートを固有のサンプル内容で表示',
+  'Each template with this page’s content': '各テンプレートをこのページの内容で表示',
 } satisfies Record<MessageKey, string>

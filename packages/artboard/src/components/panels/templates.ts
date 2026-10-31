@@ -9,6 +9,7 @@ import { choiceDialog, missingPictures, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
+import { docKindFor } from '../../utils/pages'
 
 // ───────────────────────────── apply template
 
@@ -159,17 +160,33 @@ async function applyMode(template: Template, mode: KeepMode | ApplyMode | null) 
 }
 
 /**
- * What a template's tile draws where applying it would keep content
- * (docs/spec/template-semantics.md, Preview): the page's own content in the template's
- * design, at the document's size. Null elsewhere, and for a page with nothing on it.
+ * A template of one of these categories would keep something of this page, so its tile
+ * could draw the page's own content (docs/spec/template-semantics.md, Preview): the page
+ * holds content and the template is of the document's kind.
+ */
+export function previewsContent(
+  doc: ArtboardDocument,
+  index: number,
+  categories: readonly string[],
+): boolean {
+  const page = doc.pages[index]
+  if (!page || !holdsContent(page.elements)) return false
+  const kind = resolveKind(doc)
+  return categories.some((category) => docKindFor(category) === kind)
+}
+
+/**
+ * What a template's tile draws, switched to the user's content, where applying it would
+ * keep content (docs/spec/template-semantics.md, Preview): the page's own content in the
+ * template's design, at the document's size. Null elsewhere, and for a page with nothing
+ * on it.
  */
 export async function previewPage(
   doc: ArtboardDocument,
   index: number,
   template: Template,
 ): Promise<Page | null> {
-  const page = doc.pages[index]
-  if (!page || !holdsContent(page.elements) || !keepsContent(doc, template.category)) return null
+  if (!previewsContent(doc, index, [template.category])) return null
   const { keepContent } = await import('../../keep/apply')
   const spill = resolveKind(doc) !== 'deck'
   return keepContent(doc, template, { only: index, spill }).pages[0] ?? null

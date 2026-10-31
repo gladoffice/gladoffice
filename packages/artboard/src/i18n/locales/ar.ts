@@ -2392,4 +2392,9 @@ export default {
     'تنتقل مواقع الويب والتطبيقات المصدرة بين الوضعين الفاتح والداكن حسب إعدادات نظام الزائر.',
   'The colors could not be worked out.': 'تعذر تحديد الألوان.',
   'Switch between light and dark': 'التبديل بين الوضعين الفاتح والداكن',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'قالب',
+  'My content': 'محتواي',
+  'Each template with its own sample content': 'كل قالب مع المحتوى النموذجي الخاص به',
+  'Each template with this page’s content': 'كل قالب مع محتوى هذه الصفحة',
 } satisfies Record<MessageKey, string>

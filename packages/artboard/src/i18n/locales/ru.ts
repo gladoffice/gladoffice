@@ -2455,4 +2455,9 @@ export default {
     'Экспортированные сайты и приложения переключаются между светлой и тёмной темами в зависимости от системных настроек посетителя.',
   'The colors could not be worked out.': 'Не удалось определить цвета.',
   'Switch between light and dark': 'Переключиться между светлой и тёмной темами',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Шаблон',
+  'My content': 'Моё содержимое',
+  'Each template with its own sample content': 'Каждый шаблон с собственным образцом содержимого',
+  'Each template with this page’s content': 'Каждый шаблон с содержимым этой страницы',
 } satisfies Record<MessageKey, string>

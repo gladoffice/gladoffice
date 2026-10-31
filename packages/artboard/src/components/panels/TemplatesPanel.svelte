@@ -9,6 +9,8 @@
   import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
   import { panelTemplates, sizeOf, templateSizes } from './panelTemplates'
+  import { previewsContent } from './templates'
+  import { readTilePreview, storeTilePreview, type TilePreview } from './templatePreview'
   import { inView } from '@gladoffice/ui/in-view'
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -155,12 +157,52 @@
     return PAGE
   })
 
+  // the tiles: each template as it is, or with this page's content (template-semantics.md,
+  // Preview); the switch shows only where the two differ
+  let tilePreview = $state<TilePreview>(readTilePreview())
+  const contentDiffers = $derived(
+    !editor.masterView && previewsContent(editor.doc, editor.pageIndex, scope),
+  )
+  const withContent = $derived(contentDiffers && tilePreview === 'content')
+  const choosePreview = (preview: TilePreview) => {
+    tilePreview = preview
+    storeTilePreview(preview)
+  }
+
   const SELECT =
     'min-w-0 rounded-lg border border-ink-200 bg-surface px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400'
 </script>
 
+{#if contentDiffers}
+  <div
+    role="group"
+    aria-label={t('Preview')}
+    data-template-preview
+    class="flex items-center gap-2 px-3 pb-2 pt-1"
+  >
+    <span class="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-ink-400"
+      >{t('Preview')}</span
+    >
+    <Segmented
+      options={[
+        {
+          value: 'template',
+          label: t('Template'),
+          title: t('Each template with its own sample content'),
+        },
+        {
+          value: 'content',
+          label: t('My content'),
+          title: t('Each template with this page’s content'),
+        },
+      ]}
+      value={tilePreview}
+      onChange={choosePreview}
+    />
+  </div>
+{/if}
 <!-- Slides: the user's own templates first (Save as template) -->
-{#if kind === 'deck'}<MyTemplates />{/if}
+{#if kind === 'deck'}<MyTemplates {withContent} />{/if}
 {#if !summaries.length || !loadTemplate}
   <div class="px-6 py-10 text-center text-xs text-ink-400">{t('No templates available.')}</div>
 {:else}
@@ -249,7 +291,7 @@
     {:else}
       <div class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 p-3">
         {#each filtered.slice(0, shown) as meta (meta.id)}
-          <TemplateTile {meta} />
+          <TemplateTile {meta} {withContent} />
         {/each}
       </div>
       {#if shown < filtered.length}

@@ -2455,6 +2455,11 @@ export const en = {
     'Exported websites and apps switch between light and dark with the visitor’s setting.',
   'The colors could not be worked out.': 'The colors could not be worked out.',
   'Switch between light and dark': 'Switch between light and dark',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Template',
+  'My content': 'My content',
+  'Each template with its own sample content': 'Each template with its own sample content',
+  'Each template with this page’s content': 'Each template with this page’s content',
 }
 
 export type MessageKey = keyof typeof en

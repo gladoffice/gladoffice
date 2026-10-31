@@ -2467,4 +2467,9 @@ export default {
     'Geëxporteerde websites en apps schakelen tussen de lichte en donkere modus op basis van de systeeminstelling van de bezoeker.',
   'The colors could not be worked out.': 'De kleuren konden niet worden bepaald.',
   'Switch between light and dark': 'Schakelen tussen lichte en donkere modus',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Sjabloon',
+  'My content': 'Mijn inhoud',
+  'Each template with its own sample content': 'Elk sjabloon met zijn eigen voorbeeldinhoud',
+  'Each template with this page’s content': 'Elk sjabloon met de inhoud van deze pagina',
 } satisfies Record<MessageKey, string>

@@ -2437,4 +2437,9 @@ export default {
     'एक्सपोर्ट की गई वेबसाइटें और ऐप विज़िटर की सिस्टम सेटिंग के अनुसार लाइट और डार्क मोड के बीच स्विच करते हैं।',
   'The colors could not be worked out.': 'रंग तय नहीं किए जा सके।',
   'Switch between light and dark': 'लाइट और डार्क मोड के बीच स्विच करें',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'टेम्पलेट',
+  'My content': 'मेरी सामग्री',
+  'Each template with its own sample content': 'हर टेम्पलेट अपनी नमूना सामग्री के साथ',
+  'Each template with this page’s content': 'हर टेम्पलेट इस पेज की सामग्री के साथ',
 } satisfies Record<MessageKey, string>

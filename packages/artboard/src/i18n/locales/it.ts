@@ -2478,4 +2478,9 @@ export default {
     'I siti web e le app esportati alternano le modalità chiara e scura in base alle impostazioni di sistema del visitatore.',
   'The colors could not be worked out.': 'Impossibile determinare i colori.',
   'Switch between light and dark': 'Alterna modalità chiara e scura',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Modello',
+  'My content': 'I miei contenuti',
+  'Each template with its own sample content': 'Ogni modello con i propri contenuti di esempio',
+  'Each template with this page’s content': 'Ogni modello con i contenuti di questa pagina',
 } satisfies Record<MessageKey, string>

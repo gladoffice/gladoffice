@@ -2480,4 +2480,9 @@ export default {
     'Los sitios web y las aplicaciones exportados cambian entre los modos claro y oscuro según la configuración del sistema del visitante.',
   'The colors could not be worked out.': 'No se pudieron determinar los colores.',
   'Switch between light and dark': 'Cambiar entre los modos claro y oscuro',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Plantilla',
+  'My content': 'Mi contenido',
+  'Each template with its own sample content': 'Cada plantilla con su propio contenido de ejemplo',
+  'Each template with this page’s content': 'Cada plantilla con el contenido de esta página',
 } satisfies Record<MessageKey, string>

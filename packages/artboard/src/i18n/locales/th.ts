@@ -2398,4 +2398,9 @@ export default {
     'เว็บไซต์และแอปที่ส่งออกจะสลับระหว่างโหมดสว่างและโหมดมืดตามการตั้งค่าระบบของผู้เข้าชม',
   'The colors could not be worked out.': 'ไม่สามารถคำนวณสีได้',
   'Switch between light and dark': 'สลับระหว่างโหมดสว่างและโหมดมืด',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'เทมเพลต',
+  'My content': 'เนื้อหาของฉัน',
+  'Each template with its own sample content': 'แต่ละเทมเพลตพร้อมเนื้อหาตัวอย่างของตัวเอง',
+  'Each template with this page’s content': 'แต่ละเทมเพลตพร้อมเนื้อหาของหน้านี้',
 } satisfies Record<MessageKey, string>

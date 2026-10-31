@@ -659,12 +659,22 @@ Website & App share it.
   fit above); inside it, content fills the slots in reading order, so the first
   heading and body go to the template's first band. Matching `section` bands by their
   kind waits for templates that carry them (none does yet).
-- **Preview:** where applying a tile's template would keep content (the document holds
-  content and the template is of its kind), the Templates panel draws the tile with the
-  current page's own content laid out in the template (the first redesigned page, at
-  the document's size), in Slides, Design and Website & App alike. Text keeps its full size
-  in the thumbnail (no Pretext); a change to the page redraws the tiles after a short
-  pause. Other tiles show the template's first page.
+- **Preview:** the Templates panel's tiles show each template as it is, its first page
+  with its own sample content ("Replace the whole design" gives the same), unless the
+  user switches them to their content (owner decision, 2026-10-31). A two-part switch at
+  the top of the panel, "Preview: Template | My content", chooses; it shows only when
+  the current page has something to keep for a template in the panel's scope (the page
+  holds content and the panel lists templates of the document's kind, not in Slide
+  Master view), that is, exactly when the two previews would differ. The choice is
+  remembered in this browser (`localStorage['gladoffice-template-preview']`, `content`
+  or `template`, read and written in try/catch). With "My content", where applying a
+  tile's template would keep content (the document holds content and the template is of
+  its kind) the tile draws the current page's own content laid out in the template (the
+  first redesigned page, at the document's size), in Slides, Design and Website & App
+  alike. Text keeps its full size in the thumbnail (no Pretext); a change to the page
+  redraws the tiles after a short pause. Other tiles show the template's first page.
+  With "Template" no keep-content preview is computed at all. Clicking a tile opens the
+  same "Use this template" choice either way.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
   `packages/templates/src/keep-copies.integration.test.ts`,
@@ -681,7 +691,9 @@ goes with its unused original`, `a template's title shadows follow the user's ti
   (real templates), `every text copy in the templates has an original`, `a design with content is asked whether to keep it`, `applying a
 template to one page of a design is one undo step`, `a button keeps its backing when
 its text is filled`, `a tile draws the template with the
-page's own content`, `applying a design template keeps a design's content` (E2E),
+page's own content`, `tiles show the template as it is until the user switches to their content`,
+  `the preview switch shows only when the page has something to keep`, `the preview
+switch remembers the last choice` (`TemplatesPanel.test.ts`), `applying a design template keeps a design's content` (E2E),
   `applying a website template keeps a site's content` (E2E), `applying a template keeps titles, body text
 and pictures`, `a picture keeps its zoom, and the filters and recolour set by hand, in
 its new frame`, `a picture shown smaller than its box covers the new frame`, `content

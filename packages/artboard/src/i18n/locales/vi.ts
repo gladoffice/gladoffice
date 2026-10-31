@@ -2433,4 +2433,9 @@ export default {
     'Trang web và ứng dụng đã xuất sẽ chuyển đổi giữa chế độ sáng và tối theo cài đặt hệ thống của khách truy cập.',
   'The colors could not be worked out.': 'Không thể xác định các màu.',
   'Switch between light and dark': 'Chuyển đổi giữa chế độ sáng và tối',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Mẫu',
+  'My content': 'Nội dung của tôi',
+  'Each template with its own sample content': 'Mỗi mẫu kèm nội dung mẫu riêng',
+  'Each template with this page’s content': 'Mỗi mẫu kèm nội dung của trang này',
 } satisfies Record<MessageKey, string>

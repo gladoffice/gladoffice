@@ -2444,4 +2444,9 @@ export default {
     'Exportované weby a aplikace přepínají mezi světlým a tmavým režimem podle nastavení systému návštěvníka.',
   'The colors could not be worked out.': 'Barvy se nepodařilo určit.',
   'Switch between light and dark': 'Přepnout mezi světlým a tmavým režimem',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Šablona',
+  'My content': 'Můj obsah',
+  'Each template with its own sample content': 'Každá šablona s vlastním ukázkovým obsahem',
+  'Each template with this page’s content': 'Každá šablona s obsahem této stránky',
 } satisfies Record<MessageKey, string>
