@@ -24,7 +24,7 @@ export function readRegistry(root = COMPOSERS): ComposerRegistry {
 export function traditionalComposers(zh: ComposerTranslations): ComposerTranslations {
   const path = 'packages/music-library/composers/i18n/zh.json'
   const composers: ComposerTranslations['composers'] = {}
-  // in a transliterated name 里 is a sound, never 裡 ("inside"), which the converter writes
+  // in a transliterated name U+91CC is a sound, never U+88E1 ("inside"), which the converter writes
   const convert = (name: string) => toTraditional(name, path).replaceAll('裡', '里')
   for (const [id, [full, short]] of Object.entries(zh.composers))
     composers[id] = [convert(full), convert(short)]
