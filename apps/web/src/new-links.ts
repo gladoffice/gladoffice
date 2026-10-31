@@ -15,6 +15,8 @@ export type NewFormat = 'pptx' | 'xlsx' | 'docx' | 'md'
 export interface NewTarget {
   category: CategoryId
   format?: NewFormat
+  /** a music library piece to open a copy of (`#/new/music?piece=<id>`) */
+  piece?: string
 }
 
 const table: [CategoryId, [string, NewFormat?][]][] = [
@@ -67,7 +69,15 @@ export function newRoute(route: string): { target?: NewTarget } | undefined {
   const match = /^new(?:\/(.*))?$/i.exec(route)
   if (!match) return undefined
   // only `<type>`, a slash and a query may follow `new/`
-  const type = /^([^/?]*)\/?(?:\?.*)?$/.exec(match[1] ?? '')?.[1]
+  const parts = /^([^/?]*)\/?(?:\?(.*))?$/.exec(match[1] ?? '')
+  const type = parts?.[1]
   const target = type === undefined ? undefined : aliases.get(type.toLowerCase())
-  return target ? { target } : {}
+  if (!target) return {}
+  const piece = target.category === 'music' && new URLSearchParams(parts?.[2] ?? '').get('piece')
+  return { target: piece ? { ...target, piece } : target }
+}
+
+/** A music library piece's address: a copy of it in a new music tab (shell.md, New links). */
+export function musicPieceRoute(id: string): string {
+  return `#/new/music?${new URLSearchParams({ piece: id })}`
 }

@@ -1367,6 +1367,11 @@ a.card-templates {
     min-height: 348px;
   }
 }
+/* Home's Music section until its strip loads: its heading row and one row of items */
+.music-placeholder {
+  margin-top: 28px;
+  min-height: 126px;
+}
 .template-dialog {
   width: min(1600px, calc(100vw - 32px));
   max-width: none;

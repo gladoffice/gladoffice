@@ -398,6 +398,10 @@ Acceptance (unit tests, `tests/url.test.ts` and `tests/view.test.ts`):
   task after its first paint; neither the catalogue nor the library view enters the
   initial bundle. Until it loads, or if it fails, the button shows "Music library"
   instead of a count and remains usable.
+- Home's Music section (shell.md, Home › Music) is a strip of ten classical pieces drawn
+  by popularity, each with Play (this library's preview player, loaded on first Play) and
+  a link to `#/new/music?piece=<id>`, which opens a copy as Open does. The player is its own
+  entry, `@gladoffice/music-library/preview`, so Home never loads the view to play.
 - `#/music-library` (with or without view parameters, Links) opens the view over
   whatever is shown; closing it returns to the address before. A page loaded at that address opens Home with the view.
 - The music editor's File menu has **Music library…**, which asks the shell

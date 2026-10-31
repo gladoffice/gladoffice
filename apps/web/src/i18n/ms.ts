@@ -195,6 +195,13 @@ export default {
   templates: 'Templat',
   templateCount: '{n} templat',
   pieceCount: '{n} lagu',
+  playPiece: 'Mainkan {name}',
+  stopPiece: 'Hentikan {name}',
+  scrollBack: 'Tatal ke belakang',
+  scrollForward: 'Tatal ke hadapan',
+  homeMusic: 'Muzik',
+  musicPieceNotFound:
+    'Pautan ini tidak menuju ke mana-mana lagu. Lagu mungkin telah dialih keluar.',
   formatsOpenSaveTooltip: 'Membuka dan menyimpan: {formats}',
   formatsExportTooltip: 'Mengeksport: {formats}',
   formatsOpenSaveLabel: '{action} (membuka dan menyimpan: {formats})',

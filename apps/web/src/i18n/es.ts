@@ -198,6 +198,13 @@ export default {
   templates: 'Plantillas',
   templateCount: '{n} plantillas',
   pieceCount: '{n} piezas',
+  playPiece: 'Reproducir {name}',
+  stopPiece: 'Detener {name}',
+  scrollBack: 'Desplazar hacia atrás',
+  scrollForward: 'Desplazar hacia delante',
+  homeMusic: 'Música',
+  musicPieceNotFound:
+    'Este enlace no lleva a ninguna pieza musical. Puede que la pieza se haya eliminado.',
   formatsOpenSaveTooltip: 'Abre y guarda: {formats}',
   formatsExportTooltip: 'Exporta: {formats}',
   formatsOpenSaveLabel: '{action} (abre y guarda: {formats})',

@@ -192,6 +192,13 @@ export default {
   templates: 'Template',
   templateCount: '{n} template',
   pieceCount: '{n} karya',
+  playPiece: 'Putar {name}',
+  stopPiece: 'Hentikan {name}',
+  scrollBack: 'Gulir mundur',
+  scrollForward: 'Gulir maju',
+  homeMusic: 'Musik',
+  musicPieceNotFound:
+    'Tautan ini tidak mengarah ke karya musik mana pun. Karya mungkin telah dihapus.',
   formatsOpenSaveTooltip: 'Membuka dan menyimpan: {formats}',
   formatsExportTooltip: 'Mengekspor: {formats}',
   formatsOpenSaveLabel: '{action} (membuka dan menyimpan: {formats})',

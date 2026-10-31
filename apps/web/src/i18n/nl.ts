@@ -197,6 +197,13 @@ export default {
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',
   pieceCount: '{n} stukken',
+  playPiece: '{name} afspelen',
+  stopPiece: '{name} stoppen',
+  scrollBack: 'Terugscrollen',
+  scrollForward: 'Vooruitscrollen',
+  homeMusic: 'Muziek',
+  musicPieceNotFound:
+    'Deze link leidt niet naar een muziekstuk. Het muziekstuk is mogelijk verwijderd.',
   formatsOpenSaveTooltip: 'Opent en slaat op: {formats}',
   formatsExportTooltip: 'Exporteert: {formats}',
   formatsOpenSaveLabel: '{action} (opent en slaat op: {formats})',

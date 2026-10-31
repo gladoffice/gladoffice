@@ -51,6 +51,11 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
   const category = target && homeCategories.find((card) => card.id === target.category)
   if (!category) return activate('home', false)
+  if (target.piece) {
+    activate('home', false)
+    const { openMusicPiece } = await import('./music-library.svelte')
+    return openMusicPiece(target.piece)
+  }
   const file = target.format && (await seed(target.format, category.id))
   if (!file) return createNew(category)
   const tab = createTab(category.kind, file)

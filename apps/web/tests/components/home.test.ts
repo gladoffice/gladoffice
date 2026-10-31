@@ -22,6 +22,8 @@ vi.mock('../../src/lib/workspace.svelte', async () => {
 })
 // The template shelf is independent of the music card's real catalogue request.
 vi.mock('../../src/components/TemplateShelf.svelte', () => ({ default: () => {} }))
+// The Music strip has its own tests (home-music.test.ts).
+vi.mock('../../src/components/HomeMusic.svelte', () => ({ default: () => {} }))
 vi.mock('@gladoffice/templates', () => ({
   templateLibrary: {
     index: ['presentation', 'poster', 'website'].map((category) => ({ category })),
@@ -30,6 +32,7 @@ vi.mock('@gladoffice/templates', () => ({
 
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
+import { readHomeLayout } from '../../src/home-layout'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
 import { en } from '../../src/i18n/en'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
@@ -569,9 +572,21 @@ it('Home sections move and hide with keyboard controls', () => {
   fireEvent.click(within(target).getByRole('button', { name: 'Move Recent files up' }))
   flushSync()
   expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).sections).toEqual([
+    'templates',
+    'recent',
+    'music',
+  ])
+  fireEvent.click(within(target).getByRole('button', { name: 'Move Recent files up' }))
+  flushSync()
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).sections).toEqual([
     'recent',
     'templates',
+    'music',
   ])
+  expect(
+    (within(target).getByRole('button', { name: 'Move Recent files up' }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true)
   fireEvent.click(within(target).getByRole('button', { name: 'Hide Recent files' }))
   flushSync()
   expect(within(target).queryByRole('heading', { name: 'Recent files' })).toBeNull()
@@ -585,6 +600,63 @@ it('Home sections move and hide with keyboard controls', () => {
   flushSync()
   expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
   expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toContain('recent')
+})
+
+it('a hidden Home Music section is listed among the hidden items and restores', () => {
+  localStorage.setItem(
+    'gladoffice-home-layout',
+    JSON.stringify({
+      version: 1,
+      hidden: ['music'],
+      sections: ['templates', 'music', 'recent'],
+      cards: homeCategories.map(({ id }) => id),
+    }),
+  )
+  const target = showHome()
+  fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
+  flushSync()
+  fireEvent.click(
+    within(within(target).getByRole('group', { name: 'Music' })).getByRole('button', {
+      name: 'Restore',
+    }),
+  )
+  flushSync()
+  expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
+})
+
+it('a Home layout saved before Music gets Music right after Templates', () => {
+  const cards = homeCategories.map(({ id }) => id)
+  for (const [saved, sections] of [
+    [
+      ['templates', 'recent'],
+      ['templates', 'music', 'recent'],
+    ],
+    [
+      ['recent', 'templates'],
+      ['recent', 'templates', 'music'],
+    ],
+    [
+      ['music', 'recent', 'templates'],
+      ['music', 'recent', 'templates'],
+    ],
+  ]) {
+    localStorage.setItem(
+      'gladoffice-home-layout',
+      JSON.stringify({ version: 1, hidden: ['templates'], sections: saved, cards }),
+    )
+    expect(readHomeLayout()).toEqual({ version: 1, hidden: ['templates'], sections, cards })
+  }
+  for (const sections of [
+    ['templates', 'music'],
+    ['music', 'music', 'recent'],
+    ['templates', 'x', 'recent'],
+  ]) {
+    localStorage.setItem(
+      'gladoffice-home-layout',
+      JSON.stringify({ version: 1, hidden: [], sections, cards }),
+    )
+    expect(readHomeLayout().sections).toEqual(['templates', 'music', 'recent'])
+  }
 })
 
 it('Home choices remain usable when browser storage is blocked', () => {

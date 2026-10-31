@@ -2,7 +2,7 @@
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
 import { homeCategories, readHashRoute } from '../src/file-kind'
-import { newCardRoute, newRoute } from '../src/new-links'
+import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
 
 const route = (hash: string) => newRoute(readHashRoute(hash))
 
@@ -69,4 +69,15 @@ it('each Home card has a new link', () => {
   ])
   for (const { id } of homeCategories)
     expect(route(newCardRoute(id))).toEqual({ target: { category: id } })
+})
+
+it('a music new link may name a library piece', () => {
+  const id = 'classical-beethoven-fur-elise'
+  expect(musicPieceRoute(id)).toBe(`#/new/music?piece=${id}`)
+  expect(route(musicPieceRoute(id))).toEqual({ target: { category: 'music', piece: id } })
+  expect(route(musicPieceRoute('a b/c'))).toEqual({ target: { category: 'music', piece: 'a b/c' } })
+  expect(route('#/new/song?piece=x&lang=fr')).toEqual({ target: { category: 'music', piece: 'x' } })
+  // only music takes a piece; an empty one is a new song
+  expect(route('#/new/doc?piece=x')).toEqual({ target: { category: 'docs' } })
+  expect(route('#/new/music?piece=')).toEqual({ target: { category: 'music' } })
 })

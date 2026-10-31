@@ -705,6 +705,55 @@ from the address and reports changes`, `the tag filter shows as a removable chip
 as gallery links, with the author at the end`, `a template without a style shows no
 style, and Made with stays at the end`, `the size, author
 and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
+- **Music** (owner, 2026-10-31). Below Templates by default, a section titled "Music"
+  with the same Move up, Move down and Hide heading buttons as Recent files and Templates
+  (Home choices). Directly under its heading row is one horizontally scrolling strip, with
+  the template strip's scroll arrows (shown on hover-capable pointers when there is more to
+  see in that direction, mirrored in RTL) and touch scrolling; it never wraps.
+  - **Which pieces.** Ten pieces of the music library's Classical masterpieces
+    (music-library.md), drawn at random on each page load without repeats, weighted by
+    popularity: a piece's weight is `2 ** ((popularity - 100) / 10)`, so the best-known piece
+    (Für Elise, popularity 100) is the most likely first pick and a piece 10 points lower is
+    half as likely. The draw (`pickHomeMusic` in `apps/web/src/home-music.ts`) takes its
+    random source as an argument, so a seed makes it repeatable in tests.
+  - **Loading.** Nothing of it is in the initial bundle. In Home's idle task after first
+    paint, with the template shelf, the strip's chunk loads and reads the library catalogue
+    (`catalog.json`, which Home already reads for the Music card's piece count: one request
+    for both) and, when the interface language has a names file (`i18n/<lang>.json`), that
+    file too. Until then (or if the catalogue fails) the section keeps a reserved block of
+    the strip's height, so nothing below it moves.
+  - **Items.** Each item is 208 px wide at every window width: a round Play button, the
+    piece's title (its name in the interface language when the library has one, else as
+    stored; at most two lines, then an ellipsis) and its composer in smaller muted text on
+    one line with an ellipsis. The composer is its short name (`composerShortName`): the
+    surname with any particle dropped ("Ludwig van Beethoven" → "Beethoven", "Johann
+    Strauss II" → "Strauss II"); a name with a title ("Queen …"), a one-word name, or a
+    surname that two composers of the library with other initials share ("Johann Sebastian Bach" beside "Carl Philipp Emanuel Bach") keeps the stored name. The item's native
+    tooltip and accessible name are the full title and full composer ("Für Elise, WoO 59 —
+    Ludwig van Beethoven").
+  - **Play** plays the piece in place with the Music library's preview player
+    (music-library.md, Library view › Preview), whose code loads on the first Play only.
+    One piece plays at a time: another item's Play switches to it. While loading the button
+    shows a spinner, while playing a Stop square; pressing it again stops. Leaving Home (a
+    tab in front, the strip hidden or unmounted) stops it. Its accessible name and tooltip
+    are "Play {name}" or "Stop {name}".
+  - **Open.** The rest of the item is a link to the piece's address `#/new/music?piece=<id>`
+    (New links). A plain primary click opens a copy of the piece in a new music tab, as the
+    library's Open does; a modified click is the browser's (a new tab at that address, which
+    opens the same copy there).
+  - **Look:** theme tokens only, the music kind colour for the Play button, a pointer
+    cursor on every control, no movement with reduced motion (the scroll is then instant);
+    usable at 390 px without horizontal page scroll.
+  - Acceptance (`apps/web/tests/home-music.test.ts`): `the Home music draw is weighted by
+popularity with Für Elise the likeliest first pick`, `the Home music draw repeats with the
+same seed and never repeats a piece`, `composer short names drop given names and keep
+ambiguous or titled names`. Component (`apps/web/tests/components/home-music.test.ts`):
+    `the Home music strip shows localized titles, short composers and full tooltips`,
+    `long Home music titles and composers are clamped and keep the full text in the tooltip`,
+    `Home music Play toggles to Stop, plays one piece at a time and stops when Home is left`,
+    `a Home music item is a link to its piece that opens it on a plain click only`.
+    Browser acceptance (`e2e/web/home-music.spec.ts`, Chromium): `Home music strip plays a
+piece in place and opens it in the Music editor`.
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
   - **Clear history** (shown while the list has entries) asks first, then empties the
@@ -736,7 +785,7 @@ sorted by name and removed on its own`.
     (`e2e/web/design.spec.ts`).
 - **Home choices** (owner, 2026-10-26). Each create card has a small Hide button,
   revealed on hover or focus and always visible on phones and coarse pointers. Hidden
-  cards, Recent files, Templates and the dismissed install hint collect in one token-based
+  cards, Recent files, Templates, Music and the dismissed install hint collect in one token-based
   labelled pill above the cards, absent when nothing is hidden. It shows an eye-slash
   icon and the localized label "Hidden ({count})", with a locale-formatted count and
   visible token-based border and background. Its dropdown opens on
@@ -744,7 +793,10 @@ sorted by name and removed on its own`.
   pointer leaving closes it. Every row offers Open and Restore. Open creates the card's
   document, opens the install guide, or reveals and scrolls to the section for this visit;
   Restore returns the item permanently. Opening keeps the saved hidden choice.
-  - Recent files and Templates have Move up, Move down and Hide heading buttons.
+  - Recent files, Templates and Music have Move up, Move down and Hide heading buttons.
+    The default order is Templates, Music, Recent files; a saved layout from before Music
+    existed gets Music right after Templates. Move up and Move down swap a section with
+    its neighbour.
     Move buttons are the only section reordering controls. Hidden sections keep their
     position when restored. Controls use localized accessible names.
   - Each of the eight create cards has small Move left and Move right icon buttons
@@ -804,7 +856,7 @@ use a visible labelled pill in both themes`.
     `menu-pop` in `apps/web/src/topbar.css`, so the numbers live in one rule. Reduced
     motion makes both directions immediate. Acceptance: `the hidden-items dropdown shares
 the language menu's pop motion` (`apps/web/tests/components/home.test.ts`).
-  - **Hide motion** (owner, 2026-10-26). Hiding a card, Recent files, Templates or the
+  - **Hide motion** (owner, 2026-10-26). Hiding a card, Recent files, Templates, Music or the
     install hint shrinks it into the "Hidden ({count})" pill while it fades, and the
     cards and sections around it slide to close the gap, over 350 ms. Restoring
     reverses it: the item grows out of the pill into its place. This is a same-document
@@ -941,6 +993,12 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   the address; no label, title or message shows them.
 - **PDF.** There is no blank PDF; `/new/pdf` opens the PDF editor as its New button on
   Home does, at its start state (open or create).
+- **A library piece** (owner, 2026-10-31). `#/new/music?piece=<id>` opens a copy of the
+  music library's piece `<id>` in a new music tab, as the library's Open does (named after
+  the piece, its first save asks where); Home's Music strip links to it. An id the
+  catalogue does not know, or a piece that cannot load, leaves Home with a notice
+  (`musicPieceNotFound`). Test: `a music new link may name a library piece`
+  (`apps/web/tests/new-links.test.ts`).
 - **Routing.** The address is `/#/new/<type>` inside the app (`#/new/<type>` is the hash
   route). The app opens the document on load and on `hashchange`, and replaces the
   address with `#/home`, so the new tab's own entry follows and Back never opens
