@@ -61,6 +61,9 @@ after the effort`, `requires the old mark exactly on templates made before the m
 `i18n.zh` and `i18n.fr` are REQUIRED (name ≥2 chars, tags ≥3). Write natural, idiomatic
 translations — not transliterations. Descriptions in all three languages should read like a
 premium gallery caption.
+A template committed before its translation carries the English strings prefixed `EN: ` and
+is listed with `node scripts/pending-meta.mjs add <id>`; the validator rejects an unlisted
+placeholder (template-semantics.md, Translations, Pending catalogue metadata).
 
 Every template is shown translated, so tags and descriptions never say which language the
 copy is written in: no "French" tag (in any language), no "French-language", "in Japanese" or

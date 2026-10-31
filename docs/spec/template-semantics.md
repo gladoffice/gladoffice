@@ -813,6 +813,21 @@ originals never generate zh-TW without a zh translation`, `zh-TW source selectio
 uses templates and zh translations instead of catalogue metadata`, `a Traditional
 Chinese reader sees a Japanese template in its converted zh translation` (E2E; every
     Japanese template has a `zh` translation since 2026-10-15).
+- **Pending catalogue metadata** (owner decision, 2026-10-31): a template committed
+  English first carries its English name, description and tags in `i18n.fr` and
+  `i18n.zh`, each string prefixed `EN: `, until a translator replaces them. Its id is
+  then listed in `translations/pending-meta.json` (a sorted JSON array of ids), and
+  `scripts/validate.mjs` rejects a template with an `EN: ` string anywhere in its
+  `i18n` that the list does not name, and a listed id whose template has no such string
+  left (or no longer exists), so the list shrinks as translations land and never goes
+  stale. `node scripts/pending-meta.mjs add <ids…>` lists templates committed English
+  first; `node scripts/pending-meta.mjs prune` drops the ids whose metadata is now
+  translated (the `tags-i18n` merge of `tools/delivery/jobs.mjs` prunes its own ids); a
+  tool that writes translated `i18n` runs `prune` after it. Acceptance
+  (`packages/templates/src/pending-meta.test.ts`): `rejects an EN: placeholder in a
+template not listed as pending`, `rejects a pending-meta entry whose template has no
+placeholder left`, `the pending-meta list names exactly the templates with EN:
+placeholders`.
 - **Catalogue:** `scripts/build-index.mjs` lists the languages each template has a
   translation for in its index entry, `"tr": ["en", "fr", "zh", "zh-TW"]` (left out
   when there is none). The loader fetches a translation only when the catalogue lists

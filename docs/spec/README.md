@@ -213,6 +213,11 @@ One line each; the details are in the spec named, and the open questions are in
   lightbox; other languages show none ([stylepick.md](stylepick.md) 7.2, [editors.md](editors.md),
   Style picker).
 
+- 2026-10-31: a template committed with English `EN: ` placeholders in its French and
+  Chinese catalogue metadata is listed in `packages/templates/translations/pending-meta.json`
+  until translated; the template validator rejects an unlisted placeholder and a listed
+  template with none left ([template-semantics.md](template-semantics.md), Translations).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before
