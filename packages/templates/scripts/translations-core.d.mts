@@ -14,6 +14,8 @@ export interface TemplateTranslation {
   /** the template's description and tags in this language: generated (zh-TW), or translated */
   description?: string
   tags?: string[]
+  /** item key → hash of the source it was made from (never shipped in a shard) */
+  source?: Record<string, string>
 }
 
 interface TemplateLike {

@@ -10,7 +10,8 @@
  *   node tools/delivery/jobs.mjs prepare <kind> --ids <file> --jobs <dir> [--size N]
  *        styles-looks [--all: also templates with styles or looks] [--styles-only: keep their looks,
  *          merge writes styles only] [--parallel N: render processes] | tags-en [--und <file>] | tags-i18n | lexicon [--concepts <file>] (no --ids) |
- *        deco --unsure <file> (no --ids) | roles | tr --tag <dNNN> [--langs en,fr,…] [--all: also translated ones]
+ *        deco --unsure <file> (no --ids) | roles | tr --tag <dNNN> [--langs en,fr,…] [--all: also translated ones |
+ *          --stale: only the stale items of stored translations, --ids optional (default every template)]
  *   node tools/delivery/jobs.mjs left --jobs <dir|queue file>      shards without a valid output
  *   node tools/delivery/jobs.mjs merge <kind> --jobs <dir|queue file> [--dry-run]
  *   node tools/delivery/jobs.mjs check-tr --jobs <queue file>       size checks of applied translations
@@ -35,7 +36,7 @@ import {
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TEMPLATES_ROOT, readFamilies } from '../../scripts/build-translations.mjs'
-import { extract } from '../translations.mjs'
+import { allIds, extract } from '../translations.mjs'
 import { prunePendingMeta } from '../../scripts/pending-meta.mjs'
 import { readLooks, readStyles, splitRules } from '../../scripts/style-names.mjs'
 import {
@@ -133,7 +134,8 @@ function parseArgs(argv) {
   const flags = {}
   const args = []
   for (let i = 0; i < rest.length; i++) {
-    if (['--dry-run', '--all', '--styles-only'].includes(rest[i])) flags[rest[i].slice(2)] = true
+    if (['--dry-run', '--all', '--styles-only', '--stale'].includes(rest[i]))
+      flags[rest[i].slice(2)] = true
     else if (rest[i].startsWith('--')) flags[rest[i].slice(2)] = rest[++i]
     else args.push(rest[i])
   }
@@ -525,15 +527,20 @@ function prepare(kind, flags) {
   writeQueue(jobs, names)
 }
 
-function prepareTr(ids, flags, size) {
+function prepareTr(given, flags, size) {
   const root = resolve(flags.jobs ?? '../tr-jobs')
   const tag = flags.tag ?? fail('prepare tr needs --tag <name>, e.g. d012')
   const brief = readFileSync(join(root, 'PROMPT-codex-bl.md'), 'utf8')
   const langs = flags.langs ? flags.langs.split(',') : TR_LANGS
+  // --stale: jobs of the stale items only, which `apply` merges (template-semantics.md,
+  // Translations, Source hashes and stale translations)
+  const stale = !!flags.stale
+  if (stale && flags.all) fail('prepare tr: --all or --stale, not both')
+  const ids = stale && !given.length ? allIds(ROOT) : given
   const names = []
   for (const lang of langs) {
     const all = join(root, `${tag}-${lang}-all`)
-    const jobs = extract({ ids, lang, out: all, all: !!flags.all })
+    const jobs = extract({ ids, lang, out: all, all: !!flags.all, stale })
     const files = readdirSync(all)
       .filter((f) => f.endsWith('.json'))
       .sort()

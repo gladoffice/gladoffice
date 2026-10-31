@@ -9,6 +9,13 @@
  *   node tools/translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW
  *        [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
  *   node tools/translations.mjs status [--lang en|fr|zh|es|ja|ko]
+ *   node tools/translations.mjs stale [ids…] [--lang en|fr|zh|es|ja|ko] [--json]
+ *   node tools/translations.mjs baseline [ids…] [--lang en|fr|zh|es|ja|ko]
+ *
+ * `extract --stale` writes jobs of the stale items only (`"mode": "stale"`), which `apply`
+ * merges into the stored file. Every translation records the source it was made from
+ * (`source`, scripts/translation-sources.mjs); `stale` lists the items whose source
+ * changed since, `baseline` records the current source in files that have none.
  *
  * `--batch k/N` takes every N-th template of the sorted ids from the k-th on (k = 1…N),
  * so N translators can take one batch each. `check` runs one browser for all its ids;
@@ -41,12 +48,23 @@ import {
   scaledSize,
   textElements,
 } from '../scripts/translations-core.mjs'
+import {
+  META_KEYS,
+  currentSource,
+  metaSource,
+  sourceHash,
+  staleCounts,
+  staleItems,
+  staleTranslations,
+} from '../scripts/translation-sources.mjs'
 
 const USAGE = `usage:
-  translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir> [--all]
+  translations.mjs extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir> [--all | --stale]
   translations.mjs apply <dir>
   translations.mjs check <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko|zh-TW [--fix-sizes] [--shots <dir>] [--scale 0.5] [--report <file>]
-  translations.mjs status [--lang en|fr|zh|es|ja|ko]`
+  translations.mjs status [--lang en|fr|zh|es|ja|ko]
+  translations.mjs stale [ids…] [--lang en|fr|zh|es|ja|ko] [--json]
+  translations.mjs baseline [ids…] [--lang en|fr|zh|es|ja|ko]`
 
 function fail(message) {
   console.error(message)
@@ -60,7 +78,7 @@ export function parseArgs(argv) {
   const args = []
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]
-    if (arg === '--all' || arg === '--fix-sizes') flags[arg.slice(2)] = true
+    if (['--all', '--fix-sizes', '--stale', '--json'].includes(arg)) flags[arg.slice(2)] = true
     else if (arg.startsWith('--')) flags[arg.slice(2)] = rest[++i]
     else args.push(arg)
   }
@@ -129,6 +147,51 @@ export function jobItem(key, el, targetLang) {
 /** The job item that holds the template's name; text keys always hold a `/`. */
 export const NAME_KEY = 'name'
 
+/** The job item for the template's name. */
+function nameItem(template, targetLang) {
+  return {
+    key: NAME_KEY,
+    text: template.name,
+    lines: 1,
+    maxChars: Math.max(
+      8,
+      Math.round((template.name.length * advanceOf('en') * 1.3) / advanceOf(targetLang)),
+    ),
+  }
+}
+
+/**
+ * The job of the stale items of a stored translation (template-semantics.md, Source
+ * hashes and stale translations), or null when none is stale: `"mode": "stale"`, each
+ * item with `stale` and, where the file holds one, `previous` (its translation now).
+ * A `description` item is a sentence, a `tags` item one tag per line.
+ */
+function makeStaleJob(template, translation, sourceLang, targetLang) {
+  const byKey = new Map(textElements(template).map(({ key, el }) => [key, el]))
+  const items = []
+  for (const { key, reason } of staleItems(template, translation)) {
+    let item
+    if (key === NAME_KEY) item = nameItem(template, targetLang)
+    else if (META_KEYS.includes(key)) item = { key, text: metaSource(template, key) }
+    else item = jobItem(key, byKey.get(key), targetLang)
+    item.stale = reason
+    const previous = byKey.has(key) ? translation.texts?.[key] : translation[key]
+    if (previous !== undefined)
+      item.previous = Array.isArray(previous) ? previous.join('\n') : previous
+    items.push(item)
+  }
+  if (!items.length) return null
+  return {
+    id: template.id,
+    sourceLang,
+    targetLang,
+    name: template.name,
+    category: template.category,
+    mode: 'stale',
+    items,
+  }
+}
+
 /** The job for one template and language, or null when it has nothing to translate. */
 export function makeJob(template, sourceLang, targetLang) {
   const items = textElements(template)
@@ -137,15 +200,7 @@ export function makeJob(template, sourceLang, targetLang) {
   if (!items.length) return null
   // the template's name (the gallery's and the document's), where it has none in `lang`
   if (targetLang !== 'en' && !template.i18n?.[targetLang]?.name)
-    items.push({
-      key: NAME_KEY,
-      text: template.name,
-      lines: 1,
-      maxChars: Math.max(
-        8,
-        Math.round((template.name.length * advanceOf('en') * 1.3) / advanceOf(targetLang)),
-      ),
-    })
+    items.push(nameItem(template, targetLang))
   return {
     id: template.id,
     sourceLang,
@@ -156,7 +211,7 @@ export function makeJob(template, sourceLang, targetLang) {
   }
 }
 
-export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) {
+export function extract({ ids, lang, out, all = false, stale = false, root = TEMPLATES_ROOT }) {
   if (!TRANSLATED_LANGS.includes(lang))
     throw new Error(`--lang takes ${TRANSLATED_LANGS.join(', ')}`)
   if (!out) throw new Error('--out <dir> is required')
@@ -167,8 +222,12 @@ export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) 
     const template = readTemplate(id, root)
     const sourceLang = detectTemplateLanguage(template, families)
     if (base(sourceLang) === lang) continue
-    if (!all && existsSync(translationPath(lang, id, root))) continue
-    const job = makeJob(template, sourceLang, lang)
+    const stored = stale ? readTranslation(lang, id, root) : null
+    if (stale && !stored) continue
+    if (!all && !stale && existsSync(translationPath(lang, id, root))) continue
+    const job = stale
+      ? makeStaleJob(template, stored, sourceLang, lang)
+      : makeJob(template, sourceLang, lang)
     if (!job) continue
     writeFileSync(join(out, `${id}.${lang}.json`), JSON.stringify(job, null, 1) + '\n')
     written.push(job)
@@ -277,43 +336,144 @@ export function polish(text, lang) {
   return text
 }
 
-/** A translation file from a job; keeps catalogue metadata and unchanged text sizes. */
+/** The stored value of a metadata item's translation: tags one per line. */
+const metaValue = (key, text) =>
+  key === 'tags'
+    ? text
+        .split('\n')
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+    : text
+
+/**
+ * A translation file from a job; keeps catalogue metadata and unchanged text sizes, and
+ * records the hash of each item's source (`source`, last). A `stale` job is merged into
+ * `previous` (mergeStale).
+ */
 export function translationFromJob(job, template, families, previous = null) {
   const keys = new Set(textElements(template).map(({ key }) => key))
   const problems = []
   const texts = {}
-  let name = null
+  const meta = {}
+  const source = {}
+  if (job.mode === 'stale' && !previous)
+    return { problems: [`a stale job needs the stored translation of ${job.id}`] }
   for (const item of job.items) {
-    if (item.key === NAME_KEY) {
+    if (META_KEYS.includes(item.key)) {
       problems.push(...itemProblems(item, job.targetLang))
-      if (typeof item.translation === 'string') name = polish(item.translation, job.targetLang)
+      if (typeof item.translation === 'string')
+        meta[item.key] = metaValue(item.key, polish(item.translation, job.targetLang))
+      source[item.key] = sourceHash(item.text)
       continue
     }
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
+    source[item.key] = sourceHash(item.text)
     // a text kept as it is stays the source's, its quotes and spacing included
     const kept = typeof item.translation === 'string' ? keptOriginal(item, job.targetLang) : null
     if (kept !== null && kept !== item.text) texts[item.key] = polish(kept, job.targetLang)
   }
   if (problems.length) return { problems }
+  if (job.mode === 'stale')
+    return {
+      problems,
+      translation: mergeStale(job, template, families, previous, texts, meta, source),
+    }
   // every text kept as it is: `texts` stays empty, which records that it needs none
   const fonts = fontsFor(template, texts, job.targetLang, families)
   const translation = { texts }
-  for (const key of ['name', 'description', 'tags'])
-    if (previous?.[key] !== undefined) translation[key] = previous[key]
+  for (const key of META_KEYS) if (previous?.[key] !== undefined) translation[key] = previous[key]
   if (Object.keys(fonts).length) translation.fonts = fonts
-  if (name) translation.name = name
+  Object.assign(translation, meta)
   const sizes = {}
   for (const [key, size] of Object.entries(previous?.sizes ?? {}))
     if (previous.texts?.[key] === texts[key]) sizes[key] = size
   if (Object.keys(sizes).length) translation.sizes = sizes
+  // the metadata kept from the stored file keeps the hash it was translated from
+  for (const key of META_KEYS)
+    if (!(key in source) && translation[key] !== undefined && previous?.source?.[key])
+      source[key] = previous.source[key]
+  translation.source = source
   return { problems, translation }
+}
+
+/**
+ * A stale job merged into the stored translation: its texts replace or join the stored
+ * ones (a text kept as it is leaves `texts`), fonts are chosen again for them only (a
+ * stored font that still draws the text stays), their sizes go, and their hashes are
+ * recorded; every other text, font, size and the metadata stay. Keys of elements that
+ * are gone are dropped. Texts, fonts and hashes follow the template's order.
+ */
+function mergeStale(job, template, families, previous, jobTexts, meta, jobSource) {
+  const order = textElements(template).map(({ key }) => key)
+  const touched = new Set(job.items.map((item) => item.key))
+  const inOrder = (map) =>
+    Object.fromEntries(order.filter((key) => key in map).map((key) => [key, map[key]]))
+  const texts = {}
+  for (const key of order)
+    if (touched.has(key)) {
+      if (key in jobTexts) texts[key] = jobTexts[key]
+    } else if (typeof previous.texts?.[key] === 'string') texts[key] = previous.texts[key]
+  const base = previous.fonts ?? {}
+  const fonts = {}
+  for (const key of order) if (!touched.has(key) && base[key]) fonts[key] = base[key]
+  Object.assign(fonts, fontsFor(template, jobTexts, job.targetLang, families, base))
+  const sizes = {}
+  for (const [key, size] of Object.entries(previous.sizes ?? {}))
+    if (order.includes(key) && previous.texts?.[key] === texts[key]) sizes[key] = size
+  const source = { ...previous.source, ...jobSource }
+  const out = {}
+  for (const key of Object.keys(previous)) {
+    if (key === 'texts') {
+      out.texts = texts
+      if (!('fonts' in previous) && Object.keys(fonts).length) out.fonts = inOrder(fonts)
+    } else if (key === 'fonts') {
+      if (Object.keys(fonts).length) out.fonts = inOrder(fonts)
+    } else if (key === 'sizes') {
+      if (Object.keys(sizes).length) out.sizes = sizes
+    } else if (key !== 'source') out[key] = key in meta ? meta[key] : previous[key]
+  }
+  for (const key of META_KEYS) if (key in meta && !(key in out)) out[key] = meta[key]
+  out.source = {
+    ...inOrder(source),
+    ...Object.fromEntries(
+      META_KEYS.filter((key) => key in source).map((key) => [key, source[key]]),
+    ),
+  }
+  return out
 }
 
 export function writeTranslation(lang, id, translation, root = TEMPLATES_ROOT) {
   const path = translationPath(lang, id, root)
   mkdirSync(resolve(path, '..'), { recursive: true })
   writeFileSync(path, JSON.stringify(translation, null, 2) + '\n')
+}
+
+/**
+ * Records the source as it is now (`source`) in every stored translation of `ids` (default
+ * all) in `langs` that has none; a file with hashes keeps them. The 2026-10-31 baseline.
+ */
+export function baseline({ root = TEMPLATES_ROOT, ids = null, langs = TRANSLATED_LANGS } = {}) {
+  let written = 0
+  let kept = 0
+  for (const lang of langs) {
+    const dir = join(root, 'translations', lang)
+    if (!existsSync(dir)) continue
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+      const id = file.slice(0, -'.json'.length)
+      if (ids && !ids.includes(id)) continue
+      if (!existsSync(join(root, 'templates', file))) continue
+      const translation = readTranslation(lang, id, root)
+      if (translation.source) {
+        kept++
+        continue
+      }
+      translation.source = currentSource(readTemplate(id, root), translation)
+      writeTranslation(lang, id, translation, root)
+      written++
+    }
+  }
+  return { written, kept }
 }
 
 /** zh-TW's own sizes: those of `sizes` that differ from the inherited zh ones. */
@@ -747,11 +907,13 @@ async function main() {
     return ids
   }
   if (command === 'extract') {
+    if (flags.all && flags.stale) fail('extract: --all or --stale, not both')
     const jobs = extract({
-      ids: select(allIds(root)),
+      ids: flags.stale && !ids.length && !flags.batch ? allIds(root) : select(allIds(root)),
       lang: flags.lang,
       out: flags.out,
       all: flags.all,
+      stale: flags.stale,
     })
     const items = jobs.reduce((n, j) => n + j.items.length, 0)
     const chars = jobs.reduce((n, j) => n + j.items.reduce((m, i) => m + i.text.length, 0), 0)
@@ -799,6 +961,25 @@ async function main() {
       const missing = needed.filter((t) => !done.has(t.id)).length
       console.log(`${lang}: ${done.size} translated, ${missing} to translate (of ${needed.length})`)
     }
+  } else if (command === 'stale') {
+    const langs = flags.lang ? [flags.lang] : TRANSLATED_LANGS
+    const items = staleTranslations({ root, ids: ids.length ? ids : null, langs })
+    if (flags.json) console.log(JSON.stringify(items, null, 1))
+    else {
+      for (const { id, lang, key, reason } of items)
+        console.log(`${lang}  ${id}  ${key}  ${reason}`)
+      const counts = staleCounts(items, langs)
+      console.log(
+        `${items.length} stale item(s): ${langs.map((lang) => `${lang} ${counts[lang]}`).join(', ')}`,
+      )
+    }
+  } else if (command === 'baseline') {
+    const { written, kept } = baseline({
+      root,
+      ids: ids.length ? ids : null,
+      langs: flags.lang ? [flags.lang] : TRANSLATED_LANGS,
+    })
+    console.log(`${written} translation(s) given their source hashes, ${kept} had them`)
   } else fail(USAGE)
 }
 

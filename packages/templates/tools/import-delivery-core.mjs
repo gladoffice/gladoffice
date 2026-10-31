@@ -8,6 +8,7 @@
 import { createHash } from 'node:crypto'
 import { parseWithOffsets } from './infer-roles-core.mjs'
 import { mapFont, needsFont, textElements } from '../scripts/translations-core.mjs'
+import { currentSource } from '../scripts/translation-sources.mjs'
 
 /*
  * A delivery's label: the numbered form `NNN` (deliveries 001–019) or a series label `A01`,
@@ -1157,7 +1158,10 @@ export function verifyTranslations(entries, summary, templates, ledger, later = 
  * Dot's name-and-tags files; or the template's own language, which a translation never
  * restates); else the translation with its `fonts` completed as `translations.mjs apply`
  * sets them (a hosted family wherever the one named, Dot's or the element's, cannot draw
- * the text; Dot's choice kept where it can); null when nothing changes.
+ * the text; Dot's choice kept where it can) and its `source` hashes: Dot's own when the
+ * delivery brings them, else those of the delivered template's text, the source it was
+ * translated from (template-semantics.md, Translations, Source hashes); null when nothing
+ * changes.
  * @param {any} template
  * @param {any} tr the delivered translation
  * @param {string} lang the translation's language
@@ -1177,8 +1181,9 @@ export function deliveredTranslation(template, tr, lang, templateLang, families)
     fonts[key] = mapFont(family, lang, families)
     changed = true
   }
-  if (!changed) return null
-  // the order apply writes: texts, fonts, then the rest
-  const { texts, fonts: _, ...rest } = tr
-  return { translation: { texts, fonts, ...rest } }
+  if (!changed && tr.source) return null
+  // the order apply writes: texts, fonts, then the rest, the source hashes last
+  const { texts, fonts: _, source = currentSource(template, tr), ...rest } = tr
+  const kept = Object.keys(fonts).length ? { fonts } : {}
+  return { translation: { texts, ...kept, ...rest, source } }
 }

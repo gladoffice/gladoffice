@@ -54,6 +54,7 @@ import {
   smallerSize,
   translationFromJob,
 } from '../tools/translations.mjs'
+import { sourceHash } from '../scripts/translation-sources.mjs'
 import { loadTemplate, translationLang } from './index'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -548,7 +549,7 @@ describe('shards', () => {
     writeFileSync(join(dir, 'translations', 'zh', 'poster-fixture.json'), JSON.stringify(zh))
     writeFileSync(
       join(dir, 'translations', 'fr', 'poster-fixture.json'),
-      JSON.stringify({ texts: { 'p1/t1': 'Foire' } }),
+      JSON.stringify({ texts: { 'p1/t1': 'Foire' }, source: { 'p1/t1': '0123abcd' } }),
     )
     const out = join(dir, 'out')
     expect(await buildTranslations({ root: dir, out })).toEqual({
@@ -565,6 +566,10 @@ describe('shards', () => {
     const tw = JSON.parse(readFileSync(join(out, 'zh-TW', shard), 'utf8'))
     expect(tw['poster-fixture'].texts['p1/t1']).toBe('春季軟體集市')
     expect(readdirSync(join(out, 'en'))).toEqual([])
+    // the source hashes stay in the repository: a reader downloads nothing more
+    expect(JSON.parse(readFileSync(join(out, 'fr', shard), 'utf8'))).toEqual({
+      'poster-fixture': { texts: { 'p1/t1': 'Foire' } },
+    })
   })
 })
 
@@ -816,6 +821,12 @@ describe('the translations tool', () => {
     expect(written).toEqual({
       texts: { 'p1/t1': '春季集市', 'p1/t3': '每日开放' },
       fonts: { 'p1/t1': 'Noto Sans SC', 'p1/t3': 'Noto Sans SC' },
+      // the source of every item, the text kept as it is too
+      source: {
+        'p1/t1': sourceHash('Spring Fair'),
+        'p1/t2': sourceHash('שלום'),
+        'p1/t3': sourceHash('Open daily'),
+      },
     })
     // a template already translated is not extracted again (unless --all)
     expect(extract({ ids: ['poster-fixture'], lang: 'zh', out: jobs, root: dir })).toHaveLength(0)
@@ -882,8 +893,9 @@ describe('the translations tool', () => {
     ])
     const read = (lang: string) =>
       JSON.parse(readFileSync(join(dir, 'translations', lang, 'poster-fixture.json'), 'utf8'))
-    expect(read('es')).toEqual({ texts: {}, name: 'Feria de primavera' })
-    expect(read('zh')).toEqual({ texts: {} })
+    expect(read('es')).toMatchObject({ texts: {}, name: 'Feria de primavera' })
+    expect(Object.keys(read('es'))).toEqual(['texts', 'name', 'source'])
+    expect(Object.keys(read('zh'))).toEqual(['texts', 'source'])
     // recorded: not extracted again
     expect(extract({ ids: ['poster-fixture'], lang: 'es', out: jobs, root: dir })).toHaveLength(0)
   })
@@ -1050,6 +1062,8 @@ describe('shipped translations', () => {
       const els = new Map(textElements(template).map(({ key, el }) => [key, el]))
       // empty when every text stays as it is
       expect(tr.texts).toBeTypeOf('object')
+      // the source it was made from (Source hashes and stale translations)
+      expect(tr.source).toBeTypeOf('object')
       for (const [key, value] of Object.entries(tr.texts)) {
         expect(els.has(key), key).toBe(true)
         const family = tr.fonts?.[key] ?? els.get(key)!.fontFamily
