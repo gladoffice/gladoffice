@@ -37,6 +37,13 @@ export default {
   livePreviewNote:
     'Eine interaktive Website-Vorlage, wie GladOffice sie exportiert. Scrollen Sie direkt in der Vorschau.',
   livePreviewFrame: 'Interaktive Vorschau der Website-Vorlage {name}',
+  previewFullScreen: 'Vollbild',
+  previewExitFullScreen: 'Vollbild beenden',
+  previewToDark: 'Vorschau in dunklen Farben anzeigen',
+  previewToLight: 'Vorschau in hellen Farben anzeigen',
+  lightboxPrevious: 'Vorheriges Bild',
+  lightboxNext: 'Nächstes Bild',
+  lightboxClose: 'Schließen',
   fallbackPreview: 'Eine Vorlage in diesem Stil',
   templatesHeading: 'Vorlagen in diesem Stil',
   templates_one: '{count} Vorlage',

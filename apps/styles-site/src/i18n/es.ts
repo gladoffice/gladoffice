@@ -37,6 +37,13 @@ export default {
   livePreviewNote:
     'Una plantilla web interactiva, tal como la exporta GladOffice. Desplázate dentro de ella.',
   livePreviewFrame: 'Vista previa interactiva de la plantilla web {name}',
+  previewFullScreen: 'Pantalla completa',
+  previewExitFullScreen: 'Salir de pantalla completa',
+  previewToDark: 'Mostrar la vista previa con sus colores oscuros',
+  previewToLight: 'Mostrar la vista previa con sus colores claros',
+  lightboxPrevious: 'Imagen anterior',
+  lightboxNext: 'Imagen siguiente',
+  lightboxClose: 'Cerrar',
   fallbackPreview: 'Una plantilla en este estilo',
   templatesHeading: 'Plantillas en este estilo',
   templates_one: '{count} plantilla',

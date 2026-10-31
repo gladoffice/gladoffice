@@ -37,6 +37,13 @@ export default {
   livePreviewNote:
     'Um modelo de site interativo, como o GladOffice o exporta. Role dentro da prévia.',
   livePreviewFrame: 'Prévia interativa do modelo de site {name}',
+  previewFullScreen: 'Tela cheia',
+  previewExitFullScreen: 'Sair da tela cheia',
+  previewToDark: 'Mostrar a prévia com as cores escuras',
+  previewToLight: 'Mostrar a prévia com as cores claras',
+  lightboxPrevious: 'Imagem anterior',
+  lightboxNext: 'Próxima imagem',
+  lightboxClose: 'Fechar',
   fallbackPreview: 'Um modelo neste estilo',
   templatesHeading: 'Modelos neste estilo',
   templates_one: '{count} modelo',

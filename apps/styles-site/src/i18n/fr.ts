@@ -37,6 +37,13 @@ export default {
   livePreviewNote:
     'Un modèle de site web interactif, tel que GladOffice l’exporte. Faites défiler son contenu.',
   livePreviewFrame: 'Aperçu interactif du modèle de site web {name}',
+  previewFullScreen: 'Plein écran',
+  previewExitFullScreen: 'Quitter le plein écran',
+  previewToDark: 'Afficher l’aperçu avec ses couleurs sombres',
+  previewToLight: 'Afficher l’aperçu avec ses couleurs claires',
+  lightboxPrevious: 'Image précédente',
+  lightboxNext: 'Image suivante',
+  lightboxClose: 'Fermer',
   fallbackPreview: 'Un modèle dans ce style',
   templatesHeading: 'Modèles dans ce style',
   templates_one: '{count} modèle',

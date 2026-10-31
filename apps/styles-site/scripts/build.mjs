@@ -5,7 +5,7 @@
  *   1. renders what is missing or stale (scripts/render.mjs; `--no-render` skips it),
  *   2. gathers the site data (scripts/data.ts, under Bun),
  *   3. `astro build` into dist-styles/,
- *   4. adds the live previews, the fallback heroes and the template thumbnails (into
+ *   4. adds the live previews (with the preview bar's scheme listener), the fallback heroes and the template thumbnails (into
  *      dist-styles-thumb/ when GLADOFFICE_STYLES_THUMBS_URL is set), and the _headers file.
  * `--local-assets` (local review and tests only, never a deploy): the pictures and fonts come
  * from the repository through links in dist-styles/_img and _font, on the site's own origin.
@@ -26,6 +26,7 @@ import {
 } from 'node:fs'
 import { join, relative } from 'node:path'
 import { CACHE, REPO, SITE_ROOT } from '../src/lib/paths.mjs'
+import { withPreviewBar } from '../src/lib/preview.mjs'
 
 const args = process.argv.slice(2)
 if (args.includes('--local-assets')) {
@@ -80,7 +81,7 @@ for (const id of new Set(styles.filter((s) => s.hero?.kind === 'site').map((s) =
     missing.push(`preview ${id}`)
     continue
   }
-  const html = readFileSync(source, 'utf8')
+  const html = withPreviewBar(readFileSync(source, 'utf8'))
     .replace(/https:\/\/gladoffice-picture\.invalid\/([^"'\s)&]+)/g, (_, name) => pictureUrl(name))
     .replaceAll(FONT_TOKEN, FONTS_URL)
     // the frame is sandboxed (an opaque origin): pictures load with CORS, as the app's do

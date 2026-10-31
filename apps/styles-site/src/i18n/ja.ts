@@ -37,6 +37,13 @@ export default {
   livePreviewNote:
     'GladOfficeで書き出したWebサイトテンプレートをそのまま表示しています。中をスクロールしてご覧ください。',
   livePreviewFrame: 'Webサイトテンプレート{name}のライブプレビュー',
+  previewFullScreen: '全画面表示',
+  previewExitFullScreen: '全画面表示を終了',
+  previewToDark: 'プレビューをダーク配色で表示',
+  previewToLight: 'プレビューをライト配色で表示',
+  lightboxPrevious: '前の画像',
+  lightboxNext: '次の画像',
+  lightboxClose: '閉じる',
   fallbackPreview: 'このスタイルのテンプレート',
   templatesHeading: 'このスタイルのテンプレート',
   templates_one: '{count}件のテンプレート',
