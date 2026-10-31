@@ -205,7 +205,9 @@ async function preview(page, id) {
       const scheme = doc.colorScheme ?? dark.schemeOf(doc)
       const map = await bundle.exportHtmlFiles(doc, 'site', { scheme, uiLang: 'en' })
       const out = {}
-      for (const [path, data] of map) if (typeof data === 'string') out[path] = data
+      for (const [path, data] of map)
+        if (typeof data === 'string') out[path] = data
+        else if (path.endsWith('.svg')) out[path] = new TextDecoder().decode(data)
       return out
     },
     [t, REPO],
