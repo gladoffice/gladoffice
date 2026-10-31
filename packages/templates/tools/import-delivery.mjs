@@ -11,7 +11,7 @@
  *   node tools/import-delivery.mjs --work <dir> --rollback
  *
  * Inputs are delivery zips (gladoffice-templates-delta-<label>-*.zip, the label NNN or a
- * series label A01, B01, C01, D01), their .partNNN files with the merge note (see MERGE_NOTE in
+ * series label A01, B01, C01, D01, E01), their .partNNN files with the merge note (see MERGE_NOTE in
  * import-delivery-core.mjs), or folders holding them; several deliveries are imported
  * together, in delivery order. The work folder (default ../dot-import/d<first>-<last> next
  * to the repository) holds the unpacked deliveries, state.json, new-ids.txt,
@@ -225,7 +225,7 @@ function loadState(work) {
   const state = readJson(path)
   // work folders of imports before the series labels name deliveries by number only
   for (const d of state.deliveries)
-    d.label ??= d.zip.match(/^gladoffice-templates-delta-([A-D]?\d+)-/)[1]
+    d.label ??= d.zip.match(/^gladoffice-templates-delta-([A-E]?\d+)-/)[1]
   return state
 }
 function saveState(work, state) {

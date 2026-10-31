@@ -90,8 +90,8 @@ describe('delivery files', () => {
   })
 })
 
-describe('delivery labels (packages A, B, C and D)', () => {
-  it('reads series labels A01, B01, C01 and D01 beside the numbered form and orders by series, then number', () => {
+describe('delivery labels (packages A, B, C, D and E)', () => {
+  it('reads series labels A01, B01, C01, D01 and E01 beside the numbered form and orders by series, then number', () => {
     const groups = groupDeliveryFiles([
       'gladoffice-templates-delta-B01-20261028-100000.zip',
       'gladoffice-templates-delta-A10-20261024-100000.zip',
@@ -102,19 +102,32 @@ describe('delivery labels (packages A, B, C and D)', () => {
       'gladoffice-templates-delta-C02-20261027-023303-safe.zip',
       'gladoffice-templates-delta-C01-20261025-093505.zip',
       'gladoffice-templates-delta-D01-20261029-120000.zip',
-      'gladoffice-templates-delta-E01-x.zip',
+      'gladoffice-templates-delta-E01-20261031-120000.zip',
+      'gladoffice-templates-delta-E02-20261101-120000.zip',
+      'gladoffice-templates-delta-F01-x.zip',
     ])
-    expect(groups.map((g) => g.label)).toEqual(['019', 'A02', 'A10', 'B01', 'C01', 'C02', 'D01'])
-    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B', 'C', 'C', 'D'])
+    expect(groups.map((g) => g.label)).toEqual([
+      '019',
+      'A02',
+      'A10',
+      'B01',
+      'C01',
+      'C02',
+      'D01',
+      'E01',
+      'E02',
+    ])
+    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B', 'C', 'C', 'D', 'E', 'E'])
     expect(groups[1].parts).toHaveLength(1)
     expect(groups[1].note).toMatch(/合并说明/)
-    expect(['D01', 'C01', 'B01', 'A02', '019', 'A01'].sort(compareLabels)).toEqual([
+    expect(['E01', 'D01', 'C01', 'B01', 'A02', '019', 'A01'].sort(compareLabels)).toEqual([
       '019',
       'A01',
       'A02',
       'B01',
       'C01',
       'D01',
+      'E01',
     ])
   })
 
@@ -130,6 +143,8 @@ describe('delivery labels (packages A, B, C and D)', () => {
     expect(summaryNamesDelivery({ delivery: 'C02', series: 'C' }, 'C02')).toBe(true)
     expect(summaryNamesDelivery({ delivery: 'D01', series: 'D' }, 'D01')).toBe(true)
     expect(summaryNamesDelivery({ delivery: 'D01', series: 'C' }, 'D01')).toBe(false)
+    expect(summaryNamesDelivery({ delivery: 'E01', series: 'E' }, 'E01')).toBe(true)
+    expect(summaryNamesDelivery({ delivery: 'E01', series: 'D' }, 'E01')).toBe(false)
   })
 })
 

@@ -43,6 +43,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] After the deploy: check the style thumbnails on the real template site; `curl -I` the converter chunks and open a .doc online (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 
 ### In progress
+- [ ] Dot package E (2026-10-31): 56 occasion websites made by Dot (48 primary sites never started, 4 whose Codex run failed, 3 secondaries, and the remake of `website-apple-day-bough-g33705`), with their pictures and fr, zh, es, ja, ko translations; deliveries E01-E06 (about 10 templates each), imported by `tools/import-delivery.mjs` (series E, `packages/templates/IMPORT.md` → Package E); Dot does not cut out, so cut the originals listed under "cut-outs for Tom" — package: `dot-handoff-20261031-e/out` (outside the repo)
 - [ ] Template creation times (owner, 2026-10-29): every template has `created` (ISO 8601 UTC to the second, right after `id`, never shown), backfilled from the first commit that added each file; the Template library lists templates newest first. In-flight template branches whose templates predate the field (feat/codex-d and the other pool branches) run `bun run --filter @gladoffice/templates created` before merging into next — spec: docs/spec/template-semantics.md#creation-time — branch: feat/template-created
 
 ### Waiting on the owner
