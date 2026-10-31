@@ -180,7 +180,11 @@ Dot's or the element's cannot, records the hashes of the source each file was tr
 from (`source`; Dot's own when the delivery brings them, else those of the delivered
 template's text, so a delivery in the older format without hashes imports as before;
 template-semantics.md, Translations, Source hashes), and holds back the files we do not
-ship (no `texts`, or the template's own language; B01–B06 had 25). The `sizes` step measures them again in
+ship (no `texts`, or the template's own language; B01–B06 had 25). It also records the
+source hashes of the name, description and tags in each new or relaid template's own `i18n`
+(`i18n.<lang>.source`): Dot's own where the template brings them, else those of the
+delivered English, except that a relaid template keeps ours for each value Dot left as it
+was; a delivery without them imports as before. The `sizes` step measures them again in
 Chromium, then `tools/zh-tw.mjs` runs.
 `model-work.json` leaves them out of the translation lists, and `jobs.mjs prepare tr`
 skips a translated template and language anyway.

@@ -222,7 +222,9 @@ One line each; the details are in the spec named, and the open questions are in
   covers, so fixing a template's own text marks exactly those items stale in every
   language; the validator warns with the counts, and stale items go to translators as
   jobs of their own ([template-semantics.md](template-semantics.md), Translations, Source
-  hashes and stale translations).
+  hashes and stale translations). The same holds for the name, description and tags in a
+  template's own `i18n`, in every language it holds (`i18n.<lang>.source`, left out of
+  the files the builds serve).
 
 ### Decided by the agent (change if you disagree)
 

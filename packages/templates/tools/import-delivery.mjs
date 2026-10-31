@@ -36,7 +36,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
 import { navStateProblems } from '../scripts/validate-rules.mjs'
 import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
-import { completePaletteText } from './delivery/jobs-core.mjs'
+import { completePaletteText, setI18nMembers } from './delivery/jobs-core.mjs'
 import { carryCreated } from './lib/created.mjs'
 import { fileURLToPath } from 'node:url'
 import {
@@ -44,6 +44,7 @@ import {
   bakedHints,
   combineFragments,
   decoGaps,
+  deliveredI18nSources,
   deliveredTranslation,
   finalVersions,
   groupDeliveryFiles,
@@ -125,7 +126,10 @@ const STEPS = [
   ['deco', 'infer-deco --write, unsure kinds to deco-unsure.jsonl'],
   ['revalidate', 'the validator on the annotated templates'],
   ['lang', 'language detection; und listed for a model'],
-  ['translations', 'Dot’s translations: fonts completed; files we do not ship held back'],
+  [
+    'translations',
+    'Dot’s translations: fonts completed; files we do not ship held back; i18n source hashes',
+  ],
   ['restyle', 'old-standard checks: path lines, deco gaps, subjects, report lists'],
   ['sizes', 'translation sizes of relaid and translated templates (--fix-sizes), zh-tw.mjs'],
   ['library', 'picture library records (scripts/build-library.mjs)'],
@@ -832,6 +836,23 @@ const steps = {
         fixed++
       }
     }
+    // the metadata in each template's own i18n records its source as well: Dot's hashes,
+    // else the delivered English (a relaid template keeps ours where Dot left the value)
+    let entries = 0
+    for (const id of processedIds(state)) {
+      const path = templatePath(id)
+      const text = readFileSync(path, 'utf8')
+      const backup = state.backups?.[relative(REPO, path)]
+      const ours = backup && existsSync(backup) ? readJson(backup) : null
+      const sources = deliveredI18nSources(JSON.parse(text), ours)
+      const langs = Object.keys(sources)
+      if (!langs.length) continue
+      writeFileSync(
+        path,
+        setI18nMembers(text, Object.fromEntries(langs.map((l) => [l, { source: sources[l] }]))),
+      )
+      entries += langs.length
+    }
     const gone = new Set(held.map(([rel]) => rel))
     state.deliveredTranslations = state.deliveredTranslations.filter((rel) => !gone.has(rel))
     state.heldTranslations = [...(state.heldTranslations ?? []), ...held]
@@ -839,7 +860,7 @@ const steps = {
       join(state.work, 'held-translations.tsv'),
       state.heldTranslations.map((r) => r.join('\t')).join('\n') + '\n',
     )
-    return `${fixed} translation(s) given fonts that draw their texts; ${held.length} held back (held-translations.tsv)`
+    return `${fixed} translation(s) given fonts that draw their texts; ${held.length} held back (held-translations.tsv); ${entries} i18n entr(ies) given source hashes`
   },
 
   restyle(state) {

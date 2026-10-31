@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { resolve } from 'node:path'
 
 /**
@@ -21,6 +29,34 @@ export function templateSiteBase(url: string): string {
   return new URL(url).href.replace(/\/*$/, '/')
 }
 
+/** An `i18n.<lang>.source` member: one line of 8-hex hashes of name, description and tags. */
+const I18N_SOURCE =
+  /"source":\s*\{"(?:name|description|tags)":"[0-9a-f]{8}"(?:,"(?:name|description|tags)":"[0-9a-f]{8}")*\}/
+
+/** The same member with the comma that joins it to its neighbour (before it, or after it). */
+const I18N_SOURCE_MEMBER = new RegExp(`,\\s*${I18N_SOURCE.source}|${I18N_SOURCE.source},\\s*`, 'g')
+
+/**
+ * A template file as a reader gets it: without the source hashes of its `i18n` entries,
+ * which are for translators (docs/spec/template-semantics.md, Translations, Source
+ * hashes). The members are cut out of the text, every other byte kept, when that is proved
+ * to leave exactly the template without them; else it is written again with its own indent.
+ */
+function servedTemplate(text: string): string {
+  if (!I18N_SOURCE.test(text)) return text
+  const json = JSON.parse(text) as { i18n?: Record<string, { source?: unknown }> }
+  for (const entry of Object.values(json.i18n ?? {})) delete entry.source
+  const want = JSON.stringify(json)
+  const cut = text.replace(I18N_SOURCE_MEMBER, '')
+  try {
+    if (JSON.stringify(JSON.parse(cut)) === want) return cut
+  } catch {
+    // a cut that broke the JSON: written again below
+  }
+  const indent = /^\{\r?\n( +)"/.exec(text)?.[1]?.length ?? 0
+  return JSON.stringify(json, null, indent) + (text.endsWith('\n') ? '\n' : '')
+}
+
 /**
  * Writes `<id>.json` for every template, `img/<name>` for every picture and
  * `img/thumb/<name>` for every thumbnail (unless
@@ -39,7 +75,8 @@ export function writeTemplateFiles(
   let files = 0
   for (const name of readdirSync(resolve(templatesPackage, 'templates')))
     if (name.endsWith('.json')) {
-      cpSync(resolve(templatesPackage, 'templates', name), resolve(outDir, name))
+      const text = readFileSync(resolve(templatesPackage, 'templates', name), 'utf8')
+      writeFileSync(resolve(outDir, name), servedTemplate(text))
       files++
     }
   if (pictures) {

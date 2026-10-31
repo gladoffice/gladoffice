@@ -8,7 +8,12 @@
 import { createHash } from 'node:crypto'
 import { parseWithOffsets } from './infer-roles-core.mjs'
 import { mapFont, needsFont, textElements } from '../scripts/translations-core.mjs'
-import { currentSource } from '../scripts/translation-sources.mjs'
+import {
+  currentI18nSource,
+  currentSource,
+  i18nKeys,
+  i18nLangs,
+} from '../scripts/translation-sources.mjs'
 
 /*
  * A delivery's label: the numbered form `NNN` (deliveries 001–019) or a series label `A01`,
@@ -1186,4 +1191,32 @@ export function deliveredTranslation(template, tr, lang, templateLang, families)
   const { texts, fonts: _, source = currentSource(template, tr), ...rest } = tr
   const kept = Object.keys(fonts).length ? { fonts } : {}
   return { translation: { texts, ...kept, ...rest, source } }
+}
+
+/**
+ * The `source` hashes to record in a delivered template's `i18n` (template-semantics.md,
+ * Translations, Source hashes): language → hashes, for each entry that brings none (an
+ * entry with Dot's own keeps them). A new template's entries get the delivered English, the
+ * source Dot translated from; a relaid one (`ours`: our version before the import) keeps
+ * our hash of each item whose value Dot left as it was, and gets the delivered English for
+ * the others. Empty when every entry has its hashes.
+ * @param {any} template the delivered template
+ * @param {any} [ours]
+ * @returns {Record<string, Record<string, string>>}
+ */
+export function deliveredI18nSources(template, ours = null) {
+  const out = {}
+  for (const lang of i18nLangs(template)) {
+    const entry = template.i18n[lang]
+    if (entry.source) continue
+    const current = currentI18nSource(template, lang)
+    const our = ours?.i18n?.[lang]
+    const source = {}
+    for (const key of i18nKeys(entry)) {
+      const same = our && JSON.stringify(our[key]) === JSON.stringify(entry[key])
+      source[key] = same && typeof our.source?.[key] === 'string' ? our.source[key] : current[key]
+    }
+    if (Object.keys(source).length) out[lang] = source
+  }
+  return out
 }
