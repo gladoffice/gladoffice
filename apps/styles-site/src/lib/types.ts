@@ -6,6 +6,23 @@ import type { Variant } from './variant'
 export const SITE_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it'] as const
 export type SiteLang = (typeof SITE_LANGS)[number]
 
+/** the app's style picker strings the site reuses (packages/artboard/src/i18n) */
+export const PICKER_KEYS = [
+  'Any',
+  'Era',
+  'Region',
+  'Use',
+  'Complexity',
+  'Up to {n}',
+  'Mood',
+  'Clear filters',
+  'No styles found',
+  'Copy prompt',
+  'More like this',
+  'Search styles',
+] as const
+export type PickerLabels = Record<(typeof PICKER_KEYS)[number], string>
+
 export interface Hero {
   /** `site`: a website template shown live; `render`: a larger render of another template */
   kind: 'site' | 'render'
@@ -42,6 +59,16 @@ export interface Style {
   description: Partial<Record<SiteLang, string>>
   eras: Record<SiteLang, string[]>
   uses: Record<SiteLang, string[]>
+  /** the picker's facets, by id (Browsing the styles); temperament packed as in `Row` */
+  facets: {
+    era: string[]
+    regions: string[]
+    uses: string[]
+    complexity: number
+    temperament: string
+  }
+  /** ids of the styles the picker calls similar, best first */
+  similar: string[]
   /** showcase pictures, `<id>--<theme>.webp` */
   pictures: { theme: 'still' | 'scene' | 'person'; name: string }[]
   /** ids of the templates that list the style */
@@ -64,6 +91,9 @@ export interface TemplateCard {
 }
 
 export interface SiteData {
+  /** the browser's option names in each language */
+  browse: Record<SiteLang, import('./browse').BrowseDefs>
+  pickerLabels: Record<SiteLang, PickerLabels>
   families: { id: string; name: Record<SiteLang, string> }[]
   styles: Style[]
   templates: Record<string, TemplateCard>

@@ -1,0 +1,28 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The styles the picker calls similar (docs/spec/styles-site.md, Style page, Similar styles).
+import StyleCard from './StyleCard.astro'
+import { STYLE_BY_ID, pickerLabels, type SiteLang, type Style } from '../lib/data'
+
+interface Props {
+  lang: SiteLang
+  style: Style
+}
+const { lang, style } = Astro.props
+const similar = style.similar.map((id) => STYLE_BY_ID.get(id)).filter((s) => s !== undefined)
+---
+
+{
+  similar.length > 0 && (
+    <section class="similar" aria-labelledby="similar-heading">
+      <h2 id="similar-heading">{pickerLabels(lang)['More like this']}</h2>
+      <ul class="style-cards">
+        {similar.map((st) => (
+          <li>
+            <StyleCard lang={lang} style={st} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

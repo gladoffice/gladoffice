@@ -1,108 +1,13 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Home (docs/spec/styles-site.md, Pages): every style, by family, in the neutral GladOffice look.
-import Page from '../../layouts/Page.astro'
-import {
-  FAMILIES,
-  SITE_LANGS,
-  STYLES,
-  pagePath,
-  pictureUrl,
-  type SiteLang,
-  type Style,
-} from '../../lib/data'
-import { fill, stringsFor } from '../../lib/strings'
+// Home (docs/spec/styles-site.md, Pages): the first page of every style, by family.
+import Home from '../../components/Home.astro'
+import { SITE_LANGS, type SiteLang } from '../../lib/data'
 
 export const getStaticPaths = () =>
   SITE_LANGS.map((lang) => ({ params: { lang: lang === 'en' ? undefined : lang }, props: { lang } }))
 
 const { lang } = Astro.props as { lang: SiteLang }
-const s = stringsFor(lang)
-const count = STYLES.length.toLocaleString(lang)
-const groups = FAMILIES.map((f) => ({
-  family: f,
-  styles: STYLES.filter((st) => st.family === f.id).sort((a, b) =>
-    a.names[lang].localeCompare(b.names[lang], lang),
-  ),
-})).filter((g) => g.styles.length)
-
-/** a few pictures for the wall: the first style of each family that has a still life */
-const wall: Style[] = groups
-  .map((g) => g.styles.find((st) => st.pictures.some((p) => p.theme === 'still')))
-  .filter((st): st is Style => !!st)
-  .slice(0, 12)
-const still = (st: Style) => st.pictures.find((p) => p.theme === 'still') ?? st.pictures[0]
-/** a card wears its style's ground and text, in both schemes */
-const swatch = (st: Style) =>
-  `--cl-g:${st.design.light.ground};--cl-t:${st.design.light.text};--cl-a:${st.design.light.accent};` +
-  `--cd-g:${st.design.dark.ground};--cd-t:${st.design.dark.text};--cd-a:${st.design.dark.accent}`
-const headingParts = fill(s.homeHeading, { count: '\u0000' }).split('\u0000')
 ---
 
-<Page
-  lang={lang}
-  pathIn={(l) => pagePath(l)}
-  title={`${s.homeTitle} · GladOffice`}
-  description={fill(s.homeDescription, { count })}
-  bodyClass="home"
->
-  <section class="home-top">
-    <h1 class="home-title">
-      {headingParts[0]}<span class="home-count">{count}</span>{headingParts[1]}
-    </h1>
-    <p class="home-intro">{s.homeIntro}</p>
-    <div class="wall" aria-hidden="true">
-      {
-        wall.map((st, i) => (
-          <a class={`wall-pic w${i}`} href={pagePath(lang, st.id)} tabindex="-1" style={swatch(st)}>
-            <img src={pictureUrl(still(st)!.name, true)} alt="" width="600" height="400" crossorigin="anonymous" decoding="async" />
-          </a>
-        ))
-      }
-    </div>
-  </section>
-
-  <nav class="families" aria-label={s.familiesLabel}>
-    <a class="family-tab" href="#all">{s.allFamilies} <span>{count}</span></a>
-    {
-      groups.map((g) => (
-        <a class="family-tab" href={`#f-${g.family.id}`}>
-          {g.family.name[lang]} <span>{g.styles.length.toLocaleString(lang)}</span>
-        </a>
-      ))
-    }
-  </nav>
-
-  <div class="catalogue" id="all">
-    {
-      groups.map((g) => (
-        <section class="family" id={`f-${g.family.id}`} aria-labelledby={`h-${g.family.id}`}>
-          <h2 id={`h-${g.family.id}`}>{g.family.name[lang]}</h2>
-          <ul class="style-cards">
-            {g.styles.map((st) => {
-              const pic = still(st)
-              return (
-                <li>
-                  <a class="style-card" href={pagePath(lang, st.id)} style={swatch(st)}>
-                    {pic && (
-                      <img
-                        src={pictureUrl(pic.name, true)}
-                        alt=""
-                        width="600"
-                        height="400"
-                        loading="lazy"
-                        decoding="async"
-                        crossorigin="anonymous"
-                      />
-                    )}
-                    <span class="style-card-name">{st.names[lang]}</span>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))
-    }
-  </div>
-</Page>
+<Home lang={lang} page={1} />

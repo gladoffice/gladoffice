@@ -6,6 +6,7 @@ import Search from '../components/Search.svelte'
 import { APP_URL, LANG_NAMES, SITE_LANGS, STYLES_URL, fontSlug, pagePath, type SiteLang } from '../lib/data'
 import { THEME_HEAD, THEME_TOGGLE } from '../lib/scripts'
 import { stringsFor } from '../lib/strings'
+import { site } from '../lib/urls'
 
 interface Props {
   lang: SiteLang
@@ -18,9 +19,22 @@ interface Props {
   fonts?: string[]
   bodyClass?: string
   notFound?: boolean
+  /** the previous and next page of a paged list (Browsing the styles) */
+  prev?: string
+  next?: string
 }
-const { lang, pathIn, title, description, vars, fonts = [], bodyClass = '', notFound = false } =
-  Astro.props
+const {
+  lang,
+  pathIn,
+  title,
+  description,
+  vars,
+  fonts = [],
+  bodyClass = '',
+  notFound = false,
+  prev,
+  next,
+} = Astro.props
 const s = stringsFor(lang)
 const abs = (path: string) => new URL(path.replace(/^\//, ''), STYLES_URL).href
 const htmlLang = lang === 'zh' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang
@@ -45,8 +59,10 @@ const home = pagePath(lang)
         ))
     }
     {!notFound && <link rel="alternate" hreflang="x-default" href={abs(pathIn('en'))} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {fontSheets.map((slug) => <link rel="stylesheet" href={`/f/${slug}.css`} />)}
+    {prev && <link rel="prev" href={abs(prev)} />}
+    {next && <link rel="next" href={abs(next)} />}
+    <link rel="icon" href={site('favicon.svg')} type="image/svg+xml" />
+    {fontSheets.map((slug) => <link rel="stylesheet" href={site(`f/${slug}.css`)} />)}
     {vars && <style is:inline set:html={vars} />}
   </head>
   <body class={bodyClass}>
@@ -69,7 +85,7 @@ const home = pagePath(lang)
           client:idle
           lang={lang}
           home={home}
-          index={`/search-${lang}.json`}
+          index={site(`search-${lang}.json`)}
           strings={{
             label: s.searchLabel,
             placeholder: s.searchPlaceholder,

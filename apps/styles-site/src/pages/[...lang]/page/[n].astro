@@ -1,0 +1,19 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Home's further pages, `/page/<n>` (docs/spec/styles-site.md, Browsing the styles).
+import Home from '../../../components/Home.astro'
+import { SITE_LANGS, STYLES, type SiteLang } from '../../../lib/data'
+import { pageCount } from '../../../lib/urls'
+
+export const getStaticPaths = () =>
+  SITE_LANGS.flatMap((lang) =>
+    Array.from({ length: pageCount(STYLES.length) - 1 }, (_, i) => ({
+      params: { lang: lang === 'en' ? undefined : lang, n: String(i + 2) },
+      props: { lang, page: i + 2 },
+    })),
+  )
+
+const { lang, page } = Astro.props as { lang: SiteLang; page: number }
+---
+
+<Home lang={lang} page={page} />

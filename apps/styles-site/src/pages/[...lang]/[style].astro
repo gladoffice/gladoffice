@@ -4,6 +4,8 @@
 import Page from '../../layouts/Page.astro'
 import StyleTop from '../../components/StyleTop.astro'
 import TemplateGrid from '../../components/TemplateGrid.astro'
+import StylePrompt from '../../components/StylePrompt.astro'
+import SimilarStyles from '../../components/SimilarStyles.astro'
 import { PAGE_STYLES, SITE_LANGS, pagePath, pictureUrl, type SiteLang, type Style } from '../../lib/data'
 import { fill, stringsFor } from '../../lib/strings'
 import { styleVars } from '../../lib/style-vars'
@@ -46,5 +48,7 @@ const classes = [
   bodyClass={classes}
 >
   <StyleTop lang={lang} style={style} />
+  <StylePrompt lang={lang} style={style} />
   <TemplateGrid lang={lang} style={style} />
+  <SimilarStyles lang={lang} style={style} />
 </Page>

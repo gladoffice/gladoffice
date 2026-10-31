@@ -1,0 +1,61 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Home's pager without JavaScript (Browsing the styles): real links to the static pages.
+// Browse.svelte draws the same markup over the filtered list.
+import { pagerNumbers } from '../lib/browse'
+import { fill, stringsFor } from '../lib/strings'
+import { listPath } from '../lib/urls'
+import type { SiteLang } from '../lib/data'
+
+interface Props {
+  lang: SiteLang
+  page: number
+  pages: number
+}
+const { lang, page, pages } = Astro.props
+const s = stringsFor(lang)
+---
+
+{
+  pages > 1 && (
+    <nav class="pager" aria-label={s.pages}>
+      {page > 1 ? (
+        <a class="pager-step" href={listPath(lang, page - 1)} rel="prev">
+          {s.previousPage}
+        </a>
+      ) : (
+        <span class="pager-step" aria-disabled="true">
+          {s.previousPage}
+        </span>
+      )}
+      <ol>
+        {pagerNumbers(page, pages).map((n) =>
+          n === 0 ? (
+            <li class="pager-gap" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li>
+              <a
+                href={listPath(lang, n)}
+                aria-current={n === page ? 'page' : undefined}
+                aria-label={fill(s.pageNumber, { n: n.toLocaleString(lang) })}
+              >
+                {n.toLocaleString(lang)}
+              </a>
+            </li>
+          ),
+        )}
+      </ol>
+      {page < pages ? (
+        <a class="pager-step" href={listPath(lang, page + 1)} rel="next">
+          {s.nextPage}
+        </a>
+      ) : (
+        <span class="pager-step" aria-disabled="true">
+          {s.nextPage}
+        </span>
+      )}
+    </nav>
+  )
+}

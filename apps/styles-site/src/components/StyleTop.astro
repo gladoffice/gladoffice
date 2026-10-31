@@ -7,9 +7,9 @@ import {
   categoryLabel,
   defaultPreviewLang,
   familyName,
+  familyStartPage,
   heroReady,
   langName,
-  pagePath,
   previewLangsReady,
   previewUrl,
   pictureUrl,
@@ -20,6 +20,7 @@ import {
 } from '../lib/data'
 import { STYLE_TOP } from '../lib/scripts'
 import { fill, stringsFor } from '../lib/strings'
+import { facetLink, familyLink } from '../lib/urls'
 
 interface Props {
   lang: SiteLang
@@ -48,6 +49,13 @@ const sets = (['light', 'dark'] as const).map((set) => ({
   label: set === 'light' ? s.lightScheme : s.darkScheme,
   colours: ROLES.map((role) => ({ role, hex: style.design[set][role]! })),
 }))
+/** the facts as links to Home with their filter (Style page, Facts are filters) */
+const start = familyStartPage(lang, style.family)
+const familyHref = familyLink(lang, style.family, start)
+const subHref = familyLink(lang, style.family, start, style.category.split('/')[1])
+const eraLinks = style.facets.era.map((id, i) => ({ href: facetLink(lang, 'era', id), name: style.eras[lang][i] ?? id }))
+const useLinks = style.facets.uses.map((id, i) => ({ href: facetLink(lang, 'use', id), name: style.uses[lang][i] ?? id }))
+const comma = lang === 'zh' || lang === 'zh-TW' || lang === 'ja' ? '、' : ', '
 /** The name split for compositions that stack it: the last word on its own line */
 const words = name.split(/\s+/)
 ---
@@ -55,8 +63,8 @@ const words = name.split(/\s+/)
 <section class="top" aria-labelledby="style-name">
   <div class="top-title">
     <p class="top-family">
-      <a href={`${pagePath(lang)}#f-${style.family}`}>{familyName(style.family, lang)}</a>
-      <span class="top-sub">{style.subcategory[lang]}</span>
+      <a href={familyHref}>{familyName(style.family, lang)}</a>
+      <a class="top-sub" href={subHref}>{style.subcategory[lang]}</a>
     </p>
     <h1 id="style-name">
       {
@@ -176,9 +184,6 @@ const words = name.split(/\s+/)
             referrerpolicy="no-referrer"
           />
         </div>
-        <figcaption>
-          <strong>{s.livePreview}</strong> {s.livePreviewNote}
-        </figcaption>
       </figure>
     )
   }
@@ -226,13 +231,22 @@ const words = name.split(/\s+/)
     <dl class="facts">
       <div>
         <dt>{s.family}</dt>
-        <dd>{familyName(style.family, lang)}</dd>
+        <dd><a class="fact" href={familyHref}>{familyName(style.family, lang)}</a></dd>
       </div>
       {
         style.eras[lang].length > 0 && (
           <div>
             <dt>{s.era}</dt>
-            <dd>{style.eras[lang].join(', ')}</dd>
+            <dd>
+              {eraLinks.map((l, i) => (
+                <>
+                  {i > 0 && comma}
+                  <a class="fact" href={l.href}>
+                    {l.name}
+                  </a>
+                </>
+              ))}
+            </dd>
           </div>
         )
       }
@@ -240,7 +254,16 @@ const words = name.split(/\s+/)
         style.uses[lang].length > 0 && (
           <div>
             <dt>{s.goodFor}</dt>
-            <dd>{style.uses[lang].join(', ')}</dd>
+            <dd>
+              {useLinks.map((l, i) => (
+                <>
+                  {i > 0 && comma}
+                  <a class="fact" href={l.href}>
+                    {l.name}
+                  </a>
+                </>
+              ))}
+            </dd>
           </div>
         )
       }
@@ -271,6 +294,7 @@ const words = name.split(/\s+/)
         ))
       }
     </div>
+    <p class="note defaults-note">{s.defaultsNote}</p>
   </div>
 
   {
