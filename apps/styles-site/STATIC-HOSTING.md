@@ -51,8 +51,9 @@ committed); a first run takes about two hours. `--no-render` builds from what is
 
 **Local.** `node tools/serve-static.mjs dist-styles 4263 --pages` serves the build as Pages does,
 at `http://127.0.0.1:4263/styles/` (the top bar's links into the app and to About lead nowhere
-there). To see both together, run `bun run build:site` and serve the merged main site:
-`node tools/serve-static.mjs dist 4263 --pages`. `node apps/styles-site/scripts/build.mjs
+there). To see both together, run the app's dev server or `vite preview`, which answer
+`/styles/` from `dist-styles/`; `tools/add-styles-site.mjs` merges only a deployable build
+(with `GLADOFFICE_STYLES_THUMBS_URL` and `GLADOFFICE_STYLES_PREVIEWS_URL` set). `node apps/styles-site/scripts/build.mjs
 --local-assets` points the pictures and fonts at the repository's own files (links in
 `dist-styles/styles/_img` and `_font`), for looking at pages without the deployed sites;
 `tools/add-styles-site.mjs` refuses such a build, never deploy it.

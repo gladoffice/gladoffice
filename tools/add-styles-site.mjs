@@ -29,6 +29,15 @@ export function addStyleSite({ dist, styles, siteUrl }) {
     throw new Error(`${styles} has no style site: run bun run build:styles-site first`)
   if (['_img', '_font'].some((name) => existsSync(join(styles, 'styles', name))))
     throw new Error('dist-styles was built with --local-assets, for local review only: rebuild it')
+  // thumbnails and previews belong on their own sites (docs/spec/styles-site.md, File count)
+  for (const [folder, variable] of [
+    ['thumb', 'GLADOFFICE_STYLES_THUMBS_URL'],
+    ['preview', 'GLADOFFICE_STYLES_PREVIEWS_URL'],
+  ])
+    if (existsSync(join(styles, 'styles', folder)))
+      throw new Error(
+        `dist-styles holds styles/${folder}/, which would put its files in the main project: rebuild it with ${variable} set`,
+      )
   rmSync(join(dist, 'styles'), { recursive: true, force: true })
   for (const name of readdirSync(dist))
     if (/^sitemap-styles-.+\.xml$/.test(name)) rmSync(join(dist, name))

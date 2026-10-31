@@ -33,7 +33,12 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
   the style sitemaps beside the app's. `build:web` alone stays as fast as before and never
   builds the style site; the style site's build reads nothing of `dist/`. Decided this way so
   the long style-site build (renders, eleven thousand pages) never slows the app's everyday
-  builds and tests.
+  builds and tests. `add-styles-site` refuses a `dist-styles/` that cannot be deployed: one
+  built with `--local-assets` (`styles/_img`, `styles/_font`), and one built without
+  `GLADOFFICE_STYLES_THUMBS_URL` or `GLADOFFICE_STYLES_PREVIEWS_URL`, which still holds
+  `styles/thumb/` or `styles/preview/` and would put about 18,000 more files in the main
+  project (`a style site without its thumbnail or preview site is refused`). Local review never
+  merges: the app's own servers answer `/styles/` from `dist-styles/` (Local review, below).
   - _Header rules._ Cloudflare Pages reads one `_headers` file and joins the values of every
     rule that matches a path. The style site's rules are all under `/styles/*`: they detach
     the app's `Content-Security-Policy` and `Cross-Origin-Embedder-Policy` (`! …`) and set the

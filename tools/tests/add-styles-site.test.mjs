@@ -58,3 +58,27 @@ test('the style site is copied into dist with its sitemaps in the index', () => 
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('a style site without its thumbnail or preview site is refused', () => {
+  for (const folder of ['thumb', 'preview']) {
+    const root = mkdtempSync(join(tmpdir(), 'add-styles-'))
+    try {
+      const dist = join(root, 'dist')
+      const styles = join(root, 'dist-styles')
+      mkdirSync(dist, { recursive: true })
+      writeFileSync(join(dist, 'index.html'), 'app')
+      writeFileSync(join(dist, '_headers'), APP)
+      mkdirSync(join(styles, 'styles', folder), { recursive: true })
+      writeFileSync(join(styles, '_headers'), STYLES)
+      const name = folder === 'thumb' ? 'THUMBS' : 'PREVIEWS'
+      assert.throws(
+        () => addStyleSite({ dist, styles, siteUrl: 'https://gladoffice.com/' }),
+        new RegExp(`styles/${folder}/.*GLADOFFICE_STYLES_${name}_URL`),
+      )
+      // nothing was merged
+      assert.equal(existsSync(join(dist, 'styles')), false)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  }
+})
