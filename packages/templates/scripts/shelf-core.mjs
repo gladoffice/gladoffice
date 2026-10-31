@@ -8,15 +8,15 @@ export const SHELF_CATEGORIES = [
   'presentation',
   'website',
   'mobile-app',
-  'social-post',
-  'poster',
   'flyer',
   'resume',
   'invitation',
   'infographic',
+  'poster',
   'business-card',
   'social-story',
   'certificate',
+  'social-post',
 ]
 
 /** How many templates take turns on each category's card, one a day. */

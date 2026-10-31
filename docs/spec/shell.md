@@ -503,9 +503,10 @@ Looks filter lists the looks in scope with their counts and keeps those template
       `e2e/web/template-filters.spec.ts`): `the gallery filters by size, style and looks, and All
 sizes, Any style and Clear bring every template back`.
   - **Home strip.** One card for each of twelve categories (Presentation, Website, Mobile
-    app, Social post, Poster, Flyer, Resume, Invitation, Infographic, Business card, Social
-    story, Certificate), in that order: presentation, website and mobile app first (owner
-    decision, 2026-10-22). The card changes once a day: each
+    app, Flyer, Resume, Invitation, Infographic, Poster, Business card, Social story,
+    Certificate, Social post), in that order: presentation, website and mobile app first (owner
+    decision, 2026-10-22); poster after infographic and social post last (owner decision,
+    2026-10-31). The card changes once a day: each
     category and interface language has a rotation of up to 15 templates, its pool,
     and the strip shows the pool entry for the visitor's local calendar date. Everyone
     with the same date and language sees the same strip, and it stays the same through
@@ -543,7 +544,7 @@ the visitor's language before any`, `within a tier the order follows the id hash
 on every build` (`packages/artboard/src/gallery/shelves.test.ts`), `a pool holds 15
 templates`, `the catalogue build and the shell pick the same pools`
     (`packages/templates/src/shelf-core.test.ts`), `the Home strip starts with
-presentation, website and mobile app` (`packages/templates/src/shelf-order.test.ts`), `Home shelf candidates give
+presentation, website and mobile app and ends with social post` (`packages/templates/src/shelf-order.test.ts`), `Home shelf candidates give
 every UI language the rotation of the full catalogue`, `Home shelf candidates carry only
 what a card needs` (`packages/templates/src/catalog.test.ts`). The strip is its own
     chunk, loaded once the page is idle; until it arrives Home keeps its place (an empty
