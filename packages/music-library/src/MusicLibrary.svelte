@@ -49,7 +49,6 @@
     params = '',
     onParamsChange,
     base = '#/music-library',
-    focusSearch = false,
   }: {
     lang: string
     files?: LibraryFiles
@@ -63,8 +62,6 @@
     onParamsChange?(params: string): void
     /** the library's address, which the links add their parameters to */
     base?: string
-    /** focus the search on every pointer, not only a fine one (Home's Search music) */
-    focusSearch?: boolean
   } = $props()
 
   const PAGE = 60
@@ -117,8 +114,7 @@
     if (typeof dialog?.showModal === 'function') dialog.showModal()
     else dialog?.setAttribute('open', '')
     // the search takes the focus where typing is at hand; a phone's keyboard stays closed
-    // unless the search was asked for
-    if (focusSearch || globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches)
+    if (globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches)
       dialog?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
     load()
   })

@@ -66,22 +66,66 @@ test('Home music strip plays a piece in place and opens it in the Music editor',
   await expect(music.locator('.music-system-svg .vf-notehead').first()).toBeVisible()
 })
 
-test('Home music heading opens the library to search or see all', async ({ page }) => {
+test('Home music search submits from its inset button and Enter into the library', async ({
+  page,
+}) => {
   await page.goto('/')
   const heading = page.locator('[data-home-section="music"] .home-music-heading')
   const seeAll = heading.locator('[data-see-all]')
   await expect(seeAll).toHaveText(/^See all [\d,]+ pieces$/)
+  const input = page.locator('#music-search')
+  const search = page
+    .locator('.music-search')
+    .getByRole('button', { name: 'Search music', exact: true })
+  // the template search's look: same field, sizes and inset button
+  const template = page.locator('#template-search')
+  for (const [mine, theirs] of [
+    [input, template],
+    [input.locator('..'), template.locator('..')],
+    [search, page.locator('.template-search button')],
+  ] as const) {
+    const [a, b] = await Promise.all([mine.boundingBox(), theirs.boundingBox()])
+    expect(a!.width).toBe(b!.width)
+    expect(a!.height).toBe(b!.height)
+    for (const property of ['border-bottom-width', 'font-size', 'cursor'])
+      await expect(mine).toHaveCSS(
+        property,
+        await theirs.evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), property),
+      )
+  }
   // on the title row, at its end
   const title = (await heading.getByRole('heading', { name: 'Music' }).boundingBox())!
   const link = (await seeAll.boundingBox())!
   expect(Math.abs(link.y + link.height / 2 - (title.y + title.height / 2))).toBeLessThan(6)
-  await heading.getByRole('link', { name: 'Search music' }).click()
   const library = page.locator('dialog[aria-labelledby="music-library-title"]')
+  const words = library.getByRole('searchbox', { name: 'Search music' })
+  await input.fill('Ode to Joy')
+  await search.click()
   await expect(library).toBeVisible()
-  await expect(page).toHaveURL(/#\/music-library$/)
-  await expect(library.locator('input[type="search"]')).toBeFocused()
-  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/#\/music-library\?q=Ode\+to\+Joy$/)
+  await expect(words).toHaveValue('Ode to Joy')
+  await library.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(library).toBeHidden()
+  await input.fill('Irish')
+  await input.press('Enter')
+  await expect(words).toHaveValue('Irish')
+  await library.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(library).toBeHidden()
   await seeAll.click()
   await expect(library).toBeVisible()
+  await expect(words).toHaveValue('')
+})
+
+test('Home music search shrinks beside See all on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  const heading = page.locator('[data-home-section="music"] .home-music-heading')
+  await expect(heading.locator('[data-see-all]')).toHaveText(/\d/)
+  const [field, seeAll] = await Promise.all([
+    page.locator('.music-search').boundingBox(),
+    heading.locator('[data-see-all]').boundingBox(),
+  ])
+  expect(Math.abs(field!.y + field!.height / 2 - (seeAll!.y + seeAll!.height / 2))).toBeLessThan(6)
+  expect(seeAll!.x + seeAll!.width).toBeLessThanOrEqual(375)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
