@@ -224,6 +224,12 @@ async function preview(page, id) {
         : css
     return `<style>${body.replace(/<\/style/gi, '<\\/style')}</style>`
   })
+  // the page's own vector files (assets/n.svg) become data URLs: only index.html is kept
+  html = html.replace(/(src|href)="(assets\/[^"]+\.svg)"/g, (attr, name, path) => {
+    const svg = files[path]
+    if (svg === undefined) return attr
+    return `${name}="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"`
+  })
   const dir = join(CACHE, 'previews', id)
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
