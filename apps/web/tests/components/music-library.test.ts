@@ -103,3 +103,15 @@ it('the shell opens the library at an address with parameters and keeps them cur
   musicLibraryViewChanged('q=late')
   expect(location.hash).toBe('#/doc-1')
 })
+
+it('a search opens the library with its words in the address and the view', () => {
+  openMusicLibrary({ query: 'Ode to Joy: finale' })
+  expect(musicLibrary.open).toBe(true)
+  expect(musicLibrary.params).toBe('q=Ode+to+Joy%3A+finale')
+  expect(location.hash).toBe('#/music-library?q=Ode+to+Joy%3A+finale')
+  musicLibrary.open = false
+  history.replaceState(null, '', '#/home')
+  openMusicLibrary({ query: '' })
+  expect(musicLibrary.params).toBe('')
+  expect(location.hash).toBe('#/music-library')
+})

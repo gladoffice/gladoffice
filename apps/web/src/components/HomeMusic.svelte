@@ -128,12 +128,17 @@
   })
   onDestroy(() => player?.dispose())
 
-  /** the heading's library links: a plain click opens the library here, any other is the browser's */
-  function toLibrary(event: MouseEvent, search: boolean): void {
+  /** the heading's search: the library with its words (as the Home template search) */
+  let search = $state('')
+  function submitSearch(event: SubmitEvent): void {
+    event.preventDefault()
+    openMusicLibrary({ query: search.trim() })
+  }
+  /** See all: a plain click opens the library here, any other is the browser's */
+  function seeAll(event: MouseEvent): void {
     if (!plainClick(event)) return
     event.preventDefault()
-    if (search) openMusicLibrary({ search })
-    else openMusicLibrary()
+    openMusicLibrary()
   }
 
   /** a plain click opens the piece here; any other is the browser's (a new tab) */
@@ -207,12 +212,26 @@
       <h2 id="home-music-heading">{t('homeMusic')}</h2>
       {@render sectionTools?.()}
     </div>
-    <!-- as the template strip's heading: the library's search and See all at the end -->
+    <!-- as the template strip's heading: the Home template search's box, then See all -->
     <div class="home-music-links">
-      <a href={MUSIC_LIBRARY_ROUTE} onclick={(event) => toLibrary(event, true)}
-        >{@html icon('search')}{t('searchMusic')}</a
-      >
-      <a href={MUSIC_LIBRARY_ROUTE} data-see-all onclick={(event) => toLibrary(event, false)}
+      <form class="music-search" role="search" onsubmit={submitSearch}>
+        <div class="search-field">
+          <input
+            id="music-search"
+            type="search"
+            enterkeyhint="search"
+            placeholder={t('searchMusic')}
+            aria-label={t('searchMusic')}
+            bind:value={search}
+          /><button
+            type="submit"
+            class="icon-button"
+            aria-label={t('searchMusic')}
+            title={t('searchMusic')}>{@html icon('search')}</button
+          >
+        </div>
+      </form>
+      <a href={MUSIC_LIBRARY_ROUTE} data-see-all onclick={seeAll}
         >{catalog
           ? t('seeAllPieces', {
               n: new Intl.NumberFormat(htmlLang(currentLang())).format(catalog.pieces.length),
@@ -294,19 +313,20 @@
   }
   .home-music-heading {
     flex-wrap: wrap;
-    row-gap: 8px;
+    gap: 8px 16px;
     margin-bottom: 12px;
   }
-  /* the template strip's See all: small, bold, accent colour */
+  /* the template strip's heading tools: the search shrinks beside See all */
   .home-music-links {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 4px 16px;
+    gap: 16px;
     min-width: 0;
   }
+  /* the template strip's See all: small, bold, accent colour */
   .home-music-links a {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 6px;
     color: var(--accent-dark);
@@ -317,10 +337,6 @@
   }
   .home-music-links a:hover {
     color: color-mix(in srgb, var(--accent-dark) 75%, var(--text-primary));
-  }
-  .home-music-links :global(.icon) {
-    width: 16px;
-    height: 16px;
   }
   .home-music-strip {
     position: relative;

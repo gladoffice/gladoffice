@@ -730,20 +730,22 @@ style, and Made with stays at the end`, `the size, author
 and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
 - **Music** (owner, 2026-10-31). Below Templates by default, a section titled "Music"
   with the same Move up, Move down and Hide heading buttons as Recent files and Templates
-  (Home choices). The heading row ends, like Templates', with two links at its inline end
-  (owner, 2026-10-31): **Search music**, with a magnifier, and **See all {n} pieces**, with
-  the template strip's decorative arrow (mirrored in RTL), `n` the library's piece count
-  in the interface language's number format ("See all" until the catalogue loads). Both
-  are links to `#/music-library`: a plain click opens the music library over Home, Search
-  music with the library's search focused (on every pointer, so a phone opens its
-  keyboard); a modified click is the browser's. They take the template See all's look
-  (bold, small, accent colour, pointer cursor) and wrap under the title on narrow phones
-  without horizontal page scroll. Acceptance (`apps/web/tests/components/home-music.test.ts`):
-  `the Home music heading links search and see all of the music library`; browser
-  (`e2e/web/home-music.spec.ts`): `Home music heading opens the library to search or see
-all`; the library
-  (`packages/music-library/tests/view.test.ts`): `focusSearch focuses the search on
-any pointer`.
+  (Home choices). The heading row ends, like Templates', with a search box and a link at
+  its inline end (owner, 2026-10-31). The **search box** is the Home template search's
+  (Template search, below): the same markup (a `role="search"` form, the field with its
+  faint bottom border and an inset magnifier submit button), sizes and narrow-phone
+  handling (it shrinks beside See all, no horizontal page scroll), its placeholder and
+  accessible name "Search music". Enter or the magnifier opens the music library over Home
+  with the words, trimmed, as its search (`#/music-library?q=<words>`; empty words open
+  it unfiltered). **See all {n} pieces** has the template strip's decorative arrow
+  (mirrored in RTL), `n` the library's piece count in the interface language's number
+  format ("See all" until the catalogue loads), and the template See all's look (bold,
+  small, accent colour, pointer cursor); it is a link to `#/music-library`: a plain click
+  opens the library, a modified click is the browser's. Acceptance
+  (`apps/web/tests/components/home-music.test.ts`): `the Home music search opens the
+library with its words and See all opens the library`; browser (`e2e/web/home-music.spec.ts`):
+  `Home music search submits from its inset button and Enter into the library`, `Home music
+search shrinks beside See all on a phone`.
   Directly under its heading row is one horizontally scrolling strip, with
   the template strip's scroll arrows (shown on hover-capable pointers when there is more to
   see in that direction, mirrored in RTL) and touch scrolling; it never wraps.

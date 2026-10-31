@@ -438,11 +438,10 @@ Acceptance (unit tests, `tests/url.test.ts` and `tests/view.test.ts`):
   entry, `@gladoffice/music-library/preview`, so Home never loads the view to play; the
   composer names come from `@gladoffice/music-library/composers` (`loadComposerNames`,
   `composerName`) alone.
-- Home's Music heading has Search music and See all {n} pieces, links to `#/music-library`
-  (shell.md, Home › Music). Search music opens the view with `focusSearch`: its search
-  takes the focus on every pointer, where the view otherwise focuses it only on a fine
-  pointer (so a phone's keyboard stays closed). Acceptance: `focusSearch focuses the search
-on any pointer` (`packages/music-library/tests/view.test.ts`).
+- Home's Music heading has a search box and See all {n} pieces (shell.md, Home › Music):
+  the search opens `#/music-library?q=<words>`, the view with those words in its search;
+  See all opens `#/music-library`. Acceptance: `a search opens the library with its words in
+the address and the view` (`apps/web/tests/components/music-library.test.ts`).
 - `#/music-library` (with or without view parameters, Links) opens the view over
   whatever is shown; closing it returns to the address before. A page loaded at that address opens Home with the view.
 - The music editor's File menu has **Music library…**, which asks the shell

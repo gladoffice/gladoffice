@@ -19,7 +19,7 @@ const files = vi.hoisted(() => ({
   piece: vi.fn(async (id: string) => `score of ${id}`),
 }))
 const openMusicPiece = vi.hoisted(() => vi.fn(async (_id: string) => {}))
-const openMusicLibrary = vi.hoisted(() => vi.fn((_options?: { search?: boolean }) => {}))
+const openMusicLibrary = vi.hoisted(() => vi.fn((_options?: { query?: string }) => {}))
 vi.mock('../../src/lib/music-library.svelte', () => ({
   newLibraryFiles: async () => files,
   openMusicPiece,
@@ -195,14 +195,27 @@ it('a Home music item is a link to its piece that opens it on a plain click only
   expect(link.contains(items(target)[0]!.querySelector('button'))).toBe(false)
 })
 
-it('the Home music heading links search and see all of the music library', async () => {
+it('the Home music search opens the library with its words and See all opens the library', async () => {
   const target = show()
-  const heading = target.querySelector('.home-music-heading')!
-  const search = within(heading as HTMLElement).getByRole('link', { name: 'Search music' })
+  const heading = target.querySelector<HTMLElement>('.home-music-heading')!
+  // the Home template search's markup
+  const form = within(heading).getByRole('search')
+  const input = within(form).getByRole('searchbox', { name: 'Search music' })
+  expect(input.id).toBe('music-search')
+  expect(input.getAttribute('placeholder')).toBe('Search music')
+  expect(input.getAttribute('enterkeyhint')).toBe('search')
+  expect(form.querySelector('.search-field > input + button[type="submit"]')).toBe(
+    within(form).getByRole('button', { name: 'Search music' }),
+  )
+  await fireEvent.input(input, { target: { value: '  Ode to Joy ' } })
+  expect(await fireEvent.submit(form)).toBe(false)
+  expect(openMusicLibrary).toHaveBeenLastCalledWith({ query: 'Ode to Joy' })
+  await fireEvent.input(input, { target: { value: '' } })
+  await fireEvent.submit(form)
+  expect(openMusicLibrary).toHaveBeenLastCalledWith({ query: '' })
+
   const seeAll = heading.querySelector<HTMLAnchorElement>('[data-see-all]')!
-  expect(search.getAttribute('href')).toBe('#/music-library')
   expect(seeAll.getAttribute('href')).toBe('#/music-library')
-  // the count once the catalogue is in, in the interface language's number format
   const total = catalog.pieces.length
   await vi.waitFor(() =>
     expect(seeAll.textContent!.trim()).toBe(`See all ${total.toLocaleString('en')} pieces`),
@@ -210,12 +223,11 @@ it('the Home music heading links search and see all of the music library', async
   const arrow = seeAll.querySelector('svg')!
   expect(arrow.getAttribute('aria-hidden')).toBe('true')
   expect(arrow.classList.contains('directional-icon')).toBe(true)
+  openMusicLibrary.mockClear()
   // a modified click is the browser's
-  expect(await fireEvent.click(search, { ctrlKey: true })).toBe(true)
   expect(await fireEvent.click(seeAll, { button: 1 })).toBe(true)
+  expect(await fireEvent.click(seeAll, { ctrlKey: true })).toBe(true)
   expect(openMusicLibrary).not.toHaveBeenCalled()
-  expect(await fireEvent.click(search)).toBe(false)
-  expect(openMusicLibrary).toHaveBeenLastCalledWith({ search: true })
   expect(await fireEvent.click(seeAll)).toBe(false)
   expect(openMusicLibrary).toHaveBeenLastCalledWith()
   await setLanguage('de')

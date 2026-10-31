@@ -1501,8 +1501,31 @@ a.card-templates {
     display: none;
   }
 }
-.template-search {
+.template-search,
+.music-search {
   min-width: 0;
+}
+/* the template search sits in the template strip's scope, which sets its type; the music
+   search takes the same (docs/spec/shell.md, Home › Music) */
+.music-search {
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    sans-serif;
+}
+.music-search input,
+.music-search button {
+  font: inherit;
+}
+.music-search .search-field input {
+  color: var(--text-secondary);
+}
+.music-search ::placeholder {
+  opacity: 1;
+  color: color-mix(in oklab, currentcolor 50%, transparent);
 }
 .home-panel .search-field {
   position: relative;
@@ -1515,7 +1538,8 @@ a.card-templates {
   min-width: 0;
   padding-inline-end: 34px;
 }
-.template-search .search-field input {
+.template-search .search-field input,
+.music-search .search-field input {
   width: 200px;
 }
 .recent-tools .search-field > .icon {
@@ -1523,7 +1547,8 @@ a.card-templates {
   inset-inline-end: 8px;
   pointer-events: none;
 }
-.template-search .search-field button {
+.template-search .search-field button,
+.music-search .search-field button {
   position: absolute;
   inset-inline-end: 0;
   width: 30px;

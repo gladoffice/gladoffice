@@ -545,35 +545,4 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     )
     expect(search().value).toBe('')
   })
-
-  it('focusSearch focuses the search on any pointer', async () => {
-    // a touch screen: the view alone leaves the keyboard closed
-    vi.stubGlobal('matchMedia', () => ({ matches: false }) as unknown as MediaQueryList)
-    try {
-      const plain = render(MusicLibrary, {
-        props: {
-          lang: 'en',
-          files: files(),
-          player: new FakePlayer(),
-          onOpen: vi.fn(),
-          onClose: vi.fn(),
-        },
-      })
-      expect(document.activeElement?.matches('input[type=search]')).toBe(false)
-      plain.unmount()
-      render(MusicLibrary, {
-        props: {
-          lang: 'en',
-          files: files(),
-          player: new FakePlayer(),
-          onOpen: vi.fn(),
-          onClose: vi.fn(),
-          focusSearch: true,
-        },
-      })
-      expect(document.activeElement?.matches('input[type=search]')).toBe(true)
-    } finally {
-      vi.unstubAllGlobals()
-    }
-  })
 })
