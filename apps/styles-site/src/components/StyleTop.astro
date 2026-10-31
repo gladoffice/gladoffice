@@ -14,6 +14,7 @@ import {
   type SiteLang,
   type Style,
 } from '../lib/data'
+import { STYLE_TOP } from '../lib/scripts'
 import { fill, stringsFor } from '../lib/strings'
 
 interface Props {
@@ -73,6 +74,61 @@ const words = name.split(/\s+/)
         <div class="frame">
           <div class="frame-bar">
             <span class="frame-name">{heroName}</span>
+            <button
+              class="frame-btn frame-full"
+              type="button"
+              data-preview-full
+              data-enter={s.previewFullScreen}
+              data-exit={s.previewExitFullScreen}
+              title={s.previewFullScreen}
+              hidden
+            >
+              <svg class="enter" viewBox="0 0 24 24" aria-hidden="true"
+                ><path
+                  d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"></path></svg
+              >
+              <svg class="exit" viewBox="0 0 24 24" aria-hidden="true"
+                ><path
+                  d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"></path></svg
+              >
+              <span class="frame-btn-text">{s.previewFullScreen}</span>
+            </button>
+            <button
+              class="frame-btn frame-scheme"
+              type="button"
+              data-preview-scheme
+              data-to-light={s.previewToLight}
+              data-to-dark={s.previewToDark}
+              aria-label={s.previewToDark}
+              aria-pressed="false"
+              hidden
+            >
+              <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"
+                ><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path
+                  d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"></path></svg
+              >
+              <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"
+                ><path
+                  d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"></path></svg
+              >
+            </button>
             <a class="frame-use" href={useLink(hero.id, lang)} target="_blank" rel="noopener noreferrer">
               {s.useTemplate}
               <span class="sr">({s.newTab})</span>
@@ -188,18 +244,53 @@ const words = name.split(/\s+/)
       <div class="top-pictures" role="group" aria-label={s.pictures}>
         {style.pictures.map((p, i) => (
           <figure class={`pic pic-${p.theme} pic-${i}`}>
-            <img
-              src={pictureUrl(p.name)}
-              alt={caption[p.theme]}
-              width="1200"
-              height="800"
-              loading={i ? 'lazy' : 'eager'}
-              decoding="async"
-              crossorigin="anonymous"
-            />
+            <a class="pic-open" href={pictureUrl(p.name)} target="_blank" rel="noopener noreferrer">
+              <img
+                src={pictureUrl(p.name)}
+                alt={caption[p.theme]}
+                width="1200"
+                height="800"
+                loading={i ? 'lazy' : 'eager'}
+                decoding="async"
+                crossorigin="anonymous"
+              />
+            </a>
           </figure>
         ))}
       </div>
     )
   }
+  {
+    style.pictures.length > 0 && (
+      <dialog class="lightbox" aria-label={s.pictures}>
+        <div class="lb-stage">
+          <img class="lb-img" alt="" decoding="async" crossorigin="anonymous" />
+        </div>
+        <div class="lb-bar">
+          <p class="lb-caption" />
+          {style.pictures.length > 1 && (
+            <div class="lb-steps">
+              <button class="lb-btn lb-prev" type="button" aria-label={s.lightboxPrevious} title={s.lightboxPrevious}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg
+                >
+              </button>
+              <span class="lb-count" />
+              <button class="lb-btn lb-next" type="button" aria-label={s.lightboxNext} title={s.lightboxNext}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg
+                >
+              </button>
+            </div>
+          )}
+        </div>
+        <button class="lb-btn lb-close" type="button" aria-label={s.lightboxClose} title={s.lightboxClose} autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg
+          >
+        </button>
+      </dialog>
+    )
+  }
+  <script is:inline set:html={STYLE_TOP} />
 </section>

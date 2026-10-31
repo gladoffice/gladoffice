@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The site's strings in each language (docs/spec/styles-site.md, Languages).
+/// <reference types="astro/client" />
 import type { Strings } from '../i18n/types'
 import type { SiteLang } from './types'
 

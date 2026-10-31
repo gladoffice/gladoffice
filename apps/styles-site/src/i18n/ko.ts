@@ -37,6 +37,13 @@ export default {
   livePreviewNote:
     'GladOffice에서 내보낸 모습 그대로 사용할 수 있는 웹사이트 템플릿입니다. 안에서 스크롤해 보세요.',
   livePreviewFrame: '{name} 웹사이트 템플릿의 실시간 미리 보기',
+  previewFullScreen: '전체 화면',
+  previewExitFullScreen: '전체 화면 종료',
+  previewToDark: '미리 보기를 다크 색상으로 표시',
+  previewToLight: '미리 보기를 라이트 색상으로 표시',
+  lightboxPrevious: '이전 이미지',
+  lightboxNext: '다음 이미지',
+  lightboxClose: '닫기',
   fallbackPreview: '이 스타일의 템플릿',
   templatesHeading: '이 스타일의 템플릿',
   templates_one: '템플릿 {count}개',

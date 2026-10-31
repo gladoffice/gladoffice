@@ -130,6 +130,36 @@ render of its first poster, flyer, deck… template instead, and its showcase pi
 was poster-only until the owner lifted that rule on 2026-10-28; it shows a website like any style.) The build reads the catalogue, so
 a new website template is picked up by the next build with no code change.
 
+**The preview bar.** Above the frame a bar names the template and holds, from left to right
+after the name, a full-screen button, a colour-scheme button and "Use this template". The
+name truncates and the buttons stay, from 320 px wide. Both buttons are added by the page's
+script, so a page read without JavaScript shows only the name and the link.
+
+- _Colour scheme._ The export draws its own scheme toggle; the copy in `preview/` hides it,
+  and the bar's button switches the preview between its light and dark schemes instead. The
+  preview starts in the page's scheme (the reader's choice or the system's). The frame is
+  sandboxed without `allow-same-origin`, so the page tells it the scheme by `postMessage`
+  (`{ type: 'gladoffice-scheme', scheme: 'light' | 'dark' }`), when the frame loads and on
+  every press; a small listener that the build adds to each copied preview (`withPreviewBar`,
+  `apps/styles-site/src/lib/preview.mjs`) sets the export's own `data-theme` from messages
+  sent by its parent. The renders in `.cache/` stay as exported, so `build.mjs --no-render`
+  is enough to change it. The button shows the scheme the preview is in (a sun or a moon),
+  says what a press does and carries `aria-pressed` (pressed: dark).
+- _Full screen._ The button puts the whole frame, bar and preview, into full screen (the
+  Fullscreen API on the frame); the preview fills the screen under the bar. In full screen
+  the button reads "Exit full screen", and leaving by Esc updates it too. Where the browser
+  has no Fullscreen API for elements (Safari on iPhone) the button stays hidden.
+
+### Pictures lightbox
+
+Each of a style page's showcase pictures is a link to the full picture (the same file the
+page shows, from the picture site), so it works without JavaScript. With JavaScript a plain
+click opens it large in a lightbox (a modal `<dialog>`): Previous and Next buttons and the
+left and right arrow keys step through the page's pictures, wrapping round, with "2 / 3"
+beside them; a ✕ button, Esc and a click outside the picture close it. Focus moves into the
+lightbox and returns to the picture that opened it, and the page does not scroll behind it.
+A modified click (new tab, new window) is left to the browser.
+
 ### Renders
 
 `apps/styles-site/scripts/render.mjs` uses the artboard render harness
@@ -176,6 +206,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `style text colours meet contrast in both schemes`
 - `search finds a style by any of its names, folded`
 - `every language has every English key with the same placeholders`
+- `the copied preview hides its own scheme toggle and takes the scheme from its parent`
 
 Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
 port 4263):
@@ -185,3 +216,6 @@ port 4263):
 - `a style page reads without JavaScript and switches language`
 - `the theme toggle switches the style's light and dark colours`
 - `pages fit a 320 px wide screen`
+- `the preview bar switches the preview's colour scheme`
+- `the preview goes full screen with its bar and back`
+- `a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work`

@@ -98,3 +98,148 @@ test('pages fit a 320 px wide screen', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0)
   }
 })
+
+/** a style page with a live website preview, and its frame's document */
+async function livePreview(page: Page, path = '/vaporwave') {
+  await page.goto(path)
+  const frame = page.locator('.top-preview.live .frame')
+  await frame.scrollIntoViewIfNeeded()
+  const content = page.frameLocator('.top-preview.live iframe')
+  await expect(content.locator('body')).toBeVisible()
+  return { frame, content }
+}
+
+test("the preview bar switches the preview's colour scheme", async ({ page }) => {
+  await guard(page)
+  await page.emulateMedia({ colorScheme: 'light' })
+  const { frame, content } = await livePreview(page)
+  // the export's own toggle is hidden; the bar's button takes its place
+  await expect(content.locator('[data-scheme-toggle]')).toBeHidden()
+  const button = frame.locator('[data-preview-scheme]')
+  await expect(button).toBeVisible()
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect(button).toHaveCSS('cursor', 'pointer')
+  const ground = () =>
+    content
+      .locator('html')
+      .evaluate((html) => getComputedStyle(html).getPropertyValue('--gc-ground').trim())
+  await expect(content.locator('html')).toHaveAttribute('data-theme', 'light')
+  const light = await ground()
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect(content.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await ground()).not.toBe(light)
+  await button.click()
+  await expect(content.locator('html')).toHaveAttribute('data-theme', 'light')
+  // the bar fits a phone: the name truncates, the buttons stay inside the frame
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/de/vaporwave')
+  const bar = page.locator('.frame-bar')
+  const box = (await bar.boundingBox())!
+  for (const control of ['[data-preview-full]', '[data-preview-scheme]', '.frame-use']) {
+    const item = page.locator(`.frame-bar ${control}`)
+    if (!(await item.isVisible())) continue
+    const b = (await item.boundingBox())!
+    expect(b.x + b.width, control).toBeLessThanOrEqual(box.x + box.width)
+  }
+  // without JavaScript, the buttons are not there
+  const context = await page.context().browser()!.newContext({ javaScriptEnabled: false })
+  const plain = await context.newPage()
+  await plain.goto(page.url())
+  await expect(plain.locator('[data-preview-scheme]')).toBeHidden()
+  await expect(plain.locator('[data-preview-full]')).toBeHidden()
+  await expect(plain.locator('.frame-use')).toBeVisible()
+  await context.close()
+})
+
+test('the preview goes full screen with its bar and back', async ({ page }) => {
+  await guard(page)
+  const { frame } = await livePreview(page)
+  const button = frame.locator('[data-preview-full]')
+  await expect(button).toBeVisible()
+  await expect(button).toHaveAccessibleName('Full screen')
+  await button.click()
+  await expect
+    .poll(() => page.evaluate(() => document.fullscreenElement?.className ?? ''))
+    .toContain('frame')
+  await expect(button).toHaveAccessibleName('Exit full screen')
+  await expect(frame.locator('.frame-bar')).toBeVisible()
+  const size = page.viewportSize()!
+  const iframe = (await frame.locator('iframe').boundingBox())!
+  expect(iframe.width).toBeGreaterThanOrEqual(size.width - 1)
+  expect(iframe.y + iframe.height).toBeGreaterThanOrEqual(size.height - 1)
+  await button.click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
+  await expect(button).toHaveAccessibleName('Full screen')
+  // leaving another way (Esc in a real browser) updates the button too
+  await button.click()
+  await expect(button).toHaveAccessibleName('Exit full screen')
+  await page.evaluate(() => document.exitFullscreen())
+  await expect(button).toHaveAccessibleName('Full screen')
+})
+
+test('a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work', async ({
+  page,
+}) => {
+  await guard(page)
+  await page.goto('/woodcut')
+  const links = page.locator('.top-pictures a.pic-open')
+  const count = await links.count()
+  expect(count).toBeGreaterThan(1)
+  const hrefs = await links.evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))
+  // a composition may hide a picture from the strip (the poster's landscape); the lightbox
+  // still steps through all of them
+  const shownAt: number[] = []
+  for (let i = 0; i < count; i++) if (await links.nth(i).isVisible()) shownAt.push(i)
+  const [a, b] = shownAt as [number, number]
+  const dialog = page.locator('dialog.lightbox')
+  const picture = dialog.locator('.lb-img')
+  const shown = () => picture.evaluate((img) => (img as HTMLImageElement).src)
+  await links.nth(a).click()
+  await expect(dialog).toBeVisible()
+  await expect(page).toHaveURL(/\/woodcut$/)
+  expect(await shown()).toBe(hrefs[a])
+  await expect(dialog.locator('.lb-count')).toHaveText(`${a + 1} / ${count}`)
+  await expect(dialog.locator('.lb-close')).toBeFocused()
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
+    'hidden',
+  )
+  const next = dialog.getByRole('button', { name: 'Next picture' })
+  const previous = dialog.getByRole('button', { name: 'Previous picture' })
+  await next.click()
+  expect(await shown()).toBe(hrefs[(a + 1) % count])
+  await previous.click()
+  await previous.click()
+  expect(await shown()).toBe(hrefs[(a + count - 1) % count])
+  await page.keyboard.press('ArrowRight')
+  expect(await shown()).toBe(hrefs[a])
+  // wrapping round both ways
+  for (let i = 0; i < count; i++) await page.keyboard.press('ArrowLeft')
+  expect(await shown()).toBe(hrefs[a])
+  await page.keyboard.press('ArrowLeft')
+  expect(await shown()).toBe(hrefs[(a + count - 1) % count])
+  // Esc closes and focus returns to the picture that opened it
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(links.nth(a)).toBeFocused()
+  // ✕
+  await links.nth(b).click()
+  await expect(dialog).toBeVisible()
+  expect(await shown()).toBe(hrefs[b])
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(links.nth(b)).toBeFocused()
+  // a click outside the picture
+  await links.nth(a).click()
+  await expect(dialog).toBeVisible()
+  await page.mouse.click(5, (page.viewportSize()!.height * 2) / 5)
+  await expect(dialog).toBeHidden()
+  // a click on the picture itself keeps it open
+  await links.nth(a).click()
+  await picture.click()
+  await expect(dialog).toBeVisible()
+  await expect(links.nth(a)).toHaveCSS('cursor', 'pointer')
+  await page.keyboard.press('Escape')
+  // without JavaScript the picture is a link to the full picture
+  expect(hrefs[0]).toMatch(/woodcut--[a-z]+\.webp$/)
+})
