@@ -165,7 +165,11 @@ async function collect(lang, root, families) {
       lang === 'zh-TW'
         ? await readerTranslation(readTemplate(id, root), lang, root, families)
         : readTranslation(lang, id, root)
-    if (tr) out.set(id, tr)
+    // the source hashes are for translators, not readers (template-semantics.md, Translations)
+    if (tr) {
+      delete tr.source
+      out.set(id, tr)
+    }
   }
   return out
 }

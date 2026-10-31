@@ -804,9 +804,10 @@ const steps = {
   },
 
   async translations(state) {
-    // Dot's translations of new templates (package B): fonts completed as apply sets them;
-    // a file we do not ship (no texts, or the template's own language) is removed and
-    // listed in held-translations.tsv
+    // Dot's translations of new templates (package B): fonts completed as apply sets them,
+    // source hashes recorded from the delivered template's text where Dot brings none
+    // (template-semantics.md, Translations, Source hashes); a file we do not ship (no
+    // texts, or the template's own language) is removed and listed in held-translations.tsv
     const { readFamilies } = await import('../scripts/build-translations.mjs')
     const families = readFamilies()
     const held = []

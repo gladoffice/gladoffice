@@ -9,6 +9,11 @@
  *
  *   node scripts/validate.mjs                 # all templates
  *   node scripts/validate.mjs poster-x.json   # only the named files
+ *   node scripts/validate.mjs --strict        # stale translations fail too
+ *
+ * Stale translations (an item whose source changed since it was translated;
+ * template-semantics.md, Translations, Source hashes) are a warning with a count per
+ * language: `node tools/translations.mjs stale` lists them.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -21,18 +26,23 @@ import { libraryPaths, librarySources } from './build-library.mjs'
 import { checkPartlyRestylable } from './partly-restylable.mjs'
 import { chineseScriptProblems } from './build-translations.mjs'
 import { pendingMetaProblems, readPendingMeta } from './pending-meta.mjs'
+import { staleCounts, staleTranslations } from './translation-sources.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
 const catalog = loadCatalog()
 
 // optional CLI args: validate only the named files
-const only = process.argv.slice(2).map((a) =>
-  a
-    .split('/')
-    .pop()
-    .replace(/\.json$/, ''),
-)
+const args = process.argv.slice(2)
+const strict = args.includes('--strict')
+const only = args
+  .filter((a) => a !== '--strict')
+  .map((a) =>
+    a
+      .split('/')
+      .pop()
+      .replace(/\.json$/, ''),
+  )
 const allFiles = readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
 const files = only.length
   ? allFiles.filter((f) => only.includes(f.replace(/\.json$/, '')))
@@ -101,6 +111,22 @@ if (!only.length) {
   stylePictures = Object.values(catalog.ASSETS.manifest).filter(
     (m) => m.origin === 'stylepick',
   ).length
+}
+
+// translations made from an earlier source (template-semantics.md, Translations, Source hashes)
+const stale = staleTranslations({
+  ids: only.length ? parsed.map((t) => t.id) : null,
+  templates: new Map(parsed.map((t) => [t.id, t])),
+})
+if (stale.length) {
+  const counts = Object.entries(staleCounts(stale))
+    .filter(([, n]) => n)
+    .map(([lang, n]) => `${lang} ${n}`)
+    .join(', ')
+  const templates = new Set(stale.map((s) => s.id)).size
+  const line = `${stale.length} stale translation item(s) in ${templates} template(s) (${counts}): list them with node tools/translations.mjs stale; jobs with node tools/delivery/jobs.mjs prepare tr --stale`
+  if (strict) errors.push(line)
+  else console.warn(`! ${line}`)
 }
 
 if (errors.length) {

@@ -736,7 +736,8 @@ Chinese`, `the catalogue identifies the Kanji-heavy Japanese templates`.
   template and language, outside the template JSON so the catalogue stays small and a
   reader downloads only their language:
   `{ "texts": { "<page id>/<element id>": "…" }, "fonts": { "<page id>/<element id>":
-"<family>" }, "sizes": { "<page id>/<element id>": <font size> } }`. Keys name a page
+"<family>" }, "sizes": { "<page id>/<element id>": <font size> }, "source": { "<key>":
+"<hash>" } }` (`source`: Source hashes, below). Keys name a page
   and an element in it, also an element inside a group (element ids are unique within
   a page, groups' children included, so no two elements share a translation; the
   validator rejects a repeated id. Acceptance: `element ids are unique within a page,
@@ -764,6 +765,53 @@ groups included`). `texts` holds every text a reader reads: every text element
 the catalogue's names files` (`packages/templates/src/gallery.integration.test.ts`),
   `names in a reader language come from the category's names file`
   (`packages/templates/src/template-site.test.ts`).
+- **Source hashes and stale translations** (owner decision, 2026-10-31): a translation
+  file records the source it was made from, so a later fix of the template's own text
+  marks exactly the translations it outdates. `source` (last in the file) maps every item
+  the translation covers to a short hash of its source: each text key of the job (every
+  text with language, the ones kept as they are included) to the template's own text it
+  was made from, and `name`, `description` and `tags` (where the file holds them) to the
+  template's English `name`, `description` and `tags` (one per line). The hash is the
+  first 8 hex digits of the SHA-256 of the text (`sourceHash`,
+  `scripts/translation-sources.mjs`), like the music library's names. The map lives in
+  the translation file, one line per item: a fixed source string changes one line per
+  language, adds no files, and languages applied in parallel never write the same file.
+  The shards leave it out, so a reader downloads nothing more. zh-TW is generated from
+  zh and has no map of its own: it is stale where zh is.
+  - Every writer records it from the source the translation was made from, never from
+    the template as it is now: `translations.mjs apply` (and `jobs.mjs merge tr`, which
+    runs it) hashes each job item's `text`; a re-applied job keeps the hashes of the
+    name, description and tags it does not carry. `tools/import-delivery.mjs` keeps the
+    hashes a Dot delivery brings and gives a delivered translation without them the
+    hashes of the delivered template's text (the delivery's source: the template is new
+    in it), so older delivery formats still import. A writer outside the repository
+    that merges single texts (Dot's `apply_texts.mjs`) sets `source[key]` to
+    `sourceHash(item.text)` for each item it writes, or uses `apply` with a `stale` job
+    (below); one that does not leaves the item stale, never wrongly current.
+  - An item is **stale** when its recorded hash differs from the hash of the template's
+    text now (`changed`), or when a text with language has no recorded hash (`new`: a
+    text added after the translation; a file with no `source` at all counts every item
+    as `new`). A recorded key whose element is gone is not stale; `apply` drops it.
+  - `node tools/translations.mjs stale [ids…] [--lang <l>] [--json]` lists the stale
+    items (template id, language, key, reason) with a count per language.
+    `node scripts/validate.mjs` prints the same counts as a warning and passes, since
+    fixing the English is legitimate; with `--strict` stale items fail it.
+  - `extract --stale` (and `node tools/delivery/jobs.mjs prepare tr --stale`, ids from
+    `--ids` or every template) writes jobs of exactly the stale items: `"mode": "stale"`,
+    each item with `stale` (`changed` or `new`) and, for a changed text, `previous` (the
+    translation now stored) as context. `apply` merges a stale job into the existing
+    file: the job's texts replace or join the stored ones (a text kept as it is leaves
+    `texts`), fonts are chosen again for those texts only, their sizes go, and their
+    hashes are recorded; every other text, font, size, name, description and tag stays.
+    A `description` item is a sentence; a `tags` item holds one tag per line.
+  - The baseline (2026-10-31) recorded the hashes of the then current sources in every
+    translation file; `node tools/translations.mjs baseline [ids…] [--lang <l>]` records
+    them in a file that has no `source` yet, and never changes one that has.
+  - Acceptance (`src/translation-sources.test.ts`): `a translation records the English
+it was made from`, `changing the English marks that item stale in every language`,
+    `re-translating the item clears it`, `the baseline marks nothing stale`; and
+    (`src/import-delivery.test.ts`) `import from a Dot delivery records the delivery's
+English source`.
 - **zh-TW** is generated, not stored, with the interface's converter (`tools/zh-tw.mjs`:
   OpenCC `cn` → `twp` and its Taiwan overrides, so “” becomes 「」; docs/spec/i18n.md).
   Acceptance: `zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet

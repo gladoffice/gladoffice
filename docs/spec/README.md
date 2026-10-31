@@ -218,6 +218,12 @@ One line each; the details are in the spec named, and the open questions are in
   until translated; the template validator rejects an unlisted placeholder and a listed
   template with none left ([template-semantics.md](template-semantics.md), Translations).
 
+- 2026-10-31: a template translation records a short hash of the source of every item it
+  covers, so fixing a template's own text marks exactly those items stale in every
+  language; the validator warns with the counts, and stale items go to translators as
+  jobs of their own ([template-semantics.md](template-semantics.md), Translations, Source
+  hashes and stale translations).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

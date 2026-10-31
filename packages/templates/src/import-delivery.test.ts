@@ -37,6 +37,7 @@ import { authorProblem } from '../scripts/validate-core.mjs'
 import { navStateProblems } from '../scripts/validate-rules.mjs'
 import { readFamilies } from '../scripts/build-translations.mjs'
 import { needsFont } from '../scripts/translations-core.mjs'
+import { sourceHash } from '../scripts/translation-sources.mjs'
 
 const T = 'packages/templates/templates/'
 const IMG = 'packages/templates/assets/img/'
@@ -1004,8 +1005,46 @@ describe("Dot's translations of new templates (the translations step)", () => {
   })
 
   it('leaves a translation whose fonts already draw every text unchanged', () => {
-    const tr = { texts: { 'p1/title': 'Tres preguntas' }, fonts: { 'p1/title': 'Noto Sans' } }
+    const tr = {
+      texts: { 'p1/title': 'Tres preguntas' },
+      fonts: { 'p1/title': 'Noto Sans' },
+      source: { 'p1/title': sourceHash('三个问题') },
+    }
     expect(deliveredTranslation(template, tr, 'es', 'zh', families)).toBeNull()
+  })
+
+  it("import from a Dot delivery records the delivery's English source", () => {
+    // a delivery without hashes: the delivered template's text is what Dot translated
+    const tr = {
+      texts: { 'p1/title': 'Tres preguntas' },
+      fonts: { 'p1/title': 'Noto Sans' },
+      name: 'Tres preguntas',
+    }
+    const r = deliveredTranslation(
+      { ...template, name: 'Three questions' },
+      tr,
+      'es',
+      'zh',
+      families,
+    )!
+    expect(r.translation).toEqual({
+      ...tr,
+      source: {
+        'p1/title': sourceHash('三个问题'),
+        'p1/note': sourceHash('茶'),
+        name: sourceHash('Three questions'),
+      },
+    })
+    expect(Object.keys(r.translation).at(-1)).toBe('source')
+    // a delivery that brings its hashes keeps them
+    const own = {
+      ...tr,
+      texts: { ...tr.texts, 'p1/note': 'Té' },
+      source: { 'p1/title': 'abcd0123' },
+    }
+    expect(deliveredTranslation(template, own, 'es', 'zh', families)!.translation.source).toEqual({
+      'p1/title': 'abcd0123',
+    })
   })
 
   it('holds back a file without texts and a file in the template’s own language', () => {
