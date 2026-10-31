@@ -7,13 +7,25 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ensureContrast } from '../../../../packages/stylepick/src/core/color'
+import { browse } from '../../../../packages/stylepick/src/picker/browse'
+import { packBrowse } from '../../../../packages/stylepick/src/picker/pack'
+import { stylePrompt } from '../../../../packages/stylepick/src/prompt/index'
+import { browseData } from '../../../../packages/stylepick/tools/picker/data'
 import { promptData } from '../../../../packages/stylepick/tools/prompts/data'
 import { TEMPLATE_CATEGORIES } from '../../../../packages/templates/src/categories'
 import { toTraditional } from '../../../../tools/zh-tw.mjs'
 import { STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from './paths.mjs'
 import { previewLangs } from './preview.mjs'
 import { pickHeroes } from './select.mjs'
-import { SITE_LANGS, type Design, type SiteData, type SiteLang, type Style } from './types'
+import {
+  PICKER_KEYS,
+  SITE_LANGS,
+  type Design,
+  type SiteData,
+  type SiteLang,
+  type Style,
+} from './types'
+import { packTemperament, type BrowseDefs } from './browse'
 import { isLoud, variantOf } from './variant'
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
@@ -182,6 +194,40 @@ export async function buildSiteData(): Promise<SiteData> {
     )
   }
 
+  // the picker's filter options and labels in each language (Browsing the styles)
+  const pickerData = Object.fromEntries(SITE_LANGS.map((l) => [l, browseData(l)])) as Record<
+    SiteLang,
+    ReturnType<typeof browseData>
+  >
+  const regionGroups = pickerData.en.facets.regions
+  const browseDefs = {} as Record<SiteLang, BrowseDefs>
+  const pickerLabels = {} as SiteData['pickerLabels']
+  for (const lang of SITE_LANGS) {
+    const d = pickerData[lang]
+    const choice = (c: { id: string; name: string }) => ({ id: c.id, name: c.name })
+    browseDefs[lang] = {
+      families: d.tree.map((f) => ({
+        ...choice(f),
+        children: (f.children ?? []).map(choice),
+      })),
+      era: d.facets.era.map(choice),
+      regions: d.facets.regions.map(choice),
+      uses: d.facets.uses.map(choice),
+      axes: d.facets.axes.map((a) => ({ id: a.id, low: a.low, high: a.high })),
+    }
+    const dictionary =
+      lang === 'en'
+        ? {}
+        : ((
+            await import(join(REPO, 'packages', 'artboard', 'src', 'i18n', 'locales', `${lang}.ts`))
+          ).default as Record<string, string>)
+    pickerLabels[lang] = Object.fromEntries(
+      PICKER_KEYS.map((k) => [k, dictionary[k] ?? k]),
+    ) as Record<(typeof PICKER_KEYS)[number], string>
+  }
+  // similar styles, as the picker finds them (the temperaments are the same in every language)
+  const picker = browse(packBrowse(pickerData.en))
+
   // styles
   const records = new Map(
     readJson<
@@ -192,6 +238,7 @@ export async function buildSiteData(): Promise<SiteData> {
         uses?: string[]
         temperament: Record<string, number>
         complexity?: number
+        regions?: string[]
       }[]
     >(join(STYLEPICK, 'data', 'styles.json')).map((s) => [s.id, s]),
   )
@@ -288,12 +335,28 @@ export async function buildSiteData(): Promise<SiteData> {
         pictures: picturesOf.get(v.id) ?? [],
         templates: byStyle.get(v.id) ?? [],
         ...(hero ? { hero } : {}),
+        facets: {
+          era: r?.era ?? [],
+          regions: regionGroups
+            .filter((g) => g.codes?.some((c) => r?.regions?.includes(c)))
+            .map((g) => g.id),
+          uses: r?.uses ?? [],
+          complexity: r?.complexity ?? 3,
+          temperament: packTemperament(temperament),
+        },
+        similar: [] as string[],
         design: designOf(v.id),
         variant: variantOf(family, temperament),
         loud: isLoud(temperament, r?.complexity),
       } satisfies Style
     })
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  const onSite = new Set(styles.map((s) => s.id))
+  for (const s of styles)
+    s.similar = picker
+      .similar(s.id, 24)
+      .filter((id) => onSite.has(id))
+      .slice(0, 8)
 
   // fonts: each hosted family in the weights styles use it in
   const hosted = readJson<{ families: Record<string, HostedFamily> }>(
@@ -318,6 +381,8 @@ export async function buildSiteData(): Promise<SiteData> {
   }
 
   return {
+    browse: browseDefs,
+    pickerLabels,
     families: taxonomy.categories
       .filter((c) => styles.some((s) => s.family === c.id))
       .map((c) => ({ id: c.id, name: perLang((l) => nameIn(c, l)) })),
@@ -333,4 +398,26 @@ function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string
     SiteLang,
     string[]
   >
+}
+
+/**
+ * Each style's prompt in each language, as the picker's Copy prompt makes it (Style page,
+ * Prompt): `stylePrompt` over `promptData` in the page's language, the English data for a
+ * language without prompt strings.
+ */
+export function buildPrompts(ids: readonly string[]): Record<SiteLang, Record<string, string>> {
+  const PROMPT_DATA = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const
+  const out = {} as Record<SiteLang, Record<string, string>>
+  for (const lang of SITE_LANGS) {
+    const data = (PROMPT_DATA as readonly string[]).includes(lang)
+      ? (lang as (typeof PROMPT_DATA)[number])
+      : 'en'
+    out[lang] = Object.fromEntries(
+      ids.map((id) => [
+        id,
+        stylePrompt({ [id]: promptData(id, data) }, id, { lang, purpose: 'user' }),
+      ]),
+    )
+  }
+  return out
 }

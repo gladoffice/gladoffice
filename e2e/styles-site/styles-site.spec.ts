@@ -20,7 +20,8 @@ async function guard(page: Page): Promise<string[]> {
 
 test('search finds a style and opens its page', async ({ page }) => {
   const foreign = await guard(page)
-  await page.goto('/')
+  // the header's search, on a style page (on Home the browser's own search takes its place)
+  await page.goto('/bauhaus')
   const box = page.getByRole('combobox', { name: 'Search styles' })
   await box.click()
   await box.fill('ukiyo')
@@ -30,7 +31,7 @@ test('search finds a style and opens its page', async ({ page }) => {
   await expect(page).toHaveURL(/\/ukiyo-e$/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/Ukiyo/i)
   // in another language, by its English name
-  await page.goto('/fr/')
+  await page.goto('/fr/bauhaus')
   await page.getByRole('combobox').fill('woodcut')
   await expect(page.getByRole('option').first()).toBeVisible()
   expect(foreign).toEqual([])
@@ -300,4 +301,283 @@ test('a top picture opens the lightbox; next, previous, Esc, ✕ and a click out
   await page.keyboard.press('Escape')
   // without JavaScript the picture is a link to the full picture
   expect(hrefs[0]).toMatch(/woodcut--[a-z]+\.webp$/)
+})
+
+// --- Home's browser (Browsing the styles) ---------------------------------------------------
+
+/** Home with its browser running */
+async function browser(page: Page, path = '/') {
+  await page.goto(path)
+  await expect(page.locator('.browse')).toBeVisible()
+  await expect(page.locator('.browse-static')).toBeHidden()
+}
+const cards = (page: Page) => page.locator('.browse .style-card')
+const total = async (page: Page) =>
+  ((await (await page.request.get('/browse-en.json')).json()) as unknown[]).length
+
+test('a filter narrows the styles and Back restores them', async ({ page }) => {
+  const foreign = await guard(page)
+  await browser(page)
+  const all = await total(page)
+  await expect(page.locator('.browse-count')).toHaveText(`${all.toLocaleString('en')} styles`)
+  await expect(cards(page)).toHaveCount(48)
+  // the header's search gives way to the browser's
+  await expect(page.locator('.bar .search')).toBeHidden()
+  await page.locator('.browse .family-tab', { hasText: 'Painting' }).click()
+  await expect(page).toHaveURL(/\/\?family=painting$/)
+  await expect(page.locator('.browse .family-tab', { hasText: 'Painting' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  const painting = Number((await page.locator('.browse-count').textContent())!.match(/\d+/)![0])
+  expect(painting).toBeLessThan(all)
+  await expect(page.locator('.browse .family h2')).toHaveText(['Painting'])
+  // a sub-category, then an era
+  await page.locator('select[data-filter="sub"]').selectOption('east-asian-painting')
+  await expect(page).toHaveURL(/family=painting&sub=east-asian-painting$/)
+  const sub = await cards(page).count()
+  expect(sub).toBeLessThan(painting)
+  await page.locator('select[data-filter="complexity"]').selectOption('1')
+  await expect(page).toHaveURL(/sub=east-asian-painting&complexity=1$/)
+  expect(await cards(page).count()).toBeLessThanOrEqual(sub)
+  // a mood axis
+  await page.goto('/?family=painting')
+  await expect(page.locator('.browse')).toBeVisible()
+  const before = await cards(page).count()
+  await page.locator('[data-axis="luminance"] input').fill('2')
+  await expect(page).toHaveURL(/mood=luminance:2/)
+  expect(await cards(page).count()).toBeLessThan(before)
+  // Back, Back: the filters come off in order
+  await page.goBack()
+  await expect(page).toHaveURL(/\/\?family=painting$/)
+  await expect(page.locator('[data-axis="luminance"] input')).toHaveValue('0')
+  await expect(cards(page)).toHaveCount(before)
+  // clearing goes back to the static page's address
+  await page.getByRole('button', { name: 'Clear filters' }).first().click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(cards(page)).toHaveCount(48)
+  // every control has a pointer cursor
+  for (const control of [
+    'select[data-filter="era"]',
+    '.browse .family-tab',
+    '[data-axis="era"] input',
+  ])
+    await expect(page.locator(control).first()).toHaveCSS('cursor', 'pointer')
+  expect(foreign).toEqual([])
+})
+
+test('the home search box finds styles by name', async ({ page }) => {
+  await guard(page)
+  await browser(page)
+  const box = page.getByRole('searchbox', { name: 'Search styles' })
+  await box.fill('ukiyo')
+  await expect(page).toHaveURL(/\?q=ukiyo$/)
+  await expect(cards(page).first()).toContainText(/Ukiyo/i)
+  // with a filter that excludes it, nothing; the "no styles" message offers to clear
+  await page.locator('.browse .family-tab', { hasText: 'Photography' }).click()
+  await expect(page.locator('.browse-none')).toContainText('No styles found')
+  await page.goBack()
+  await expect(cards(page).first()).toContainText(/Ukiyo/i)
+  // in French, by the English name; the header form's ?q= opens with the query
+  await browser(page, '/fr/?q=woodcut')
+  await expect(page.getByRole('searchbox')).toHaveValue('woodcut')
+  expect(await cards(page).count()).toBeGreaterThan(0)
+})
+
+test('the pager moves through the pages', async ({ page }) => {
+  await guard(page)
+  await browser(page)
+  const first = await cards(page).first().getAttribute('href')
+  await page.locator('.browse .pager').getByRole('link', { name: 'Next page' }).click()
+  await expect(page).toHaveURL(/\/page\/2$/)
+  await expect(page.locator('.browse .pager [aria-current="page"]')).toHaveText('2')
+  expect(await cards(page).first().getAttribute('href')).not.toBe(first)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(cards(page).first()).toHaveAttribute('href', first!)
+  // a static page opened directly is the same page in the browser
+  await browser(page, '/page/3')
+  await expect(page.locator('.browse .pager [aria-current="page"]')).toHaveText('3')
+  // a filtered list pages in the query
+  await browser(page, '/?family=crafts-folk')
+  await page.locator('.browse .pager').getByRole('link', { name: 'Page 2', exact: true }).click()
+  await expect(page).toHaveURL(/\?family=crafts-folk&page=2$/)
+  await expect(cards(page)).toHaveCount(48)
+  // changing a filter goes back to page 1
+  await page.locator('select[data-filter="complexity"]').selectOption('5')
+  await expect(page).toHaveURL(/\?family=crafts-folk&complexity=5$/)
+})
+
+test('a shared address opens with its filters selected', async ({ page }) => {
+  await guard(page)
+  await browser(page, '/zh/?family=art-movements&era=1920s-1930s&complexity=4&mood=boldness:1')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await expect(page.locator('.browse .family-tab[aria-current="true"]')).toContainText('艺术流派')
+  await expect(page.locator('select[data-filter="era"]')).toHaveValue('1920s-1930s')
+  await expect(page.locator('select[data-filter="complexity"]')).toHaveValue('4')
+  await expect(page.locator('[data-axis="boldness"] input')).toHaveValue('1')
+  // the picker's own labels, in the page's language
+  await expect(
+    page.locator('.browse-field', { has: page.locator('[data-filter="era"]') }),
+  ).toContainText('年代')
+  expect(await cards(page).count()).toBeGreaterThan(0)
+  // a stale value is dropped; a family link with the static page's anchor lands filtered
+  await browser(page, '/page/2?family=painting&era=nope#f-painting')
+  await expect(page).toHaveURL(/\/\?family=painting$/)
+  // on a phone the panel is open when the address holds filters
+  await page.setViewportSize({ width: 360, height: 740 })
+  await browser(page, '/?use=business&complexity=2')
+  await expect(page.locator('.browse-panel')).toBeVisible()
+  await expect(page.locator('.browse-toggle')).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('without JavaScript the static pages link every style', async ({ browser: b }) => {
+  const context = await b.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await guard(page)
+  const all = await total(page)
+  const seen = new Set<string>()
+  let path: string | null = '/zh/'
+  let pages = 0
+  while (path) {
+    await page.goto(path)
+    pages++
+    await expect(page.locator('.browse')).toHaveCount(0)
+    await expect(page.locator('.browse-static .catalogue')).toBeVisible()
+    for (const href of await page
+      .locator('.browse-static .style-card')
+      .evaluateAll((list) => list.map((a) => a.getAttribute('href'))))
+      seen.add(href!)
+    path = await page
+      .locator('link[rel="next"]')
+      .getAttribute('href', { timeout: 1000 })
+      .catch(() => null)
+    if (path) path = new URL(path).pathname
+  }
+  expect(pages).toBe(Math.ceil(all / 48))
+  expect(seen.size).toBe(all)
+  expect([...seen].every((h) => h.startsWith('/zh/'))).toBe(true)
+  // the family tabs land on the page where the family starts
+  await page.goto('/')
+  const tab = page.locator('.families .family-tab', { hasText: 'Photography' })
+  await expect(tab).toHaveAttribute('href', /^\/(page\/\d+)?\?family=photography#f-photography$/)
+  await tab.click()
+  await expect(page.locator('#f-photography')).toBeVisible()
+  await context.close()
+})
+
+test('on a phone the filters fold behind a button', async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 320, height: 640 })
+  await browser(page)
+  const panel = page.locator('.browse-panel')
+  await expect(panel).toBeHidden()
+  const toggle = page.locator('.browse-toggle')
+  await expect(toggle).toHaveCSS('cursor', 'pointer')
+  await toggle.click()
+  await expect(panel).toBeVisible()
+  await page.locator('select[data-filter="use"]').selectOption('business')
+  await expect(toggle).toContainText('1')
+  for (const path of ['/', '/?use=business', '/page/2', '/ja/?family=painting']) {
+    await page.goto(path)
+    await expect(page.locator('.browse')).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow, path).toBeLessThanOrEqual(0)
+    const gutter = (await page.locator('.browse-search input').boundingBox())!.x
+    expect(gutter, path).toBeGreaterThanOrEqual(16)
+  }
+})
+
+// --- style pages: facts, notes, prompt, similar styles -------------------------------------
+
+test("a style page's facts link to Home with their filter", async ({ page }) => {
+  await guard(page)
+  await page.goto('/zh/bauhaus')
+  const facts = page.locator('.facts a.fact')
+  const hrefs = await facts.evaluateAll((list) => list.map((a) => a.getAttribute('href')))
+  expect(hrefs).toContain('/zh/?era=1920s-1930s')
+  for (const use of ['culture-arts', 'business', 'education'])
+    expect(hrefs).toContain(`/zh/?use=${use}`)
+  expect(
+    hrefs.some((h) => /^\/zh\/(page\/\d+)?\?family=graphic-design#f-graphic-design$/.test(h!)),
+  ).toBe(true)
+  await expect(page.locator('.top-family a.top-sub')).toHaveAttribute(
+    'href',
+    /\?family=graphic-design&sub=[a-z-]+#f-graphic-design$/,
+  )
+  // a use opens Home with that filter selected
+  await page.locator('.facts a.fact[href="/zh/?use=business"]').click()
+  await expect(page.locator('.browse')).toBeVisible()
+  await expect(page).toHaveURL(/\/zh\/\?use=business$/)
+  await expect(page.locator('select[data-filter="use"]')).toHaveValue('business')
+  // the family, from the static page where it starts
+  await page.goBack()
+  await page.locator('.facts a.fact').first().click()
+  await expect(page.locator('.browse')).toBeVisible()
+  await expect(page).toHaveURL(/\/zh\/\?family=graphic-design$/)
+})
+
+test('a style page notes that its defaults and its templates can be changed', async ({ page }) => {
+  await guard(page)
+  await page.goto('/vaporwave')
+  await expect(page.locator('.defaults-note')).toHaveText(
+    'These are the style’s default fonts and colours; you can change them in the GladOffice editor.',
+  )
+  await expect(page.locator('.templates-note')).toHaveText(
+    'Templates are shown in their original language and colours; you can change both in the GladOffice editor.',
+  )
+  // the notes come after the colours and after the template cards
+  const below = (a: string, b: string) =>
+    page.evaluate(
+      ([x, y]) =>
+        !!(
+          document.querySelector(x!)!.compareDocumentPosition(document.querySelector(y!)!) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ),
+      [a, b],
+    )
+  expect(await below('.palette', '.defaults-note')).toBe(true)
+  expect(await below('.template-cards', '.templates-note')).toBe(true)
+  // the live preview has no caption; its frame keeps its accessible title
+  await expect(page.locator('.top-preview.live figcaption')).toHaveCount(0)
+  await expect(page.locator('.top-preview.live iframe')).toHaveAttribute(
+    'title',
+    /^Live preview of the website template /,
+  )
+  await page.goto('/ja/vaporwave')
+  await expect(page.locator('.templates-note')).not.toBeEmpty()
+})
+
+test('a style page shows its prompt, copies it, and links similar styles', async ({
+  page,
+  context,
+}) => {
+  await guard(page)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/woodcut')
+  const text = page.locator('.prompt-text')
+  await expect(text).toContainText('## Palette')
+  const button = page.getByRole('button', { name: 'Copy prompt' })
+  await expect(button).toHaveCSS('cursor', 'pointer')
+  await button.click()
+  await expect(page.locator('[data-prompt-copy]')).toHaveText('Copied')
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toBe(await text.textContent())
+  // in French, the French prompt
+  await page.goto('/fr/woodcut')
+  await expect(page.locator('.prompt-text')).toContainText('## Palette')
+  await expect(page.locator('[data-prompt-copy]')).toHaveText('Copier l’instruction')
+  // similar styles: eight cards to other style pages
+  const similar = page.locator('.similar .style-card')
+  await expect(similar).toHaveCount(8)
+  await expect(similar.first()).toHaveAttribute('href', /^\/fr\/[a-z0-9-]+$/)
+  // without JavaScript the text is there and the button is not
+  const plain = await page.context().browser()!.newContext({ javaScriptEnabled: false })
+  const p = await plain.newPage()
+  await p.goto('/woodcut')
+  await expect(p.locator('.prompt-text')).toBeVisible()
+  await expect(p.locator('[data-prompt-copy]')).toBeHidden()
+  await plain.close()
 })

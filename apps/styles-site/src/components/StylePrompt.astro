@@ -1,0 +1,41 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A style's prompt for an AI (docs/spec/styles-site.md, Style page, Prompt): the text the
+// app's picker copies, readable without JavaScript, with a copy button added by script.
+import { pickerLabels, promptOf, type SiteLang, type Style } from '../lib/data'
+import { PROMPT_COPY } from '../lib/scripts'
+import { stringsFor } from '../lib/strings'
+
+interface Props {
+  lang: SiteLang
+  style: Style
+}
+const { lang, style } = Astro.props
+const s = stringsFor(lang)
+const copy = pickerLabels(lang)['Copy prompt']
+const text = promptOf(lang, style.id)
+---
+
+{
+  text && (
+    <section class="prompt" aria-labelledby="prompt-heading">
+      <header class="prompt-head">
+        <h2 id="prompt-heading">{s.promptHeading}</h2>
+        <button
+          class="prompt-copy"
+          type="button"
+          data-prompt-copy
+          data-copy={copy}
+          data-copied={s.promptCopied}
+          data-selected={s.promptSelected}
+          hidden
+        >
+          {copy}
+        </button>
+      </header>
+      <pre class="prompt-text" tabindex="0" lang={lang === 'zh' || lang === 'fr' || lang === 'es' || lang === 'ja' || lang === 'ko' ? lang : 'en'}>{text}</pre>
+      <p class="prompt-status sr" aria-live="polite" />
+      <script is:inline set:html={PROMPT_COPY} />
+    </section>
+  )
+}

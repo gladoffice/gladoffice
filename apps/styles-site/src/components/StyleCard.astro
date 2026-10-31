@@ -1,0 +1,23 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A style's card (Home, Similar styles): its name and its still-life thumbnail, in its colours.
+// Browse.svelte draws the same markup.
+import { cardColours, cardPicture, pagePath, pictureUrl, type SiteLang, type Style } from '../lib/data'
+import { swatchOf } from '../lib/browse'
+
+interface Props {
+  lang: SiteLang
+  style: Style
+}
+const { lang, style } = Astro.props
+const pic = cardPicture(style)
+---
+
+<a class="style-card" href={pagePath(lang, style.id)} style={swatchOf(cardColours(style))}>
+  {
+    pic && (
+      <img src={pictureUrl(pic, true)} alt="" width="600" height="400" loading="lazy" decoding="async" crossorigin="anonymous" />
+    )
+  }
+  <span class="style-card-name">{style.names[lang]}</span>
+</a>

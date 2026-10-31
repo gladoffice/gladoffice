@@ -1,0 +1,150 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Home and its further pages (docs/spec/styles-site.md, Pages, Browsing the styles): the
+// static list, 48 styles to a page grouped by family, and the browser island over it.
+import Page from '../layouts/Page.astro'
+import Browse from './Browse.svelte'
+import Pager from './Pager.astro'
+import StyleCard from './StyleCard.astro'
+import {
+  FAMILIES,
+  PICTURE_SITE_LIST,
+  STYLES,
+  browseDefs,
+  familyName,
+  familyStartPage,
+  homeOrder,
+  pickerLabels,
+  pictureUrl,
+  type SiteLang,
+  type Style,
+} from '../lib/data'
+import { pageOf, runs } from '../lib/browse'
+import { fill, plural, stringsFor } from '../lib/strings'
+import { familyLink, langRoot, listPath, pageCount, site } from '../lib/urls'
+
+interface Props {
+  lang: SiteLang
+  page: number
+}
+const { lang, page } = Astro.props
+const s = stringsFor(lang)
+const p = pickerLabels(lang)
+const count = STYLES.length.toLocaleString(lang)
+const order = homeOrder(lang)
+const { items, pages } = pageOf(order, page)
+const groups = runs(items, (st) => st.family)
+const familyCount = (id: string) => STYLES.filter((st) => st.family === id).length
+const pageLabel = fill(s.pageOf, { n: page.toLocaleString(lang), total: pages.toLocaleString(lang) })
+
+/** a few pictures for the wall: the first style of each family that has a still life */
+const wall: Style[] = FAMILIES.map((f) =>
+  order.find((st) => st.family === f.id && st.pictures.some((pic) => pic.theme === 'still')),
+)
+  .filter((st): st is Style => !!st)
+  .slice(0, 12)
+const still = (st: Style) => st.pictures.find((pic) => pic.theme === 'still') ?? st.pictures[0]
+const swatch = (st: Style) =>
+  `--cl-g:${st.design.light.ground};--cl-t:${st.design.light.text};--cl-a:${st.design.light.accent};` +
+  `--cd-g:${st.design.dark.ground};--cd-t:${st.design.dark.text};--cd-a:${st.design.dark.accent}`
+const headingParts = fill(s.homeHeading, { count: '\u0000' }).split('\u0000')
+const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lang, f.id)]))
+---
+
+<Page
+  lang={lang}
+  pathIn={(l) => listPath(l, page)}
+  title={page > 1 ? `${s.homeTitle} · ${pageLabel} · GladOffice` : `${s.homeTitle} · GladOffice`}
+  description={fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')}
+  bodyClass="home"
+  prev={page > 1 ? listPath(lang, page - 1) : undefined}
+  next={page < pages ? listPath(lang, page + 1) : undefined}
+>
+  {
+    page === 1 ? (
+      <section class="home-top">
+        <h1 class="home-title">
+          {headingParts[0]}
+          <span class="home-count">{count}</span>
+          {headingParts[1]}
+        </h1>
+        <p class="home-intro">{s.homeIntro}</p>
+        <div class="wall" aria-hidden="true">
+          {wall.map((st, i) => (
+            <a class={`wall-pic w${i}`} href={`${langRoot(lang)}${st.id}`} tabindex="-1" style={swatch(st)}>
+              <img src={pictureUrl(still(st)!.name, true)} alt="" width="600" height="400" crossorigin="anonymous" decoding="async" />
+            </a>
+          ))}
+        </div>
+      </section>
+    ) : (
+      <section class="home-top home-top-page">
+        <h1 class="home-title home-title-page">{s.allFamilies}</h1>
+        <p class="home-intro">{pageLabel} · {plural(s, lang, 'searchResults', STYLES.length)}</p>
+      </section>
+    )
+  }
+
+  <Browse
+    client:load
+    lang={lang}
+    defs={browseDefs(lang)}
+    index={site(`browse-${lang}.json`)}
+    search={site(`search-${lang}.json`)}
+    pictureSites={PICTURE_SITE_LIST}
+    strings={{
+      searchLabel: s.searchLabel,
+      searchPlaceholder: s.searchPlaceholder,
+      all: s.allFamilies,
+      families: s.familiesLabel,
+      filters: s.filtersButton,
+      subcategory: s.subcategory,
+      results_one: s.searchResults_one,
+      results_other: s.searchResults_other,
+      pages: s.pages,
+      previousPage: s.previousPage,
+      nextPage: s.nextPage,
+      pageNumber: s.pageNumber,
+      any: p.Any,
+      era: p.Era,
+      region: p.Region,
+      use: p.Use,
+      complexity: p.Complexity,
+      upTo: p['Up to {n}'],
+      mood: p.Mood,
+      clear: p['Clear filters'],
+      none: p['No styles found'],
+    }}
+  />
+
+  <div class="browse-static">
+    <nav class="families" aria-label={s.familiesLabel}>
+      <a class="family-tab" href={langRoot(lang)}>{s.allFamilies} <span>{count}</span></a>
+      {
+        FAMILIES.map((f) => (
+          <a class="family-tab" href={familyLink(lang, f.id, starts[f.id]!)}>
+            {f.name[lang]} <span>{familyCount(f.id).toLocaleString(lang)}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="catalogue">
+      {
+        groups.map((g) => (
+          <section class="family" id={`f-${g.family}`} aria-labelledby={`h-${g.family}`}>
+            <h2 id={`h-${g.family}`}>{familyName(g.family, lang)}</h2>
+            <ul class="style-cards">
+              {g.items.map((st) => (
+                <li>
+                  <StyleCard lang={lang} style={st} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+    <Pager lang={lang} page={page} pages={pageCount(STYLES.length)} />
+  </div>
+</Page>

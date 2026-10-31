@@ -14,8 +14,8 @@ beside the app (architecture.md, Build and hosting), built from the repository's
   `output: 'static'`. `bun run build:styles-site` (`apps/styles-site/scripts/build.mjs`)
   renders what is missing (Renders, below), runs `astro build` into `dist-styles/` and
   writes its `_headers`. Every page is plain HTML that reads without JavaScript; the only
-  islands are the search box and the family filter (Svelte 5 with runes), which enhance a
-  page that already lists everything.
+  islands are the header's search box and the home page's browser (Svelte 5 with runes),
+  which enhance pages that already list everything.
 - **Addresses** (build-time variables, production defaults):
   - `GLADOFFICE_STYLES_URL`, `https://styles.gladoffice.com/`: canonical and `hreflang` links.
   - `GLADOFFICE_SITE_URL`, `https://gladoffice.com/`: the app the template links open.
@@ -41,7 +41,11 @@ same-site`, `Cache-Control: no-cache`): about 11,000 pages and 1,000 previews le
     CORS headers. The build counts the files of each site (`dist-styles`, `dist-styles-thumb`,
     `dist-styles-preview`) and warns above 20,000.
 - **URLs.** English at the root, every other language under its code: `/` and
-  `/<style-id>` (`index.html`, `<style-id>.html`), `/zh/`, `/zh/<style-id>`, `/zh-TW/…`.
+  `/<style-id>` (`index.html`, `<style-id>.html`), `/zh/`, `/zh/<style-id>`, `/zh-TW/…`; the
+  home's further pages are `/page/<n>` (`page/<n>.html`), `/zh/page/<n>`… (Home, below). Every
+  path the site builds comes from one module, `apps/styles-site/src/lib/urls.ts` (`SITE_BASE`,
+  `langRoot`, `pagePath`, `listPath`, `browseUrl`, `familyLink`, `facetLink`), so the site can
+  move under a prefix (`/styles/`) by changing `SITE_BASE`.
   Cloudflare Pages serves `<id>.html` at `/<id>`; elsewhere add the extension
   (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language answers a missing path.
 - **No third-party requests.** Pages load only their own origin, our picture sites, our
@@ -76,13 +80,14 @@ toggle; it is the same on every page.
 
 - **Home** (`/`, `/zh/`…), in the neutral GladOffice look (`packages/ui/src/tokens.css`):
   a headline with the number of styles over a scattered wall of style pictures; the family
-  filter (the taxonomy's top level) as large index tabs; then every style, grouped by family,
-  each a card with its name and its still-life thumbnail. Without JavaScript all styles are
-  listed and the tabs are links to each family's group.
+  tabs (the taxonomy's top level); then the styles, 48 to a page, grouped by family, each a
+  card with its name and its still-life thumbnail (Browsing the styles, below).
 - **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
   matches the style's name and other names in the page's language and in English, folded
   for case and accents, and shows the matches as links. On a style page it sits in the
-  header; Enter opens the first match.
+  header; Enter opens the first match. On Home the browser's own search box takes its place
+  (the header's is hidden once the browser runs); without JavaScript the header's form
+  sends `?q=` to Home, which the browser reads.
 - **Style page** (`/<style-id>`): the style's name, its other names (the i18n terms), family
   and category, era and uses, the description, its showcase pictures (still life,
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
@@ -90,6 +95,67 @@ toggle; it is the same on every page.
   thumbnail, its name in the page's language when it has one, and its category. A card
   links to `<site>/new?template=<id>&lang=<page lang>` (shell.md, Deep links); a second link,
   Preview, to `<site>/?lang=<page lang>#/templates/<id>`. Both open in a new tab.
+  - _Facts are filters_ (owner decision, 2026-10-31). The family, the sub-category, each era
+    and each use the page names is a link to Home in the page's language with that filter
+    in the address (`familyLink`, `facetLink`: `/?era=1920s`, `/zh/?use=culture-arts`); a
+    list (two uses) has one link per value. A family or sub-category link goes to the static
+    page where the family starts (`/page/3?family=painting&sub=oil#f-painting`), so it lands
+    on that family without JavaScript too.
+  - _Defaults note._ Under the colours a short muted line says the fonts and colours above
+    are the style's defaults and can be changed in the GladOffice editor (`defaultsNote`).
+  - _Prompt_ (owner decision, 2026-10-31). The style's prompt for an AI, exactly what the
+    app's picker copies with Copy prompt (`stylePrompt` over `promptData`, purpose `user`,
+    packages/stylepick/src/prompt; stylepick.md 8.1), made at build time in the page's
+    language (languages without prompt strings get the English prompt with its "answer in
+    the user's language" line, as in the app). The prompt does not change with the document
+    kind for this purpose, so the page offers no kind choice. It is shown in a scrolling
+    pre-wrapped box, readable and selectable without JavaScript; with JavaScript a Copy
+    prompt button copies it (the Clipboard API, then "Copied"; where that fails the text is
+    selected instead).
+  - _Similar styles._ Eight style cards (Home's card markup) linking to the styles the
+    picker calls similar (`similar(id, n)`, packages/stylepick/src/picker/browse.ts: same
+    sub-category, then same family, then the nearest temperament), computed at build time.
+  - _Templates note._ Under the template cards a short muted line says each template is
+    shown in its original language and colours, and that the GladOffice editor changes both
+    (`templatesNote`).
+
+### Browsing the styles
+
+Owner decision, 2026-10-31: Home is a search and filter over every style, like the app's
+style picker (editors.md, Style picker), with the same filters and the same names for them.
+
+- **Filters.** Family (the tabs), sub-category, era, region, use, complexity ("up to n") and
+  mood (the eight temperament axes, −2…2 each, "at least n towards a pole"), matched as the
+  picker matches them (`filterRows`, `apps/styles-site/src/lib/browse.ts`, after
+  `packages/artboard/src/stylepicker/filter.ts`). Their options and names are the picker's
+  own data, read at build time (`browseData`, `packages/stylepick/tools/picker/data.ts`:
+  the taxonomy, regions as UN M49 sub-regions, the temperament poles); their labels are the
+  picker's strings in the artboard dictionaries (Era, Region, Use, Complexity, Mood, Any,
+  Filters, Clear filters, Up to {n}, No styles found). Nothing is copied into the site.
+- **Search.** The search box filters the same list by the header search's matching
+  (`matches`, `search-core.ts`, over `search-<lang>.json`, fetched on the first keystroke or
+  when the address holds a query); hits come best first, without family headings.
+- **Pages.** 48 styles to a page, in the static order (families in taxonomy order, styles by
+  their name in the page's language); without a query the results keep their family
+  headings. A pager (Previous, page numbers, Next) under the list; changing a filter or the
+  query goes back to page 1.
+- **The address.** Every filter has its own query parameter, by stable id, never a label:
+  `q`, `family`, `sub` (a sub-category of `family`), `era`, `region`, `use`, `complexity`
+  (1–5), `mood` (`boldness:2,luminance:-1`) and `page` (from 2). Unfiltered, page n's
+  address is the static page itself (`/page/<n>`). Each change pushes a history entry, Back
+  and Forward restore the state, and an address opened directly or shared opens with its
+  filters selected (on a phone, with the filter panel open).
+- **Index.** The browser reads `browse-<lang>.json` (one row per style in the static order:
+  id, name, family and sub-category, eras, region groups, uses, complexity, temperament,
+  still-life picture and the card's two colour sets), fetched when the browser starts, and
+  `search-<lang>.json` only for a query. The option names travel with the page.
+- **Without JavaScript** (and for search engines): the same list as static pages, `/`,
+  `/page/2` … `/page/<last>` in every language, each with its own title and description
+  ("page n of m"), a self-canonical link, `hreflang` alternates of the same page number and
+  `rel="prev"`/`rel="next"`; together they link every style page. The filter panel is not
+  shown; the family tabs link the static page where each family starts.
+- **Phone width.** The filter panel folds behind a Filters button (with the number of
+  active filters); 16 px gutters and no horizontal scroll from 320 px.
 
 ### Each style page wears its own style
 
@@ -132,7 +198,8 @@ At the top of every style page, a website made in the style plays live: one webs
 template that lists the style, exported by the app's own web exporter (both colour schemes,
 stylepick.md 5.10) into `<previews>/<lang>/<template-id>.html` (`<previews>` is the preview
 site, or `/preview/` locally), shown in a scrolling, sandboxed iframe
-(`sandbox="allow-scripts"`, lazy). Its pictures load from the picture sites and its fonts
+(`sandbox="allow-scripts"`, lazy) whose accessible title names the template; there is no
+caption under it (owner decision, 2026-10-31). Its pictures load from the picture sites and its fonts
 from the font site; the export's own copies are not kept. The template is the website that
 lists the style earliest in its `styles` (then the most specific, then by id), one not
 already shown by another style when there is one (`pickHeroes`,
@@ -236,6 +303,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `a style page lists every template of the style with links to the app in the page language`
 - `a style page carries its own colours and fonts and one of the compositions`
 - `the CSP allows the inline scripts by hash`
+- `the static home pages list every style once, with prev and next links`
 
 Unit (`apps/styles-site/tests/*.test.ts`):
 
@@ -245,6 +313,12 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `each family maps to a composition and loud styles take the louder arrangement`
 - `style text colours meet contrast in both schemes`
 - `search finds a style by any of its names, folded`
+- `the browse index holds every style in the static order with its facets`
+- `filters narrow the rows as the picker's do`
+- `the address holds the filters by id and reads them back`
+- `the static pages split the styles 48 to a page`
+- `site paths all come from one base`
+- `a style page's prompt is the picker's and its similar styles the picker's`
 - `every language has every English key with the same placeholders`
 - `the copied preview hides its own scheme toggle and takes the scheme from its parent`
 - `the preview's languages are its own and its listed translations, original first`
@@ -267,5 +341,14 @@ port 4263):
 - `the preview goes full screen with its bar and back`
 - `a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work`
 - `the preview language selector swaps the preview and keeps its scheme`
+- `a filter narrows the styles and Back restores them`
+- `the home search box finds styles by name`
+- `the pager moves through the pages`
+- `a shared address opens with its filters selected`
+- `without JavaScript the static pages link every style`
+- `on a phone the filters fold behind a button`
+- `a style page's facts link to Home with their filter`
+- `a style page notes that its defaults and its templates can be changed`
+- `a style page shows its prompt, copies it, and links similar styles`
 
 Build, also: `every preview language is copied with the preview bar`.

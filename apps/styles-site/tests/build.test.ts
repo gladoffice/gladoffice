@@ -178,3 +178,43 @@ describe.skipIf(!full)('the built style site', () => {
     }
   })
 })
+
+// Home's static pages are built in full even in a quick build (GLADOFFICE_STYLES_ONLY)
+describe.skipIf(!built)("the built home's static pages", () => {
+  it('the static home pages list every style once, with prev and next links', () => {
+    const size = 48
+    const pages = Math.ceil(data!.styles.length / size)
+    for (const lang of ['en', 'zh', 'pt'] as const) {
+      const root = lang === 'en' ? '' : `${lang}/`
+      const seen: string[] = []
+      for (let n = 1; n <= pages; n++) {
+        const file = n === 1 ? `${root}index.html` : `${root}page/${n}.html`
+        const html = read(file)
+        const main = /<div class="catalogue">([\s\S]*?)<\/div>\s*<nav class="pager"/.exec(html)![1]!
+        const ids = [
+          ...main.matchAll(/class="style-card" href="\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g),
+        ].map((m) => m[1]!)
+        expect(ids.length, file).toBe(n < pages ? size : data!.styles.length - size * (pages - 1))
+        seen.push(...ids)
+        const path = n === 1 ? root : `${root}page/${n}`
+        expect(html, file).toContain(
+          `<link rel="canonical" href="https://styles.gladoffice.com/${path}"`,
+        )
+        if (n > 1)
+          expect(html, file).toMatch(/<link rel="prev" href="https:\/\/styles\.gladoffice\.com\//)
+        else expect(html, file).not.toContain('rel="prev"')
+        if (n < pages)
+          expect(html, file).toContain(
+            `<link rel="next" href="https://styles.gladoffice.com/${root}page/${n + 1}"`,
+          )
+        else expect(html, file).not.toContain('<link rel="next"')
+        // every page has its own title
+        expect(html, file).toMatch(
+          n === 1 ? /<title>[^<]+<\/title>/ : new RegExp(`<title>[^<]*${n}[^<]*</title>`),
+        )
+      }
+      expect(new Set(seen).size, lang).toBe(data!.styles.length)
+      expect(seen.length, lang).toBe(data!.styles.length)
+    }
+  })
+})

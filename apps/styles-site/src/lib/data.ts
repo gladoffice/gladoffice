@@ -5,7 +5,9 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { cardColours, cardPicture, orderStyles, pictureAt, rowOf, type Row } from './browse'
 import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
+import { PAGE_SIZE, pagePath } from './urls'
 import {
   SITE_LANGS,
   type Hero,
@@ -75,18 +77,56 @@ export const PAGE_STYLES = (() => {
   return only?.length ? STYLES.filter((s) => only.includes(s.id)) : STYLES
 })()
 
+/** the picture sites, in order (the browser builds its card pictures from them) */
+export const PICTURE_SITE_LIST: readonly string[] = PICTURE_SITES
+
 /** A picture of the picture library, from the site its name says (architecture.md). */
-export function pictureUrl(name: string, thumb = false): string {
-  const match = /^img([1-9]\d*)-/.exec(name)
-  const site = PICTURE_SITES[match ? Number(match[1]) : 0] ?? PICTURE_SITES[0]!
-  return `${site}${thumb ? 'thumb/' : ''}${name}`
+export const pictureUrl = (name: string, thumb = false) => pictureAt(PICTURE_SITES, name, thumb)
+
+export { pagePath }
+
+/** the browser's option names and the picker's strings in a language (Browsing the styles) */
+export const browseDefs = (lang: SiteLang) => data.browse[lang]
+export const pickerLabels = (lang: SiteLang) => data.pickerLabels[lang]
+
+/** Home's order (`orderStyles`), per language */
+const orders = new Map<SiteLang, Style[]>()
+export function homeOrder(lang: SiteLang): Style[] {
+  let order = orders.get(lang)
+  if (!order)
+    orders.set(
+      lang,
+      (order = orderStyles(
+        STYLES,
+        FAMILIES.map((f) => f.id),
+        lang,
+      )),
+    )
+  return order
 }
 
-/** A page's path: English at the root, others under their code. */
-export function pagePath(lang: SiteLang, style?: string): string {
-  const prefix = lang === 'en' ? '/' : `/${lang}/`
-  return style ? `${prefix}${style}` : prefix
+/** the static page of Home where a family's first style is */
+export const familyStartPage = (lang: SiteLang, family: string) =>
+  Math.floor(
+    Math.max(
+      0,
+      homeOrder(lang).findIndex((s) => s.family === family),
+    ) / PAGE_SIZE,
+  ) + 1
+
+export { cardColours, cardPicture }
+
+/** the rows of `browse-<lang>.json`, in Home's order */
+export const browseRows = (lang: SiteLang): Row[] => homeOrder(lang).map((st) => rowOf(st, lang))
+
+let prompts: Record<SiteLang, Record<string, string>> | undefined
+/** a style's prompt in a language (Style page, Prompt) */
+export function promptOf(lang: SiteLang, id: string): string {
+  prompts ??= JSON.parse(readFileSync(join(process.cwd(), '.cache', 'prompts.json'), 'utf8'))
+  return prompts![lang][id] ?? ''
 }
+
+export const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]))
 
 export const familyName = (id: string, lang: SiteLang) =>
   FAMILIES.find((f) => f.id === id)?.name[lang] ?? id
