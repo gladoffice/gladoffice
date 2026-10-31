@@ -376,7 +376,7 @@
         </div>
       </div>
 
-      <!-- the size, the host's facets in its order, then Style and Looks -->
+      <!-- the size, the host's facets in its order, then Made with, Style and Looks -->
       <div class="mt-2 flex flex-wrap items-center gap-2">
         <SizeFilter
           options={sizeChoices}
@@ -433,27 +433,6 @@
             </label>
           {/if}
         {/each}
-        {#if stylePicker && hasStyles}
-          <button
-            type="button"
-            onclick={openPicker}
-            aria-haspopup="dialog"
-            class="flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium {style
-              ? 'border-brand-400 text-brand-700'
-              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
-            data-style-filter
-          >
-            {t('Style')}
-            <svg
-              viewBox="0 0 24 24"
-              class="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" /></svg
-            >
-          </button>
-        {/if}
         {#if scopeAuthors.length > 1}
           {#snippet modelGroups()}
             <div class="mb-2 flex gap-1.5">
@@ -481,6 +460,27 @@
             bind:selected={() => authors, (selected) => set({ authors: selected })}
             header={modelGroups}
           />
+        {/if}
+        {#if stylePicker && hasStyles}
+          <button
+            type="button"
+            onclick={openPicker}
+            aria-haspopup="dialog"
+            class="flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium {style
+              ? 'border-brand-400 text-brand-700'
+              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+            data-style-filter
+          >
+            {t('Style')}
+            <svg
+              viewBox="0 0 24 24"
+              class="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" /></svg
+            >
+          </button>
         {/if}
         {#if library.loadLookNames && hasLooks}
           <ChoiceFilter

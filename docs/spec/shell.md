@@ -422,7 +422,8 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
     like its other filters, are never part of the search text, and combine with the
     category, the other filters and the search (AND); each one's counts follow all the
     others. Each is a button opening a popover (a sheet on phones; Escape or a press
-    outside closes it, `FilterPopover.svelte`).
+    outside closes it, `FilterPopover.svelte`). The row reads: size, the host's facets, Made with (Model,
+    below), Style, Looks (owner request, 2026-10-31).
     - **Size:** one choice in three tiers: **All sizes** (the default); by orientation,
       Portrait, Landscape and Square (the width over the height above 1.05, below 0.95, or
       between); then named formats grouped by use and aspect, not exact pixels
