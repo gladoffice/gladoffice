@@ -207,7 +207,14 @@ async function preview(page, id) {
       const out = {}
       for (const [path, data] of map)
         if (typeof data === 'string') out[path] = data
-        else if (path.endsWith('.svg')) out[path] = new TextDecoder().decode(data)
+        else if (path.startsWith('assets/')) {
+          // the page's own files (vectors, pictures embedded in the template) as data URLs
+          let bin = ''
+          for (const byte of data) bin += String.fromCharCode(byte)
+          const ext = path.slice(path.lastIndexOf('.') + 1)
+          const type = ext === 'svg' ? 'svg+xml' : ext === 'jpg' ? 'jpeg' : ext
+          out[path] = `data:image/${type};base64,${btoa(bin)}`
+        }
       return out
     },
     [t, REPO],
@@ -226,11 +233,14 @@ async function preview(page, id) {
         : css
     return `<style>${body.replace(/<\/style/gi, '<\\/style')}</style>`
   })
-  // the page's own vector files (assets/n.svg) become data URLs: only index.html is kept
-  html = html.replace(/(src|href)="(assets\/[^"]+\.svg)"/g, (attr, name, path) => {
-    const svg = files[path]
-    if (svg === undefined) return attr
-    return `${name}="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"`
+  // the page's own files (assets/…) become data URLs: only index.html is kept
+  html = html.replace(/(src|href)="(assets\/[^"]+)"/g, (attr, name, path) => {
+    const file = files[path]
+    if (file === undefined) return attr
+    if (file.startsWith('data:')) return `${name}="${file}"`
+    return path.endsWith('.svg')
+      ? `${name}="data:image/svg+xml;base64,${Buffer.from(file).toString('base64')}"`
+      : attr
   })
   const dir = join(CACHE, 'previews', id)
   rmSync(dir, { recursive: true, force: true })
