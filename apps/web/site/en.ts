@@ -6,7 +6,7 @@ export const en = {
   openApp: 'Open GladOffice',
   navAbout: 'About',
   navPrivacy: 'Privacy',
-  navLicenses: 'Licences & credits',
+  navLicenses: 'Licenses',
   /** the style site (gladoffice.com/styles): a page per visual style */
   navStyles: 'Styles',
   opensInNewTab: 'opens in a new tab',

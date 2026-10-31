@@ -2,7 +2,7 @@
 // Gathers the site data into .cache/site-data.json (docs/spec/styles-site.md). Run with Bun.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { buildPrompts, buildSiteData } from '../src/lib/build-data'
+import { buildPromptBuckets, buildPrompts, buildSiteData } from '../src/lib/build-data'
 import { CACHE } from '../src/lib/paths.mjs'
 
 const data = await buildSiteData()
@@ -11,6 +11,10 @@ writeFileSync(join(CACHE, 'site-data.json'), JSON.stringify(data))
 writeFileSync(
   join(CACHE, 'prompts.json'),
   JSON.stringify(buildPrompts(data.styles.map((s) => s.id))),
+)
+writeFileSync(
+  join(CACHE, 'prompt-buckets.json'),
+  JSON.stringify(buildPromptBuckets(data.styles.map((s) => s.id))),
 )
 console.log(
   `site data: ${data.styles.length} styles, ${Object.keys(data.templates).length} templates, ${Object.keys(data.fonts).length} font families`,

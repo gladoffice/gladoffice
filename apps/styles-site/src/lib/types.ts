@@ -5,6 +5,14 @@ import type { Variant } from './variant'
 /** The site's languages, in menu order (the languages of the style descriptions). */
 export const SITE_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it'] as const
 export type SiteLang = (typeof SITE_LANGS)[number]
+/**
+ * The languages a style's prompt is written in (stylepick's prompt strings), in the site's
+ * order: the prompt's language picker (Style page, Prompt). Others get English with a note.
+ */
+export const PROMPT_LANGS = ['en', 'fr', 'zh', 'es', 'ja', 'ko'] as const
+type PromptLang = (typeof PROMPT_LANGS)[number]
+export const isPromptLang = (lang: string): lang is PromptLang =>
+  (PROMPT_LANGS as readonly string[]).includes(lang)
 
 /** the app's style picker strings the site reuses (packages/artboard/src/i18n) */
 export const PICKER_KEYS = [

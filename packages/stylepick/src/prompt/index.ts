@@ -42,7 +42,13 @@ export const promptPath = (id: string, lang: string) =>
 export function stylePrompt(
   file: Record<string, StylePromptData>,
   id: string,
-  o: { lang: string; purpose: PromptPurpose; kind?: PromptKind; length?: 'short' | 'full' },
+  o: {
+    lang: string
+    purpose: PromptPurpose
+    kind?: PromptKind
+    plan?: boolean
+    length?: 'short' | 'full'
+  },
 ): string {
   const data = file[id]
   if (!data) return ''

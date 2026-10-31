@@ -1043,13 +1043,17 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
 - **`template`**: maintainers and Dot, making at least one template per style. It is the
   fullest version, with a plan per document kind and the picture-prompt pattern.
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
-  notes, and ends with the style's "as a light touch".
+  notes, and ends with the style's "as a light touch". With `plan: true` and a `kind` (the
+  style site's Made for choice, styles-site.md, Prompt; owner decision 2026-10-31) it opens
+  with that kind's line ("Make a website template in the … style.") and gains the kind's page
+  plan under Composition; without `plan` the kind changes nothing, as the app's picker
+  copies it.
 - **`ai`**: the in-app AI. It has no picture prompts.
 
 ```ts
 // @gladoffice/stylepick/prompt
 promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
-stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', length?: 'short' | 'full' }) → string
+stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', plan?: boolean, length?: 'short' | 'full' }) → string
 // bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short]
 ```
 

@@ -122,11 +122,17 @@ describe.skipIf(!full)('the built style site', () => {
     const style = [...data!.styles].sort((a, b) => b.templates.length - a.templates.length)[3]!
     for (const lang of ['en', 'ja', 'pt'] as const) {
       const html = read(pageFile(lang, style.id))
-      const cards = [...html.matchAll(/class="template-use" href="([^"]+)"/g)].map((m) => m[1]!)
+      const uses = [...html.matchAll(/class="template-use" href="([^"]+)"/g)].map((m) => m[1]!)
+      const cards = [...html.matchAll(/class="template-link" href="([^"]+)"/g)].map((m) => m[1]!)
+      expect(uses.length).toBe(style.templates.length)
       expect(cards.length).toBe(style.templates.length)
-      for (const id of style.templates)
-        expect(cards, id).toContain(`/new?template=${encodeURIComponent(id)}&amp;lang=${lang}`)
-      expect(html).toContain(`href="/?lang=${lang}#/templates/`)
+      for (const id of style.templates) {
+        expect(uses, id).toContain(`/new?template=${encodeURIComponent(id)}&amp;lang=${lang}`)
+        expect(cards, id).toContain(`/?lang=${lang}#/templates/${encodeURIComponent(id)}`)
+      }
+      // the card link and Use are siblings, never nested
+      for (const m of html.matchAll(/<a class="template-link"[^>]*>([\s\S]*?)<\/a>/g))
+        expect(m[1]).not.toContain('<a ')
     }
   })
 
@@ -198,7 +204,34 @@ describe.skipIf(!full)('the built style site', () => {
         ).toEqual([`/styles/${lang === 'en' ? '' : `${lang}/`}`])
         // the old header and theme scripts are gone
         expect(html, file).not.toContain('data-theme-toggle')
+        // "/ Styles" after the logo; the style site's own bar is merged into the top bar
+        const header = /<header class="shell-bar">([\s\S]*?)<\/header>/.exec(html)![1]!
+        expect(header, file).toMatch(
+          new RegExp(`<a class="shell-section" href="/styles/${lang === 'en' ? '' : `${lang}/`}"`),
+        )
+        expect(html, file).not.toContain('class="bar"')
+        if (file === pageFile(lang, sample()[0]!.id))
+          expect(header, file).toMatch(/<div class="shell-search"[^>]*>[\s\S]*role="combobox"/)
       }
+  })
+
+  it("the prompt data buckets hold every style's prompt data in the six prompt languages", () => {
+    const langs = ['en', 'fr', 'zh', 'es', 'ja', 'ko']
+    for (const lang of langs) {
+      const seen = new Set<string>()
+      for (let n = 0; n < 64; n++) {
+        const file = `prompt/${lang}/${String(n).padStart(2, '0')}.json`
+        if (!files.includes(file)) continue
+        const bucket = JSON.parse(read(file)) as Record<string, { id: string; palette: unknown }>
+        for (const [id, d] of Object.entries(bucket)) {
+          expect(d.id).toBe(id)
+          expect(d.palette).toBeTruthy()
+          seen.add(id)
+        }
+      }
+      for (const s of data!.styles) expect(seen.has(s.id), `${lang} ${s.id}`).toBe(true)
+    }
+    expect(files.some((f) => f.startsWith('prompt/de/'))).toBe(false)
   })
 
   it('the sitemaps list every page with its alternates, within the sitemap limits', () => {

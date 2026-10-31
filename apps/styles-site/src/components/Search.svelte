@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   // The style search (docs/spec/styles-site.md, Search): an index of names and other names,
-  // fetched once on first focus; the results are links to the style pages.
+  // fetched once on first focus; the results are links to the style pages. In the top bar;
+  // on a phone it is a magnifier until focused (CSS, site.css), and Esc leaves it.
   import { fold, matches, type Entry } from '../lib/search-core'
 
   interface Props {
@@ -48,7 +49,8 @@
       event.preventDefault()
       active = Math.max(active - 1, 0)
     } else if (event.key === 'Escape') {
-      open = false
+      if (open && query.trim()) open = false
+      else (event.currentTarget as HTMLInputElement).blur()
     } else if (event.key === 'Enter') {
       event.preventDefault()
       const hit = results[active]
@@ -58,6 +60,15 @@
 </script>
 
 <label class="search-label" for={id}>{strings.label}</label>
+<svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"
+  ><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path
+    d="M16 16l4.5 4.5"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+  /></svg
+>
 <input
   {id}
   type="search"

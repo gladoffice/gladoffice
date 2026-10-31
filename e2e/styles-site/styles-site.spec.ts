@@ -3,6 +3,7 @@
 // thumbnail sites are other origins: their requests are answered empty here, and any request
 // to an origin that is not ours fails the test.
 import { expect, test, type Page } from '@playwright/test'
+import zhSite from '../../apps/web/site/zh'
 
 const OURS = /^https:\/\/(?:[a-z0-9-]+\.)?gladoffice\.com\//
 
@@ -32,28 +33,75 @@ test('search finds a style and opens its page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/Ukiyo/i)
   // in another language, by its English name
   await page.goto('/styles/fr/bauhaus')
-  await page.getByRole('combobox').fill('woodcut')
+  await page.locator('header.shell-bar').getByRole('combobox').fill('woodcut')
   await expect(page.getByRole('option').first()).toBeVisible()
   expect(foreign).toEqual([])
 })
 
-test('a template card links to the app with the template and the page language', async ({
+test('a template card links to its preview and its Use link opens the template', async ({
   page,
 }) => {
   const foreign = await guard(page)
-  await page.goto('/styles/ja/woodcut')
-  const card = page.locator('.template-use').first()
-  const id = await card.getAttribute('data-template')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/styles/woodcut')
+  const item = page.locator('.template-cards > li').first()
+  const card = item.locator('a.template-link')
+  const use = item.locator('a.template-use')
+  const id = await use.getAttribute('data-template')
   // the app is on the same origin (docs/spec/styles-site.md, Addresses)
-  await expect(card).toHaveAttribute('href', `/new?template=${id}&lang=ja`)
-  await expect(card).toHaveAttribute('target', '_blank')
-  await expect(card).toHaveAttribute('rel', 'noopener noreferrer')
-  await expect(page.locator('.template-preview').first()).toHaveAttribute(
-    'href',
-    /^\/\?lang=ja#\/templates\//,
+  await expect(card).toHaveAttribute('href', `/?lang=en#/templates/${id}`)
+  await expect(card).toHaveAttribute('title', 'Go to template preview')
+  await expect(use).toHaveAttribute('href', `/new?template=${id}&lang=en`)
+  await expect(use).toHaveAttribute('title', 'Use this template')
+  await expect(use).toHaveText('Use')
+  for (const link of [card, use]) {
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(link).toHaveCSS('cursor', 'pointer')
+  }
+  await expect(use).toHaveAccessibleName(/Use the template .+ \(opens in a new tab\)/)
+  // siblings, never nested
+  expect(await item.locator('a a').count()).toBe(0)
+  // the whole card is the preview link: a click on the thumbnail or the category opens it
+  await item.scrollIntoViewIfNeeded()
+  const box = (await item.boundingBox())!
+  const hit = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!)?.closest('a')?.className,
+    [box.x + box.width / 2, box.y + box.height / 3],
   )
-  const count = await page.locator('.template-use').count()
-  expect(count).toBeGreaterThan(10)
+  expect(hit).toBe('template-link')
+  const meta = (await item.locator('.template-category').boundingBox())!
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest('a')?.className,
+      [meta.x + 2, meta.y + meta.height / 2],
+    ),
+  ).toBe('template-link')
+  // and Use is above it
+  const u = (await use.boundingBox())!
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest('a')?.className,
+      [u.x + u.width / 2, u.y + u.height / 2],
+    ),
+  ).toBe('template-use')
+  // Tab reaches the card, then its Use
+  await card.focus()
+  await page.keyboard.press('Tab')
+  await expect(use).toBeFocused()
+  // in another language
+  await page.goto('/styles/ja/woodcut')
+  const ja = page.locator('.template-cards > li').first()
+  const jaId = await ja.locator('a.template-use').getAttribute('data-template')
+  await expect(ja.locator('a.template-link')).toHaveAttribute(
+    'href',
+    `/?lang=ja#/templates/${jaId}`,
+  )
+  await expect(ja.locator('a.template-use')).toHaveAttribute(
+    'href',
+    `/new?template=${jaId}&lang=ja`,
+  )
+  expect(await page.locator('.template-use').count()).toBeGreaterThan(10)
   expect(foreign).toEqual([])
 })
 
@@ -97,6 +145,7 @@ test('pages fit a 320 px wide screen', async ({ page }) => {
   for (const path of [
     '/styles/',
     '/styles/zh/woodcut',
+    '/styles/rubberhose',
     '/styles/bauhaus',
     '/styles/vaporwave',
     '/styles/de/ukiyo-e',
@@ -202,8 +251,8 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   const box = (await page.locator('.frame-bar').boundingBox())!
   const name = (await page.locator('.frame-name').boundingBox())!
   const picker = (await page.locator('[data-preview-lang]').boundingBox())!
-  expect(picker.width).toBeGreaterThanOrEqual(48)
-  expect(name.width).toBeLessThan(picker.width * 2)
+  expect(picker.width).toBeGreaterThanOrEqual(32)
+  expect(name.width).toBeGreaterThan(0)
   for (const control of ['[data-preview-lang]', '[data-preview-scheme]', '.frame-use']) {
     const b = (await page.locator(`.frame-bar ${control}`).boundingBox())!
     expect(b.x + b.width, control).toBeLessThanOrEqual(box.x + box.width)
@@ -330,8 +379,8 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   const all = await total(page)
   await expect(page.locator('.browse-count')).toHaveText(`${all.toLocaleString('en')} styles`)
   await expect(cards(page)).toHaveCount(48)
-  // the header's search gives way to the browser's
-  await expect(page.locator('.bar .search')).toBeHidden()
+  // Home's bar has no search box: the browser's own is the one
+  await expect(page.locator('header.shell-bar .search')).toHaveCount(0)
   await page.locator('.browse .family-tab', { hasText: 'Painting' }).click()
   await expect(page).toHaveURL(/\/\?family=painting$/)
   await expect(page.locator('.browse .family-tab', { hasText: 'Painting' })).toHaveAttribute(
@@ -580,16 +629,19 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/styles/woodcut')
   const text = page.locator('.prompt-text')
-  await expect(text).toContainText('## Palette')
+  await expect(text).toHaveValue(/## Palette/)
+  // the island starts when the prompt comes into view
+  await text.scrollIntoViewIfNeeded()
   const button = page.getByRole('button', { name: 'Copy prompt' })
   await expect(button).toHaveCSS('cursor', 'pointer')
   await button.click()
   await expect(page.locator('[data-prompt-copy]')).toHaveText('Copied')
   const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied).toBe(await text.textContent())
+  expect(copied).toBe(await text.inputValue())
   // in French, the French prompt
   await page.goto('/styles/fr/woodcut')
-  await expect(page.locator('.prompt-text')).toContainText('## Palette')
+  await expect(page.locator('.prompt-text')).toHaveValue(/## Palette/)
+  await page.locator('.prompt').scrollIntoViewIfNeeded()
   await expect(page.locator('[data-prompt-copy]')).toHaveText('Copier l’instruction')
   // similar styles: eight cards to other style pages
   const similar = page.locator('.similar .style-card')
@@ -600,36 +652,104 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   const p = await plain.newPage()
   await p.goto('/styles/woodcut')
   await expect(p.locator('.prompt-text')).toBeVisible()
+  await expect(p.locator('.prompt-text')).toHaveValue(/## Palette/)
   await expect(p.locator('[data-prompt-copy]')).toBeHidden()
+  await expect(p.locator('.prompt-lang')).toBeHidden()
   await plain.close()
 })
 
-test('the home page opens with its hero', async ({ page }) => {
+test('the prompt can be edited, restored, and shown in another language or for a kind', async ({
+  page,
+  context,
+}) => {
+  const foreign = await guard(page)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/styles/rubberhose')
+  const section = page.locator('section.prompt')
+  await section.scrollIntoViewIfNeeded()
+  const text = section.locator('textarea.prompt-text')
+  const original = await text.inputValue()
+  expect(original).toMatch(/^# /)
+  // resizable and editable; Copy copies the edited text
+  expect(await text.evaluate((el) => getComputedStyle(el).resize)).toBe('vertical')
+  const restore = section.getByRole('button', { name: 'Restore original prompt' })
+  await expect(restore).toBeHidden()
+  await text.fill(`${original}\nMy own line.`)
+  await expect(restore).toBeVisible()
+  await expect(restore).toHaveCSS('cursor', 'pointer')
+  await section.getByRole('button', { name: 'Copy prompt' }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    `${original}\nMy own line.`,
+  )
+  await restore.click()
+  await expect(text).toHaveValue(original)
+  await expect(restore).toBeHidden()
+  // another language: the six prompt languages, each in its own name
+  const language = section.getByRole('combobox', { name: 'Language of the prompt' })
+  await expect(language).toHaveValue('en')
+  await expect(language).toHaveCSS('cursor', 'pointer')
+  expect(
+    await language
+      .locator('option')
+      .evaluateAll((list) => list.map((o) => (o as HTMLOptionElement).value)),
+  ).toEqual(['en', 'fr', 'zh', 'es', 'ja', 'ko'])
+  await language.selectOption('ja')
+  await expect(text).toHaveValue(/## /)
+  await expect(text).not.toHaveValue(original)
+  await expect(text).toHaveValue(/[ぁ-んァ-ン一-龯]/)
+  // made for a kind: that kind's opening line and page plan
+  const kind = section.getByRole('combobox', { name: 'Made for' })
+  await expect(kind).toHaveValue('any')
+  await language.selectOption('en')
+  await expect(text).toHaveValue(original)
+  await kind.selectOption('site')
+  await expect(text).toHaveValue(/Make a website template in the .+ style\./)
+  await expect(text).toHaveValue(/The hero as /)
+  await kind.selectOption('deck')
+  await expect(text).toHaveValue(/Plan the slides/)
+  await kind.selectOption('any')
+  await expect(text).toHaveValue(original)
+  // a page language without prompt strings keeps the "answer in" line for English
+  await page.goto('/styles/de/rubberhose')
+  await page.locator('section.prompt').scrollIntoViewIfNeeded()
+  await expect(page.locator('.prompt-lang')).toHaveValue('en')
+  await page.locator('.prompt-kind').selectOption('poster')
+  await expect(page.locator('.prompt-text')).toHaveValue(/Answer in the user's language\.\n$/)
+  await expect(page.locator('.prompt-text')).toHaveValue(/Make a poster template/)
+  expect(foreign).toEqual([])
+})
+
+test('the template, prompt and similar-styles sections come in order with headings of one size', async ({
+  page,
+}) => {
   await guard(page)
+  await page.goto('/styles/rubberhose')
+  const order = await page
+    .locator('main > section')
+    .evaluateAll((list) => list.map((el) => el.className.split(' ')[0]))
+  expect(order.slice(-3)).toEqual(['templates', 'prompt', 'similar'])
+  const sizes = await page
+    .locator('section.templates h2, section.prompt h2, section.similar h2')
+    .evaluateAll((list) => list.map((h) => getComputedStyle(h).fontSize))
+  expect(sizes).toHaveLength(3)
+  expect(new Set(sizes).size).toBe(1)
+})
+
+test('the home page opens with the browser, without a hero', async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/styles/')
-  const hero = page.locator('section.home-top')
-  await expect(hero.getByRole('heading', { level: 1 })).toContainText(/ways to look/)
-  await expect(hero.locator('.home-count')).toHaveText(/^\d{1,2},?\d{3}$/)
-  await expect(hero.locator('.home-intro')).toBeVisible()
-  const pictures = hero.locator('.wall a.wall-pic')
-  expect(await pictures.count()).toBeGreaterThan(6)
-  expect(await pictures.count()).toBeLessThanOrEqual(12)
-  await expect(pictures.first()).toHaveAttribute('href', /^\/styles\/[a-z0-9-]+$/)
-  // above the search box and the filters
-  const heroBottom = (await hero.boundingBox())!.y + (await hero.boundingBox())!.height
-  expect((await page.locator('#browse-q').boundingBox())!.y).toBeGreaterThanOrEqual(heroBottom - 1)
-  // the further pages have a compact heading instead
+  await expect(page.locator('.wall, .home-intro, .home-count')).toHaveCount(0)
+  // one heading for screen readers and search engines, none on screen
+  const h1 = page.getByRole('heading', { level: 1 })
+  await expect(h1).toHaveCount(1)
+  expect((await h1.boundingBox())!.width).toBeLessThanOrEqual(1)
+  // the search box and the filters start right under the top bar
+  const bar = (await page.locator('header.shell-bar').boundingBox())!
+  expect((await page.locator('#browse-q').boundingBox())!.y).toBeLessThan(bar.y + bar.height + 80)
+  // the further pages keep their compact heading
   await page.goto('/styles/page/2')
   await expect(page.locator('section.home-top-page')).toBeVisible()
-  await expect(page.locator('.wall')).toHaveCount(0)
-  // and at phone width it fits
-  await page.setViewportSize({ width: 360, height: 740 })
-  await page.goto('/styles/')
-  await expect(page.locator('.wall')).toBeVisible()
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow).toBeLessThanOrEqual(0)
 })
 
 test("the top bar is the main site's: language menu, theme switch, About in place", async ({
@@ -643,11 +763,11 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
   // the site links, Styles current
   const nav = bar.locator('nav.site-nav')
   await expect(nav.locator('a')).toHaveText([
-    '关于',
-    '隐私',
-    '许可与致谢',
-    '风格',
-    '打开GladOffice',
+    zhSite.navAbout,
+    zhSite.navPrivacy,
+    zhSite.navLicenses,
+    zhSite.navStyles,
+    zhSite.openApp,
   ])
   await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/styles/zh/')
   await expect(nav.locator('a').first()).toHaveAttribute('href', '/zh/about')
@@ -705,4 +825,179 @@ test('on a wide screen the filters sit in a sidebar beside the results', async (
       .poll(async () => (await page.locator('.browse-side').boundingBox())!.y)
       .toBeLessThan(40)
   }
+})
+
+test('the top bar names the style site and holds its search, folding to an icon on a phone', async ({
+  page,
+}) => {
+  const foreign = await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/styles/zh/rubberhose')
+  const bar = page.locator('header.shell-bar')
+  // the logo, then "/ Styles" to the style site's home
+  const section = bar.locator('a.shell-section')
+  await expect(section).toHaveText(zhSite.navStyles)
+  await expect(section).toHaveAttribute('href', '/styles/zh/')
+  const logo = (await bar.locator('a.brand').boundingBox())!
+  const s = (await section.boundingBox())!
+  expect(s.x).toBeGreaterThan(logo.x + logo.width)
+  await expect(bar.locator('.shell-section-slash')).toHaveText('/')
+  // the search box is in the bar, and the old bar is gone
+  const box = bar.getByRole('combobox')
+  await expect(box).toBeVisible()
+  expect((await box.boundingBox())!.width).toBeGreaterThan(160)
+  await expect(page.locator('div.bar')).toHaveCount(0)
+  // the bar stays at the top as the page scrolls
+  await page.mouse.wheel(0, 1500)
+  await expect.poll(async () => (await bar.boundingBox())!.y).toBe(0)
+  // Home: "/ Styles" is the current page; the browser keeps its own search box
+  await page.goto('/styles/')
+  await expect(bar.locator('a.shell-section')).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('#browse-q')).toBeVisible()
+  // a phone: the search is a 32 px field until focused, then it spans the bar
+  for (const width of [375, 320]) {
+    await page.setViewportSize({ width, height: 700 })
+    await page.goto('/styles/rubberhose')
+    const field = bar.getByRole('combobox', { name: 'Search styles' })
+    const folded = (await field.boundingBox())!
+    expect(folded.width, `${width}`).toBeLessThanOrEqual(40)
+    for (const control of [
+      '#language-button',
+      '#theme-button',
+      '#about-button',
+      '.site-navigation-button',
+    ])
+      await expect(bar.locator(control), control).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow, `${width}`).toBeLessThanOrEqual(0)
+    await field.click()
+    await expect.poll(async () => (await field.boundingBox())!.width).toBeGreaterThan(width - 120)
+    await field.fill('woodcut')
+    await expect(page.getByRole('option').first()).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
+    await expect.poll(async () => (await field.boundingBox())!.width).toBeLessThanOrEqual(40)
+  }
+  expect(foreign).toEqual([])
+})
+
+test("a style page's top bar wears the style's colours in both schemes", async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const colour = (selector: string, prop: 'backgroundColor' | 'color') =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el, p) => getComputedStyle(el)[p as 'color'], prop)
+  const variable = (name: string) =>
+    page.evaluate((n) => {
+      const probe = document.createElement('i')
+      probe.style.color = `var(${n})`
+      document.body.append(probe)
+      const c = getComputedStyle(probe).color
+      probe.remove()
+      return c
+    }, name)
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    for (const id of ['rubberhose', 'vaporwave', 'woodcut']) {
+      await page.goto(`/styles/${id}`)
+      expect(await colour('header.shell-bar', 'backgroundColor'), `${id} ${scheme}`).toBe(
+        await variable('--s-surface'),
+      )
+      expect(await colour('header.shell-bar .shell-section', 'color'), `${id} ${scheme}`).toBe(
+        await variable('--s-text'),
+      )
+      expect(await colour('header.shell-bar #about-button', 'color'), `${id} ${scheme}`).toBe(
+        await variable('--s-muted'),
+      )
+    }
+  }
+  // Home keeps the neutral bar
+  await page.goto('/styles/')
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--s-surface'),
+    ),
+  ).toBe('')
+})
+
+test('the preview bar shows icons with their words as tooltips', async ({ page }) => {
+  await guard(page)
+  const { frame } = await livePreview(page, '/styles/art-nouveau')
+  const full = frame.locator('[data-preview-full]')
+  await expect(full).toHaveAttribute('title', 'Full screen')
+  await expect(full).toHaveAccessibleName('Full screen')
+  expect((await full.innerText()).trim()).toBe('')
+  const use = frame.locator('.frame-use')
+  await expect(use).toHaveAttribute('title', 'Use this template')
+  expect((await use.innerText()).trim()).toBe('Use')
+  await expect(use).toHaveAccessibleName(/^Use this template/)
+  // the language picker is the translate icon over a native select of language names
+  const picker = frame.locator('.frame-lang-wrap')
+  await expect(picker.locator('svg')).toBeVisible()
+  const select = picker.locator('select')
+  await expect(select).toHaveAttribute('title', 'Language of the preview')
+  const pick = (await picker.boundingBox())!
+  expect(pick.width).toBeLessThanOrEqual(40)
+  expect(await select.locator('option').first().textContent()).toMatch(/\p{L}{3,}/u)
+})
+
+test('the lightbox zooms with the wheel, pans by dragging and fits again', async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/styles/woodcut')
+  const links = page.locator('.top-pictures a.pic-open')
+  let first = 0
+  while (!(await links.nth(first).isVisible())) first++
+  await links.nth(first).click()
+  const dialog = page.locator('dialog.lightbox')
+  const picture = dialog.locator('.lb-img')
+  await expect(picture).toBeVisible()
+  await expect.poll(() => picture.evaluate((img) => (img as HTMLImageElement).complete)).toBe(true)
+  const scale = () => picture.evaluate((img) => new DOMMatrix(getComputedStyle(img).transform).a)
+  const fit = dialog.getByRole('button', { name: 'Fit to screen' })
+  await expect(fit).toBeHidden()
+  const box = (await picture.boundingBox())!
+  // the wheel zooms around the pointer: the point under it stays put
+  const at = { x: box.x + box.width * 0.25, y: box.y + box.height * 0.25 }
+  const scrolled = await page.evaluate(() => scrollY)
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.wheel(0, -400)
+  await expect.poll(scale).toBeGreaterThan(1.3)
+  const zoomed = (await picture.boundingBox())!
+  const u = (at.x - box.x) / box.width
+  expect(Math.abs(zoomed.x + u * zoomed.width - at.x)).toBeLessThan(4)
+  await expect(fit).toBeVisible()
+  await expect(fit).toHaveCSS('cursor', 'pointer')
+  // the page does not scroll behind it
+  expect(await page.evaluate(() => scrollY)).toBe(scrolled)
+  // dragging pans, and does not close
+  const before = (await picture.boundingBox())!
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.down()
+  await page.mouse.move(at.x + 80, at.y + 40, { steps: 5 })
+  await page.mouse.up()
+  const after = (await picture.boundingBox())!
+  expect(after.x).not.toBe(before.x)
+  await expect(dialog).toBeVisible()
+  // Fit returns to fit size
+  await fit.click()
+  await expect.poll(scale).toBeCloseTo(1, 2)
+  await expect(fit).toBeHidden()
+  // a double-click zooms in, another fits again
+  await picture.dblclick()
+  await expect.poll(scale).toBeGreaterThan(1.5)
+  await picture.dblclick()
+  await expect.poll(scale).toBeCloseTo(1, 2)
+  // stepping on starts at fit size, and the keys still step and close
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.wheel(0, -400)
+  await expect.poll(scale).toBeGreaterThan(1.3)
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(scale).toBeCloseTo(1, 2)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
 })

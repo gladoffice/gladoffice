@@ -656,7 +656,7 @@ test('static top bar navigation works on desktop and folds into a keyboard and t
           await expect(nav).toBeHidden()
           await button.click()
         }
-        await nav.getByRole('link', { name: 'Licences & credits', exact: true }).click()
+        await nav.getByRole('link', { name: 'Licenses', exact: true }).click()
         await expect(page).toHaveURL(/\/licenses$/)
         await expect(page.locator('h1')).toHaveText('Licences & credits')
       }

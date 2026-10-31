@@ -35,8 +35,10 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 dialog in the page language and open it in place on a plain click`.
   The component owns the language disclosure markup too: app choices switch live,
   static choices link to the same page in another language.
-  About, Privacy, Licences & credits, Styles (the style site, `/styles/` in the page
-  language; styles-site.md) and Open GladOffice sit inside the bar, before
+  About, Privacy, Licenses (the short label `navLicenses`, "Licenses" in English, owner
+  decision 2026-10-31; the page keeps its title Licences & credits), Styles (the style
+  site, `/styles/` in the page language; styles-site.md) and Open GladOffice sit inside
+  the bar, before
   the language button, with `aria-current="page"` on the current page. At 1050 px
   and narrower they fold into a native compact disclosure; keyboard, touch, Escape
   and outside dismissal work, including native navigation without JavaScript.

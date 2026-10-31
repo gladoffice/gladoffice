@@ -14,7 +14,7 @@ import { transformWithEsbuild, type Plugin } from 'vite'
 import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
 import { render } from 'svelte/server'
 import { loadShellComponents, type ShellComponents } from './topbar-renderer'
-import type { Component } from 'svelte'
+import { createRawSnippet, type Component } from 'svelte'
 import { topBarLabels, type TopBarProps } from '../src/topbar'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
@@ -362,6 +362,9 @@ interface BarOptions {
   version: string
   links: NavLabels
   languages: TopBarProps['languages']
+  /** the style site's "/ Styles" and search slot (docs/spec/styles-site.md, Top bar) */
+  section?: TopBarProps['section']
+  search?: TopBarProps['search']
 }
 
 /**
@@ -411,6 +414,8 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
         { label: links.openApp, href: home, fileHref: `${root}index.html` },
       ],
       languages: options.languages,
+      section: options.section,
+      search: options.search,
     },
   }).body
 }
@@ -751,15 +756,22 @@ interface SiteChrome {
   /** the language menu and About dialog script, last in the body */
   script: string
   /**
-   * per page language: the top bar, whose language links are `#gladoffice-lang-<code>` for
-   * the page to fill in, the About dialog rendered closed, and the new-tab hint the bar's
-   * GitHub link names
+   * per page language: the top bar of a style page, with the search slot
+   * (`searchSlot`) for the page to fill, and of the style site's home (its section
+   * current, no search), whose language links are `#gladoffice-lang-<code>` for the page
+   * to fill in; the About dialog rendered closed; and the new-tab hint the bar's GitHub
+   * link names
    */
-  bars: Record<string, { topbar: string; about: string; hint: string }>
+  bars: Record<string, { topbar: string; home: string; about: string; hint: string }>
+  /** the markup in a style page's top bar that the page replaces with its search box */
+  searchSlot: string
 }
 
 /** the language-link placeholder of `siteChrome`'s top bars */
 const languagePlaceholder = (code: string) => `#gladoffice-lang-${code}`
+/** where a style page's top bar takes the style site's search island */
+const SEARCH_SLOT = '<span data-bar-search></span>'
+const searchSlot = createRawSnippet(() => ({ render: () => SEARCH_SLOT }))
 
 /**
  * The main site's chrome for the style site (docs/spec/styles-site.md, Top bar): the same
@@ -777,20 +789,25 @@ export async function siteChrome(options: {
   const bars: SiteChrome['bars'] = {}
   for (const lang of options.langs) {
     const links = SITE_DICTIONARIES[lang] ?? options.labels(lang)
-    bars[lang] = {
-      topbar: topbar(components.TopBar, {
+    const bar = (home: boolean) =>
+      topbar(components.TopBar, {
         page: 'styles',
         lang,
         langs: pageLangs,
         version: options.version,
         links,
         languages: options.langs.map((code) => ({ code, href: languagePlaceholder(code) })),
-      }),
+        section: { label: links.navStyles, href: `/${stylesPath(lang)}`, current: home },
+        search: home ? undefined : searchSlot,
+      })
+    bars[lang] = {
+      topbar: bar(false),
+      home: bar(true),
       about: aboutDialog(components.AboutDialog, 'styles', lang, pageLangs, options.version),
       hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
     }
   }
-  return { theme: await themeScript(), script: await pageScript(), bars }
+  return { theme: await themeScript(), script: await pageScript(), bars, searchSlot: SEARCH_SLOT }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */

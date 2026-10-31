@@ -6,7 +6,7 @@ export default {
   openApp: 'Abrir GladOffice',
   navAbout: 'Acerca de',
   navPrivacy: 'Privacidad',
-  navLicenses: 'Licencias y créditos',
+  navLicenses: 'Licencias',
   navStyles: 'Estilos',
   opensInNewTab: 'se abre en una pestaña nueva',
 

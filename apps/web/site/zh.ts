@@ -6,7 +6,7 @@ export default {
   openApp: '打开GladOffice',
   navAbout: '关于',
   navPrivacy: '隐私',
-  navLicenses: '许可与致谢',
+  navLicenses: '许可证',
   navStyles: '风格',
   opensInNewTab: '在新标签页中打开',
 

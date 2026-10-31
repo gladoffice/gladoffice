@@ -39,6 +39,10 @@ export interface TopBarProps {
   effectiveTheme?: 'light' | 'dark'
   staticPage?: boolean
   siteLinks?: SiteLink[]
+  /** the style site's section after the logo, "/ Styles" (docs/spec/shell.md, Top bar) */
+  section?: { label: string; href: string; current?: boolean }
+  /** the style site's search box, after the section */
+  search?: Snippet
   homeHref: string
   homeFileHref?: string
   aiHref?: string
