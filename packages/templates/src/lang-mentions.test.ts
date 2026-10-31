@@ -56,6 +56,9 @@ describe('language mentions in template metadata', () => {
     expect(descriptionEdit(bilingual, 'en')).toEqual({ to: 'A card with a tree.' })
     const zh = { ...t, i18n: { ...t.i18n, zh: { ...t.i18n.zh, description: '以法语呈现。' } } }
     expect(descriptionEdit(zh, 'zh')).toEqual({ to: null })
+    // the Polish poster school is a design style, not a poster in Polish
+    const school = { ...t, i18n: { ...t.i18n, fr: { ...t.i18n.fr, tags: ['affiche polonaise'] } } }
+    expect(tagEdits(school, 'fr', 'en')).toEqual([])
     // a French lesson keeps its language
     const lesson = { ...t, tags: [...t.tags, 'language class'] }
     expect(isLanguageSubject(lesson)).toBe(true)

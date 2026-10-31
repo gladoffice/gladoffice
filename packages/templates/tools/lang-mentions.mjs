@@ -300,6 +300,8 @@ function cleanCompoundTag(tag, ml, langWord) {
     return null
   }
   if (ml === 'fr') {
+    // the Polish poster school (en "polish poster") is a design style, not a poster in Polish
+    if (/^affiches? polonaises?$/i.test(tag)) return null
     // "site en arabe", "présentation en chinois", "portugais du Brésil", "typographie thaïe"
     const en = new RegExp(`^(.+?) (?:en|de langue) (?:${langWord})(?: \\S+)?$`, 'i').exec(tag)
     if (en) return en[1]
