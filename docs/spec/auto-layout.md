@@ -629,6 +629,20 @@ approximation (catalogue reports only).
   placed by `scale` constraints), up to three layers, when the rest then cuts without text
   left in art; on a phone such a picture joins the flow first. Only text on turned pieces
   stays in scaled art.
+- **Set-in pictures** (2026-11-01). A section's ground picture set in from the section's
+  edges (a band of more than a tenth of the section left above or below it, or beside it) is
+  a picture beside, above or below the section's text, not a ground: its design-px insets
+  would leave it no room once the section hugs its text below desktop (0 px at 672 or 390).
+  On the desktop it stays where it was designed; from tablet down it joins the flow at the
+  section's full content width, height `ratio`, before the content (with 24 px below it)
+  when it lies above every text, else after it (24 px above it), and the shapes drawn as
+  layers of it (the same box: a fade, a frame) are hidden there. When a text lies over it, it
+  is a ground after all: from tablet down it drops its insets and covers the section
+  (`setInPicture`, `setInOverride`). Templates converted before the rule get the same
+  override from `bun packages/templates/tools/set-in-pictures.ts --write`, for the pictures
+  it fixes: those that keep less than half of their proportional height at 672 or 390
+  (`packages/templates/src/responsive-pictures.test.ts`), covering only where the picture
+  would have no area at all (a picture that is merely cut short keeps its text off it).
 - Turned cards (a rotated shape holding content) are boxes of their own unturned size; a
   turned host with riders keeps its turned bounds; content reaching past its container
   keeps its width with the overhang as a negative margin; layers of one picture (a picture
@@ -670,4 +684,6 @@ group with fill weights`, `a canvas becomes a scaleContent group`, `the converte
 relayouts to its design boxes`, `columns stack on phone`, `the topbar collapses below
 1024`; keeps backgrounds behind text: `a card drawn behind part of a group stays behind its
 text`, `a scaled bar draws its card behind its labels`, `a page-wide ground stays behind
-every section`, `a mark drawn behind a text stays behind it`.
+every section`, `a mark drawn behind a text stays behind it`; set-in pictures: `a picture
+set in below a section's text joins the flow below desktop`, `a set-in picture under a text
+covers its section below desktop`.

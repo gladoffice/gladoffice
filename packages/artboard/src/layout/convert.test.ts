@@ -91,6 +91,40 @@ describe('convertPage', () => {
     expect(boxes.get('card1000')!.x).toBeGreaterThan(390)
   })
 
+  it("a picture set in below a section's text joins the flow below desktop", () => {
+    const title = text(80, 25, 1280, 60, { role: 'title', fontSize: 48 })
+    const p = pic(0, 230, 1440, 860)
+    const fade = base(0, 230, 1440, 860, { type: 'shape', shape: 'rect', fill: '#00000000' }) as CanvasElement
+    const sec = { id: 'sec', type: 'group', role: 'section', x: 0, y: 0, width: 1440, height: 1090, rotation: 0, opacity: 1, children: [title, p, fade] } as never as CanvasElement
+    const c = convertPage(page([sec], 1090), 1440, measure)
+    const desk = resolveLayout(c.page, 1440, measure).boxes
+    expect(desk.get(p.id)).toMatchObject({ x: 0, y: 230, width: 1440, height: 860 })
+    for (const w of [672, 390]) {
+      const { boxes } = resolveLayout(c.page, w, measure, { designWidth: 1440 })
+      const b = boxes.get(p.id)!
+      const t = boxes.get(title.id)!
+      // below the title, at its proportions
+      expect(b.y).toBeGreaterThanOrEqual(t.y + t.height)
+      expect(b.height).toBeCloseTo((b.width * 860) / 1440, 0)
+      expect(b.width).toBeGreaterThan(w / 2)
+      // its fade, a layer of it, is hidden there
+      expect(boxes.get(fade.id)!.hidden).toBe(true)
+    }
+  })
+
+  it('a set-in picture under a text covers its section below desktop', () => {
+    const p = pic(0, 0, 1440, 800)
+    const over = text(200, 300, 600, 60, { role: 'title', fontSize: 48 })
+    const below = text(200, 900, 600, 30)
+    const sec = { id: 'sec', type: 'group', role: 'section', x: 0, y: 0, width: 1440, height: 1000, rotation: 0, opacity: 1, children: [p, over, below] } as never as CanvasElement
+    const c = convertPage(page([sec], 1000), 1440, measure)
+    const desk = resolveLayout(c.page, 1440, measure).boxes
+    expect(desk.get(p.id)).toMatchObject({ y: 0, width: 1440, height: 800 })
+    const { boxes } = resolveLayout(c.page, 390, measure, { designWidth: 1440 })
+    expect(find(c.page.elements, p.id)!.layout?.absolute).toBe(true)
+    expect(boxes.get(p.id)).toMatchObject({ y: boxes.get('sec')!.y, height: boxes.get('sec')!.height })
+  })
+
   it('running text gets phone leading and display type a phone size', () => {
     const t = text(120, 100, 600, 60, { lineHeight: 1.2 })
     const h = text(120, 300, 900, 140, { role: 'title', fontSize: 116, text: 'Big' })
