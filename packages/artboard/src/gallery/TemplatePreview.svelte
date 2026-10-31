@@ -167,7 +167,8 @@
         {/if}
       </div>
       {#if template && pages.length > 1}
-        <div class="template-preview-pages mt-3 flex gap-2 overflow-x-auto pb-1">
+        <!-- a scroller clips both axes: p-0.5 keeps room for the chosen page's 2px ring -->
+        <div class="template-preview-pages -mx-0.5 mt-2.5 flex gap-2 overflow-x-auto p-0.5 pb-1">
           {#each pages as p, i (p.id)}
             <button
               type="button"
