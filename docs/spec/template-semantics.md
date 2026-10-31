@@ -860,7 +860,7 @@ i18n`.
   is a language keeps them: a language lesson, class, school or tutor, a script's
   letters or calligraphy (language-learning tags, or `LANGUAGE_SUBJECTS` in
   `tools/lang-mentions.mjs`). A nationality adjective that names a culture stays
-  ("Japanese food", "Chinese New Year"); a bare "Japanese" tag stays only when it is
+  ("Japanese food", "Chinese New Year", the poster school "affiche polonaise"); a bare "Japanese" tag stays only when it is
   not the template's own language and its Chinese tags do not name the language
   (the word for the Japanese language). `tools/lang-mentions.mjs` reports what is left and, with `--write`, removes
   what reads well without it; a description that needs rewording goes to a translator.
