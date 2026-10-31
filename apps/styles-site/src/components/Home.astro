@@ -12,6 +12,7 @@ import {
   STYLES,
   browseDefs,
   familyName,
+  absolute,
   familyStartPage,
   homeOrder,
   pickerLabels,
@@ -21,7 +22,8 @@ import {
 } from '../lib/data'
 import { pageOf, runs } from '../lib/browse'
 import { fill, plural, stringsFor } from '../lib/strings'
-import { familyLink, langRoot, listPath, pageCount, site } from '../lib/urls'
+import { collectionJsonLd } from '../lib/seo'
+import { familyLink, langRoot, listPath, pageCount, pagePath, site } from '../lib/urls'
 
 interface Props {
   lang: SiteLang
@@ -48,15 +50,29 @@ const swatch = (st: Style) =>
   `--cl-g:${st.design.light.ground};--cl-t:${st.design.light.text};--cl-a:${st.design.light.accent};` +
   `--cd-g:${st.design.dark.ground};--cd-t:${st.design.dark.text};--cd-a:${st.design.dark.accent}`
 const headingParts = fill(s.homeHeading, { count: '\u0000' }).split('\u0000')
+const title = page > 1 ? `${s.homeTitle} · ${pageLabel} · GladOffice` : `${s.homeTitle} · GladOffice`
+const description = fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
+const jsonLd = collectionJsonLd({
+  name: title,
+  description,
+  url: absolute(listPath(lang, page)),
+  lang,
+  site: absolute('/'),
+  items: items.map((st) => ({ name: st.names[lang], url: absolute(pagePath(lang, st.id)) })),
+})
+const firstStill = wall[0] && still(wall[0])
 const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lang, f.id)]))
 ---
 
 <Page
   lang={lang}
   pathIn={(l) => listPath(l, page)}
-  title={page > 1 ? `${s.homeTitle} · ${pageLabel} · GladOffice` : `${s.homeTitle} · GladOffice`}
-  description={fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')}
+  title={title}
+  description={description}
   bodyClass="home"
+  home
+  image={firstStill && absolute(pictureUrl(firstStill.name))}
+  jsonLd={jsonLd}
   prev={page > 1 ? listPath(lang, page - 1) : undefined}
   next={page < pages ? listPath(lang, page + 1) : undefined}
 >

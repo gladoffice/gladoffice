@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { cardColours, cardPicture, orderStyles, pictureAt, rowOf, type Row } from './browse'
 import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
-import { PAGE_SIZE, pagePath } from './urls'
+import { PAGE_SIZE, pagePath, site } from './urls'
 import {
   SITE_LANGS,
   type Hero,
@@ -25,7 +25,7 @@ const data = JSON.parse(
 ) as SiteData
 
 /** each language's name in its own script */
-export const LANG_NAMES: Record<SiteLang, string> = {
+const LANG_NAMES: Record<SiteLang, string> = {
   en: 'English',
   fr: 'Français',
   zh: '简体中文',
@@ -53,8 +53,10 @@ export function langName(code: string): string {
 const env = (name: string, fallback: string) => process.env[name]?.trim() || fallback
 const slash = (url: string) => (url.endsWith('/') ? url : `${url}/`)
 
-export const STYLES_URL = slash(env('GLADOFFICE_STYLES_URL', 'https://styles.gladoffice.com/'))
-export const APP_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
+/** the main site's origin, which the style site shares (canonical, sitemap and JSON-LD addresses) */
+const SITE_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
+/** a path of this origin as a production address */
+export const absolute = (path: string) => new URL(path, SITE_URL).href
 const PICTURE_SITES = env(
   'GLADOFFICE_IMAGES_URL',
   'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
@@ -65,7 +67,16 @@ const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.co
 /** the preview site (Build and hosting), or none: the site's own `preview/` */
 const PREVIEWS_SITE = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
 /** the thumbnail site, or the site's own folder */
-const THUMBS_URL = slash(env('GLADOFFICE_STYLES_THUMBS_URL', '/thumb/'))
+const THUMBS_URL = slash(env('GLADOFFICE_STYLES_THUMBS_URL', site('thumb/')))
+
+/** the main site's top bar, About dialog and scripts per language (scripts/chrome.ts) */
+export const CHROME = JSON.parse(
+  readFileSync(join(process.cwd(), '.cache', 'chrome.json'), 'utf8'),
+) as {
+  theme: string
+  script: string
+  bars: Record<string, { topbar: string; about: string; hint: string }>
+}
 
 export const STYLES = data.styles
 export const FAMILIES = data.families
@@ -141,11 +152,11 @@ export const FONT_FAMILIES = Object.keys(data.fonts)
 export const fontFaceCss = (family: string) =>
   (data.fonts[family]?.css ?? '').replaceAll('{FONTS}', FONTS_URL)
 
-/** The app's links for a template, in the page's language (shell.md, Deep links). */
+/** The app's links for a template, in the page's language (shell.md, Deep links): same origin. */
 export const useLink = (id: string, lang: SiteLang) =>
-  `${APP_URL}new?template=${encodeURIComponent(id)}&lang=${lang}`
+  `/new?template=${encodeURIComponent(id)}&lang=${lang}`
 export const previewLink = (id: string, lang: SiteLang) =>
-  `${APP_URL}?lang=${lang}#/templates/${encodeURIComponent(id)}`
+  `/?lang=${lang}#/templates/${encodeURIComponent(id)}`
 export const thumbUrl = (id: string) => `${THUMBS_URL}${id}.webp`
 
 /** the languages the render script made a site hero's preview in, its own first */

@@ -22,6 +22,8 @@ import {
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
   siteLimitErrors,
+  styleSiteHeaderErrors,
+  withStyleSite,
   templateDataErrors,
   templateDataSizes,
   musicLibraryErrors,
@@ -503,4 +505,35 @@ test('the sizes of All are the sums of its categories', () => {
     search: { brotli: 400, gzip: 600 },
   })
   assert.deepEqual(sizes.shards, { count: 1, brotli: 50, largest: 50 })
+})
+
+test("the style site counts toward the main site's files", () => {
+  const files = (prefix, count) =>
+    Array.from({ length: count }, (_, i) => ({ path: `${prefix}f${i}`, size: 1 }))
+  const main = files('assets/', 1_600)
+  const styles = [...files('styles/', 11_500), ...files('sitemap-styles-', 10)]
+  // merged into dist/styles/ (a deploy), or still in dist-styles/ (a local build): the same
+  assert.deepEqual(siteLimitErrors(withStyleSite([...main, ...styles], []), []), [])
+  assert.equal(withStyleSite(main, styles).length, 13_110)
+  assert.equal(withStyleSite([...main, ...styles], styles).length, 13_110)
+  assert.match(
+    siteLimitErrors(withStyleSite(main, [...styles, ...files('styles/x', 6_891)]), []).join(),
+    /^dist has 20,001 files/,
+  )
+  // the style site's own header file is not deployed as a file of its own
+  assert.equal(withStyleSite(main, [{ path: '_headers', size: 1 }]).length, 1_600)
+})
+
+test('the style site keeps the app policy and brings its own under /styles/', () => {
+  const app =
+    "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
+  assert.deepEqual(styleSiteHeaderErrors(app, false), [])
+  assert.match(styleSiteHeaderErrors(app, true).join(), /\/styles\/\*/)
+  const merged = `${app}/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  Content-Security-Policy: default-src 'self'; frame-src 'self'\n`
+  assert.deepEqual(styleSiteHeaderErrors(merged, true), [])
+  // never by weakening the app's own rule
+  assert.match(
+    styleSiteHeaderErrors(merged.replace('require-corp', 'unsafe-none'), true).join(),
+    /app/,
+  )
 })

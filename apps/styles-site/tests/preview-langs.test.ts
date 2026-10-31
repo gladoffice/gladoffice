@@ -164,29 +164,29 @@ it("an old preview cache moves to the original's language folder", () => {
 it('the previews go to their own site when it is set, else under preview/', () => {
   const repo = '/repo'
   expect(previewOutFile(repo, undefined, 'zh-TW', 'website-x')).toBe(
-    join(repo, 'dist-styles', 'preview', 'zh-TW', 'website-x.html'),
+    join(repo, 'dist-styles', 'styles', 'preview', 'zh-TW', 'website-x.html'),
   )
   expect(previewOutFile(repo, 'https://preview0.gladoffice.com/', 'ja', 'website-x')).toBe(
     join(repo, 'dist-styles-preview', 'ja', 'website-x.html'),
   )
-  expect(previewSrc(undefined, 'fr', 'website-x')).toBe('/preview/fr/website-x.html')
+  expect(previewSrc(undefined, 'fr', 'website-x')).toBe('/styles/preview/fr/website-x.html')
   expect(previewSrc('https://preview0.gladoffice.com', 'fr', 'website-x')).toBe(
     'https://preview0.gladoffice.com/fr/website-x.html',
   )
 })
 
-it("the preview site's policy lets only the style site frame it", () => {
+it("the preview site's policy lets only the main site frame it", () => {
   const csp = previewCsp({
     pictureOrigins: ['https://img0.gladoffice.com', 'https://img1.gladoffice.com'],
     fontOrigins: ['https://font0.gladoffice.com'],
-    ancestors: ['https://styles.gladoffice.com'],
+    ancestors: ['https://gladoffice.com'],
   })
   expect(csp).toContain("default-src 'none'")
   expect(csp).toContain(
     "img-src 'self' data: blob: https://img0.gladoffice.com https://img1.gladoffice.com",
   )
   expect(csp).toContain("font-src 'self' data: https://font0.gladoffice.com")
-  expect(csp).toMatch(/frame-ancestors https:\/\/styles\.gladoffice\.com$/)
+  expect(csp).toMatch(/frame-ancestors https:\/\/gladoffice\.com$/)
   expect(previewCsp({ pictureOrigins: [], fontOrigins: [], ancestors: [] })).toMatch(
     /frame-ancestors 'self'$/,
   )

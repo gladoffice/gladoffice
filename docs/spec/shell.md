@@ -30,7 +30,8 @@ In right-to-left languages the order mirrors.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and place their four site links before the language
+Static pages omit AI settings and place their five site links (About, Privacy, Licences,
+Styles, Open GladOffice) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
@@ -403,6 +404,28 @@ host selection and omit single-page information`
 the author last and show one page description`
     (`packages/artboard/src/gallery/facets.test.ts`), `template captions stay tight
 on Home and in the library in LTR and RTL` (`e2e/web/template-card-caption.spec.ts`).
+  - **Card shapes** (owner decision, 2026-10-31). A card's preview box follows the
+    template's shape: on Home's strip, at the row's height, the width is the template's
+    width ÷ height kept within 0.6–2.2; in the gallery the box is the template's own
+    shape (at most 340px tall). Two categories have a fixed shape in both places,
+    decided by category: a **Mobile app** card is 9:16 (in the gallery at most 340px
+    tall, so its width shrinks and the card centres in its column rather than losing
+    the shape), and a **Website** card is 16:10. Every live render is fitted to the
+    box's width and shows the top of the first page: a phone screen is cropped at the
+    bottom, never squashed. On a device with a fine pointer and hover, a Website card's
+    render scrolls slowly down through the whole first page (its full height, not just
+    the first screen) while the pointer is over it, at about 600px of page per second
+    and at most 8 seconds, and goes back to the top when the pointer leaves. The
+    scroll is a CSS transform transition (no script per frame); the full-height render
+    is drawn on the card's first hover only, not for every card up front. With
+    `prefers-reduced-motion: reduce` the card stays still. The editor's Templates
+    panel tiles (`TemplateTile`) are not these cards and keep their own shapes.
+    Acceptance: `mobile app cards are 9:16 on Home and in the gallery`, `website cards
+stay 16:10 and scroll through the page on hover`
+    (`packages/artboard/src/gallery/TemplateCard.test.ts`); end to end (Chromium,
+    `e2e/web/template-card-shapes.spec.ts`): `mobile app cards are 9:16 on Home and in
+the gallery`, `website cards stay 16:10 and scroll through the page on hover`,
+    `reduced motion keeps website cards still`.
   - Home and shell navigation links use inline SVG arrows with the other icons' round
     strokes, hidden from screen readers and mirrored in RTL; no text arrow is appended
     to their labels (owner, 2026-10-26). Acceptance: `Home See all uses a decorative SVG

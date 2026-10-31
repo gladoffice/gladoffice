@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+// Merging the style site into the main site's build (docs/spec/styles-site.md, Deploying with
+// the main site).
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { addStyleSite, mergeHeaders } from '../add-styles-site.mjs'
+import { styleSiteHeaderErrors } from '../check-web-build.mjs'
+
+const APP =
+  "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
+const STYLES =
+  "# The style site (docs/spec/styles-site.md, Header rules): x\n/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  Content-Security-Policy: default-src 'self'\n"
+
+test("the header rules keep the app's policy and give /styles/ its own, once", () => {
+  const merged = mergeHeaders(APP, STYLES)
+  assert.ok(merged.startsWith(APP))
+  assert.deepEqual(styleSiteHeaderErrors(merged, true), [])
+  // merging again replaces the style site's rules instead of adding them twice
+  assert.equal(mergeHeaders(merged, STYLES), merged)
+})
+
+test('the style site is copied into dist with its sitemaps in the index', () => {
+  const root = mkdtempSync(join(tmpdir(), 'add-styles-'))
+  try {
+    const dist = join(root, 'dist')
+    const styles = join(root, 'dist-styles')
+    mkdirSync(join(dist, 'styles'), { recursive: true })
+    writeFileSync(join(dist, 'styles', 'stale.html'), 'old')
+    writeFileSync(join(dist, 'index.html'), 'app')
+    writeFileSync(join(dist, '_headers'), APP)
+    writeFileSync(join(dist, 'sitemap-app.xml'), '<urlset/>')
+    mkdirSync(join(styles, 'styles', 'zh'), { recursive: true })
+    writeFileSync(join(styles, 'styles', 'zh', 'woodcut.html'), 'page')
+    writeFileSync(join(styles, 'sitemap-styles-en.xml'), '<urlset/>')
+    writeFileSync(join(styles, 'sitemap-styles-zh.xml'), '<urlset/>')
+    writeFileSync(join(styles, '_headers'), STYLES)
+    addStyleSite({ dist, styles, siteUrl: 'https://gladoffice.com/' })
+    assert.equal(readFileSync(join(dist, 'styles', 'zh', 'woodcut.html'), 'utf8'), 'page')
+    assert.equal(existsSync(join(dist, 'styles', 'stale.html')), false)
+    assert.equal(existsSync(join(dist, 'styles', '_headers')), false)
+    assert.deepEqual(styleSiteHeaderErrors(readFileSync(join(dist, '_headers'), 'utf8'), true), [])
+    const index = readFileSync(join(dist, 'sitemap.xml'), 'utf8')
+    assert.deepEqual(
+      [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
+      [
+        'https://gladoffice.com/sitemap-app.xml',
+        'https://gladoffice.com/sitemap-styles-en.xml',
+        'https://gladoffice.com/sitemap-styles-zh.xml',
+      ],
+    )
+    // a build for local review (pictures and fonts linked from the repository) is refused
+    mkdirSync(join(styles, 'styles', '_img'))
+    assert.throws(() => addStyleSite({ dist, styles, siteUrl: 'https://gladoffice.com/' }), /local/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -331,7 +331,10 @@ offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-ori
   site's, the picture sites' and the font site's (Templates, Pictures site and Fonts
   site, below). A new worker keeps the previous release's caches, and a
   window still on that release gets its hashed `assets/` and `pdfjs/` files from them,
-  offline too; nothing is stored for another release (`apps/web/config/service-worker.ts`;
+  offline too; nothing is stored for another release. It never precaches, stores or
+  answers anything under `/styles/`, the style site deployed beside the app (styles-site.md):
+  those pages always come from the network (`leaves the style site to the network`)
+  (`apps/web/config/service-worker.ts`;
   `apps/web/tests/service-worker-cache.test.ts`: `serves an older window its release's
 lazy chunks from the kept cache`, `never stores a chunk of another release, and leaves
 documents and queries alone`). "Update ready · Reload" is offered only when a newer worker
@@ -456,14 +459,20 @@ own sites`).
 - **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
   fonts make no request. One catalogue, loader and picker serve every editor
   ([fonts.md](fonts.md)). A family is loaded when it is first used.
-- **Style site** (owner decisions, 2026-10-28). `https://styles.gladoffice.com/`, a separate
-  Cloudflare Pages project built by `bun run build:styles-site` into `dist-styles/` (template
-  thumbnails into `dist-styles-thumb/` for `thumb0.gladoffice.com` when
-  `GLADOFFICE_STYLES_THUMBS_URL` is set, the live website previews in each of their
-  languages into `dist-styles-preview/` for `preview0.gladoffice.com` when
-  `GLADOFFICE_STYLES_PREVIEWS_URL` is set; owner decision, 2026-10-31): a static page for every style in ten languages, its
-  pictures from the picture sites and its fonts from the font site, linking into the app with
-  deep links (shell.md, Deep links). [styles-site.md](styles-site.md).
+- **Style site** (owner decisions, 2026-10-28; moved 2026-10-31). `https://gladoffice.com/styles/`,
+  deployed with the main site in its Cloudflare Pages project: `bun run build:styles-site`
+  builds it into `dist-styles/styles/` (template thumbnails into `dist-styles-thumb/` for
+  `thumb0.gladoffice.com` when `GLADOFFICE_STYLES_THUMBS_URL` is set, the live website
+  previews in each of their languages into `dist-styles-preview/` for
+  `preview0.gladoffice.com` when `GLADOFFICE_STYLES_PREVIEWS_URL` is set), and
+  `node tools/add-styles-site.mjs` merges it into `dist/` after `build:web` (`bun run
+build:site` runs all three): `dist/styles/`, its `/styles/*` header rules appended to
+  `dist/_headers`, its sitemaps added to the sitemap index. The style pages count toward the
+  main project's 20,000 files (`check-web-build`: `the style site counts toward the main
+site's files`), and the app's service worker leaves `/styles/` alone. A static page for
+  every style in ten languages, wearing the main site's top bar, its pictures from the
+  picture sites and its fonts from the font site, linking into the app with same-origin deep
+  links (shell.md, Deep links). [styles-site.md](styles-site.md).
 - **Fonts site** (decided 2026-10-15). The GladOffice fonts are about 12,400 files
   (unicode-range WOFF2 slices, a `faces.json` and a license per family, and
   `manifest.json`), too many to share a Cloudflare Pages project with the app, so the
@@ -787,9 +796,16 @@ the picture site`, `a picture's name gives its picture site`).
     languages, from `LANGS`), `featureList` and the social image. A `<script
 type="application/ld+json">` is data the browser never runs, so the CSP's `script-src`
     is untouched.
-  - **`sitemap.xml`**, generated at build time: the app and every About and Privacy page
-    of every page language, each page with its `hreflang` alternates and `x-default`.
-    `robots.txt` names it.
+  - **`sitemap.xml`**, generated at build time, is a sitemap index (owner decision,
+    2026-10-31): `sitemap-app.xml`, the app and every About, Privacy, Licences & credits
+    and connector page of every page language, each page with its `hreflang` alternates
+    and `x-default`; and, once the style site is merged (`tools/add-styles-site.mjs`
+    rewrites the index from the sitemaps present), one `sitemap-styles-<lang>.xml` per
+    style-site language (styles-site.md, Search engines). Every file stays under 50,000
+    URLs and 50 MB. `robots.txt` names only the index.
+  - **`llms.txt`** also has a Styles section: the style site's home in each of its
+    languages and what a style page offers (colours, fonts, sample pictures, a live
+    website, the prompt for an AI and the templates made in the style).
   - **Head tags** (owner decision 2026-10-31), made by one helper, `headTags()`
     (`apps/web/config/site-pages.ts`), for the app page and every static page, never
     written per page by hand. Each page gets: `<meta name="description">`; `<link
@@ -820,7 +836,8 @@ indexed`, `the social image is 1200 x 630 and absolute from the site URL`.
     (it needs a security review first).
   - Acceptance (`apps/web/tests/site-meta.test.ts`): `the home page JSON-LD parses and
 describes the app`, `the JSON-LD names no site but schema.org and our own`, `the
-sitemap lists the app and every About and Privacy page with its alternates`,
+sitemap lists the app and every About and Privacy page with its alternates`, `the
+sitemap index lists the app's sitemap and the style sitemaps present`,
     `robots.txt names the sitemap`, `serves llms.txt, agents.md and the schema with their
 types`, `llms.txt has a title, a summary and links only to pages the site has`, `the
 published schema files are the schema, each with its own address`, `the schema accepts

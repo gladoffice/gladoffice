@@ -17,7 +17,8 @@
     "import": "bun scripts/import.ts",
     "classical": "bun scripts/classical.ts",
     "reorchestrate": "bun scripts/reorchestrate.ts",
-    "translations": "bun scripts/translations.ts"
+    "translations": "bun scripts/translations.ts",
+    "composers": "bun scripts/composers.ts"
   },
   "dependencies": {
     "@gladoffice/i18n": "*",

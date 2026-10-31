@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { LibraryCatalog, LibraryNames, LibraryPiece } from './catalog'
+import { composerName, type ComposerNames } from './composers'
 
 export const LIBRARY_SORTS = ['default', 'popularity', 'name', 'author', 'length', 'tempo'] as const
 export type LibrarySort = (typeof LIBRARY_SORTS)[number]
@@ -11,6 +12,7 @@ export function sortPieces(
   sort: LibrarySort,
   lang: string,
   names?: LibraryNames['pieces'] | null,
+  composers?: ComposerNames | null,
 ): LibraryPiece[] {
   if (sort === 'default') return pieces
   const order = new Map(catalog.pieces.map((piece, i) => [piece.id, i]))
@@ -21,8 +23,17 @@ export function sortPieces(
         return (b.popularity ?? 0) - (a.popularity ?? 0)
       case 'name':
         return collator.compare(names?.[a.id]?.[0] ?? a.name, names?.[b.id]?.[0] ?? b.name)
-      case 'author':
-        return collator.compare(catalog.authors[a.author]!, catalog.authors[b.author]!)
+      case 'author': {
+        // the shown short composer name, ties by the full one; a model name as written
+        const first = catalog.authors[a.author]!
+        const second = catalog.authors[b.author]!
+        return (
+          collator.compare(
+            composerName(first, composers, { short: true }),
+            composerName(second, composers, { short: true }),
+          ) || collator.compare(composerName(first, composers), composerName(second, composers))
+        )
+      }
       case 'length':
         return a.seconds - b.seconds
       case 'tempo':

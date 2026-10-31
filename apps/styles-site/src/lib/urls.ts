@@ -2,8 +2,8 @@
 // Every path of the style site (docs/spec/styles-site.md, URLs, Browsing the styles): pure,
 // shared by the pages and the browser island. The site moves under a prefix by `SITE_BASE`.
 
-/** where the site lives on its origin: '/' today, '/styles/' once it moves */
-export const SITE_BASE = '/'
+/** where the site lives on its origin, beside the app (docs/spec/styles-site.md, URLs) */
+export const SITE_BASE = '/styles/'
 
 /** styles to a page of Home */
 export const PAGE_SIZE = 48

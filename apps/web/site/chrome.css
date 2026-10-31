@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The chrome the static pages share with the style site (docs/spec/styles-site.md, Top
+   bar): after the tokens, the top bar and the dialog, before each site's own page styles. */
+:root {
+  --site-link: var(--brand-wordmark);
+  /* the shell's accent, which the About dialog's links take, is the wordmark's blue */
+  --accent: var(--brand-wordmark);
+}
+.site-external-icon {
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-start: 0.2em;
+}
+.site-link-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.shell-bar :is(a, summary, button):focus-visible,
+.shell-dialog :is(a, button):focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.shell-bar a,
+.shell-bar summary,
+.shell-bar button,
+.shell-dialog a,
+.shell-dialog button {
+  cursor: pointer;
+}
+[hidden] {
+  display: none;
+}
+/* The app's About dialog (src/dialog.css) over a page's own text rules. */
+.shell-dialog {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-weight: 400;
+  line-height: normal;
+  text-align: start;
+}
+.shell-dialog h2 {
+  margin: 0;
+  font-family: inherit;
+  font-weight: 650;
+  letter-spacing: -0.1px;
+  line-height: normal;
+  text-wrap: wrap;
+}
+.about-links li + li {
+  margin-top: 0;
+}

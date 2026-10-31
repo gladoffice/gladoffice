@@ -174,6 +174,23 @@ describe('service worker across a release', () => {
     expect(await next.get('new/doc')).toBeUndefined()
   })
 
+  it('leaves the style site to the network', async () => {
+    // even a style-site file the build listed (it never should) is not answered
+    const next = worker('v2', ['styles/index.html', 'styles/_astro/site.css'], new Map())
+    await next.install()
+    for (const path of [
+      'styles/',
+      'styles/index.html',
+      'styles/zh/woodcut',
+      'styles/_astro/site.css',
+      'styles/?era=1920s',
+    ]) {
+      expect(await next.navigate(path), path).toBeUndefined()
+      expect(await next.respond(path), path).toBeUndefined()
+    }
+    expect(next.network).not.toHaveBeenCalled()
+  })
+
   it("serves the shell for the app's address with a query, offline too", async () => {
     const next = worker('v2', [], new Map())
     await next.install()

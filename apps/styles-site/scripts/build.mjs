@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Builds styles.gladoffice.com (docs/spec/styles-site.md, Build and hosting):
+ * Builds the style site, gladoffice.com/styles (docs/spec/styles-site.md, Build and hosting):
  *   1. renders what is missing or stale (scripts/render.mjs; `--no-render` skips it),
- *   2. gathers the site data (scripts/data.ts, under Bun),
- *   3. `astro build` into dist-styles/,
+ *   2. gathers the site data and the main site's top bar (scripts/data.ts, under Bun),
+ *   3. `astro build` into dist-styles/styles/ and the sitemaps into dist-styles/,
  *   4. adds the live previews in each of their languages (with the preview bar's scheme
  *      listener; into dist-styles-preview/ when GLADOFFICE_STYLES_PREVIEWS_URL is set), the
  *      fallback heroes and the template thumbnails (into dist-styles-thumb/ when
  *      GLADOFFICE_STYLES_THUMBS_URL is set), and the _headers files.
- * `--local-assets` (local review and tests only, never a deploy): the pictures and fonts come
- * from the repository through links in dist-styles/_img and _font, on the site's own origin.
+ * dist-styles/ is laid out like the main site's dist/, into which tools/add-styles-site.mjs
+ * merges it for a deploy. `--local-assets` (local review and tests only, never a deploy): the
+ * pictures and fonts come from the repository through links in dist-styles/styles/_img and
+ * _font, on the site's own origin.
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -41,10 +43,12 @@ import {
 
 const args = process.argv.slice(2)
 if (args.includes('--local-assets')) {
-  process.env.GLADOFFICE_IMAGES_URL = '/_img/'
-  process.env.GLADOFFICE_FONTS_URL = '/_font/'
+  process.env.GLADOFFICE_IMAGES_URL = '/styles/_img/'
+  process.env.GLADOFFICE_FONTS_URL = '/styles/_font/'
 }
-const OUT = join(REPO, 'dist-styles')
+/** laid out like the main site's dist/: the pages in styles/, the sitemaps and _headers */
+const ROOT = join(REPO, 'dist-styles')
+const OUT = join(ROOT, 'styles')
 const THUMB_OUT = join(REPO, 'dist-styles-thumb')
 const PREVIEW_OUT = join(REPO, PREVIEW_SITE_DIR)
 const env = (name, fallback) => process.env[name]?.trim() || fallback
@@ -58,7 +62,8 @@ const PICTURE_SITES = env(
 const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
 const THUMBS_SITE = process.env.GLADOFFICE_STYLES_THUMBS_URL?.trim()
 const PREVIEWS_SITE = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
-const STYLES_URL = slash(env('GLADOFFICE_STYLES_URL', 'https://styles.gladoffice.com/'))
+/** the main site, which the style site is part of */
+const SITE_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
 /** placeholders the render script leaves in the previews (scripts/render.mjs) */
 const PICTURE_TOKEN = 'https://gladoffice-picture.invalid/'
 const FONT_TOKEN = 'https://gladoffice-font.invalid/'
@@ -80,8 +85,9 @@ if (!args.includes('--no-render')) run(process.execPath, [join(SITE_ROOT, 'scrip
     writeFileSync(manifestPath, JSON.stringify(manifest))
 }
 run('bun', [join(SITE_ROOT, 'scripts', 'data.ts')], { cwd: SITE_ROOT })
-rmSync(OUT, { recursive: true, force: true })
+rmSync(ROOT, { recursive: true, force: true })
 run('npx', ['astro', 'build', '--silent'], { cwd: SITE_ROOT, env: childEnv })
+run('bun', [join(SITE_ROOT, 'scripts', 'sitemaps.ts')], { cwd: SITE_ROOT })
 
 const data = JSON.parse(readFileSync(join(CACHE, 'site-data.json'), 'utf8'))
 const only = process.env.GLADOFFICE_STYLES_ONLY?.split(',').map((s) => s.trim())
@@ -182,7 +188,10 @@ const hashes = new Set()
 for (const file of htmlFiles) {
   if (!file.endsWith('.html') || relative(OUT, file).startsWith('preview/')) continue
   const html = readFileSync(file, 'utf8')
-  for (const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g))
+  // inline scripts but data (JSON-LD), which the browser never runs
+  for (const match of html.matchAll(
+    /<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>([\s\S]*?)<\/script>/g,
+  ))
     if (match[1]) hashes.add(`'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`)
 }
 const origins = (urls) => [
@@ -213,28 +222,38 @@ if (PREVIEWS_SITE)
       previewCsp({
         pictureOrigins,
         fontOrigins: fontOrigin,
-        ancestors: origins([STYLES_URL]),
+        ancestors: origins([SITE_URL]),
       }),
     ),
   )
+// The style site's header rules, which tools/add-styles-site.mjs appends to the main site's
+// (docs/spec/styles-site.md, Header rules): all under /styles/, detaching the app's policy and
+// its require-corp (the preview site's frames send no CORP headers); the app's other headers
+// apply to the style pages as they are.
 writeFileSync(
-  join(OUT, '_headers'),
+  join(ROOT, '_headers'),
   [
-    '/*',
-    `  Content-Security-Policy: ${csp}`,
-    '  X-Content-Type-Options: nosniff',
-    '  Referrer-Policy: strict-origin-when-cross-origin',
-    '/_astro/*',
-    '  Cache-Control: public, max-age=31536000, immutable',
-    '/preview/*',
+    '# The style site (docs/spec/styles-site.md, Header rules): apps/styles-site/scripts/build.mjs',
+    '/styles/*',
     '  ! Content-Security-Policy',
-    `  Content-Security-Policy: ${localPreviewCsp}`,
+    '  ! Cross-Origin-Embedder-Policy',
+    `  Content-Security-Policy: ${csp}`,
+    '/styles/_astro/*',
+    '  ! Cache-Control',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    ...(PREVIEWS_SITE
+      ? []
+      : [
+          '/styles/preview/*',
+          '  ! Content-Security-Policy',
+          `  Content-Security-Policy: ${localPreviewCsp}`,
+        ]),
     // the local picture and font folders answer CORS as the picture and font sites do
     ...(args.includes('--local-assets')
       ? [
-          '/_img/*',
+          '/styles/_img/*',
           '  Access-Control-Allow-Origin: *',
-          '/_font/*',
+          '/styles/_font/*',
           '  Access-Control-Allow-Origin: *',
         ]
       : []),
@@ -255,13 +274,13 @@ const count = (dir) => {
 }
 const mb = (n) => `${(n / 1048576).toFixed(1)} MB`
 const sites = [
-  [OUT, 'set GLADOFFICE_STYLES_THUMBS_URL and GLADOFFICE_STYLES_PREVIEWS_URL'],
+  [ROOT, 'set GLADOFFICE_STYLES_THUMBS_URL and GLADOFFICE_STYLES_PREVIEWS_URL'],
   [THUMB_OUT, 'start thumb1'],
   [PREVIEW_OUT, 'start preview1'],
 ]
 const counts = sites.map(([dir]) => count(dir))
 console.log(
-  `${relative(REPO, OUT)}: ${counts[0]} files; ${previews} previews (${mb(previewBytes)}) in ` +
+  `${relative(REPO, ROOT)}: ${counts[0]} files (counted with the main site's, check-web-build); ${previews} previews (${mb(previewBytes)}) in ` +
     `${PREVIEWS_SITE ? relative(REPO, PREVIEW_OUT) : `${relative(REPO, OUT)}/preview`}, ` +
     `heroes ${mb(heroBytes)}; ${thumbs} thumbnails (${mb(thumbBytes)}) in ${relative(REPO, thumbDir)}` +
     (THUMBS_SITE ? `; ${relative(REPO, THUMB_OUT)}: ${counts[1]} files` : '') +

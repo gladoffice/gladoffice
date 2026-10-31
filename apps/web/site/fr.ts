@@ -7,6 +7,7 @@ export default {
   navAbout: 'À propos',
   navPrivacy: 'Confidentialité',
   navLicenses: 'Licences et crédits',
+  navStyles: 'Styles',
   opensInNewTab: 's’ouvre dans un nouvel onglet',
 
   // Not found (404.html)

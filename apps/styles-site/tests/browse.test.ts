@@ -188,7 +188,7 @@ describe('the address', () => {
     }
     const url = browseUrl('zh', state)
     expect(url).toBe(
-      '/zh/?q=ink+wash&family=painting&sub=ink&era=1920s&region=030&use=culture-arts&complexity=3&mood=luminance:-1,boldness:2&page=2',
+      '/styles/zh/?q=ink+wash&family=painting&sub=ink&era=1920s&region=030&use=culture-arts&complexity=3&mood=luminance:-1,boldness:2&page=2',
     )
     const [path, search] = url.split('?')
     expect(readBrowse(path!, `?${search}`)).toEqual({
@@ -196,30 +196,45 @@ describe('the address', () => {
       mood: { luminance: -1, boldness: 2 },
     })
     // unfiltered: the static pages
-    expect(browseUrl('en', { page: 1 })).toBe('/')
-    expect(browseUrl('en', { page: 3 })).toBe('/page/3')
-    expect(browseUrl('fr', { page: 3 })).toBe('/fr/page/3')
-    expect(readBrowse('/fr/page/3', '')).toEqual({ page: 3 })
+    expect(browseUrl('en', { page: 1 })).toBe('/styles/')
+    expect(browseUrl('en', { page: 3 })).toBe('/styles/page/3')
+    expect(browseUrl('fr', { page: 3 })).toBe('/styles/fr/page/3')
+    expect(readBrowse('/styles/fr/page/3', '')).toEqual({ page: 3 })
     // a filter in the query of a static page starts at its own page 1
-    expect(readBrowse('/page/3', '?family=painting')).toEqual({ family: 'painting', page: 1 })
+    expect(readBrowse('/styles/page/3', '?family=painting')).toEqual({
+      family: 'painting',
+      page: 1,
+    })
     // nonsense is dropped
-    expect(readBrowse('/', '?complexity=9&mood=boldness:7,nope:1&page=x&sub=oil')).toEqual({
+    expect(readBrowse('/styles/', '?complexity=9&mood=boldness:7,nope:1&page=x&sub=oil')).toEqual({
       page: 1,
     })
   })
 
   it('site paths all come from one base', () => {
-    expect(SITE_BASE).toBe('/')
-    expect(site('search-en.json')).toBe('/search-en.json')
-    expect(langRoot('en')).toBe('/')
-    expect(langRoot('zh-TW')).toBe('/zh-TW/')
-    expect(pagePath('ja', 'woodcut')).toBe('/ja/woodcut')
-    expect(listPath('en', 1)).toBe('/')
-    expect(listPath('ko', 2)).toBe('/ko/page/2')
-    expect(familyLink('en', 'painting', 3)).toBe('/page/3?family=painting#f-painting')
-    expect(familyLink('zh', 'painting', 1, 'oil')).toBe('/zh/?family=painting&sub=oil#f-painting')
-    expect(facetLink('zh', 'use', 'culture-arts')).toBe('/zh/?use=culture-arts')
-    expect(facetLink('en', 'era', '1920s')).toBe('/?era=1920s')
+    expect(site('search-en.json')).toBe(`${SITE_BASE}search-en.json`)
+    expect(langRoot('en')).toBe(SITE_BASE)
+    expect(langRoot('zh-TW')).toBe(`${SITE_BASE}zh-TW/`)
+    expect(pagePath('ja', 'woodcut')).toBe(`${SITE_BASE}ja/woodcut`)
+    expect(listPath('en', 1)).toBe(SITE_BASE)
+    expect(listPath('ko', 2)).toBe(`${SITE_BASE}ko/page/2`)
+  })
+
+  it('every path lives under /styles/', () => {
+    expect(SITE_BASE).toBe('/styles/')
+    expect(site('search-en.json')).toBe('/styles/search-en.json')
+    expect(site('/f/x.css')).toBe('/styles/f/x.css')
+    expect(langRoot('en')).toBe('/styles/')
+    expect(pagePath('ja', 'woodcut')).toBe('/styles/ja/woodcut')
+    expect(listPath('ko', 2)).toBe('/styles/ko/page/2')
+    expect(familyLink('en', 'painting', 3)).toBe('/styles/page/3?family=painting#f-painting')
+    expect(familyLink('zh', 'painting', 1, 'oil')).toBe(
+      '/styles/zh/?family=painting&sub=oil#f-painting',
+    )
+    expect(facetLink('zh', 'use', 'culture-arts')).toBe('/styles/zh/?use=culture-arts')
+    expect(facetLink('en', 'era', '1920s')).toBe('/styles/?era=1920s')
+    expect(browseUrl('en', { era: '1920s', page: 2 })).toBe('/styles/?era=1920s&page=2')
+    expect(readBrowse('/styles/zh/page/3', '').page).toBe(3)
   })
 
   it('a picture comes from the site its name says', () => {

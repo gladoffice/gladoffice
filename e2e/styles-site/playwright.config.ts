@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The style site (docs/spec/styles-site.md), built into dist-styles/ and served on port 4263
-// as Cloudflare Pages serves it.
+// as Cloudflare Pages serves it, the pages under /styles/ as on the main site.
 import { defineConfig, devices } from '@playwright/test'
 
 const port = 4263
@@ -32,7 +32,7 @@ export default defineConfig({
     ? undefined
     : {
         command: `node ../../tools/serve-static.mjs ../../dist-styles ${port} --pages`,
-        url: `http://127.0.0.1:${port}/`,
+        url: `http://127.0.0.1:${port}/styles/`,
         reuseExistingServer: !process.env.CI,
         timeout: 30_000,
       },

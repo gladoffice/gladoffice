@@ -687,3 +687,63 @@ test('static navigation works without JavaScript on desktop and phones', async (
   }
   await context.close()
 })
+
+// The style site under /styles/ wears this top bar (docs/spec/styles-site.md, Top bar); a
+// preview without the style site merged in (tools/add-styles-site.mjs) skips this.
+test('the style site wears the static top bar and shares the theme choice', async ({ page }) => {
+  test.skip(!(await page.request.get('/styles/zh/')).ok(), 'the style site is not merged in')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  const bar = async (path: string) => {
+    await page.goto(path)
+    return page.evaluate(() => {
+      const box = (selector: string) => {
+        const r = document.querySelector(selector)!.getBoundingClientRect()
+        return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]
+      }
+      const header = document.querySelector('header.shell-bar')!
+      const style = getComputedStyle(header)
+      return {
+        controls: [
+          '.brand',
+          '#language-button',
+          '#theme-button',
+          '#about-button',
+          '#github-link',
+        ].map(box),
+        bar: [style.height, style.backgroundColor, style.borderBottomColor, style.fontFamily],
+        links: [...header.querySelectorAll('.site-nav a')].map((a) => [
+          a.textContent,
+          getComputedStyle(a).color,
+          getComputedStyle(a).fontWeight,
+          getComputedStyle(a).textDecorationLine,
+        ]),
+      }
+    })
+  }
+  const about = await bar('/zh/about')
+  const styles = await bar('/styles/zh/woodcut')
+  expect(styles.controls).toEqual(about.controls)
+  expect(styles.bar).toEqual(about.bar)
+  // the same links, only the current one differs: About there, Styles here
+  expect(styles.links.map((l) => l[0])).toEqual(about.links.map((l) => l[0]))
+  // a plain link looks the same on both, and so does the current one (About there, Styles here)
+  expect(styles.links[0]!.slice(1)).toEqual(about.links[1]!.slice(1))
+  expect(styles.links[3]!.slice(1)).toEqual(about.links[0]!.slice(1))
+  // the theme choice is one for the origin
+  await page.goto('/zh/about')
+  await page.locator('#theme-button').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.goto('/styles/zh/woodcut')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('#theme-button')).toHaveAccessibleName('主题：深色')
+  await page.locator('#theme-button').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.goto('/zh/about')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  // About opens in place on the style page too
+  await page.goto('/styles/zh/woodcut')
+  await page.locator('#about-button').click()
+  await expect(page.locator('#about-dialog')).toBeVisible()
+  await expect(page.locator('#about-dialog h2')).toHaveText('关于GladOffice')
+})
