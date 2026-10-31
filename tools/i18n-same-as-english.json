@@ -758,6 +758,7 @@
   "apps/sheets/src/renderer/i18n/dialogs|dlgSubtotalTitle": ["pt", "id"],
   "apps/sheets/src/renderer/i18n/dialogs|dlgSymbolTitle": ["de", "pl", "cs"],
   "apps/sheets/src/renderer/i18n/dialogs|dlgZoomTitle": ["fr", "de", "es", "pt", "it", "id"],
+  "apps/web/site|connectorWindows": ["fr", "de", "es"],
   "apps/web/site|contactHeading": ["fr"],
   "apps/web/site|licenseLink": ["fr"],
   "apps/web/site|version": ["fr", "de"],
