@@ -1309,7 +1309,9 @@ it`. A template applied to a document with content keeps the content when the
   template is of the document's kind: a presentation template on a deck, a design
   template on a design, a website template on a website, an app template on an app
   ([template-semantics.md](template-semantics.md), Keeping content). Its Templates panel
-  then draws those tiles with the current page's own content.
+  then offers a "Preview: Template | My content" switch that draws those tiles with the
+  current page's own content; tiles show the template as it is until the user switches
+  (template-semantics.md, Preview).
   - The editor's Templates panel offers each editor its own kinds of template, in
     every language (no language filter or ranking):
     - Slides: presentations. A size filter shows only when they come in more than one
@@ -2943,28 +2945,28 @@ replaces, and only colours switch.
   attribute and never sizes or lays out anything (exports never use JavaScript for layout).
   Without a scheme (the editor's service could not work one out) the page is written as
   before. Decks, designs and an app's overview page carry no scheme. `exportHtmlFiles(doc,
-  kind, { scheme })`: the editor passes the document's scheme or the one the service works
+kind, { scheme })`: the editor passes the document's scheme or the one the service works
   out.
 - **Acceptance** (`packages/artboard/src/utils/scheme.test.ts`): `a scheme map sends each role
-  colour of the shown set to the other set, the first role winning a shared colour`,
+colour of the shown set to the other set, the first role winning a shared colour`,
   `swapping the scheme repaints role colours everywhere and keeps alpha and other colours`,
   `swapping to the other set and back gives the document back`, `pictures and QR codes keep
-  their colours`, `editing a role of the shown set repaints the document, of the other set
-  only the record`, `what lies on an accent as light or as dark in both sets keeps its
-  colours`, `what lies on a picture or on a colour of its own keeps its colours`, `a texture
-  follows the colour under it in the other scheme and the designed tile stays`, `what lies on
-  a picture fill keeps its colours`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
-  writes role colours as variables with both sets`, `the dark set applies by
-  prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
-  paint attributes become styles that use the variables`, `colours not tied to a role stay
-  literal`, `a texture is written in both schemes and each shows only in its own`, `the toggle keeps the choice and survives a storage that throws`, `decks and
-  designs export without a scheme or toggle`. (`DesignPanel.test.ts`): `previewing dark shows
-  the dark colours without changing the document`, `a swatch edited while previewing dark
-  changes only the dark set in one undo step`, `use these colors rewrites the document in one
-  undo step`. End to end (`e2e/web/export-color-scheme.spec.ts`, Chromium): `an exported
-  website follows the system scheme and its toggle switches and remembers it`, `an exported
-  website's page texture switches with the scheme`. (`textures/procedural.test.ts`): `a
-  retinted tile is the tile the generator makes for the new colours`.
+their colours`, `editing a role of the shown set repaints the document, of the other set
+only the record`, `what lies on an accent as light or as dark in both sets keeps its
+colours`, `what lies on a picture or on a colour of its own keeps its colours`, `a texture
+follows the colour under it in the other scheme and the designed tile stays`, `what lies on
+a picture fill keeps its colours`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+writes role colours as variables with both sets`, `the dark set applies by
+prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
+paint attributes become styles that use the variables`, `colours not tied to a role stay
+literal`, `a texture is written in both schemes and each shows only in its own`, `the toggle keeps the choice and survives a storage that throws`, `decks and
+designs export without a scheme or toggle`. (`DesignPanel.test.ts`): `previewing dark shows
+the dark colours without changing the document`, `a swatch edited while previewing dark
+changes only the dark set in one undo step`, `use these colors rewrites the document in one
+undo step`. End to end (`e2e/web/export-color-scheme.spec.ts`, Chromium): `an exported
+website follows the system scheme and its toggle switches and remembers it`, `an exported
+website's page texture switches with the scheme`. (`textures/procedural.test.ts`): `a
+retinted tile is the tile the generator makes for the new colours`.
 
 ### Style picker (template gallery)
 

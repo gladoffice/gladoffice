@@ -2346,4 +2346,9 @@ export default {
     '导出的网站和App会跟随访客的系统设置切换浅色和深色模式。',
   'The colors could not be worked out.': '无法生成配色。',
   'Switch between light and dark': '切换浅色和深色模式',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: '模板',
+  'My content': '我的内容',
+  'Each template with its own sample content': '每个模板搭配自带的示例内容',
+  'Each template with this page’s content': '每个模板搭配本页的内容',
 } satisfies Record<MessageKey, string>

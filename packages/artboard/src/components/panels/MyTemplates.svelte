@@ -15,7 +15,11 @@
     templateFromDeck,
   } from './myTemplates.svelte'
 
-  /** My templates (docs/spec/editors.md): the deck's style saved, and the saved ones. */
+  /**
+   * My templates (docs/spec/editors.md): the deck's style saved, and the saved ones, drawn
+   * with the page's content when the panel's preview switch says so.
+   */
+  let { withContent = false }: { withContent?: boolean } = $props()
   const { storage } = getEditorConfig()
   let name = $state('')
 
@@ -58,7 +62,7 @@
     <div class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
       {#each myTemplates.list as template (template.id)}
         <div class="group/my relative min-w-0" data-my-template={template.id}>
-          <TemplateTile meta={template} {template} />
+          <TemplateTile meta={template} {template} {withContent} />
           <button
             type="button"
             aria-label={t('Delete template')}

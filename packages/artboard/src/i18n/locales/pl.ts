@@ -2469,4 +2469,9 @@ export default {
     'Wyeksportowane witryny i aplikacje przełączają się między trybem jasnym a ciemnym zgodnie z ustawieniami systemowymi odwiedzającego.',
   'The colors could not be worked out.': 'Nie udało się określić kolorów.',
   'Switch between light and dark': 'Przełącz między trybem jasnym a ciemnym',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Szablon',
+  'My content': 'Moja treść',
+  'Each template with its own sample content': 'Każdy szablon z własną przykładową treścią',
+  'Each template with this page’s content': 'Każdy szablon z treścią tej strony',
 } satisfies Record<MessageKey, string>

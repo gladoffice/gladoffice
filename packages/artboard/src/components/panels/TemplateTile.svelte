@@ -17,10 +17,15 @@
    * A template in the panel: its palette as a placeholder, a live render of its first page
    * while it is near the screen. Scrolled far away it goes back to the placeholder (the
    * template stays cached), so a long scroll does not pile up hundreds of live pages.
-   * Where applying it would keep the document's content, the render is the current page's
-   * own content in the template's design (docs/spec/template-semantics.md, Preview).
+   * Switched to the user's content (`withContent`), where applying it would keep the
+   * document's content, the render is the current page's own content in the template's
+   * design (docs/spec/template-semantics.md, Preview); otherwise none is computed.
    */
-  let { meta, template: own }: { meta: TemplateMeta; template?: Template } = $props()
+  let {
+    meta,
+    template: own,
+    withContent = false,
+  }: { meta: TemplateMeta; template?: Template; withContent?: boolean } = $props()
 
   /** one of the user's own templates comes whole; the library's load on demand */
   const libraryLoad = getEditorConfig().templates?.load
@@ -49,6 +54,10 @@
   // the current page in the template's design, redrawn a moment after the page changes
   let preview = $state.raw<Page | null>(null)
   $effect(() => {
+    if (!withContent) {
+      preview = null
+      return
+    }
     const tpl = template
     const doc = editor.doc
     const index = editor.pageIndex

@@ -2379,4 +2379,9 @@ export default {
     'אתרים ואפליקציות שיוצאו עוברים בין מצב בהיר למצב כהה בהתאם להגדרות המערכת של המבקר.',
   'The colors could not be worked out.': 'לא ניתן היה לקבוע את הצבעים.',
   'Switch between light and dark': 'מעבר בין מצב בהיר למצב כהה',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'תבנית',
+  'My content': 'התוכן שלי',
+  'Each template with its own sample content': 'כל תבנית עם תוכן הדוגמה שלה',
+  'Each template with this page’s content': 'כל תבנית עם התוכן של עמוד זה',
 } satisfies Record<MessageKey, string>

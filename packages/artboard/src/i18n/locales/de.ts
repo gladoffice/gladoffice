@@ -2480,4 +2480,9 @@ export default {
     'Exportierte Websites und Apps wechseln je nach Systemeinstellung des Besuchers zwischen hellem und dunklem Modus.',
   'The colors could not be worked out.': 'Die Farben konnten nicht ermittelt werden.',
   'Switch between light and dark': 'Zwischen hellem und dunklem Modus wechseln',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: 'Vorlage',
+  'My content': 'Mein Inhalt',
+  'Each template with its own sample content': 'Jede Vorlage mit ihren eigenen Beispielinhalten',
+  'Each template with this page’s content': 'Jede Vorlage mit den Inhalten dieser Seite',
 } satisfies Record<MessageKey, string>

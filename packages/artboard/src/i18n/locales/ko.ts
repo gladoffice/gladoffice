@@ -2429,4 +2429,9 @@ export default {
     '내보낸 웹사이트와 앱은 방문자의 시스템 설정에 따라 라이트 모드와 다크 모드로 전환됩니다.',
   'The colors could not be worked out.': '색상을 계산하지 못했습니다.',
   'Switch between light and dark': '라이트 모드와 다크 모드 전환',
+  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  Template: '템플릿',
+  'My content': '내 콘텐츠',
+  'Each template with its own sample content': '각 템플릿을 자체 샘플 콘텐츠로 표시',
+  'Each template with this page’s content': '각 템플릿을 이 페이지의 콘텐츠로 표시',
 } satisfies Record<MessageKey, string>
