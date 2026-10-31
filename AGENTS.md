@@ -43,7 +43,8 @@ GladOffice.` after their SPDX line (one short sentence, the same everywhere). A 
 - **Translations are never written or reviewed by the coordinating model.**
   Delegate them (owner decisions, 2026-10-14):
   - the interface (UI dictionaries): Codex `gpt-6.1-sol` at xhigh effort
-    (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`);
+    (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`), or Dot when
+    the owner sends it a package (owner decision, 2026-11-01);
   - template text (`packages/templates/translations/`): Codex `gpt-6.1-sol` at
     xhigh effort (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`);
   - when the Codex quota is used up: a Claude Sonnet subagent (`model: "sonnet"`)
