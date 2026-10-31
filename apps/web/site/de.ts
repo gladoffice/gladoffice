@@ -7,6 +7,7 @@ export default {
   navAbout: 'Über',
   navPrivacy: 'Datenschutz',
   navLicenses: 'Lizenzen & Danksagungen',
+  navStyles: 'Stile',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
 
   // Not found (404.html)
@@ -126,7 +127,8 @@ export default {
   connectorAfter:
     'Starten Sie anschließend die bereits laufenden KI-Tools neu, damit sie den Konnektor finden, und wählen Sie in der GladOffice-Browsererweiterung „Erneut versuchen“.',
   connectorRemoveHeading: 'Entfernen',
-  connectorRemove: 'Um die Verbindung zwischen Ihren Browsern und KI-Tools zu trennen, führen Sie aus:',
+  connectorRemove:
+    'Um die Verbindung zwischen Ihren Browsern und KI-Tools zu trennen, führen Sie aus:',
   connectorReleases:
     'Die Installationsskripte sind Teil jeder GladOffice-Version ({releases}). Sie prüfen, ob Node.js vorhanden ist, und führen dann den obigen Einrichtungsbefehl aus.',
   copy: 'Kopieren',

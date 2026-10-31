@@ -324,6 +324,46 @@ export function siteLimitErrors(files, ownSites) {
 }
 
 /**
+ * The files of `dist` as a deploy publishes them (docs/spec/styles-site.md, Deploying with
+ * the main site): the style site is merged into `dist/` (`styles/`, `sitemap-styles-*.xml`)
+ * by tools/add-styles-site.mjs; before that, a local build counts `dist-styles/` (`styles`:
+ * its paths) as if it were. Its `_headers` is joined to the main site's, not a file.
+ */
+export function withStyleSite(files, styles) {
+  if (files.some(({ path }) => path.startsWith('styles/'))) return files
+  return [...files, ...styles.filter(({ path }) => path !== '_headers')]
+}
+
+const headerRule = (source, path) => {
+  const lines = source.split(/\r?\n/)
+  const start = lines.findIndex((line) => line.trim() === path)
+  if (start < 0) return undefined
+  const end = lines.findIndex((line, i) => i > start && line.startsWith('/'))
+  return lines.slice(start + 1, end < 0 ? undefined : end).join('\n')
+}
+
+/**
+ * The main site's `_headers` with the style site merged (`merged`): a `/styles/*` rule that
+ * detaches the app's policy and isolation and sets its own policy, and the app's own rule
+ * still `require-corp` (docs/spec/styles-site.md, Header rules).
+ */
+export function styleSiteHeaderErrors(source, merged) {
+  if (!merged) return []
+  const errors = []
+  const styles = headerRule(source, '/styles/*')
+  if (!styles) return ['dist/_headers has no /styles/* rule for the style site']
+  for (const line of [
+    '! Content-Security-Policy',
+    '! Cross-Origin-Embedder-Policy',
+    'Content-Security-Policy:',
+  ])
+    if (!styles.includes(line)) errors.push(`dist/_headers: /styles/* lacks "${line}"`)
+  if (!headerRule(source, '/*')?.includes('Cross-Origin-Embedder-Policy: require-corp'))
+    errors.push("dist/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp")
+  return errors
+}
+
+/**
  * Pictures in `site` (`files`: its paths) when picture sites serve them
  * (docs/spec/architecture.md, Pictures site): anything in its `folder` (`img/` of the
  * template site, `templates/img/` of the main site).
@@ -482,7 +522,20 @@ async function main() {
     !report.templateSite && !pictureSites.length && 'templates/img/',
     !report.fontSite && 'fonts/',
   ].filter(Boolean)
-  errors.push(...siteLimitErrors(distFiles, ownSites))
+  const styleSite = resolve(dist, '..', 'dist-styles')
+  const deployed = withStyleSite(
+    distFiles,
+    existsSync(resolve(dist, 'styles')) || !existsSync(resolve(styleSite, 'styles'))
+      ? []
+      : siteFiles(styleSite),
+  )
+  errors.push(...siteLimitErrors(deployed, ownSites))
+  errors.push(
+    ...styleSiteHeaderErrors(
+      readFileSync(resolve(dist, '_headers'), 'utf8'),
+      existsSync(resolve(dist, 'styles')),
+    ),
+  )
   const converterLists = Object.fromEntries(
     distFiles
       .filter((file) => /^convert\/[^/]+\/parts\.json$/.test(file.path))
@@ -496,10 +549,14 @@ async function main() {
   // files per site, as a deploy would split them
   const counts = { dist: 0 }
   const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
-  for (const file of distFiles) {
+  for (const file of deployed) {
     const { site } = siteOfFile(file.path, deepestFirst)
     counts[site] = (counts[site] ?? 0) + 1
   }
+  // of which the style site's pages, merged or still in dist-styles/
+  counts['dist: of which the style site'] = deployed.filter(
+    ({ path }) => path.startsWith('styles/') || path.startsWith('sitemap-styles-'),
+  ).length
   for (const name of [
     'dist-tmpl',
     'dist-font',

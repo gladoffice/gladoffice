@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The built site (docs/spec/styles-site.md, Acceptance), checked on dist-styles/ after
-// `bun run build:styles-site`; skipped when no full build is there.
+// The built site (docs/spec/styles-site.md, Acceptance), checked on dist-styles/ (the pages in
+// dist-styles/styles/) after `bun run build:styles-site`; skipped when no full build is there.
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -9,7 +9,10 @@ import { CACHE, REPO } from '../src/lib/paths.mjs'
 import { previewCacheFile, previewOutFile } from '../src/lib/preview.mjs'
 import { SITE_LANGS, type SiteData } from '../src/lib/types'
 
-const OUT = join(REPO, 'dist-styles')
+const ROOT = join(REPO, 'dist-styles')
+const OUT = join(ROOT, 'styles')
+/** the production address of a path under /styles/ */
+const PROD = 'https://gladoffice.com/styles/'
 const DATA = join(CACHE, 'site-data.json')
 const built = existsSync(join(OUT, 'index.html')) && existsSync(DATA)
 const data = built ? (JSON.parse(readFileSync(DATA, 'utf8')) as SiteData) : undefined
@@ -66,9 +69,7 @@ describe.skipIf(!full)('the built style site', () => {
           : lang === 'en'
             ? ''
             : `${lang}/`
-        expect(html, where).toContain(
-          `<link rel="canonical" href="https://styles.gladoffice.com/${path}"`,
-        )
+        expect(html, where).toContain(`<link rel="canonical" href="${PROD}${path}"`)
         for (const other of SITE_LANGS)
           expect(html, `${where} → ${other}`).toContain(`hreflang="${hreflang(other)}"`)
         expect(html, where).toContain('hreflang="x-default"')
@@ -80,11 +81,12 @@ describe.skipIf(!full)('the built style site', () => {
     const style = sample()[2]!.id
     for (const lang of SITE_LANGS) {
       const html = read(pageFile(lang, style))
-      const menu = /<details class="lang">([\s\S]*?)<\/details>/.exec(html)![1]!
+      const menu = /<div class="language-list[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1]!
       for (const other of SITE_LANGS)
         expect(menu, `${lang} → ${other}`).toContain(
-          `href="${other === 'en' ? '/' : `/${other}/`}${style}"`,
+          `href="/styles/${other === 'en' ? '' : `${other}/`}${style}"`,
         )
+      expect(menu).not.toContain('#gladoffice-lang-')
     }
   })
 
@@ -123,10 +125,8 @@ describe.skipIf(!full)('the built style site', () => {
       const cards = [...html.matchAll(/class="template-use" href="([^"]+)"/g)].map((m) => m[1]!)
       expect(cards.length).toBe(style.templates.length)
       for (const id of style.templates)
-        expect(cards, id).toContain(
-          `https://gladoffice.com/new?template=${encodeURIComponent(id)}&amp;lang=${lang}`,
-        )
-      expect(html).toContain(`https://gladoffice.com/?lang=${lang}#/templates/`)
+        expect(cards, id).toContain(`/new?template=${encodeURIComponent(id)}&amp;lang=${lang}`)
+      expect(html).toContain(`href="/?lang=${lang}#/templates/`)
     }
   })
 
@@ -136,11 +136,12 @@ describe.skipIf(!full)('the built style site', () => {
       expect(html, s.id).toContain(`--s-ground:${s.design.light.ground}`)
       expect(html, s.id).toContain(`--s-ground:${s.design.dark.ground}`)
       expect(html, s.id).toMatch(new RegExp(`<body class="[^"]*\\bv-${s.variant}\\b`))
-      expect(html, s.id).toMatch(/<link rel="stylesheet" href="\/f\/[a-z0-9-]+\.css"/)
+      expect(html, s.id).toMatch(/<link rel="stylesheet" href="\/styles\/f\/[a-z0-9-]+\.css"/)
     }
     const css = read(files.find((f) => /^f\/.*\.css$/.test(f))!)
     expect(css).toMatch(
-      /@font-face\{font-family:"[^"]+";[^}]*src:url\("https:\/\/font0\.gladoffice\.com\//,
+      // the font site, or the repository's fonts in a build for local review (--local-assets)
+      /@font-face\{font-family:"[^"]+";[^}]*src:url\("(?:https:\/\/font0\.gladoffice\.com\/|\/styles\/_font\/)/,
     )
   })
 
@@ -166,12 +167,99 @@ describe.skipIf(!full)('the built style site', () => {
     expect(src).toMatch(/\/(ja|en|[a-z]{2,3}(?:-[A-Z]{2})?)\/[^/]+\.html$/)
   })
 
+  it("every page wears the main site's top bar with the Styles link current", () => {
+    for (const lang of SITE_LANGS)
+      for (const file of [
+        pageFile(lang),
+        pageFile(lang, sample()[0]!.id),
+        `${lang === 'en' ? '' : `${lang}/`}404.html`,
+      ]) {
+        const html = read(file)
+        expect(html, file).toContain('<header class="shell-bar">')
+        expect(html, file).toContain('id="theme-button"')
+        expect(html, file).toContain('id="about-button"')
+        expect(html, file).toContain('<dialog id="about-dialog"')
+        expect(html, file).toContain('id="site-external-link-hint"')
+        const nav = /<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)![1]!
+        const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*?(aria-current="page")?>/g)]
+        expect(
+          links.map((m) => m[1]),
+          file,
+        ).toEqual([
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),
+          `/styles/${lang === 'en' ? '' : `${lang}/`}`,
+          '/',
+        ])
+        expect(
+          links.filter((m) => m[2]).map((m) => m[1]),
+          file,
+        ).toEqual([`/styles/${lang === 'en' ? '' : `${lang}/`}`])
+        // the old header and theme scripts are gone
+        expect(html, file).not.toContain('data-theme-toggle')
+      }
+  })
+
+  it('the sitemaps list every page with its alternates, within the sitemap limits', () => {
+    const pages = Math.ceil(data!.styles.length / 48)
+    for (const lang of SITE_LANGS) {
+      const xml = readFileSync(join(ROOT, `sitemap-styles-${lang}.xml`), 'utf8')
+      const root = lang === 'en' ? '' : `${lang}/`
+      const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!)
+      expect(locs.length, lang).toBe(pages + data!.styles.length)
+      expect(locs.length).toBeLessThan(50_000)
+      expect(Buffer.byteLength(xml)).toBeLessThan(50 * 1024 * 1024)
+      expect(locs).toContain(`${PROD}${root}`)
+      expect(locs).toContain(`${PROD}${root}page/2`)
+      for (const s of data!.styles) expect(locs).toContain(`${PROD}${root}${s.id}`)
+      expect(xml.match(/hreflang="x-default"/g)!.length).toBe(locs.length)
+      expect(xml.match(/<xhtml:link /g)!.length).toBe(locs.length * (SITE_LANGS.length + 1))
+    }
+  })
+
+  it('every page has its sharing data and JSON-LD', () => {
+    const style = sample()[0]!
+    for (const lang of ['en', 'zh'] as const) {
+      const html = read(pageFile(lang, style.id))
+      for (const meta of ['og:title', 'og:description', 'og:url', 'og:image', 'og:locale'])
+        expect(html, meta).toMatch(new RegExp(`<meta property="${meta}" content="[^"]+"`))
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image"')
+      const blocks = [
+        ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ].map((m) => JSON.parse(m[1]!))
+      expect(blocks.map((b) => b['@type'])).toEqual(['DefinedTerm', 'BreadcrumbList'])
+      expect(blocks[0].name).toBe(style.names[lang])
+      expect(blocks[0].url).toBe(`${PROD}${lang === 'en' ? '' : `${lang}/`}${style.id}`)
+      expect(blocks[1].itemListElement).toHaveLength(3)
+      const home = read(pageFile(lang))
+      const list = JSON.parse(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(home)![1]!,
+      )
+      expect(list['@type']).toBe('CollectionPage')
+      expect(list.mainEntity.itemListElement).toHaveLength(48)
+    }
+  })
+
+  it("the header rules keep the app's policy and give /styles/ its own", () => {
+    const headers = readFileSync(join(ROOT, '_headers'), 'utf8')
+    const paths = [...headers.matchAll(/^(\/\S*)$/gm)].map((m) => m[1]!)
+    expect(paths.length).toBeGreaterThan(1)
+    for (const path of paths) expect(path).toMatch(/^\/styles\//)
+    expect(headers).toContain(
+      '/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n',
+    )
+    expect(headers).not.toMatch(/Referrer-Policy|X-Content-Type-Options/)
+  })
+
   it('the CSP allows the inline scripts by hash', () => {
-    const headers = read('_headers')
+    const headers = readFileSync(join(ROOT, '_headers'), 'utf8')
     const csp = /^\s+Content-Security-Policy: (.*)$/m.exec(headers)![1]!
     expect(csp).not.toContain("script-src 'self' 'unsafe-inline'")
     for (const file of [pageFile('en'), pageFile('ko', sample()[1]!.id), '404.html']) {
-      for (const m of read(file).matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+      for (const m of read(file).matchAll(
+        /<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>([\s\S]*?)<\/script>/g,
+      )) {
         const hash = createHash('sha256').update(m[1]!).digest('base64')
         expect(csp, file).toContain(`'sha256-${hash}'`)
       }
@@ -192,21 +280,17 @@ describe.skipIf(!built)("the built home's static pages", () => {
         const html = read(file)
         const main = /<div class="catalogue">([\s\S]*?)<\/div>\s*<nav class="pager"/.exec(html)![1]!
         const ids = [
-          ...main.matchAll(/class="style-card" href="\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g),
+          ...main.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g),
         ].map((m) => m[1]!)
         expect(ids.length, file).toBe(n < pages ? size : data!.styles.length - size * (pages - 1))
         seen.push(...ids)
         const path = n === 1 ? root : `${root}page/${n}`
-        expect(html, file).toContain(
-          `<link rel="canonical" href="https://styles.gladoffice.com/${path}"`,
-        )
+        expect(html, file).toContain(`<link rel="canonical" href="${PROD}${path}"`)
         if (n > 1)
-          expect(html, file).toMatch(/<link rel="prev" href="https:\/\/styles\.gladoffice\.com\//)
+          expect(html, file).toMatch(/<link rel="prev" href="https:\/\/gladoffice\.com\/styles\//)
         else expect(html, file).not.toContain('rel="prev"')
         if (n < pages)
-          expect(html, file).toContain(
-            `<link rel="next" href="https://styles.gladoffice.com/${root}page/${n + 1}"`,
-          )
+          expect(html, file).toContain(`<link rel="next" href="${PROD}${root}page/${n + 1}"`)
         else expect(html, file).not.toContain('<link rel="next"')
         // every page has its own title
         expect(html, file).toMatch(

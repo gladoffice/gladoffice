@@ -7,6 +7,7 @@ export default {
   navAbout: '概要',
   navPrivacy: 'プライバシー',
   navLicenses: 'ライセンスとクレジット',
+  navStyles: 'スタイル',
   opensInNewTab: '新しいタブで開きます',
 
   // Not found (404.html)

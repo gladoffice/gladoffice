@@ -15,3 +15,5 @@ writeFileSync(
 console.log(
   `site data: ${data.styles.length} styles, ${Object.keys(data.templates).length} templates, ${Object.keys(data.fonts).length} font families`,
 )
+// the main site's top bar for the pages (scripts/chrome.ts)
+await import('./chrome')

@@ -1,10 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* After the shared tokens and top bar. Site colours follow explicit or system themes. */
-:root {
-  --site-link: var(--brand-wordmark);
-  /* the shell's accent, which the About dialog's links take, is the wordmark's blue */
-  --accent: var(--brand-wordmark);
-}
+/* After the shared tokens, top bar and chrome (chrome.css). */
 * {
   box-sizing: border-box;
 }
@@ -55,20 +50,6 @@ main a:focus-visible {
     transition: none;
   }
 }
-.site-external-icon {
-  width: 0.75em;
-  height: 0.75em;
-  margin-inline-start: 0.2em;
-}
-.site-link-hint {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 a:focus-visible,
 summary:focus-visible,
 button:focus-visible {
@@ -80,9 +61,6 @@ main {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 16px;
-}
-[hidden] {
-  display: none;
 }
 main {
   width: calc(100% - 32px);
@@ -157,14 +135,4 @@ h3 {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-}
-/* The app's About dialog (src/dialog.css) over the page's own text rules. */
-.shell-dialog h2 {
-  margin: 0;
-  font-weight: 650;
-  letter-spacing: -0.1px;
-  line-height: normal;
-}
-.about-links li + li {
-  margin-top: 0;
 }

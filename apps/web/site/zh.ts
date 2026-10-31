@@ -7,6 +7,7 @@ export default {
   navAbout: '关于',
   navPrivacy: '隐私',
   navLicenses: '许可与致谢',
+  navStyles: '风格',
   opensInNewTab: '在新标签页中打开',
 
   // Not found (404.html)
@@ -101,8 +102,7 @@ export default {
 
   // Connector (connector.html)
   connectorTitle: 'GladOffice连接器',
-  connectorDescription:
-    '安装GladOffice连接器。这个小型程序可让你电脑上的AI工具使用GladOffice。',
+  connectorDescription: '安装GladOffice连接器。这个小型程序可让你电脑上的AI工具使用GladOffice。',
   connectorIntro:
     '你电脑上的AI工具（如Claude Code、Codex或Cursor）通过同一台电脑上名为GladOffice连接器的小型程序来使用GladOffice。网页或浏览器扩展无法充当这个程序，因此需要在浏览器之外安装一次。',
   connectorInstallHeading: '安装',

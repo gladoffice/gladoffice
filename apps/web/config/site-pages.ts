@@ -24,6 +24,8 @@ import shellDe from '../src/i18n/de'
 import shellEs from '../src/i18n/es'
 import shellJa from '../src/i18n/ja'
 import shellKo from '../src/i18n/ko'
+import shellPt from '../src/i18n/pt'
+import shellIt from '../src/i18n/it'
 import { sitePagePath, type SitePage } from '../src/site-links'
 
 const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
@@ -35,7 +37,18 @@ const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
   es: shellEs,
   ja: shellJa,
   ko: shellKo,
+  pt: shellPt,
+  it: shellIt,
 }
+const shellStrings = (lang: Lang) => ({ ...shellEn, ...SHELL_DICTIONARIES[lang] })
+
+/** the style site's home in a language (docs/spec/styles-site.md, URLs), from the site root */
+const stylesPath = (lang: Lang) => `styles/${lang === 'en' ? '' : `${lang}/`}`
+/** the top bar's link labels */
+type NavLabels = Pick<
+  SiteStrings,
+  'navAbout' | 'navPrivacy' | 'navLicenses' | 'navStyles' | 'openApp' | 'opensInNewTab'
+>
 
 /** every page the build writes */
 export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses', 'connector']
@@ -71,6 +84,7 @@ const style = () =>
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/dialog.css'), 'utf8'),
+    readFileSync(resolve(appRoot, 'site/chrome.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
   ].join('\n')
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
@@ -238,13 +252,13 @@ export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
 /** The app's About dialog, rendered closed, with links resolved from this page. */
 function aboutDialog(
   component: ShellComponents['AboutDialog'],
-  page: SitePage | '404',
+  page: BarPage,
   lang: Lang,
   langs: Lang[],
   version: string,
 ): string {
   const root = lang === 'en' ? '' : '../'
-  const base = page === '404' ? '/' : root
+  const base = page === '404' || page === 'styles' ? '/' : root
   const file = (path: string) => ({ href: `${base}${path}`, fileHref: `${root}${path}` })
   const sitePage = (target: SitePage) => {
     const path = sitePagePath(target, lang, langs)
@@ -253,7 +267,7 @@ function aboutDialog(
   return render(component, {
     props: {
       site: {
-        strings: { ...shellEn, ...SHELL_DICTIONARIES[lang] },
+        strings: shellStrings(lang),
         version,
         links: {
           about: sitePage('about'),
@@ -267,21 +281,34 @@ function aboutDialog(
   }).body
 }
 
-function topbar(
-  component: Component<TopBarProps>,
-  page: SitePage | '404',
-  lang: Lang,
-  langs: Lang[],
-  version: string,
-  strings: SiteStrings,
-): string {
-  const labels = SHELL_DICTIONARIES[lang] ?? shellEn
+/** the page a top bar sits on: a static page, the not-found page or the style site */
+type BarPage = SitePage | '404' | 'styles'
+
+interface BarOptions {
+  page: BarPage
+  lang: Lang
+  /** the static pages' languages */
+  langs: Lang[]
+  version: string
+  links: NavLabels
+  languages: TopBarProps['languages']
+}
+
+/**
+ * The shell's top bar for a page outside the app: the static pages' links (About, Privacy,
+ * Licences, Styles, Open GladOffice) relative to the page, or from the site root where the
+ * page may be served at any depth (404) or lives in another folder (the style site).
+ */
+function topbar(component: Component<TopBarProps>, options: BarOptions): string {
+  const { page, lang, langs, links } = options
   const root = lang === 'en' ? '' : '../'
-  const home = page === '404' ? '/' : root || './'
+  const absolute = page === '404' || page === 'styles'
+  const base = absolute ? '/' : root
+  const home = absolute ? '/' : root || './'
   return render(component, {
     props: {
-      labels: topBarLabels((key) => labels[key]),
-      version,
+      labels: topBarLabels((key) => shellStrings(lang)[key]),
+      version: options.version,
       lang,
       staticPage: true,
       homeHref: home,
@@ -293,30 +320,42 @@ function topbar(
           const path = sitePagePath(target, lang, langs)
           return {
             label:
-              strings[
+              links[
                 target === 'about'
                   ? 'navAbout'
                   : target === 'privacy'
                     ? 'navPrivacy'
                     : 'navLicenses'
               ],
-            href: `${page === '404' ? '/' : root}${path}`,
+            href: `${base}${path}`,
             fileHref: `${root}${path}.html`,
             current: target === page,
           }
         }),
-        { label: strings.openApp, href: home, fileHref: `${root}index.html` },
+        {
+          label: links.navStyles,
+          href: `${base}${stylesPath(lang)}`,
+          fileHref: `${root}${stylesPath(lang)}index.html`,
+          current: page === 'styles',
+        },
+        { label: links.openApp, href: home, fileHref: `${root}index.html` },
       ],
-      languages: langs.map((code) => {
-        const target = `${code === 'en' ? '' : `${code}/`}${page}.html`
-        return {
-          code,
-          href: page === '404' ? `/${target}` : root + target,
-          fileHref: page === '404' ? root + target : undefined,
-        }
-      }),
+      languages: options.languages,
     },
   }).body
+}
+
+/** a static page's language links: the same page in every page language */
+function pageLanguages(page: SitePage | '404', lang: Lang, langs: Lang[]) {
+  const root = lang === 'en' ? '' : '../'
+  return langs.map((code) => {
+    const target = `${code === 'en' ? '' : `${code}/`}${page}.html`
+    return {
+      code,
+      href: page === '404' ? `/${target}` : root + target,
+      fileHref: page === '404' ? root + target : undefined,
+    }
+  })
 }
 
 function renderPage(
@@ -530,7 +569,7 @@ ${css}
 </style>
 </head>
 <body>
-${topbar(components.TopBar, page, lang, langs, options.version, strings)}
+${topbar(components.TopBar, { page, lang, langs, version: options.version, links: strings, languages: pageLanguages(page, lang, langs) })}
 <main>
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
@@ -573,7 +612,7 @@ ${css}
 </style>
 </head>
 <body>
-${topbar(components.TopBar, '404', lang, langs, version, strings)}
+${topbar(components.TopBar, { page: '404', lang, langs, version, links: strings, languages: pageLanguages('404', lang, langs) })}
 <main>
 <h1>${escape(strings.notFoundTitle)}</h1>
 <p class="site-lead">${escape(strings.notFoundText)}</p>
@@ -632,6 +671,55 @@ export async function sitePageFiles(options: SiteOptions): Promise<Record<string
         options.siteUrl,
       )
   return files
+}
+
+/** The static pages' top bar, About dialog and scripts, for the style site's pages. */
+interface SiteChrome {
+  /** the theme script, first in the head (the choice in `localStorage['gladoffice-theme']`) */
+  theme: string
+  /** the language menu and About dialog script, last in the body */
+  script: string
+  /**
+   * per page language: the top bar, whose language links are `#gladoffice-lang-<code>` for
+   * the page to fill in, the About dialog rendered closed, and the new-tab hint the bar's
+   * GitHub link names
+   */
+  bars: Record<string, { topbar: string; about: string; hint: string }>
+}
+
+/** the language-link placeholder of `siteChrome`'s top bars */
+const languagePlaceholder = (code: string) => `#gladoffice-lang-${code}`
+
+/**
+ * The main site's chrome for the style site (docs/spec/styles-site.md, Top bar): the same
+ * components, props and scripts as the static pages, with links from the site root and the
+ * Styles link current. `langs` are the style site's languages; `labels` gives the link
+ * labels of a language without static pages.
+ */
+export async function siteChrome(options: {
+  version: string
+  langs: readonly Lang[]
+  labels: (lang: Lang) => NavLabels
+}): Promise<SiteChrome> {
+  const components = await loadShellComponents()
+  const pageLangs = siteLangs()
+  const bars: SiteChrome['bars'] = {}
+  for (const lang of options.langs) {
+    const links = SITE_DICTIONARIES[lang] ?? options.labels(lang)
+    bars[lang] = {
+      topbar: topbar(components.TopBar, {
+        page: 'styles',
+        lang,
+        langs: pageLangs,
+        version: options.version,
+        links,
+        languages: options.langs.map((code) => ({ code, href: languagePlaceholder(code) })),
+      }),
+      about: aboutDialog(components.AboutDialog, 'styles', lang, pageLangs, options.version),
+      hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
+    }
+  }
+  return { theme: await themeScript(), script: await pageScript(), bars }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */

@@ -65,6 +65,10 @@ export default {
   previewTemplate: 'Preview',
   templateCard: '{name}, {category}: use this template in GladOffice',
   openGladOffice: 'Open GladOffice',
+  // the main site's top bar links, for languages without the app's static pages (pt, it)
+  navAbout: 'About',
+  navPrivacy: 'Privacy',
+  navStyles: 'Styles',
   allStyles: 'All styles',
   language: 'Language',
   themeToLight: 'Switch to the light theme',

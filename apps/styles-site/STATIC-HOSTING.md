@@ -2,43 +2,57 @@
 
 # Hosting the style site
 
-`bun run build:styles-site` writes `dist-styles/`, the static site of
-`https://styles.gladoffice.com/` (`docs/spec/styles-site.md`). This project does not deploy it.
+The style site is `https://gladoffice.com/styles/`, deployed with the main site in its
+Cloudflare Pages project (`docs/spec/styles-site.md`, Build and hosting). This project does not
+deploy it.
 
-**Cloudflare Pages.** One project for `dist-styles/` (build output directory `dist-styles`, no
-build command on Cloudflare: build locally or in CI, where Chromium can render). Pages serves
-`woodcut.html` at `/woodcut` and `zh/index.html` at `/zh/`, and answers a missing path with the
-nearest `404.html` (`zh/404.html` under `/zh/`). The shipped `_headers` sets the
-Content-Security-Policy (our own picture, font and thumbnail sites, the inline scripts by hash)
-and lets `/preview/*`, the live website previews of a local build, carry their own policy (`! Content-Security-Policy`
-detaches the site-wide one). Elsewhere add the `.html` extension yourself (nginx:
-`try_files $uri $uri.html $uri/ =404;`, `error_page 404 /404.html;`) and apply the same headers.
+**Build.** `bun run build:styles-site` writes `dist-styles/`, laid out like the main site's
+`dist/`: the pages in `dist-styles/styles/`, one sitemap per language
+(`dist-styles/sitemap-styles-<lang>.xml`) and the site's header rules (`dist-styles/_headers`,
+all under `/styles/*`).
 
-**Thumbnails.** About 11,000 pages and 1,000 previews leave no room for 10,000 template
-thumbnails under Pages' 20,000 files per project. A deploy build sets
-`GLADOFFICE_STYLES_THUMBS_URL=https://thumb0.gladoffice.com/` and publishes `dist-styles-thumb/`
-(with its own `_headers`: CORS, `Cross-Origin-Resource-Policy: same-site`, `no-cache`) as a second
-project. Without the variable the thumbnails are in `dist-styles/thumb/`, for local use.
+**Deploy with the main site.** `bun run build:site` runs `bun run build:web`, `bun run
+build:styles-site` and `node tools/add-styles-site.mjs`, which copies `dist-styles/` into
+`dist/`, appends the `/styles/*` header rules to `dist/_headers` and lists the style sitemaps in
+the sitemap index `dist/sitemap.xml`. Then run `node tools/check-web-build.mjs`: the style pages
+count toward the project's 20,000 files. Publish `dist/` as always (no build command on
+Cloudflare: build locally or in CI, where Chromium can render). Pages serves `woodcut.html` at
+`/styles/woodcut` and `zh/index.html` at `/styles/zh/`, and answers a missing path with the
+nearest `404.html` (`/styles/zh/404.html` under `/styles/zh/`). The `/styles/*` rule detaches
+the app's Content-Security-Policy and `Cross-Origin-Embedder-Policy` (`! …`) and sets the style
+site's policy (our picture, font, thumbnail and preview sites, the inline scripts by hash);
+`/styles/preview/*`, the live website previews of a local build, carries its own policy.
+Elsewhere add the `.html` extension yourself (nginx: `try_files $uri $uri.html $uri/ =404;`,
+`error_page 404 /styles/404.html;` in `location /styles/`) and apply the same headers.
+
+**Thumbnails.** The pages leave no room for 10,000 template thumbnails under Pages' 20,000
+files per project. A deploy build sets `GLADOFFICE_STYLES_THUMBS_URL=https://thumb0.gladoffice.com/`
+and publishes `dist-styles-thumb/` (with its own `_headers`: CORS, `Cross-Origin-Resource-Policy:
+same-site`, `no-cache`) as a project of its own. Without the variable the thumbnails are in
+`dist-styles/styles/thumb/`, for local use.
 
 **Previews.** Each style's live website preview comes in every language its template has (about
-7,800 files), too many beside the pages: a deploy build sets
-`GLADOFFICE_STYLES_PREVIEWS_URL=https://preview0.gladoffice.com/` and publishes `dist-styles-preview/`
-(`<lang>/<template-id>.html`, with its own `_headers`: the previews' Content-Security-Policy, framed
-only by the style site) as a third project; the style site's CSP then frames it. Without the variable
-the previews are in `dist-styles/preview/<lang>/`, for local use.
+7,800 files): a deploy build sets `GLADOFFICE_STYLES_PREVIEWS_URL=https://preview0.gladoffice.com/`
+and publishes `dist-styles-preview/` (`<lang>/<template-id>.html`, with its own `_headers`: the
+previews' Content-Security-Policy, framed only by `gladoffice.com`) as a project of its own; the
+style pages' CSP then frames it. Without the variable the previews are in
+`dist-styles/styles/preview/<lang>/`, for local use.
 
-**Variables** (build time, production defaults): `GLADOFFICE_STYLES_URL`
-(`https://styles.gladoffice.com/`), `GLADOFFICE_SITE_URL` (`https://gladoffice.com/`, the app the
-template links open), `GLADOFFICE_IMAGES_URL` (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`),
+**Variables** (build time, production defaults): `GLADOFFICE_SITE_URL` (`https://gladoffice.com/`,
+the origin of canonical, sitemap and JSON-LD addresses; links into the app are same-origin paths),
+`GLADOFFICE_IMAGES_URL` (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`),
 `GLADOFFICE_FONTS_URL` (`https://font0.gladoffice.com/`), `GLADOFFICE_STYLES_THUMBS_URL`,
-`GLADOFFICE_STYLES_PREVIEWS_URL`.
-Deploy the picture and font sites first: the pages name their files.
+`GLADOFFICE_STYLES_PREVIEWS_URL`. Deploy the picture and font sites first: the pages name their
+files.
 
 **Renders.** The build first renders what is new or changed (`scripts/render.mjs`: the template
 thumbnails, the live previews and the fallback heroes, kept in `apps/styles-site/.cache/`, never
 committed); a first run takes about two hours. `--no-render` builds from what is there.
 
-**Local.** `node tools/serve-static.mjs dist-styles 4263 --pages` serves the build as Pages does.
-`node apps/styles-site/scripts/build.mjs --local-assets` points the pictures and fonts at the
-repository's own files (links in `dist-styles/_img` and `_font`), for looking at pages without the
-deployed sites; never deploy such a build.
+**Local.** `node tools/serve-static.mjs dist-styles 4263 --pages` serves the build as Pages does,
+at `http://127.0.0.1:4263/styles/` (the top bar's links into the app and to About lead nowhere
+there). To see both together, run `bun run build:site` and serve the merged main site:
+`node tools/serve-static.mjs dist 4263 --pages`. `node apps/styles-site/scripts/build.mjs
+--local-assets` points the pictures and fonts at the repository's own files (links in
+`dist-styles/styles/_img` and `_font`), for looking at pages without the deployed sites;
+`tools/add-styles-site.mjs` refuses such a build, never deploy it.

@@ -63,11 +63,11 @@ export const PREVIEW_SITE_DIR = 'dist-styles-preview'
 export const previewOutFile = (repo, site, lang, id) =>
   site
     ? join(repo, PREVIEW_SITE_DIR, lang, `${id}.html`)
-    : join(repo, 'dist-styles', 'preview', lang, `${id}.html`)
+    : join(repo, 'dist-styles', 'styles', 'preview', lang, `${id}.html`)
 
 /** The address a page's frame loads. */
 export function previewSrc(site, lang, id) {
-  const base = site ? (site.endsWith('/') ? site : `${site}/`) : '/preview/'
+  const base = site ? (site.endsWith('/') ? site : `${site}/`) : '/styles/preview/'
   return `${base}${lang}/${id}.html`
 }
 
