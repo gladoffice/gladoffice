@@ -123,6 +123,91 @@ describe('TemplateCard', () => {
     expect(box(1500, 300)).toEqual(['160px', '2.2'])
   })
 
+  // docs/spec/shell.md, Home › Templates › Card shapes
+  it('mobile app cards are 9:16 on Home and in the gallery', () => {
+    const library: TemplateLibrary = { index: [], loadCategory: async () => [], load: vi.fn() }
+    const phone = { ...meta, id: 'app', category: 'mobile-app', width: 390, height: 844 }
+    const strip = render(TemplateCard, { meta: phone, library, onPreview: vi.fn(), height: 160 })
+    const stripFrame = strip.container.querySelector<HTMLElement>('[data-card-frame]')!
+    expect([stripFrame.style.height, stripFrame.dataset.ratio]).toEqual(['160px', `${9 / 16}`])
+    strip.unmount()
+    const grid = render(TemplateCard, { meta: phone, library, onPreview: vi.fn() })
+    const gridFrame = grid.container.querySelector<HTMLElement>('[data-card-frame]')!
+    expect(gridFrame.style.aspectRatio).toBe('9 / 16')
+    expect(gridFrame.dataset.ratio).toBe(`${9 / 16}`)
+    // at most 340px tall: the card narrows and keeps its shape
+    const card = grid.container.querySelector<HTMLElement>('[data-testid="template-card"]')!
+    expect(card.style.maxWidth).toBe(`${(340 * 9) / 16}px`)
+  })
+
+  it('website cards stay 16:10 and scroll through the page on hover', async () => {
+    const site: Template = {
+      ...template,
+      id: 'site',
+      category: 'website',
+      width: 1440,
+      height: 900,
+      pages: [{ id: 'p', background: '#fff', elements: [], height: 2700 }],
+    }
+    const library: TemplateLibrary = {
+      index: [],
+      loadCategory: async () => [],
+      load: vi.fn(async () => site),
+    }
+    const tall = { ...(site as TemplateMeta), id: 'site-tall', height: 4000 }
+    for (const props of [{ height: 160 }, {}]) {
+      const { container, unmount } = render(TemplateCard, {
+        meta: tall,
+        library,
+        onPreview: vi.fn(),
+        ...props,
+      })
+      const frame = container.querySelector<HTMLElement>('[data-card-frame]')!
+      expect(frame.dataset.ratio).toBe('1.6')
+      if (!props.height) expect(frame.style.aspectRatio).toBe('16 / 10')
+      unmount()
+    }
+    const far = globalThis.IntersectionObserver
+    globalThis.IntersectionObserver = class {
+      constructor(private report: (entries: { isIntersecting: boolean }[]) => void) {}
+      observe() {
+        this.report([{ isIntersecting: true }])
+      }
+      disconnect() {}
+    } as never
+    try {
+      const { container } = render(TemplateCard, {
+        meta: site as TemplateMeta,
+        library,
+        onPreview: vi.fn(),
+        height: 160,
+      })
+      const frame = container.querySelector<HTMLElement>('[data-card-frame]')!
+      // the whole first page, less the first screen the card shows, at 600px a second
+      await waitFor(() => expect(frame.style.getPropertyValue('--card-scroll')).toBe('-66.667%'))
+      expect(frame.style.getPropertyValue('--card-scroll-time')).toBe('3s')
+      // the full-height render waits for the first hover
+      expect(frame.hasAttribute('data-card-full')).toBe(false)
+      await fireEvent.pointerEnter(screen.getByTestId('template-card'), { pointerType: 'mouse' })
+      expect(frame.hasAttribute('data-card-full')).toBe(true)
+    } finally {
+      globalThis.IntersectionObserver = far
+    }
+  })
+
+  it('other cards neither scroll nor change shape', async () => {
+    const { container } = render(TemplateCard, {
+      meta: { ...meta, width: 1080, height: 1350 },
+      library: { index: [], loadCategory: async () => [], load: vi.fn(async () => template) },
+      onPreview: vi.fn(),
+    })
+    const frame = container.querySelector<HTMLElement>('[data-card-frame]')!
+    expect(frame.style.aspectRatio).toBe('1080 / 1350')
+    expect(frame.style.getPropertyValue('--card-scroll')).toBe('')
+    await fireEvent.pointerEnter(screen.getByTestId('template-card'), { pointerType: 'mouse' })
+    expect(frame.hasAttribute('data-card-full')).toBe(false)
+  })
+
   it('a card asks the host to preview the template when clicked', async () => {
     const { onPreview, library } = renderCard()
     const card = screen.getByRole('link', { name: 'T' })
