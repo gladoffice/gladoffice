@@ -349,7 +349,6 @@ code {
 }
 .foot p {
   margin: 0 0 6px;
-  max-width: 70ch;
 }
 
 /* --- home ---------------------------------------------------------------------------- */
@@ -681,7 +680,6 @@ code {
   margin: 0 0 22px;
   font-size: clamp(17px, 1.5vw, 20px);
   line-height: 1.6;
-  max-width: 60ch;
 }
 .facts {
   display: grid;
@@ -997,7 +995,6 @@ code {
 .v-editorial .top-desc {
   column-width: 26ch;
   column-gap: 32px;
-  max-width: none;
 }
 .v-editorial .top-desc::first-letter {
   float: left;
