@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Search (docs/spec/music-library.md, Library view › Search): names, descriptions, style
- * names, places, regions, moods, uses, instruments, collection, mode, meter and author, in English and
+ * names, places, regions, moods, uses, instruments, collection, mode, meter and author (a
+ * composer by every name it has), in English and
  * in the interface language. Every word must match; a Latin word matches the start of a
  * word, a word in a script without spaces anywhere. Ranked name first, then style and
  * place, then tags, then description; ties keep the catalogue order.
  */
 import type { LibraryCatalog } from './catalog'
 import { styleLabelKey } from './catalog'
+import { composerSearchWords, type ComposerNames } from './composers'
 import { modeOf } from './facets'
 
 export interface SearchTexts {
@@ -17,6 +19,8 @@ export interface SearchTexts {
   descriptions?: Readonly<Record<string, string>>
   /** names and descriptions in the interface language (`i18n/<lang>.json`) */
   names?: Readonly<Record<string, readonly [string, string]>>
+  /** composers' names in the interface language (English and aliases included) */
+  composers?: ComposerNames | null
 }
 
 const WEIGHTS = [8, 4, 2, 1] as const
@@ -69,7 +73,7 @@ export function buildSearchIndex(catalog: LibraryCatalog, texts: SearchTexts): S
       ...words(`mode_${modeOf(piece.key)}`),
       piece.key,
       piece.meter,
-      catalog.authors[piece.author] ?? '',
+      ...composerSearchWords(catalog.authors[piece.author] ?? '', texts.composers),
     ].join(' ')
     const description = [texts.descriptions?.[piece.id] ?? '', own?.[1] ?? ''].join(' ')
     ids.push(piece.id)

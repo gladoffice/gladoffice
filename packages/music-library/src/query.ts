@@ -4,6 +4,7 @@
  * search and filters, with names, descriptions and labels in the interface language.
  */
 import type { LibraryPiece } from './catalog'
+import { loadComposerNames } from './load-composers'
 import { filterPieces, resolveStyles, type Selection } from './facets'
 import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
@@ -55,10 +56,11 @@ export async function queryLibrary(
   lang: string,
   request: LibraryQuery,
 ): Promise<{ total: number; pieces: LibraryResult[] }> {
-  const [catalog, strings, search] = await Promise.all([
+  const [catalog, strings, search, composers] = await Promise.all([
     files.catalog(),
     loadStrings(lang),
     files.search(),
+    loadComposerNames(lang),
   ])
   const names = await files.names(lang, catalog.nameLangs).catch(() => null)
   const labels = (key: string) =>
@@ -71,6 +73,7 @@ export async function queryLibrary(
           labels,
           descriptions: search.descriptions,
           ...(names ? { names: names.pieces } : {}),
+          composers,
         }),
         words,
       ).map((id) => byId.get(id)!)
@@ -95,6 +98,7 @@ export async function queryLibrary(
     request.sort ?? 'default',
     lang,
     names?.pieces,
+    composers,
   )
   const styles = new Map(catalog.styles.map((style) => [style.id, style]))
   return {
