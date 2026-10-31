@@ -44,7 +44,7 @@
     openFiles,
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
-  import { openMusicLibrary } from '../lib/music-library.svelte'
+  import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -99,6 +99,10 @@
 
   // The template shelf is a separate chunk, fetched once the page is idle.
   let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()
+  // Home's Music strip, a chunk of its own as well (docs/spec/shell.md, Home › Music)
+  let musicStrip = $state<Promise<typeof import('./HomeMusic.svelte')>>()
+  /** the library's files, read once for the piece count and the strip */
+  let musicFiles = $state.raw<ReturnType<typeof newLibraryFiles>>()
   let counts = $state<Partial<Record<string, number>>>({})
   let pieceCount = $state<number>()
   const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
@@ -117,12 +121,14 @@
       if (workspace.active !== 'home' || newRoute(readHashRoute(location.hash))?.target) return
       idle = true
       shelf = import('./TemplateShelf.svelte')
+      musicStrip = import('./HomeMusic.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
       void import('@gladoffice/templates').then(
         ({ templateLibrary }) => (counts = templateCounts(templateLibrary.index)),
       )
-      void import('@gladoffice/music-library/files')
-        .then(({ LibraryFiles }) => new LibraryFiles().catalog())
+      musicFiles = newLibraryFiles()
+      void musicFiles
+        .then((files) => files.catalog())
         .then((catalog) => (pieceCount = catalog.pieces.length))
         .catch(() => undefined)
     }
@@ -145,9 +151,11 @@
         ? 'recentFiles'
         : id === 'templates'
           ? 'templates'
-          : id === 'install'
-            ? 'installApp'
-            : `label_${id}`,
+          : id === 'music'
+            ? 'homeMusic'
+            : id === 'install'
+              ? 'installApp'
+              : `label_${id}`,
     )
   const hiddenItems = $derived(
     layout.hidden
@@ -155,11 +163,12 @@
       .map((id) => ({ id, label: itemName(id) })),
   )
 
+  const isSection = (id: HomeItem): id is HomeSection => layout.sections.includes(id as HomeSection)
   /** the element that shows a Home item, for its hide and restore motion */
   const itemElement = (id: HomeItem) =>
     id === 'install'
       ? document.querySelector('#install-hint')
-      : id === 'recent' || id === 'templates'
+      : isSection(id)
         ? document.querySelector(`[data-home-section="${id}"]`)
         : document.querySelector(`.create-card.${id}`)?.closest('.create-slot')
   function hideItem(id: HomeItem, keyboard = false): void {
@@ -195,7 +204,7 @@
       const target =
         id === 'install'
           ? '#install-hint-open'
-          : id === 'recent' || id === 'templates'
+          : isSection(id)
             ? `[data-home-section="${id}"] button`
             : `.create-card.${id}`
       document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true })
@@ -218,7 +227,8 @@
     const index = layout.sections.indexOf(id)
     const next = index + direction
     if (next < 0 || next >= layout.sections.length) return
-    layout.sections = [layout.sections[1], layout.sections[0]]
+    layout.sections[index] = layout.sections[next]!
+    layout.sections[next] = id
     writeHomeLayout(layout)
   }
   /** a link's plain click stays in the app; a modified one is the browser's (a new tab) */
@@ -253,12 +263,13 @@
   <HomeSectionTools
     name={itemName(id)}
     first={layout.sections[0] === id}
-    last={layout.sections[1] === id}
+    last={layout.sections.at(-1) === id}
     onMove={(direction) => moveSection(id, direction)}
     onHide={(keyboard) => hideItem(id, keyboard)}
   />
 {/snippet}
 {#snippet templateTools()}{@render sectionTools('templates')}{/snippet}
+{#snippet musicTools()}{@render sectionTools('music')}{/snippet}
 
 <section
   id="home-panel"
@@ -402,6 +413,26 @@
             class="templates-placeholder"
             data-home-section="templates"
             hidden={!shown('templates')}
+            aria-hidden="true"
+          ></div>{/if}
+      {/await}
+    {:else if section === 'music'}
+      {#await musicStrip}
+        <div
+          class="music-placeholder"
+          data-home-section="music"
+          hidden={!shown('music')}
+          aria-hidden="true"
+        ></div>
+      {:then module}
+        {#if module}<module.default
+            visible={shown('music')}
+            sectionTools={musicTools}
+            files={musicFiles}
+          />{:else}<div
+            class="music-placeholder"
+            data-home-section="music"
+            hidden={!shown('music')}
             aria-hidden="true"
           ></div>{/if}
       {/await}

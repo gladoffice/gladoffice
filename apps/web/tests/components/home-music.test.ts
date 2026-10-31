@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: Apache-2.0
+// Home's Music strip (docs/spec/shell.md, Home › Music).
+import { readFile } from 'node:fs/promises'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { fireEvent, within } from '@testing-library/dom'
+import { flushSync, mount, unmount } from 'svelte'
+import type { LibraryCatalog, LibraryPiece } from '@gladoffice/music-library'
+import { workspace } from './fake-shell.svelte'
+import { FakePlayer } from './fake-player.svelte'
+import { composerName, loadComposerNames } from '@gladoffice/music-library/composers'
+
+vi.mock('../../src/lib/workspace.svelte', async () => {
+  const { workspace } = await import('./fake-shell.svelte')
+  return { workspace }
+})
+const files = vi.hoisted(() => ({
+  catalog: vi.fn<() => Promise<unknown>>(),
+  names: vi.fn<(lang: string, langs: readonly string[]) => Promise<unknown>>(),
+  piece: vi.fn(async (id: string) => `score of ${id}`),
+}))
+const openMusicPiece = vi.hoisted(() => vi.fn(async (_id: string) => {}))
+vi.mock('../../src/lib/music-library.svelte', () => ({
+  newLibraryFiles: async () => files,
+  openMusicPiece,
+}))
+
+import HomeMusic from '../../src/components/HomeMusic.svelte'
+import { seededRandom } from '../../src/home-music'
+import { setLanguage } from '../../src/i18n/runtime.svelte'
+
+const catalog = JSON.parse(
+  await readFile('../../packages/music-library/library/catalog.json', 'utf8'),
+) as LibraryCatalog
+const zhNames = JSON.parse(
+  await readFile('../../packages/music-library/library/i18n/zh.json', 'utf8'),
+) as { pieces: Record<string, [string, string]> }
+let component: ReturnType<typeof mount> | undefined
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  workspace.active = 'home'
+  files.catalog.mockResolvedValue(catalog)
+  files.names.mockImplementation(async (lang) => (lang === 'zh' ? zhNames : null))
+  history.replaceState(null, '', '#/home')
+})
+afterEach(async () => {
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+  await setLanguage('en')
+})
+
+function show(props: Record<string, unknown> = {}) {
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(HomeMusic, { target, props: { random: seededRandom(3), ...props } })
+  flushSync()
+  return target
+}
+const items = (target: HTMLElement) => [...target.querySelectorAll('.home-music-item')]
+
+it('the Home music strip shows localized titles, short composers and full tooltips', async () => {
+  const target = show()
+  expect(within(target).getByRole('heading', { name: 'Music' })).toBeTruthy()
+  await vi.waitFor(() => expect(items(target)).toHaveLength(10))
+  const ids = items(target).map((item) => item.querySelector('a')!.getAttribute('href'))
+  for (const href of ids) expect(href).toMatch(/^#\/new\/music\?piece=classical-/)
+  const first = items(target)[0]!
+  const id = new URLSearchParams(first.querySelector('a')!.href.split('?')[1]).get('piece')!
+  const piece = catalog.pieces.find((entry) => entry.id === id)!
+  const composer = catalog.authors[piece.author]!
+  expect(first.querySelector('.home-music-title')!.textContent).toBe(piece.name)
+  const english = await loadComposerNames('en')
+  expect(first.querySelector('.home-music-composer')!.textContent).toBe(
+    composerName(composer, english, { short: true }),
+  )
+  expect(english.get(composer)).toBeDefined()
+  const link = first.querySelector('a')!
+  expect(link.title).toBe(`${piece.name} — ${composer}`)
+  expect(link.getAttribute('aria-label')).toBe(`${piece.name} — ${composer}`)
+
+  await setLanguage('zh')
+  flushSync()
+  await vi.waitFor(() =>
+    expect(items(target)[0]!.querySelector('.home-music-title')!.textContent).toBe(
+      zhNames.pieces[id]![0],
+    ),
+  )
+  expect(within(target).getByRole('heading', { name: '音乐' })).toBeTruthy()
+  // composers in the interface language too: short on the item, full in the tooltip
+  const chinese = await loadComposerNames('zh')
+  await vi.waitFor(() =>
+    expect(items(target)[0]!.querySelector('.home-music-composer')!.textContent).toBe(
+      composerName(composer, chinese, { short: true }),
+    ),
+  )
+  expect(composerName(composer, chinese)).not.toBe(composer)
+  expect(items(target)[0]!.querySelector('a')!.title).toBe(
+    `${zhNames.pieces[id]![0]} — ${composerName(composer, chinese)}`,
+  )
+  // the same draw, only renamed
+  expect(items(target).map((item) => item.querySelector('a')!.getAttribute('href'))).toEqual(ids)
+  expect(files.catalog).toHaveBeenCalledTimes(1)
+})
+
+it('long Home music titles and composers are clamped and keep the full text in the tooltip', async () => {
+  const long: LibraryPiece = {
+    ...catalog.pieces.find((piece) => piece.collection === 'classical')!,
+    id: 'classical-long',
+    name: 'A Very Long Title — Symphony No. 99 in E-flat major, Op. 1234, IV: Allegro ma non troppo, con brio e molto vivace',
+    author: 0,
+    popularity: 100,
+  }
+  files.catalog.mockResolvedValue({
+    ...catalog,
+    authors: ['Johann Georg Christoph Friedrich Maximilian von Langername-Unterberger'],
+    pieces: [long],
+  })
+  const target = show()
+  await vi.waitFor(() => expect(items(target)).toHaveLength(1))
+  const item = items(target)[0] as HTMLElement
+  const title = item.querySelector<HTMLElement>('.home-music-title')!
+  const composer = item.querySelector<HTMLElement>('.home-music-composer')!
+  expect(title.textContent).toBe(long.name)
+  // an author the composer registry does not know is shown as stored
+  expect(composer.textContent).toBe(
+    'Johann Georg Christoph Friedrich Maximilian von Langername-Unterberger',
+  )
+  const css = await readFile('src/components/HomeMusic.svelte', 'utf8')
+  const rule = (selector: string) => new RegExp(`\\${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+  expect(rule('.home-music-title')).toMatch(/-webkit-line-clamp: 2/)
+  expect(rule('.home-music-title')).toMatch(/overflow: hidden/)
+  expect(rule('.home-music-composer')).toMatch(/text-overflow: ellipsis/)
+  expect(rule('.home-music-composer')).toMatch(/white-space: nowrap/)
+  expect(rule('.home-music-item')).toMatch(/width: 208px/)
+  const full = `${long.name} — Johann Georg Christoph Friedrich Maximilian von Langername-Unterberger`
+  expect(item.querySelector('a')!.title).toBe(full)
+  expect(within(item).getByRole('link', { name: full })).toBeTruthy()
+})
+
+it('Home music Play toggles to Stop, plays one piece at a time and stops when Home is left', async () => {
+  const player = new FakePlayer()
+  let release!: () => void
+  const loadPlayer = vi.fn(
+    () => new Promise<FakePlayer>((resolve) => (release = () => resolve(player))),
+  )
+  const target = show({ loadPlayer })
+  await vi.waitFor(() => expect(items(target)).toHaveLength(10))
+  expect(loadPlayer).not.toHaveBeenCalled()
+  const [first, second] = items(target) as HTMLElement[]
+  const name = (item: HTMLElement) => item.querySelector('.home-music-title')!.textContent!
+  await fireEvent.click(within(first!).getByRole('button', { name: `Play ${name(first!)}` }))
+  flushSync()
+  // the player's code loads on the first Play; meanwhile a spinner and Stop
+  expect(loadPlayer).toHaveBeenCalledTimes(1)
+  expect(first!.querySelector('.home-music-spinner')).not.toBeNull()
+  expect(within(first!).getByRole('button', { name: `Stop ${name(first!)}` })).toBeTruthy()
+  release()
+  await vi.waitFor(() =>
+    expect(first!.querySelector('.home-music-play')!.getAttribute('data-state')).toBe('stop'),
+  )
+  expect(player.current).toBe(first!.querySelector('a')!.href.split('piece=')[1])
+  await fireEvent.click(within(second!).getByRole('button', { name: `Play ${name(second!)}` }))
+  flushSync()
+  expect(within(first!).getByRole('button', { name: `Play ${name(first!)}` })).toBeTruthy()
+  expect(within(second!).getByRole('button', { name: `Stop ${name(second!)}` })).toBeTruthy()
+  expect(loadPlayer).toHaveBeenCalledTimes(1)
+  await fireEvent.click(within(second!).getByRole('button', { name: `Stop ${name(second!)}` }))
+  flushSync()
+  expect(player.status).toBe('idle')
+  await fireEvent.click(within(second!).getByRole('button', { name: `Play ${name(second!)}` }))
+  flushSync()
+  expect(player.status).toBe('playing')
+  workspace.active = 'doc-1'
+  flushSync()
+  expect(player.status).toBe('idle')
+  await unmount(component!)
+  component = undefined
+  expect(player.disposed).toBe(true)
+})
+
+it('a Home music item is a link to its piece that opens it on a plain click only', async () => {
+  const target = show()
+  await vi.waitFor(() => expect(items(target)).toHaveLength(10))
+  const link = items(target)[0]!.querySelector('a')!
+  const id = new URLSearchParams(link.getAttribute('href')!.split('?')[1]).get('piece')!
+  expect(await fireEvent.click(link, { ctrlKey: true })).toBe(true)
+  expect(await fireEvent.click(link, { button: 1 })).toBe(true)
+  expect(openMusicPiece).not.toHaveBeenCalled()
+  expect(await fireEvent.click(link)).toBe(false)
+  expect(openMusicPiece).toHaveBeenCalledWith(id, expect.any(Promise))
+  // Play is not part of the link
+  expect(link.contains(items(target)[0]!.querySelector('button'))).toBe(false)
+})

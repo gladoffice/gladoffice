@@ -6,6 +6,8 @@
  */
 import type { OfficeFile } from '@gladoffice/platform'
 import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
+import { t } from '../i18n/runtime.svelte'
+import { notify } from './notices.svelte'
 
 /** `params`: the view's address parameters (docs/spec/music-library.md, Links) */
 export const musicLibrary = $state({ open: false, params: '' })
@@ -92,4 +94,28 @@ export async function openLibraryPiece(piece: { name: string; text: string }): P
   // as a template: the first save asks where
   tab.saveAsFirst = true
   activate(tab.id)
+}
+
+type LibraryFiles = import('@gladoffice/music-library/files').LibraryFiles
+/** The library's files: Home makes one per visit, for its piece count and Music strip. */
+export const newLibraryFiles = (): Promise<LibraryFiles> =>
+  import('@gladoffice/music-library/files').then(({ LibraryFiles }) => new LibraryFiles())
+
+/**
+ * A library piece by id (Home's Music strip, `#/new/music?piece=<id>`): a copy in a new music
+ * tab, as Open does; an unknown or unloadable piece leaves Home with a notice
+ * (docs/spec/shell.md, New links › A library piece).
+ */
+export async function openMusicPiece(
+  id: string,
+  library: Promise<LibraryFiles> = newLibraryFiles(),
+): Promise<void> {
+  try {
+    const files = await library
+    const piece = (await files.catalog()).pieces.find((entry) => entry.id === id)
+    if (!piece) throw new Error(id)
+    await openLibraryPiece({ name: piece.name, text: await files.piece(id) })
+  } catch {
+    notify(() => t('musicPieceNotFound'), true)
+  }
 }

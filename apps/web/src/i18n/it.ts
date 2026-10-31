@@ -195,6 +195,13 @@ export default {
   templates: 'Modelli',
   templateCount: '{n} modelli',
   pieceCount: '{n} brani',
+  playPiece: 'Riproduci {name}',
+  stopPiece: 'Ferma {name}',
+  scrollBack: 'Scorri indietro',
+  scrollForward: 'Scorri avanti',
+  homeMusic: 'Musica',
+  musicPieceNotFound:
+    'Questo link non porta ad alcun brano. Il brano potrebbe essere stato rimosso.',
   formatsOpenSaveTooltip: 'Apre e salva: {formats}',
   formatsExportTooltip: 'Esporta: {formats}',
   formatsOpenSaveLabel: '{action} (apre e salva: {formats})',
