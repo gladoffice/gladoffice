@@ -422,14 +422,26 @@ on Home and in the library in LTR and RTL` (`e2e/web/template-card-caption.spec.
     and at most 8 seconds, and goes back to the top when the pointer leaves. The
     scroll is a CSS transform transition (no script per frame); the full-height render
     is drawn on the card's first hover only, not for every card up front. With
-    `prefers-reduced-motion: reduce` the card stays still. The editor's Templates
+    `prefers-reduced-motion: reduce` the card stays still. A Mobile app card with more
+    than one page cycles through its screens instead (owner decision, 2026-10-31): on
+    mouse hover or keyboard focus it shows page 1, then every 1.2 seconds the next page
+    (at most the first six), back to page 1 after the last, each change a 300 ms
+    crossfade; small dots at the bottom of the card mark the page shown while it
+    cycles. Pointer leave or blur stops the cycle and shows page 1 again. Every screen
+    is fitted and cropped like page 1. The template JSON already holds every page, so
+    nothing more is fetched: the other pages (and their fonts) are drawn on the card's
+    first hover or focus only. With `prefers-reduced-motion: reduce` the card does not
+    cycle and stays on page 1. The editor's Templates
     panel tiles (`TemplateTile`) are not these cards and keep their own shapes.
     Acceptance: `mobile app cards are 9:16 on Home and in the gallery`, `website cards
-stay 16:10 and scroll through the page on hover`
+stay 16:10 and scroll through the page on hover`, `mobile app cards cycle through their
+screens on hover and focus`, `mobile app cards draw their other screens on first hover
+only`, `reduced motion keeps mobile app cards on page 1`
     (`packages/artboard/src/gallery/TemplateCard.test.ts`); end to end (Chromium,
     `e2e/web/template-card-shapes.spec.ts`): `mobile app cards are 9:16 on Home and in
 the gallery`, `website cards stay 16:10 and scroll through the page on hover`,
-    `reduced motion keeps website cards still`.
+    `reduced motion keeps website cards still`, `mobile app cards cycle through their
+screens on hover`, `reduced motion keeps mobile app cards on page 1`.
   - Home and shell navigation links use inline SVG arrows with the other icons' round
     strokes, hidden from screen readers and mirrored in RTL; no text arrow is appended
     to their labels (owner, 2026-10-26). Acceptance: `Home See all uses a decorative SVG

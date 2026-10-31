@@ -91,3 +91,47 @@ test('reduced motion keeps website cards still', async ({ page }) => {
   await page.waitForTimeout(700)
   expect(await scrollOffset(grid)).toBe(0)
 })
+
+/** the screen a mobile app card shows (1-based) and how many it has drawn */
+const screenState = (card: Locator) =>
+  card.locator('[data-card-frame]').evaluate((f: HTMLElement) => ({
+    page: Number(f.dataset.cardPage),
+    pages: Number(f.dataset.cardPages),
+  }))
+
+test.describe('mobile app screens', () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('mobile app cards cycle through their screens on hover', async ({ page }) => {
+    const grid = await galleryCard(page, 'mobile-app')
+    expect(await screenState(grid)).toEqual({ page: 1, pages: 1 })
+    await grid.hover()
+    // the other screens are drawn on the first hover
+    await expect.poll(async () => (await screenState(grid)).pages).toBeGreaterThan(2)
+    await expect(grid.locator('[data-card-dots]')).toBeVisible()
+    const seen = [1]
+    for (let i = 0; i < 3; i++) {
+      await expect.poll(async () => (await screenState(grid)).page).toBe(seen.length + 1)
+      seen.push(seen.length + 1)
+      // after the 300 ms crossfade
+      await page.waitForTimeout(400)
+      await grid.screenshot({
+        path: test.info().outputPath(`mobile-app-card-screen-${seen.length}.png`),
+      })
+    }
+    await page.screenshot({ path: test.info().outputPath('mobile-app-card-gallery.png') })
+    await page.mouse.move(5, 5)
+    await expect.poll(async () => (await screenState(grid)).page).toBe(1)
+    await expect(grid.locator('[data-card-dots]')).toHaveCount(0)
+    await page.waitForTimeout(1500)
+    expect((await screenState(grid)).page).toBe(1)
+  })
+
+  test('reduced motion keeps mobile app cards on page 1', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const grid = await galleryCard(page, 'mobile-app')
+    await grid.hover()
+    await page.waitForTimeout(2600)
+    expect(await screenState(grid)).toEqual({ page: 1, pages: 1 })
+  })
+})

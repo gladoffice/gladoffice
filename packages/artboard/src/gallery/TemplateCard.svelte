@@ -51,6 +51,9 @@
   /** a website card scrolls at this many page px a second, for at most MAX_SCROLL s */
   const SCROLL_SPEED = 600
   const MAX_SCROLL = 8
+  /** a mobile app card shows its next screen this often (ms), up to MAX_SCREENS screens */
+  const SCREEN_TIME = 1200
+  const MAX_SCREENS = 6
 
   const shape = $derived(SHAPES[meta.category])
   const ratio = $derived(
@@ -80,6 +83,36 @@
     website && template ? Math.max(0, pageHeight - template.width / ratio) : 0,
   )
   const scrollTime = $derived(Math.min(MAX_SCROLL, scrollBy / SCROLL_SPEED))
+  /** a mobile app card cycles through its first screens on hover or keyboard focus */
+  const screens = $derived(
+    meta.category === 'mobile-app' && template ? Math.min(MAX_SCREENS, template.pages.length) : 1,
+  )
+  /** the screens drawn: page 1 until the first hover or focus */
+  let drawn = $state(1)
+  let hovered = $state(false)
+  let focused = $state(false)
+  /** the screen shown, from 0 */
+  let screen = $state(0)
+  const cycling = $derived(drawn > 1 && (hovered || focused))
+  $effect(() => {
+    if (!cycling) {
+      screen = 0
+      return
+    }
+    const count = drawn
+    const timer = setInterval(() => (screen = (screen + 1) % count), SCREEN_TIME)
+    return () => clearInterval(timer)
+  })
+  /** the first hover or focus draws the other screens, once their fonts are in */
+  function startCycle() {
+    if (drawn > 1 || screens < 2 || !template || reducedMotion()) return
+    const count = screens
+    void ensureDocumentFonts({ pages: template.pages.slice(1, count) })
+      .catch(() => undefined)
+      .then(() => (drawn = count))
+  }
+  /** a press focuses the card too; only keyboard focus cycles */
+  let pressed = false
   let PageThumbnail = $state<typeof import('../components/canvas/PageThumbnail.svelte').default>()
 
   const ensureLoaded = async () => {
@@ -131,8 +164,20 @@
     )}
     href={templateHref(meta.id)}
     onpointerenter={(e) => {
-      if (scrollBy > 0 && e.pointerType === 'mouse' && !reducedMotion()) full = true
+      if (e.pointerType !== 'mouse' || reducedMotion()) return
+      if (scrollBy > 0) full = true
+      hovered = true
+      startCycle()
     }}
+    onpointerleave={() => (hovered = false)}
+    onpointerdown={() => (pressed = true)}
+    onpointerup={() => (pressed = false)}
+    onfocusin={() => {
+      if (pressed || reducedMotion()) return
+      focused = true
+      startCycle()
+    }}
+    onfocusout={() => (focused = false)}
     aria-label={loc.name}
     aria-haspopup="dialog"
     onclick={(e) => {
@@ -173,10 +218,12 @@
         : undefined}
       style:--card-scroll-time={scrollBy > 0 ? `${+scrollTime.toFixed(2)}s` : undefined}
       data-card-full={full || undefined}
+      data-card-page={screen + 1}
+      data-card-pages={drawn}
     >
       {#if template && near && PageThumbnail}
         <!-- fill the card box with a scaled live render of page 1 -->
-        <div bind:contentRect={bounds} class="h-full w-full">
+        <div bind:contentRect={bounds} class="relative h-full w-full">
           {#if width > 0}
             <div class="card-scroll">
               <PageThumbnail
@@ -186,8 +233,35 @@
                 targetWidth={width}
               />
             </div>
+            <!-- a mobile app's other screens, over page 1, crossfading in turn -->
+            {#each template.pages.slice(1, drawn) as page, i (page.id)}
+              <div class="card-screen" class:shown={screen === i + 1}>
+                <PageThumbnail
+                  {page}
+                  width={template.width}
+                  height={page.height ?? template.height}
+                  targetWidth={width}
+                />
+              </div>
+            {/each}
           {/if}
         </div>
+        {#if cycling}
+          <div
+            class="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-ink-900/50 px-1.5 py-1"
+            aria-hidden="true"
+            data-card-dots
+          >
+            {#each { length: drawn } as _, i (i)}
+              <span
+                class="h-1.5 w-1.5 rounded-full bg-surface transition-opacity duration-300 {screen ===
+                i
+                  ? 'opacity-100'
+                  : 'opacity-40'}"
+              ></span>
+            {/each}
+          </div>
+        {/if}
       {:else}
         <!-- template data: its own palette, not a chrome color -->
         <div
@@ -219,6 +293,17 @@
   /* a website card's hover scroll (docs/spec/shell.md, Card shapes): back to the top quickly */
   .card-scroll {
     transition: transform 0.6s ease-out;
+  }
+  /* a mobile app card's screens: the incoming one fades in over the outgoing one */
+  .card-screen {
+    position: absolute;
+    inset: 0 auto auto 0;
+    opacity: 0;
+    transition: opacity 0.3s ease 0.3s;
+  }
+  .card-screen.shown {
+    opacity: 1;
+    transition-delay: 0s;
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     a:hover .card-scroll {
