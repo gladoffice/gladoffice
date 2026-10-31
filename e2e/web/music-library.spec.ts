@@ -113,7 +113,11 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
   await library.getByRole('searchbox', { name: 'Search music' }).fill('Ode to Joy')
   const row = library.locator('.ml-rows > li')
   await expect(row).toHaveCount(1)
-  await expect(row.locator('.ml-col-author')).toHaveText('Ludwig van Beethoven')
+  // the short name shows; the full one is the tooltip and what screen readers hear
+  const author = row.locator('.ml-col-author')
+  await expect(author.locator('[aria-hidden="true"]')).toHaveText('Beethoven')
+  await expect(author).toHaveAttribute('title', 'Ludwig van Beethoven')
+  await expect(author.locator('.ml-sr')).toHaveText('Ludwig van Beethoven')
   await row
     .getByRole('button', {
       name: 'Open a copy of Ode to Joy — Symphony No. 9, Op. 125, IV in the music editor',
