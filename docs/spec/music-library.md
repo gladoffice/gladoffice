@@ -26,6 +26,7 @@ and `@gladoffice/i18n`.
 | `scripts/classical-batches.ts` | Prepares metadata and source records for the two ready-encoding batches                |
 | `scripts/classical.ts`         | Adds the restored public-domain pieces of `classical/` (Classical pieces, below)       |
 | `classical/`                   | Per classical piece its library meta and its repair record                             |
+| `composers/`                   | The composer registry and its names in every interface language (Composer names)       |
 | `scripts/translations.ts`      | Translation batches for piece names and descriptions (`extract`, `apply`, `status`)    |
 | `library/`                     | What is served, written by the import tool: pieces, catalogue, search data, names      |
 | `translations/<lang>.json`     | Translated names and descriptions, written by `scripts/translations.ts apply`          |
@@ -119,7 +120,9 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   have popularity 0; an absent catalogue field also means 0.
   Report titles match the current catalogue names, including non-Latin titles;
   the reasons and other report prose remain English.
-- **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model.
+- **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model. It is
+  a registry name (Composer names, below); the script refuses a composer the registry
+  does not list.
 - **Key** (2026-10-28, MCP test pass). The ready encodings name a key signature's major
   key when the source gives no mode (Moonlight Sonata's four sharps came out as E major),
   and a few lost the signature. `key` in the meta names the opening key ("C# minor"); the
@@ -165,6 +168,34 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   note at the start of bar 113, then rests to the end. The harpsichord's lowest note equals the
   cello's on every half bar, except the bars the record lists as muted and the final
   cadence (its D2 is printed an octave below the cello).
+
+### Composer names
+
+Owner, 2026-10-31. The library shows a classical composer in the interface language.
+
+- **Registry.** `composers/composers.json` lists every composer of a classical piece
+  once: `id`, `name` (the canonical English or original name `meta.composer` holds,
+  "Ludwig van Beethoven"), `short` (the name where space is tight, "Beethoven",
+  "J. S. Bach", "Strauss II"), `born` and `died` when a repair record gives them, and
+  `aliases`, other spellings that name the same person. One person has one spelling in
+  the catalogue: "Nikolay Rimsky-Korsakov" became "Nikolai Rimsky-Korsakov" (the
+  Capriccio espagnol's meta and its record's `presentation`, `field: "composer"`).
+- **Translations.** `composers/i18n/<lang>.json` holds per id `[full, short]` in each
+  interface language but English (the source) and zh-TW, which is generated from zh by
+  the interface's converter (`bun run --filter @gladoffice/music-library composers`;
+  in a transliterated name the converter's "inside" character for the sound li is put
+  back). Each language uses its established form (Beethoven in Chinese, Japanese and
+  Korean characters, Tchaikovsky in Cyrillic, Tschaikowski in German); a non-Latin
+  script never falls back to the Latin name. Translators follow the repository's rule
+  (AGENTS.md, Who does what).
+- **Use.** `loadComposerNames(lang)` (`@gladoffice/music-library`) loads the registry
+  and the language's file, each a chunk of its own (none in the CLI bundle, where
+  authors stay as written); `composerName(author, names, { short })` gives the shown
+  name, the author unchanged when it is not a registry name (a model) or before the
+  names load. Lists and cards show the short name with the full name as the native
+  tooltip and accessible name; a detail view shows the full name. The music editor
+  shows `meta.composer` as document content (the score's title block, exports) and
+  does not localize it.
 
 ### Classical masterpieces
 
@@ -281,8 +312,9 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   so reopening from Home or the File menu starts fresh.
   Default keeps category display order without a query and search relevance with one.
   Popularity is high to low; Name collates the displayed localized name with
-  `Intl.Collator` for the interface language; Composer / author collates the catalogue
-  author for that language; Length is short to long by seconds; Tempo is slow to fast
+  `Intl.Collator` for the interface language; Composer / author collates the displayed
+  short composer name for that language (Composer names), ties by the full name, and a
+  model author as written; Length is short to long by seconds; Tempo is slow to fast
   by BPM. Every non-default tie keeps category display order, even during search.
   Sorting follows search and filters and precedes pagination; it changes no counts.
   Changing the sort resets scrolling and the visible page. Keyboard users can Tab to
@@ -294,7 +326,9 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   horizontal row of chips above the list.
 - **Rows:** ▶ preview, the name (a loop badge on loopable pieces), the style, up to three
   mood tags, the length (m:ss), BPM, the author and **Open**. A piece of the Classical
-  masterpieces names its composer in the author column only. The name's native tooltip
+  masterpieces names its composer in the author column only, in the short form of the
+  interface language, with the full name as the cell's native tooltip and accessible
+  name (owner, 2026-10-31). The name's native tooltip
   is the full name, so a name cut off by the column can be read on hover; it adds
   nothing else (owner, 2026-10-27). Rows are added 60 at a
   time as the list scrolls. Header and rows share one desktop column template, including
@@ -309,8 +343,8 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   facets as they are.
 - **Search** runs over the names, descriptions, style names, places (names and people),
   regions, moods, uses, instruments, mode, meter and author, in English and in the
-  interface language (its labels, and the piece names and descriptions of its names
-  file). Every word must match: a Latin word matches the start of a word, a word in a
+  interface language (its labels, the piece names and descriptions of its names file,
+  and a composer's full and short names and aliases). Every word must match: a Latin word matches the start of a word, a word in a
   script without spaces (Chinese, Japanese, Thai) matches anywhere. Results are ranked:
   name before style and place, before tags, before description; ties keep the catalogue
   order.
@@ -596,6 +630,13 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon is a strict canon over the ground except its final cadence`
 - `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
 - `the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name`
+
+Composer names (`packages/music-library/tests/composers.test.ts`):
+
+- `every classical composer has a name in every interface language`
+- `the library shows the composer in the interface language and short form where space is tight`
+- `search finds a piece by its composer's localized name`
+- `sorting by composer collates the shown short name in the interface language`
 
 Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.ts`):
 

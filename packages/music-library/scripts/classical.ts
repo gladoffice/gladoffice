@@ -16,6 +16,8 @@ import { checkScore, parseKey, parseMusicFile, type MusicDoc } from '@gladoffice
 import type { LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import { libraryFile, pieceEntry, sortStyles, type PieceMeta } from './import-core'
+import { composerNames } from '../src/composers'
+import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
 
@@ -174,6 +176,7 @@ export function addClassical(
   const taken = new Set(others.map((piece) => piece.name.trim().toLowerCase()))
   const styles = classicalStyles(catalog.styles, metas)
   const ready: { meta: ClassicalMeta; doc: MusicDoc; composer: string }[] = []
+  const registry = composerNames(readRegistry())
   for (const meta of metas) {
     if (
       typeof meta.popularity !== 'number' ||
@@ -210,7 +213,10 @@ export function addClassical(
     )
     const problems = classicalProblems(doc, record.review)
     if (problems.length) throw new Error(`${meta.id}: ${problems.join('; ')}`)
-    ready.push({ meta, doc, composer: doc.meta.composer!.trim() })
+    const composer = doc.meta.composer!.trim()
+    if (registry.get(composer)?.composer.name !== composer)
+      throw new Error(`${meta.id}: the composer "${composer}" is not a registry name (composers/)`)
+    ready.push({ meta, doc, composer })
     taken.add(meta.name.trim().toLowerCase())
   }
   const authorNames = [

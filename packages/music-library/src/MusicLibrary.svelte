@@ -16,6 +16,8 @@
     type Selection,
   } from './facets'
   import { LibraryFiles } from './files'
+  import { composerName, type ComposerNames } from './composers'
+  import { loadComposerNames } from './load-composers'
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
   import { LIBRARY_SORTS, sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
@@ -73,6 +75,7 @@
   let strings = $state.raw<LibraryStrings>(en)
   let names = $state.raw<Record<string, [string, string]> | null>(null)
   let descriptions = $state.raw<Record<string, string> | null>(null)
+  let composers = $state.raw<ComposerNames | null>(null)
   // the address's view until the catalogue checks its values (docs/spec/music-library.md, Links)
   const initial = untrack(() => decodeLibraryView(params))
   let query = $state(initial.q)
@@ -136,6 +139,15 @@
       })
       .catch(() => undefined)
   })
+  // composers' names in the interface language (English until they load)
+  $effect(() => {
+    const current = lang
+    void loadComposerNames(current)
+      .then((loaded) => {
+        if (current === lang) composers = loaded
+      })
+      .catch(() => undefined)
+  })
   // descriptions load with the first search
   $effect(() => {
     if (!query.trim() || descriptions) return
@@ -170,6 +182,7 @@
           labels,
           ...(descriptions ? { descriptions } : {}),
           ...(names ? { names } : {}),
+          composers,
         })
       : null,
   )
@@ -184,7 +197,9 @@
     ...(scope && catalog ? { style: resolveStyles(catalog, [scope]) } : {}),
   })
   const shown = $derived(
-    catalog ? sortPieces(catalog, filterPieces(catalog, chosen, searched), sort, lang, names) : [],
+    catalog
+      ? sortPieces(catalog, filterPieces(catalog, chosen, searched), sort, lang, names, composers)
+      : [],
   )
   // the left column's counts follow the search and filters, not its own choice
   const unscoped = $derived<Selection>({ ...chosen, style: [], collection: [] })
@@ -656,6 +671,7 @@
               {@const name = nameOf(piece)}
               {@const styleText = rowStyleName(piece)}
               {@const author = catalog.authors[piece.author] ?? ''}
+              {@const composer = composerName(author, composers)}
               {@const active = player.current === piece.id}
               {@const state = active
                 ? player.status === 'loading'
@@ -712,7 +728,12 @@
                 >
                 {#if piece.collection}
                   <!-- a composer is not a filter value -->
-                  <span class="ml-col-author" title={author}>{author}</span>
+                  <!-- the short name where space is tight; the full one on hover and for readers -->
+                  <span class="ml-col-author" title={composer}
+                    ><span aria-hidden="true"
+                      >{composerName(author, composers, { short: true })}</span
+                    ><span class="ml-sr">{composer}</span></span
+                  >
                 {:else}
                   <a
                     class="ml-col-author"
@@ -1111,6 +1132,15 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* read by screen readers, not shown */
+  .ml-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
   .ml-loop {

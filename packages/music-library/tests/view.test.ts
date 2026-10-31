@@ -159,7 +159,13 @@ describe('library view', () => {
     expect(row.querySelector('.ml-col-num[title]')!.textContent).toBe(
       new Intl.NumberFormat('en').format(first.bpm),
     )
-    expect(row.querySelector('.ml-col-author')!.textContent).toBe(catalog.authors[first.author])
+    // a composer's short name, the full one on hover (Composer names)
+    await waitFor(() =>
+      expect(row.querySelector('.ml-col-author [aria-hidden]')!.textContent).toBe('Beethoven'),
+    )
+    expect(row.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
+      catalog.authors[first.author],
+    )
     expect(!!row.querySelector('.ml-loop')).toBe(first.loop)
     await fireEvent.click(button('Show more'))
     expect(rows().length).toBe(120)
@@ -259,7 +265,7 @@ describe('library view', () => {
     expect(classical.getAttribute('aria-current')).toBe('page')
     const canon = rows().find((row) => row.textContent?.includes('Canon in D'))!
     expect(canon.querySelector('.ml-col-style')!.textContent).toBe('Baroque (c. 1600–1750)')
-    expect(canon.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
+    expect(canon.querySelector('.ml-col-author')!.getAttribute('title')).toBe('Johann Pachelbel')
     expect(canon.querySelector('.ml-source')).toBeNull()
     expect(canon.textContent).not.toContain('public-domain')
     const canonName = canon.querySelector('.ml-name-text')!
@@ -340,7 +346,7 @@ describe('library view', () => {
     expect(choices().some((b) => b.textContent?.includes('Johann Pachelbel'))).toBe(false)
     await fireEvent.click(button(/^Not AI \d+$/))
     await waitFor(() => expect(rows()).toHaveLength(60))
-    expect(rows()[0]!.querySelector('.ml-col-author')!.textContent).toBe(
+    expect(rows()[0]!.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
       catalog.authors[popular[0]!.author],
     )
     await fireEvent.click(button('Done'))
@@ -529,7 +535,9 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     await fireEvent.input(search(), { target: { value: 'Pachelbel' } })
     await waitFor(() => expect(rows().length).toBeGreaterThan(0))
     expect(rows()[0]!.querySelector('a.ml-col-author')).toBeNull()
-    expect(rows()[0]!.querySelector('.ml-col-author')!.textContent).toBe('Johann Pachelbel')
+    expect(rows()[0]!.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
+      'Johann Pachelbel',
+    )
     // a click filters in place, on that value alone
     await fireEvent.click(rows()[0]!.querySelector('a.ml-col-style')!)
     await waitFor(() =>

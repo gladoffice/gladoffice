@@ -11,6 +11,8 @@ import {
   type ClassicalMeta,
   type ReadyEncodingReview,
 } from './classical'
+import { composerNames } from '../src/composers'
+import { readRegistry } from './composers'
 import { PACKAGE } from './names'
 import { bpmOf } from './import-core'
 
@@ -139,10 +141,14 @@ function keptKeyEntry(id: string): unknown[] {
   return (record.presentation ?? []).filter((entry) => entry.field === 'key')
 }
 
+const ALIAS_WHY =
+  "one spelling per composer across the library (composer registry, owner 2026-10-31): the encoding's own spelling; the source list wrote the alias"
+
 export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<Batch, number>> {
   const formatting = { ...(await resolveConfig(join(PACKAGE, 'package.json'))), parser: 'json' }
   const counts = { top200: 0, top500: 0 }
   const existing = new Map(classicalMetas().map((meta) => [meta.id, meta]))
+  const registry = composerNames(readRegistry())
   for (const batch of ['top200', 'top500'] as const) {
     const rows = JSON.parse(readFileSync(join(source, batch, 'list.json'), 'utf8'))
       .pieces as BatchPiece[]
@@ -152,6 +158,8 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
       if (!doc.meta.source || !['CC0', 'public-domain'].includes(doc.meta.source.license))
         throw new Error(`${row.id}: no permitted source`)
       const id = `classical-${row.id}`
+      // one spelling per composer (Composer names): the registry's, for an alias too
+      const composer = registry.get(row.composer)?.composer.name ?? row.composer
       const style = periodOf(row)
       const review: ReadyEncodingReview = {
         ownerDecision: '2026-10-26',
@@ -165,7 +173,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         popularity: existing.get(id)?.popularity,
         name: existing.get(id)?.name ?? titleOf(row.work),
         work: row.work,
-        composer: row.composer,
+        composer,
         description: `${row.work}. ${row.original_instrumentation}; ${row.selected_section}. From ${doc.meta.source.edition ?? 'the source encoding'} (${doc.meta.source.license}).`,
         style,
         // No mood tags in the source lists: derive broad browsing moods from their main
@@ -183,7 +191,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
       const record = {
         license: 'SPDX-License-Identifier: Apache-2.0',
         work: row.work,
-        composer: row.composer,
+        composer,
         composerDeath: row.death_date,
         firstPublicationYear: row.first_publication_year,
         pd: row.pd,
@@ -202,9 +210,11 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         review,
         presentation: [
           { field: 'title', from: doc.meta.title, to: meta.name },
-          ...(doc.meta.composer !== row.composer
-            ? [{ field: 'composer', from: doc.meta.composer ?? null, to: row.composer }]
-            : []),
+          ...(doc.meta.composer !== composer
+            ? [{ field: 'composer', from: doc.meta.composer ?? null, to: composer }]
+            : row.composer !== composer
+              ? [{ field: 'composer', from: row.composer, to: composer, why: ALIAS_WHY }]
+              : []),
           ...keptKeyEntry(id),
         ],
       }
