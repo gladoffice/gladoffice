@@ -265,6 +265,7 @@ export const LANGUAGE_SUBJECTS = new Set([
   'quote-literary-quote-kawaii-pastel-g697',
   'certificate-greek-meander',
   'website-one-word-closer-g33507',
+  'website-listening-courtyard-brno-g32416',
 ])
 export function isLanguageSubject(t) {
   return LANGUAGE_SUBJECTS.has(t.id) || t.tags.some((tag) => LEARNING.test(tag))
