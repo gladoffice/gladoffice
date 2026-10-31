@@ -11,7 +11,12 @@ export function readTemplate(
   id: string
   name: string
   lang?: string
-  i18n?: Record<string, { name?: string; description?: string; tags?: string[] }>
+  description?: string
+  tags?: string[]
+  i18n?: Record<
+    string,
+    { name?: string; description?: string; tags?: string[]; source?: Record<string, string> }
+  >
   pages: { id: string; elements: unknown[] }[]
 }
 export function translationPath(lang: string, id: string, root?: string): string

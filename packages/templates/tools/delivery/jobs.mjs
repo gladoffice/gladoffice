@@ -11,7 +11,8 @@
  *        styles-looks [--all: also templates with styles or looks] [--styles-only: keep their looks,
  *          merge writes styles only] [--parallel N: render processes] | tags-en [--und <file>] | tags-i18n | lexicon [--concepts <file>] (no --ids) |
  *        deco --unsure <file> (no --ids) | roles | tr --tag <dNNN> [--langs en,fr,…] [--all: also translated ones |
- *          --stale: only the stale items of stored translations, --ids optional (default every template)]
+ *          --stale: only the stale items of stored translations and templates' i18n, --ids optional
+ *          (default every template), --langs default: the six and every language with stale i18n]
  *   node tools/delivery/jobs.mjs left --jobs <dir|queue file>      shards without a valid output
  *   node tools/delivery/jobs.mjs merge <kind> --jobs <dir|queue file> [--dry-run]
  *   node tools/delivery/jobs.mjs check-tr --jobs <queue file>       size checks of applied translations
@@ -37,6 +38,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TEMPLATES_ROOT, readFamilies } from '../../scripts/build-translations.mjs'
 import { allIds, extract } from '../translations.mjs'
+import { sourceHash, staleTranslations } from '../../scripts/translation-sources.mjs'
 import { prunePendingMeta } from '../../scripts/pending-meta.mjs'
 import { readLooks, readStyles, splitRules } from '../../scripts/style-names.mjs'
 import {
@@ -531,12 +533,24 @@ function prepareTr(given, flags, size) {
   const root = resolve(flags.jobs ?? '../tr-jobs')
   const tag = flags.tag ?? fail('prepare tr needs --tag <name>, e.g. d012')
   const brief = readFileSync(join(root, 'PROMPT-codex-bl.md'), 'utf8')
-  const langs = flags.langs ? flags.langs.split(',') : TR_LANGS
   // --stale: jobs of the stale items only, which `apply` merges (template-semantics.md,
-  // Translations, Source hashes and stale translations)
+  // Translations, Source hashes and stale translations); by default also every other
+  // language whose metadata in a template's own `i18n` is stale
   const stale = !!flags.stale
   if (stale && flags.all) fail('prepare tr: --all or --stale, not both')
   const ids = stale && !given.length ? allIds(ROOT) : given
+  const langs = flags.langs
+    ? flags.langs.split(',')
+    : stale
+      ? [
+          ...new Set([
+            ...TR_LANGS,
+            ...staleTranslations({ ids: given.length ? given : null }).map((s) => s.lang),
+          ]),
+        ]
+      : TR_LANGS
+  for (const lang of langs)
+    if (!TR_TARGET[lang] && !LEXICON_NAMES[lang]) fail(`prepare tr: no language name for ${lang}`)
   const names = []
   for (const lang of langs) {
     const all = join(root, `${tag}-${lang}-all`)
@@ -550,7 +564,8 @@ function prepareTr(given, flags, size) {
       mkdirSync(dir, { recursive: true })
       for (const f of part) renameSync(join(all, f), join(dir, f))
       const { model, effort } = KINDS.tr
-      const text = brief.split('JOBDIR').join(dir).split('TARGET').join(TR_TARGET[lang])
+      const target = TR_TARGET[lang] ?? LEXICON_NAMES[lang]
+      const text = brief.split('JOBDIR').join(dir).split('TARGET').join(target)
       writeJson(join(root, `${name}.job.json`), {
         kind: 'tr',
         model,
@@ -739,6 +754,11 @@ function merge(kind, flags) {
   } else if (kind === 'tags-i18n') {
     for (const { job, dir, name } of ready) {
       const out = outputOf(dir).value
+      // the English tags each template had when the job was made
+      const english = new Map(
+        (outputOf(dir, 'input.json').value ?? []).map((input) => [input.id, input.tags]),
+      )
+      for (const id of job.ids) if (!english.has(id)) english.set(id, readTemplate(id).tags)
       for (const id of job.ids) {
         const t = readTemplate(id)
         let did = false
@@ -748,14 +768,27 @@ function merge(kind, flags) {
             continue
           }
           const tags = out[id][lang]
+          // the hash of the English tags the job was made from (template-semantics.md,
+          // Translations, Source hashes)
+          const source = {
+            ...t.i18n[lang].source,
+            tags: sourceHash((english.get(id) ?? []).join('\n')),
+          }
           did =
             editTemplate(
               id,
-              (text) => setMember(text, ['i18n', lang], 'tags', tags, { after: 'name' }),
+              (text) =>
+                setMember(
+                  setMember(text, ['i18n', lang], 'tags', tags, { after: 'name' }),
+                  ['i18n', lang],
+                  'source',
+                  source,
+                ),
               (x) => {
                 x.i18n[lang] = t.i18n[lang].tags
                   ? { ...x.i18n[lang], tags }
                   : insertAfter(x.i18n[lang], 'name', 'tags', tags)
+                x.i18n[lang].source = source
                 return x
               },
               dry,

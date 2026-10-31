@@ -7,6 +7,7 @@ import {
   bakedHints,
   combineFragments,
   decoGaps,
+  deliveredI18nSources,
   deliveredTranslation,
   finalVersions,
   groupDeliveryFiles,
@@ -1054,5 +1055,50 @@ describe("Dot's translations of new templates (the translations step)", () => {
     expect(deliveredTranslation(template, own, 'zh', 'zh', families)?.hold).toMatch(
       /template's own language/,
     )
+  })
+})
+
+describe("the source hashes of a delivered template's i18n (the translations step)", () => {
+  const english = { name: 'Three Questions', description: 'A tea talk.', tags: ['tea', 'talk'] }
+  const hashes = (t: { name: string; description: string; tags: string[] }) => ({
+    name: sourceHash(t.name),
+    description: sourceHash(t.description),
+    tags: sourceHash(t.tags.join('\n')),
+  })
+  const delivered = (i18n: Record<string, object>) => ({
+    id: 'poster-tea-g30998',
+    ...english,
+    i18n,
+  })
+
+  it("import from a Dot delivery records the English of the template's i18n", () => {
+    const fr = { name: 'Trois questions', description: 'Un thé.', tags: ['thé', 'causerie'] }
+    const zh = { name: '三个问题', description: '茶话。', tags: ['茶', '谈话'] }
+    // a new template: Dot's hashes are kept, an entry without them gets the delivered English;
+    // the English entry and a pending one record none
+    const fresh = delivered({
+      fr,
+      zh: { ...zh, source: { name: 'abcd0123' } },
+      en: english,
+      it: { name: 'EN: Three Questions', tags: ['EN: tea'] },
+    })
+    expect(deliveredI18nSources(fresh)).toEqual({ fr: hashes(english) })
+    expect(deliveredI18nSources(delivered({ zh: { ...zh, source: hashes(english) } }))).toEqual({})
+
+    // a relaid template whose i18n Dot did not bring hashes for: ours stay for the values
+    // Dot left as they were, a value Dot changed gets the delivered English
+    const ours = delivered({
+      fr: { ...fr, source: { name: 'feed0001', description: 'feed0002', tags: 'feed0003' } },
+      zh: { ...zh, source: { name: 'feed0004' } },
+    })
+    const relaid = delivered({ fr: { ...fr, name: 'Trois questions de thé' }, zh })
+    expect(deliveredI18nSources(relaid, ours)).toEqual({
+      fr: { name: sourceHash('Three Questions'), description: 'feed0002', tags: 'feed0003' },
+      zh: {
+        name: 'feed0004',
+        description: sourceHash('A tea talk.'),
+        tags: sourceHash('tea\ntalk'),
+      },
+    })
   })
 })

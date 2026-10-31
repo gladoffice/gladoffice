@@ -4,7 +4,9 @@
  * Translations, Source hashes and stale translations). A translation file's `source`
  * maps each item it covers (text keys, and `name`, `description`, `tags`) to a short hash
  * of the source text; an item whose source changed since, or a text with language the
- * map does not name, is stale. zh-TW is generated from zh and is stale where zh is.
+ * map does not name, is stale. zh-TW is generated from zh and is stale where zh is. The
+ * metadata a template carries in its own `i18n` records its source in the entry
+ * (`i18n.<lang>.source`) and is reported as `i18n.name`, `i18n.description`, `i18n.tags`.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync } from 'node:fs'
@@ -24,6 +26,51 @@ export function sourceHash(text) {
 export function metaSource(template, key) {
   if (key === 'tags') return (template.tags ?? []).join('\n')
   return template[key] ?? ''
+}
+
+/** The key prefix of the metadata items of a template's own `i18n` in stale lists and jobs. */
+export const I18N_PREFIX = 'i18n.'
+
+/** A value still pending translation (template-semantics.md, Pending catalogue metadata). */
+const pending = (value) =>
+  (Array.isArray(value) ? value : [value]).some(
+    (v) => typeof v === 'string' && v.startsWith('EN: '),
+  )
+
+/** The metadata keys an `i18n` entry holds as translations: placeholders left out. */
+export function i18nKeys(entry) {
+  return META_KEYS.filter((key) => entry?.[key] !== undefined && !pending(entry[key]))
+}
+
+/** The languages of a template's `i18n` that translate its English: all but `en`. */
+export function i18nLangs(template) {
+  return Object.keys(template.i18n ?? {}).filter((lang) => lang !== 'en')
+}
+
+/** `source` for the template's `i18n.<lang>` made from the template as it is now. */
+export function currentI18nSource(template, lang) {
+  const entry = template.i18n?.[lang]
+  return Object.fromEntries(
+    i18nKeys(entry).map((key) => [key, sourceHash(metaSource(template, key))]),
+  )
+}
+
+/**
+ * The stale metadata items of the template's `i18n.<lang>` (keys `i18n.name` …):
+ * `changed` where the entry's hash is not the English's now, `new` where it has none.
+ * @returns {{ key: string, reason: 'changed' | 'new' }[]}
+ */
+export function staleI18nItems(template, lang) {
+  if (lang === 'en') return []
+  const entry = template.i18n?.[lang]
+  const source = entry?.source ?? {}
+  const out = []
+  for (const key of i18nKeys(entry)) {
+    if (typeof source[key] !== 'string') out.push({ key: I18N_PREFIX + key, reason: 'new' })
+    else if (source[key] !== sourceHash(metaSource(template, key)))
+      out.push({ key: I18N_PREFIX + key, reason: 'changed' })
+  }
+  return out
 }
 
 /**
@@ -60,15 +107,17 @@ export function staleItems(template, translation) {
 }
 
 /**
- * Every stale item of the stored translations: `ids` (default every template with a
- * translation) in `langs` (default every translated language). `templates` may hand
- * over templates already read, by id.
+ * Every stale item of the stored translations and of the templates' `i18n`: `ids` (default
+ * every template) in `langs` (default every translated language, and every language an
+ * `i18n` holds), ordered by language (the translated ones first), then template.
+ * `templates` may hand over templates already read, by id.
+ * @param {{ root?: string, ids?: string[] | null, langs?: string[] | null, templates?: Map<string, any> }} [options]
  * @returns {{ id: string, lang: string, key: string, reason: 'changed' | 'new' }[]}
  */
 export function staleTranslations({
   root = TEMPLATES_ROOT,
   ids = null,
-  langs = TRANSLATED_LANGS,
+  langs = null,
   templates = new Map(),
 } = {}) {
   const out = []
@@ -76,13 +125,13 @@ export function staleTranslations({
     if (!templates.has(id)) templates.set(id, readTemplate(id, root))
     return templates.get(id)
   }
-  for (const lang of langs) {
+  const wanted = ids ? new Set(ids) : null
+  for (const lang of langs ?? TRANSLATED_LANGS) {
     const dir = join(root, 'translations', lang)
     if (!existsSync(dir)) continue
     const stored = readdirSync(dir)
       .filter((f) => f.endsWith('.json'))
       .map((f) => f.slice(0, -'.json'.length))
-    const wanted = ids ? new Set(ids) : null
     for (const id of stored.sort()) {
       if (wanted && !wanted.has(id)) continue
       if (!existsSync(join(root, 'templates', `${id}.json`))) continue
@@ -90,7 +139,29 @@ export function staleTranslations({
         out.push({ id, lang, ...item })
     }
   }
-  return out
+  const all =
+    ids ??
+    readdirSync(join(root, 'templates'))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => f.slice(0, -'.json'.length))
+  for (const id of [...all].sort()) {
+    if (!existsSync(join(root, 'templates', `${id}.json`))) continue
+    const template = read(id)
+    for (const lang of i18nLangs(template))
+      if (!langs || langs.includes(lang))
+        for (const item of staleI18nItems(template, lang)) out.push({ id, lang, ...item })
+  }
+  const rank = (lang) => {
+    const i = TRANSLATED_LANGS.indexOf(lang)
+    return i < 0 ? TRANSLATED_LANGS.length : i
+  }
+  // stable: a template's own items keep their order, the translation file's first
+  return out.sort(
+    (a, b) =>
+      rank(a.lang) - rank(b.lang) ||
+      (a.lang < b.lang ? -1 : a.lang > b.lang ? 1 : 0) ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  )
 }
 
 /** Stale items counted by language, every language listed. */

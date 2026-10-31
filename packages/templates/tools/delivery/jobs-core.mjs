@@ -540,6 +540,30 @@ export function guardedEdit(text, edit, expected) {
 }
 
 /**
+ * A template's JSON text with members of its `i18n` entries set, `entries` being language →
+ * { member: value }: replaced where they are, else added last (so `source`, set last, ends
+ * a new entry's members on one line; template-semantics.md, Translations, Source hashes).
+ * Every other byte is kept and proved unchanged by parsing.
+ * @param {string} text
+ * @param {Record<string, Record<string, unknown>>} entries
+ * @returns {string}
+ */
+export function setI18nMembers(text, entries) {
+  const sets = Object.entries(entries).flatMap(([lang, members]) =>
+    Object.entries(members).map(([key, value]) => [lang, key, value]),
+  )
+  if (!sets.length) return text
+  return guardedEdit(
+    text,
+    (s) => sets.reduce((out, [lang, key, value]) => setMember(out, ['i18n', lang], key, value), s),
+    (t) => {
+      for (const [lang, key, value] of sets) t.i18n[lang][key] = value
+      return t
+    },
+  )
+}
+
+/**
  * A template's JSON text with its palette completed (`completedPalette`), every other byte
  * kept and proved unchanged by parsing, or null when nothing is missing.
  * @param {string} text

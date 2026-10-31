@@ -816,14 +816,44 @@ the catalogue's names files` (`packages/templates/src/gallery.integration.test.t
     `texts`), fonts are chosen again for those texts only, their sizes go, and their
     hashes are recorded; every other text, font, size, name, description and tag stays.
     A `description` item is a sentence; a `tags` item holds one tag per line.
+  - **Metadata in the template's own `i18n`** (owner decision, 2026-10-31): the name,
+    description and tags a template carries in `i18n` (French and Chinese in every
+    template; Spanish, Japanese, Korean and a few other languages in some) are
+    translations of its English `name`, `description` and `tags` as well, and record their
+    source the same way, in the entry itself: `i18n.<lang>.source`, last in the entry, on
+    one line, holding the keys the entry holds
+    (`"source": {"name":"<hash>","description":"<hash>","tags":"<hash>"}`, about 80 bytes
+    per language). `i18n.en` is the English itself and records none. A value that is
+    still an `EN: ` placeholder (Pending catalogue metadata, below) records none and is
+    not stale: it is pending. Every tool above covers them, in every language an `i18n`
+    holds: `stale` and the validator report them as `i18n.name`, `i18n.description` and
+    `i18n.tags` (the keys of a translation file's own metadata stay `name`, `description`
+    and `tags`; a template may have both, and each is checked against the English);
+    `extract --stale` and `prepare tr --stale` put them in the stale jobs (in a language
+    outside the six translated ones, and in the template's own language, the job holds
+    only these items); `apply` writes each into the template's `i18n.<lang>` with its hash,
+    changing no other byte of the template file. `jobs.mjs merge tags-i18n` records the
+    hash of the English tags the job was made from. `tools/import-delivery.mjs` keeps the
+    hashes Dot's templates bring; an entry without them gets the delivered template's
+    English (a relaid template keeps our hash for each item whose value Dot left as it
+    was), so older delivery formats still import. A writer outside the repository that
+    changes an `i18n` value records its hash or leaves the item stale. The builds strip
+    `i18n.<lang>.source` from the template files they serve (`writeTemplateFiles`,
+    `apps/web/config/template-site.ts`), so a reader downloads nothing more.
   - The baseline (2026-10-31) recorded the hashes of the then current sources in every
-    translation file; `node tools/translations.mjs baseline [ids…] [--lang <l>]` records
-    them in a file that has no `source` yet, and never changes one that has.
+    translation file, and in every `i18n` entry of every template;
+    `node tools/translations.mjs baseline [ids…] [--lang <l>]` records them in a file or
+    an entry that has no `source` yet, and never changes one that has.
   - Acceptance (`src/translation-sources.test.ts`): `a translation records the English
 it was made from`, `changing the English marks that item stale in every language`,
-    `re-translating the item clears it`, `the baseline marks nothing stale`; and
-    (`src/import-delivery.test.ts`) `import from a Dot delivery records the delivery's
-English source`.
+    `re-translating the item clears it`, `the baseline marks nothing stale`, `metadata in
+the template's i18n records the English it was made from`, `changing the English name
+marks the i18n names stale in every language`, `re-translating i18n metadata clears it
+and changes no other byte`, `the baseline covers i18n metadata`; (`src/import-delivery.test.ts`)
+    `import from a Dot delivery records the delivery's English source`, `import from a Dot
+delivery records the English of the template's i18n`; and
+    (`apps/web/tests/template-site.test.ts`) `the template files a build serves carry no
+i18n source hashes`.
 - **zh-TW** is generated, not stored, with the interface's converter (`tools/zh-tw.mjs`:
   OpenCC `cn` → `twp` and its Taiwan overrides, so “” becomes 「」; docs/spec/i18n.md).
   Acceptance: `zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet

@@ -103,6 +103,52 @@ describe('template site build', () => {
     expect(readdirSync(join(out, 'translations', 'fr'))).toEqual(['a3.json'])
   })
 
+  it('the template files a build serves carry no i18n source hashes', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const pkg = join(root, 'templates')
+    for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/img'])
+      mkdirSync(join(pkg, folder), { recursive: true })
+    // template-semantics.md, Translations, Source hashes: `i18n.<lang>.source`, one line, last
+    const sourced = [
+      '{',
+      '  "id": "a",',
+      '  "name": "Spring Fair",',
+      '  "i18n": {',
+      '    "zh": {',
+      '      "name": "春季集市",',
+      '      "source": {"name":"0123abcd","description":"4567ef01","tags":"89abcdef"}',
+      '    },',
+      '    "fr": {',
+      '      "source": {"name":"0123abcd"},',
+      '      "name": "Foire de printemps"',
+      '    }',
+      '  },',
+      '  "pages": [{ "id": "p1", "source": {"name":"0123abcd"}, "elements": [] }]',
+      '}',
+      '',
+    ].join('\n')
+    const plain = '{\n  "id": "b",\n  "i18n": { "zh": { "name": "春" } }\n}\n'
+    writeFileSync(join(pkg, 'templates', 'a.json'), sourced)
+    writeFileSync(join(pkg, 'templates', 'b.json'), plain)
+    const out = join(root, 'dist', 'templates')
+    writeTemplateFiles(pkg, out)
+    const a = JSON.parse(readFileSync(join(out, 'a.json'), 'utf8'))
+    expect(a.i18n).toEqual({ zh: { name: '春季集市' }, fr: { name: 'Foire de printemps' } })
+    // only i18n entries lose them
+    expect(a.pages[0].source).toEqual({ name: '0123abcd' })
+    expect(readFileSync(join(out, 'b.json'), 'utf8')).toBe(plain)
+    // as the tools write them: the member goes, every other byte stays
+    const before =
+      '{\n  "id": "c",\n  "i18n": {\n    "fr": {\n      "name": "Foire",\n      "tags": [\n        "foire", "printemps"\n      ]\n    }\n  },\n  "w": 65.0\n}\n'
+    const written = before.replace(
+      '\n      ]\n',
+      '\n      ],\n      "source": {"name":"0123abcd","tags":"4567ef01"}\n',
+    )
+    writeFileSync(join(pkg, 'templates', 'c.json'), written)
+    writeTemplateFiles(pkg, out)
+    expect(readFileSync(join(out, 'c.json'), 'utf8')).toBe(before)
+  })
+
   it("writes the main site's templates folder without headers of its own", () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
     const pkg = join(root, 'templates')

@@ -40,7 +40,11 @@ const fixture = () => ({
   width: 800,
   height: 1000,
   palette: ['#000', '#fff'],
-  i18n: { fr: { name: 'Foire de printemps' }, zh: { name: '春季集市' } },
+  // made after the baseline: the i18n names record the English they were made from
+  i18n: {
+    fr: { name: 'Foire de printemps', source: { name: sourceHash('Spring Fair') } },
+    zh: { name: '春季集市', source: { name: sourceHash('Spring Fair') } },
+  },
   pages: [
     {
       id: 'p1',
@@ -201,7 +205,7 @@ describe('source hashes', () => {
       'new',
       'new',
     ])
-    expect(baseline({ root: dir })).toEqual({ written: 1, kept: 1 })
+    expect(baseline({ root: dir })).toEqual({ written: 1, kept: 1, entries: 0 })
     // the baseline records the English as it is now; a file with hashes keeps them
     expect(staleTranslations({ root: dir, langs: ['zh'] })).toEqual([])
     expect(read(dir, 'zh').source['p1/t2']).toBe(sourceHash('Open every day'))
@@ -239,5 +243,245 @@ describe('source hashes', () => {
       .filter((s) => !before.has(s))
     expect(after.sort()).toEqual(LANGS.map((lang) => `${lang} ${edited} changed`).sort())
     expect(readdirSync(join(dir, 'translations')).sort()).toEqual([...LANGS].sort())
+  })
+})
+
+describe('source hashes of the metadata in the template’s i18n', () => {
+  const ENGLISH_TAGS = ['poster', 'spring', 'fair']
+  /** A template made before the baseline: i18n entries without hashes, a pending one too. */
+  const withMeta = () => {
+    const i18n: Record<string, object> = {
+      fr: {
+        name: 'Foire de printemps',
+        description: 'Une affiche.',
+        tags: ['affiche', 'printemps', 'foire'],
+      },
+      zh: { name: '春季集市', description: '一张海报。', tags: ['海报', '春季', '集市'] },
+      es: {
+        name: 'Feria de primavera',
+        description: 'Un cartel.',
+        tags: ['cartel', 'primavera', 'feria'],
+      },
+      de: {
+        name: 'Frühlingsmarkt',
+        description: 'Ein Plakat.',
+        tags: ['Plakat', 'Frühling', 'Markt'],
+      },
+      // the English itself, and a language still pending (template-semantics.md, Pending catalogue metadata)
+      en: { name: 'Spring Fair', description: 'A poster for a spring fair.', tags: ENGLISH_TAGS },
+      it: {
+        name: 'EN: Spring Fair',
+        description: 'EN: A poster for a spring fair.',
+        tags: ['EN: poster'],
+      },
+    }
+    const t = { ...fixture(), i18n }
+    return t
+  }
+  const META_LANGS = ['fr', 'zh', 'es', 'de']
+  type Entry = {
+    name: string
+    description: string
+    tags: string[]
+    source?: Record<string, string>
+  }
+  type WithMeta = { name: string; tags: string[]; i18n: Record<string, Entry> }
+  const readMeta = (dir: string) => readTemplate('poster-fixture', dir) as unknown as WithMeta
+  const templateText = (dir: string) =>
+    readFileSync(join(dir, 'templates', 'poster-fixture.json'), 'utf8')
+  /** The template text without its i18n source lines: what the file was before. */
+  const withoutSources = (s: string) => s.replace(/,\n\s*"source": \{[^}\n]*\}/g, '')
+  const metaRoot = () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-meta-'))
+    mkdirSync(join(dir, 'templates'))
+    writeFileSync(
+      join(dir, 'templates', 'poster-fixture.json'),
+      `${JSON.stringify(withMeta(), null, 2)}\n`,
+    )
+    return dir
+  }
+  const i18nStale = (dir: string) =>
+    staleTranslations({ root: dir }).map(({ lang, key, reason }) => `${lang} ${key} ${reason}`)
+
+  it('the baseline covers i18n metadata', () => {
+    const dir = metaRoot()
+    const before = templateText(dir)
+    // before the baseline every translated item is new; English and pending ones are not
+    expect(i18nStale(dir)).toEqual(
+      META_LANGS.flatMap((lang) =>
+        ['name', 'description', 'tags'].map((key) => `${lang} i18n.${key} new`),
+      ),
+    )
+    expect(baseline({ root: dir })).toEqual({ written: 0, kept: 0, entries: 4 })
+    expect(i18nStale(dir)).toEqual([])
+    const t = readMeta(dir)
+    for (const lang of META_LANGS)
+      expect(t.i18n[lang]!.source).toEqual({
+        name: sourceHash('Spring Fair'),
+        description: sourceHash('A poster for a spring fair.'),
+        tags: sourceHash(ENGLISH_TAGS.join('\n')),
+      })
+    expect(t.i18n.en!.source).toBeUndefined()
+    expect(t.i18n.it!.source).toBeUndefined()
+    // one line per entry, last in it; no other byte of the file changes
+    const after = templateText(dir)
+    expect(after).toContain(
+      `"tags": [\n        "affiche",\n        "printemps",\n        "foire"\n      ],\n      "source": {"name":"${sourceHash('Spring Fair')}",`,
+    )
+    expect(withoutSources(after)).toBe(before)
+    // an entry with hashes keeps them
+    expect(baseline({ root: dir })).toEqual({ written: 0, kept: 0, entries: 0 })
+    expect(templateText(dir)).toBe(after)
+  })
+
+  it('changing the English name marks the i18n names stale in every language', () => {
+    const dir = metaRoot()
+    baseline({ root: dir })
+    const t = readMeta(dir)
+    t.name = 'Spring Fair 2027'
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(t, null, 2))
+    expect(i18nStale(dir)).toEqual(META_LANGS.map((lang) => `${lang} i18n.name changed`))
+    expect(staleTranslations({ root: dir, langs: ['de'] })).toEqual([
+      { id: 'poster-fixture', lang: 'de', key: 'i18n.name', reason: 'changed' },
+    ])
+    // texts translated now are current; the template's i18n name stays stale
+    translate(dir, ['es'])
+    expect(
+      staleTranslations({ root: dir, langs: ['es'] }).map(({ key, reason }) => `${key} ${reason}`),
+    ).toEqual(['i18n.name changed'])
+  })
+
+  it('re-translating i18n metadata clears it and changes no other byte', () => {
+    const dir = metaRoot()
+    baseline({ root: dir })
+    // the English name and tags fixed in the file as it stands
+    const fixed = templateText(dir)
+      .replace('"name": "Spring Fair",', '"name": "Spring Fair 2027",')
+      .replace(
+        '"tags": [\n    "poster",\n    "spring",\n    "fair"\n  ]',
+        '"tags": [\n    "poster",\n    "spring",\n    "fair",\n    "market"\n  ]',
+      )
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), fixed)
+    const t = readMeta(dir)
+    expect([t.name, t.tags]).toEqual(['Spring Fair 2027', [...ENGLISH_TAGS, 'market']])
+    const before = templateText(dir)
+
+    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-meta-jobs-'))
+    // de is outside the six translated languages: its job holds only its metadata
+    for (const lang of ['fr', 'de']) {
+      const [job] = extract({ ids: ['poster-fixture'], lang, out: jobs, root: dir, stale: true })
+      expect(job).toMatchObject({ mode: 'stale', targetLang: lang })
+      expect(job.items).toEqual([
+        expect.objectContaining({
+          key: 'i18n.name',
+          text: 'Spring Fair 2027',
+          stale: 'changed',
+          previous: t.i18n[lang]!.name,
+        }),
+        expect.objectContaining({
+          key: 'i18n.tags',
+          text: 'poster\nspring\nfair\nmarket',
+          stale: 'changed',
+          previous: t.i18n[lang]!.tags.join('\n'),
+        }),
+      ])
+      for (const item of job.items as { key: string; previous?: string }[])
+        Object.assign(item, {
+          translation:
+            item.key === 'i18n.tags' ? `${item.previous}\n${lang} market` : `${item.previous} 2027`,
+        })
+      writeFileSync(join(jobs, `poster-fixture.${lang}.json`), JSON.stringify(job))
+    }
+    for (const r of apply({ dir: jobs, root: dir })) expect(r.problems, r.file).toEqual([])
+    expect(i18nStale(dir)).toEqual([
+      'zh i18n.name changed',
+      'zh i18n.tags changed',
+      'es i18n.name changed',
+      'es i18n.tags changed',
+    ])
+    const after = readMeta(dir)
+    expect(after.i18n.fr).toEqual({
+      ...t.i18n.fr!,
+      name: 'Foire de printemps 2027',
+      tags: ['affiche', 'printemps', 'foire', 'fr market'],
+      source: {
+        ...t.i18n.fr!.source,
+        name: sourceHash('Spring Fair 2027'),
+        tags: sourceHash('poster\nspring\nfair\nmarket'),
+      },
+    })
+    expect(after.i18n.de!.name).toBe('Frühlingsmarkt 2027')
+    // only the values written and their hashes changed; no translation file was written
+    const expected = { ...t, i18n: { ...t.i18n, fr: after.i18n.fr, de: after.i18n.de } }
+    expect(after).toEqual(expected)
+    expect(templateText(dir).split('\n').length).toBe(before.split('\n').length + 2)
+    expect(readdirSync(dir)).toEqual(['templates'])
+  })
+
+  it('metadata in the template’s i18n records the English it was made from', () => {
+    const dir = metaRoot()
+    baseline({ root: dir })
+    const t = readMeta(dir)
+    t.name = 'Spring Fair 2027'
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(t, null, 2))
+    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-meta-old-'))
+    const [job] = extract({
+      ids: ['poster-fixture'],
+      lang: 'zh',
+      out: jobs,
+      root: dir,
+      stale: true,
+    })
+    Object.assign(job.items[0]!, { translation: '春季集市 2027' })
+    writeFileSync(join(jobs, 'poster-fixture.zh.json'), JSON.stringify(job))
+    // the English changes again before the job comes back: its item stays stale
+    t.name = 'Spring Fair 2028'
+    writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(t, null, 2))
+    expect(apply({ dir: jobs, root: dir })[0]!.problems).toEqual([])
+    const zh = readMeta(dir).i18n.zh!
+    expect(zh.name).toBe('春季集市2027')
+    expect(zh.source!.name).toBe(sourceHash('Spring Fair 2027'))
+    expect(staleTranslations({ root: dir, langs: ['zh'] })).toEqual([
+      { id: 'poster-fixture', lang: 'zh', key: 'i18n.name', reason: 'changed' },
+    ])
+  })
+})
+
+describe('a real template', () => {
+  it('a fixed English name of presentation-a-chair-turned-inward-g31003 marks its name stale in fr, zh, es, ja and ko', () => {
+    const id = 'presentation-a-chair-turned-inward-g31003'
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-g31003-'))
+    mkdirSync(join(dir, 'templates'))
+    cpSync(join(repo, 'templates', `${id}.json`), join(dir, 'templates', `${id}.json`))
+    for (const lang of LANGS) {
+      mkdirSync(join(dir, 'translations', lang), { recursive: true })
+      cpSync(
+        join(repo, 'translations', lang, `${id}.json`),
+        join(dir, 'translations', lang, `${id}.json`),
+      )
+    }
+    const key = (s: { lang: string; key: string; reason: string }) =>
+      `${s.lang} ${s.key} ${s.reason}`
+    expect(staleTranslations({ root: dir }).map(key)).toEqual([])
+    const path = join(dir, 'templates', `${id}.json`)
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8').replace(
+        '"name": "A Chair Turned Inward"',
+        '"name": "The Chair Turned Inward"',
+      ),
+    )
+    // the template's own i18n in every language it holds; es, ja and ko also hold the
+    // name in their translation file
+    expect(staleTranslations({ root: dir }).map(key)).toEqual([
+      'fr i18n.name changed',
+      'zh i18n.name changed',
+      'es name changed',
+      'es i18n.name changed',
+      'ja name changed',
+      'ja i18n.name changed',
+      'ko name changed',
+      'ko i18n.name changed',
+    ])
   })
 })
