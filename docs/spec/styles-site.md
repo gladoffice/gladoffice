@@ -98,6 +98,13 @@ same-site`, `Cache-Control: no-cache`): the pages leave no room under the 20,000
   Content-Security-Policy that allows exactly those origins and the inline scripts by their
   SHA-256 hashes.
 
+- **Local review.** The app's own local servers, the dev server and `vite preview`, answer
+  `/styles/…` and the style sitemaps from `dist-styles/` when it exists, with its header
+  rules and the same page lookup as the host (`apps/web/config/local-style-site.ts`), so one
+  port shows the app and the style site together, as after a deploy. Nothing is copied; a
+  `--local-assets` build serves there too. Test: `the local servers answer /styles/ and the
+style sitemaps from dist-styles`.
+
 ## Languages
 
 English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese,
