@@ -184,7 +184,7 @@ skips a translated template and language anyway.
 
 ### Package E
 
-Series E (`E01` … `E06`, package of 2026-10-31) is the same format as series D: 55 new
+Series E (`E01` … `E05`, package of 2026-10-31, 8 to 12 templates each) is the same format as series D: 55 new
 occasion websites and one remake, for the 56 rows of that package's `production-list.json`;
 it is imported after series D. The remake is `website-apple-day-bough-g33705` (World Apple
 Day): Dot made it again from scratch under the same id, so its template file and its
