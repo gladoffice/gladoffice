@@ -359,7 +359,7 @@ that default, so a page read without JavaScript shows it.
 **The preview bar.** Above the frame a bar names the template and holds, from left to right
 after the name, the language picker, a full-screen button, a colour-scheme button and
 **Use**. The controls are icons (owner decision, 2026-10-31): the picker shows only the
-"文A" translate icon of the main top bar's language button, the full-screen button only its
+translate icon (a CJK glyph beside an A) of the main top bar's language button, the full-screen button only its
 icon, each with its words as tooltip (`title`) and accessible name; Use is the one word,
 "Use this template" its tooltip and accessible name. The name truncates and the controls
 stay, from 320 px wide. The buttons and the picker are added by the page's script, so a
