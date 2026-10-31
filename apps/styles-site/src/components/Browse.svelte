@@ -235,173 +235,179 @@
       </button>
     </div>
 
-    <nav class="families" aria-label={strings.families}>
-      <a
-        class="family-tab"
-        href={tabHref()}
-        aria-current={!view.family ? 'true' : undefined}
-        onclick={(e) => {
-          if (!plain(e)) return
-          e.preventDefault()
-          set({ family: undefined, sub: undefined })
-        }}>{strings.all} <span>{num(rows.length)}</span></a
-      >
-      {#each defs.families.filter((f) => counts.get(f.id)) as f (f.id)}
+    <aside class="browse-side" aria-label={strings.filters}>
+      <nav class="families" aria-label={strings.families}>
         <a
           class="family-tab"
-          href={tabHref(f.id)}
-          aria-current={view.family === f.id ? 'true' : undefined}
+          href={tabHref()}
+          aria-current={!view.family ? 'true' : undefined}
           onclick={(e) => {
             if (!plain(e)) return
             e.preventDefault()
-            set({ family: f.id, sub: undefined })
-          }}>{f.name} <span>{num(counts.get(f.id) ?? 0)}</span></a
+            set({ family: undefined, sub: undefined })
+          }}>{strings.all} <span>{num(rows.length)}</span></a
         >
-      {/each}
-    </nav>
-
-    <div class="browse-panel" id="browse-panel" class:open={panelOpen}>
-      {#if family}
-        {@render select(strings.subcategory, 'sub', view.sub, family.children)}
-      {/if}
-      {@render select(strings.era, 'era', view.era, defs.era)}
-      {@render select(strings.region, 'region', view.region, defs.regions)}
-      {@render select(strings.use, 'use', view.use, defs.uses)}
-      <label class="browse-field">
-        <span>{strings.complexity}</span>
-        <select
-          data-filter="complexity"
-          value={view.complexity === undefined ? '' : String(view.complexity)}
-          onchange={(e) =>
-            set({ complexity: e.currentTarget.value ? Number(e.currentTarget.value) : undefined })}
-        >
-          <option value="">{strings.any}</option>
-          {#each [1, 2, 3, 4, 5] as n (n)}
-            <option value={String(n)}>{fill(strings.upTo, { n: num(n) })}</option>
-          {/each}
-        </select>
-      </label>
-      <fieldset class="browse-mood">
-        <legend>{strings.mood}</legend>
-        {#each defs.axes as axis (axis.id)}
-          {@const value = view.mood?.[axis.id] ?? 0}
-          <label class="browse-axis" data-axis={axis.id}>
-            <span class="sr">{axis.low} – {axis.high}</span>
-            <input
-              type="range"
-              min="-2"
-              max="2"
-              step="1"
-              {value}
-              aria-valuetext={value === 0
-                ? strings.any
-                : `${value < 0 ? axis.low : axis.high} ${Math.abs(value)}`}
-              onchange={(e) => setMood(axis.id, Number(e.currentTarget.value))}
-            />
-            <span class="browse-poles" aria-hidden="true">
-              <span class:on={value < 0}>{axis.low}</span>
-              <span class:on={value > 0}>{axis.high}</span>
-            </span>
-          </label>
+        {#each defs.families.filter((f) => counts.get(f.id)) as f (f.id)}
+          <a
+            class="family-tab"
+            href={tabHref(f.id)}
+            aria-current={view.family === f.id ? 'true' : undefined}
+            onclick={(e) => {
+              if (!plain(e)) return
+              e.preventDefault()
+              set({ family: f.id, sub: undefined })
+            }}>{f.name} <span>{num(counts.get(f.id) ?? 0)}</span></a
+          >
         {/each}
-      </fieldset>
-      {#if isFiltering(view)}
-        <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
-          {strings.clear}
-        </button>
+      </nav>
+
+      <div class="browse-panel" id="browse-panel" class:open={panelOpen}>
+        {#if family}
+          {@render select(strings.subcategory, 'sub', view.sub, family.children)}
+        {/if}
+        {@render select(strings.era, 'era', view.era, defs.era)}
+        {@render select(strings.region, 'region', view.region, defs.regions)}
+        {@render select(strings.use, 'use', view.use, defs.uses)}
+        <label class="browse-field">
+          <span>{strings.complexity}</span>
+          <select
+            data-filter="complexity"
+            value={view.complexity === undefined ? '' : String(view.complexity)}
+            onchange={(e) =>
+              set({
+                complexity: e.currentTarget.value ? Number(e.currentTarget.value) : undefined,
+              })}
+          >
+            <option value="">{strings.any}</option>
+            {#each [1, 2, 3, 4, 5] as n (n)}
+              <option value={String(n)}>{fill(strings.upTo, { n: num(n) })}</option>
+            {/each}
+          </select>
+        </label>
+        <fieldset class="browse-mood">
+          <legend>{strings.mood}</legend>
+          {#each defs.axes as axis (axis.id)}
+            {@const value = view.mood?.[axis.id] ?? 0}
+            <label class="browse-axis" data-axis={axis.id}>
+              <span class="sr">{axis.low} – {axis.high}</span>
+              <input
+                type="range"
+                min="-2"
+                max="2"
+                step="1"
+                {value}
+                aria-valuetext={value === 0
+                  ? strings.any
+                  : `${value < 0 ? axis.low : axis.high} ${Math.abs(value)}`}
+                onchange={(e) => setMood(axis.id, Number(e.currentTarget.value))}
+              />
+              <span class="browse-poles" aria-hidden="true">
+                <span class:on={value < 0}>{axis.low}</span>
+                <span class:on={value > 0}>{axis.high}</span>
+              </span>
+            </label>
+          {/each}
+        </fieldset>
+        {#if isFiltering(view)}
+          <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
+            {strings.clear}
+          </button>
+        {/if}
+      </div>
+    </aside>
+
+    <div class="browse-results">
+      <p class="browse-count" aria-live="polite">{resultCount}</p>
+
+      {#if matched.length === 0 && (!query || entries)}
+        <div class="browse-none">
+          <p>{strings.none}</p>
+          <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
+            {strings.clear}
+          </button>
+        </div>
+      {/if}
+
+      <div class="catalogue">
+        {#each groups as g, i (`${g.family}-${i}`)}
+          <section class="family">
+            {#if g.family}<h2>{familyNames.get(g.family) ?? g.family}</h2>{/if}
+            <ul class="style-cards">
+              {#each g.items as row (row[0])}
+                <li>
+                  <a class="style-card" href={cardHref(row[0])} style={swatchOf(row[9])}>
+                    {#if row[8]}
+                      <img
+                        src={pictureAt(pictureSites, rowPicture(row), true)}
+                        alt=""
+                        width="600"
+                        height="400"
+                        loading="lazy"
+                        decoding="async"
+                        crossorigin="anonymous"
+                      />
+                    {/if}
+                    <span class="style-card-name">{row[1]}</span>
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
+      </div>
+
+      {#if shown.pages > 1}
+        {@const page = Math.min(view.page, shown.pages)}
+        <nav class="pager" aria-label={strings.pages}>
+          {#if page > 1}
+            <a
+              class="pager-step"
+              href={pageHref(page - 1)}
+              onclick={(e) => {
+                if (!plain(e)) return
+                e.preventDefault()
+                go({ ...view, page: page - 1 }, { scroll: true })
+              }}>{strings.previousPage}</a
+            >
+          {:else}
+            <span class="pager-step" aria-disabled="true">{strings.previousPage}</span>
+          {/if}
+          <ol>
+            {#each pagerNumbers(page, shown.pages) as n, i (`${n}-${i}`)}
+              {#if n === 0}
+                <li class="pager-gap" aria-hidden="true">…</li>
+              {:else}
+                <li>
+                  <a
+                    href={pageHref(n)}
+                    aria-current={n === page ? 'page' : undefined}
+                    aria-label={fill(strings.pageNumber, { n: num(n) })}
+                    onclick={(e) => {
+                      if (!plain(e)) return
+                      e.preventDefault()
+                      go({ ...view, page: n }, { scroll: true })
+                    }}>{num(n)}</a
+                  >
+                </li>
+              {/if}
+            {/each}
+          </ol>
+          {#if page < shown.pages}
+            <a
+              class="pager-step"
+              href={pageHref(page + 1)}
+              onclick={(e) => {
+                if (!plain(e)) return
+                e.preventDefault()
+                go({ ...view, page: page + 1 }, { scroll: true })
+              }}>{strings.nextPage}</a
+            >
+          {:else}
+            <span class="pager-step" aria-disabled="true">{strings.nextPage}</span>
+          {/if}
+        </nav>
       {/if}
     </div>
-
-    <p class="browse-count" aria-live="polite">{resultCount}</p>
-
-    {#if matched.length === 0 && (!query || entries)}
-      <div class="browse-none">
-        <p>{strings.none}</p>
-        <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
-          {strings.clear}
-        </button>
-      </div>
-    {/if}
-
-    <div class="catalogue">
-      {#each groups as g, i (`${g.family}-${i}`)}
-        <section class="family">
-          {#if g.family}<h2>{familyNames.get(g.family) ?? g.family}</h2>{/if}
-          <ul class="style-cards">
-            {#each g.items as row (row[0])}
-              <li>
-                <a class="style-card" href={cardHref(row[0])} style={swatchOf(row[9])}>
-                  {#if row[8]}
-                    <img
-                      src={pictureAt(pictureSites, rowPicture(row), true)}
-                      alt=""
-                      width="600"
-                      height="400"
-                      loading="lazy"
-                      decoding="async"
-                      crossorigin="anonymous"
-                    />
-                  {/if}
-                  <span class="style-card-name">{row[1]}</span>
-                </a>
-              </li>
-            {/each}
-          </ul>
-        </section>
-      {/each}
-    </div>
-
-    {#if shown.pages > 1}
-      {@const page = Math.min(view.page, shown.pages)}
-      <nav class="pager" aria-label={strings.pages}>
-        {#if page > 1}
-          <a
-            class="pager-step"
-            href={pageHref(page - 1)}
-            onclick={(e) => {
-              if (!plain(e)) return
-              e.preventDefault()
-              go({ ...view, page: page - 1 }, { scroll: true })
-            }}>{strings.previousPage}</a
-          >
-        {:else}
-          <span class="pager-step" aria-disabled="true">{strings.previousPage}</span>
-        {/if}
-        <ol>
-          {#each pagerNumbers(page, shown.pages) as n, i (`${n}-${i}`)}
-            {#if n === 0}
-              <li class="pager-gap" aria-hidden="true">…</li>
-            {:else}
-              <li>
-                <a
-                  href={pageHref(n)}
-                  aria-current={n === page ? 'page' : undefined}
-                  aria-label={fill(strings.pageNumber, { n: num(n) })}
-                  onclick={(e) => {
-                    if (!plain(e)) return
-                    e.preventDefault()
-                    go({ ...view, page: n }, { scroll: true })
-                  }}>{num(n)}</a
-                >
-              </li>
-            {/if}
-          {/each}
-        </ol>
-        {#if page < shown.pages}
-          <a
-            class="pager-step"
-            href={pageHref(page + 1)}
-            onclick={(e) => {
-              if (!plain(e)) return
-              e.preventDefault()
-              go({ ...view, page: page + 1 }, { scroll: true })
-            }}>{strings.nextPage}</a
-          >
-        {:else}
-          <span class="pager-step" aria-disabled="true">{strings.nextPage}</span>
-        {/if}
-      </nav>
-    {/if}
   </div>
 {/if}
 

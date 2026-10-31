@@ -116,6 +116,28 @@ describe('shipped static headers', () => {
   })
 })
 
+describe('header rules', () => {
+  it('a rule detaches what other matching rules set, as Cloudflare Pages does', () => {
+    const rules = parseStaticHeaders(
+      [
+        '/*',
+        "  Content-Security-Policy: default-src 'self'",
+        '  Cross-Origin-Embedder-Policy: require-corp',
+        '  X-Content-Type-Options: nosniff',
+        '/styles/*',
+        '  ! Content-Security-Policy',
+        '  ! Cross-Origin-Embedder-Policy',
+        "  Content-Security-Policy: default-src 'none'",
+      ].join('\n'),
+    )
+    expect(headersForPath(rules, '/styles/zh/woodcut')).toEqual({
+      'Content-Security-Policy': "default-src 'none'",
+      'X-Content-Type-Options': 'nosniff',
+    })
+    expect(headersForPath(rules, '/about')['Cross-Origin-Embedder-Policy']).toBe('require-corp')
+  })
+})
+
 describe('production preview', () => {
   it('answers a missing build file with 404, not the single-page fallback', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-preview-'))

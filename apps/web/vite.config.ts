@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { builtinModules, createRequire } from 'node:module'
 import {
@@ -12,7 +11,7 @@ import {
   cpSync,
   rmSync,
 } from 'node:fs'
-import { resolve, dirname, relative, isAbsolute } from 'node:path'
+import { resolve, dirname, relative, isAbsolute, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
@@ -32,6 +31,7 @@ import { allowPictureSite, writePictureSites } from './config/picture-site'
 import { stylepickData, writeStylepickData } from './config/stylepick-data'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
+import { buildVersion } from './config/build-version'
 import { converterFolders, writeConverterFiles } from './config/convert-files'
 import { newLinks } from './config/new-links'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
@@ -78,24 +78,6 @@ const ownFonts = 'fonts/'
 // stylepick's style data, made before the engine is bundled, served beside the template
 // files (config/stylepick-data.ts)
 const styleData = stylepickData(resolve(repoRoot, 'packages/stylepick'))
-// The version the shell shows (docs/spec/shell.md, About): the release, and the commit
-// when the build runs in a git checkout.
-function buildVersion(): string {
-  const { version } = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8')) as {
-    version: string
-  }
-  try {
-    const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
-      cwd: repoRoot,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    })
-      .toString()
-      .trim()
-    return commit ? `${version} (${commit})` : version
-  } catch {
-    return version
-  }
-}
 // Islands load from apps/<kind>/src/web/index.ts; page editors from their package entry.
 const editorSources: Record<string, string> = {
   docs: '/apps/docs/src/web/index.ts',
@@ -586,8 +568,12 @@ function staticOutput(): Plugin {
         fonts: hostedFonts,
       })
       rmSync(noticeGraphPath)
+      const styleSite = resolve(outDir, 'styles') + sep
       const files = walk(outDir).filter(
         (file) =>
+          // the style site, merged in after this build (docs/spec/styles-site.md), is never
+          // precached or hashed into the version
+          !file.startsWith(styleSite) &&
           !file.endsWith('.br') &&
           !file.endsWith('.gz') &&
           !file.endsWith('/sw.js') &&
@@ -728,7 +714,7 @@ export default defineConfig(({ command }) => ({
     newLinks(),
     // Static site pages (docs/spec/site-pages.md)
     sitePages({
-      version: buildVersion(),
+      version: buildVersion(repoRoot),
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
     }),
     // JSON-LD, sitemap.xml and the .glad JSON Schema (docs/spec/architecture.md, Site metadata)
@@ -760,7 +746,7 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
       fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),
-    'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
+    'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),

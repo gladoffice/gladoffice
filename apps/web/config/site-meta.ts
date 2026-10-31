@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Machine-readable site metadata (docs/spec/architecture.md, Site metadata): the
- * home page's JSON-LD, `sitemap.xml` and the `.glad` JSON Schema, all made at build time
+ * home page's JSON-LD, the sitemaps and the `.glad` JSON Schema, all made at build time
  * from the code they describe. `llms.txt` and `agents.md` are plain files in `public/`.
  */
 import type { Plugin } from 'vite'
@@ -10,6 +10,7 @@ import { LANGS } from '../../../packages/i18n/src/index'
 import { GLAD_SCHEMA_VERSION, gladSchema } from '../../../packages/artboard/src/export/glad-schema'
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
+import { sitemapIndexXml } from './sitemap-index'
 
 /** the published schema files: the current one and the one pinned to its version */
 export const GLAD_SCHEMA_FILES = ['schema/glad.json', `schema/glad-${GLAD_SCHEMA_VERSION}.json`]
@@ -76,7 +77,7 @@ export function jsonLdScript(siteUrl: string): string {
 const xmlEscape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** the app and every About and Privacy page, each page with its language alternates */
+/** `sitemap-app.xml`: the app and every site page, each page with its language alternates */
 export function sitemapXml(siteUrl: string, langs = siteLangs()): string {
   const url = (loc: string, alternates = '') =>
     `  <url>\n    <loc>${xmlEscape(siteUrl + loc)}</loc>\n${alternates}  </url>\n`
@@ -102,7 +103,9 @@ ${entries.join('')}</urlset>
 /** the generated files: output path → text */
 export function siteMetaFiles(siteUrl: string): Record<string, string> {
   return {
-    'sitemap.xml': sitemapXml(siteUrl),
+    // an index: the app's sitemap, and the style site's once merged (tools/add-styles-site.mjs)
+    'sitemap.xml': sitemapIndexXml(siteUrl, ['sitemap-app.xml']),
+    'sitemap-app.xml': sitemapXml(siteUrl),
     ...Object.fromEntries(
       GLAD_SCHEMA_FILES.map((file) => [
         file,

@@ -178,6 +178,12 @@ describe('site pages', () => {
               fileHref: `${target}.html`,
               current: target === page,
             })),
+            {
+              label: en.navStyles,
+              href: `${page === '404' ? '/' : ''}styles/`,
+              fileHref: 'styles/index.html',
+              current: false,
+            },
             { label: en.openApp, href: page === '404' ? '/' : './', fileHref: 'index.html' },
           ],
         },
@@ -203,10 +209,13 @@ describe('site pages', () => {
         strings.navAbout,
         strings.navPrivacy,
         strings.navLicenses,
+        strings.navStyles,
         strings.openApp,
       ])
+      // Styles: the style site in the page language (docs/spec/styles-site.md)
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
         ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
+        `/styles/${lang === 'en' ? '' : `${lang}/`}`,
         '/',
       ])
       const current = nav.querySelector('[aria-current="page"]')

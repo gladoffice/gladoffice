@@ -5,6 +5,8 @@ import { resolve, sep } from 'node:path'
 interface HeaderRule {
   path: RegExp
   headers: Record<string, string>
+  /** `! Name`: headers this rule takes away from the rules matched before it */
+  detach: string[]
 }
 
 /** Parse the simple generic-host format shipped in dist/_headers. */
@@ -19,8 +21,10 @@ export function parseStaticHeaders(source: string): HeaderRule[] {
         .split('*')
         .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
         .join('.*')
-      current = { path: new RegExp(`^${expression}$`), headers: {} }
+      current = { path: new RegExp(`^${expression}$`), headers: {}, detach: [] }
       rules.push(current)
+    } else if (current && /^\s+!/.test(line)) {
+      current.detach.push(line.replace(/^\s+!\s*/, '').trim())
     } else if (current && /^\s/.test(line)) {
       const colon = line.indexOf(':')
       if (colon > 0) current.headers[line.slice(0, colon).trim()] = line.slice(colon + 1).trim()
@@ -47,11 +51,14 @@ export function staticHeadersFile(path: string): () => HeaderRule[] {
   }
 }
 
+/** The headers of `pathname`: every matching rule in order, each detaching (`! Name`) first. */
 export function headersForPath(rules: HeaderRule[], pathname: string): Record<string, string> {
-  return Object.assign(
-    {},
-    ...rules.filter((rule) => rule.path.test(pathname)).map((rule) => rule.headers),
-  )
+  const headers: Record<string, string> = {}
+  for (const rule of rules.filter((r) => r.path.test(pathname))) {
+    for (const name of rule.detach) delete headers[name]
+    Object.assign(headers, rule.headers)
+  }
+  return headers
 }
 
 /**

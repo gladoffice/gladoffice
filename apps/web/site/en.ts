@@ -7,6 +7,8 @@ export const en = {
   navAbout: 'About',
   navPrivacy: 'Privacy',
   navLicenses: 'Licences & credits',
+  /** the style site (gladoffice.com/styles): a page per visual style */
+  navStyles: 'Styles',
   opensInNewTab: 'opens in a new tab',
 
   // Not found (404.html)
@@ -28,7 +30,8 @@ export const en = {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Source code, licences and permissions: {licenses}.',
-  connectorPointer: 'AI tools on your computer, such as Claude Code or Codex, can work in GladOffice through the {connector}.',
+  connectorPointer:
+    'AI tools on your computer, such as Claude Code or Codex, can work in GladOffice through the {connector}.',
   licenseLink: 'Licence',
   thirdPartyNotices: 'Third-party notices',
   noticeLink: 'Notice',

@@ -30,7 +30,8 @@ In right-to-left languages the order mirrors.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and place their four site links before the language
+Static pages omit AI settings and place their five site links (About, Privacy, Licences,
+Styles, Open GladOffice) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`

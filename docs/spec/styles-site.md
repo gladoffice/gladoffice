@@ -1,57 +1,100 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The style site: styles.gladoffice.com
+# The style site: gladoffice.com/styles
 
 Owner decisions, 2026-10-28. A static site with one page for every visual style of the
 catalogue (stylepick.md §3) in ten languages: what the style looks like (its colours, fonts,
 sample pictures and a live website made in it) and every GladOffice template that lists it,
-each a link that opens the template in the app. It is a separate Cloudflare Pages project
-beside the app (architecture.md, Build and hosting), built from the repository's data.
+each a link that opens the template in the app. It is built from the repository's data.
+
+Owner decision, 2026-10-31: the site moves from `styles.gladoffice.com` to
+`https://gladoffice.com/styles/` and is deployed **with the main site**, in the same
+Cloudflare Pages project (architecture.md, Build and hosting). The thumbnails stay on their
+own site (`thumb0`) and the live previews on theirs (`preview0`). Pages wear the main site's
+top bar (Pages, below), and the theme choice is shared with the app, being one origin now.
 
 ## Build and hosting
 
 - **App and output.** `apps/styles-site` (`@gladoffice/styles-site`), an Astro site with
-  `output: 'static'`. `bun run build:styles-site` (`apps/styles-site/scripts/build.mjs`)
-  renders what is missing (Renders, below), runs `astro build` into `dist-styles/` and
-  writes its `_headers`. Every page is plain HTML that reads without JavaScript; the only
-  islands are the header's search box and the home page's browser (Svelte 5 with runes),
-  which enhance pages that already list everything.
+  `output: 'static'` and `base: '/styles'`. `bun run build:styles-site`
+  (`apps/styles-site/scripts/build.mjs`) renders what is missing (Renders, below), runs
+  `astro build` into `dist-styles/styles/`, writes the per-language sitemaps
+  `dist-styles/sitemap-styles-<lang>.xml` (Search engines, below) and the site's header rules
+  `dist-styles/_headers`. `dist-styles/` is thus laid out like the main site's `dist/`: served
+  on its own (`node tools/serve-static.mjs dist-styles <port> --pages`) the site answers at
+  `http://127.0.0.1:<port>/styles/`. Every page is plain HTML that reads without JavaScript;
+  the only islands are the header's search box and the home page's browser (Svelte 5 with
+  runes), which enhance pages that already list everything.
+- **Deploying with the main site.** A deploy runs `bun run build:web`, then `bun run
+build:styles-site`, then `node tools/add-styles-site.mjs`, then `node
+tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-styles-site`
+  copies `dist-styles/` into `dist/` (`styles/` and the sitemaps), appends the style site's
+  header rules to `dist/_headers` and rewrites `dist/sitemap.xml`, the sitemap index, to list
+  the style sitemaps beside the app's. `build:web` alone stays as fast as before and never
+  builds the style site; the style site's build reads nothing of `dist/`. Decided this way so
+  the long style-site build (renders, eleven thousand pages) never slows the app's everyday
+  builds and tests.
+  - _Header rules._ Cloudflare Pages reads one `_headers` file and joins the values of every
+    rule that matches a path. The style site's rules are all under `/styles/*`: they detach
+    the app's `Content-Security-Policy` and `Cross-Origin-Embedder-Policy` (`! …`) and set the
+    style site's own policy (our picture, font and thumbnail sites, `frame-src` the preview
+    site, the inline scripts by hash). `require-corp` would refuse the preview site's frames,
+    which are documents without CORP headers; the app's own paths keep every header they had.
+    `/styles/_astro/*` detaches the site-wide `no-cache` for a year's `immutable`. The app's
+    `X-Content-Type-Options`, `Referrer-Policy` (`no-referrer`), `Permissions-Policy` and
+    `Cross-Origin-Opener-Policy` apply to the style pages unchanged. The production preview
+    and `tools/serve-static.mjs` read `! Name` the same way: a rule first takes the header
+    away from the rules matched before it (`apps/web/config/static-headers.ts`;
+    `a rule detaches what other matching rules set, as Cloudflare Pages does`).
+  - _File count._ The style pages count toward the main project's 20,000 files (main site
+    about 1,600 plus the style site about 11,500 in a deploy). `check-web-build` counts
+    `dist/styles/` with the main site, and when the style site is not merged yet it counts
+    `dist-styles/` as if it were, so a local build checks the limit a deploy meets; it fails
+    above 20,000.
+  - _The app's service worker_ neither precaches nor answers anything under `/styles/`: the
+    build leaves the folder out of its file list, and the worker returns at once for any
+    request under `<scope>styles/`, so the style pages always come from the network.
 - **Addresses** (build-time variables, production defaults):
-  - `GLADOFFICE_STYLES_URL`, `https://styles.gladoffice.com/`: canonical and `hreflang` links.
-  - `GLADOFFICE_SITE_URL`, `https://gladoffice.com/`: the app the template links open.
+  - `GLADOFFICE_SITE_URL`, `https://gladoffice.com/`: the origin of canonical, `hreflang`,
+    sitemap and JSON-LD addresses (`https://gladoffice.com/styles/…`), and the origin the live
+    previews may be framed by. Links into the app are same-origin paths (`/new?template=…`,
+    `/?lang=…#/templates/…`, `/about`), never absolute.
   - `GLADOFFICE_IMAGES_URL`, `https://img0.gladoffice.com/,https://img1.gladoffice.com/`: the
     picture sites (architecture.md, Pictures site); a picture's site follows its name
     (`pictureSite`), its thumbnail is `<site>thumb/<name>`.
   - `GLADOFFICE_FONTS_URL`, `https://font0.gladoffice.com/`: the font site.
   - `GLADOFFICE_STYLES_THUMBS_URL`: where the template thumbnails are served. Unset (local
-    and test builds), they are in the site's own `thumb/` folder. A deploy sets it to
+    and test builds), they are in the site's own `/styles/thumb/` folder. A deploy sets it to
     `https://thumb0.gladoffice.com/` and publishes `dist-styles-thumb/` there, with a
     `_headers` file like the picture site's (CORS for every file, `Cross-Origin-Resource-Policy:
-same-site`, `Cache-Control: no-cache`): about 11,000 pages and 1,000 previews leave no
-    room under the 20,000-file limit of one Pages project for 10,000 thumbnails. When the
-    thumbnail site fills, `thumb1` takes the next ones, as the template sites do.
+same-site`, `Cache-Control: no-cache`): the pages leave no room under the 20,000-file limit
+    of the main project for 10,000 thumbnails. When the thumbnail site fills, `thumb1` takes the
+    next ones, as the template sites do.
   - `GLADOFFICE_STYLES_PREVIEWS_URL`: where the live previews are served (owner decision,
-    2026-10-31). Unset (local and test builds), they are in the site's own `preview/` folder,
-    so the site works from one server. A deploy sets it to `https://preview0.gladoffice.com/`
-    and publishes `dist-styles-preview/` there: about 7,800 previews (every website hero in
-    each of its languages, Live preview) would not fit beside the pages. Its `_headers` gives
-    every file the preview's own Content-Security-Policy, whose `frame-ancestors` names the
-    style site (`GLADOFFICE_STYLES_URL`'s origin), and the style site's `frame-src` names the
-    preview site. The previews are documents shown in a frame, never fetched, so they need no
-    CORS headers. The build counts the files of each site (`dist-styles`, `dist-styles-thumb`,
-    `dist-styles-preview`) and warns above 20,000.
-- **URLs.** English at the root, every other language under its code: `/` and
-  `/<style-id>` (`index.html`, `<style-id>.html`), `/zh/`, `/zh/<style-id>`, `/zh-TW/…`; the
-  home's further pages are `/page/<n>` (`page/<n>.html`), `/zh/page/<n>`… (Home, below). Every
-  path the site builds comes from one module, `apps/styles-site/src/lib/urls.ts` (`SITE_BASE`,
-  `langRoot`, `pagePath`, `listPath`, `browseUrl`, `familyLink`, `facetLink`), so the site can
-  move under a prefix (`/styles/`) by changing `SITE_BASE`.
+    2026-10-31). Unset (local and test builds), they are in the site's own `/styles/preview/`
+    folder, so the site works from one server. A deploy sets it to
+    `https://preview0.gladoffice.com/` and publishes `dist-styles-preview/` there: about 7,800
+    previews (every website hero in each of its languages, Live preview) would not fit beside
+    the pages. Its `_headers` gives every file the preview's own Content-Security-Policy,
+    whose `frame-ancestors` names the main site's origin, and the style pages' `frame-src`
+    names the preview site. The previews are documents shown in a frame, never fetched, so
+    they need no CORS headers. The build counts the files of `dist-styles-thumb` and
+    `dist-styles-preview` and warns above 20,000; the pages are counted with the main site.
+- **URLs.** Everything under `/styles/`: English at its root, every other language under
+  its code: `/styles/` and `/styles/<style-id>` (`index.html`, `<style-id>.html`),
+  `/styles/zh/`, `/styles/zh/<style-id>`, `/styles/zh-TW/…`; the home's further pages are
+  `/styles/page/<n>`, `/styles/zh/page/<n>`… (Home, below); the browser's and search's
+  indexes `/styles/browse-<lang>.json` and `/styles/search-<lang>.json`, the style sheets
+  `/styles/_astro/…` and `/styles/f/<font>.css`. Every path the site builds comes from one
+  module, `apps/styles-site/src/lib/urls.ts` (`SITE_BASE = '/styles/'`, `site`, `langRoot`,
+  `pagePath`, `listPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's `base`.
   Cloudflare Pages serves `<id>.html` at `/<id>`; elsewhere add the extension
-  (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language answers a missing path.
+  (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language (`/styles/404.html`,
+  `/styles/zh/404.html`…) answers a missing path under `/styles/`.
 - **No third-party requests.** Pages load only their own origin, our picture sites, our
   font site and our thumbnail site. Fonts: only the page style's two families from the font
   site, else the system's. External links are links, never loads, and open in a new tab
-  (`target="_blank" rel="noopener noreferrer"`). The `_headers` file sets a
+  (`target="_blank" rel="noopener noreferrer"`). The `/styles/*` header rule sets a
   Content-Security-Policy that allows exactly those origins and the inline scripts by their
   SHA-256 hashes.
 
@@ -72,34 +115,63 @@ a page leaves the description out, and it shows up on the next build with no cod
 
 ## Pages
 
-Every page has a `<title>`, a description, a canonical link to its production URL and
-`hreflang` alternates for every language plus `x-default` (English). The header holds the
-brand (to the site's home), the search box, a language switch (a native disclosure of
-real links to the same page in every language, each in its own script) and the theme
-toggle; it is the same on every page.
+Every page has a `<title>`, a description, a canonical link to its production URL,
+`hreflang` alternates for every language plus `x-default` (English), and the search-engine
+and sharing data of Search engines, below.
 
-- **Home** (`/`, `/zh/`…), in the neutral GladOffice look (`packages/ui/src/tokens.css`):
-  a headline with the number of styles over a scattered wall of style pictures; the family
-  tabs (the taxonomy's top level); then the styles, 48 to a page, grouped by family, each a
-  card with its name and its still-life thumbnail (Browsing the styles, below).
+- **Top bar** (owner decision, 2026-10-31). Every page opens with the main site's top bar,
+  the app's own `TopBar.svelte` with the props the static About and Privacy pages give it
+  (shell.md, Top bar; site-pages.md): the GladOffice logo (to the app), the site links, the
+  language menu, the theme switch, the About icon and the GitHub icon, identical in look and
+  behaviour to `/zh/about`. It is rendered at build time by the static pages' own renderer
+  (`siteChrome`, `apps/web/config/site-pages.ts`, run by `scripts/data.ts` into
+  `.cache/chrome.json`), with the app's `AboutDialog.svelte` rendered closed in the page
+  language, and the static pages' own inline scripts: the theme script (the reveal from the
+  toggle, the choice in `localStorage['gladoffice-theme']`, shared with the app and its
+  static pages on this origin), the language menu and the About dialog, which the About icon
+  opens in place on a plain click. Its CSS is the app's `tokens.css`, `topbar.css`,
+  `dialog.css` and the static pages' `site/chrome.css`.
+  - _Site links:_ About, Privacy, Licences & credits, **Styles** (`aria-current="page"` on
+    every style page) and Open GladOffice, as on the static pages, which gain the same
+    Styles link (to `/styles/` in their language). Paths are absolute (`/about`,
+    `/zh/privacy`; a language without static pages links the English ones, as the About
+    dialog does).
+  - _Language menu:_ the style site's ten languages, each a link to the same page in that
+    language.
+  - _Labels_ are the app's own strings: the shell's top-bar and About-dialog strings
+    (`apps/web/src/i18n`, all ten languages) and the static pages' link labels
+    (`apps/web/site`, `navStyles` new); Portuguese and Italian, which have no static pages,
+    take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
+    `navStyles`, `licences`, `openGladOffice`).
+  - _Under the top bar_, on every page but Home, a slim bar holds the link to the style
+    site's home (All styles) and the header search box (Search, below); it sticks to the top
+    of the window as the page scrolls. Home has its own search box in the browser.
+- **Home** (`/styles/`, `/styles/zh/`…), in the neutral GladOffice look
+  (`packages/ui/src/tokens.css`), full width (no max-width; the side gutters only): the
+  first page opens with the hero, a headline with the number of styles ("1,106 ways to
+  look", `homeHeading`) and the intro (`homeIntro`) beside a scattered wall of up to twelve
+  still-life pictures (the first style with a still life in each family, each linking to its
+  page); the further pages (`/styles/page/<n>`) have a compact heading with "page n of m"
+  instead. Then the browser (Browsing the styles, below): a sidebar column of filters on the
+  left and the results on the right.
 - **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
   matches the style's name and other names in the page's language and in English, folded
   for case and accents, and shows the matches as links. On a style page it sits in the
   header; Enter opens the first match. On Home the browser's own search box takes its place
   (the header's is hidden once the browser runs); without JavaScript the header's form
   sends `?q=` to Home, which the browser reads.
-- **Style page** (`/<style-id>`): the style's name, its other names (the i18n terms), family
+- **Style page** (`/styles/<style-id>`): the style's name, its other names (the i18n terms), family
   and category, era and uses, the description, its showcase pictures (still life,
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
   the live preview (below), and **all** templates that list the style, each a card with its
   thumbnail, its name in the page's language when it has one, and its category. A card
-  links to `<site>/new?template=<id>&lang=<page lang>` (shell.md, Deep links); a second link,
-  Preview, to `<site>/?lang=<page lang>#/templates/<id>`. Both open in a new tab.
+  links to `/new?template=<id>&lang=<page lang>` (shell.md, Deep links; same origin); a
+  second link, Preview, to `/?lang=<page lang>#/templates/<id>`. Both open in a new tab.
   - _Facts are filters_ (owner decision, 2026-10-31). The family, the sub-category, each era
     and each use the page names is a link to Home in the page's language with that filter
-    in the address (`familyLink`, `facetLink`: `/?era=1920s`, `/zh/?use=culture-arts`); a
+    in the address (`familyLink`, `facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
     list (two uses) has one link per value. A family or sub-category link goes to the static
-    page where the family starts (`/page/3?family=painting&sub=oil#f-painting`), so it lands
+    page where the family starts (`/styles/page/3?family=painting&sub=oil#f-painting`), so it lands
     on that family without JavaScript too.
   - _Defaults note._ Under the colours a short muted line says the fonts and colours above
     are the style's defaults and can be changed in the GladOffice editor (`defaultsNote`).
@@ -154,8 +226,21 @@ style picker (editors.md, Style picker), with the same filters and the same name
   ("page n of m"), a self-canonical link, `hreflang` alternates of the same page number and
   `rel="prev"`/`rel="next"`; together they link every style page. The filter panel is not
   shown; the family tabs link the static page where each family starts.
-- **Phone width.** The filter panel folds behind a Filters button (with the number of
-  active filters); 16 px gutters and no horizontal scroll from 320 px.
+- **Layout** (owner decision, 2026-10-31). Wider than 900 px the browser is two columns:
+  a sidebar of 260 to 300 px on the left and the results filling the rest, the style cards
+  in as many columns as fit (about 220 px each: four at 1,440 px, six at 1,920 px). The
+  sidebar holds the families as a vertical list with their counts (the tabs of a narrow
+  screen), then the filters stacked: sub-category (with a family), era, region, use,
+  complexity, the mood sliders and Clear filters. It sticks below the top of the window
+  while the results scroll, and scrolls on its own when taller than the window. The search
+  box and the result count head the results column, beside the filters they combine with.
+  The families moved into the sidebar because, as a row of tabs, eleven families overflow
+  even a wide results column, and as a list they sit right above the sub-category they
+  narrow.
+- **Phone width** (900 px and narrower). One column: the search box with the Filters
+  button, the families as a row of tabs that scrolls sideways, the filter panel folded
+  behind the Filters button (with the number of active filters), then the results; 16 px
+  gutters and no horizontal scroll from 320 px.
 
 ### Each style page wears its own style
 
@@ -285,11 +370,38 @@ Sizes of the first full build (2026-10-28): `dist-styles/` 575 MB in 15,921 file
 uncompressed, 84 fallback heroes of 3 MB); all 10,102 thumbnails come to about 95 MB (9.5 KB
 each), in `dist-styles-thumb/` on a deploy.
 
+## Search engines
+
+Owner decision, 2026-10-31 (architecture.md, Site metadata):
+
+- **Sitemaps.** `/sitemap.xml` is a sitemap index: `sitemap-app.xml` (the app, About,
+  Privacy, Licences & credits and the connector page in every page language) and one
+  sitemap per style-site language, `sitemap-styles-<lang>.xml`: that language's home, its
+  static list pages and every style page, each URL with its `hreflang` alternates in the
+  ten languages and `x-default` (English). One file per language keeps each one small and
+  easy to read (about 1,130 URLs; the limits are 50,000 URLs and 50 MB a file, which the
+  build tests check). `robots.txt` names only `/sitemap.xml` and disallows nothing under
+  `/styles/`. The old subdomain's own robots and sitemap are gone (it had none of its own
+  files besides the pages).
+- **Head data.** Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
+  canonical address), `og:locale`, `og:site_name` (GladOffice) and `og:image`, and a
+  Twitter `summary_large_image` card; a style page's image is its still-life picture (from
+  the picture site), Home's the first style picture of its wall.
+- **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
+  policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
+  the GladOffice styles set: `name` in the page language, `alternateName` the other names,
+  `description`, `url`, `inLanguage`, `image` the still life, `inDefinedTermSet` the styles
+  home) and a `BreadcrumbList` Styles › family › style. Home and each list page: a
+  `CollectionPage` (`isPartOf` the GladOffice web site) whose `mainEntity` is an `ItemList`
+  of that page's styles in order, each with its `url`. `<` is escaped in the JSON so no
+  text can end the element.
+
 ## Theme, layout and brand
 
-Light and dark follow the system until the reader chooses with the toggle (stored in
-`localStorage['gladoffice-theme']` on this origin, read by a tiny inline head script before
-the first paint, in try/catch). Pages read well from 320 px wide, every button and link has
+Light and dark follow the system until the reader chooses with the top bar's theme switch
+(stored in `localStorage['gladoffice-theme']`, shared with the app and the static pages on
+this origin, and set before the first paint by the static pages' theme script, in
+try/catch). Pages read well from 320 px wide, every button and link has
 a pointer cursor, and the brand is GladOffice: internal project names never appear.
 
 ## Acceptance (test names)
@@ -304,6 +416,10 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `a style page carries its own colours and fonts and one of the compositions`
 - `the CSP allows the inline scripts by hash`
 - `the static home pages list every style once, with prev and next links`
+- `every page wears the main site's top bar with the Styles link current`
+- `the sitemaps list every page with its alternates, within the sitemap limits`
+- `every page has its sharing data and JSON-LD`
+- `the header rules keep the app's policy and give /styles/ its own`
 
 Unit (`apps/styles-site/tests/*.test.ts`):
 
@@ -318,6 +434,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `the address holds the filters by id and reads them back`
 - `the static pages split the styles 48 to a page`
 - `site paths all come from one base`
+- `every path lives under /styles/`
 - `a style page's prompt is the picker's and its similar styles the picker's`
 - `every language has every English key with the same placeholders`
 - `the copied preview hides its own scheme toggle and takes the scheme from its parent`
@@ -327,10 +444,14 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `a changed translation redoes only the previews that use it`
 - `an old preview cache moves to the original's language folder`
 - `the previews go to their own site when it is set, else under preview/`
-- `the preview site's policy lets only the style site frame it`
+- `the preview site's policy lets only the main site frame it`
 
 Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
-port 4263):
+port 4263 at `/styles/`):
+
+- `the home page opens with its hero`
+- `the top bar is the main site's: language menu, theme switch, About in place`
+- `on a wide screen the filters sit in a sidebar beside the results`
 
 - `search finds a style and opens its page`
 - `a template card links to the app with the template and the page language`

@@ -65,6 +65,9 @@ export default {
   previewTemplate: 'Anteprima',
   templateCard: '{name}, {category}: usa questo modello in GladOffice',
   openGladOffice: 'Apri GladOffice',
+  navAbout: 'Informazioni',
+  navPrivacy: 'Privacy',
+  navStyles: 'Stili',
   allStyles: 'Tutti gli stili',
   language: 'Lingua',
   themeToLight: 'Passa al tema chiaro',
@@ -73,7 +76,7 @@ export default {
   newTab: 'si apre in una nuova scheda',
   footerNote:
     'Le immagini sono di libero utilizzo (CC0). Puoi usare i modelli e tutto ciò che crei con essi per qualsiasi scopo.',
-  licences: 'Licences & credits',
+  licences: 'Licenze e crediti',
   notFoundTitle: 'Stile non trovato',
   notFoundText: 'Questa pagina non esiste. Lo stile potrebbe aver cambiato nome.',
 } satisfies Strings

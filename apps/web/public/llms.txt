@@ -18,6 +18,11 @@ Key facts:
 - [GladOffice connector](https://gladoffice.com/connector): how to install the small local program (MCP server and browser bridge) through which AI tools on the user's computer work with GladOffice (`npx gladoffice setup`)
 - [The app](https://gladoffice.com/): one address for every interface language
 
+## Styles
+
+- [GladOffice styles](https://gladoffice.com/styles/): a page for each of more than 1,100 visual styles (woodcut, ink wash, Bauhaus, vaporwave and many more), each with its colours in light and dark, its two fonts, sample pictures, a live website made in the style, a ready prompt that tells an AI how to design in it, similar styles, and every GladOffice template made in it, each opening in the app. Filter by family, era, region, use, complexity and mood.
+- In other languages: [French](https://gladoffice.com/styles/fr/), [Simplified Chinese](https://gladoffice.com/styles/zh/), [Traditional Chinese](https://gladoffice.com/styles/zh-TW/), [German](https://gladoffice.com/styles/de/), [Spanish](https://gladoffice.com/styles/es/), [Japanese](https://gladoffice.com/styles/ja/), [Korean](https://gladoffice.com/styles/ko/), [Portuguese](https://gladoffice.com/styles/pt/), [Italian](https://gladoffice.com/styles/it/)
+
 ## Formats
 
 - Docs (word processing): opens .docx, .doc, .odt, .docm, .dotx, .dotm and .rtf; saves Word files; exports PDF, HTML and PNG.

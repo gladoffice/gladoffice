@@ -1,10 +1,15 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Every page of the style site (docs/spec/styles-site.md, Pages): head, header, footer.
+// Every page of the style site (docs/spec/styles-site.md, Pages): head, the main site's top
+// bar, the style site's own bar, footer.
 import '../styles/site.css'
+// the main site's chrome, after the site's own rules (docs/spec/styles-site.md, Top bar)
+import '../../../web/src/topbar.css'
+import '../../../web/src/dialog.css'
+import '../../../web/site/chrome.css'
 import Search from '../components/Search.svelte'
-import { APP_URL, LANG_NAMES, SITE_LANGS, STYLES_URL, fontSlug, pagePath, type SiteLang } from '../lib/data'
-import { THEME_HEAD, THEME_TOGGLE } from '../lib/scripts'
+import { CHROME, SITE_LANGS, absolute, fontSlug, pagePath, type SiteLang } from '../lib/data'
+import { hreflangOf, jsonLdHtml, ogLocale } from '../lib/seo'
 import { stringsFor } from '../lib/strings'
 import { site } from '../lib/urls'
 
@@ -22,6 +27,12 @@ interface Props {
   /** the previous and next page of a paged list (Browsing the styles) */
   prev?: string
   next?: string
+  /** the sharing picture, an absolute address (Search engines) */
+  image?: string
+  /** the page's JSON-LD (Search engines) */
+  jsonLd?: object[]
+  /** Home has its own search box: no style-site bar */
+  home?: boolean
 }
 const {
   lang,
@@ -34,130 +45,100 @@ const {
   notFound = false,
   prev,
   next,
+  image,
+  jsonLd = [],
+  home: isHome = false,
 } = Astro.props
 const s = stringsFor(lang)
-const abs = (path: string) => new URL(path.replace(/^\//, ''), STYLES_URL).href
-const htmlLang = lang === 'zh' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang
+const htmlLang = hreflangOf(lang)
 const fontSheets = [...new Set(fonts.map(fontSlug).filter(Boolean))]
 const home = pagePath(lang)
+const chrome = CHROME.bars[lang]!
+/** the main site's top bar, its language links pointing at this page in each language */
+const topbar = SITE_LANGS.reduce(
+  (html, l) => html.replaceAll(`href="#gladoffice-lang-${l}"`, `href="${pathIn(l)}"`),
+  chrome.topbar,
+)
+const canonical = absolute(pathIn(lang))
 ---
 
 <!doctype html>
 <html lang={htmlLang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline set:html={CHROME.theme} />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <script is:inline set:html={THEME_HEAD} />
+    <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {notFound && <meta name="robots" content="noindex" />}
-    {!notFound && <link rel="canonical" href={abs(pathIn(lang))} />}
+    {!notFound && <link rel="canonical" href={canonical} />}
     {
       !notFound &&
         SITE_LANGS.map((l) => (
-          <link rel="alternate" hreflang={l === 'zh' ? 'zh-Hans' : l === 'zh-TW' ? 'zh-Hant' : l} href={abs(pathIn(l))} />
+          <link rel="alternate" hreflang={hreflangOf(l)} href={absolute(pathIn(l))} />
         ))
     }
-    {!notFound && <link rel="alternate" hreflang="x-default" href={abs(pathIn('en'))} />}
-    {prev && <link rel="prev" href={abs(prev)} />}
-    {next && <link rel="next" href={abs(next)} />}
+    {!notFound && <link rel="alternate" hreflang="x-default" href={absolute(pathIn('en'))} />}
+    {prev && <link rel="prev" href={absolute(prev)} />}
+    {next && <link rel="next" href={absolute(next)} />}
+    {
+      !notFound && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="GladOffice" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={ogLocale(lang)} />
+          {image && <meta property="og:image" content={image} />}
+          <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          {image && <meta name="twitter:image" content={image} />}
+        </>
+      )
+    }
     <link rel="icon" href={site('favicon.svg')} type="image/svg+xml" />
     {fontSheets.map((slug) => <link rel="stylesheet" href={site(`f/${slug}.css`)} />)}
     {vars && <style is:inline set:html={vars} />}
+    {!notFound && jsonLd.length > 0 && <Fragment set:html={jsonLdHtml(jsonLd)} />}
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#content">{s.skipToContent}</a>
-    <header class="bar">
-      <a class="brand" href={home}>
-        <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"
-          ><circle class="brand-ring" cx="50" cy="50" r="38" fill="none" stroke-width="16"></circle><path
-            class="brand-smile"
-            d="M34 54Q50 70 66 54"
-            fill="none"
-            stroke-width="9"
-            stroke-linecap="round"></path></svg
-        >
-        <span class="brand-word">GladOffice</span>
-        <span class="brand-sub">{s.allStyles}</span>
-      </a>
-      <form class="search" action={home} role="search">
-        <Search
-          client:idle
-          lang={lang}
-          home={home}
-          index={site(`search-${lang}.json`)}
-          strings={{
-            label: s.searchLabel,
-            placeholder: s.searchPlaceholder,
-            none: s.searchNoResults,
-            one: s.searchResults_one,
-            other: s.searchResults_other,
-          }}
-        />
-      </form>
-      <details class="lang">
-        <summary aria-label={s.language} title={s.language}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path
-              d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9m0-18C9.5 5.4 8.2 8.4 8.2 12s1.3 6.6 3.8 9M3.5 9h17M3.5 15h17"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"></path></svg
-          >
-          <span class="lang-code">{lang}</span>
-        </summary>
-        <ul>
-          {
-            SITE_LANGS.map((l) => (
-              <li>
-                <a href={pathIn(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
-                  {LANG_NAMES[l]}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </details>
-      <button
-        class="theme"
-        type="button"
-        data-theme-toggle
-        hidden
-        data-to-light={s.themeToLight}
-        data-to-dark={s.themeToDark}
-        aria-label={s.themeToDark}
-      >
-        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"
-          ><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path
-            d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"></path></svg
-        >
-        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"
-          ><path
-            d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"></path></svg
-        >
-      </button>
-      <a class="open-app" href={`${APP_URL}?lang=${lang}`} target="_blank" rel="noopener noreferrer">
-        {s.openGladOffice}<span class="sr">({s.newTab})</span>
-      </a>
-    </header>
+    <Fragment set:html={topbar} />
+    {
+      !isHome && (
+        <div class="bar">
+          <a class="bar-home" href={home}>
+            {s.allStyles}
+          </a>
+          <form class="search" action={home} role="search">
+            <Search
+              client:idle
+              lang={lang}
+              home={home}
+              index={site(`search-${lang}.json`)}
+              strings={{
+                label: s.searchLabel,
+                placeholder: s.searchPlaceholder,
+                none: s.searchNoResults,
+                one: s.searchResults_one,
+                other: s.searchResults_other,
+              }}
+            />
+          </form>
+        </div>
+      )
+    }
     <main id="content">
       <slot />
     </main>
     <footer class="foot">
       <p>{s.footerNote}</p>
-      <p>
-        <a href={`${APP_URL}${lang === "en" || lang === "pt" || lang === "it" ? "" : `${lang}/`}licenses`} target="_blank" rel="noopener noreferrer"
-          >{s.licences}<span class="sr">({s.newTab})</span></a
-        >
-      </p>
     </footer>
-    <script is:inline set:html={THEME_TOGGLE} />
+    <Fragment set:html={chrome.about} />
+    <Fragment set:html={chrome.hint} />
+    <script is:inline set:html={CHROME.script} />
   </body>
 </html>

@@ -49,6 +49,8 @@ const OCR = new URL('pdf/tessdata/', SCOPE).href;
 const OCR_FOLDER = ${JSON.stringify(onUse.ocr)} && new URL(${JSON.stringify(onUse.ocr)}, SCOPE).href;
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
+// the style site deployed beside the app (docs/spec/styles-site.md): always the network's
+const STYLE_SITE = new URL('styles/', SCOPE).href;
 // the build's content-hashed or versioned folders: a file there never changes
 const BUILT = ['assets/', 'pdfjs/'].map(folder => new URL(folder, SCOPE).href);
 // The mobile app registers sw.js?sites (docs/spec/mobile.md, Offline): it serves its own
@@ -181,6 +183,7 @@ self.addEventListener('fetch', event => {
   // Request URLs keep the fragment, so a reload of the hash-routed shell
   // (e.g. /#/home) must still match the scope and cached asset URLs.
   url.hash = '';
+  if (url.origin + url.pathname === STYLE_SITE.slice(0, -1) || url.href.startsWith(STYLE_SITE)) return;
   if (request.method === 'GET' && !url.search && (TEMPLATES && url.href.startsWith(TEMPLATES) || PICTURES.some(site => url.href.startsWith(site)))) {
     fromFileSite(event, TEMPLATE_CACHE, 'stale-while-revalidate');
     return;
