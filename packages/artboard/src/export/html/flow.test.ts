@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, AutoLayout, CanvasElement } from '../../types'
 import { setOverride } from '../../layout/breakpoints'
-import { createDocument, createImage, createShape, createText } from '../../utils/factory'
+import { createDocument, createImage, createLine, createShape, createText } from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
 
 const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
@@ -56,6 +56,30 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     })
     const html = page(site([row]))
     expect(html).toMatch(/@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/)
+  })
+
+  it('a hug group with only absolute children exports its design aspect ratio', () => {
+    const pic = { ...createImage({ id: 'pic', width: 1440, height: 960, src: '' }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const section = setOverride(
+      group('s', [pic], { height: 960, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill', height: 'hug', minHeight: 960 } }),
+      'tablet',
+      { layout: { minHeight: 0 } },
+    )
+    const html = page(site([section]))
+    expect(html).toMatch(/<div[^>]*data-el-id="s"[^>]*aspect-ratio: ?1440 \/ 960/)
+    // the floor goes at tablet, the proportions stay
+    expect(html).toMatch(/@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="s"\]\{min-height:0px!important\}/)
+    // a group with content in flow hugs it
+    const t = createText({ id: 't', text: 'Hello' })
+    const html2 = page(site([group('s2', [pic, t], { autoLayout: al({ direction: 'column' }), layout: { width: 'fill', height: 'hug' } })]))
+    expect(html2).not.toMatch(/<div[^>]*data-el-id="s2"[^>]*aspect-ratio/)
+  })
+
+  it('a hug group of only lines exports its design height', () => {
+    const rule = { ...createLine({ id: 'rule', width: 1440, height: 2 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const html = page(site([group('r', [rule], { height: 2, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill', height: 'hug' } })]))
+    expect(html).toMatch(/<div[^>]*data-el-id="r"[^>]*height: ?2px/)
+    expect(html).not.toMatch(/<div[^>]*data-el-id="r"[^>]*aspect-ratio/)
   })
 
   it('a collapsed nav exports a details menu', () => {

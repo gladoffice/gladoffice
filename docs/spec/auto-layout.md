@@ -120,7 +120,14 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   content size (CSS `align-self: stretch`).
 - **hug**: the size of the content — a text's lines at its width, a group's laid-out
   children plus padding — and at least `minHeight`. A picture or shape cannot hug
-  (treated as `fixed`). Hug **widths**: a group's children (a row: their sum and gaps; a
+  (treated as `fixed`). A group **with no content in flow** (every shown child `absolute`
+  or pinned to `stay`, at least one shown) has nothing to hug: it keeps its design
+  proportions, `width × storedHeight / storedWidth` (as `ratio`), so a section that is only
+  a ground picture scales down with its width instead of collapsing where a breakpoint drops
+  its `minHeight` to 0; a group whose shown children are all lines (a rule) keeps its stored
+  height instead. `minHeight` and the padding still apply as floors; a group with no shown
+  child hugs its padding (`contentlessHeight` in `layout/resolve.ts`, owner bug report
+  2026-10-31: pictures vanished at tablet and phone widths in 400-odd website templates). Hug **widths**: a group's children (a row: their sum and gaps; a
   column: the widest) plus padding, a collapsed group its 44 px menu button; a text its
   stored width (an approximation of CSS max-content), capped at the available width.
 - **ratio** (height): `width × storedHeight / storedWidth`, for pictures, shapes and
@@ -338,7 +345,8 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
      its main size; `ratio` → main/cross from the stored ratio.
   7. Positions: `justify` distributes leftover main space (`space-between` with one child
      is `start`); `align` places each child across its line; margins add outside.
-     A hug container then takes its content's size plus padding.
+     A hug container then takes its content's size plus padding (a group with no content
+     in flow: its design proportions, Sizing above).
   8. Absolute children are placed last, by their constraints against the container's
      resolved box, from their stored (desktop) offsets.
 - **Absolute groups** (no `autoLayout`) resolve their children by constraints against the
@@ -361,7 +369,9 @@ Acceptance (`layout/resolve.test.ts`): `a column stacks children with gap and pa
 `fill children share free space by grow`, `hug groups take their content size`, `wrap moves
 children to the next line`, `justify space-between spreads children`, `align stretch fills
 the cross axis`, `absolute children follow their constraints`, `scaleContent scales its
-content`, `phone overrides tablet overrides desktop`, `hidden children take no space`,
+content`, `a hug group of only absolute pictures keeps its design proportions`, `a hug group
+of only absolute lines keeps its design height`, `a hug group with no shown children hugs its
+padding`, `phone overrides tablet overrides desktop`, `hidden children take no space`,
 `order reorders children`, `rtl rows run right to left`, `relayout at the document width
 keeps a converted page's design boxes`.
 
@@ -401,7 +411,9 @@ flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-en
     instead of overflowing); fill on the main axis
     `flex:grow 1 0; min-width:0`; hug `flex:none; width:auto` (text: `width:auto` in a
     row, its content box); cross fill `align-self:stretch`; `ratio` `height:auto;
-aspect-ratio:W/H`; text heights are `auto`; `margin`; `order`;
+aspect-ratio:W/H`; text heights are `auto`; `margin`; `order`; a hug group with no
+    content in flow `height:auto; aspect-ratio:W/H` of its stored size (all lines:
+    `height:Hpx`), its `min-height` a floor, as the engine (Sizing);
   - absolute child: `position:absolute` with `left`/`right`/`width` or percentages
     (`scale`), `translate:-50%` for `center`; the parent is `position:relative`;
   - `scaleContent` group: `container-type:inline-size; aspect-ratio`, and every length
@@ -452,6 +464,12 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   takes that breakpoint's outline`, `a masked picture in scaled content keeps its mask`;
   e2e (Chromium, `e2e/web/flow-export.spec.ts`): `a masked picture keeps its shape and
   border at 1280 and 390`.
+- **Groups with no content in flow** (Sizing): Acceptance (`flow.test.ts`): `a hug group
+  with only absolute children exports its design aspect ratio`, `a hug group of only lines
+  exports its design height`; e2e (Chromium, `e2e/web/flow-export.spec.ts`): `a picture
+  section with no content keeps its proportions at 672 and 390`. Templates
+  (`packages/templates/src/responsive-pictures.test.ts`): `no website picture collapses at
+  tablet or phone widths`.
 - **Soft line breaks**: below desktop, the designer's manual line breaks inside running
   text (`body`, `subtitle`, `caption`, `quote`, `footer`, `attribution`, or no role at
   22 px or less) are spaces when the line before has 20 or more characters, does not end a

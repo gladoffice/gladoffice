@@ -16,7 +16,7 @@ import {
   overrideAt,
   type Width,
 } from '../../layout/breakpoints'
-import { accordionPairs, defaultConstraints } from '../../layout/resolve'
+import { accordionPairs, contentless, defaultConstraints } from '../../layout/resolve'
 
 type Decls = Record<string, string>
 
@@ -392,6 +392,14 @@ export function flowMarkup(
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it
           if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
+          // a hug group with no content in flow keeps its design proportions (a rule: its
+          // height), its min-height a floor, as the engine (docs/spec/auto-layout.md, Sizing)
+          const e = eff[i]!
+          if (!hidden && !o.collapse && d.position === 'relative' && d.height === 'auto' && e.type === 'group' && (e.layout?.height ?? 'fixed') === 'hug') {
+            const kind = contentless(e, bp)
+            if (kind === 'ratio') d['aspect-ratio'] = `${e.width} / ${e.height}`
+            else if (kind === 'rule') d.height = px(e.height)
+          }
           return d
         }) as [Decls, Decls, Decls]
         n.setAttribute('style', style(decls[0]))

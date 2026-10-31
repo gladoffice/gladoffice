@@ -138,6 +138,26 @@ function naturalWidth(el: CanvasElement, ctx: Ctx): number {
   return inner + (al.padding?.l ?? 0) + (al.padding?.r ?? 0)
 }
 
+/**
+ * A group with no content in flow at `bp` (docs/spec/auto-layout.md, Sizing): every shown
+ * child absolute (or pinned to `stay`), at least one shown. It keeps its design proportions
+ * (`ratio`), or its stored height when it holds only lines (`rule`); otherwise it hugs.
+ */
+export function contentless(g: GroupElement, bp: Width): 'ratio' | 'rule' | undefined {
+  if (!g.autoLayout || !(g.width > 0 && g.height > 0)) return undefined
+  const shown = g.children
+    .filter((c) => !(bp === 'desktop' ? !!c.hidden : (overrideAt(c.responsive, bp).hidden ?? !!c.hidden)))
+    .map((c) => effectiveElement(c, bp))
+  if (!shown.length || shown.some((c) => !c.layout?.absolute && c.layout?.pin !== 'stay')) return undefined
+  return shown.every((c) => c.type === 'line') ? 'rule' : 'ratio'
+}
+
+/** the height a group with no content in flow keeps at width `w` (0: it hugs as usual) */
+function contentlessHeight(g: GroupElement, w: number, bp: Width): number {
+  const kind = contentless(g, bp)
+  return kind === 'rule' ? g.height : kind === 'ratio' ? (w * g.height) / g.width : 0
+}
+
 /** the height an element takes at a width, laying out its content when it hugs */
 function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
   const s = sizing(el)
@@ -153,7 +173,7 @@ function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
       return Math.max(min, ctx.measure(t, w, ctx.bp === 'desktop' ? fontSizeAt(el, ctx.width, ctx.designWidth, ctx.kind) : el.fontSize))
     }
     if (el.type === 'group' && el.autoLayout)
-      return Math.max(min, layoutGroup(el, 0, 0, w, undefined, ctx, false))
+      return Math.max(min, contentlessHeight(el, w, ctx.bp), layoutGroup(el, 0, 0, w, undefined, ctx, false))
   }
   return el.height
 }

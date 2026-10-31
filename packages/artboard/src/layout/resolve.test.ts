@@ -109,6 +109,49 @@ describe('resolveLayout', () => {
     expect(xywh(b.get('badge'))).toEqual([290, 20, 80, 40])
   })
 
+  describe('a hug group with no content in flow (docs/spec/auto-layout.md, Sizing)', () => {
+    const ground = (id: string, type: 'image' | 'line', w: number, h: number, more: object = {}) =>
+      base(id, 0, 0, w, h, {
+        type,
+        ...(type === 'image' ? { src: '' } : { stroke: '#000', strokeWidth: 1 }),
+        layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+        ...more,
+      })
+    /** a section as the converter makes it: its design height a floor that tablet drops */
+    const section = (id: string, w: number, h: number, children: CanvasElement[], more: object = {}) =>
+      setOverride(
+        group(id, w, h, children, { autoLayout: al(), layout: { width: 'fill', height: 'hug', minHeight: h }, ...more }),
+        'tablet',
+        { layout: { minHeight: 0 } },
+      )
+
+    it('a hug group of only absolute pictures keeps its design proportions', () => {
+      const p = page([section('s', 1440, 960, [ground('pic', 'image', 1440, 960)])])
+      expect(xywh(at(p, 1440).get('s'))).toEqual([0, 0, 1440, 960])
+      expect(xywh(at(p, 672).get('s'))).toEqual([0, 0, 672, 448])
+      expect(xywh(at(p, 672).get('pic'))).toEqual([0, 0, 672, 448])
+      expect(xywh(at(p, 390).get('pic'))).toEqual([0, 0, 390, 260])
+      // a designed floor still holds
+      const floored = setOverride(section('f', 1440, 960, [ground('pic2', 'image', 1440, 960)]), 'tablet', { layout: { minHeight: 600 } })
+      expect(at(page([floored]), 672).get('f')!.height).toBe(600)
+    })
+
+    it('a hug group of only absolute lines keeps its design height', () => {
+      const p = page([section('r', 1440, 2, [ground('rule', 'line', 1440, 2)])])
+      expect(xywh(at(p, 672).get('r'))).toEqual([0, 0, 672, 2])
+      expect(xywh(at(p, 390).get('rule'))).toEqual([0, 0, 390, 2])
+    })
+
+    it('a hug group with no shown children hugs its padding', () => {
+      const pic = setOverride(ground('pic', 'image', 1440, 960), 'tablet', { hidden: true })
+      const s = section('s', 1440, 960, [pic], { autoLayout: al({ padding: { t: 10, r: 0, b: 6, l: 0 } }) })
+      expect(at(page([s]), 672).get('s')!.height).toBe(16)
+      // content in flow is hugged as before
+      const t = section('t', 1440, 960, [ground('pic3', 'image', 1440, 960), text('x', 10)])
+      expect(at(page([t]), 672).get('t')!.height).toBe(20)
+    })
+  })
+
   it('scaleContent scales its content', () => {
     const art = group('art', 600, 300, [base('p', 300, 150, 200, 100, { type: 'shape', shapeId: 'rect' }) as CanvasElement], {
       scaleContent: true,

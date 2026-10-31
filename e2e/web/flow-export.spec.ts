@@ -248,3 +248,45 @@ test('a masked picture keeps its shape and border at 1280 and 390', async ({ pag
     expect(at.top, `the border along the arch's top at ${width}px`).toBe('red')
   }
 })
+
+test('a picture section with no content keeps its proportions at 672 and 390', async ({
+  page,
+}) => {
+  // the converter's section: its design height a floor that tablet drops, a ground picture
+  const doc = createDocument({ name: 'Ground', width: 1440, height: 1200 })
+  doc.kind = 'site'
+  doc.pages[0]!.autoLayout = {
+    direction: 'column',
+    gap: 0,
+    padding: { t: 0, r: 0, b: 0, l: 0 },
+    align: 'start',
+    justify: 'start',
+  }
+  const pic = {
+    ...createImage({ id: 'pic', width: 1440, height: 960, src: '' }),
+    layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+  }
+  doc.pages[0]!.elements = [
+    {
+      id: 'section',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 1440,
+      height: 960,
+      rotation: 0,
+      opacity: 1,
+      children: [pic],
+      autoLayout: doc.pages[0]!.autoLayout,
+      layout: { width: 'fill', height: 'hug', minHeight: 960 },
+      responsive: { tablet: { layout: { minHeight: 0 } } },
+    } as CanvasElement,
+  ]
+  for (const width of [1440, 672, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    const shown = await openExport(page, doc)
+    const box = (await shown.locator('[data-el-id="pic"]').boundingBox())!
+    expect(box.width, `the picture's width at ${width}px`).toBeCloseTo(width, 0)
+    expect(box.height, `the picture's height at ${width}px`).toBeCloseTo((width * 960) / 1440, 0)
+  }
+})
