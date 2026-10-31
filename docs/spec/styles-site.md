@@ -138,7 +138,8 @@ and sharing data of Search engines, below.
   static pages on this origin), the language menu and the About dialog, which the About icon
   opens in place on a plain click. Its CSS is the app's `tokens.css`, `topbar.css`,
   `dialog.css` and the static pages' `site/chrome.css`.
-  - _Site links:_ About, Privacy, Licences & credits, **Styles** (`aria-current="page"` on
+  - _Site links:_ About, Privacy, Licenses (the short label, owner decision 2026-10-31; the
+    page itself keeps its title Licences & credits), **Styles** (`aria-current="page"` on
     every style page) and Open GladOffice, as on the static pages, which gain the same
     Styles link (to `/styles/` in their language). Paths are absolute (`/about`,
     `/zh/privacy`; a language without static pages links the English ones, as the About
@@ -150,30 +151,58 @@ and sharing data of Search engines, below.
     (`apps/web/site`, `navStyles` new); Portuguese and Italian, which have no static pages,
     take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
     `navStyles`, `licences`, `openGladOffice`).
-  - _Under the top bar_, on every page but Home, a slim bar holds the link to the style
-    site's home (All styles) and the header search box (Search, below); it sticks to the top
-    of the window as the page scrolls. Home has its own search box in the browser.
+  - _The style site's section and search_ (owner decision, 2026-10-31: the style site's own
+    bar is merged into the top bar). After the logo the bar names the section: a slash and
+    **Styles**, a link to the style site's home in the page language (`aria-current="page"`
+    on Home and its list pages), from `TopBar.svelte`'s `section` prop. On every style page
+    the search box (Search, below) follows it in the bar, from the `search` snippet prop,
+    which the renderer leaves as an empty slot (`data-bar-search`) that the page fills with
+    the search island. On a style page the top bar sticks to the top of the window as the
+    page scrolls. Home keeps its browser's own search box, beside its filters, and a bar that
+    scrolls away, so its sticky filter sidebar and family tabs have the window's top.
+  - _Narrow screens._ At 640 px and narrower the search box folds into a field the size of
+    an icon button that shows only its magnifier; focusing it (a tap, a click or Tab) opens
+    it over the whole bar as a full-width field with its results under it, and it folds
+    again when focus leaves it (Esc leaves it too). This is CSS (`:focus-within`), so it
+    works before the island runs and without JavaScript. With the search in the bar the
+    site links fold into their menu at 1200 px (on Home at 1050 px, as on the static
+    pages). The language menu, theme switch and About stay in the bar, and GitHub too
+    above 380 px (below, as in the app, About links the source); at 470 px and narrower the
+    logo shows its mark only. No page scrolls sideways from 320 px.
+  - _The bar wears the style_ (owner decision, 2026-10-31). On a style page the top bar
+    takes the style's colours in both schemes, by redefining the chrome tokens it reads
+    inside `.shell-bar`: its ground the style's `surface`, its text the style's `text`, the
+    secondary text and icons the style's `muted` (both checked at 4.5:1 on `surface`, Each
+    style page wears its own style), hover and pressed fills the text colour mixed into the
+    surface (12 % and 20 %), the current link and the hovered link the text colour, a
+    bottom rule in the style's `primary`, and the menus that drop from it (site links,
+    language list, search results) on the style's `ground` with its `text`. Home keeps the
+    neutral GladOffice bar.
 - **Home** (`/styles/`, `/styles/zh/`…), in the neutral GladOffice look
-  (`packages/ui/src/tokens.css`), full width (no max-width; the side gutters only): the
-  first page opens with the hero, a headline with the number of styles ("1,106 ways to
-  look", `homeHeading`) and the intro (`homeIntro`) beside a scattered wall of up to twelve
-  still-life pictures (the first style with a still life in each family, each linking to its
-  page); the further pages (`/styles/page/<n>`) have a compact heading with "page n of m"
-  instead. Then the browser (Browsing the styles, below): a sidebar column of filters on the
-  left and the results on the right.
+  (`packages/ui/src/tokens.css`), full width (no max-width; the side gutters only). There is
+  no hero (owner decision, 2026-10-31): the first page opens straight with the browser
+  (Browsing the styles, below), a sidebar column of filters on the left and the results on
+  the right, its heading (`homeTitle`) for screen readers and search engines only; the
+  further pages (`/styles/page/<n>`) keep a compact heading with "page n of m" above it.
 - **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
   matches the style's name and other names in the page's language and in English, folded
-  for case and accents, and shows the matches as links. On a style page it sits in the
-  header; Enter opens the first match. On Home the browser's own search box takes its place
-  (the header's is hidden once the browser runs); without JavaScript the header's form
-  sends `?q=` to Home, which the browser reads.
+  for case and accents, and shows the matches as links. On a style page it sits in the top
+  bar; Enter opens the first match. On Home the browser's own search box takes its place;
+  without JavaScript the bar's form sends `?q=` to Home, which the browser reads.
 - **Style page** (`/styles/<style-id>`): the style's name, its other names (the i18n terms), family
   and category, era and uses, the description, its showcase pictures (still life,
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
-  the live preview (below), and **all** templates that list the style, each a card with its
-  thumbnail, its name in the page's language when it has one, and its category. A card
-  links to `/new?template=<id>&lang=<page lang>` (shell.md, Deep links; same origin); a
-  second link, Preview, to `/?lang=<page lang>#/templates/<id>`. Both open in a new tab.
+  the live preview (below), then, in this order (owner decision, 2026-10-31), **all**
+  templates that list the style (Templates in this style), the prompt (Prompt for an AI)
+  and the similar styles (More like this), three `h2` headings of one size.
+  - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
+    the page's language when it has one, and its category. The whole card is one link to the
+    template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Go to
+    template preview"); a small **Use** link on the card (title "Use this template") opens
+    the template itself, `/new?template=<id>&lang=<page lang>` (shell.md, Deep links; same
+    origin), the address of the preview bar's Use. The two links are siblings, never nested:
+    the card link covers the card with a stretched `::after`, and Use sits above it. Both
+    open in a new tab and say so to screen readers; Tab reaches the card, then its Use.
   - _Facts are filters_ (owner decision, 2026-10-31). The family, the sub-category, each era
     and each use the page names is a link to Home in the page's language with that filter
     in the address (`familyLink`, `facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
@@ -182,16 +211,31 @@ and sharing data of Search engines, below.
     on that family without JavaScript too.
   - _Defaults note._ Under the colours a short muted line says the fonts and colours above
     are the style's defaults and can be changed in the GladOffice editor (`defaultsNote`).
-  - _Prompt_ (owner decision, 2026-10-31). The style's prompt for an AI, exactly what the
-    app's picker copies with Copy prompt (`stylePrompt` over `promptData`, purpose `user`,
-    packages/stylepick/src/prompt; stylepick.md 8.1), made at build time in the page's
-    language (languages without prompt strings get the English prompt with its "answer in
-    the user's language" line, as in the app). The prompt does not change with the document
-    kind for this purpose, so the page offers no kind choice. It is shown in a scrolling
-    pre-wrapped box, readable and selectable without JavaScript; with JavaScript a Copy
-    prompt button copies it (the Clipboard API, then "Copied"; where that fails the text is
-    selected instead).
-  - _Similar styles._ Eight style cards (Home's card markup) linking to the styles the
+  - _Prompt_ (owner decisions, 2026-10-31). The style's prompt for an AI. By default exactly
+    what the app's picker copies with Copy prompt (`stylePrompt` over `promptData`, purpose
+    `user`, packages/stylepick/src/prompt; stylepick.md 8.1), made at build time in the
+    page's language (languages without prompt strings get the English prompt with its
+    "answer in the user's language" line, as in the app). It is shown in a resizable
+    `<textarea>` the reader may edit, readable without JavaScript. The rest is a Svelte
+    island (`StylePrompt.svelte`), its controls hidden until it runs:
+    - _Copy prompt_ copies the text as it now stands, edits included (the Clipboard API,
+      then "Copied"; where that fails the text is selected instead).
+    - _Restore original prompt_ appears once the text differs from the prompt for the
+      current choices and puts that prompt back.
+    - _Language_: a select of the six prompt languages (`PROMPT_LANGS`: English, French,
+      Simplified Chinese, Spanish, Japanese, Korean, each named in its own language), the
+      page's language selected, else English; English on a page whose language has no
+      prompt strings keeps the "answer in the user's language" line.
+    - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
+      (`PromptKind`: slide deck, website, poster, document, social media post, card). A kind
+      gives the user prompt that kind's opening line and page plan (`stylePrompt` with
+      `kind` and `plan: true`; stylepick.md 8.1), still without the template maker's CJK and
+      picture-subject notes.
+    - A new choice replaces the text, edits included. The island composes it in the browser
+      from the style's prompt data, `/styles/prompt/<lang>/<NN>.json` (the stylepick brief
+      buckets, `{ [styleId]: StylePromptData }`, 64 per language, written by the build;
+      fetched on the first change and cached), so pages carry one prompt, not 42.
+  - _Similar styles_ (More like this). Eight style cards (Home's card markup) linking to the styles the
     picker calls similar (`similar(id, n)`, packages/stylepick/src/picker/browse.ts: same
     sub-category, then same family, then the nearest temperament), computed at build time.
   - _Templates note._ Under the template cards a short muted line says each template is
@@ -313,9 +357,13 @@ English translation unless the template is written in that language. The iframe'
 that default, so a page read without JavaScript shows it.
 
 **The preview bar.** Above the frame a bar names the template and holds, from left to right
-after the name, a full-screen button, a colour-scheme button and "Use this template". The
-name truncates and the buttons stay, from 320 px wide. Both buttons are added by the page's
-script, so a page read without JavaScript shows only the name and the link.
+after the name, the language picker, a full-screen button, a colour-scheme button and
+**Use**. The controls are icons (owner decision, 2026-10-31): the picker shows only the
+"文A" translate icon of the main top bar's language button, the full-screen button only its
+icon, each with its words as tooltip (`title`) and accessible name; Use is the one word,
+"Use this template" its tooltip and accessible name. The name truncates and the controls
+stay, from 320 px wide. The buttons and the picker are added by the page's script, so a
+page read without JavaScript shows only the name and Use.
 
 - _Colour scheme._ The export draws its own scheme toggle; the copy in `preview/` hides it,
   and the bar's button switches the preview between its light and dark schemes instead. The
@@ -329,15 +377,18 @@ script, so a page read without JavaScript shows only the name and the link.
   says what a press does and carries `aria-pressed` (pressed: dark).
 - _Language._ A native `<select>` after the name lists the languages the preview exists
   in, each named in its own language and script (`lang` on each option), the shown one
-  selected. Choosing one loads that language's copy into the frame; the frame keeps the
+  selected. It is drawn as the translate icon: the select itself is transparent over the
+  icon, the same size, so a click, a tap or the keyboard opens the system's own list of
+  language names. Choosing one loads that language's copy into the frame; the frame keeps the
   scheme the bar shows (the page sends it again when the frame loads). It is hidden
   without JavaScript and when the template has one language only. On a narrow bar the name
-  truncates first, then the selector. "Use this template" follows the choice: a
+  truncates first. Use follows the choice: a
   translation opens the app in that language (`lang=<choice>`, so the app applies the same
   translation); the template's own text keeps the page-language link.
 - _Full screen._ The button puts the whole frame, bar and preview, into full screen (the
   Fullscreen API on the frame); the preview fills the screen under the bar. In full screen
-  the button reads "Exit full screen", and leaving by Esc updates it too. Where the browser
+  the button's tooltip and name read "Exit full screen" and its icon turns inward, and
+  leaving by Esc updates it too. Where the browser
   has no Fullscreen API for elements (Safari on iPhone) the button stays hidden.
 
 ### Pictures lightbox
@@ -349,6 +400,14 @@ left and right arrow keys step through the page's pictures, wrapping round, with
 beside them; a ✕ button, Esc and a click outside the picture close it. Focus moves into the
 lightbox and returns to the picture that opened it, and the page does not scroll behind it.
 A modified click (new tab, new window) is left to the browser.
+
+_Zoom_ (owner decision, 2026-10-31). The mouse wheel (and a trackpad pinch, which browsers
+send as a wheel with Ctrl) zooms the picture around the pointer, from fit size up to eight
+times; zoomed in, dragging pans it (the pointer is a grab hand; a drag never closes the
+lightbox), and the picture's edges never leave the stage. A Fit button beside ✕ ("Fit to
+screen", shown only while zoomed) and a double-click return to fit size; a double-click at
+fit size zooms to twice the size around the pointer. Stepping to another picture starts it at fit
+size. The zoom is a CSS transform on the picture; the wheel does not scroll the page.
 
 ### Renders
 
@@ -393,7 +452,7 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
 - **Head data.** Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
   canonical address), `og:locale`, `og:site_name` (GladOffice) and `og:image`, and a
   Twitter `summary_large_image` card; a style page's image is its still-life picture (from
-  the picture site), Home's the first style picture of its wall.
+  the picture site), Home's the still life of the first style in Home's order that has one.
 - **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
   the GladOffice styles set: `name` in the page language, `alternateName` the other names,
@@ -427,6 +486,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `the sitemaps list every page with its alternates, within the sitemap limits`
 - `every page has its sharing data and JSON-LD`
 - `the header rules keep the app's policy and give /styles/ its own`
+- `the prompt data buckets hold every style's prompt data in the six prompt languages`
 
 Unit (`apps/styles-site/tests/*.test.ts`):
 
@@ -456,12 +516,18 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
 port 4263 at `/styles/`):
 
-- `the home page opens with its hero`
+- `the home page opens with the browser, without a hero`
 - `the top bar is the main site's: language menu, theme switch, About in place`
+- `the top bar names the style site and holds its search, folding to an icon on a phone`
+- `a style page's top bar wears the style's colours in both schemes`
+- `the template, prompt and similar-styles sections come in order with headings of one size`
+- `a template card links to its preview and its Use link opens the template`
+- `the prompt can be edited, restored, and shown in another language or for a kind`
+- `the preview bar shows icons with their words as tooltips`
+- `the lightbox zooms with the wheel, pans by dragging and fits again`
 - `on a wide screen the filters sit in a sidebar beside the results`
 
 - `search finds a style and opens its page`
-- `a template card links to the app with the template and the page language`
 - `a style page reads without JavaScript and switches language`
 - `the theme toggle switches the style's light and dark colours`
 - `pages fit a 320 px wide screen`

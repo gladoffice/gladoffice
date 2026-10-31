@@ -9,7 +9,8 @@ import { join } from 'node:path'
 import { ensureContrast } from '../../../../packages/stylepick/src/core/color'
 import { browse } from '../../../../packages/stylepick/src/picker/browse'
 import { packBrowse } from '../../../../packages/stylepick/src/picker/pack'
-import { stylePrompt } from '../../../../packages/stylepick/src/prompt/index'
+import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
+import { stylePrompt, type StylePromptData } from '../../../../packages/stylepick/src/prompt/index'
 import { browseData } from '../../../../packages/stylepick/tools/picker/data'
 import { promptData } from '../../../../packages/stylepick/tools/prompts/data'
 import { TEMPLATE_CATEGORIES } from '../../../../packages/templates/src/categories'
@@ -19,7 +20,9 @@ import { previewLangs } from './preview.mjs'
 import { pickHeroes } from './select.mjs'
 import {
   PICKER_KEYS,
+  PROMPT_LANGS,
   SITE_LANGS,
+  isPromptLang,
   type Design,
   type SiteData,
   type SiteLang,
@@ -406,12 +409,9 @@ function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string
  * language without prompt strings.
  */
 export function buildPrompts(ids: readonly string[]): Record<SiteLang, Record<string, string>> {
-  const PROMPT_DATA = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const
   const out = {} as Record<SiteLang, Record<string, string>>
   for (const lang of SITE_LANGS) {
-    const data = (PROMPT_DATA as readonly string[]).includes(lang)
-      ? (lang as (typeof PROMPT_DATA)[number])
-      : 'en'
+    const data = isPromptLang(lang) ? lang : 'en'
     out[lang] = Object.fromEntries(
       ids.map((id) => [
         id,
@@ -419,5 +419,23 @@ export function buildPrompts(ids: readonly string[]): Record<SiteLang, Record<st
       ]),
     )
   }
+  return out
+}
+
+/** the address of a style's prompt data in a prompt language, under the site (Style page, Prompt) */
+const promptBucket = (lang: string, id: string) =>
+  `${lang}/${String(briefBucket(id)).padStart(2, '0')}`
+
+/**
+ * Every style's prompt data in the six prompt languages, in the stylepick brief buckets
+ * (`<lang>/<NN>` → `{ [styleId]: StylePromptData }`), from which the page's prompt island
+ * composes the prompt for another language or kind (Style page, Prompt).
+ */
+export function buildPromptBuckets(
+  ids: readonly string[],
+): Record<string, Record<string, StylePromptData>> {
+  const out: Record<string, Record<string, StylePromptData>> = {}
+  for (const lang of PROMPT_LANGS)
+    for (const id of ids) (out[promptBucket(lang, id)] ??= {})[id] = promptData(id, lang)
   return out
 }

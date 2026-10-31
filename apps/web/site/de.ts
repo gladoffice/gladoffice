@@ -6,7 +6,7 @@ export default {
   openApp: 'GladOffice öffnen',
   navAbout: 'Über',
   navPrivacy: 'Datenschutz',
-  navLicenses: 'Lizenzen & Danksagungen',
+  navLicenses: 'Lizenzen',
   navStyles: 'Stile',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
 

@@ -49,6 +49,10 @@ belong to the app and are left out. The icon stays an `<a href>` to `#/about`, s
 modified click (Ctrl, ⌘, Shift, middle) and a page without JavaScript still enter the
 app, where Home activates and opens the dialog on initial load or hash navigation.
 Ordinary app actions stay unchanged.
+Two optional props serve the style site (styles-site.md, Top bar; owner decision
+2026-10-31): `section`, a link drawn after the logo as "/ Styles", and `search`, a
+snippet placed after it for the style site's search box. Home and the static pages pass
+neither and render as before.
 Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in place`,
 `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,
 `static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`.

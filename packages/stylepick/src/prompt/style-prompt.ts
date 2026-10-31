@@ -96,6 +96,8 @@ export interface PromptStrings {
 interface PromptOptions {
   purpose: PromptPurpose
   kind?: PromptKind
+  /** a `user` prompt made for `kind`: the kind's opening line and page plan (8.1) */
+  plan?: boolean
   length?: 'short' | 'full'
 }
 
@@ -115,6 +117,8 @@ function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): stri
 export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOptions): string {
   const full = o.length !== 'short'
   const kind = o.kind ?? 'deck'
+  /** the kind's opening line and page plan: always for a template, for a user when asked */
+  const planned = o.purpose === 'template' || (o.purpose === 'user' && !!o.plan && !!o.kind)
   const { colon, stop, space, open, close } = s.punct
   const out: string[] = []
   const section = (title: string, ...lines: (string | false | undefined)[]) => {
@@ -123,12 +127,11 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   }
   const item = (label: string, value: string, detail?: string) =>
     `- ${label}${colon}${value}${detail ? `${open}${detail}${close}` : ''}`
-  const intro =
-    o.purpose === 'template'
-      ? s.forKind(d.name, kind)
-      : o.purpose === 'user'
-        ? s.forUser(d.name)
-        : s.forAi(d.name)
+  const intro = planned
+    ? s.forKind(d.name, kind)
+    : o.purpose === 'user'
+      ? s.forUser(d.name)
+      : s.forAi(d.name)
   out.push(`# ${d.name}`, '', `${intro}${space}${d.summary}`, s.reference, '')
   section(
     s.look,
@@ -155,7 +158,7 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     `${s.density}${colon}${d.density.name}${stop}${space}${d.density.summary}`,
     s.vary,
     ...d.layouts.map((l) => `- **${l.name}${stop}**${space}${l.how}`),
-    o.purpose !== 'user' && s.plan[kind](d.layouts.map((l) => l.name)),
+    (o.purpose !== 'user' || planned) && s.plan[kind](d.layouts.map((l) => l.name)),
   )
   if (o.purpose !== 'ai')
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)

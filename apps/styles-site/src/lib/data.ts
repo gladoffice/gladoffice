@@ -75,7 +75,10 @@ export const CHROME = JSON.parse(
 ) as {
   theme: string
   script: string
-  bars: Record<string, { topbar: string; about: string; hint: string }>
+  /** a style page's bar and Home's (its "/ Styles" current, no search) */
+  bars: Record<string, { topbar: string; home: string; about: string; hint: string }>
+  /** the markup in a style page's bar where the search box goes */
+  searchSlot: string
 }
 
 export const STYLES = data.styles
@@ -135,6 +138,13 @@ let prompts: Record<SiteLang, Record<string, string>> | undefined
 export function promptOf(lang: SiteLang, id: string): string {
   prompts ??= JSON.parse(readFileSync(join(process.cwd(), '.cache', 'prompts.json'), 'utf8'))
   return prompts![lang][id] ?? ''
+}
+
+let buckets: Record<string, Record<string, unknown>> | undefined
+/** the prompt data buckets, `<lang>/<NN>` → `{ [styleId]: StylePromptData }` (Style page, Prompt) */
+export function promptBuckets(): Record<string, Record<string, unknown>> {
+  buckets ??= JSON.parse(readFileSync(join(process.cwd(), '.cache', 'prompt-buckets.json'), 'utf8'))
+  return buckets!
 }
 
 export const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]))

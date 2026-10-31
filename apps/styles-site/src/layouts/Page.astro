@@ -1,7 +1,7 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // Every page of the style site (docs/spec/styles-site.md, Pages): head, the main site's top
-// bar, the style site's own bar, footer.
+// bar with the style site's section and search, footer.
 import '../styles/site.css'
 // the main site's chrome, after the site's own rules (docs/spec/styles-site.md, Top bar)
 import '../../../web/src/topbar.css'
@@ -31,7 +31,7 @@ interface Props {
   image?: string
   /** the page's JSON-LD (Search engines) */
   jsonLd?: object[]
-  /** Home has its own search box: no style-site bar */
+  /** Home has its own search box: its bar has none, and "/ Styles" is current */
   home?: boolean
 }
 const {
@@ -57,8 +57,10 @@ const chrome = CHROME.bars[lang]!
 /** the main site's top bar, its language links pointing at this page in each language */
 const topbar = SITE_LANGS.reduce(
   (html, l) => html.replaceAll(`href="#gladoffice-lang-${l}"`, `href="${pathIn(l)}"`),
-  chrome.topbar,
+  isHome ? chrome.home : chrome.topbar,
 )
+/** around the search box's place in a style page's bar (Top bar, The style site's section) */
+const [barStart, barEnd] = isHome ? [topbar, ''] : topbar.split(CHROME.searchSlot)
 const canonical = absolute(pathIn(lang))
 ---
 
@@ -106,13 +108,10 @@ const canonical = absolute(pathIn(lang))
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#content">{s.skipToContent}</a>
-    <Fragment set:html={topbar} />
+    <Fragment set:html={barStart} />
     {
       !isHome && (
-        <div class="bar">
-          <a class="bar-home" href={home}>
-            {s.allStyles}
-          </a>
+        <>
           <form class="search" action={home} role="search">
             <Search
               client:idle
@@ -128,7 +127,8 @@ const canonical = absolute(pathIn(lang))
               }}
             />
           </form>
-        </div>
+          <Fragment set:html={barEnd} />
+        </>
       )
     }
     <main id="content">

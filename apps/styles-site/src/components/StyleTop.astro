@@ -19,6 +19,7 @@ import {
   type Style,
 } from '../lib/data'
 import { STYLE_TOP } from '../lib/scripts'
+import { icon } from '../../../web/src/icons'
 import { fill, stringsFor } from '../lib/strings'
 import { facetLink, familyLink, site } from '../lib/urls'
 
@@ -94,13 +95,14 @@ const words = name.split(/\s+/)
             <span class="frame-name">{heroName}</span>
             {
               previewLangs.length > 1 && (
+                <span class="frame-lang-wrap" hidden>
+                <Fragment set:html={icon('language')} />
                 <select
                   class="frame-lang"
                   data-preview-lang
                   aria-label={s.previewLanguage}
                   title={s.previewLanguage}
                   autocomplete="off"
-                  hidden
                 >
                   {previewLangs.map((l) => (
                     <option
@@ -114,6 +116,7 @@ const words = name.split(/\s+/)
                     </option>
                   ))}
                 </select>
+                </span>
               )
             }
             <button
@@ -123,6 +126,7 @@ const words = name.split(/\s+/)
               data-enter={s.previewFullScreen}
               data-exit={s.previewExitFullScreen}
               title={s.previewFullScreen}
+              aria-label={s.previewFullScreen}
               hidden
             >
               <svg class="enter" viewBox="0 0 24 24" aria-hidden="true"
@@ -143,7 +147,6 @@ const words = name.split(/\s+/)
                   stroke-linecap="round"
                   stroke-linejoin="round"></path></svg
               >
-              <span class="frame-btn-text">{s.previewFullScreen}</span>
             </button>
             <button
               class="frame-btn frame-scheme"
@@ -171,9 +174,15 @@ const words = name.split(/\s+/)
                   stroke-linejoin="round"></path></svg
               >
             </button>
-            <a class="frame-use" href={useLink(hero.id, lang)} target="_blank" rel="noopener noreferrer">
-              {s.useTemplate}
-              <span class="sr">({s.newTab})</span>
+            <a
+              class="frame-use"
+              href={useLink(hero.id, lang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={s.useTemplate}
+              aria-label={`${s.useTemplate} (${s.newTab})`}
+            >
+              {s.useShort}
             </a>
           </div>
           <iframe
@@ -342,6 +351,11 @@ const words = name.split(/\s+/)
             </div>
           )}
         </div>
+        <button class="lb-btn lb-fit" type="button" aria-label={s.lightboxFit} title={s.lightboxFit} hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg
+          >
+        </button>
         <button class="lb-btn lb-close" type="button" aria-label={s.lightboxClose} title={s.lightboxClose} autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"
             ><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg

@@ -41,6 +41,22 @@ describe('style prompts', () => {
     expect(prompt('memphis', 'ai')).not.toContain('{subject}')
   })
 
+  it('give a user prompt for a kind its opening line and page plan when asked, else nothing changes', () => {
+    const data = promptData('memphis', 'en')
+    const any = composePrompt(data, PROMPT_EN, { purpose: 'user' })
+    // the app's picker passes a kind without `plan`: its prompt stays the style-only one
+    expect(composePrompt(data, PROMPT_EN, { purpose: 'user', kind: 'site' })).toBe(any)
+    const site = composePrompt(data, PROMPT_EN, { purpose: 'user', kind: 'site', plan: true })
+    expect(site).toContain(`Make a website template in the ${data.name} style.`)
+    expect(site).toContain('The hero as ')
+    expect(site).not.toContain('For Chinese')
+    expect(site).not.toContain('Subject:')
+    expect(site).toContain('## As a light touch')
+    const deck = composePrompt(data, PROMPT_EN, { purpose: 'user', kind: 'deck', plan: true })
+    expect(deck).toContain('Plan the slides')
+    expect(deck).not.toContain('The hero as ')
+  })
+
   it('build for every style', () => {
     for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
       expect(prompt(id, 'template').length, id).toBeGreaterThan(1500)

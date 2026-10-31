@@ -1,0 +1,143 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  // A style's prompt for an AI (docs/spec/styles-site.md, Style page, Prompt): the page's
+  // prompt in an editable textarea, readable without JavaScript. Once running: Copy, Restore,
+  // and the prompt in another language or made for a kind, composed here from the style's
+  // prompt data (one bucket per language, fetched on the first change).
+  import { onMount } from 'svelte'
+  import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
+  import {
+    stylePrompt,
+    type PromptKind,
+    type StylePromptData,
+  } from '../../../../packages/stylepick/src/prompt/index'
+  import { PROMPT_LANGS, isPromptLang } from '../lib/types'
+
+  interface Props {
+    /** the page's language */
+    lang: string
+    id: string
+    /** the page's prompt (Any, in the page's language) */
+    text: string
+    /** where the prompt data buckets are, `<base><lang>/<NN>.json` */
+    base: string
+    /** each prompt language in its own name */
+    langNames: Record<string, string>
+    strings: {
+      copy: string
+      copied: string
+      selected: string
+      restore: string
+      language: string
+      madeFor: string
+      any: string
+      kinds: Record<PromptKind, string>
+    }
+  }
+  let { lang, id, text, base, langNames, strings }: Props = $props()
+
+  const KINDS: PromptKind[] = ['deck', 'site', 'poster', 'doc', 'social', 'card']
+  let ready = $state(false)
+  // the page's own prompt until the reader chooses another
+  // svelte-ignore state_referenced_locally
+  let original = $state(text)
+  // svelte-ignore state_referenced_locally
+  let value = $state(text)
+  // svelte-ignore state_referenced_locally
+  let promptLang = $state<string>(isPromptLang(lang) ? lang : 'en')
+  let kind = $state<PromptKind | 'any'>('any')
+  let status = $state('')
+  let area: HTMLTextAreaElement | undefined = $state()
+  const edited = $derived(value !== original)
+
+  const files = new Map<string, Promise<Record<string, StylePromptData>>>()
+  const file = (l: string) => {
+    const url = `${base}${l}/${String(briefBucket(id)).padStart(2, '0')}.json`
+    let got = files.get(url)
+    if (!got) {
+      got = fetch(url).then((r) => (r.ok ? r.json() : {}))
+      got.catch(() => files.delete(url))
+      files.set(url, got)
+    }
+    return got
+  }
+
+  let request = 0
+  async function compose() {
+    const mine = ++request
+    // English on a page whose language has no prompt strings keeps its "answer in" line
+    const asked = promptLang === 'en' && !isPromptLang(lang) ? lang : promptLang
+    const next = stylePrompt(await file(promptLang), id, {
+      lang: asked,
+      purpose: 'user',
+      ...(kind === 'any' ? {} : { kind, plan: true }),
+    })
+    if (mine !== request || !next) return
+    original = next
+    value = next
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  function say(message: string) {
+    status = message
+    clearTimeout(timer)
+    timer = setTimeout(() => (status = ''), 2500)
+  }
+  function select() {
+    area?.focus()
+    area?.select()
+    say(strings.selected)
+  }
+  function copy() {
+    const clipboard = navigator.clipboard
+    if (!clipboard?.writeText) return select()
+    clipboard.writeText(value).then(() => say(strings.copied), select)
+  }
+
+  onMount(() => (ready = true))
+</script>
+
+<div class="prompt-tools" hidden={!ready}>
+  <label class="prompt-field">
+    <span class="sr">{strings.language}</span>
+    <select
+      class="prompt-lang"
+      title={strings.language}
+      bind:value={promptLang}
+      onchange={compose}
+      autocomplete="off"
+    >
+      {#each PROMPT_LANGS as l (l)}
+        <option value={l} lang={l}>{langNames[l]}</option>
+      {/each}
+    </select>
+  </label>
+  <label class="prompt-field">
+    <span class="prompt-field-label">{strings.madeFor}</span>
+    <select class="prompt-kind" bind:value={kind} onchange={compose} autocomplete="off">
+      <option value="any">{strings.any}</option>
+      {#each KINDS as k (k)}
+        <option value={k}>{strings.kinds[k]}</option>
+      {/each}
+    </select>
+  </label>
+  <span class="prompt-actions">
+    {#if edited}
+      <button class="prompt-restore" type="button" onclick={() => (value = original)}
+        >{strings.restore}</button
+      >
+    {/if}
+    <button class="prompt-copy" type="button" data-prompt-copy onclick={copy}
+      >{status === strings.copied ? strings.copied : strings.copy}</button
+    >
+  </span>
+</div>
+<textarea
+  class="prompt-text"
+  lang={promptLang}
+  rows="16"
+  spellcheck="false"
+  aria-labelledby="prompt-heading"
+  bind:this={area}
+  bind:value></textarea>
+<p class="prompt-status sr" aria-live="polite">{status}</p>

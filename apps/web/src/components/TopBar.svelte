@@ -16,6 +16,8 @@
     effectiveTheme = 'light',
     staticPage = false,
     siteLinks,
+    section,
+    search,
     homeHref,
     homeFileHref,
     aiHref,
@@ -51,6 +53,15 @@
     aria-current={homeActive ? 'page' : undefined}
     onclick={(event) => plainClick(event) && onHome?.(event)}>{@html gladofficeLogo}</a
   >
+  {#if section}
+    <span class="shell-section-slash" aria-hidden="true">/</span>
+    <a class="shell-section" href={section.href} aria-current={section.current ? 'page' : undefined}
+      >{section.label}</a
+    >
+  {/if}
+  {#if search}
+    <div class="shell-search">{@render search()}</div>
+  {/if}
   <div class="tab-strip" role="tablist" aria-label={labels.openTabs} bind:this={strip}>
     {@render tabs?.()}
   </div>
