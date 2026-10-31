@@ -5,9 +5,13 @@
 import {
   TEMPLATES_BY_ID,
   categoryLabel,
+  defaultPreviewLang,
   familyName,
   heroReady,
+  langName,
   pagePath,
+  previewLangsReady,
+  previewUrl,
   pictureUrl,
   templateName,
   useLink,
@@ -27,6 +31,12 @@ const name = style.names[lang]
 const terms = style.terms[lang].slice(0, 8)
 const hero = style.hero && heroReady(style.hero) ? TEMPLATES_BY_ID.get(style.hero.id) : undefined
 const heroName = hero ? templateName(hero, lang) : ''
+/** the languages of the live preview and the one shown first (Languages of the preview) */
+const previewLangs = hero && style.hero?.kind === 'site' ? previewLangsReady(style.hero) : []
+const shownLang = defaultPreviewLang(previewLangs, lang)
+/** "Use this template" follows a chosen translation; the original and the default keep the page's language */
+const useFor = (l: string) =>
+  hero ? useLink(hero.id, l === previewLangs[0] || l === shownLang ? lang : (l as typeof lang)) : ''
 const caption: Record<string, string> = {
   still: s.pictureStill,
   scene: s.pictureScene,
@@ -74,6 +84,30 @@ const words = name.split(/\s+/)
         <div class="frame">
           <div class="frame-bar">
             <span class="frame-name">{heroName}</span>
+            {
+              previewLangs.length > 1 && (
+                <select
+                  class="frame-lang"
+                  data-preview-lang
+                  aria-label={s.previewLanguage}
+                  title={s.previewLanguage}
+                  autocomplete="off"
+                  hidden
+                >
+                  {previewLangs.map((l) => (
+                    <option
+                      value={l}
+                      lang={l}
+                      selected={l === shownLang}
+                      data-src={previewUrl(hero.id, l)}
+                      data-use={useFor(l)}
+                    >
+                      {langName(l)}
+                    </option>
+                  ))}
+                </select>
+              )
+            }
             <button
               class="frame-btn frame-full"
               type="button"
@@ -135,7 +169,7 @@ const words = name.split(/\s+/)
             </a>
           </div>
           <iframe
-            src={`/preview/${hero.id}.html`}
+            src={previewUrl(hero.id, shownLang)}
             title={fill(s.livePreviewFrame, { name: heroName })}
             loading="lazy"
             sandbox="allow-scripts"

@@ -41,6 +41,7 @@ export default {
   previewExitFullScreen: 'Vollbild beenden',
   previewToDark: 'Vorschau in dunklen Farben anzeigen',
   previewToLight: 'Vorschau in hellen Farben anzeigen',
+  previewLanguage: 'Sprache der Vorschau',
   lightboxPrevious: 'Vorheriges Bild',
   lightboxNext: 'Nächstes Bild',
   lightboxClose: 'Schließen',

@@ -790,6 +790,8 @@ code {
   white-space: nowrap;
 }
 .frame-use {
+  /* holds its screen-reader text: clipped with the label, never past the bar */
+  position: relative;
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -839,6 +841,31 @@ code {
 }
 .frame-btn + .frame-use {
   margin-left: 2px;
+}
+/* the preview's language (Languages of the preview): after the name, shrinks after it */
+.frame-lang {
+  flex: 0 1 auto;
+  min-width: 56px;
+  max-width: 11em;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--g) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.frame-lang[hidden] {
+  display: none;
+}
+.frame-lang:hover {
+  background: color-mix(in srgb, var(--g) 20%, transparent);
+}
+.frame-lang option {
+  background: var(--g);
+  color: var(--t);
 }
 .frame-full .exit,
 .frame:fullscreen .frame-full .enter,
@@ -1585,6 +1612,10 @@ code {
   }
   .frame-use {
     padding: 7px 11px;
+    font-size: 13px;
+  }
+  .frame-lang {
+    padding: 0 4px;
     font-size: 13px;
   }
 }

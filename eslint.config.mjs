@@ -29,6 +29,7 @@ export default tseslint.config(
       'apps/styles-site/.cache/**',
       'dist-styles/**',
       'dist-styles-thumb/**',
+      'dist-styles-preview/**',
       '**/test-results/**',
       '**/playwright-report/**',
       'scripts/drivers/**',

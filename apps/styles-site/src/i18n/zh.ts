@@ -40,6 +40,7 @@ export default {
   previewExitFullScreen: '退出全屏',
   previewToDark: '以深色显示预览',
   previewToLight: '以浅色显示预览',
+  previewLanguage: '预览语言',
   lightboxPrevious: '上一张图片',
   lightboxNext: '下一张图片',
   lightboxClose: '关闭',

@@ -5,18 +5,20 @@
  * apps/styles-site/.cache and redone only for templates whose file changed:
  *   thumbs/<id>.webp     every template's first screen, small
  *   heroes/<id>.webp     a larger first screen of each style's fallback hero
- *   previews/<id>/…      the web export of each style's website hero, without pictures and
- *                        font files (they load from the picture and font sites)
+ *   previews/<id>/<lang>/index.html   the web export of each style's website hero in each of
+ *                        its languages (scripts/preview-jobs.mjs), without pictures and font
+ *                        files (they load from the picture and font sites)
  * Uses the artboard render harness (packages/artboard/dev/render.html): GLADOFFICE_RENDER_URL
  * when set, else its own dev server on port 4264.
  *   node scripts/render.mjs [--only id,id] [--limit n] [--skip-thumbs] [--skip-previews]
  */
 /* global window, createImageBitmap, OffscreenCanvas -- code run inside the render page */
-import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { CACHE, REPO, TEMPLATES, readCatalog, readStyles } from '../src/lib/paths.mjs'
+import { migratePreviewCache, previewCacheFile, previewLangs } from '../src/lib/preview.mjs'
 import { pickHeroes } from '../src/lib/select.mjs'
+import { previewVariants, renderHash } from './preview-jobs.mjs'
 
 const { inlineAssetsForRender, withBrowser } = await import(
   join(TEMPLATES, 'tools', 'lib', 'browser.mjs')
@@ -35,8 +37,6 @@ const limit = Number(value('--limit') ?? Infinity)
 export const THUMB_BOX = { width: 360, height: 450 }
 const HERO_BOX = { width: 960, height: 1200 }
 const QUALITY = 0.72
-/** bump to redo every render after a renderer change */
-const VERSION = 1
 
 const catalog = readCatalog()
 const heroes = pickHeroes(
@@ -53,10 +53,16 @@ const manifestPath = join(CACHE, 'renders.json')
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
 const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 0))
 for (const dir of ['thumbs', 'heroes', 'previews']) mkdirSync(join(CACHE, dir), { recursive: true })
+const metaById = new Map(catalog.map((t) => [t.id, t]))
+// previews made before per-language previews move to their template's own language
+if (
+  migratePreviewCache(CACHE, manifest, (id) =>
+    metaById.has(id) ? previewLangs(metaById.get(id))[0] : undefined,
+  )
+)
+  save()
 
 const sourceOf = (id) => readFileSync(join(TEMPLATES, 'templates', `${id}.json`))
-const hashOf = (bytes) =>
-  createHash('sha256').update(String(VERSION)).update(bytes).digest('hex').slice(0, 16)
 
 /** jobs whose output is missing or older than the template */
 const jobs = []
@@ -66,16 +72,20 @@ for (const t of catalog) {
   if (!flag('--skip-thumbs')) kinds.push('thumb')
   if (!flag('--skip-thumbs') && heroRenders.has(t.id)) kinds.push('hero')
   if (!flag('--skip-previews') && sites.has(t.id)) kinds.push('preview')
-  for (const kind of kinds) jobs.push({ id: t.id, kind })
+  for (const kind of kinds)
+    if (kind !== 'preview') jobs.push({ id: t.id, kind, key: `${kind}:${t.id}` })
+    else
+      for (const v of await previewVariants(t))
+        jobs.push({ id: t.id, kind, key: `preview:${t.id}:${v.lang}`, variant: v })
 }
 const todo = []
 for (const job of jobs) {
   const out =
     job.kind === 'preview'
-      ? join(CACHE, 'previews', job.id, 'index.html')
+      ? previewCacheFile(CACHE, job.id, job.variant.lang)
       : join(CACHE, job.kind === 'thumb' ? 'thumbs' : 'heroes', `${job.id}.webp`)
-  const hash = hashOf(sourceOf(job.id))
-  if (existsSync(out) && manifest[`${job.kind}:${job.id}`] === hash) continue
+  const hash = job.variant?.hash ?? renderHash(sourceOf(job.id))
+  if (existsSync(out) && manifest[job.key] === hash) continue
   todo.push({ ...job, hash })
 }
 // the pages' tops first: previews, then fallback heroes, then thumbnails
@@ -121,12 +131,12 @@ try {
     await open()
     for (const job of todo) {
       try {
-        if (job.kind === 'preview') await preview(page, job.id)
+        if (job.kind === 'preview') await preview(page, job.id, job.variant)
         else await shot(page, job.id, job.kind === 'thumb' ? THUMB_BOX : HERO_BOX, job.kind)
-        manifest[`${job.kind}:${job.id}`] = job.hash
+        manifest[job.key] = job.hash
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
-        console.error(`${job.kind} ${job.id}: ${message.split('\n')[0]}`)
+        console.error(`${job.key}: ${message.split('\n')[0]}`)
         if (/crash|closed|Target/i.test(message)) await open()
       }
       if (++done % 50 === 0) {
@@ -181,12 +191,12 @@ async function shot(page, id, box, kind) {
 }
 
 /**
- * The web export of a website template, as the app makes it (both colour schemes), with its
- * pictures and fonts pointing at placeholder origins the build replaces by the picture and
- * font sites. Only the first page and the files it needs are kept.
+ * The web export of a website template in one of its languages, as the app makes it (both
+ * colour schemes), with its pictures and fonts pointing at placeholder origins the build
+ * replaces by the picture and font sites. Only the first page and the files it needs are kept.
  */
-async function preview(page, id) {
-  const t = JSON.parse(sourceOf(id).toString('utf8'))
+async function preview(page, id, variant) {
+  const t = variant.doc()
   const visit = (els) => {
     for (const el of els) {
       if (el.type === 'group') visit(el.children)
@@ -198,12 +208,12 @@ async function preview(page, id) {
   }
   for (const p of t.pages) visit(p.elements)
   const files = await page.evaluate(
-    async ([tpl, repo]) => {
+    async ([tpl, repo, uiLang]) => {
       const bundle = await import(`/@fs${repo}/packages/artboard/src/export/html/bundle.ts`)
       const dark = await import(`/@fs${repo}/packages/stylepick/src/engine/dark.ts`)
       const doc = { ...tpl, kind: 'site' }
       const scheme = doc.colorScheme ?? dark.schemeOf(doc)
-      const map = await bundle.exportHtmlFiles(doc, 'site', { scheme, uiLang: 'en' })
+      const map = await bundle.exportHtmlFiles(doc, 'site', { scheme, uiLang })
       const out = {}
       for (const [path, data] of map)
         if (typeof data === 'string') out[path] = data
@@ -217,7 +227,7 @@ async function preview(page, id) {
         }
       return out
     },
-    [t, REPO],
+    [t, REPO, variant.uiLang],
   )
   const names = Object.keys(files)
   const first = names.find((n) => n === 'index.html') ?? names.find((n) => n.endsWith('.html'))
@@ -242,8 +252,8 @@ async function preview(page, id) {
       ? `${name}="data:image/svg+xml;base64,${Buffer.from(file).toString('base64')}"`
       : attr
   })
-  const dir = join(CACHE, 'previews', id)
-  rmSync(dir, { recursive: true, force: true })
-  mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, 'index.html'), html)
+  const file = previewCacheFile(CACHE, id, variant.lang)
+  rmSync(dirname(file), { recursive: true, force: true })
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, html)
 }

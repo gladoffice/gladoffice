@@ -459,7 +459,9 @@ own sites`).
 - **Style site** (owner decisions, 2026-10-28). `https://styles.gladoffice.com/`, a separate
   Cloudflare Pages project built by `bun run build:styles-site` into `dist-styles/` (template
   thumbnails into `dist-styles-thumb/` for `thumb0.gladoffice.com` when
-  `GLADOFFICE_STYLES_THUMBS_URL` is set): a static page for every style in ten languages, its
+  `GLADOFFICE_STYLES_THUMBS_URL` is set, the live website previews in each of their
+  languages into `dist-styles-preview/` for `preview0.gladoffice.com` when
+  `GLADOFFICE_STYLES_PREVIEWS_URL` is set; owner decision, 2026-10-31): a static page for every style in ten languages, its
   pictures from the picture sites and its fonts from the font site, linking into the app with
   deep links (shell.md, Deep links). [styles-site.md](styles-site.md).
 - **Fonts site** (decided 2026-10-15). The GladOffice fonts are about 12,400 files

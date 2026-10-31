@@ -40,6 +40,7 @@ export default {
   previewExitFullScreen: 'Exit full screen',
   previewToDark: 'Show the preview in its dark colours',
   previewToLight: 'Show the preview in its light colours',
+  previewLanguage: 'Language of the preview',
   lightboxPrevious: 'Previous picture',
   lightboxNext: 'Next picture',
   lightboxClose: 'Close',

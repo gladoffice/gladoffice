@@ -41,6 +41,7 @@ export default {
   previewExitFullScreen: 'Sair da tela cheia',
   previewToDark: 'Mostrar a prévia com as cores escuras',
   previewToLight: 'Mostrar a prévia com as cores claras',
+  previewLanguage: 'Idioma da prévia',
   lightboxPrevious: 'Imagem anterior',
   lightboxNext: 'Próxima imagem',
   lightboxClose: 'Fechar',

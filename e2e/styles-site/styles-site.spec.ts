@@ -152,6 +152,64 @@ test("the preview bar switches the preview's colour scheme", async ({ page }) =>
   await context.close()
 })
 
+test('the preview language selector swaps the preview and keeps its scheme', async ({ page }) => {
+  await guard(page)
+  await page.emulateMedia({ colorScheme: 'light' })
+  // a French template on a German page: English is shown first
+  const { frame, content } = await livePreview(page, '/de/art-nouveau')
+  const select = frame.locator('[data-preview-lang]')
+  await expect(select).toBeVisible()
+  await expect(select).toHaveCSS('cursor', 'pointer')
+  await expect(select).toHaveAccessibleName('Sprache der Vorschau')
+  await expect(select).toHaveValue('en')
+  await expect(content.locator('html')).toHaveAttribute('lang', 'en')
+  // the template's own language first, every language in its own name and script
+  const options = await select
+    .locator('option')
+    .evaluateAll((list) => list.map((o) => [(o as HTMLOptionElement).value, o.lang, o.textContent]))
+  expect(options[0]).toEqual(['fr', 'fr', 'Français'])
+  expect(options).toContainEqual(['ja', 'ja', '日本語'])
+  expect(options).toContainEqual(['zh-TW', 'zh-TW', '繁體中文'])
+  // the scheme the bar shows stays when another language loads
+  await frame.locator('[data-preview-scheme]').click()
+  await expect(content.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const use = frame.locator('.frame-use')
+  await expect(use).toHaveAttribute('href', /lang=de$/)
+  await select.selectOption('ja')
+  await expect(content.locator('html')).toHaveAttribute('lang', 'ja')
+  await expect(content.locator('html')).toHaveAttribute('data-theme', 'dark')
+  // "Use this template" opens the app in the chosen translation; the original keeps the page's
+  await expect(use).toHaveAttribute('href', /lang=ja$/)
+  await select.selectOption('fr')
+  await expect(content.locator('html')).toHaveAttribute('lang', 'fr')
+  await expect(use).toHaveAttribute('href', /lang=de$/)
+  // a page in a language the template has shows that language first
+  await page.goto('/ja/art-nouveau')
+  await expect(page.locator('[data-preview-lang]')).toHaveValue('ja')
+  // on a phone the name truncates first; the selector and the buttons stay in the bar
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/de/art-nouveau')
+  const box = (await page.locator('.frame-bar').boundingBox())!
+  const name = (await page.locator('.frame-name').boundingBox())!
+  const picker = (await page.locator('[data-preview-lang]').boundingBox())!
+  expect(picker.width).toBeGreaterThanOrEqual(48)
+  expect(name.width).toBeLessThan(picker.width * 2)
+  for (const control of ['[data-preview-lang]', '[data-preview-scheme]', '.frame-use']) {
+    const b = (await page.locator(`.frame-bar ${control}`).boundingBox())!
+    expect(b.x + b.width, control).toBeLessThanOrEqual(box.x + box.width)
+  }
+  // without JavaScript the frame shows the default language and the selector is hidden
+  const context = await page.context().browser()!.newContext({ javaScriptEnabled: false })
+  const plain = await context.newPage()
+  await plain.goto(page.url())
+  await expect(plain.locator('[data-preview-lang]')).toBeHidden()
+  await expect(plain.locator('.top-preview.live iframe')).toHaveAttribute(
+    'src',
+    /\/en\/website-[^/]+\.html$/,
+  )
+  await context.close()
+})
+
 test('the preview goes full screen with its bar and back', async ({ page }) => {
   await guard(page)
   const { frame } = await livePreview(page)

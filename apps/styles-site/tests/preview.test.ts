@@ -46,13 +46,15 @@ it('the copied preview hides its own scheme toggle and takes the scheme from its
   const dir = join(CACHE, 'previews')
   const first = (() => {
     try {
-      return readdirSync(dir)[0]
+      const id = readdirSync(dir)[0]!
+      const lang = readdirSync(join(dir, id)).find((name) => !name.includes('.'))
+      return lang ? join(dir, id, lang, 'index.html') : undefined
     } catch {
       return undefined
     }
   })()
   if (first) {
-    const real = withPreviewBar(readFileSync(join(dir, first, 'index.html'), 'utf8'))
+    const real = withPreviewBar(readFileSync(first, 'utf8'))
     expect(real).toContain('data-scheme-toggle')
     expect(real).toContain('data-preview-bar')
   }
