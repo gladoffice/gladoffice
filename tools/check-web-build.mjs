@@ -329,6 +329,14 @@ export function siteLimitErrors(files, ownSites) {
  * by tools/add-styles-site.mjs; before that, a local build counts `dist-styles/` (`styles`:
  * its paths) as if it were. Its `_headers` is joined to the main site's, not a file.
  */
+/**
+ * The style site's folders that a deploy serves from sites of their own: a style site built
+ * without `GLADOFFICE_STYLES_THUMBS_URL` or `GLADOFFICE_STYLES_PREVIEWS_URL` keeps its
+ * thumbnails and previews there, and the check counts each as the site it stands for
+ * (`dist-styles-thumb`, `dist-styles-preview`; docs/spec/styles-site.md, File count).
+ */
+export const styleSiteOwnFolders = ['styles/thumb/', 'styles/preview/']
+
 export function withStyleSite(files, styles) {
   if (files.some(({ path }) => path.startsWith('styles/'))) return files
   return [...files, ...styles.filter(({ path }) => path !== '_headers')]
@@ -521,6 +529,7 @@ async function main() {
     !report.templateSite && 'templates/',
     !report.templateSite && !pictureSites.length && 'templates/img/',
     !report.fontSite && 'fonts/',
+    ...styleSiteOwnFolders,
   ].filter(Boolean)
   const styleSite = resolve(dist, '..', 'dist-styles')
   const deployed = withStyleSite(
@@ -555,12 +564,17 @@ async function main() {
   }
   // of which the style site's pages, merged or still in dist-styles/
   counts['dist: of which the style site'] = deployed.filter(
-    ({ path }) => path.startsWith('styles/') || path.startsWith('sitemap-styles-'),
+    ({ path }) =>
+      (path.startsWith('styles/') &&
+        !styleSiteOwnFolders.some((folder) => path.startsWith(folder))) ||
+      path.startsWith('sitemap-styles-'),
   ).length
   for (const name of [
     'dist-tmpl',
     'dist-font',
     ...pictureSites.map((_, n) => (n ? `dist-img${n}` : 'dist-img')),
+    'dist-styles-thumb',
+    'dist-styles-preview',
   ]) {
     const site = resolve(dist, '..', name)
     if (
@@ -569,6 +583,11 @@ async function main() {
       existsSync(site)
     )
       counts[name] = siteFiles(site).length
+  }
+  // the style site's thumbnail and preview sites, when it was built with them
+  for (const name of ['dist-styles-thumb', 'dist-styles-preview']) {
+    const site = resolve(dist, '..', name)
+    if (existsSync(site)) errors.push(...hostLimitErrors(name, siteFiles(site)))
   }
   if (report.templateSite) {
     const site = resolve(dist, '..', 'dist-tmpl')

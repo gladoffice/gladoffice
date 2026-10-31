@@ -446,7 +446,7 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     in a `<meta>` tag would also apply there and block its IPC.
 
   `check-web-build` fails when `dist`, `dist-tmpl`, `dist-img` (and each further
-  `dist-img<N>`) or `dist-font` exceeds either limit
+  `dist-img<N>`), `dist-font`, `dist-styles-thumb` or `dist-styles-preview` exceeds either limit
   (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
 build check`). A build without the template, picture or font site keeps those files in
   `dist/templates/`, `dist/templates/img/` and `dist/fonts/`; the check then counts each
@@ -454,7 +454,8 @@ build check`). A build without the template, picture or font site keeps those fi
   `dist/templates/img/` as each picture site, split by name as the deploy splits it),
   and `dist` without them as the main site, so a local build checks the same limits a
   deploy meets (`a local build counts its templates, pictures and fonts folders as their
-own sites`).
+own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when it is built
+  without its thumbnail and preview sites, count the same way (styles-site.md, File count).
 
 - **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
   fonts make no request. One catalogue, loader and picker serve every editor

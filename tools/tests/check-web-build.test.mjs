@@ -22,6 +22,7 @@ import {
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
   siteLimitErrors,
+  styleSiteOwnFolders,
   styleSiteHeaderErrors,
   withStyleSite,
   templateDataErrors,
@@ -522,6 +523,32 @@ test("the style site counts toward the main site's files", () => {
   )
   // the style site's own header file is not deployed as a file of its own
   assert.equal(withStyleSite(main, [{ path: '_headers', size: 1 }]).length, 1_600)
+})
+
+test('a style site without its thumbnail and preview sites counts those folders as their own sites', () => {
+  const files = (prefix, count) =>
+    Array.from({ length: count }, (_, i) => ({ path: `${prefix}f${i}`, size: 1 }))
+  const main = files('assets/', 1_600)
+  const pages = files('styles/', 12_000)
+  const thumbs = files('styles/thumb/', 10_700)
+  const previews = files('styles/preview/en/', 7_800)
+  const local = withStyleSite(main, [...pages, ...thumbs, ...previews])
+  assert.deepEqual(siteLimitErrors(local, styleSiteOwnFolders), [])
+  // without them, the main site would hold every thumbnail and preview
+  assert.match(siteLimitErrors(local, []).join(), /^dist has 32,100 files/)
+  // each folder is still held to the host's limit, and so are the pages with the main site
+  assert.match(
+    siteLimitErrors([...local, ...files('styles/thumb/x', 9_301)], styleSiteOwnFolders).join(),
+    /dist\/styles\/thumb has 20,001 files/,
+  )
+  assert.match(
+    siteLimitErrors([...local, ...files('styles/preview/x', 12_201)], styleSiteOwnFolders).join(),
+    /dist\/styles\/preview has 20,001 files/,
+  )
+  assert.match(
+    siteLimitErrors([...local, ...files('styles/x', 6_401)], styleSiteOwnFolders).join(),
+    /^dist has 20,001 files/,
+  )
 })
 
 test('the style site keeps the app policy and brings its own under /styles/', () => {

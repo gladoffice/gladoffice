@@ -50,7 +50,17 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
     about 1,600 plus the style site about 11,500 in a deploy). `check-web-build` counts
     `dist/styles/` with the main site, and when the style site is not merged yet it counts
     `dist-styles/` as if it were, so a local build checks the limit a deploy meets; it fails
-    above 20,000.
+    above 20,000. A style site built without the thumbnail or preview site (Addresses, below)
+    keeps them in `styles/thumb/` and `styles/preview/`; the check counts each of these
+    folders as the site it stands for, as it counts a local build's `templates/` and `fonts/`
+    (architecture.md, Cloudflare Pages limits), and counts `dist-styles-thumb/` and
+    `dist-styles-preview/` as sites of their own when they exist, failing either above 20,000
+    (`a style site without its thumbnail and preview sites counts those folders as their own
+sites`). A deploy build of 2026-10-31, with both sites set, has 13,526 files in `dist`
+    (1,635 of the app, 11,891 of the style site, 384 of them prompt buckets), 10,652 in
+    `dist-styles-thumb` and 7,612 in `dist-styles-preview` (237 previews not rendered yet).
+    Without the two sites the style site's thumbnails and previews add 18,263 files, which a
+    check that counted them with the main site reported as `dist has 31,552 files`.
   - _The app's service worker_ neither precaches nor answers anything under `/styles/`: the
     build leaves the folder out of its file list, and the worker returns at once for any
     request under `<scope>styles/`, so the style pages always come from the network.
@@ -79,7 +89,8 @@ same-site`, `Cache-Control: no-cache`): the pages leave no room under the 20,000
     whose `frame-ancestors` names the main site's origin, and the style pages' `frame-src`
     names the preview site. The previews are documents shown in a frame, never fetched, so
     they need no CORS headers. The build counts the files of `dist-styles-thumb` and
-    `dist-styles-preview` and warns above 20,000; the pages are counted with the main site.
+    `dist-styles-preview` and warns above 20,000, and `check-web-build` fails above it; the
+    pages are counted with the main site.
 - **URLs.** Everything under `/styles/`: English at its root, every other language under
   its code: `/styles/` and `/styles/<style-id>` (`index.html`, `<style-id>.html`),
   `/styles/zh/`, `/styles/zh/<style-id>`, `/styles/zh-TW/…`; the home's further pages are
