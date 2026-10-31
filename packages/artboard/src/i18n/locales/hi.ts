@@ -372,10 +372,8 @@ export default {
   Orange: 'नारंगी',
   Yellow: 'पीला',
   Green: 'हरा',
-  Teal: 'टील',
   Blue: 'नीला',
   Purple: 'बैंगनी',
-  Pink: 'गुलाबी',
   Black: 'काला',
   White: 'सफ़ेद',
   // ── panels

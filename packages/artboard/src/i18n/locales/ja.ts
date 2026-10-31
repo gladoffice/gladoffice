@@ -373,10 +373,8 @@ export default {
   Orange: 'オレンジ',
   Yellow: '黄',
   Green: '緑',
-  Teal: 'ティール',
   Blue: '青',
   Purple: '紫',
-  Pink: 'ピンク',
   Black: '黒',
   White: '白',
   // ── panels

@@ -372,10 +372,8 @@ export default {
   Orange: 'Oranžová',
   Yellow: 'Žlutá',
   Green: 'Zelená',
-  Teal: 'Modrozelená',
   Blue: 'Modrá',
   Purple: 'Fialová',
-  Pink: 'Růžová',
   Black: 'Černá',
   White: 'Bílá',
   // ── panels

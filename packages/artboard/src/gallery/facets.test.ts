@@ -49,7 +49,10 @@ describe('template facets', () => {
   it('combines several facet choices', () => {
     expect(orientationOf(index[0]!)).toBe('landscape')
     expect(ids(filterByFacets(index, { language: 'en' }))).toContain('a')
-    expect(ids(filterByFacets(index, { color: 'blue' }))).toEqual(['c'])
+    expect(ids(filterByFacets(index, { language: 'zh', photos: 'none' }))).toEqual(['c'])
+    // no colour facet (owner decision, 2026-10-31): an old colour choice filters nothing
+    expect(TEMPLATE_FACETS.color).toBeUndefined()
+    expect(ids(filterByFacets(index, { color: 'blue' }))).toEqual(['a', 'b', 'c'])
     // the model is the gallery's own filter (models.ts), not a facet's
     expect(TEMPLATE_FACETS.author!.filter).toBeUndefined()
   })

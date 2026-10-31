@@ -4,7 +4,6 @@
 // anything) a card shows for it. The gallery renders whichever facets the host
 // lists, so a new "filter by …" is one entry here.
 import type { TemplateMeta } from '../types'
-import { chroma, hue, luminance } from '../utils/color'
 import { catalogLanguages, languageName } from '../utils/lang'
 
 interface FacetOption {
@@ -13,8 +12,6 @@ interface FacetOption {
   label: string
   raw?: boolean
   count?: number
-  /** color swatch for `swatches` controls */
-  swatch?: string
 }
 
 export interface CardBadge {
@@ -28,7 +25,7 @@ export interface CardBadge {
 }
 
 interface FacetFilter {
-  control: 'select' | 'swatches' | 'toggle'
+  control: 'select' | 'toggle'
   /** English accessible label of the control */
   label: string
   /** the choice that applies no filter */
@@ -54,10 +51,11 @@ export interface TemplateView {
 }
 
 // No language filter (templates show in the reader's language, which ranks first
-// through the language facet's default) and no photo filter, as in the Slides panel. The
+// through the language facet's default), no photo filter, as in the Slides panel, and no
+// colour filter (owner decision, 2026-10-31: every template can be recoloured). The
 // gallery's size, model, Style and Looks filters are its own (sizes.ts, models.ts, looks.ts).
 export const DEFAULT_TEMPLATE_VIEW: TemplateView = {
-  filters: ['color'],
+  filters: [],
   badges: ['author', 'pages'],
 }
 
@@ -69,44 +67,6 @@ export function orientationOf(meta: TemplateMeta): Orientation {
   if (ratio < 0.95) return 'portrait'
   return 'square'
 }
-
-const isHue = (color: string, from: number, to: number) => {
-  if (chroma(color) < 0.2) return false
-  const h = hue(color)
-  return from < to ? h >= from && h < to : h >= from || h < to
-}
-
-/** Color families; swatches show template colors (document data), not chrome. */
-const COLOR_FAMILIES: {
-  id: string
-  label: string
-  swatch: string
-  test(c: string): boolean
-}[] = [
-  { id: 'red', label: 'Red', swatch: '#e5383b', test: (c) => isHue(c, 345, 15) },
-  { id: 'orange', label: 'Orange', swatch: '#f77f00', test: (c) => isHue(c, 15, 42) },
-  { id: 'yellow', label: 'Yellow', swatch: '#fcbf49', test: (c) => isHue(c, 42, 68) },
-  { id: 'green', label: 'Green', swatch: '#2a9d8f', test: (c) => isHue(c, 68, 165) },
-  { id: 'teal', label: 'Teal', swatch: '#00b4d8', test: (c) => isHue(c, 165, 200) },
-  { id: 'blue', label: 'Blue', swatch: '#3a86ff', test: (c) => isHue(c, 200, 250) },
-  { id: 'purple', label: 'Purple', swatch: '#8338ec', test: (c) => isHue(c, 250, 290) },
-  { id: 'pink', label: 'Pink', swatch: '#ff5d8f', test: (c) => isHue(c, 290, 345) },
-  {
-    id: 'black',
-    label: 'Black',
-    swatch: '#111318',
-    test: (c) => luminance(c) < 0.16 && chroma(c) < 0.2,
-  },
-  {
-    id: 'white',
-    label: 'White',
-    swatch: '#ffffff',
-    test: (c) => luminance(c) > 0.9 && chroma(c) < 0.12,
-  },
-]
-
-/** the colour families' ids, which gallery addresses name (galleryUrl.ts) */
-export const COLOR_IDS = COLOR_FAMILIES.map((family) => family.id)
 
 export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
   language: {
@@ -126,24 +86,6 @@ export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
         })),
       ],
       matches: (meta, value) => value === 'all' || meta.lang === value,
-    },
-  },
-  color: {
-    id: 'color',
-    filter: {
-      label: 'Color',
-      control: 'swatches',
-      any: '',
-      options: () =>
-        COLOR_FAMILIES.map((family) => ({
-          value: family.id,
-          label: family.label,
-          swatch: family.swatch,
-        })),
-      matches: (meta, value) => {
-        const family = COLOR_FAMILIES.find((candidate) => candidate.id === value)
-        return !family || meta.palette.some(family.test)
-      },
     },
   },
   photos: {

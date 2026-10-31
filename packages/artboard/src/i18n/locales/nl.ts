@@ -375,10 +375,8 @@ export default {
   Orange: 'Oranje',
   Yellow: 'Geel',
   Green: 'Groen',
-  Teal: 'Turquoise',
   Blue: 'Blauw',
   Purple: 'Paars',
-  Pink: 'Roze',
   Black: 'Zwart',
   White: 'Wit',
   // ── panels

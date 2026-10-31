@@ -371,10 +371,8 @@ export default {
   Orange: '주황',
   Yellow: '노랑',
   Green: '초록',
-  Teal: '청록',
   Blue: '파랑',
   Purple: '보라',
-  Pink: '분홍',
   Black: '검정',
   White: '흰색',
   // ── panels

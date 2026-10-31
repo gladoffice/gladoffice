@@ -369,10 +369,8 @@ export default {
   Orange: 'כתום',
   Yellow: 'צהוב',
   Green: 'ירוק',
-  Teal: 'טורקיז',
   Blue: 'כחול',
   Purple: 'סגול',
-  Pink: 'ורוד',
   Black: 'שחור',
   White: 'לבן',
   // ── panels

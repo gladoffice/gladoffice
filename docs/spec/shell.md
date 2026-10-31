@@ -358,7 +358,8 @@ language's number and plural forms` (`packages/artboard/src/gallery/TemplateStri
   (`packages/templates/src/catalog.test.ts`), `Home's strip names the catalogue build's
 template and style counts` (`apps/web/tests/components/template-shelf.test.ts`).
   "See all" opens the gallery, which has search, category, size,
-  colour, model, Style and Looks filters; it has no language or photo filter, and templates
+  model, Style and Looks filters; it has no language, photo or colour filter (colour: owner
+  decision, 2026-10-31: removed; every template can be recoloured), and templates
   in the interface language come first. Without a query the gallery lists templates newest
   first (owner decision, 2026-10-29): the catalogue's order, by each template's `created`
   time, ties by file name (template-semantics.md, Creation time); "My language first" moves
@@ -642,7 +643,9 @@ preview's language list redraws the template and opens it in that language`
     - **Gallery addresses** (owner request, 2026-10-29). Every filter of the gallery has a
       fixed query parameter, so every filtered view has a stable address; values are ids
       or the catalogue's own values, never interface labels, and a filter at its default
-      is left out. In this order:
+      is left out. There is no `color` parameter (owner decision, 2026-10-31: the colour
+      filter is removed; every template can be recoloured); an old address's `color=` is
+      ignored like any unknown parameter. In this order:
 
       | Parameter  | Filter                   | Values (default left out)                                                               |
       | ---------- | ------------------------ | --------------------------------------------------------------------------------------- |
@@ -650,7 +653,6 @@ preview's language list redraws the template and opens it in that language`
       | `category` | category                 | a category id                                                                           |
       | `tag`      | tag                      | one tag, as the catalogue writes it                                                     |
       | `size`     | size                     | `portrait`, `landscape`, `square`, a format id (`business-card`, `other`), or `<w>x<h>` |
-      | `color`    | colour                   | a colour family (`red` … `white`)                                                       |
       | `model`    | Made with, repeated      | an author as the catalogue writes it (`GPT 6 Astra xhigh`)                              |
       | `style`    | Style                    | a style id                                                                              |
       | `look`     | Looks, repeated per look | a look id                                                                               |
@@ -661,14 +663,14 @@ preview's language list redraws the template and opens it in that language`
       author link names one model. For example `#/templates?category=business-card&tag=noir&size=525x300&model=GPT+6+Astra+xhigh&look=split-layout`.
       Opening such an address (a link, Back, Forward, an edited address or a reload)
       opens the gallery with those filters; changing a filter replaces the address.
-      Values that are malformed or name nothing (an unknown size, colour, model, category
+      Values that are malformed or name nothing (an unknown size, model, category
       or parameter) are ignored, and the rest still apply. The encoding is one pure module
       (`packages/artboard/src/gallery/galleryUrl.ts`). The gallery's category list (sidebar
       and phone chips) is links to the gallery's address on each category, keeping the
       other filters; Template library and All lead to the address without a category; the
       chosen one has `aria-current="page"`. Acceptance (`packages/artboard/src/gallery/galleryUrl.test.ts`):
       `a gallery address round-trips every filter`, `a gallery address leaves out the
-defaults`, `a gallery address ignores unknown values`, `sizes are addressed by
+defaults`, `a gallery address ignores unknown values`, `an old address's colour is ignored and the rest still applies`, `sizes are addressed by
 orientation, format or exact dimensions`; `an exact size keeps only templates of those
 dimensions and is listed while chosen` (`packages/artboard/src/gallery/sizes.test.ts`),
       `the tag filter keeps templates with the tag in any of their languages`

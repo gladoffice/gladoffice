@@ -15,7 +15,6 @@ const every: GalleryFilters = {
   category: 'business-card',
   tag: 'true crime',
   size: 's:525x300',
-  color: 'blue',
   authors: ['GPT 6 Astra xhigh', 'Opus 4.8 max O'],
   style: 'photo-lowkey',
   looks: ['full-bleed', 'split-layout'],
@@ -26,7 +25,7 @@ describe('gallery addresses', () => {
   it('a gallery address round-trips every filter', () => {
     const encoded = encodeGalleryFilters(every)
     expect(encoded).toBe(
-      'q=night+caf%C3%A9&category=business-card&tag=true+crime&size=525x300&color=blue' +
+      'q=night+caf%C3%A9&category=business-card&tag=true+crime&size=525x300' +
         '&model=GPT+6+Astra+xhigh&model=Opus+4.8+max+O&style=photo-lowkey&look=full-bleed' +
         '&look=split-layout&language=all',
     )
@@ -64,7 +63,7 @@ describe('gallery addresses', () => {
   it('a gallery address ignores unknown values', () => {
     expect(
       decodeGalleryFilters(
-        'size=huge&color=chartreuse&language=%3Cscript%3E&category=..%2Fx&look=&look=ok&look=ok' +
+        'size=huge&language=%3Cscript%3E&category=..%2Fx&look=&look=ok&look=ok' +
           '&style=Not+An+Id&model=&tag=&other=1&q=',
       ),
     ).toEqual({ ...GALLERY_DEFAULTS, looks: ['ok'] })
@@ -73,6 +72,16 @@ describe('gallery addresses', () => {
       ...GALLERY_DEFAULTS,
       category: 'poster',
     })
+  })
+
+  it("an old address's colour is ignored and the rest still applies", () => {
+    // the colour filter is gone (owner decision, 2026-10-31); old links still open
+    expect(decodeGalleryFilters('category=poster&color=blue&size=portrait')).toEqual({
+      ...GALLERY_DEFAULTS,
+      category: 'poster',
+      size: 'o:portrait',
+    })
+    expect(decodeGalleryFilters('color=red')).toEqual(GALLERY_DEFAULTS)
   })
 
   it('sizes are addressed by orientation, format or exact dimensions', () => {

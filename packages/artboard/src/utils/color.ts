@@ -148,24 +148,6 @@ export function chroma(input: string): number {
   return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255
 }
 
-/** Hue in degrees 0..360 (0 for neutrals) */
-export function hue(input: string): number {
-  const c = parseColor(input)
-  if (!c) return 0
-  const r = c.r / 255
-  const g = c.g / 255
-  const b = c.b / 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const d = max - min
-  if (!d) return 0
-  let h: number
-  if (max === r) h = ((g - b) / d) % 6
-  else if (max === g) h = (b - r) / d + 2
-  else h = (r - g) / d + 4
-  return (h * 60 + 360) % 360
-}
-
 /** WCAG relative luminance (alpha ignored) */
 function relativeLuminance(input: string): number {
   const c = parseColor(input)

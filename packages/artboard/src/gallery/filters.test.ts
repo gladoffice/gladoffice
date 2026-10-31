@@ -397,7 +397,7 @@ describe('the gallery filters', () => {
         load: vi.fn(),
       },
       onPreview: vi.fn(),
-      filters: { ...GALLERY_DEFAULTS, category: 'flyer', color: 'blue' },
+      filters: { ...GALLERY_DEFAULTS, category: 'flyer', size: 'o:portrait' },
     })
     for (const list of [
       container.querySelector('aside nav')!,
@@ -405,9 +405,9 @@ describe('the gallery filters', () => {
     ]) {
       const links = [...list.querySelectorAll('a')]
       expect(links.map((a) => a.getAttribute('href'))).toEqual([
-        '#/templates?color=blue',
-        '#/templates?category=poster&color=blue',
-        '#/templates?category=flyer&color=blue',
+        '#/templates?size=portrait',
+        '#/templates?category=poster&size=portrait',
+        '#/templates?category=flyer&size=portrait',
       ])
       expect(links.map((a) => a.getAttribute('aria-current'))).toEqual([null, null, 'page'])
       expect(links.every((a) => !a.hasAttribute('aria-pressed'))).toBe(true)
@@ -417,13 +417,13 @@ describe('the gallery filters', () => {
     const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
     poster.dispatchEvent(ctrl)
     expect(ctrl.defaultPrevented).toBe(false)
-    expect(screen.getByTestId('address').textContent).toBe('category=flyer&color=blue')
+    expect(screen.getByTestId('address').textContent).toBe('category=flyer&size=portrait')
     // a plain click chooses the category in place
     const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
     poster.dispatchEvent(plain)
     expect(plain.defaultPrevented).toBe(true)
     await waitFor(() =>
-      expect(screen.getByTestId('address').textContent).toBe('category=poster&color=blue'),
+      expect(screen.getByTestId('address').textContent).toBe('category=poster&size=portrait'),
     )
   })
 

@@ -370,10 +370,8 @@ export default {
   Orange: 'برتقالي',
   Yellow: 'أصفر',
   Green: 'أخضر',
-  Teal: 'أزرق مخضر',
   Blue: 'أزرق',
   Purple: 'أرجواني',
-  Pink: 'وردي',
   Black: 'أسود',
   White: 'أبيض',
   // ── panels

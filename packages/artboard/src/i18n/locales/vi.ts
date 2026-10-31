@@ -371,10 +371,8 @@ export default {
   Orange: 'Cam',
   Yellow: 'Vàng',
   Green: 'Xanh lá',
-  Teal: 'Xanh ngọc',
   Blue: 'Xanh dương',
   Purple: 'Tím',
-  Pink: 'Hồng',
   Black: 'Đen',
   White: 'Trắng',
   // ── panels

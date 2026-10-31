@@ -375,10 +375,8 @@ export default {
   Orange: 'Pomarańczowy',
   Yellow: 'Żółty',
   Green: 'Zielony',
-  Teal: 'Morski',
   Blue: 'Niebieski',
   Purple: 'Fioletowy',
-  Pink: 'Różowy',
   Black: 'Czarny',
   White: 'Biały',
   // ── panels

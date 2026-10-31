@@ -368,10 +368,8 @@ export default {
   Orange: 'ส้ม',
   Yellow: 'เหลือง',
   Green: 'เขียว',
-  Teal: 'เขียวอมฟ้า',
   Blue: 'น้ำเงิน',
   Purple: 'ม่วง',
-  Pink: 'ชมพู',
   Black: 'ดำ',
   White: 'ขาว',
   // ── panels

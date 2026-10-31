@@ -370,10 +370,8 @@ export default {
   Orange: 'Jingga',
   Yellow: 'Kuning',
   Green: 'Hijau',
-  Teal: 'Hijau kebiruan',
   Blue: 'Biru',
   Purple: 'Ungu',
-  Pink: 'Merah jambu',
   Black: 'Hitam',
   White: 'Putih',
   // ── panels

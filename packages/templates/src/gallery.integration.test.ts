@@ -128,7 +128,7 @@ describe('TemplateGallery on the real catalog', () => {
 
   // the default gallery has neither (docs/spec/shell.md, Templates); a host may list them
   const ALL_FILTERS = {
-    filters: ['language', 'color', 'photos'],
+    filters: ['language', 'photos'],
     badges: ['author', 'pages'],
   }
 
@@ -157,12 +157,11 @@ describe('TemplateGallery on the real catalog', () => {
     expect(cards().every((c) => !Number(c.getAttribute('data-photos')))).toBe(true)
   })
 
-  it('filters by color family', async () => {
+  it('has no colour filter', async () => {
+    // owner decision, 2026-10-31: every template can be recoloured
     await renderGallery()
-    await fireEvent.click(screen.getByRole('button', { name: 'Blue' }))
-    const n = Number(count().split(' ')[0])
-    expect(n).toBeGreaterThan(0)
-    expect(n).toBeLessThan(TEMPLATE_INDEX.length)
+    expect(screen.queryByRole('group', { name: 'Color' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Blue' })).toBeNull()
   })
 
   it('lists every category in the library’s order, with translated names', async () => {

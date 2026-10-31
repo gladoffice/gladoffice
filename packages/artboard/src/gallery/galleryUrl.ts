@@ -4,7 +4,6 @@
 // stable address. Values are ids or the catalogue's own values, never interface labels; a
 // filter at its default is left out, and a value that is malformed or names nothing is
 // ignored.
-import { COLOR_IDS } from './facets'
 import { ALL_SIZES, OTHER_SIZES, SIZE_FORMATS, type SizeChoice } from './sizes'
 
 /** Everything that narrows the gallery. */
@@ -17,8 +16,6 @@ export interface GalleryFilters {
   tag?: string
   /** a size choice (sizes.ts): `all`, `o:<orientation>`, `f:<format>` or `s:<w>x<h>` */
   size: SizeChoice
-  /** a colour family id; '' is any colour */
-  color: string
   /** the authors ("Made with"), any of them; none is every model */
   authors: string[]
   /** a style id */
@@ -32,7 +29,6 @@ export interface GalleryFilters {
 export const GALLERY_DEFAULTS: GalleryFilters = {
   query: '',
   size: ALL_SIZES,
-  color: '',
   authors: [],
   looks: [],
   language: 'mine',
@@ -84,7 +80,6 @@ export function encodeGalleryFilters(filters: Partial<GalleryFilters>): string {
   add('category', f.category)
   add('tag', f.tag)
   add('size', sizeParam(f.size))
-  add('color', f.color)
   for (const author of sorted(f.authors)) add('model', author)
   add('style', f.style)
   for (const look of sorted(f.looks)) add('look', look)
@@ -96,11 +91,9 @@ export function encodeGalleryFilters(filters: Partial<GalleryFilters>): string {
 export function decodeGalleryFilters(search: string): GalleryFilters {
   const params = new URLSearchParams(search)
   const language = params.get('language')
-  const color = params.get('color')
   const filters: GalleryFilters = {
     query: text(params.get('q')) ?? '',
     size: sizeChoice(params.get('size')),
-    color: color && COLOR_IDS.includes(color) ? color : '',
     authors: list(params, 'model', (author) => !!text(author)),
     looks: list(params, 'look', (look) => ID.test(look)),
     language: language && (language === 'all' || LANGUAGE.test(language)) ? language : 'mine',

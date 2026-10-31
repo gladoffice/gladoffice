@@ -73,9 +73,8 @@
       }))
       .filter(({ filter, options }) => options.length >= (filter.minOptions ?? 2)),
   )
-  // each facet starts at its "no filter" choice; colour and language are in `filters`
-  const FIELDS: Record<string, 'color' | 'language'> = {
-    color: 'color',
+  // each facet starts at its "no filter" choice; the language is in `filters`
+  const FIELDS: Record<string, 'language'> = {
     language: 'language',
   }
   let choices = $state<Record<string, string>>({})
@@ -395,29 +394,6 @@
                 <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>
               {/each}
             </select>
-          {:else if filter.control === 'swatches'}
-            <div
-              class="flex items-center gap-1 rounded-xl border border-ink-200 px-2 py-1.5"
-              role="group"
-              aria-label={t(filter.label)}
-            >
-              {#each options as option (option.value)}
-                <button
-                  type="button"
-                  title={t(option.label)}
-                  aria-label={t(option.label)}
-                  aria-pressed={choice(id) === option.value}
-                  onclick={() =>
-                    setChoice(id, choice(id) === option.value ? filter.any : option.value)}
-                  class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {choice(
-                    id,
-                  ) === option.value
-                    ? 'scale-110 ring-2 ring-brand-500 ring-offset-1'
-                    : 'border-ink-200'}"
-                  style:background={option.swatch}
-                ></button>
-              {/each}
-            </div>
           {:else if filter.control === 'toggle'}
             <label
               class="flex cursor-pointer items-center gap-2 rounded-xl border border-ink-200 px-3 py-2 text-xs font-medium text-ink-700"
