@@ -193,6 +193,15 @@ translations in every language (zh-TW included) and its old pictures `img1-g3370
 new ones have other slot names), then import as usual. Dot does not cut out: the "cut-outs for Tom"
 section of its report lists each cut-out original, to be cut here (`cutout.mjs --place`).
 
+### Package G
+
+Series G (`G01` … `G07`, package of 2026-10-31, 8 to 12 templates each) has the same format as series E: 80 style-gap
+templates (23 websites and 57 presentations, so that every style has a website and a presentation; owner decision,
+2026-10-31), the rows of that package's `production-list.json`; no remake, no occasions. It is imported after series E.
+Dot does not cut out: the "cut-outs for Tom" section of its report lists each cut-out original, to be cut here
+(`cutout.mjs --place`). Every template's first style is its row's style and every template is complete (five
+translations, fr and zh catalogue entries without `EN: `), so `translations/pending-meta.json` needs no entries for it.
+
 ### Package C
 
 Series C (`C01`, `C02` …) delivers new templates like series B, for rows 1–1116 of package

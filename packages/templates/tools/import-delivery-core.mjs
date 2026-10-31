@@ -11,28 +11,28 @@ import { mapFont, needsFont, textElements } from '../scripts/translations-core.m
 
 /*
  * A delivery's label: the numbered form `NNN` (deliveries 001–019) or a series label `A01`,
- * `B01`, `C01`, `D01`, `E01` (packages A to E; gladoffice_delta.py writes `<series><NN>`).
+ * `B01`, `C01`, `D01`, `E01`, `G01` (packages A to E and G; gladoffice_delta.py writes `<series><NN>`).
  */
 /** A delivery zip as gladoffice_delta.py names it: gladoffice-templates-delta-<label>-<stamp>.zip */
-export const DELIVERY_ZIP = /^gladoffice-templates-delta-([A-E]\d{2,}|\d{3,})-[\w-]+\.zip$/
+export const DELIVERY_ZIP = /^gladoffice-templates-delta-([A-EG]\d{2,}|\d{3,})-[\w-]+\.zip$/
 /** One of its parts: <zip>.partNNN */
 export const DELIVERY_PART =
-  /^(gladoffice-templates-delta-(?:[A-E]\d{2,}|\d{3,})-[\w-]+\.zip)\.part(\d{3})$/
+  /^(gladoffice-templates-delta-(?:[A-EG]\d{2,}|\d{3,})-[\w-]+\.zip)\.part(\d{3})$/
 /** Its merge note: <zip without .zip>- plus "merge note" in Chinese, .txt (MERGE_NOTE) */
 export const MERGE_NOTE =
-  /^(gladoffice-templates-delta-(?:[A-E]\d{2,}|\d{3,})-[\w-]+)-合并说明\.txt$/
+  /^(gladoffice-templates-delta-(?:[A-EG]\d{2,}|\d{3,})-[\w-]+)-合并说明\.txt$/
 
 /**
- * A label's series ('' for the numbered form, else A, B, C, D or E) and number.
+ * A label's series ('' for the numbered form, else A to E or G) and number.
  * @param {string} label
  */
 export function parseLabel(label) {
-  const m = /^([A-E]?)(\d+)$/.exec(label)
+  const m = /^([A-EG]?)(\d+)$/.exec(label)
   if (!m) throw new Error(`not a delivery label: ${label}`)
   return { label, series: m[1], seq: Number(m[2]) }
 }
 
-/** Delivery order: the numbered deliveries first, then series A, B, C, D and E, each by number. */
+/** Delivery order: the numbered deliveries first, then series A, B, C, D, E and G, each by number. */
 export function compareLabels(a, b) {
   const x = parseLabel(a)
   const y = parseLabel(b)
@@ -77,7 +77,7 @@ export function groupDeliveryFiles(names) {
   const byZip = new Map()
   const get = (zip) => {
     if (!byZip.has(zip)) {
-      const label = zip.match(/^gladoffice-templates-delta-([A-E]?\d+)-/)[1]
+      const label = zip.match(/^gladoffice-templates-delta-([A-EG]?\d+)-/)[1]
       byZip.set(zip, { ...parseLabel(label), zip, whole: false, parts: [], note: null })
     }
     return byZip.get(zip)
