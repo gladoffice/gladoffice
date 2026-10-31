@@ -235,6 +235,76 @@ function linkCredits(html: string): string {
 // hreflang: the region-neutral code, except the two Chinese scripts
 export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
 
+/** the social picture in `public/`; it shows the wordmark, so its text holds in every language */
+export const OG_IMAGE = {
+  url: (siteUrl: string) => `${siteUrl}og-image.png`,
+  width: 1200,
+  height: 630,
+  alt: 'GladOffice',
+} as const
+
+/** Open Graph's locale: the page's region tag with an underscore (`zh_CN`, `ja_JP`) */
+const ogLocale = (lang: Lang) => htmlLang(lang).replace('-', '_')
+
+/**
+ * The search and social head tags of an indexed page (docs/spec/architecture.md, Site
+ * metadata › Head tags): description, canonical, `hreflang` alternates when the page has
+ * one address per language, Open Graph and Twitter.
+ */
+export function headTags(options: {
+  siteUrl: string
+  /** the page's path below the site URL ('' for the app) */
+  path: string
+  title: string
+  description: string
+  lang: Lang
+  /** every language the page is in; the others become `og:locale:alternate` */
+  langs: readonly Lang[]
+  /** the page's path in another language, for `hreflang`; none when one address serves all */
+  alternate?: (lang: Lang) => string
+  /** the `x-default` path */
+  xDefault?: string
+}): string {
+  const { siteUrl, path, lang, langs, alternate } = options
+  const url = siteUrl + path
+  const title = escape(options.title)
+  const description = escape(options.description)
+  const image = escape(OG_IMAGE.url(siteUrl))
+  const meta = (attribute: 'name' | 'property', key: string, content: string | number) =>
+    `<meta ${attribute}="${key}" content="${content}">`
+  return [
+    meta('name', 'description', description),
+    `<link rel="canonical" href="${escape(url)}">`,
+    ...(alternate
+      ? [
+          ...langs.map(
+            (other) =>
+              `<link rel="alternate" hreflang="${hreflang(other)}" href="${escape(siteUrl + alternate(other))}">`,
+          ),
+          `<link rel="alternate" hreflang="x-default" href="${escape(siteUrl + (options.xDefault ?? path))}">`,
+        ]
+      : []),
+    meta('property', 'og:type', 'website'),
+    meta('property', 'og:site_name', 'GladOffice'),
+    meta('property', 'og:title', title),
+    meta('property', 'og:description', description),
+    meta('property', 'og:url', escape(url)),
+    meta('property', 'og:locale', ogLocale(lang)),
+    ...langs
+      .filter((other) => other !== lang)
+      .map((other) => meta('property', 'og:locale:alternate', ogLocale(other))),
+    meta('property', 'og:image', image),
+    meta('property', 'og:image:width', OG_IMAGE.width),
+    meta('property', 'og:image:height', OG_IMAGE.height),
+    meta('property', 'og:image:alt', escape(OG_IMAGE.alt)),
+    meta('name', 'twitter:card', 'summary_large_image'),
+    meta('name', 'twitter:title', title),
+    meta('name', 'twitter:description', description),
+    meta('name', 'twitter:image', image),
+    meta('name', 'twitter:image:alt', escape(OG_IMAGE.alt)),
+  ].join('\n')
+}
+
 /** The app's About dialog, rendered closed, with links resolved from this page. */
 function aboutDialog(
   component: ShellComponents['AboutDialog'],
@@ -515,15 +585,16 @@ ${theme}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${escape(title)}</title>
-<meta name="description" content="${escape(description)}">
-<link rel="canonical" href="${options.siteUrl}${path}">
-${langs
-  .map(
-    (other) =>
-      `<link rel="alternate" hreflang="${hreflang(other)}" href="${options.siteUrl}${sitePagePath(page, other, langs)}">`,
-  )
-  .join('\n')}
-<link rel="alternate" hreflang="x-default" href="${options.siteUrl}${page}">
+${headTags({
+  siteUrl: options.siteUrl,
+  path,
+  title,
+  description,
+  lang,
+  langs,
+  alternate: (other) => sitePagePath(page, other, langs),
+  xDefault: page,
+})}
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <style>
 ${css}

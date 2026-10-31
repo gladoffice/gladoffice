@@ -9,7 +9,7 @@ import type { Plugin } from 'vite'
 import { LANGS } from '../../../packages/i18n/src/index'
 import { GLAD_SCHEMA_VERSION, gladSchema } from '../../../packages/artboard/src/export/glad-schema'
 import { sitePagePath } from '../src/site-links'
-import { hreflang, SITE_PAGES, siteLangs } from './site-pages'
+import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 
 /** the published schema files: the current one and the one pinned to its version */
 export const GLAD_SCHEMA_FILES = ['schema/glad.json', `schema/glad-${GLAD_SCHEMA_VERSION}.json`]
@@ -30,7 +30,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
     isAccessibleForFree: true,
     license: `${siteUrl}licenses/LICENSE`,
     inLanguage: LANGS.map(hreflang),
-    image: `${siteUrl}og-image.png`,
+    image: OG_IMAGE.url(siteUrl),
     featureList: [
       'Word documents: docx, doc, odt, rtf',
       'Spreadsheets: xlsx, xls, csv, ods',
@@ -45,6 +45,26 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
       'Optional AI with your own Anthropic, OpenAI, Gemini or OpenAI-compatible key',
     ],
   }
+}
+
+/** the app page's description for search results and link previews */
+const APP_DESCRIPTION =
+  'Free Office directly in your browser, no account, no tracking. Open-source, local, optional AI with your own key.'
+
+/**
+ * The app page's head tags: one address for every language (hash routes), so no
+ * `hreflang`; its title is `index.html`'s own `<title>`.
+ */
+function appHeadTags(siteUrl: string, html: string): string {
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? 'GladOffice'
+  return headTags({
+    siteUrl,
+    path: '',
+    title: title.replace(/&amp;/g, '&'),
+    description: APP_DESCRIPTION,
+    lang: 'en',
+    langs: LANGS,
+  })
 }
 
 /** the JSON-LD as a script element; `<` is escaped so no text can close the element */
@@ -100,7 +120,10 @@ export function siteMeta(options: { siteUrl: string }): Plugin {
       order: 'post',
       handler(html, context) {
         if (!/(^|\/)index\.html$/.test(context.path)) return html
-        return html.replace('</head>', `${jsonLdScript(options.siteUrl)}\n</head>`)
+        return html.replace(
+          '</head>',
+          `${appHeadTags(options.siteUrl, html)}\n${jsonLdScript(options.siteUrl)}\n</head>`,
+        )
       },
     },
     configureServer(server) {
