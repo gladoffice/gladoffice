@@ -20,6 +20,7 @@ import { MEASURE_VERSION } from './picture-measure.mjs'
 import { libraryPaths, librarySources } from './build-library.mjs'
 import { checkPartlyRestylable } from './partly-restylable.mjs'
 import { chineseScriptProblems } from './build-translations.mjs'
+import { pendingMetaProblems, readPendingMeta } from './pending-meta.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -62,6 +63,9 @@ for (const fname of files) {
 // Chinese is written in Simplified Chinese (template-semantics.md, Translations)
 for (const t of parsed)
   for (const msg of await chineseScriptProblems(t)) errors.push(`${t.id}.json: ${msg}`)
+
+// `EN: ` metadata only on templates listed as pending (template-semantics.md, Translations)
+errors.push(...pendingMetaProblems(parsed, readPendingMeta(), { full: !only.length }))
 
 // the style pictures of the picture library (IMAGES.md, Style pictures), on a full run
 let stylePictures = 0

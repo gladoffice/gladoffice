@@ -36,6 +36,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TEMPLATES_ROOT, readFamilies } from '../../scripts/build-translations.mjs'
 import { extract } from '../translations.mjs'
+import { prunePendingMeta } from '../../scripts/pending-meta.mjs'
 import { readLooks, readStyles, splitRules } from '../../scripts/style-names.mjs'
 import {
   KINDS,
@@ -755,6 +756,8 @@ function merge(kind, flags) {
         }
         if (did) changed++
       }
+      // translated tags may clear a template's last `EN: ` string (template-semantics.md, Translations)
+      if (!dry) prunePendingMeta(job.ids)
     }
   } else if (kind === 'lexicon') {
     const byLang = new Map()
