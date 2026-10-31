@@ -20,7 +20,9 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   server answers the same paths from the sources.
 - **Head.** Each page has a `<title>`, a description, a canonical link to its production
   URL (`GLADOFFICE_SITE_URL`, default `https://gladoffice.com`) and `hreflang`
-  alternates for every page language plus `x-default` (English).
+  alternates for every page language plus `x-default` (English), and the Open Graph
+  and Twitter tags in the page language (`docs/spec/architecture.md`, Site metadata ›
+  Head tags).
 - **Body.** Home and every static page render the same `TopBar.svelte` component
   with the brand, language, theme, About and GitHub controls. Static pages have no
   AI settings button. The build uses `svelte/server`'s `render` with language, theme

@@ -790,6 +790,31 @@ type="application/ld+json">` is data the browser never runs, so the CSP's `scrip
   - **`sitemap.xml`**, generated at build time: the app and every About and Privacy page
     of every page language, each page with its `hreflang` alternates and `x-default`.
     `robots.txt` names it.
+  - **Head tags** (owner decision 2026-10-31), made by one helper, `headTags()`
+    (`apps/web/config/site-pages.ts`), for the app page and every static page, never
+    written per page by hand. Each page gets: `<meta name="description">`; `<link
+rel="canonical">` (the production URL from `GLADOFFICE_SITE_URL`); `og:type`
+    (`website`), `og:site_name` (`GladOffice`), `og:title`, `og:description`, `og:url`
+    (the canonical URL), `og:locale` (the page language as `htmlLang()` with `_`, e.g.
+    `en_US`, `zh_CN`, `zh_TW`, `ja_JP`) and one `og:locale:alternate` per other
+    language; `og:image` (the site's `og-image.png`, 1200 x 630, absolute from the site
+    URL) with `og:image:width`, `og:image:height` and `og:image:alt` (`GladOffice`: the
+    picture is the wordmark, so the text holds in every language); `twitter:card`
+    (`summary_large_image`), `twitter:title`, `twitter:description`, `twitter:image`
+    and `twitter:image:alt`. Static pages (About, Privacy, Licences & credits,
+    Connector) also get their `hreflang` alternates and `x-default`, and title and
+    description in the page language; their locale alternates are the other page
+    languages. The app page (`index.html`) has one address for every language (hash
+    routes), so it has no `hreflang`; its locale is `en_US` with the 21 interface
+    languages as alternates, its title is `index.html`'s `<title>`, and its description
+    comes from `site-meta.ts`. Pages not meant for search say `<meta name="robots"
+content="noindex">` and have no canonical or social tags: the 404 pages, the editor
+    frame (`editor.html`), the HTML-to-Word host (`html2docx.html`) and the present
+    frame (`web-present.html`). The connector page is a public guide and is indexed.
+    Acceptance (`apps/web/tests/site-meta.test.ts`): `the app page has description,
+canonical and social tags`, `every static page has canonical, hreflang, Open Graph and
+Twitter tags in its language`, `404 pages are not indexed`, `utility pages are not
+indexed`, `the social image is 1200 x 630 and absolute from the site URL`.
   - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
     and the dev server serves them at the same paths. No `window.gladoffice` page API yet
     (it needs a security review first).

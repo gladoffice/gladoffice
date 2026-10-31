@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020'
-import { LANGS } from '@gladoffice/i18n'
+import { htmlLang, LANGS } from '@gladoffice/i18n'
 import { parseGladOfficeFile } from '../../../packages/artboard/src/export/gladoffice-file'
 import {
   GLAD_MEDIA_SRC,
@@ -17,7 +17,16 @@ import { SHAPES } from '../../../packages/artboard/src/data/shapes'
 import { docKindFor } from '../../../packages/artboard/src/utils/pages'
 import fontManifest from '../../../packages/fonts/hosted/manifest.json'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
-import { DEFAULT_SITE_URL, sitePageFiles } from '../config/site-pages'
+import {
+  DEFAULT_SITE_URL,
+  hreflang,
+  notFoundFiles,
+  OG_IMAGE,
+  siteLangs,
+  sitePageFiles,
+} from '../config/site-pages'
+import { SITE_DICTIONARIES } from '../site'
+import { sitePagePath, type SitePage } from '../src/site-links'
 import {
   GLAD_SCHEMA_FILES,
   jsonLdScript,
@@ -374,5 +383,112 @@ describe('agents.md', () => {
     expect(
       doc.pages.map((page) => page.elements[0]?.animation?.effect ?? page.transition?.effect),
     ).toEqual([...effects, ...transitions])
+  })
+})
+
+describe('head tags', () => {
+  const meta = (html: string, key: string) =>
+    [...html.matchAll(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)">`, 'g'))].map(
+      (m) => m[1]!,
+    )
+  const ogLocale = (lang: (typeof LANGS)[number]) => htmlLang(lang).replace('-', '_')
+  const appHtml = () => {
+    const hook = siteMeta({ siteUrl: SITE }).transformIndexHtml as {
+      handler: (html: string, context: { path: string }) => string
+    }
+    return hook.handler(readFileSync(resolve('index.html'), 'utf8'), { path: '/index.html' })
+  }
+  const expectSocial = (html: string, at: string, url: string, lang: (typeof LANGS)[number]) => {
+    const title = meta(html, 'og:title')
+    const description = meta(html, 'description')
+    expect(title, at).toHaveLength(1)
+    expect(description, at).toHaveLength(1)
+    expect(description[0], at).toBeTruthy()
+    expect(html, at).toContain(`<link rel="canonical" href="${url}">`)
+    expect(meta(html, 'og:url'), at).toEqual([url])
+    expect(meta(html, 'og:type'), at).toEqual(['website'])
+    expect(meta(html, 'og:site_name'), at).toEqual(['GladOffice'])
+    expect(meta(html, 'og:description'), at).toEqual(description)
+    expect(meta(html, 'og:locale'), at).toEqual([ogLocale(lang)])
+    expect(meta(html, 'og:image'), at).toEqual([`${SITE}og-image.png`])
+    expect(meta(html, 'og:image:width'), at).toEqual(['1200'])
+    expect(meta(html, 'og:image:height'), at).toEqual(['630'])
+    expect(meta(html, 'og:image:alt'), at).toEqual(['GladOffice'])
+    expect(meta(html, 'twitter:card'), at).toEqual(['summary_large_image'])
+    expect(meta(html, 'twitter:title'), at).toEqual(title)
+    expect(meta(html, 'twitter:description'), at).toEqual(description)
+    expect(meta(html, 'twitter:image'), at).toEqual([`${SITE}og-image.png`])
+    expect(meta(html, 'twitter:image:alt'), at).toEqual(['GladOffice'])
+    expect(html.indexOf('og:image'), at).toBeLessThan(html.indexOf('</head>'))
+  }
+
+  it('the app page has description, canonical and social tags', () => {
+    const html = appHtml()
+    expectSocial(html, 'index.html', SITE, 'en')
+    expect(meta(html, 'og:title')).toEqual([html.match(/<title>([^<]*)<\/title>/)![1]])
+    expect(meta(html, 'og:locale:alternate')).toEqual(
+      LANGS.filter((lang) => lang !== 'en').map(ogLocale),
+    )
+    // one address for every language: no hreflang
+    expect(html.slice(0, html.indexOf('</head>'))).not.toMatch(/hreflang/)
+    // nothing is written twice by hand
+    expect(meta(html, 'og:description')).toHaveLength(1)
+  })
+
+  it('every static page has canonical, hreflang, Open Graph and Twitter tags in its language', () => {
+    const langs = siteLangs()
+    for (const [file, html] of Object.entries(pageFiles)) {
+      const path = file.replace(/\.html$/, '')
+      const lang = (file.includes('/') ? file.split('/')[0] : 'en') as (typeof LANGS)[number]
+      const page = path.split('/').pop() as SitePage
+      const strings = SITE_DICTIONARIES[lang]!
+      expectSocial(html, file, SITE + path, lang)
+      expect(html, file).toContain(
+        `<meta name="description" content="${strings[`${page}Description`].replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`,
+      )
+      expect(meta(html, 'og:title')[0], file).toContain(
+        strings[`${page}Title`].replace(/&/g, '&amp;'),
+      )
+      expect(meta(html, 'og:locale:alternate'), file).toEqual(
+        langs.filter((other) => other !== lang).map(ogLocale),
+      )
+      for (const other of langs)
+        expect(html, file).toContain(
+          `<link rel="alternate" hreflang="${hreflang(other)}" href="${SITE}${sitePagePath(page, other, langs)}">`,
+        )
+      expect(html, file).toContain(
+        `<link rel="alternate" hreflang="x-default" href="${SITE}${page}">`,
+      )
+      expect(html, file).not.toContain('name="robots"')
+    }
+  })
+
+  it('404 pages are not indexed', async () => {
+    for (const [file, html] of Object.entries(
+      await notFoundFiles({ version: '1.0.0', siteUrl: SITE }),
+    )) {
+      expect(html, file).toContain('<meta name="robots" content="noindex">')
+      const head = html.slice(0, html.indexOf('</head>'))
+      expect(head, file).not.toMatch(/rel="canonical"|hreflang|property="og:|name="twitter:/)
+    }
+  })
+
+  it('utility pages are not indexed', () => {
+    for (const file of ['editor.html', 'html2docx.html', 'public/web-present.html']) {
+      const html = readFileSync(resolve(file), 'utf8')
+      expect(html, file).toMatch(/<meta name="robots" content="noindex"\s*\/?>/)
+      expect(html, file).not.toMatch(/rel="canonical"|property="og:|name="twitter:/)
+    }
+  })
+
+  it('the social image is 1200 x 630 and absolute from the site URL', () => {
+    const png = readFileSync(resolve('public/og-image.png'))
+    expect(png.subarray(1, 4).toString('latin1')).toBe('PNG')
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+    expect(OG_IMAGE).toMatchObject({ width: 1200, height: 630 })
+    expect(OG_IMAGE.url('https://example.test/')).toBe('https://example.test/og-image.png')
+    expect(siteJsonLd(SITE).image).toBe(OG_IMAGE.url(SITE))
+    // the source page names no production address of its own
+    expect(readFileSync(resolve('index.html'), 'utf8')).not.toContain('https://')
   })
 })
