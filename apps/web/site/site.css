@@ -2,6 +2,8 @@
 /* After the shared tokens and top bar. Site colours follow explicit or system themes. */
 :root {
   --site-link: var(--brand-wordmark);
+  /* the shell's accent, which the About dialog's links take, is the wordmark's blue */
+  --accent: var(--brand-wordmark);
 }
 * {
   box-sizing: border-box;
@@ -23,6 +25,35 @@ a {
   cursor: pointer;
   color: var(--site-link);
   text-underline-offset: 2px;
+}
+/* Body links: no underline at rest; on hover or keyboard focus one slides in from the
+   start and leaves towards the end (docs/spec/site-pages.md). */
+main a {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.25s ease;
+}
+main a:hover,
+main a:focus-visible {
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+[dir='rtl'] main a {
+  background-position: 0 100%;
+}
+[dir='rtl'] main a:hover,
+[dir='rtl'] main a:focus-visible {
+  background-position: 100% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  main a {
+    transition: none;
+  }
 }
 .site-external-icon {
   width: 0.75em;
@@ -126,4 +157,14 @@ h3 {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+}
+/* The app's About dialog (src/dialog.css) over the page's own text rules. */
+.shell-dialog h2 {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.1px;
+  line-height: normal;
+}
+.about-links li + li {
+  margin-top: 0;
 }

@@ -82,6 +82,7 @@
           <a
             href={link.href}
             data-file-href={link.fileHref}
+            data-label={link.label}
             aria-current={link.current ? 'page' : undefined}>{link.label}</a
           >
         {/each}

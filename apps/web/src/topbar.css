@@ -101,17 +101,30 @@
   margin-inline-end: 12px;
   font-size: 14px;
 }
+/* No underline; the current page is bold, a hidden bold copy of the label reserves its
+   width so nothing moves (docs/spec/shell.md, Top bar). */
 .site-nav a {
+  display: inline-grid;
   padding: 6px 0;
   color: var(--text-secondary);
   text-decoration: none;
   white-space: nowrap;
 }
+.site-nav a::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+  pointer-events: none;
+  user-select: none;
+}
 .site-nav a:hover,
 .site-nav a[aria-current='page'] {
   color: var(--brand-wordmark);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+}
+.site-nav a[aria-current='page'] {
+  font-weight: 700;
 }
 @media (max-width: 1050px) {
   .site-navigation {

@@ -13,7 +13,7 @@ import { format, htmlDir, htmlLang, LANGS, type Lang } from '../../../packages/i
 import { transformWithEsbuild, type Plugin } from 'vite'
 import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
 import { render } from 'svelte/server'
-import { loadTopBar } from './topbar-renderer'
+import { loadShellComponents, type ShellComponents } from './topbar-renderer'
 import type { Component } from 'svelte'
 import { topBarLabels, type TopBarProps } from '../src/topbar'
 import { en as shellEn } from '../src/i18n/en'
@@ -70,11 +70,24 @@ const style = () =>
   [
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
+    readFileSync(resolve(appRoot, 'src/dialog.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
   ].join('\n')
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
-const languageScript = () =>
-  inlineScript(readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8'))
+/** The language menu and the About dialog, which opens on the app's own `plainClick`. */
+async function pageScript(): Promise<string> {
+  const plainClick = readFileSync(
+    resolve(appRoot, '../../packages/ui/src/plain-click.ts'),
+    'utf8',
+  ).replace(/^export /gm, '')
+  const about = readFileSync(resolve(appRoot, 'site/about-dialog.js'), 'utf8')
+  const { code } = await transformWithEsbuild(
+    `(() => {\n${plainClick}\n${about}\n})()`,
+    'site-about.ts',
+    { loader: 'ts', target: 'es2022' },
+  )
+  return inlineScript(`${code}${readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8')}`)
+}
 
 /** Inline the same reveal function Home imports, without loading an app runtime. */
 async function themeScript(): Promise<string> {
@@ -222,6 +235,38 @@ function linkCredits(html: string): string {
 // hreflang: the region-neutral code, except the two Chinese scripts
 export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
 
+/** The app's About dialog, rendered closed, with links resolved from this page. */
+function aboutDialog(
+  component: ShellComponents['AboutDialog'],
+  page: SitePage | '404',
+  lang: Lang,
+  langs: Lang[],
+  version: string,
+): string {
+  const root = lang === 'en' ? '' : '../'
+  const base = page === '404' ? '/' : root
+  const file = (path: string) => ({ href: `${base}${path}`, fileHref: `${root}${path}` })
+  const sitePage = (target: SitePage) => {
+    const path = sitePagePath(target, lang, langs)
+    return { href: `${base}${path}`, fileHref: `${root}${path}.html` }
+  }
+  return render(component, {
+    props: {
+      site: {
+        strings: { ...shellEn, ...SHELL_DICTIONARIES[lang] },
+        version,
+        links: {
+          about: sitePage('about'),
+          privacy: sitePage('privacy'),
+          licenses: sitePage('licenses'),
+          license: file('licenses/LICENSE'),
+          notices: file('licenses/THIRD-PARTY-NOTICES.txt'),
+        },
+      },
+    },
+  }).body
+}
+
 function topbar(
   component: Component<TopBarProps>,
   page: SitePage | '404',
@@ -281,8 +326,9 @@ function renderPage(
   strings: SiteStrings,
   options: SiteOptions,
   css: string,
-  component: Component<TopBarProps>,
+  components: ShellComponents,
   theme: string,
+  script: string,
 ): string {
   const path = sitePagePath(page, lang, langs)
   const root = path.includes('/') ? '../' : ''
@@ -484,11 +530,12 @@ ${css}
 </style>
 </head>
 <body>
-${topbar(component, page, lang, langs, options.version, strings)}
+${topbar(components.TopBar, page, lang, langs, options.version, strings)}
 <main>
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
-${languageScript()}
+${aboutDialog(components.AboutDialog, page, lang, langs, options.version)}
+${script}
 </body>
 </html>
 `
@@ -503,9 +550,10 @@ function renderNotFound(
   langs: Lang[],
   strings: SiteStrings,
   css: string,
-  component: Component<TopBarProps>,
+  components: ShellComponents,
   version: string,
   theme: string,
+  script: string,
 ): string {
   const root = lang === 'en' ? '' : '../'
   const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(strings.openApp)}</a>`
@@ -525,13 +573,14 @@ ${css}
 </style>
 </head>
 <body>
-${topbar(component, '404', lang, langs, version, strings)}
+${topbar(components.TopBar, '404', lang, langs, version, strings)}
 <main>
 <h1>${escape(strings.notFoundTitle)}</h1>
 <p class="site-lead">${escape(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
-${languageScript()}
+${aboutDialog(components.AboutDialog, '404', lang, langs, version)}
+${script}
 </body>
 </html>
 `
@@ -539,16 +588,26 @@ ${languageScript()}
 
 /** the not-found page of every page language: `404.html`, `zh/404.html`, … → HTML */
 export async function notFoundFiles(options: SiteOptions): Promise<Record<string, string>> {
-  const component = await loadTopBar()
+  const components = await loadShellComponents()
   const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
   const langs = siteLangs(dictionaries)
   const css = style()
   const theme = await themeScript()
+  const script = await pageScript()
   return Object.fromEntries(
     langs.map((lang) => [
       lang === 'en' ? '404.html' : `${lang}/404.html`,
       decorateExternalLinks(
-        renderNotFound(lang, langs, dictionaries[lang]!, css, component, options.version, theme),
+        renderNotFound(
+          lang,
+          langs,
+          dictionaries[lang]!,
+          css,
+          components,
+          options.version,
+          theme,
+          script,
+        ),
         dictionaries[lang]!,
         options.siteUrl,
       ),
@@ -558,16 +617,17 @@ export async function notFoundFiles(options: SiteOptions): Promise<Record<string
 
 /** every page of every page language: output path (`zh/about.html`) → HTML */
 export async function sitePageFiles(options: SiteOptions): Promise<Record<string, string>> {
-  const component = await loadTopBar()
+  const components = await loadShellComponents()
   const dictionaries = options.dictionaries ?? SITE_DICTIONARIES
   const langs = siteLangs(dictionaries)
   const css = style()
   const theme = await themeScript()
+  const script = await pageScript()
   const files: Record<string, string> = {}
   for (const lang of langs)
     for (const page of SITE_PAGES)
       files[`${sitePagePath(page, lang, langs)}.html`] = decorateExternalLinks(
-        renderPage(page, lang, langs, dictionaries[lang]!, options, css, component, theme),
+        renderPage(page, lang, langs, dictionaries[lang]!, options, css, components, theme, script),
         dictionaries[lang]!,
         options.siteUrl,
       )

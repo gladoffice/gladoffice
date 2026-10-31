@@ -26,13 +26,23 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   AI settings button. The build uses `svelte/server`'s `render` with language, theme
   and link props; there is no second top-bar template or client framework on static
   pages. Home supplies its live actions and editor tabs. The static About icon
-  enters the app at `#/about`, opening the corresponding dialog on load.
+  opens the app's About dialog in place (`AboutDialog.svelte`, server-rendered into
+  the page with its styles; docs/spec/shell.md); a modified click or a page without
+  JavaScript enters the app at `#/about` instead.
+  Acceptance (`apps/web/tests/site-pages.test.ts`): `static pages carry the app's About
+dialog in the page language and open it in place on a plain click`.
   The component owns the language disclosure markup too: app choices switch live,
   static choices link to the same page in another language.
   About, Privacy, Licences & credits and Open GladOffice sit inside the bar, before
   the language button, with `aria-current="page"` on the current page. At 1050 px
   and narrower they fold into a native compact disclosure; keyboard, touch, Escape
   and outside dismissal work, including native navigation without JavaScript.
+- **Body links** (owner, 2026-10-31) keep the site link blue with no underline at
+  rest. On hover or keyboard focus an underline (a `currentColor` background gradient,
+  cloned on every line of a wrapped link) slides in from the start of the line and slides
+  out towards its end when the pointer leaves; with `prefers-reduced-motion` it appears
+  and disappears without animation. The focus ring stays. The top bar's site links are
+  in docs/spec/shell.md.
   The bar fits phones and both text directions. Content follows the bar directly,
   with the Privacy update date (`PRIVACY_UPDATED`, never the build date) formatted
   for the page language. There is no site navigation footer.

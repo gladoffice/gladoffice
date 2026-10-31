@@ -35,11 +35,22 @@ button, folding them into a compact disclosure on phones. The links' `nav` follo
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
 is not supported, such as Safari before 18.4, so desktop shows the `nav` directly and
-phones show it while the disclosure is open. The static About icon's
-`#/about` link activates Home and opens the dialog on initial load or hash
-navigation. Ordinary app actions stay unchanged.
-Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in the app`,
-`static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`.
+phones show it while the disclosure is open. The site links have no underline, also in
+the phone disclosure: hover turns them the wordmark blue, and the current page's link
+(`aria-current="page"`) is blue and bold, with the bold label's width reserved by a
+hidden bold copy so the bar never shifts (owner decision 2026-10-31). The static About icon opens the same
+About dialog in place, without leaving the page (owner decision 2026-10-31): the build
+renders `AboutDialog.svelte` into each static page in the page language, with the
+build's version and links resolved from that page, and the page's own small script
+opens it on an unmodified primary click (`plainClick`). The dialog closes on Escape
+and its close button, as in the app; the app's install and offline-files entries
+belong to the app and are left out. The icon stays an `<a href>` to `#/about`, so a
+modified click (Ctrl, ⌘, Shift, middle) and a page without JavaScript still enter the
+app, where Home activates and opens the dialog on initial load or hash navigation.
+Ordinary app actions stay unchanged.
+Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in place`,
+`static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,
+`static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`.
 
 Every HTTP or HTTPS link to another origin in app chrome, dialogs, help text,
 AI settings, installation instructions and error reports uses `target="_blank"`
