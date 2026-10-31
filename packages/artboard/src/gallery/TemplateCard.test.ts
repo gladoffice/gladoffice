@@ -3,7 +3,7 @@
 // Modified by GladOffice.
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { Template, TemplateMeta } from '../types'
 
@@ -193,6 +193,120 @@ describe('TemplateCard', () => {
     } finally {
       globalThis.IntersectionObserver = far
     }
+  })
+
+  describe('mobile app screens', () => {
+    const app: Template = {
+      ...template,
+      id: 'app',
+      category: 'mobile-app',
+      width: 390,
+      height: 858,
+      pages: ['a', 'b', 'c', 'd'].map((id) => ({ id, background: '#fff', elements: [] })),
+    }
+    const seen = globalThis.IntersectionObserver
+    beforeAll(() => {
+      globalThis.IntersectionObserver = class {
+        constructor(private report: (entries: { isIntersecting: boolean }[]) => void) {}
+        observe() {
+          this.report([{ isIntersecting: true }])
+        }
+        disconnect() {}
+      } as never
+    })
+    afterAll(() => {
+      globalThis.IntersectionObserver = seen
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    })
+
+    let renders = 0
+    async function renderApp(pages = app.pages) {
+      // a new id each time: the template cache would skip the load
+      const tpl = { ...app, id: `app-${++renders}`, pages }
+      const library: TemplateLibrary = {
+        index: [],
+        loadCategory: async () => [],
+        load: vi.fn(async () => tpl),
+      }
+      const { container } = render(TemplateCard, {
+        meta: { ...(tpl as TemplateMeta), pageCount: pages.length },
+        library,
+        onPreview: vi.fn(),
+        height: 160,
+      })
+      const frame = container.querySelector<HTMLElement>('[data-card-frame]')!
+      await waitFor(() => expect(library.load).toHaveBeenCalled())
+      await waitFor(() => expect(frame.dataset.cardPages).toBe('1'))
+      return {
+        frame,
+        library,
+        card: container.querySelector<HTMLElement>('[data-testid="template-card"]')!,
+      }
+    }
+
+    it('mobile app cards cycle through their screens on hover and focus', async () => {
+      const { frame, card } = await renderApp()
+      vi.useFakeTimers()
+      expect(frame.dataset.cardPage).toBe('1')
+      await fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(frame.dataset.cardPages).toBe('4')
+      expect(frame.dataset.cardPage).toBe('1')
+      const shown: string[] = []
+      for (let i = 0; i < 4; i++) {
+        await vi.advanceTimersByTimeAsync(1200)
+        shown.push(frame.dataset.cardPage!)
+      }
+      // page 2, 3, 4, then back to page 1
+      expect(shown).toEqual(['2', '3', '4', '1'])
+      await vi.advanceTimersByTimeAsync(1200)
+      expect(frame.dataset.cardPage).toBe('2')
+      // leaving shows page 1 again and stops
+      await fireEvent.pointerLeave(card, { pointerType: 'mouse' })
+      expect(frame.dataset.cardPage).toBe('1')
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(frame.dataset.cardPage).toBe('1')
+      // keyboard focus cycles too, blur stops it
+      card.focus()
+      await vi.advanceTimersByTimeAsync(1200)
+      expect(frame.dataset.cardPage).toBe('2')
+      card.blur()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(frame.dataset.cardPage).toBe('1')
+    })
+
+    it('mobile app cards draw their other screens on first hover only', async () => {
+      const { frame, card, library } = await renderApp()
+      // only page 1 until the first hover
+      expect(frame.dataset.cardPages).toBe('1')
+      await fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+      await waitFor(() => expect(frame.dataset.cardPages).toBe('4'))
+      // the template JSON already held every page: nothing more is loaded
+      expect(library.load).toHaveBeenCalledTimes(1)
+      // a one-page app never cycles
+      const one = await renderApp(app.pages.slice(0, 1))
+      await fireEvent.pointerEnter(one.card, { pointerType: 'mouse' })
+      expect(one.frame.dataset.cardPages).toBe('1')
+    })
+
+    it('reduced motion keeps mobile app cards on page 1', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes('reduce'),
+        media: query,
+        addEventListener() {},
+        removeEventListener() {},
+      }))
+      const { frame, card } = await renderApp()
+      vi.useFakeTimers()
+      await fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+      card.focus()
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(frame.dataset.cardPage).toBe('1')
+      expect(frame.dataset.cardPages).toBe('1')
+    })
   })
 
   it('other cards neither scroll nor change shape', async () => {
