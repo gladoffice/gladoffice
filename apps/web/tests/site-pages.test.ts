@@ -7,7 +7,7 @@ import { htmlDir, htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 import { JSDOM, type DOMWindow } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import { render } from 'svelte/server'
-import { loadTopBar } from '../config/topbar-renderer'
+import { loadShellComponents } from '../config/topbar-renderer'
 import {
   decorateExternalLinks,
   CLOUDFLARE_PRIVACY,
@@ -145,7 +145,7 @@ describe('site pages', () => {
   })
 
   it('the static top bar markup equals the shared component server render', async () => {
-    const TopBar = await loadTopBar()
+    const { TopBar } = await loadShellComponents()
     for (const page of [...SITE_PAGES, '404'] as const) {
       const html = (page === '404' ? notFound : files)[`${page}.html`]!
       const dom = new JSDOM(html)
@@ -224,6 +224,78 @@ describe('site pages', () => {
       expect(bar.nextElementSibling?.tagName).toBe('MAIN')
       dom.window.close()
     }
+  })
+
+  it("static pages carry the app's About dialog in the page language and open it in place on a plain click", () => {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
+      const url = `https://gladoffice.com/${file.replace(/\.html$/, '')}`
+      const dom = new JSDOM(html, { url })
+      const doc = dom.window.document
+      const lang = fileLang(file)
+      const strings = shellStrings[lang]
+      const dialog = doc.querySelector<HTMLDialogElement>('dialog#about-dialog')!
+      expect(dialog, file).not.toBeNull()
+      expect(dialog.hasAttribute('open'), file).toBe(false)
+      expect(dialog.closest('main, header'), file).toBeNull()
+      expect(dialog.classList.contains('shell-dialog')).toBe(true)
+      expect(dialog.querySelector('h2')!.textContent).toBe(strings.aboutGladOffice)
+      expect(dialog.querySelector('.ai-dialog-heading button')!.getAttribute('aria-label')).toBe(
+        strings.close,
+      )
+      expect(dialog.querySelector('#about-version')!.textContent).toContain(options.version)
+      const langs = siteLangs()
+      for (const page of NAV_PAGES) {
+        const link = dialog.querySelector<HTMLAnchorElement>(`#${page}-page-link`)!
+        expect(new URL(link.href).pathname, file).toBe(`/${sitePagePath(page, lang, langs)}`)
+        const depth = file.split('/').length - 1
+        expect(link.dataset.fileHref, file).toBe(
+          `${'../'.repeat(depth)}${sitePagePath(page, lang, langs)}.html`,
+        )
+      }
+      const license = dialog.querySelector<HTMLAnchorElement>('a[href$="licenses/LICENSE"]')!
+      expect(new URL(license.href).pathname, file).toBe('/licenses/LICENSE')
+      const source = dialog.querySelector<HTMLAnchorElement>(`a[href="${GITHUB}"]`)!
+      expect(source.getAttribute('aria-describedby')).toBe('site-external-link-hint')
+      expect(dialog.querySelector('#about-install, #about-offline'), file).toBeNull()
+      dom.window.close()
+    }
+    const dom = new JSDOM(files['zh/about.html']!, {
+      url: 'https://gladoffice.com/zh/about',
+      runScripts: 'dangerously',
+      beforeParse(window) {
+        mockScheme(window)
+        window.HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+          this.setAttribute('open', '')
+        }
+        window.HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+          this.removeAttribute('open')
+        }
+      },
+    })
+    const doc = dom.window.document
+    doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'))
+    const about = doc.querySelector<HTMLAnchorElement>('#about-button')!
+    const dialog = doc.querySelector<HTMLDialogElement>('#about-dialog')!
+    const click = (init: MouseEventInit = {}) => {
+      const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, ...init })
+      about.dispatchEvent(event)
+      return event
+    }
+    for (const modifier of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { button: 1 },
+    ]) {
+      expect(click(modifier).defaultPrevented, JSON.stringify(modifier)).toBe(false)
+      expect(dialog.hasAttribute('open')).toBe(false)
+    }
+    expect(click().defaultPrevented).toBe(true)
+    expect(dialog.hasAttribute('open')).toBe(true)
+    dialog.querySelector<HTMLButtonElement>('.ai-dialog-heading button')!.click()
+    expect(dialog.hasAttribute('open')).toBe(false)
+    expect(about.getAttribute('href')).toBe('../#/about')
+    dom.window.close()
   })
 
   it('the site CSP allows the exact theme and language scripts without arbitrary inline scripts', () => {
@@ -374,7 +446,8 @@ describe('site pages', () => {
           expect(svg.getAttribute('stroke'), a.href).toBe('currentColor')
         } else {
           expect(a.querySelector('.site-external-icon'), a.href).toBeNull()
-          expect(a.querySelectorAll('svg'), a.href).toHaveLength(1)
+          // the top bar's GitHub mark; the About dialog's links are text, as in the app
+          expect(a.querySelectorAll('svg'), a.href).toHaveLength(a.closest('dialog') ? 0 : 1)
         }
         const hint = doc.getElementById(a.getAttribute('aria-describedby')!)!
         expect(hint.textContent, a.href).toBe(SITE_DICTIONARIES[lang]!.opensInNewTab)
@@ -947,7 +1020,10 @@ describe('site pages', () => {
 
   it('the privacy page ends with its date in the page language', () => {
     expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    const last = (html: string) => html.slice(html.lastIndexOf('<p'), html.indexOf('</main>'))
+    const last = (html: string) => {
+      const main = html.slice(0, html.indexOf('</main>'))
+      return main.slice(main.lastIndexOf('<p'))
+    }
     expect(last(files['privacy.html']!)).toContain(
       `<time datetime="${PRIVACY_UPDATED}">October 26, 2026</time>`,
     )

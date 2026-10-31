@@ -41,7 +41,9 @@ test('built site pages keep every external link safe and describe the new tab', 
           )
         } else {
           await expect(a.locator('svg.site-external-icon')).toHaveCount(0)
-          await expect(a.locator('svg')).toHaveCount(1)
+          // the top bar's GitHub mark; the About dialog's links are text, as in the app
+          const inDialog = await a.evaluate((link) => Boolean(link.closest('dialog')))
+          await expect(a.locator('svg')).toHaveCount(inDialog ? 0 : 1)
         }
       }
     }
@@ -229,7 +231,7 @@ test("the header's About button opens the About dialog", async ({ page, context 
   await page2.waitForLoadState()
   expect(new URL(page2.url()).pathname).toBe('/about')
   await expect(page2.getByRole('heading', { level: 1 })).toHaveText('About GladOffice')
-  await expect(page2.getByText(/^Version \d+\.\d+\.\d+/)).toBeVisible()
+  await expect(page2.locator('main').getByText(/^Version \d+\.\d+\.\d+/)).toBeVisible()
 })
 
 test('Licences opens from About and its licence files remain accessible beside the clean URL', async ({
@@ -493,8 +495,9 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
   }
 })
 
-test('static top bars share Home controls without AI and open About in the app', async ({
+test('static top bars share Home controls without AI and open About in place', async ({
   page,
+  context,
 }) => {
   await page.goto('/')
   const controls = () =>
@@ -512,20 +515,107 @@ test('static top bars share Home controls without AI and open About in the app',
       )
   const home = await controls()
   expect(home).toHaveLength(5)
+  await page.locator('#about-button').click()
+  const appDialog = await page
+    .locator('#about-dialog')
+    .evaluate((dialog) =>
+      [...dialog.querySelectorAll('h2, .about-version, a')].map((node) => node.textContent?.trim()),
+    )
   for (const path of ['/about', '/privacy', '/licenses', '/404.html']) {
     await page.goto(path)
     expect(await controls(), path).toEqual(home)
     await expect(page.locator('#ai-button')).toHaveCount(0)
-    if (path === '/privacy') await page.locator('#about-button').press('Space')
-    else await page.locator('#about-button').click()
-    await expect(page.locator('#about-dialog')).toBeVisible()
-    await expect(page).toHaveURL(/#\/about$/)
+    const about = page.locator('#about-button')
+    if (path === '/privacy') await about.press('Space')
+    else await about.click()
+    const dialog = page.getByRole('dialog', { name: 'About GladOffice' })
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`${path.replace('.', '\\.')}$`))
+    expect(
+      await dialog.evaluate((node) =>
+        [...node.querySelectorAll('h2, .about-version, a')].map((item) => item.textContent?.trim()),
+      ),
+      path,
+    ).toEqual(appDialog)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(about).toBeFocused()
+    await about.click()
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toBeHidden()
   }
+  // the page's links resolve from the page, not the app root
+  await page.goto('/zh/about')
+  await page.locator('#about-button').click()
+  const zh = page.locator('#about-dialog')
+  await expect(zh.locator('h2')).toHaveText('关于GladOffice')
+  await expect(zh.locator('#privacy-page-link')).toHaveAttribute('href', '../zh/privacy')
+  await zh.locator('#privacy-page-link').evaluate((link) => link.removeAttribute('target'))
+  await zh.locator('#privacy-page-link').click()
+  await expect(page).toHaveURL(/\/zh\/privacy$/)
+  // a modified click still follows the link into the app
+  const opened = context.waitForEvent('page')
+  await page.locator('#about-button').click({ modifiers: ['ControlOrMeta'] })
+  const tab = await opened
+  await expect(tab.locator('#about-dialog')).toBeVisible()
+  await expect(tab).toHaveURL(/#\/about$/)
+  await tab.close()
+  await expect(page.locator('#about-dialog')).toBeHidden()
   await page.goto('/#/home')
   await page.evaluate(() => {
     location.hash = '/about'
   })
   await expect(page.locator('#about-dialog')).toBeVisible()
+})
+
+test('static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 844 })
+  await page.goto('/privacy')
+  const nav = page.locator('header .site-nav a')
+  const look = () =>
+    nav.evaluateAll((links) =>
+      links.map((link) => {
+        const style = getComputedStyle(link)
+        return {
+          underline: style.textDecorationLine,
+          weight: Number(style.fontWeight),
+          width: link.getBoundingClientRect().width,
+          current: link.getAttribute('aria-current') === 'page',
+        }
+      }),
+    )
+  const before = await look()
+  for (const link of before) {
+    expect(link.underline).toBe('none')
+    expect(link.weight).toBe(link.current ? 700 : 400)
+  }
+  expect(before.filter((link) => link.current)).toHaveLength(1)
+  // the bold label's width is reserved: the current page's link is no wider than plain
+  await page.goto('/about')
+  const after = await look()
+  expect(after.map((link) => link.width)).toEqual(before.map((link) => link.width))
+  const plain = nav.filter({ hasNot: page.locator('[aria-current]') }).first()
+  await plain.hover()
+  expect(await plain.evaluate((link) => getComputedStyle(link).textDecorationLine)).toBe('none')
+
+  const body = page.locator('main a').first()
+  const underline = () =>
+    body.evaluate((link) => {
+      const style = getComputedStyle(link)
+      return { line: style.textDecorationLine, size: style.backgroundSize }
+    })
+  await page.mouse.move(0, 0)
+  expect(await underline()).toEqual({ line: 'none', size: '0% 1px' })
+  await body.hover()
+  await expect.poll(async () => (await underline()).size).toBe('100% 1px')
+  expect((await underline()).line).toBe('none')
+  expect(await body.evaluate((link) => getComputedStyle(link).transitionProperty)).toContain(
+    'background-size',
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await body.evaluate((link) => getComputedStyle(link).transitionDuration)).toBe('0s')
 })
 
 test('static top bar navigation works on desktop and folds into a keyboard and touch menu on phones', async ({

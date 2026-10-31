@@ -1,4 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  import type { ShellStrings } from '../i18n/en'
+
+  /** a link the static pages resolve from their own place (docs/spec/site-pages.md) */
+  export interface AboutLink {
+    href: string
+    fileHref?: string
+  }
+  /**
+   * The static site pages render the same dialog on the server, in the page language,
+   * with the build's version and their own links (docs/spec/shell.md, Top bar).
+   */
+  export interface AboutSite {
+    strings: ShellStrings
+    version: string
+    links: Record<'about' | 'privacy' | 'licenses' | 'license' | 'notices', AboutLink>
+  }
+</script>
+
 <script lang="ts">
   // About GladOffice (docs/spec/shell.md, About): the version, the About and Privacy
   // pages in the interface language (docs/spec/site-pages.md), the licences shipped with
@@ -10,9 +29,22 @@
   import { install, installEntryShown } from '../lib/install.svelte'
   import { offlineFilesSize, removeOfflineFiles } from '../lib/offline-files'
   import { formatBytes } from '../file-kind'
-  import { htmlLang } from '@gladoffice/i18n'
+  import { format, htmlLang, type Params } from '@gladoffice/i18n'
+  import type { ShellKey } from '../i18n/en'
 
-  let { open = $bindable(false) }: { open: boolean } = $props()
+  let { open = $bindable(false), site }: { open?: boolean; site?: AboutSite } = $props()
+  const text = (key: ShellKey, params?: Params) =>
+    site ? format(site.strings[key], params) : t(key, params)
+  const shown = $derived(site?.version ?? version)
+  const link = (target: keyof AboutSite['links']): AboutLink =>
+    site?.links[target] ?? {
+      href:
+        target === 'license'
+          ? 'licenses/LICENSE'
+          : target === 'notices'
+            ? 'licenses/THIRD-PARTY-NOTICES.txt'
+            : sitePagePath(target, currentLang()),
+    }
   let dialog = $state<HTMLDialogElement>()
 
   // what the converter and OCR caches hold (docs/spec/shell.md, Offline files)
@@ -34,76 +66,95 @@
   onclose={() => (open = false)}
 >
   <div class="ai-dialog-heading">
-    <h2 id="about-title">{t('aboutGladOffice')}</h2>
-    <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
+    <h2 id="about-title">{text('aboutGladOffice')}</h2>
+    <button class="icon-button" aria-label={text('close')} onclick={() => dialog?.close()}
       >{@html icon('close')}</button
     >
   </div>
   <p class="about-version" id="about-version">
-    {t('versionLabel', { version })}
-    {#if releaseName(version)}<span class="about-release" id="about-release"
-        >{releaseName(version)}</span
+    {text('versionLabel', { version: shown })}
+    {#if releaseName(shown)}<span class="about-release" id="about-release"
+        >{releaseName(shown)}</span
       >{/if}
   </p>
-  <p>{t('aboutText')}</p>
+  <p>{text('aboutText')}</p>
   <ul class="about-links">
     <li>
       <a
         id="about-page-link"
-        href={sitePagePath('about', currentLang())}
+        href={link('about').href}
+        data-file-href={link('about').fileHref}
         target="_blank"
-        rel="noopener">{t('aboutPageLink')}</a
+        rel="noopener">{text('aboutPageLink')}</a
       >
     </li>
     <li>
       <a
         id="privacy-page-link"
-        href={sitePagePath('privacy', currentLang())}
+        href={link('privacy').href}
+        data-file-href={link('privacy').fileHref}
         target="_blank"
-        rel="noopener">{t('privacyLink')}</a
-      >
-    </li>
-    <li><a href="licenses/LICENSE" target="_blank" rel="noopener">{t('licenseLink')}</a></li>
-    <li>
-      <a href="licenses/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"
-        >{t('thirdPartyNotices')}</a
+        rel="noopener">{text('privacyLink')}</a
       >
     </li>
     <li>
-      <a href="https://github.com/gladoffice/gladoffice" target="_blank" rel="noopener noreferrer"
-        >{t('sourceCode')}</a
+      <a
+        href={link('license').href}
+        data-file-href={link('license').fileHref}
+        target="_blank"
+        rel="noopener">{text('licenseLink')}</a
+      >
+    </li>
+    <li>
+      <a
+        href={link('notices').href}
+        data-file-href={link('notices').fileHref}
+        target="_blank"
+        rel="noopener">{text('thirdPartyNotices')}</a
+      >
+    </li>
+    <li>
+      <a
+        href="https://github.com/gladoffice/gladoffice"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-describedby={site ? 'site-external-link-hint' : undefined}>{text('sourceCode')}</a
       >
     </li>
     <li>
       <a
         id="licenses-page-link"
-        href={sitePagePath('licenses', currentLang())}
+        href={link('licenses').href}
+        data-file-href={link('licenses').fileHref}
         target="_blank"
-        rel="noopener">{t('licensesLink')}</a
+        rel="noopener">{text('licensesLink')}</a
       >
     </li>
   </ul>
-  {#if offlineBytes > 0}
+  <!-- the app's own entries; static pages have neither -->
+  {#if !site && offlineBytes > 0}
     <p class="about-offline" id="about-offline">
-      <span>{t('offlineFiles', { size: formatBytes(offlineBytes, htmlLang(currentLang())) })}</span>
+      <span
+        >{text('offlineFiles', { size: formatBytes(offlineBytes, htmlLang(currentLang())) })}</span
+      >
       <button
         id="about-offline-remove"
         class="quiet-button"
         onclick={async () => {
           await removeOfflineFiles()
           offlineBytes = await offlineFilesSize()
-        }}>{t('removeOfflineFiles')}</button
+        }}>{text('removeOfflineFiles')}</button
       >
     </p>
   {/if}
-  {#if installEntryShown()}
+  {#if !site && installEntryShown()}
     <button
       id="about-install"
       class="quiet-button about-install"
       onclick={() => {
         dialog?.close()
         install.open = true
-      }}>{@html icon('install')}{t('installApp')}</button
+      }}>{@html icon('install')}{text('installApp')}</button
     >
   {/if}
 </dialog>

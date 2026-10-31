@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+/* global document, plainClick */
+// The About icon opens the app's About dialog in place (docs/spec/shell.md, Top bar). It
+// stays a link into the app: a modified click, and a page without JavaScript, follow it.
+const dialog = document.getElementById('about-dialog')
+const button = document.getElementById('about-button')
+if (dialog && button) {
+  button.addEventListener('click', (event) => {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    dialog.showModal()
+  })
+  dialog.querySelector('.ai-dialog-heading button').addEventListener('click', () => dialog.close())
+}
