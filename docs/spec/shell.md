@@ -748,12 +748,12 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   - **Items.** Each item is 208 px wide at every window width: a round Play button, the
     piece's title (its name in the interface language when the library has one, else as
     stored; at most two lines, then an ellipsis) and its composer in smaller muted text on
-    one line with an ellipsis. The composer is its short name (`composerShortName`): the
-    surname with any particle dropped ("Ludwig van Beethoven" → "Beethoven", "Johann
-    Strauss II" → "Strauss II"); a name with a title ("Queen …"), a one-word name, or a
-    surname that two composers of the library with other initials share ("Johann Sebastian Bach" beside "Carl Philipp Emanuel Bach") keeps the stored name. The item's native
-    tooltip and accessible name are the full title and full composer ("Für Elise, WoO 59 —
-    Ludwig van Beethoven").
+    one line with an ellipsis. The composer is the registry's short name in the interface
+    language (music-library.md, Composer names: `composerName(author, names, { short: true })`,
+    "Beethoven", "J. S. Bach"), reloaded when the language changes; an author the registry
+    does not know shows as stored. The item's native
+    tooltip and accessible name are the full title and the composer's full localized name
+    ("Für Elise, WoO 59 — Ludwig van Beethoven").
   - **Play** plays the piece in place with the Music library's preview player
     (music-library.md, Library view › Preview), whose code loads on the first Play only.
     One piece plays at a time: another item's Play switches to it. While loading the button
@@ -769,8 +769,7 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
     usable at 390 px without horizontal page scroll.
   - Acceptance (`apps/web/tests/home-music.test.ts`): `the Home music draw is weighted by
 popularity with Für Elise the likeliest first pick`, `the Home music draw repeats with the
-same seed and never repeats a piece`, `composer short names drop given names and keep
-ambiguous or titled names`. Component (`apps/web/tests/components/home-music.test.ts`):
+same seed and never repeats a piece`. Component (`apps/web/tests/components/home-music.test.ts`):
     `the Home music strip shows localized titles, short composers and full tooltips`,
     `long Home music titles and composers are clamped and keep the full text in the tooltip`,
     `Home music Play toggles to Stop, plays one piece at a time and stops when Home is left`,

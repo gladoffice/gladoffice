@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Home's Music strip (docs/spec/shell.md, Home › Music): which classical pieces it shows and
-// how it names them. Pure: the catalogue, the names and the random source come in.
+// in what order. Pure: the catalogue and the random source come in.
 import type { LibraryCatalog, LibraryPiece } from '@gladoffice/music-library'
 
 /** how many pieces the strip shows */
@@ -37,63 +37,24 @@ export function pickHomeMusic<T extends { popularity?: number }>(
     .map(({ piece }) => piece)
 }
 
-const TITLES = new Set(['Queen', 'King', 'Sir', 'Saint', 'St.', 'Pope', 'Prince', 'Princess'])
-const SUFFIX = /^(?:I{1,3}|IV|V|Jr\.?|Sr\.?)$/
-
-/** a stored name's surname (with a generational suffix) and given-name initials */
-function nameParts(name: string): { short: string; initials: string } | undefined {
-  const words = name.trim().split(/\s+/)
-  if (words.length < 2 || TITLES.has(words[0]!)) return undefined
-  const suffix = SUFFIX.test(words.at(-1)!) ? words.pop() : undefined
-  if (words.length < 2) return undefined
-  const surname = words.pop()!
-  // particles ("van", "von", "de") are lower case and dropped
-  const given = words.filter((word) => word[0] !== word[0]!.toLowerCase())
-  return {
-    short: suffix ? `${surname} ${suffix}` : surname,
-    initials: given.map((word) => word[0]).join(''),
-  }
-}
-
-/**
- * A composer's short name: the surname as commonly used ("Ludwig van Beethoven" →
- * "Beethoven", "Johann Strauss II" → "Strauss II"). A one-word or titled name, or a surname
- * another composer in `all` with other initials shares, keeps the stored name.
- */
-export function composerShortName(name: string, all: readonly string[]): string {
-  const parts = nameParts(name)
-  if (!parts) return name
-  const clash = all.some((other) => {
-    const them = nameParts(other)
-    return them?.short === parts.short && them.initials !== parts.initials
-  })
-  return clash ? name : parts.short
-}
-
 export interface HomeMusicItem {
   id: string
-  /** in the interface language when the library has it, else as stored */
+  /** the stored (English) name; the shown one comes from the names file */
   name: string
-  composer: string
-  composerFull: string
+  /** the catalogue author, a composer's canonical name */
+  author: string
 }
 
-/** The strip's pieces: classical ones, drawn by popularity, named for the reader. */
+/** The strip's pieces: classical ones, drawn by popularity. */
 export function homeMusicItems(
   catalog: Pick<LibraryCatalog, 'authors' | 'pieces'>,
-  names: Record<string, [string, string]> | null,
   random: () => number = Math.random,
   count = HOME_MUSIC_COUNT,
 ): HomeMusicItem[] {
   const classical = catalog.pieces.filter((piece) => piece.collection === 'classical')
-  const composers = [...new Set(classical.map((piece) => catalog.authors[piece.author] ?? ''))]
-  return pickHomeMusic(classical, count, random).map((piece: LibraryPiece) => {
-    const composerFull = catalog.authors[piece.author] ?? ''
-    return {
-      id: piece.id,
-      name: names?.[piece.id]?.[0] || piece.name,
-      composer: composerShortName(composerFull, composers),
-      composerFull,
-    }
-  })
+  return pickHomeMusic(classical, count, random).map((piece: LibraryPiece) => ({
+    id: piece.id,
+    name: piece.name,
+    author: catalog.authors[piece.author] ?? '',
+  }))
 }

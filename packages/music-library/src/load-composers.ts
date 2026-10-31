@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Loads the composers' names (docs/spec/music-library.md, Composer names): the registry and
- * each language's names are chunks of their own, fetched on first use.
+ * each language's names are chunks of their own, fetched on first use. Home's Music strip
+ * imports this file alone (`@gladoffice/music-library/composers`).
  */
 import {
   composerNames,
@@ -27,3 +28,5 @@ export async function loadComposerNames(lang: string): Promise<ComposerNames> {
   const translations = load ? await load().catch(() => null) : null
   return composerNames(registry, translations)
 }
+
+export { composerName, type ComposerNames } from './composers'

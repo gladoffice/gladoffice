@@ -7,6 +7,11 @@
   import { onDestroy } from 'svelte'
   import type { LibraryCatalog } from '@gladoffice/music-library'
   import type { PreviewControl } from '@gladoffice/music-library/preview'
+  import {
+    composerName,
+    loadComposerNames,
+    type ComposerNames,
+  } from '@gladoffice/music-library/composers'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { homeMusicItems, type HomeMusicItem } from '../home-music'
   import { musicPieceRoute } from '../new-links'
@@ -41,7 +46,7 @@
   void library
     .then((files) => files.catalog())
     .then((loaded) => {
-      items = homeMusicItems(loaded, null, random)
+      items = homeMusicItems(loaded, random)
       catalog = loaded
     })
     .catch(() => undefined)
@@ -62,9 +67,23 @@
         namesLang = lang
       })
   })
-  const ready = $derived(!!items.length && namesLang !== undefined)
+  // the composers' names in the interface language (music-library.md, Composer names)
+  let composers = $state.raw<ComposerNames | null>(null)
+  let composersLang = $state<string>()
+  $effect(() => {
+    const lang = currentLang()
+    void loadComposerNames(lang)
+      .catch(() => null)
+      .then((loaded) => {
+        if (currentLang() !== lang) return
+        composers = loaded
+        composersLang = lang
+      })
+  })
+  const ready = $derived(!!items.length && namesLang !== undefined && composersLang !== undefined)
   const nameOf = (item: HomeMusicItem) => names?.[item.id]?.[0] || item.name
-  const fullText = (item: HomeMusicItem) => `${nameOf(item)} — ${item.composerFull}`
+  const fullText = (item: HomeMusicItem) =>
+    `${nameOf(item)} — ${composerName(item.author, composers)}`
 
   let player = $state.raw<PreviewControl>()
   let loading: Promise<PreviewControl> | undefined
@@ -223,7 +242,7 @@
               aria-label={fullText(item)}
               onclick={(event) => open(event, item.id)}
               ><span class="home-music-title">{name}</span><span class="home-music-composer"
-                >{item.composer}</span
+                >{composerName(item.author, composers, { short: true })}</span
               ></a
             >
           </li>

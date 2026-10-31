@@ -7,6 +7,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import type { LibraryCatalog, LibraryPiece } from '@gladoffice/music-library'
 import { workspace } from './fake-shell.svelte'
 import { FakePlayer } from './fake-player.svelte'
+import { composerName, loadComposerNames } from '@gladoffice/music-library/composers'
 
 vi.mock('../../src/lib/workspace.svelte', async () => {
   const { workspace } = await import('./fake-shell.svelte')
@@ -69,7 +70,11 @@ it('the Home music strip shows localized titles, short composers and full toolti
   const piece = catalog.pieces.find((entry) => entry.id === id)!
   const composer = catalog.authors[piece.author]!
   expect(first.querySelector('.home-music-title')!.textContent).toBe(piece.name)
-  expect(first.querySelector('.home-music-composer')!.textContent).toBe(composer.split(' ').at(-1))
+  const english = await loadComposerNames('en')
+  expect(first.querySelector('.home-music-composer')!.textContent).toBe(
+    composerName(composer, english, { short: true }),
+  )
+  expect(english.get(composer)).toBeDefined()
   const link = first.querySelector('a')!
   expect(link.title).toBe(`${piece.name} — ${composer}`)
   expect(link.getAttribute('aria-label')).toBe(`${piece.name} — ${composer}`)
@@ -82,6 +87,17 @@ it('the Home music strip shows localized titles, short composers and full toolti
     ),
   )
   expect(within(target).getByRole('heading', { name: '音乐' })).toBeTruthy()
+  // composers in the interface language too: short on the item, full in the tooltip
+  const chinese = await loadComposerNames('zh')
+  await vi.waitFor(() =>
+    expect(items(target)[0]!.querySelector('.home-music-composer')!.textContent).toBe(
+      composerName(composer, chinese, { short: true }),
+    ),
+  )
+  expect(composerName(composer, chinese)).not.toBe(composer)
+  expect(items(target)[0]!.querySelector('a')!.title).toBe(
+    `${zhNames.pieces[id]![0]} — ${composerName(composer, chinese)}`,
+  )
   // the same draw, only renamed
   expect(items(target).map((item) => item.querySelector('a')!.getAttribute('href'))).toEqual(ids)
   expect(files.catalog).toHaveBeenCalledTimes(1)
@@ -106,7 +122,10 @@ it('long Home music titles and composers are clamped and keep the full text in t
   const title = item.querySelector<HTMLElement>('.home-music-title')!
   const composer = item.querySelector<HTMLElement>('.home-music-composer')!
   expect(title.textContent).toBe(long.name)
-  expect(composer.textContent).toBe('Langername-Unterberger')
+  // an author the composer registry does not know is shown as stored
+  expect(composer.textContent).toBe(
+    'Johann Georg Christoph Friedrich Maximilian von Langername-Unterberger',
+  )
   const css = await readFile('src/components/HomeMusic.svelte', 'utf8')
   const rule = (selector: string) => new RegExp(`\\${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? ''
   expect(rule('.home-music-title')).toMatch(/-webkit-line-clamp: 2/)

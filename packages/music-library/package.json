@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./view": "./src/view.ts",
     "./files": "./src/files.ts",
-    "./preview": "./src/preview.svelte.ts"
+    "./preview": "./src/preview.svelte.ts",
+    "./composers": "./src/load-composers.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
