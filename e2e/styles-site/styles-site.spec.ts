@@ -158,6 +158,27 @@ test('pages fit a 320 px wide screen', async ({ page }) => {
   }
 })
 
+test('long words never widen a page, in any language, from 390 to 1440 px', async ({ page }) => {
+  await guard(page)
+  // gaussian-splat's narrow facts column (the screen composition) and prof-law's long
+  // German labels overflowed once
+  const paths = ['/styles/gaussian-splat', '/styles/prof-law', '/styles/bauhaus']
+  for (const lang of ['', 'de/', 'fr/', 'es/', 'it/', 'pt/', 'ja/']) {
+    for (const path of paths) {
+      const url = path.replace('/styles/', `/styles/${lang}`)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(url)
+      for (const width of [390, 768, 900, 1024, 1200, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        )
+        expect(overflow, `${url} at ${width} px`).toBeLessThanOrEqual(0)
+      }
+    }
+  }
+})
+
 /** a style page with a live website preview, and its frame's document */
 async function livePreview(page: Page, path = '/styles/vaporwave') {
   await page.goto(path)
