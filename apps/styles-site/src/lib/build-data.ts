@@ -11,6 +11,7 @@ import { promptData } from '../../../../packages/stylepick/tools/prompts/data'
 import { TEMPLATE_CATEGORIES } from '../../../../packages/templates/src/categories'
 import { toTraditional } from '../../../../tools/zh-tw.mjs'
 import { STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from './paths.mjs'
+import { previewLangs } from './preview.mjs'
 import { pickHeroes } from './select.mjs'
 import { SITE_LANGS, type Design, type SiteData, type SiteLang, type Style } from './types'
 import { isLoud, variantOf } from './variant'
@@ -129,6 +130,8 @@ export async function buildSiteData(): Promise<SiteData> {
     width: number
     height: number
     i18n?: Record<string, { name?: string }>
+    lang?: string
+    tr?: string[]
   }[]
   const translated = (name: string | undefined) =>
     name && !name.startsWith('EN: ') ? name : undefined
@@ -229,6 +232,7 @@ export async function buildSiteData(): Promise<SiteData> {
       if (!list) byStyle.set(s, (list = []))
       list.push(t.id)
     }
+  const catalogById = new Map(catalog.map((t) => [t.id, t]))
   const vocabulary = readStyles()
   const heroes = pickHeroes(
     vocabulary.map((s) => s.id),
@@ -266,7 +270,11 @@ export async function buildSiteData(): Promise<SiteData> {
       const category = r?.category ?? 'art-movements/unknown'
       const family = category.split('/')[0]!
       const temperament = r?.temperament ?? {}
-      const hero = heroes.get(v.id)
+      const picked = heroes.get(v.id)
+      const hero =
+        picked?.kind === 'site'
+          ? { ...picked, langs: previewLangs(catalogById.get(picked.id)!) }
+          : picked
       return {
         id: v.id,
         family,

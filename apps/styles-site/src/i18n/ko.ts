@@ -41,6 +41,7 @@ export default {
   previewExitFullScreen: '전체 화면 종료',
   previewToDark: '미리 보기를 다크 색상으로 표시',
   previewToLight: '미리 보기를 라이트 색상으로 표시',
+  previewLanguage: '미리 보기 언어',
   lightboxPrevious: '이전 이미지',
   lightboxNext: '다음 이미지',
   lightboxClose: '닫기',

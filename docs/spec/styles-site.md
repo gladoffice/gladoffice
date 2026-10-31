@@ -30,6 +30,16 @@ beside the app (architecture.md, Build and hosting), built from the repository's
 same-site`, `Cache-Control: no-cache`): about 11,000 pages and 1,000 previews leave no
     room under the 20,000-file limit of one Pages project for 10,000 thumbnails. When the
     thumbnail site fills, `thumb1` takes the next ones, as the template sites do.
+  - `GLADOFFICE_STYLES_PREVIEWS_URL`: where the live previews are served (owner decision,
+    2026-10-31). Unset (local and test builds), they are in the site's own `preview/` folder,
+    so the site works from one server. A deploy sets it to `https://preview0.gladoffice.com/`
+    and publishes `dist-styles-preview/` there: about 7,800 previews (every website hero in
+    each of its languages, Live preview) would not fit beside the pages. Its `_headers` gives
+    every file the preview's own Content-Security-Policy, whose `frame-ancestors` names the
+    style site (`GLADOFFICE_STYLES_URL`'s origin), and the style site's `frame-src` names the
+    preview site. The previews are documents shown in a frame, never fetched, so they need no
+    CORS headers. The build counts the files of each site (`dist-styles`, `dist-styles-thumb`,
+    `dist-styles-preview`) and warns above 20,000.
 - **URLs.** English at the root, every other language under its code: `/` and
   `/<style-id>` (`index.html`, `<style-id>.html`), `/zh/`, `/zh/<style-id>`, `/zh-TW/…`.
   Cloudflare Pages serves `<id>.html` at `/<id>`; elsewhere add the extension
@@ -120,7 +130,8 @@ Light depth (soft short shadows, tape) only where the style's shapes have shadow
 
 At the top of every style page, a website made in the style plays live: one website
 template that lists the style, exported by the app's own web exporter (both colour schemes,
-stylepick.md 5.10) into `preview/<template-id>.html`, shown in a scrolling, sandboxed iframe
+stylepick.md 5.10) into `<previews>/<lang>/<template-id>.html` (`<previews>` is the preview
+site, or `/preview/` locally), shown in a scrolling, sandboxed iframe
 (`sandbox="allow-scripts"`, lazy). Its pictures load from the picture sites and its fonts
 from the font site; the export's own copies are not kept. The template is the website that
 lists the style earliest in its `styles` (then the most specific, then by id), one not
@@ -129,6 +140,18 @@ already shown by another style when there is one (`pickHeroes`,
 render of its first poster, flyer, deck… template instead, and its showcase pictures. (`gig-poster`
 was poster-only until the owner lifted that rule on 2026-10-28; it shows a website like any style.) The build reads the catalogue, so
 a new website template is picked up by the next build with no code change.
+
+**Languages of the preview** (owner decision, 2026-10-31). The website is exported once per
+language the template has: its own text (the catalogue's `lang`), and every translation
+the catalogue lists among `en`, `fr`, `zh`, `zh-TW`, `es`, `ja`, `ko` (`templateLanguages`,
+template-semantics.md, Languages of a template; zh-TW generated from zh). A translation is
+applied exactly as the app applies it when it opens the template in that interface
+language (`readerTranslation` and `applyTranslation`, packages/templates/scripts: texts,
+fonts and sizes, zh-TW's own sizes included). The page shows its own language when the
+template has it, else English, else the template's own text (`defaultPreviewLang`,
+`apps/styles-site/src/lib/preview.mjs`); a German, Portuguese or Italian page thus shows the
+English translation unless the template is written in that language. The iframe's `src` is
+that default, so a page read without JavaScript shows it.
 
 **The preview bar.** Above the frame a bar names the template and holds, from left to right
 after the name, a full-screen button, a colour-scheme button and "Use this template". The
@@ -145,6 +168,14 @@ script, so a page read without JavaScript shows only the name and the link.
   sent by its parent. The renders in `.cache/` stay as exported, so `build.mjs --no-render`
   is enough to change it. The button shows the scheme the preview is in (a sun or a moon),
   says what a press does and carries `aria-pressed` (pressed: dark).
+- _Language._ A native `<select>` after the name lists the languages the preview exists
+  in, each named in its own language and script (`lang` on each option), the shown one
+  selected. Choosing one loads that language's copy into the frame; the frame keeps the
+  scheme the bar shows (the page sends it again when the frame loads). It is hidden
+  without JavaScript and when the template has one language only. On a narrow bar the name
+  truncates first, then the selector. "Use this template" follows the choice: a
+  translation opens the app in that language (`lang=<choice>`, so the app applies the same
+  translation); the template's own text keeps the page-language link.
 - _Full screen._ The button puts the whole frame, bar and preview, into full screen (the
   Fullscreen API on the frame); the preview fills the screen under the bar. In full screen
   the button reads "Exit full screen", and leaving by Esc updates it too. Where the browser
@@ -169,9 +200,18 @@ redoing a render only when its template file changed:
 
 - `thumbs/<id>.webp`: every template's first screen, fitted in 360 × 450 px, WebP at 0.72;
 - `heroes/<id>.webp`: the fallback heroes, fitted in 960 × 1200 px;
-- `previews/<id>/index.html`: the web export of each style's website, one file with its
-  style sheets inlined and placeholder origins the build replaces with the picture and
-  font sites.
+- `previews/<id>/<lang>/index.html`: the web export of each style's website in each of its
+  languages, one file with its style sheets inlined and placeholder origins the build
+  replaces with the picture and font sites. A preview is redone when its template file or,
+  for a translation, the translation the app would apply changed (the job key
+  `preview:<id>:<lang>` holds a hash of both; a changed French file redoes only the French
+  preview, a changed zh file the zh and zh-TW ones). The original's hash is the template's
+  alone, as before, so a cache from before 2026-10-31 (`previews/<id>/index.html`, key
+  `preview:<id>`) moves to the original's folder without a render (`migratePreviewCache`).
+
+The full run in this layout waits for the owner (2026-10-31): 1,076 website heroes in
+7,754 languages (the 1,076 originals already rendered, 6,678 translations to do), about
+206 KB each, 1.6 GB in `dist-styles-preview/`.
 
 Sizes of the first full build (2026-10-28): `dist-styles/` 575 MB in 15,921 files with the
 3,621 thumbnails rendered so far (11,060 pages, 1,013 previews of 208.7 MB, about 206 KB each
@@ -207,6 +247,13 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `search finds a style by any of its names, folded`
 - `every language has every English key with the same placeholders`
 - `the copied preview hides its own scheme toggle and takes the scheme from its parent`
+- `the preview's languages are its own and its listed translations, original first`
+- `the page shows its own language, else English, else the original`
+- `a preview in a language is the template as the app opens it in that language`
+- `a changed translation redoes only the previews that use it`
+- `an old preview cache moves to the original's language folder`
+- `the previews go to their own site when it is set, else under preview/`
+- `the preview site's policy lets only the style site frame it`
 
 Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
 port 4263):
@@ -219,3 +266,6 @@ port 4263):
 - `the preview bar switches the preview's colour scheme`
 - `the preview goes full screen with its bar and back`
 - `a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work`
+- `the preview language selector swaps the preview and keeps its scheme`
+
+Build, also: `every preview language is copied with the preview bar`.

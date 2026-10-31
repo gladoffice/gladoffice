@@ -41,6 +41,7 @@ export default {
   previewExitFullScreen: '全画面表示を終了',
   previewToDark: 'プレビューをダーク配色で表示',
   previewToLight: 'プレビューをライト配色で表示',
+  previewLanguage: 'プレビューの言語',
   lightboxPrevious: '前の画像',
   lightboxNext: '次の画像',
   lightboxClose: '閉じる',

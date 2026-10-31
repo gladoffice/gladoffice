@@ -5,8 +5,10 @@
  *   1. renders what is missing or stale (scripts/render.mjs; `--no-render` skips it),
  *   2. gathers the site data (scripts/data.ts, under Bun),
  *   3. `astro build` into dist-styles/,
- *   4. adds the live previews (with the preview bar's scheme listener), the fallback heroes and the template thumbnails (into
- *      dist-styles-thumb/ when GLADOFFICE_STYLES_THUMBS_URL is set), and the _headers file.
+ *   4. adds the live previews in each of their languages (with the preview bar's scheme
+ *      listener; into dist-styles-preview/ when GLADOFFICE_STYLES_PREVIEWS_URL is set), the
+ *      fallback heroes and the template thumbnails (into dist-styles-thumb/ when
+ *      GLADOFFICE_STYLES_THUMBS_URL is set), and the _headers files.
  * `--local-assets` (local review and tests only, never a deploy): the pictures and fonts come
  * from the repository through links in dist-styles/_img and _font, on the site's own origin.
  */
@@ -24,9 +26,18 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { join, relative } from 'node:path'
-import { CACHE, REPO, SITE_ROOT } from '../src/lib/paths.mjs'
-import { withPreviewBar } from '../src/lib/preview.mjs'
+import { dirname, join, relative } from 'node:path'
+import { CACHE, REPO, SITE_ROOT, readCatalog } from '../src/lib/paths.mjs'
+import {
+  PREVIEW_SITE_DIR,
+  migratePreviewCache,
+  previewCacheFile,
+  previewCsp,
+  previewLangs,
+  previewOutFile,
+  previewSiteHeaders,
+  withPreviewBar,
+} from '../src/lib/preview.mjs'
 
 const args = process.argv.slice(2)
 if (args.includes('--local-assets')) {
@@ -35,6 +46,7 @@ if (args.includes('--local-assets')) {
 }
 const OUT = join(REPO, 'dist-styles')
 const THUMB_OUT = join(REPO, 'dist-styles-thumb')
+const PREVIEW_OUT = join(REPO, PREVIEW_SITE_DIR)
 const env = (name, fallback) => process.env[name]?.trim() || fallback
 const slash = (url) => (url.endsWith('/') ? url : `${url}/`)
 const PICTURE_SITES = env(
@@ -45,6 +57,8 @@ const PICTURE_SITES = env(
   .map((s) => slash(s.trim()))
 const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
 const THUMBS_SITE = process.env.GLADOFFICE_STYLES_THUMBS_URL?.trim()
+const PREVIEWS_SITE = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
+const STYLES_URL = slash(env('GLADOFFICE_STYLES_URL', 'https://styles.gladoffice.com/'))
 /** placeholders the render script leaves in the previews (scripts/render.mjs) */
 const PICTURE_TOKEN = 'https://gladoffice-picture.invalid/'
 const FONT_TOKEN = 'https://gladoffice-font.invalid/'
@@ -56,6 +70,15 @@ const run = (command, argv, options = {}) => {
 const childEnv = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' }
 
 if (!args.includes('--no-render')) run(process.execPath, [join(SITE_ROOT, 'scripts', 'render.mjs')])
+{
+  // a cache from before per-language previews (render.mjs does the same on a render)
+  const manifestPath = join(CACHE, 'renders.json')
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
+  const metaById = new Map(readCatalog().map((t) => [t.id, t]))
+  const own = (id) => (metaById.has(id) ? previewLangs(metaById.get(id))[0] : undefined)
+  if (migratePreviewCache(CACHE, manifest, own))
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+}
 run('bun', [join(SITE_ROOT, 'scripts', 'data.ts')], { cwd: SITE_ROOT })
 rmSync(OUT, { recursive: true, force: true })
 run('npx', ['astro', 'build', '--silent'], { cwd: SITE_ROOT, env: childEnv })
@@ -69,28 +92,36 @@ const pictureUrl = (name) => {
   return `${PICTURE_SITES[match ? Number(match[1]) : 0] ?? PICTURE_SITES[0]}${name}`
 }
 
-// live previews: one file per website, pictures and fonts from their sites
+// live previews: one file per website and language, pictures and fonts from their sites
 let previews = 0
 let previewBytes = 0
 const missing = []
-mkdirSync(join(OUT, 'preview'), { recursive: true })
+rmSync(PREVIEW_OUT, { recursive: true, force: true })
 mkdirSync(join(OUT, 'hero'), { recursive: true })
-for (const id of new Set(styles.filter((s) => s.hero?.kind === 'site').map((s) => s.hero.id))) {
-  const source = join(CACHE, 'previews', id, 'index.html')
-  if (!existsSync(source)) {
-    missing.push(`preview ${id}`)
-    continue
+const siteHeroes = new Map(
+  styles.filter((s) => s.hero?.kind === 'site').map((s) => [s.hero.id, s.hero.langs ?? []]),
+)
+for (const [id, langs] of siteHeroes)
+  for (const lang of langs) {
+    const source = previewCacheFile(CACHE, id, lang)
+    if (!existsSync(source)) {
+      missing.push(`preview ${id} ${lang}`)
+      continue
+    }
+    const html = withPreviewBar(readFileSync(source, 'utf8'))
+      .replace(/https:\/\/gladoffice-picture\.invalid\/([^"'\s)&]+)/g, (_, name) =>
+        pictureUrl(name),
+      )
+      .replaceAll(FONT_TOKEN, FONTS_URL)
+      // the frame is sandboxed (an opaque origin): pictures load with CORS, as the app's do
+      .replace(/<img (?![^>]*crossorigin)/g, '<img crossorigin="anonymous" ')
+    if (html.includes(PICTURE_TOKEN)) throw new Error(`preview ${id} still names the placeholder`)
+    const out = previewOutFile(REPO, PREVIEWS_SITE, lang, id)
+    mkdirSync(dirname(out), { recursive: true })
+    writeFileSync(out, html)
+    previews++
+    previewBytes += Buffer.byteLength(html)
   }
-  const html = withPreviewBar(readFileSync(source, 'utf8'))
-    .replace(/https:\/\/gladoffice-picture\.invalid\/([^"'\s)&]+)/g, (_, name) => pictureUrl(name))
-    .replaceAll(FONT_TOKEN, FONTS_URL)
-    // the frame is sandboxed (an opaque origin): pictures load with CORS, as the app's do
-    .replace(/<img (?![^>]*crossorigin)/g, '<img crossorigin="anonymous" ')
-  if (html.includes(PICTURE_TOKEN)) throw new Error(`preview ${id} still names the placeholder`)
-  writeFileSync(join(OUT, 'preview', `${id}.html`), html)
-  previews++
-  previewBytes += Buffer.byteLength(html)
-}
 // fallback heroes
 let heroBytes = 0
 for (const id of new Set(styles.filter((s) => s.hero?.kind === 'render').map((s) => s.hero.id))) {
@@ -160,6 +191,7 @@ const origins = (urls) => [
 const pictureOrigins = origins(PICTURE_SITES).filter((o) => o !== 'https://styles.invalid')
 const fontOrigin = origins([FONTS_URL]).filter((o) => o !== 'https://styles.invalid')
 const thumbOrigin = THUMBS_SITE ? origins([THUMBS_SITE]) : []
+const previewOrigin = PREVIEWS_SITE ? origins([PREVIEWS_SITE]) : []
 const csp = [
   "default-src 'self'",
   `script-src 'self' ${[...hashes].sort().join(' ')}`,
@@ -167,21 +199,24 @@ const csp = [
   `img-src 'self' data: ${[...pictureOrigins, ...thumbOrigin].join(' ')}`,
   `font-src 'self' ${fontOrigin.join(' ')}`,
   "connect-src 'self'",
-  "frame-src 'self'",
+  `frame-src 'self'${previewOrigin.map((o) => ` ${o}`).join('')}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
 ].join('; ')
-const previewCsp = [
-  "default-src 'none'",
-  "script-src 'unsafe-inline'",
-  "style-src 'unsafe-inline'",
-  `img-src 'self' data: blob: ${pictureOrigins.join(' ')}`,
-  `media-src 'self' data: blob: ${pictureOrigins.join(' ')}`,
-  `font-src 'self' data: ${fontOrigin.join(' ')}`,
-  "frame-ancestors 'self'",
-].join('; ')
+const localPreviewCsp = previewCsp({ pictureOrigins, fontOrigins: fontOrigin, ancestors: [] })
+if (PREVIEWS_SITE)
+  writeFileSync(
+    join(PREVIEW_OUT, '_headers'),
+    previewSiteHeaders(
+      previewCsp({
+        pictureOrigins,
+        fontOrigins: fontOrigin,
+        ancestors: origins([STYLES_URL]),
+      }),
+    ),
+  )
 writeFileSync(
   join(OUT, '_headers'),
   [
@@ -193,7 +228,7 @@ writeFileSync(
     '  Cache-Control: public, max-age=31536000, immutable',
     '/preview/*',
     '  ! Content-Security-Policy',
-    `  Content-Security-Policy: ${previewCsp}`,
+    `  Content-Security-Policy: ${localPreviewCsp}`,
     // the local picture and font folders answer CORS as the picture and font sites do
     ...(args.includes('--local-assets')
       ? [
@@ -207,15 +242,36 @@ writeFileSync(
   ].join('\n'),
 )
 
-const files = htmlFiles.length + 1 + (THUMBS_SITE ? 0 : 0)
+// every site within Cloudflare Pages' 20,000 files of a project
+const count = (dir) => {
+  if (!existsSync(dir)) return 0
+  let n = 0
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name)
+    if (lstatSync(path).isSymbolicLink()) continue
+    n += lstatSync(path).isDirectory() ? count(path) : 1
+  }
+  return n
+}
 const mb = (n) => `${(n / 1048576).toFixed(1)} MB`
+const sites = [
+  [OUT, 'set GLADOFFICE_STYLES_THUMBS_URL and GLADOFFICE_STYLES_PREVIEWS_URL'],
+  [THUMB_OUT, 'start thumb1'],
+  [PREVIEW_OUT, 'start preview1'],
+]
+const counts = sites.map(([dir]) => count(dir))
 console.log(
-  `dist-styles: ${files} files; ${previews} previews (${mb(previewBytes)}), heroes ${mb(heroBytes)}; ` +
-    `${thumbs} thumbnails (${mb(thumbBytes)}) in ${relative(REPO, thumbDir)}`,
+  `${relative(REPO, OUT)}: ${counts[0]} files; ${previews} previews (${mb(previewBytes)}) in ` +
+    `${PREVIEWS_SITE ? relative(REPO, PREVIEW_OUT) : `${relative(REPO, OUT)}/preview`}, ` +
+    `heroes ${mb(heroBytes)}; ${thumbs} thumbnails (${mb(thumbBytes)}) in ${relative(REPO, thumbDir)}` +
+    (THUMBS_SITE ? `; ${relative(REPO, THUMB_OUT)}: ${counts[1]} files` : '') +
+    (PREVIEWS_SITE ? `; ${relative(REPO, PREVIEW_OUT)}: ${counts[2]} files` : ''),
 )
 if (missing.length)
   console.warn(`${missing.length} renders missing, e.g. ${missing.slice(0, 3).join(', ')}`)
-if (files > 20000)
-  console.warn(
-    `dist-styles has ${files} files, over Cloudflare Pages' 20,000: set GLADOFFICE_STYLES_THUMBS_URL`,
-  )
+sites.forEach(([dir, fix], i) => {
+  if (counts[i] > 20000)
+    console.warn(
+      `${relative(REPO, dir)} has ${counts[i]} files, over Cloudflare Pages' 20,000: ${fix}`,
+    )
+})

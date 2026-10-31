@@ -10,6 +10,8 @@ export interface Hero {
   /** `site`: a website template shown live; `render`: a larger render of another template */
   kind: 'site' | 'render'
   id: string
+  /** a site's preview languages, its own first (`previewLangs`, lib/preview.mjs) */
+  langs?: string[]
 }
 
 export interface Design {

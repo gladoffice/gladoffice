@@ -10,7 +10,7 @@ build command on Cloudflare: build locally or in CI, where Chromium can render).
 `woodcut.html` at `/woodcut` and `zh/index.html` at `/zh/`, and answers a missing path with the
 nearest `404.html` (`zh/404.html` under `/zh/`). The shipped `_headers` sets the
 Content-Security-Policy (our own picture, font and thumbnail sites, the inline scripts by hash)
-and lets `/preview/*`, the live website previews, carry their own policy (`! Content-Security-Policy`
+and lets `/preview/*`, the live website previews of a local build, carry their own policy (`! Content-Security-Policy`
 detaches the site-wide one). Elsewhere add the `.html` extension yourself (nginx:
 `try_files $uri $uri.html $uri/ =404;`, `error_page 404 /404.html;`) and apply the same headers.
 
@@ -20,10 +20,18 @@ thumbnails under Pages' 20,000 files per project. A deploy build sets
 (with its own `_headers`: CORS, `Cross-Origin-Resource-Policy: same-site`, `no-cache`) as a second
 project. Without the variable the thumbnails are in `dist-styles/thumb/`, for local use.
 
+**Previews.** Each style's live website preview comes in every language its template has (about
+7,800 files), too many beside the pages: a deploy build sets
+`GLADOFFICE_STYLES_PREVIEWS_URL=https://preview0.gladoffice.com/` and publishes `dist-styles-preview/`
+(`<lang>/<template-id>.html`, with its own `_headers`: the previews' Content-Security-Policy, framed
+only by the style site) as a third project; the style site's CSP then frames it. Without the variable
+the previews are in `dist-styles/preview/<lang>/`, for local use.
+
 **Variables** (build time, production defaults): `GLADOFFICE_STYLES_URL`
 (`https://styles.gladoffice.com/`), `GLADOFFICE_SITE_URL` (`https://gladoffice.com/`, the app the
 template links open), `GLADOFFICE_IMAGES_URL` (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`),
-`GLADOFFICE_FONTS_URL` (`https://font0.gladoffice.com/`), `GLADOFFICE_STYLES_THUMBS_URL`.
+`GLADOFFICE_FONTS_URL` (`https://font0.gladoffice.com/`), `GLADOFFICE_STYLES_THUMBS_URL`,
+`GLADOFFICE_STYLES_PREVIEWS_URL`.
 Deploy the picture and font sites first: the pages name their files.
 
 **Renders.** The build first renders what is new or changed (`scripts/render.mjs`: the template

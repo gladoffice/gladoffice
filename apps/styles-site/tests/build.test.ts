@@ -6,6 +6,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
+import { previewCacheFile, previewOutFile } from '../src/lib/preview.mjs'
 import { SITE_LANGS, type SiteData } from '../src/lib/types'
 
 const OUT = join(REPO, 'dist-styles')
@@ -141,6 +142,28 @@ describe.skipIf(!full)('the built style site', () => {
     expect(css).toMatch(
       /@font-face\{font-family:"[^"]+";[^}]*src:url\("https:\/\/font0\.gladoffice\.com\//,
     )
+  })
+
+  it('every preview language is copied with the preview bar', () => {
+    const site = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
+    let checked = 0
+    for (const s of data!.styles) {
+      if (s.hero?.kind !== 'site') continue
+      for (const lang of s.hero.langs ?? []) {
+        if (!existsSync(previewCacheFile(CACHE, s.hero.id, lang))) continue
+        const file = previewOutFile(REPO, site, lang, s.hero.id)
+        expect(existsSync(file), `${s.hero.id} ${lang}`).toBe(true)
+        if (checked++ < 50)
+          expect(readFileSync(file, 'utf8')).toContain('<script data-preview-bar>')
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+    // the page's frame shows one of them, in the page's language when it has it
+    const style = data!.styles.find(
+      (s) => s.hero?.kind === 'site' && (s.hero.langs?.length ?? 0) > 1,
+    )!
+    const src = /<iframe[^>]*\ssrc="([^"]+)"/.exec(read(pageFile('ja', style.id)))![1]!
+    expect(src).toMatch(/\/(ja|en|[a-z]{2,3}(?:-[A-Z]{2})?)\/[^/]+\.html$/)
   })
 
   it('the CSP allows the inline scripts by hash', () => {

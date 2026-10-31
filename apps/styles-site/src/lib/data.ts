@@ -5,7 +5,15 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { SITE_LANGS, type SiteData, type SiteLang, type Style, type TemplateCard } from './types'
+import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
+import {
+  SITE_LANGS,
+  type Hero,
+  type SiteData,
+  type SiteLang,
+  type Style,
+  type TemplateCard,
+} from './types'
 
 export { SITE_LANGS, type SiteLang, type Style }
 export type { Design } from './types'
@@ -28,6 +36,18 @@ export const LANG_NAMES: Record<SiteLang, string> = {
   it: 'Italiano',
 }
 
+/** a language's name in its own language and script: the site's own, else the platform's */
+export function langName(code: string): string {
+  const own = LANG_NAMES[code as SiteLang]
+  if (own) return own
+  try {
+    const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
+    return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+  } catch {
+    return code
+  }
+}
+
 const env = (name: string, fallback: string) => process.env[name]?.trim() || fallback
 const slash = (url: string) => (url.endsWith('/') ? url : `${url}/`)
 
@@ -40,6 +60,8 @@ const PICTURE_SITES = env(
   .split(',')
   .map((s) => slash(s.trim()))
 const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
+/** the preview site (Build and hosting), or none: the site's own `preview/` */
+const PREVIEWS_SITE = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
 /** the thumbnail site, or the site's own folder */
 const THUMBS_URL = slash(env('GLADOFFICE_STYLES_THUMBS_URL', '/thumb/'))
 
@@ -86,13 +108,20 @@ export const previewLink = (id: string, lang: SiteLang) =>
   `${APP_URL}?lang=${lang}#/templates/${encodeURIComponent(id)}`
 export const thumbUrl = (id: string) => `${THUMBS_URL}${id}.webp`
 
-/** whether the render script made this hero's preview or picture (a page never links a missing one) */
-export const heroReady = (hero: { kind: 'site' | 'render'; id: string }) =>
-  existsSync(
-    hero.kind === 'site'
-      ? join(process.cwd(), '.cache', 'previews', hero.id, 'index.html')
-      : join(process.cwd(), '.cache', 'heroes', `${hero.id}.webp`),
+/** the languages the render script made a site hero's preview in, its own first */
+export const previewLangsReady = (hero: Hero) =>
+  (hero.langs ?? []).filter((lang) =>
+    existsSync(previewCacheFile(join(process.cwd(), '.cache'), hero.id, lang)),
   )
+/** the address of a preview in one language (Live preview) */
+export const previewUrl = (id: string, lang: string) => previewSrc(PREVIEWS_SITE, lang, id)
+export { defaultPreviewLang }
+
+/** whether the render script made this hero's preview or picture (a page never links a missing one) */
+export const heroReady = (hero: Hero) =>
+  hero.kind === 'site'
+    ? previewLangsReady(hero).length > 0
+    : existsSync(join(process.cwd(), '.cache', 'heroes', `${hero.id}.webp`))
 
 const renderedThumbs = new Set(
   existsSync(join(process.cwd(), '.cache', 'thumbs'))

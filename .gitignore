@@ -88,3 +88,4 @@ packages/stylepick/review/
 /apps/styles-site/.astro/
 /dist-styles/
 /dist-styles-thumb/
+/dist-styles-preview/

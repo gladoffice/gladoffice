@@ -41,6 +41,7 @@ export default {
   previewExitFullScreen: 'Quitter le plein écran',
   previewToDark: 'Afficher l’aperçu avec ses couleurs sombres',
   previewToLight: 'Afficher l’aperçu avec ses couleurs claires',
+  previewLanguage: 'Langue de l’aperçu',
   lightboxPrevious: 'Image précédente',
   lightboxNext: 'Image suivante',
   lightboxClose: 'Fermer',
