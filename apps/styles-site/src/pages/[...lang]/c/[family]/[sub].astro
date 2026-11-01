@@ -1,0 +1,19 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A sub-category's page, `/c/<family>/<sub>` (docs/spec/styles-site.md, Sub-category page).
+import Home from '../../../../components/Home.astro'
+import { SITE_LANGS, subcategoriesIn, type SiteLang } from '../../../../lib/data'
+import type { Subcategory } from '../../../../lib/browse'
+
+export const getStaticPaths = () =>
+  SITE_LANGS.flatMap((lang) =>
+    subcategoriesIn(lang).map((sub) => ({
+      params: { lang: lang === 'en' ? undefined : lang, family: sub.family, sub: sub.id },
+      props: { lang, sub },
+    })),
+  )
+
+const { lang, sub } = Astro.props as { lang: SiteLang; sub: Subcategory }
+---
+
+<Home lang={lang} page={1} sub={sub} />

@@ -62,7 +62,10 @@ export default {
   promptKindSocial: '社交媒体帖子',
   promptKindCard: '卡片',
   filtersButton: '筛选',
-  subcategory: '子类别',
+  subcategoriesLabel: '子类别',
+  subcategoryDescription:
+    '{name}（{family}）的{count}种视觉风格，配有各自的配色、字体、示例图片及采用相应风格制作的GladOffice模板。',
+  breadcrumb: '面包屑导航',
   pages: '分页',
   previousPage: '上一页',
   nextPage: '下一页',

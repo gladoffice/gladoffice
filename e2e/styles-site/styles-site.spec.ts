@@ -411,13 +411,14 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   const painting = Number((await page.locator('.browse-count').textContent())!.match(/\d+/)![0])
   expect(painting).toBeLessThan(all)
   await expect(page.locator('.browse .family h2')).toHaveText(['Painting'])
-  // a sub-category, then an era
-  await page.locator('select[data-filter="sub"]').selectOption('east-asian-painting')
-  await expect(page).toHaveURL(/family=painting&sub=east-asian-painting$/)
+  // a sub-category opens its page, where another filter narrows it in place
+  await page.locator('.browse-side .subs .sub-tab', { hasText: 'East Asian painting' }).click()
+  await expect(page).toHaveURL(/\/styles\/c\/painting\/east-asian-painting$/)
+  await expect(page.locator('.browse')).toBeVisible()
   const sub = await cards(page).count()
   expect(sub).toBeLessThan(painting)
   await page.locator('select[data-filter="complexity"]').selectOption('1')
-  await expect(page).toHaveURL(/sub=east-asian-painting&complexity=1$/)
+  await expect(page).toHaveURL(/\/c\/painting\/east-asian-painting\?complexity=1$/)
   expect(await cards(page).count()).toBeLessThanOrEqual(sub)
   // a mood axis
   await page.goto('/styles/?family=painting')
@@ -597,7 +598,7 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
   ).toBe(true)
   await expect(page.locator('.top-family a.top-sub')).toHaveAttribute(
     'href',
-    /\?family=graphic-design&sub=[a-z-]+#f-graphic-design$/,
+    '/styles/zh/c/graphic-design/modernist-graphic',
   )
   // a use opens Home with that filter selected
   await page.locator('.facts a.fact[href="/styles/zh/?use=business"]').click()
@@ -609,6 +610,129 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
   await page.locator('.facts a.fact').first().click()
   await expect(page.locator('.browse')).toBeVisible()
   await expect(page).toHaveURL(/\/zh\/\?family=graphic-design$/)
+})
+
+test("the sidebar opens the chosen family's sub-categories and highlights the current one", async ({
+  page,
+}) => {
+  const foreign = await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await browser(page)
+  const side = page.locator('.browse-side')
+  // closed until a family is chosen
+  await expect(side.locator('.sub-tab')).toHaveCount(0)
+  await side.locator('.family-tab', { hasText: 'Painting' }).click()
+  await expect(page).toHaveURL(/\/\?family=painting$/)
+  const subs = side.locator('.subs .sub-tab')
+  await expect(subs).toHaveCount(5)
+  await expect(subs.first()).toContainText('East Asian painting')
+  // each with its count, which add up to the family's
+  const counts = (await subs.locator('span').allTextContents()).map(Number)
+  const family = Number(await side.locator('.family-tab[aria-current="true"] span').textContent())
+  expect(counts.reduce((a, b) => a + b, 0)).toBe(family)
+  // only the chosen family is open
+  await side.locator('.family-tab', { hasText: 'Drawing' }).click()
+  await expect(side.locator('.subs')).toHaveCount(1)
+  await expect(side.locator('.subs .sub-tab', { hasText: 'East Asian painting' })).toHaveCount(0)
+  // a sub-category: its page, the one item highlighted, its family open but not current
+  await page.goto('/styles/c/painting/east-asian-painting')
+  await expect(page.locator('body.browse-live')).toBeVisible()
+  const current = side.locator('[aria-current]:visible')
+  await expect(current).toHaveCount(1)
+  await expect(current).toHaveAttribute('aria-current', 'page')
+  await expect(current).toContainText('East Asian painting')
+  await expect(side.locator('.family-tab.open')).toContainText('Painting')
+  // its styles only, without a family heading (the page's own heading names it)
+  await expect(page.locator('.browse-count')).toHaveText(`${counts[0]} styles`)
+  await expect(page.locator('.browse .family h2')).toHaveCount(0)
+  // a family from a sub-category's page goes back to Home with that family
+  await side.locator('.family-tab', { hasText: 'Photography' }).click()
+  await expect(page).toHaveURL(/\/styles\/\?family=photography$/)
+  await expect(page.locator('.browse')).toBeVisible()
+  // an older address with the sub-category in the query opens its page
+  await page.goto('/styles/zh/?family=painting&sub=east-asian-painting')
+  await expect(page).toHaveURL(/\/styles\/zh\/c\/painting\/east-asian-painting$/)
+  await expect(page.locator('.sub-tab[aria-current="page"]').first()).toBeAttached()
+  expect(foreign).toEqual([])
+})
+
+test("on a phone the chosen family's sub-categories are a row of chips", async ({ page }) => {
+  await guard(page)
+  for (const width of [390, 320, 280]) {
+    await page.setViewportSize({ width, height: 740 })
+    await browser(page, '/styles/c/crafts-folk/toys-play')
+    // the sidebar's open list is for wide screens; a phone has the row of chips
+    await expect(page.locator('.browse-side .subs')).toBeHidden()
+    const row = page.locator('.browse .subs-row')
+    await expect(row).toBeVisible()
+    const chips = row.locator('.sub-tab')
+    expect(await chips.count()).toBe(11)
+    for (const chip of await chips.all()) {
+      const box = await chip.boundingBox()
+      if (box) expect(box.height).toBeGreaterThanOrEqual(44)
+    }
+    // the current chip is scrolled into view
+    const current = row.locator('[aria-current="page"]')
+    const box = (await current.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    // the row scrolls, never the page
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow, String(width)).toBeLessThanOrEqual(0)
+    await expect(row).toHaveCSS('overflow-x', 'auto')
+  }
+  // a chip opens its page
+  await page.locator('.browse .subs-row .sub-tab').first().click()
+  await expect(page).toHaveURL(/\/styles\/c\/crafts-folk\/embroidery-lace$/)
+})
+
+test('a sub-category page lists its styles under its breadcrumb and heading', async ({
+  browser: b,
+}) => {
+  // read without JavaScript: the static page
+  const context = await b.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await guard(page)
+  await page.goto('/styles/zh/c/painting/east-asian-painting')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('东方绘画')
+  await expect(page).toHaveTitle(/^东方绘画 · /)
+  const crumbs = page.getByRole('navigation', { name: /./ }).filter({ has: page.locator('ol') })
+  await expect(crumbs.first().locator('li')).toHaveText(['绘画', '东方绘画'])
+  await expect(crumbs.first().locator('a').first()).toHaveAttribute(
+    'href',
+    /^\/styles\/zh\/(page\/\d+)?\?family=painting#f-painting$/,
+  )
+  const cardsHere = page.locator('.browse-static .style-card')
+  expect(await cardsHere.count()).toBeGreaterThan(5)
+  // the family's sub-categories as links, this one current
+  const row = page.locator('.browse-static .subs-row')
+  await expect(row.locator('[aria-current="page"]')).toContainText('东方绘画')
+  await expect(row.locator('.sub-tab')).toHaveCount(5)
+  await context.close()
+})
+
+test('a style page has a breadcrumb and names its family and sub-category', async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/styles/zh/ethiopian-modernism')
+  const crumbs = page.locator('nav.crumbs')
+  await expect(crumbs.locator('li')).toHaveText(['艺术流派', '各地现代主义', '埃塞俄比亚现代主义'])
+  await expect(crumbs.locator('li').last()).toHaveAttribute('aria-current', 'page')
+  await expect(crumbs.locator('a').nth(1)).toHaveAttribute(
+    'href',
+    '/styles/zh/c/art-movements/regional-modernisms',
+  )
+  // the facts' family field: family › sub-category, both links
+  const field = page.locator('.facts > div').first()
+  await expect(field.locator('a.fact')).toHaveText(['艺术流派', '各地现代主义'])
+  await field.locator('a.fact').nth(1).click()
+  await expect(page).toHaveURL(/\/styles\/zh\/c\/art-movements\/regional-modernisms$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('各地现代主义')
+  await expect(page.locator('.browse-side .subs .sub-tab[aria-current="page"]')).toContainText(
+    '各地现代主义',
+  )
 })
 
 test('a style page notes that its defaults and its templates can be changed', async ({ page }) => {

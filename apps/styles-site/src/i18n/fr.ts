@@ -64,7 +64,10 @@ export default {
   promptKindSocial: 'Publication sur les réseaux sociaux',
   promptKindCard: 'Carte',
   filtersButton: 'Filtres',
-  subcategory: 'Sous-catégorie',
+  subcategoriesLabel: 'Sous-catégories',
+  subcategoryDescription:
+    '{name} ({family}) : {count} styles visuels, avec leurs couleurs, polices, images d’exemple et modèles GladOffice créés dans ces styles.',
+  breadcrumb: 'Fil d’Ariane',
   pages: 'Pages',
   previousPage: 'Page précédente',
   nextPage: 'Page suivante',

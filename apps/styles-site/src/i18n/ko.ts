@@ -63,7 +63,10 @@ export default {
   promptKindSocial: '소셜 미디어 게시물',
   promptKindCard: '카드',
   filtersButton: '필터',
-  subcategory: '하위 분류',
+  subcategoriesLabel: '하위 분류',
+  subcategoryDescription:
+    '{name}({family})의 {count}가지 시각적 스타일과 각 스타일의 색상, 글꼴, 예시 이미지, 해당 스타일로 만든 GladOffice 템플릿을 만나보세요.',
+  breadcrumb: '탐색 경로',
   pages: '페이지',
   previousPage: '이전 페이지',
   nextPage: '다음 페이지',

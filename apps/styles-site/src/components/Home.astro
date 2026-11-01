@@ -1,8 +1,9 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Home and its further pages (docs/spec/styles-site.md, Pages, Browsing the styles): the
-// static list, 48 styles to a page grouped by family, and the browser island over it. No hero:
-// the first page opens with the browser, its heading for screen readers only.
+// Home, its further pages and the sub-category pages (docs/spec/styles-site.md, Pages,
+// Browsing the styles): the static list, 48 styles to a page grouped by family (a
+// sub-category's styles all on its page), and the browser island over it. No hero: the first
+// page opens with the browser, its heading for screen readers only.
 import Page from '../layouts/Page.astro'
 import Browse from './Browse.svelte'
 import Pager from './Pager.astro'
@@ -19,45 +20,78 @@ import {
   occasionLinks,
   pickerLabels,
   pictureUrl,
+  subcategoriesIn,
   type SiteLang,
 } from '../lib/data'
-import { pageOf, runs } from '../lib/browse'
+import { pageOf, runs, type Subcategory } from '../lib/browse'
 import { fill, occasionStrings, plural, stringsFor } from '../lib/strings'
-import { collectionJsonLd } from '../lib/seo'
-import { familyLink, langRoot, listPath, pageCount, pagePath, site } from '../lib/urls'
+import { breadcrumbJsonLd, collectionJsonLd } from '../lib/seo'
+import { familyLink, langRoot, listPath, pageCount, pagePath, site, subPath } from '../lib/urls'
 
 interface Props {
   lang: SiteLang
   page: number
+  /** a sub-category's page (Sub-category page): its styles, all on one page */
+  sub?: Subcategory
 }
-const { lang, page } = Astro.props
+const { lang, page, sub } = Astro.props
 const s = stringsFor(lang)
 const p = pickerLabels(lang)
 const count = STYLES.length.toLocaleString(lang)
 const order = homeOrder(lang)
-const { items, pages } = pageOf(order, page)
+const { items, pages } = sub
+  ? { items: order.filter((st) => st.category === `${sub.family}/${sub.id}`), pages: 1 }
+  : pageOf(order, page)
 const groups = runs(items, (st) => st.family)
 const familyCount = (id: string) => STYLES.filter((st) => st.family === id).length
 const pageLabel = fill(s.pageOf, { n: page.toLocaleString(lang), total: pages.toLocaleString(lang) })
-
-const title = page > 1 ? `${s.homeTitle} · ${pageLabel} · GladOffice` : `${s.homeTitle} · GladOffice`
-const description = fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
-const jsonLd = collectionJsonLd({
-  name: title,
-  description,
-  url: absolute(listPath(lang, page)),
-  lang,
-  site: absolute('/'),
-  items: items.map((st) => ({ name: st.names[lang], url: absolute(pagePath(lang, st.id)) })),
-})
-/** the sharing picture: the still life of the first style in Home's order that has one */
-const firstStill = order.flatMap((st) => st.pictures).find((pic) => pic.theme === 'still')
 const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lang, f.id)]))
+/** the sub-category's family and its sub-categories (the static row of links) */
+const family = sub && { id: sub.family, name: familyName(sub.family, lang) }
+const siblings = sub ? subcategoriesIn(lang).filter((c) => c.family === sub.family) : []
+const pathIn = (l: SiteLang) => (sub ? subPath(l, sub.family, sub.id) : listPath(l, page))
+
+const title = sub
+  ? `${sub.name} · ${family!.name} · GladOffice`
+  : page > 1
+    ? `${s.homeTitle} · ${pageLabel} · GladOffice`
+    : `${s.homeTitle} · GladOffice`
+const description = sub
+  ? fill(s.subcategoryDescription, {
+      count: items.length.toLocaleString(lang),
+      name: sub.name,
+      family: family!.name,
+    })
+  : fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
+const familyHref = family && familyLink(lang, family.id, starts[family.id]!)
+const jsonLd = [
+  ...collectionJsonLd({
+    name: title,
+    description,
+    url: absolute(pathIn(lang)),
+    lang,
+    site: absolute('/'),
+    items: items.map((st) => ({ name: st.names[lang], url: absolute(pagePath(lang, st.id)) })),
+  }),
+  ...(sub
+    ? [
+        breadcrumbJsonLd([
+          { name: s.siteName, url: absolute(pagePath(lang)) },
+          { name: family!.name, url: absolute(familyHref!) },
+          { name: sub.name, url: absolute(pathIn(lang)) },
+        ]),
+      ]
+    : []),
+]
+/** the sharing picture: the still life of the first style listed that has one */
+const firstStill = (sub ? items : order)
+  .flatMap((st) => st.pictures)
+  .find((pic) => pic.theme === 'still')
 ---
 
 <Page
   lang={lang}
-  pathIn={(l) => listPath(l, page)}
+  pathIn={pathIn}
   title={title}
   description={description}
   bodyClass="home"
@@ -68,7 +102,19 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
   next={page < pages ? listPath(lang, page + 1) : undefined}
 >
   {
-    page === 1 ? (
+    sub ? (
+      <section class="home-top sub-top">
+        <nav class="crumbs" aria-label={s.breadcrumb}>
+          <ol>
+            <li>
+              <a href={familyHref}>{family!.name}</a>
+            </li>
+            <li class="sr" aria-current="page">{sub.name}</li>
+          </ol>
+        </nav>
+        <h1 class="sub-title">{sub.name}</h1>
+      </section>
+    ) : page === 1 ? (
       <h1 class="sr">{s.homeTitle}</h1>
     ) : (
       <section class="home-top home-top-page">
@@ -85,6 +131,7 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
     index={site(`browse-${lang}.json`)}
     search={site(`search-${lang}.json`)}
     pictureSites={PICTURE_SITE_LIST}
+    subPage={sub ? `${sub.family}/${sub.id}` : ''}
     occasionStrings={occasionStrings(s)}
     occasionLinks={occasionLinks(lang)}
     strings={{
@@ -93,7 +140,7 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
       all: s.allFamilies,
       families: s.familiesLabel,
       filters: s.filtersButton,
-      subcategory: s.subcategory,
+      subcategories: s.subcategoriesLabel,
       results_one: s.searchResults_one,
       results_other: s.searchResults_other,
       pages: s.pages,
@@ -117,16 +164,42 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
       <a class="family-tab" href={langRoot(lang)}>{s.allFamilies} <span>{count}</span></a>
       {
         FAMILIES.map((f) => (
-          <a class="family-tab" href={familyLink(lang, f.id, starts[f.id]!)}>
+          <a
+            class:list={['family-tab', { open: f.id === sub?.family }]}
+            href={familyLink(lang, f.id, starts[f.id]!)}
+          >
             {f.name[lang]} <span>{familyCount(f.id).toLocaleString(lang)}</span>
           </a>
         ))
       }
     </nav>
+    {
+      sub && (
+        <nav class="subs-row" aria-label={s.subcategoriesLabel}>
+          {siblings.map((c) => (
+            <a
+              class="sub-tab"
+              aria-current={c.id === sub.id ? 'page' : undefined}
+              href={subPath(lang, c.family, c.id)}
+            >
+              {c.name} <span>{c.count.toLocaleString(lang)}</span>
+            </a>
+          ))}
+        </nav>
+      )
+    }
 
     <div class="catalogue">
       {
-        groups.map((g) => (
+        sub ? (
+          <ul class="style-cards">
+            {items.map((st) => (
+              <li>
+                <StyleCard lang={lang} style={st} />
+              </li>
+            ))}
+          </ul>
+        ) : groups.map((g) => (
           <section class="family" id={`f-${g.family}`} aria-labelledby={`h-${g.family}`}>
             <h2 id={`h-${g.family}`}>{familyName(g.family, lang)}</h2>
             <ul class="style-cards">
@@ -140,6 +213,6 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
         ))
       }
     </div>
-    <Pager lang={lang} page={page} pages={pageCount(STYLES.length)} />
+    {!sub && <Pager lang={lang} page={page} pages={pageCount(STYLES.length)} />}
   </div>
 </Page>

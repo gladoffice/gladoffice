@@ -64,7 +64,10 @@ export default {
   promptKindSocial: 'Publicación para redes sociales',
   promptKindCard: 'Tarjeta',
   filtersButton: 'Filtros',
-  subcategory: 'Subcategoría',
+  subcategoriesLabel: 'Subcategorías',
+  subcategoryDescription:
+    '{name} ({family}): {count} estilos visuales, con sus colores, fuentes, imágenes de ejemplo y plantillas de GladOffice creadas en cada estilo.',
+  breadcrumb: 'Ruta de navegación',
   pages: 'Páginas',
   previousPage: 'Página anterior',
   nextPage: 'Página siguiente',

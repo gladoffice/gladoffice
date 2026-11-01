@@ -33,6 +33,8 @@ if (built) {
 const read = (file: string) => readFileSync(join(OUT, file), 'utf8')
 const pageFile = (lang: string, style?: string) =>
   `${lang === 'en' ? '' : `${lang}/`}${style ? `${style}.html` : 'index.html'}`
+/** the sub-categories that have styles, as `<family>/<sub>` */
+const subs = () => [...new Set(data!.styles.map((s) => s.category))]
 const hreflang = (lang: string) => (lang === 'zh' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang)
 /** a sample of style pages: every composition, and the first and last ids */
 const sample = () => {
@@ -54,6 +56,47 @@ describe.skipIf(!full)('the built style site', () => {
       expect(have.has(`${lang === 'en' ? '' : `${lang}/`}404.html`), lang).toBe(true)
       for (const s of data!.styles)
         expect(have.has(pageFile(lang, s.id)), `${lang} ${s.id}`).toBe(true)
+    }
+  })
+
+  it('every sub-category has a page in every language, listing its styles', () => {
+    const have = new Set(files)
+    for (const lang of SITE_LANGS) {
+      const root = lang === 'en' ? '' : `${lang}/`
+      for (const sub of subs()) {
+        const file = `${root}c/${sub}.html`
+        expect(have.has(file), file).toBe(true)
+      }
+    }
+    // one page in full: its heading, breadcrumb, canonical, alternates and every style once
+    const sub = subs()[5]!
+    const [family, id] = sub.split('/')
+    for (const lang of ['en', 'zh'] as const) {
+      const root = lang === 'en' ? '' : `${lang}/`
+      const html = read(`${root}c/${sub}.html`)
+      const name = data!.styles.find((s) => s.category === sub)!.subcategory[lang]
+      expect(html).toMatch(
+        new RegExp(`<h1[^>]*>${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h1>`),
+      )
+      expect(html).toContain(`<title>${name} · `)
+      expect(html).toContain(`<link rel="canonical" href="${PROD}${root}c/${sub}"`)
+      for (const other of SITE_LANGS)
+        expect(html).toContain(
+          `hreflang="${hreflang(other)}" href="${PROD}${other === 'en' ? '' : `${other}/`}c/${sub}"`,
+        )
+      expect(html).toMatch(/<nav class="crumbs[^"]*" aria-label="[^"]+">/)
+      expect(html).toContain(`aria-current="page" href="/styles/${root}c/${sub}"`)
+      const listed = [
+        ...html.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([^"/]+)"/g),
+      ].map((m) => m[1])
+      const want = data!.styles.filter((s) => s.category === `${family}/${id}`).map((s) => s.id)
+      expect(new Set(listed)).toEqual(new Set(want))
+      expect(listed.length).toBe(want.length)
+      const blocks = [
+        ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ].map((m) => JSON.parse(m[1]!))
+      expect(blocks.map((b) => b['@type'])).toEqual(['CollectionPage', 'BreadcrumbList'])
+      expect(blocks[1].itemListElement).toHaveLength(3)
     }
   })
 
@@ -240,8 +283,10 @@ describe.skipIf(!full)('the built style site', () => {
       const xml = readFileSync(join(ROOT, `sitemap-styles-${lang}.xml`), 'utf8')
       const root = lang === 'en' ? '' : `${lang}/`
       const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!)
-      // the listing pages, the calendar and one page per style
-      expect(locs.length, lang).toBe(pages + 1 + data!.styles.length)
+      // the listing pages, the calendar, one page per sub-category and one per style
+      expect(subs().length).toBe(83)
+      expect(locs.length, lang).toBe(pages + 1 + subs().length + data!.styles.length)
+      for (const sub of subs()) expect(locs).toContain(`${PROD}${root}c/${sub}`)
       expect(locs.length).toBeLessThan(50_000)
       expect(Buffer.byteLength(xml)).toBeLessThan(50 * 1024 * 1024)
       expect(locs).toContain(`${PROD}${root}`)
@@ -265,7 +310,10 @@ describe.skipIf(!full)('the built style site', () => {
       expect(blocks.map((b) => b['@type'])).toEqual(['DefinedTerm', 'BreadcrumbList'])
       expect(blocks[0].name).toBe(style.names[lang])
       expect(blocks[0].url).toBe(`${PROD}${lang === 'en' ? '' : `${lang}/`}${style.id}`)
-      expect(blocks[1].itemListElement).toHaveLength(3)
+      expect(blocks[1].itemListElement).toHaveLength(4)
+      expect(blocks[1].itemListElement[2].item).toBe(
+        `${PROD}${lang === 'en' ? '' : `${lang}/`}c/${style.category}`,
+      )
       const home = read(pageFile(lang))
       const list = JSON.parse(
         /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(home)![1]!,

@@ -64,7 +64,10 @@ export default {
   promptKindSocial: 'Social-Media-Beitrag',
   promptKindCard: 'Karte',
   filtersButton: 'Filter',
-  subcategory: 'Unterkategorie',
+  subcategoriesLabel: 'Unterkategorien',
+  subcategoryDescription:
+    '{name} ({family}): {count} visuelle Stile mit ihren Farben, Schriften, Beispielbildern und GladOffice-Vorlagen im jeweiligen Stil.',
+  breadcrumb: 'Brotkrümelnavigation',
   pages: 'Seiten',
   previousPage: 'Vorherige Seite',
   nextPage: 'Nächste Seite',

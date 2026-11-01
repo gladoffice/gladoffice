@@ -64,7 +64,10 @@ export default {
   promptKindSocial: 'Social media post',
   promptKindCard: 'Card',
   filtersButton: 'Filters',
-  subcategory: 'Sub-category',
+  subcategoriesLabel: 'Sub-categories',
+  subcategoryDescription:
+    '{count} visual styles of {name} ({family}), each with its colours, fonts, sample pictures and the GladOffice templates made in it.',
+  breadcrumb: 'Breadcrumb',
   pages: 'Pages',
   previousPage: 'Previous page',
   nextPage: 'Next page',

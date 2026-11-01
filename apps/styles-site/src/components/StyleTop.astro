@@ -21,7 +21,7 @@ import {
 import { STYLE_TOP } from '../lib/scripts'
 import { icon } from '../../../web/src/icons'
 import { fill, stringsFor } from '../lib/strings'
-import { facetLink, familyLink, site } from '../lib/urls'
+import { facetLink, familyLink, site, subPath } from '../lib/urls'
 
 interface Props {
   lang: SiteLang
@@ -53,7 +53,7 @@ const sets = (['light', 'dark'] as const).map((set) => ({
 /** the facts as links to Home with their filter (Style page, Facts are filters) */
 const start = familyStartPage(lang, style.family)
 const familyHref = familyLink(lang, style.family, start)
-const subHref = familyLink(lang, style.family, start, style.category.split('/')[1])
+const subHref = subPath(lang, style.family, style.category.split('/')[1]!)
 const eraLinks = style.facets.era.map((id, i) => ({ href: facetLink(lang, 'era', id), name: style.eras[lang][i] ?? id }))
 const useLinks = style.facets.uses.map((id, i) => ({ href: facetLink(lang, 'use', id), name: style.uses[lang][i] ?? id }))
 const comma = lang === 'zh' || lang === 'zh-TW' || lang === 'ja' ? '、' : ', '
@@ -63,10 +63,13 @@ const words = name.split(/\s+/)
 
 <section class="top" aria-labelledby="style-name">
   <div class="top-title">
-    <p class="top-family">
-      <a href={familyHref}>{familyName(style.family, lang)}</a>
-      <a class="top-sub" href={subHref}>{style.subcategory[lang]}</a>
-    </p>
+    <nav class="top-family crumbs" aria-label={s.breadcrumb}>
+      <ol>
+        <li><a href={familyHref}>{familyName(style.family, lang)}</a></li>
+        <li><a class="top-sub" href={subHref}>{style.subcategory[lang]}</a></li>
+        <li class="sr" aria-current="page">{name}</li>
+      </ol>
+    </nav>
     <h1 id="style-name">
       {
         words.length > 1 ? (
@@ -240,7 +243,12 @@ const words = name.split(/\s+/)
     <dl class="facts">
       <div>
         <dt>{s.family}</dt>
-        <dd><a class="fact" href={familyHref}>{familyName(style.family, lang)}</a></dd>
+        <dd>
+          <a class="fact" href={familyHref}>{familyName(style.family, lang)}</a><span
+            class="crumb-sep"
+            aria-hidden="true">›</span
+          ><a class="fact" href={subHref}>{style.subcategory[lang]}</a>
+        </dd>
       </div>
       {
         style.eras[lang].length > 0 && (

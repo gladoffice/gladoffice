@@ -25,6 +25,10 @@ export const calendarPath = (lang: string) => `${langRoot(lang)}calendar`
 export const listPath = (lang: string, n: number) =>
   n <= 1 ? langRoot(lang) : `${langRoot(lang)}page/${n}`
 
+/** a sub-category's page (Sub-category page): `c/` keeps it apart from the style ids */
+export const subPath = (lang: string, family: string, sub: string) =>
+  `${langRoot(lang)}c/${family}/${sub}`
+
 /** the number of Home's pages for `count` styles */
 export const pageCount = (count: number) => Math.max(1, Math.ceil(count / PAGE_SIZE))
 
@@ -70,14 +74,14 @@ export function isFiltering(state: BrowseState): boolean {
   )
 }
 
-/** the query string of a state (no leading '?'), parameters in a fixed order, ids only */
+/**
+ * The query string of a state (no leading '?'), parameters in a fixed order, ids only; a
+ * sub-category is its page's path, not a parameter.
+ */
 function browseQuery(state: BrowseState): string {
   const p = new URLSearchParams()
   if (state.q?.trim()) p.set('q', state.q.trim())
-  if (state.family) {
-    p.set('family', state.family)
-    if (state.sub) p.set('sub', state.sub)
-  }
+  if (state.family && !state.sub) p.set('family', state.family)
   if (state.era) p.set('era', state.era)
   if (state.region) p.set('region', state.region)
   if (state.use) p.set('use', state.use)
@@ -88,14 +92,20 @@ function browseQuery(state: BrowseState): string {
   return p.toString().replace(/%3A/g, ':').replace(/%2C/g, ',')
 }
 
+/** the static page a state belongs on: a sub-category's (`<family>/<sub>`), or Home's ('') */
+export const pageKey = (state: BrowseState) =>
+  state.family && state.sub ? `${state.family}/${state.sub}` : ''
+
 /**
- * The address of a state: unfiltered, Home's static page (`/page/3`); filtered, Home with
+ * The address of a state: unfiltered, Home's static page (`/page/3`); with a sub-category,
+ * its page with the other filters in the query (`/c/painting/oil?era=1920s`); else Home with
  * the filters in the query (`/?era=1920s&page=2`).
  */
 export function browseUrl(lang: string, state: BrowseState): string {
   if (!isFiltering(state)) return listPath(lang, state.page)
   const query = browseQuery(state)
-  return `${langRoot(lang)}${query ? `?${query}` : ''}`
+  const base = state.family && state.sub ? subPath(lang, state.family, state.sub) : langRoot(lang)
+  return `${base}${query ? `?${query}` : ''}`
 }
 
 const int = (value: string | null, min: number, max: number) => {
@@ -105,8 +115,10 @@ const int = (value: string | null, min: number, max: number) => {
 }
 
 /**
- * A state from an address: the query's filters, and the page from `page=` when filtering,
- * else from the static path (`/page/3`). Unknown values are dropped by the caller (`known`).
+ * A state from an address: a sub-category page's family and sub-category (else the query's,
+ * as older addresses hold them), the query's filters, and the page from `page=` when
+ * filtering, else from the static path (`/page/3`). Unknown values are dropped by the caller
+ * (`known`).
  */
 export function readBrowse(pathname: string, search: string): BrowseState {
   const p = new URLSearchParams(search)
@@ -114,10 +126,11 @@ export function readBrowse(pathname: string, search: string): BrowseState {
   const text = (key: string) => p.get(key)?.trim() || undefined
   const q = text('q')
   if (q) state.q = q
-  const family = text('family')
+  const own = /\/c\/([\w-]+)\/([\w-]+)\/?$/.exec(pathname)
+  const family = own ? own[1] : text('family')
   if (family) {
     state.family = family
-    const sub = text('sub')
+    const sub = own ? own[2] : text('sub')
     if (sub) state.sub = sub
   }
   for (const key of ['era', 'region', 'use'] as const) {
@@ -142,8 +155,8 @@ export function readBrowse(pathname: string, search: string): BrowseState {
  * A family's link from a style page or a tab: the static page where the family starts, with
  * the filter for the browser and the family's anchor for a reader without JavaScript.
  */
-export const familyLink = (lang: string, family: string, startPage: number, sub?: string) =>
-  `${listPath(lang, startPage)}?${browseQuery({ family, sub, page: 1 })}#f-${family}`
+export const familyLink = (lang: string, family: string, startPage: number) =>
+  `${listPath(lang, startPage)}?${browseQuery({ family, page: 1 })}#f-${family}`
 
 /** a facet's link from a style page: Home with that one filter */
 export const facetLink = (lang: string, facet: 'era' | 'region' | 'use', id: string) =>

@@ -96,6 +96,33 @@ export function pagerNumbers(page: number, pages: number): number[] {
   return out
 }
 
+/** a sub-category of the browser: its family, id, name in the page's language and styles */
+export interface Subcategory {
+  family: string
+  id: string
+  name: string
+  count: number
+}
+
+/**
+ * The sub-categories that have styles, in the taxonomy's order, with their counts, from the
+ * styles' `<family>/<sub>` (the index rows' third field, or `Style.category`).
+ */
+export function subcategories(defs: BrowseDefs, categories: Iterable<string>): Subcategory[] {
+  const counts = new Map<string, number>()
+  for (const c of categories) counts.set(c, (counts.get(c) ?? 0) + 1)
+  return defs.families.flatMap((f) =>
+    f.children
+      .filter((c) => counts.has(`${f.id}/${c.id}`))
+      .map((c) => ({
+        family: f.id,
+        id: c.id,
+        name: c.name,
+        count: counts.get(`${f.id}/${c.id}`)!,
+      })),
+  )
+}
+
 /** A state with only the options the page knows (a shared address may be stale). */
 export function known(state: BrowseState, defs: BrowseDefs): BrowseState {
   const out: BrowseState = { ...state }

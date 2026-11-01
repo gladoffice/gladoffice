@@ -18,7 +18,7 @@ import {
   type Style,
 } from '../../lib/data'
 import { styleJsonLd } from '../../lib/seo'
-import { familyLink } from '../../lib/urls'
+import { familyLink, subPath } from '../../lib/urls'
 import { fill, stringsFor } from '../../lib/strings'
 import { styleVars } from '../../lib/style-vars'
 
@@ -51,6 +51,10 @@ const jsonLd = styleJsonLd({
   family: {
     name: familyName(style.family, lang),
     url: absolute(familyLink(lang, style.family, familyStartPage(lang, style.family))),
+  },
+  sub: {
+    name: style.subcategory[lang],
+    url: absolute(subPath(lang, style.family, style.category.split('/')[1]!)),
   },
 })
 const classes = [

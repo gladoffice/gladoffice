@@ -6,7 +6,16 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { cardColours, cardPicture, orderStyles, pictureAt, rowOf, type Row } from './browse'
+import {
+  cardColours,
+  cardPicture,
+  orderStyles,
+  pictureAt,
+  rowOf,
+  subcategories,
+  type Row,
+  type Subcategory,
+} from './browse'
 import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
 import { calendarData, movableDays, themeSheet, todayHead } from './today.mjs'
 import { PAGE_SIZE, calendarPath, pagePath, site } from './urls'
@@ -131,6 +140,13 @@ export const familyStartPage = (lang: SiteLang, family: string) =>
   ) + 1
 
 export { cardColours, cardPicture }
+
+/** the sub-categories that have styles, in the taxonomy's order, named in `lang` */
+export const subcategoriesIn = (lang: SiteLang): Subcategory[] =>
+  subcategories(
+    browseDefs(lang),
+    STYLES.map((s) => s.category),
+  )
 
 /** the rows of `browse-<lang>.json`, in Home's order */
 export const browseRows = (lang: SiteLang): Row[] => homeOrder(lang).map((st) => rowOf(st, lang))

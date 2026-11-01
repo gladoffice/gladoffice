@@ -63,7 +63,10 @@ export default {
   promptKindSocial: 'SNS投稿',
   promptKindCard: 'カード',
   filtersButton: 'フィルター',
-  subcategory: 'サブカテゴリー',
+  subcategoriesLabel: 'サブカテゴリー',
+  subcategoryDescription:
+    '{name}（{family}）の{count}種類のビジュアルスタイル。各スタイルの配色、フォント、サンプル画像と、そのスタイルで作られたGladOfficeテンプレートを紹介します。',
+  breadcrumb: 'パンくずリスト',
   pages: 'ページ',
   previousPage: '前のページ',
   nextPage: '次のページ',

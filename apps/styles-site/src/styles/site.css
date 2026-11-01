@@ -521,6 +521,90 @@ body:not(.home) > .shell-bar {
 .home-top-page .home-intro {
   margin-top: 12px;
 }
+/* a sub-category's page: its breadcrumb and name over the browser (Sub-category page) */
+.sub-top {
+  padding: clamp(16px, 2.6vw, 30px) 0 clamp(4px, 1vw, 10px);
+}
+.sub-top .crumbs {
+  font-size: 15px;
+  color: var(--m);
+}
+.sub-top .crumbs a {
+  color: var(--a);
+  font-weight: 650;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.sub-title {
+  margin: 4px 0 0;
+  font-family: var(--fd);
+  font-size: clamp(30px, 4.4vw, 56px);
+  font-weight: var(--wd);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+/* the chosen family's sub-categories: under it in the sidebar, a row of chips on a phone
+   and without JavaScript (Browsing the styles, Layout, Phone width) */
+.subs {
+  display: none;
+}
+.sub-tab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--t);
+}
+.sub-tab span {
+  font-size: 12.5px;
+  color: var(--m);
+  font-variant-numeric: tabular-nums;
+}
+.sub-tab[aria-current='page'] {
+  background: var(--t);
+  color: var(--g);
+  font-weight: 650;
+}
+.sub-tab[aria-current='page'] span {
+  color: inherit;
+}
+.subs-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  margin-bottom: 4px;
+  scrollbar-width: thin;
+}
+.subs-row .sub-tab {
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--p);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.subs-row .sub-tab:hover:not([aria-current='page']) {
+  border-color: var(--t);
+}
+.subs-row .sub-tab[aria-current='page'] {
+  border-color: var(--t);
+  background: var(--t);
+}
+/* a family whose sub-category is current: filled in a row of tabs, open in the sidebar */
+.family-tab.open {
+  background: var(--t);
+  color: var(--g);
+}
+.family-tab.open span {
+  color: inherit;
+}
 /* once the browser runs it owns the list */
 .browse-live .browse-static {
   display: none;
@@ -584,6 +668,35 @@ body:not(.home) > .shell-bar {
   }
   .browse-side .family-tab:hover:not([aria-current='true']) span {
     color: var(--m);
+  }
+  .browse-side .family-tab.open {
+    background: none;
+    color: var(--t);
+    font-weight: 800;
+  }
+  .browse-side .family-tab.open span {
+    color: var(--m);
+  }
+  .browse-side .subs {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 2px 0 8px 18px;
+    padding: 0 0 0 8px;
+    border-left: 1px solid var(--hair);
+    list-style: none;
+  }
+  .browse-side .sub-tab {
+    padding: 6px 12px 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .browse-side .sub-tab:hover:not([aria-current='page']) {
+    background: var(--p);
+  }
+  .browse-side .subs-row {
+    display: none;
   }
   .browse-side .browse-panel {
     display: flex;
@@ -890,9 +1003,6 @@ body:not(.home) > .shell-bar {
   gap: clamp(12px, 2vw, 24px);
 }
 .top-family {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
   margin: 0 0 14px;
   font-size: 15px;
   color: var(--m);
@@ -2023,6 +2133,29 @@ body:not(.home) > .shell-bar {
   color: var(--m);
   font-weight: 400;
 }
+/* a breadcrumb (Style page, Breadcrumb; Sub-category page): its items split by "›" */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crumbs li {
+  min-width: 0;
+}
+.crumbs li + li::before,
+.crumb-sep {
+  margin: 0 0.45em;
+  color: var(--m);
+  font-weight: 400;
+}
+.crumbs li + li::before {
+  content: '›';
+  content: '›' / '';
+}
+/* the current page's own item is for screen readers: its name is the heading right under it */
 .facts dd a.fact {
   color: inherit;
   text-decoration-color: var(--hair);
@@ -2191,6 +2324,9 @@ body:not(.home) > .shell-bar {
 }
 :root[data-today] .style-card img {
   border-radius: max(0px, calc(var(--today-radius) - 5px));
+}
+:root[data-today] .subs-row .sub-tab {
+  border-radius: var(--today-sketch-radius, var(--today-control));
 }
 :root[data-today] .family-tab:hover {
   box-shadow: var(--today-tab-hover-shadow);
