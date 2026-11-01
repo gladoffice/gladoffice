@@ -58,13 +58,9 @@ export default {
     'Este permiso se refiere a tus obras. Las fuentes y los componentes de terceros conservan sus propias licencias.',
   templatesHeading: 'Plantillas',
   templatesText: 'Los colaboradores de GladOffice crean sus plantillas con ayuda de la IA.',
-  templatesGallery:
-    'Las plantillas de sitios web de la colección TheGallery están adaptadas de TheGallery de Kyle Provost (licencia MIT, copyright 2026 Kyle Provost), también creado con ayuda de la IA. Todas las plantillas tienen licencia MIT, con el permiso adicional anterior para las obras que crees con ellas.',
   picturesHeading: 'Imágenes',
   picturesText:
     'Los colaboradores de GladOffice crean sus imágenes con ayuda de la IA y las dedican al dominio público bajo CC0 1.0 Universal.',
-  picturesGallery:
-    'Las imágenes de las plantillas de sitios web TheGallery proceden del código de los propios sitios y tienen licencia MIT: TheGallery, copyright 2026 Kyle Provost. Gracias. La atribución y la licencia completas se encuentran en {notice}.',
   iconsHeading: 'Iconos',
   iconsText:
     'Phosphor Icons es una biblioteca de iconos de terceros bajo la licencia MIT. Su licencia completa se encuentra en {notices}.',

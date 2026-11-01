@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The shader backgrounds' presets (docs/spec/motion.md, 9.14): ten small WebGL 1 fragment
 // shaders we own and review, each with its colour roles, default colours and designed
-// gradient. A document names a preset, never shader code. Written for GladOffice after
-// studying TheGallery's WebGL backgrounds (MIT; nordlys, windborne, hyperchrome, lido):
-// no code of theirs is copied.
+// gradient. A document names a preset, never shader code.
 //
 // Time enters a shader only as the loop's phase, through the prelude's `orbit` (a point
 // travelling a circle k whole turns a period), `cycle` (k whole turns) and `tick` (the

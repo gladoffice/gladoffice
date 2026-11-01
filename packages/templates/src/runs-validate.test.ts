@@ -129,10 +129,10 @@ describe('validator: font width and axes', () => {
     expect(template(text({ fontStretch: 80 }))).toContain('"Inter" has no wdth axis')
     expect(template(text({ fontStretch: '125%' }))).toContain('fontStretch must be a percentage')
     expect(
-      template(text({ fontFamily: 'Recursive', fontVariation: { CASL: 1, MONO: 1, slnt: -8 } })),
+      template(text({ fontFamily: 'Fraunces', fontVariation: { SOFT: 50, WONK: 1, opsz: 72 } })),
     ).toBe('')
-    expect(template(text({ fontFamily: 'Recursive', fontVariation: { slnt: -20 } }))).toContain(
-      'slnt -20 is outside',
+    expect(template(text({ fontFamily: 'Fraunces', fontVariation: { opsz: 200 } }))).toContain(
+      'opsz 200 is outside',
     )
     expect(template(text({ fontVariation: { wght: 300, 'x}y;': 1 } }))).toMatch(
       /"wght" is not an axis tag[\s\S]*"x}y;" is not an axis tag/,
@@ -145,10 +145,5 @@ describe('validator: font width and axes', () => {
     const verdict = validateDocument(doc(3, text({ fontStretch: 80 })), cat)
     expect(verdict.errors).toEqual([])
     expect(verdict.warnings.map((w: { code: string }) => w.code)).toContain('font-axes')
-  })
-
-  it('TheGallery families are hosted', () => {
-    for (const family of ['Anybody', 'Recursive', 'League Gothic', 'Spline Sans Mono', 'B612'])
-      expect(template(text({ fontFamily: family }))).toBe('')
   })
 })

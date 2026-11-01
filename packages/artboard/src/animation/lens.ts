@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The axis lens (docs/spec/motion.md, 9.14): letters swell towards a variable font's axes by
 // a Gaussian of their distance from a lens that follows the pointer (hover) or drifts on a
-// seeded path (loop). After TheGallery's glyphaus specimen (MIT); no code of it is copied.
+// seeded path (loop).
 // A runtime piece of its own: an HTML export carries it only when a page uses it.
 
 /** what the lens does to a text box: compiled from `axis-lens` (effects/axis.ts) */

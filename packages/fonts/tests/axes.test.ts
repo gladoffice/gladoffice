@@ -50,7 +50,6 @@ it('faces for a weight follow the style: italic faces for italic text, upright o
 it('the manifest records hosted axes and italics', () => {
   expect(HOSTED.Archivo!.axes).toEqual({ wdth: [62, 125] })
   expect(HOSTED.Archivo!.italic).toBe(true)
-  expect(HOSTED.Recursive!.axes).toMatchObject({ MONO: [0, 1], CASL: [0, 1], slnt: [-15, 0] })
   expect(HOSTED.Fraunces!.axes).toMatchObject({ opsz: [9, 144], SOFT: [0, 100] })
   // the Noto script families stay at their normal width
   expect(HOSTED['Noto Sans']!.axes).toBeUndefined()
@@ -87,13 +86,10 @@ it("a PDF subset is pinned to the text's width and axes", async () => {
   const italic = await advance('Archivo', 400, 'H', { italic: true })
   expect(italic.font.italicAngle).toBeLessThan(0)
   expect((await advance('Archivo', 400, 'H')).font.italicAngle).toBe(0)
-  // Recursive's MONO axis: every letter as wide as the others
-  const [i, m] = await Promise.all(
-    ['i', 'm'].map((c) => advance('Recursive', 400, c, { variation: { MONO: 1 } })),
-  )
-  expect(i!.width).toBe(m!.width)
-  const [si, sm] = await Promise.all(['i', 'm'].map((c) => advance('Recursive', 400, c)))
-  expect(si!.width).toBeLessThan(sm!.width)
+  // Fraunces' optical size: small sizes are drawn wider
+  const small = await advance('Fraunces', 400, 'm', { variation: { opsz: 9 } })
+  const large = await advance('Fraunces', 400, 'm', { variation: { opsz: 144 } })
+  expect(small.width).not.toBe(large.width)
 }, 60_000)
 
 it('pptx export names a hosted width sibling or leaves the width out', () => {

@@ -55,13 +55,9 @@ export default {
   permissionScope: 'הרשאה זו נוגעת ליצירות שלך. גופנים ורכיבי צד שלישי כפופים לרישיונות שלהם.',
   templatesHeading: 'תבניות',
   templatesText: 'התבניות של GladOffice נוצרות בידי התורמים לפרויקט בעזרת AI.',
-  templatesGallery:
-    'תבניות האתרים באוסף TheGallery עובדו מתוך TheGallery מאת Kyle Provost (רישיון MIT, זכויות יוצרים 2026 Kyle Provost), שגם הוא נוצר בעזרת AI. כל התבניות מורשות ברישיון MIT, עם ההרשאה הנוספת שלעיל ליצירות שאתה יוצר באמצעותן.',
   picturesHeading: 'תמונות',
   picturesText:
     'התמונות של GladOffice נוצרות בידי התורמים לפרויקט בעזרת AI ומוקדשות לנחלת הכלל לפי CC0 1.0 Universal.',
-  picturesGallery:
-    'התמונות בתבניות האתרים של TheGallery נלקחות מהקוד של האתרים עצמם ומורשות ברישיון MIT: TheGallery, זכויות יוצרים 2026 Kyle Provost. תודה. הקרדיט והרישיון המלאים נמצאים במסמך “{notice}”.',
   iconsHeading: 'סמלים',
   iconsText:
     'Phosphor Icons היא ספריית סמלים של צד שלישי ברישיון MIT. הרישיון המלא שלה נמצא במסמך “{notices}”.',

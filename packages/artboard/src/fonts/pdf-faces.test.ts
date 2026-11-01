@@ -29,7 +29,8 @@ describe('PDF faces', { timeout: 30_000 }, () => {
       createText({ text: 'Wide', fontFamily: 'Archivo', fontWeight: 700, fontStretch: 125 }),
       createText({ text: 'Wide', fontFamily: 'Archivo', fontWeight: 700 }),
       createText({ text: 'Slant', fontFamily: 'Archivo', italic: true }),
-      createText({ text: 'Mono', fontFamily: 'Recursive', fontVariation: { MONO: 1 } }),
+      createText({ text: 'Small', fontFamily: 'Fraunces', fontVariation: { opsz: 9 } }),
+      createText({ text: 'Large', fontFamily: 'Fraunces', fontVariation: { opsz: 144 } }),
     )
     const fonts = await pdfFonts([page])
     const fontkit = await loadFontkit()
@@ -51,10 +52,15 @@ describe('PDF faces', { timeout: 30_000 }, () => {
     expect(italic).toMatchObject({ italic: true })
     expect(font(italic!.url).italicAngle).toBeLessThan(0)
     // the variation settings as the browser computes them
-    const [mono] = fonts.choose(
-      computed({ fontFamily: 'Recursive', fontWeight: '400', fontVariationSettings: '"MONO" 1' }),
-    )
-    expect(advance(mono!.url, 'M')).toBe(advance(mono!.url, 'o'))
+    const optical = (opsz: number) =>
+      fonts.choose(
+        computed({
+          fontFamily: 'Fraunces',
+          fontWeight: '400',
+          fontVariationSettings: `"opsz" ${opsz}`,
+        }),
+      )[0]!
+    expect(advance(optical(9).url, 'm')).not.toBe(advance(optical(144).url, 'm'))
   })
 
   it('GladOffice and granted device fonts give subset faces; the CJK fallback is Noto', async () => {

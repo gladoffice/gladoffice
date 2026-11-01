@@ -169,11 +169,10 @@ export function scrubPlan(
         continue
       case 'scroll-scrub': {
         // `from` and `to` are the window; the effect's own parameters are the others, and
-        // those written `of.` and their name (`of.from`: a wipe's side) (docs/spec/motion.md, 9.24);
-        // `of-<name>` is read the same way (an earlier spelling, 9.11)
+        // those written `of.` and their name (`of.from`: a wipe's side) (docs/spec/motion.md, 9.24)
         const { of: _of, from: _from, to: _to, ...rest } = a.params ?? {}
         const own = Object.fromEntries(
-          Object.entries(rest).map(([k, v]) => [k.replace(/^of[.-]/, ''), v]),
+          Object.entries(rest).map(([k, v]) => [k.replace(/^of\./, ''), v]),
         )
         const of = String(p.of)
         const kind = effectOf(of).kind
@@ -242,7 +241,7 @@ export function scrubPlan(
         break
       case 'scroll-value': {
         if (el.type !== 'text') continue
-        const count = valueFrames(el.text, p.from as number | string, a.anchors ? 1201 : 121)
+        const count = valueFrames(el.text, p.from as number | string, 121)
         if (!count) continue
         s.count = count
         if (pin !== undefined) Object.assign(s, { pin, w: [0, 0, 1, 0] })
@@ -255,7 +254,6 @@ export function scrubPlan(
       default:
         continue
     }
-    if (a.anchors && (s.over === 'page' || s.count?.over === 'page')) s.anchors = a.anchors
     scrub.push(s)
   }
   themes.sort((x, y) => x.w![0] - y.w![0])

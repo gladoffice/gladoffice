@@ -59,13 +59,9 @@ export default {
   templatesHeading: 'Vorlagen',
   templatesText:
     'Die Vorlagen von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt.',
-  templatesGallery:
-    'Die Website-Vorlagen der Sammlung TheGallery basieren auf TheGallery von Kyle Provost (MIT-Lizenz, Copyright 2026 Kyle Provost), ebenfalls mit KI-Unterstützung erstellt. Alle Vorlagen stehen unter der MIT-Lizenz; für die damit erstellten Werke gilt zusätzlich die oben genannte Erlaubnis.',
   picturesHeading: 'Bilder',
   picturesText:
     'Die Bilder von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt und unter CC0 1.0 Universal der Gemeinfreiheit gewidmet.',
-  picturesGallery:
-    'Die Bilder der TheGallery-Website-Vorlagen stammen aus dem eigenen Code dieser Websites und stehen unter der MIT-Lizenz: TheGallery, Copyright 2026 Kyle Provost. Vielen Dank. Die vollständige Urhebernennung und Lizenz finden Sie in {notice}.',
   iconsHeading: 'Symbole',
   iconsText:
     'Phosphor Icons ist eine Symbolbibliothek eines Drittanbieters unter der MIT-Lizenz. Die vollständige Lizenz finden Sie in {notices}.',

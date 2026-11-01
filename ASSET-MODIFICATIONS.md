@@ -105,15 +105,15 @@ without modifying them or their names. Any future local modifications must revis
 the RFN requirements with the owner. The upstream coverage differences are described
 in `docs/spec/fonts.md`.
 
-On 2026-10-22, the same fetcher added 21 Google families for the TheGallery website
-templates (Alegreya SC, Alegreya Sans, Anybody, Archivo Narrow, B612, B612 Mono, Besley,
-Bevan, Cardo, Chivo Mono, Cormorant SC, Cormorant Unicase, Cutive Mono, Fragment Mono,
-League Gothic, Michroma, Recursive, Sorts Mill Goudy, Spline Sans, Spline Sans Mono and
-Syncopate; Syncopate is Apache-2.0, the others OFL-1.1) and refreshed 48 hosted families
-to keep their italic files and more variable axes (`wdth`, and `opsz`, `SOFT`, `WONK`,
-`CASL`, `CRSV`, `MONO`, `slnt` for six families). The files are again Google's own,
-byte-for-byte; none of the new license preambles declares a Reserved Font Name.
-TheGallery's own WOFF2 copies (some renamed to fictional families) are not used.
+On 2026-10-22, the same fetcher added 20 Google families for website templates (Alegreya
+SC, Alegreya Sans, Anybody, Archivo Narrow, B612, B612 Mono, Besley, Bevan, Cardo, Chivo
+Mono, Cormorant SC, Cormorant Unicase, Cutive Mono, Fragment Mono, League Gothic,
+Michroma, Sorts Mill Goudy, Spline Sans, Spline Sans Mono and Syncopate; Syncopate is
+Apache-2.0, the others OFL-1.1) and refreshed 48 hosted families to keep their italic
+files and more variable axes (`wdth`, and `opsz`, `SOFT`, `WONK` for five families). The
+files are again Google's own, byte-for-byte; none of the new license preambles declares a
+Reserved Font Name. Recursive, added at the same time, was removed on 2026-11-01 when no
+template used it.
 
 RTL PDF export reuses these faces without changing the stored assets. Shaping uses
 the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
@@ -226,36 +226,6 @@ Licence CC0-1.0, recorded per picture in `assets/manifest.json` with its generat
 prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/manifest.json`,
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
-
-### TheGallery websites
-
-Website templates with `"source": { "collection": "TheGallery", … }` are rebuilt from
-the sites of TheGallery (https://github.com/GuyWithTwoCats/TheGallery, MIT, Copyright (c)
-2026 Kyle Provost; the licence is in `NOTICE`). Changes, per
-`docs/spec/template-semantics.md` (Imported website templates):
-
-- Rebuilt as native template elements at 1440 × 900, the single long page split into
-  2-4 pages at the nav's targets, pinned tracks collapsed to their stage.
-- Content cleaned: credits to Claude removed; real organisations, street addresses,
-  phone numbers, domains and record numbers replaced with invented ones (each
-  replacement is listed in `packages/templates/tools/gallery/sites/<site>.json`); live
-  data made static.
-- Fonts: our hosted copies of the same OFL families, or the closest hosted family; the
-  sites' WOFF2 files are not used.
-- Motion: our own effects instead of the sites' scripts.
-- Pictures (`assets/img/<site>-*.webp`): rendered by `tools/images/art.mjs` from sources in
-  `assets/src/<site>-*.html` adapted from the sites' code (a shader ported to raw WebGL,
-  an SVG drawing snapshotted in its final state with its text and line work removed),
-  `license: "MIT"` with a `credit` in `assets/manifest.json`.
-
-Benthica (2026-10-26): `website-benthica-tg06` rebuilds all seventeen entries in four
-responsive chapters. `assets/src/benthica-*.html` adapts its `js/sea.js` and
-`js/creatures.js`: seeded random calls, imports inlined, and single text-free layers
-rendered at fixed frames, with separate 768 px tablet and 390 px phone compositions.
-Native elements replace the instrument labels, depth tape, sonar captions and
-water-gradient ramp. Crew identifiers replace personal names; the archive footer
-describes stored readings. All twenty-two pictures retain the site's MIT
-credit in the asset manifest; no source-site JavaScript executes in the template.
 
 ## PDF editor assets (apps/pdf/assets)
 

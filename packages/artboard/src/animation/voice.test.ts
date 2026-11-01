@@ -432,7 +432,6 @@ describe('auto-animate v3 with the gallery effects, batch 3 and batch 4 (7.12)',
 
   it('axis-morph only on a hosted family with the axis, from its narrowest width', () => {
     expect(textAxes(createText({ fontFamily: 'Archivo' }))?.from).toMatch(/^wdth 62, wght \d+$/)
-    expect(textAxes(createText({ fontFamily: 'Recursive' }))?.from).toBe('CASL 0')
     expect(textAxes(createText({ fontFamily: 'Inter' }))).toBeNull()
     const titled = (font: string) =>
       [0, 1, 2, 3, 4, 5].map((k) =>

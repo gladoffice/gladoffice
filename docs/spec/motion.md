@@ -2092,9 +2092,8 @@ what it keeps):
 - `needle-sweep`: an element named as a needle (`needle`, `pointer`, `hand`, `dial`,
   `gauge`, or the Chinese for a pointer); such an element takes the `mark` pool even when it is long and thin like
   a rule. It is no longer a figure effect: on a number it turned the text about its foot.
-- `axis-morph`: text in a hosted family with a `wdth` axis, or Recursive (`CASL`); `from`
-  is the family's narrowest width with its lightest hosted weight (`wdth 75, wght 300`),
-  or `CASL 0`.
+- `axis-morph`: text in a hosted family with a `wdth` axis; `from` is the family's
+  narrowest width with its lightest hosted weight (`wdth 75, wght 300`).
 
 **The emphasis** (pool `emphasis`): once a document, on its first page (a deck's cover, a
 post, an intro, a website's first page), a second effect after its target has landed (80 %
@@ -2673,15 +2672,15 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
   `hover-tilt`, `marquee`, app transitions (`shared-axis`, `container-transform`,
   `fade-through`, `tap-press`), `carve`, `drip`, `build-up`, `mesh-drift`, `film-burn`.
   The scroll half is built (9.11): `scroll-scrub`, `pin-scrub`, `sticky-stack`, `h-scroll`,
-  `hover-tilt`, `marquee`, and from TheGallery's sites `fixed-backdrop`, `scroll-theme`,
-  `scroll-fade`, `scroll-value` and in-page links.
+  `hover-tilt`, `marquee`, `fixed-backdrop`, `scroll-theme`, `scroll-fade`, `scroll-value`
+  and in-page links.
   The app and material half is built (9.12, 2026-10-22): `shared-axis`,
   `container-transform`, `fade-through` and `tap-press` (app exports and app Present play
   screen arrivals), `infinite-zoom` (a loop), `carve`, `drip`, `build-up`, `mesh-drift`
   and `film-burn` (a transition and an entrance).
 - **Batch 4:** `shader-bg`, `turntable-3d`, `axis-morph`, `axis-lens`. **Built** 2026-10-22
   (9.14); the N-frame turntable and GLB models stay open.
-- **Variable-font effects (later, for TheGallery's Glyphaus):** `axis-morph` (entrance:
+- **Variable-font effects:** `axis-morph` (entrance:
   a text box's axes from → to, e.g. thin and narrow to heavy and wide over 1.25 s) and
   `axis-lens` (hover: the letters near the pointer swell). They animate `fontWeight`,
   `fontStretch` and `fontVariation`, which the text model, the rendering and the font
@@ -3279,13 +3278,10 @@ listed; card flip is Grow & Turn`, `batch 2 plays in the browser as the sampler 
 
 ### 9.11 Batch 3, the scroll half: website scroll motion as built (2026-10-22)
 
-The scroll-driven effects that the 50 sites of TheGallery (MIT, imported as website
-templates) rely on, designed from what those sites do (the study in `gallery-study/`):
-pinned stages whose parts move in their own slices of the scroll (betonbrut, escapement,
-aeropost, afterhours, kiln, lido, millefeuille), backdrops that stay while panels scroll
-over them (nightdrive, nordlys, windborne), page colours that follow the section or the
-scroll (cinnabar, caldera, benthica, nimbus, sillage), heroes that fade out, numbers bound
-to the scroll (depth gauges, clocks, years), tickers, tilting cards and in-page links. Where
+The scroll-driven effects of website templates: pinned stages whose parts move in their
+own slices of the scroll, backdrops that stay while panels scroll over them, page colours
+that follow the section or the scroll, heroes that fade out, numbers bound to the scroll
+(depth gauges, clocks, years), tickers, tilting cards and in-page links. Where
 this section and the rows of 2.13, 6.4 to 6.7 differ, this section is what is built.
 
 **Scroll coordinates.** Everything is a pure function of two numbers in page px: `v`, the
@@ -3312,7 +3308,7 @@ the viewport across pins inside that window.
 | Id               | On                                               | Params (defaults)                                                        | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scroll-scrub`   | any element                                      | `of` fade, `from` 0, `to` 0.5 (inside a pin: 1)                          | The entrance or emphasis `of` (its keyframes and parts, with its own easing) played by scroll: its time is the progress over the window from `from` to `to` of the band's passage, or of the pin's progress inside a pinned section. Scrolling back plays it back. An `of` that plays only through the runtime pieces (segments, masks, overlays) scrubs as `fade`. With `of: 'path'` and the animation's `path`, the element rides a path (a diver, a sun's arc). The effect's own parameters are written `of.` and their name (`'of.from': 'bottom'`, 9.24). |
-| `pin-scrub`      | a group (a section)                              | `length` 2 (viewports)                                                   | The section pins for `length` viewports (`dv`) while its children's scroll steps play in their slices. A picture sequence (kiln's pot, nimbus' skies) is pictures stacked in the section, each a `scroll-scrub` of `fade` in its own slice.                                                                                                                                                                                                                                                                                                                    |
+| `pin-scrub`      | a group (a section)                              | `length` 2 (viewports)                                                   | The section pins for `length` viewports (`dv`) while its children's scroll steps play in their slices. A picture sequence (a turning pot, changing skies) is pictures stacked in the section, each a `scroll-scrub` of `fade` in its own slice.                                                                                                                                                                                                                                                                                                                |
 | `sticky-stack`   | each card (one element: a group holds its parts) | `gap` 40 (px at 1440 wide, scaled), `scale` 0.96, `dim` 0.08             | The band's cards, in order down the page, each stick `gap × index` below the viewport's top until the band ends (the window from `top − gap·index` for the band's bottom minus the card's bottom), so each next card slides over the one before; while the next one comes from the viewport's bottom to its place, the covered card scales to `scale` and darkens by `dim` (brightness).                                                                                                                                                                       |
 | `h-scroll`       | the track: an element wider than the page        | none                                                                     | Its band pins for the track's overflow (`d`, the track's right edge to the page's width less its left margin) and the track slides left by that overflow, one px a px of scroll. A track that fits the page does nothing.                                                                                                                                                                                                                                                                                                                                      |
 | `fixed-backdrop` | any element (a picture, a HUD)                   | `span` page / section                                                    | Sticks at its place on the screen while its span (the whole page, or its band) scrolls by: the window from the span's top to its bottom less the element's bottom. A page-wide backdrop sits at the page's top, first in the order, and the sections that should show it (the "windows") have no fill of their own.                                                                                                                                                                                                                                            |
@@ -3503,12 +3499,11 @@ listed`, `tap-press plays only on hover and mesh-drift only on loop` (validator)
 
 ### 9.13 Gallery effects as built (2026-10-22)
 
-Owner request, 2026-10-22: the non-scroll effects the 50 TheGallery sites (MIT) need as
-website templates (`gallery-study/`, each site's `newEffects`), built so that slides,
+Owner request, 2026-10-22: non-scroll effects for website templates, built so that slides,
 posters, social posts and videos use them too. The scroll-driven ones (`scroll-scrub`,
 `pin-scrub`, `sticky-stack`, `h-scroll`, `fixed-backdrop`, `scroll-theme`, `scroll-fade`,
 `scroll-value`, `marquee`, `hover-tilt`) are another piece of work. Each effect below takes
-its timings, curves and feel from the source site's code (named per row) and is built on
+its timings, curves and feel from a reference website (named per row) and is built on
 the engine of 9.6 with the parts and pieces of 9.7 to 9.10: deterministic and seeded by the
 element's id, a 200 ms fade under reduced motion (loops and emphases: off), static exports
 at the element as designed, played by present mode, the editor's preview and the HTML
@@ -3594,8 +3589,8 @@ be dragged` (E2E), `the gallery effects play in the browser as the sampler says`
 
 On the engine of 9.6 with the pieces of 9.9. Where 2.14 and this section differ, this
 section is what is built. Owner's brief (2026-10-22): WebGL rather than WebGPU, a faux 3-D
-card rather than a GLB model, and the two variable-font effects of TheGallery's glyphaus
-site, which needed the text axes of docs/spec/fonts.md first.
+card rather than a GLB model, and the two variable-font effects, which needed the text
+axes of docs/spec/fonts.md first.
 
 **New frame fields** (`frame.ts`): `ph`, the phase (0–1) of a loop the runtime draws
 itself (a shader's frame, the lens's place), at rest 0; `ax`, how far a text's axes have
@@ -3671,11 +3666,11 @@ WebGL is missing the gradient alone shows: never a blank shape.
 - **Video** (later): the frame renderer draws `artboardShader().still(plan, w, h, t)` at
   the sampler's `ph`.
 
-**On a picture** (2026-10-22, TheGallery import): `shader-bg` also runs on an image. The
+**On a picture** (2026-10-22): `shader-bg` also runs on an image. The
 shader draws live over the picture's box exactly as on a shape, and at rest (static
 exports, thumbnails, reduced motion, no WebGL, PowerPoint) the element is the picture
-itself: no gradient and no still frame of the preset's, so a template can ship the site's
-own captured frame (nordlys' sky) as what every static export shows. The validator allows
+itself: no gradient and no still frame of the preset's, so a template can ship a captured
+frame (a sky) as what every static export shows. The validator allows
 `shader-bg` on shapes and images. Acceptance (`motion-validate.test.ts`): `shader-bg is a
 loop on shapes and pictures with a known preset; axis effects are on text`.
 
@@ -3702,7 +3697,7 @@ the templates' product shots and posters now.
 An entrance on a text box: the text's weight, width (`fontStretch`) and other axes
 (`fontVariation`) move from `from` to the box's own while it fades in (the first 35 %);
 `reveal`, 1200 ms. `from` lists axes by tag: `"wght 200, wdth 75"` (default), or
-`"CASL 0"` for Recursive's casual axis; `wght` is the weight (1–1000), `wdth` the width
+`"opsz 9"` for an optical size; `wght` is the weight (1–1000), `wdth` the width
 (50–200 %), any other four-letter tag a variation axis, which moves only when the box sets
 it (its end must be a value the box names). Played as a loop it breathes from the text's
 own to `from` and back once a period (`glide`), resting at the text's own.
@@ -4423,8 +4418,7 @@ hero (6.1).
 parameter, and a parameter written `of.` and its name is the effect's even when the name
 is `from` or `to`: `{ of: 'wipe', from: 0, to: 0.6, 'of.from': 'right' }` wipes from the
 right, `{ of: 'colour-in', 'of.from': 'sepia' }` starts sepia. `of.` is the spelling to
-write; `of-` and the name (`'of-from'`, an earlier spelling the TheGallery imports used)
-is read the same way. (Nested objects would need
+write. (Nested objects would need
 a new parameter type in the file, the parser and the validator; a prefix keeps parameters
 flat.) The Animate panel still sets only `of`, `from` and `to`; templates write the rest.
 
@@ -4934,11 +4928,9 @@ style chosen from the family (two per family, picked by the template id, so neig
 families differ; `AUTHORING.md`, Websites). The accent is the removed marker's colour when it
 reads on the bar, else a palette colour that does, else the text colour.
 
-A topbar that links to sections (`link.element`; the imported TheGallery sites link most nav
-items to a section of a page) has several links to one page. Each is a topbar link and takes
+A topbar that links to sections (`link.element`) has several links to one page. Each is a topbar link and takes
 a nav state. On a page, the active one is the first, left to right, that leads to the page
-itself and not to its footer section (a footer that every page repeats, such as kiln's
-Visit); a page whose links all lead elsewhere has none (2026-10-23).
+itself and not to its footer section (a footer that every page repeats); a page whose links all lead elsewhere has none (2026-10-23).
 
 Acceptance (`text/nav-state.test.ts`, `export/html/html.test.ts`): `a nav state draws its
 active device centred on the runs and none at rest`, `a filled nav state takes a readable

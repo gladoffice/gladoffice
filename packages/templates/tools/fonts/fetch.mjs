@@ -25,7 +25,7 @@
  * the existing hosted weights. Other weights render with the nearest hosted one.
  * Italics, the width axis and a few other axes are hosted by rule (docs/spec/fonts.md,
  * Italics and variable axes): italics of families whose template text is italic and of
- * GALLERY_ITALICS, `wdth` of every family that has it (not the Noto script families),
+ * KEPT_ITALICS, `wdth` of every family that has it (not the Noto script families),
  * and the axes AXIS_FAMILIES names. Other families get the upright face, which the
  * browser slants, and Google's defaults for their other axes.
  *
@@ -99,35 +99,10 @@ export const AUTHORING_FAMILIES = {
   'Zen Kurenaido': [400],
 }
 /**
- * The Google families TheGallery's sites use that no template used yet (fonts.md,
- * TheGallery families), with the weights the sites use. Glyphaus' Kolosse VF is Anybody
- * and Betrieb VF is Recursive; Big Shoulders Display is Big Shoulders at opsz 72.
+ * Families hosted with their italics even where no template text is italic yet (since the
+ * 2026-10-22 refresh, docs/spec/fonts.md), so a refresh keeps those faces.
  */
-export const GALLERY_FAMILIES = {
-  'Alegreya SC': [400, 500, 700],
-  'Alegreya Sans': [400, 500, 700],
-  Anybody: [400],
-  'Archivo Narrow': [400],
-  B612: [400, 700],
-  'B612 Mono': [400, 700],
-  Besley: [400],
-  Bevan: [400],
-  Cardo: [400, 700],
-  'Chivo Mono': [400],
-  'Cormorant SC': [400, 500, 600, 700],
-  'Cormorant Unicase': [400, 500, 600, 700],
-  'Cutive Mono': [400],
-  'Fragment Mono': [400],
-  'League Gothic': [400],
-  Michroma: [400],
-  Recursive: [400],
-  'Sorts Mill Goudy': [400],
-  'Spline Sans': [400],
-  'Spline Sans Mono': [400],
-  Syncopate: [400, 700],
-}
-/** Families TheGallery's sites set in italic: their italics are hosted with them. */
-export const GALLERY_ITALICS = [
+export const KEPT_ITALICS = [
   'Alegreya',
   'Alegreya SC',
   'Alegreya Sans',
@@ -151,9 +126,8 @@ export const GALLERY_ITALICS = [
   'Sorts Mill Goudy',
   'Spectral',
 ]
-/** Axes other than wght and wdth hosted for a family (TheGallery sets them). */
+/** Axes other than wght and wdth hosted for a family. */
 export const AXIS_FAMILIES = {
-  Recursive: ['CASL', 'CRSV', 'MONO', 'slnt'],
   Fraunces: ['opsz', 'SOFT', 'WONK'],
   'Bodoni Moda': ['opsz'],
   Newsreader: ['opsz'],
@@ -210,9 +184,7 @@ function usage() {
     for (const w of weights) add(family, w)
     fams.get(family).allSubsets = true
   }
-  for (const [family, weights] of Object.entries(GALLERY_FAMILIES))
-    for (const w of weights) add(family, w)
-  for (const family of GALLERY_ITALICS) if (fams.has(family)) fams.get(family).italic = true
+  for (const family of KEPT_ITALICS) if (fams.has(family)) fams.get(family).italic = true
   return fams
 }
 
@@ -358,7 +330,7 @@ export async function familyFaces(family, info, used, cjk, hostedWeights, italic
   return { variable: false, faces: parseFaces(text), weights }
 }
 
-/** Does a face from Google's CSS draw upright text? An oblique range (Recursive's slnt) does. */
+/** Does a face from Google's CSS draw upright text? An oblique range (a slnt axis) does. */
 export function upright(style) {
   return style === 'normal' || !!style?.startsWith('oblique')
 }
@@ -510,7 +482,7 @@ async function main() {
     fams.set(family, {
       weights: new Map(hosted.weights.map((w) => [w, 1])),
       chars: new Set(),
-      italic: hosted.italic || GALLERY_ITALICS.includes(family) || undefined,
+      italic: hosted.italic || KEPT_ITALICS.includes(family) || undefined,
     })
   }
   if (selected) for (const family of fams.keys()) if (!families.has(family)) fams.delete(family)

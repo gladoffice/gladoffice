@@ -59,13 +59,9 @@ export default {
   templatesHeading: 'Mẫu',
   templatesText:
     'Các mẫu của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI.',
-  templatesGallery:
-    'Các mẫu trang web trong bộ sưu tập TheGallery được điều chỉnh từ TheGallery của Kyle Provost (giấy phép MIT, bản quyền 2026 Kyle Provost), vốn cũng được tạo với sự hỗ trợ của AI. Tất cả các mẫu đều được cấp phép theo MIT, cùng với quyền bổ sung nêu trên cho những tác phẩm bạn tạo bằng các mẫu đó.',
   picturesHeading: 'Hình ảnh',
   picturesText:
     'Hình ảnh của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI và được đưa vào phạm vi công cộng theo CC0 1.0 Universal.',
-  picturesGallery:
-    'Hình ảnh trong các mẫu trang web TheGallery được lấy từ mã của chính các trang web đó và được cấp phép theo MIT: TheGallery, bản quyền 2026 Kyle Provost. Xin cảm ơn. Thông tin ghi công và giấy phép đầy đủ có trong {notice}.',
   iconsHeading: 'Biểu tượng',
   iconsText:
     'Phosphor Icons là thư viện biểu tượng của bên thứ ba theo giấy phép MIT. Toàn văn giấy phép của thư viện có trong {notices}.',

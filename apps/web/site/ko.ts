@@ -57,13 +57,9 @@ export default {
     '이 허가는 사용자가 만든 저작물에 관한 것입니다. 글꼴과 타사 구성 요소에는 각각의 라이선스가 계속 적용됩니다.',
   templatesHeading: '템플릿',
   templatesText: 'GladOffice 템플릿은 기여자들이 AI의 도움을 받아 만듭니다.',
-  templatesGallery:
-    'TheGallery 모음의 웹사이트 템플릿은 Kyle Provost의 TheGallery(MIT 라이선스, copyright 2026 Kyle Provost)를 수정한 것으로, 원본도 AI의 도움을 받아 제작되었습니다. 모든 템플릿에는 MIT 라이선스가 적용되며, 템플릿으로 만든 저작물에는 위의 추가 허가도 적용됩니다.',
   picturesHeading: '그림',
   picturesText:
     'GladOffice의 그림은 기여자들이 AI의 도움을 받아 만들며, CC0 1.0 Universal에 따라 퍼블릭 도메인으로 기증됩니다.',
-  picturesGallery:
-    'TheGallery 웹사이트 템플릿의 그림은 해당 사이트 자체 코드에서 가져온 것으로 MIT 라이선스가 적용됩니다: TheGallery, copyright 2026 Kyle Provost. 감사드립니다. 전체 저작자 표시와 라이선스는 {notice}에 있습니다.',
   iconsHeading: '아이콘',
   iconsText:
     'Phosphor Icons는 MIT 라이선스의 타사 아이콘 라이브러리입니다. 라이선스 전문은 {notices}에 있습니다.',

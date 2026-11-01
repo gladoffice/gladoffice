@@ -57,13 +57,9 @@ export default {
     'Toto oprávnění se týká vašich děl. Písma a komponenty třetích stran si zachovávají vlastní licence.',
   templatesHeading: 'Šablony',
   templatesText: 'Šablony GladOffice vytvářejí jeho přispěvatelé s pomocí AI.',
-  templatesGallery:
-    'Šablony webů z kolekce TheGallery jsou upraveny podle projektu TheGallery od autora Kyle Provost (licence MIT, autorská práva 2026 Kyle Provost), vytvořeného rovněž s pomocí AI. Všechny šablony jsou pod licencí MIT a na díla, která s nimi vytvoříte, se vztahuje výše uvedené dodatečné oprávnění.',
   picturesHeading: 'Obrázky',
   picturesText:
     'Obrázky GladOffice vytvářejí jeho přispěvatelé s pomocí AI a uvolňují je jako volná díla podle CC0 1.0 Universal.',
-  picturesGallery:
-    'Obrázky v šablonách webů TheGallery pocházejí z vlastního kódu těchto webů a jsou pod licencí MIT: TheGallery, autorská práva 2026 Kyle Provost. Děkujeme. Úplné autorské údaje a licence jsou v dokumentu {notice}.',
   iconsHeading: 'Ikony',
   iconsText:
     'Phosphor Icons je knihovna ikon třetí strany pod licencí MIT. Úplné znění její licence je v dokumentu {notices}.',
