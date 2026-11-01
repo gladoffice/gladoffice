@@ -451,8 +451,8 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
 `/styles/calendar` in every site language, one static page (no page per month): without
 JavaScript a short note (`calendarNoScript`) in the default look. With JavaScript a Svelte
 island (`Calendar.svelte`) draws a month: weekday heads and month names from
-`Intl.DateTimeFormat` in the page language, the week starting on Sunday in English, Japanese,
-Korean, Portuguese and Traditional Chinese and on Monday elsewhere, previous and next month,
+`Intl.DateTimeFormat` in the page language, the week starting on Monday in every
+language (owner decision, 2026-11-01), previous and next month,
 a month and a year select (1901-2100) and **Today**. Each day lists every occasion on it that
 has a template: the fixed-date occasions every year and every date of the movable ones
 (`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving), each a button. Pressing one applies that occasion's

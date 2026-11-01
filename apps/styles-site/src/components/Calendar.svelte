@@ -15,8 +15,6 @@
 
   const FIRST = 1901
   const LAST = 2100
-  /** the languages whose weeks start on Sunday */
-  const SUNDAY = ['en', 'ja', 'ko', 'pt', 'zh-TW']
 
   /** [id, name in the page language, MMDD of a fixed date or ""] */
   type Occasion = [string, string, string]
@@ -39,15 +37,12 @@
   let current = $state<string | null>(null)
 
   const pad = (n: number) => String(n).padStart(2, '0')
-  const sundayFirst = SUNDAY.includes(lang)
   const monthNames = Array.from({ length: 12 }, (_, m) =>
     new Intl.DateTimeFormat(lang, { month: 'long' }).format(new Date(2001, m, 1)),
   )
-  // 2001-01-07 was a Sunday
+  // weeks start on Monday in every language (owner, 2026-11-01); 2001-01-01 was a Monday
   const weekdays = Array.from({ length: 7 }, (_, d) =>
-    new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(
-      new Date(2001, 0, 7 + ((d + (sundayFirst ? 0 : 1)) % 7)),
-    ),
+    new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2001, 0, 1 + d)),
   )
   const heading = $derived(
     new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
@@ -78,7 +73,7 @@
     }
     return out
   })
-  const lead = $derived((new Date(year, month, 1).getDay() + (sundayFirst ? 0 : 6)) % 7)
+  const lead = $derived((new Date(year, month, 1).getDay() + 6) % 7)
   const now = new Date()
   const isToday = (d: number) =>
     year === now.getFullYear() && month === now.getMonth() && d === now.getDate()
