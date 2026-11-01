@@ -83,8 +83,10 @@ comment at the top of a code-art source):
   no `href` other than `#fragment` or `data:` URLs.
 - All assets referenced by one template (each file counted once) ≤ **1 500 000 bytes**.
 - Always reference images as `"src": "asset:<file>"` — never inline base64 into the template (it
-  blows up the context of every agent that reads the file, and diffs become unreadable). `http(s)` and
-  relative URLs are rejected.
+  blows up the context of every agent that reads the file, and diffs become unreadable). The same
+  holds for a page's `backgroundImage.src` and a shape's `fillImage.src` (picture and texture
+  fills). The validator rejects a data URL of **8 192** characters or more in any of them; a
+  smaller one (an icon, a small tile) may stay (section 14). `http(s)` and relative URLs are rejected.
 - Asset names match `^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$` and are unique across the catalog; one
   asset may be reused by several templates.
 
@@ -125,20 +127,21 @@ Code art can be gorgeous when it commits to a medium:
 
 `assets/manifest.json` records every file in `assets/img/`:
 
-| field                        | meaning                                                                                                          |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `kind`                       | `photo` · `illustration` · `texture` · `pattern` · `graphic`                                                     |
-| `method`                     | `native` (agent's own image tool) · `api` (`gen.mjs`) · `code` (`art.mjs`) · `cutout` (`cutout.mjs`, section 13) |
-| `derivedFrom`                | a cut-out's original picture (its asset name) — required for `cutout`                                            |
-| `cutoutBox`                  | a cut-out's `{x, y, width, height}`: the part of the original it keeps, in the original's pixels                 |
-| `generator`                  | tool/model, e.g. `openai:gpt-image-2.5-sunburst`, `code-art (html) rendered in Chromium`                         |
-| `prompt`                     | exact prompt — required for `native` and `api`; a cut-out keeps its original's                                   |
-| `source`                     | code source path relative to `assets/`, e.g. `src/tidal-marsh-dawn.html` — required for `code`                   |
-| `author`                     | the model that made the image                                                                                    |
-| `license`                    | `CC0-1.0`                                                                                                        |
-| `createdAt`                  | `YYYY-MM-DD`                                                                                                     |
-| `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                              |
-| `description`                | optional alt-text style description                                                                              |
+| field                        | meaning                                                                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`                       | `photo` · `illustration` · `texture` · `pattern` · `graphic`                                                                                                        |
+| `method`                     | `native` (agent's own image tool) · `api` (`gen.mjs`) · `code` (`art.mjs`) · `cutout` (`cutout.mjs`, section 13) · `extracted` (`extract-embedded.mjs`, section 14) |
+| `extractedFrom`              | an extracted picture's first template (its id) — required for `extracted`                                                                                           |
+| `derivedFrom`                | a cut-out's original picture (its asset name) — required for `cutout`                                                                                               |
+| `cutoutBox`                  | a cut-out's `{x, y, width, height}`: the part of the original it keeps, in the original's pixels                                                                    |
+| `generator`                  | tool/model, e.g. `openai:gpt-image-2.5-sunburst`, `code-art (html) rendered in Chromium`                                                                            |
+| `prompt`                     | exact prompt — required for `native` and `api`; a cut-out keeps its original's                                                                                      |
+| `source`                     | code source path relative to `assets/`, e.g. `src/tidal-marsh-dawn.html` — required for `code`                                                                      |
+| `author`                     | the model that made the image                                                                                                                                       |
+| `license`                    | `CC0-1.0`                                                                                                                                                           |
+| `createdAt`                  | `YYYY-MM-DD`                                                                                                                                                        |
+| `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                                                                                 |
+| `description`                | optional alt-text style description                                                                                                                                 |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
@@ -370,7 +373,7 @@ library record`.
 
 **Owner rules (2026-10-25).** Never cut an object out of a complex or scenic ground (a sea,
 a cloth, a wooden board, a desk scene, background props): the model drops content or leaves
-holes. A picture meant to stand free on the page is *generated* on a transparent ground, or,
+holes. A picture meant to stand free on the page is _generated_ on a transparent ground, or,
 when that is not possible, on a plain white, green or red ground, and then cut out. A picture
 whose ground already blends with the page stays as it is. Of the near-ground 32-picture
 sample only g20995, g3032 and g5131 were accepted (2026-10-25).
@@ -633,3 +636,61 @@ plain rectangular pictures only`, `a see-through shape over the picture or text 
 skipped`, `only the part the element showed is cut out`, `a near-ground picture becomes its
 cut-out inside its old box`, `backing rectangles of the picture's size go`, `a cut-out name
 is never taken twice`, `the object outside the shown part counts as hidden`.
+
+## 14. Embedded pictures
+
+A template names a picture in three places: an image's `src`, a page's `backgroundImage.src`
+and a shape's `fillImage.src` (a picture fill, or the tile of a procedural texture, which keeps
+its settings in `texture`; `scripts/picture-sources.mjs` lists them). Each takes
+`asset:<file>`. Every loader resolves all three the same way: the app points them at
+`pictureUrl(name)` (`resolveAssetRefs`) and the editor inlines them as data URLs when it opens a
+template (`inlineTemplateImages`, so documents stay self-contained); the render tools
+(`inlineAssetsForRender`) and the CLI (`designFromTemplate`) read the file from disk. A
+background or fill whose picture cannot be loaded is dropped, leaving the page's or shape's
+colour; an image becomes an empty frame.
+
+**The limit.** A data URL of `ASSET_LIMITS.embeddedChars` (8 192) characters or more in a
+picture source is an error (`embeddedPictureProblems` in `scripts/validate-core.mjs`). Below
+that, small pieces drawn in place may stay inline: an SVG icon or band, a small texture tile
+(after the move of 2026-11-01, 161 such sources in 45 templates, the longest 7 994 characters).
+
+**Moving them.** `tools/images/extract-embedded.mjs` does it mechanically, with no AI:
+
+```bash
+node tools/images/extract-embedded.mjs (--all | <id…>) --plan <dir>        # what would move
+node tools/images/extract-embedded.mjs (--all | <id…>) --labels <labels.json> --write
+node scripts/build-index.mjs                                                # library + index
+```
+
+- It decodes every data URL over the limit; identical pictures (the same decoded bytes)
+  become one file, across and within templates, and a picture already shipped with the same
+  bytes (`library.json`'s `sha256`) keeps its name.
+- A raster becomes WebP by the usual rules (`encodeWebp`: transparency and pixel size kept,
+  quality 0.86, lowered for the 400 KB limit, the longest side at most 2400 px); a WebP within
+  the limits is kept byte for byte. An SVG stays an SVG when it is safe and within 200 KB; a
+  larger one (an SVG wrapping a big raster in a clip path) is drawn as WebP at the scale of its
+  sharpest embedded raster, at most twice its size (sharp on a 2× screen). `--quality` lowers
+  the WebP quality for a template that would go over the per-template budget.
+- New pictures go on picture site 1 (`--site`), named `img1-texture-<kind>-<hash>.webp` for a
+  texture tile and `img1-<template short id>-<element id>.<ext>` otherwise (`page-<n>-background`
+  for a page background; the hash is added when the name is taken).
+- Each gets a manifest record: `method: extracted`, `extractedFrom` (the first template),
+  `generator` "extracted from the template's embedded data", the template's `author` and
+  `created` date, `CC0-1.0`, no prompt. A texture tile is `kind: texture` with the subject
+  `abstract/texture-pattern`; any other picture takes its `kind` and subject from `--labels`
+  (`{ "<name>": { "kind", "subject" } }`; `--plan` writes each one's original for labelling,
+  by Codex looking at the pictures, as the other small batches were).
+- The templates' data URLs become `asset:<file>`; nothing else in their files changes.
+
+The run of 2026-11-01 moved 5,648 sources in 1,178 templates to 3,848 new pictures (3,743 texture
+tiles, 105 others; 8.9 MB) and 46 pictures already shipped; those templates went from 505.5 MB
+to 309.7 MB. One template, website-nonna-pina-gelato-tl010, went over the per-template budget
+with its five clipped photos drawn at 2× and was re-run with `--quality 0.62` (1.47 MB). Tests: `src/extract-embedded.test.ts` (`finds data URLs of 8 KB or more in images,
+backgrounds and fills, at any depth`, `names a texture by its kind and hash, any other picture
+by its template and element`, `records where the picture came from, with no prompt, and the
+validator accepts it`); `src/assets-validate.test.ts` (`rejects an embedded data-URL picture of
+8 KB or more in an image, a background or a fill`, `allows a small inline icon or tile`, `a
+background or fill picture may be a shipped picture, checked like an image`);
+`src/assets-runtime.test.ts` (`resolves page backgrounds and picture or texture fills, dropping
+one it cannot resolve`); `packages/artboard/src/utils/inlineImages.test.ts` (`inlines page
+backgrounds and picture or texture fills, dropping one that failed`).

@@ -511,6 +511,24 @@ describe('gladoffice design', () => {
     expect(size.json().error).toBe('invalid_argument')
   })
 
+  it('creates a design from a template whose backgrounds and fills are shipped pictures, inlined', async () => {
+    // its page backgrounds and texture fills are asset: pictures (templates IMAGES.md, Embedded pictures)
+    const id = 'brochure-jade-thread-rainforest-g30868'
+    const source = readFileSync(
+      new URL(`../../templates/templates/${id}.json`, import.meta.url),
+      'utf8',
+    )
+    expect(source).toMatch(/"backgroundImage":\s*\{\s*"src":\s*"asset:/)
+    const out = join(tempDir(), 'brochure.glad')
+    const r = await run(['design', 'create', '--template', id, '--out', out, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.missingAssets).toBeUndefined()
+    const text = readFileSync(out, 'utf8')
+    expect(text).not.toContain('"asset:')
+    const doc = JSON.parse(text)
+    expect(doc.pages.some((p: { backgroundImage?: { src: string } }) => p.backgroundImage?.src.startsWith('data:image/webp;base64,'))).toBe(true)
+  })
+
   it('publishes the op catalog to guide and the MCP tools', async () => {
     const guide = (await run(['guide', 'design', '--json'])).json().detail
     const ops = guide.ops.map((o: { op: string }) => o.op)

@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
+import { forEachPictureSource } from './picture-sources.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
 import { readUses } from './use-names.mjs'
@@ -245,11 +246,28 @@ export function validateTemplate(t, fname, cat, notes = []) {
   )
   notes.push(...pages.warnings.filter((w) => w.code === 'ignored').map(({ message }) => message))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
+  errors.push(...embeddedPictureProblems(t))
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)
     errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
   return errors
+}
+
+/**
+ * A template ships its pictures as `asset:<file>` (IMAGES.md, Embedded pictures): a data URL
+ * in a picture source is allowed only below `ASSET_LIMITS.embeddedChars` characters (a small
+ * icon or tile drawn in place).
+ */
+export function embeddedPictureProblems(t) {
+  const out = []
+  forEachPictureSource(t, ({ field, holder, page, element }) => {
+    if (holder.src.startsWith('data:') && holder.src.length >= ASSET_LIMITS.embeddedChars)
+      out.push(
+        `page ${page}${element?.id ? ` element "${element.id}"` : ''} ${field}: embedded picture of ${holder.src.length} characters (limit ${ASSET_LIMITS.embeddedChars}); ship it as asset:<file> (node tools/images/extract-embedded.mjs ${t.id})`,
+      )
+  })
+  return out
 }
 
 /** Validate one saved design document (.glad content), separating errors from warnings. */

@@ -18,9 +18,11 @@ export const ASSET_LIMITS = {
   svgBytes: 200_000,
   maxSide: 2400,
   templateBytes: 1_500_000,
+  /** a data URL in a picture source this long or longer must be a shipped picture */
+  embeddedChars: 8192,
 }
 const KINDS = new Set(['photo', 'illustration', 'texture', 'pattern', 'graphic'])
-const METHODS = new Set(['native', 'api', 'code', 'cutout'])
+const METHODS = new Set(['native', 'api', 'code', 'cutout', 'extracted'])
 
 export function loadAssets(root = ASSETS_ROOT) {
   const manifestPath = join(root, 'manifest.json')
@@ -135,7 +137,7 @@ export function checkAsset(name, assets) {
   if (isSvg) for (const p of svgProblems(buf.toString('utf8'))) errors.push(`asset "${name}": ${p}`)
   if (!KINDS.has(meta.kind))
     errors.push(`asset "${name}": kind must be one of ${[...KINDS].join('|')}`)
-  if (!METHODS.has(meta.method)) errors.push(`asset "${name}": method must be native|api|code|cutout`)
+  if (!METHODS.has(meta.method)) errors.push(`asset "${name}": method must be native|api|code|cutout|extracted`)
   for (const k of ['generator', 'author', 'license']) {
     if (typeof meta[k] !== 'string' || !meta[k].trim())
       errors.push(`asset "${name}": ${k} required`)
@@ -145,6 +147,9 @@ export function checkAsset(name, assets) {
   if ((meta.method === 'api' || meta.method === 'native') && !meta.prompt?.trim())
     errors.push(`asset "${name}": prompt required for ${meta.method} images`)
   if (meta.method === 'cutout') errors.push(...cutoutProblems(name, meta, assets.manifest))
+  // a picture a template held as a data URL names that template (IMAGES.md, Embedded pictures)
+  if (meta.method === 'extracted' && !(typeof meta.extractedFrom === 'string' && meta.extractedFrom))
+    errors.push(`asset "${name}": extractedFrom (the template's id) required for extracted images`)
   if (meta.method === 'code' && (!meta.source || !existsSync(join(assets.root, meta.source))))
     errors.push(
       `asset "${name}": source file required for code images (got "${meta.source ?? ''}")`,

@@ -328,7 +328,9 @@ frame: `cropX`/`cropY` (0 = left/top edge, 1 = right/bottom edge) pick which par
 `""` = a photo frame the user fills; `asset:<file>` = artwork the template ships. Both can appear in
 one template. How to make the artwork (and the size limits) is in **[IMAGES.md](IMAGES.md)**. The
 gallery shows assets by URL; creating a design inlines them as data URLs so documents stay
-self-contained.
+self-contained. A page's `backgroundImage.src` and a shape's `fillImage.src` (picture and texture
+fills) take `asset:<file>` too, and must: a data URL of 8 192 characters or more in any picture
+source is rejected (IMAGES.md, Embedded pictures).
 
 ### shaped pictures
 

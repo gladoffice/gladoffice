@@ -69,6 +69,56 @@ describe('image src rules', () => {
   })
 })
 
+describe('embedded pictures (IMAGES.md, Embedded pictures)', () => {
+  const big = `data:image/png;base64,${'A'.repeat(9000)}`
+  const errs = (t: unknown) => validateTemplate(t, 'poster-asset-test.json', cat).join(' | ')
+  const shape = (fillImage: unknown) => ({
+    id: 's1',
+    type: 'shape',
+    deco: 'ground',
+    shapeId: 'rect',
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 100,
+    rotation: 0,
+    opacity: 1,
+    fill: '#000000',
+    stroke: '#000000',
+    strokeWidth: 0,
+    fillImage,
+  })
+  const withPage = (over: Record<string, unknown>, els: unknown[] = []) => {
+    const t = tpl('')
+    t.pages[0] = { ...t.pages[0], ...over, elements: [...t.pages[0].elements, ...els] } as never
+    return t
+  }
+  it('rejects an embedded data-URL picture of 8 KB or more in an image, a background or a fill', () => {
+    expect(errs(tpl(big))).toMatch(/image: embedded picture of 9022 characters/)
+    expect(errs(withPage({ backgroundImage: { src: big, mode: 'stretch' } }))).toMatch(
+      /background: embedded picture/,
+    )
+    expect(errs(withPage({}, [shape({ src: big, mode: 'tile', tile: { width: 8, height: 8 } })]))).toMatch(
+      /"s1" fill: embedded picture/,
+    )
+  })
+  it('allows a small inline icon or tile', () => {
+    const icon = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>')}`
+    expect(errs(tpl(icon))).toBe('')
+    expect(
+      errs(withPage({ backgroundImage: { src: 'data:image/png;base64,AA', mode: 'tile', tile: { width: 8, height: 8 } } })),
+    ).toBe('')
+  })
+  it('a background or fill picture may be a shipped picture, checked like an image', () => {
+    const [name] = Object.keys(cat.ASSETS.manifest)
+    expect(errs(withPage({ backgroundImage: { src: `asset:${name}`, mode: 'stretch' } }))).toBe('')
+    expect(errs(withPage({}, [shape({ src: `asset:${name}`, mode: 'stretch' })]))).toBe('')
+    expect(errs(withPage({ backgroundImage: { src: 'asset:gone.webp', mode: 'stretch' } }))).toMatch(
+      /background: asset "gone.webp": missing file/,
+    )
+  })
+})
+
 describe('pages, links and animations', () => {
   const text = (over: Record<string, unknown> = {}) => ({
     id: 't1',
