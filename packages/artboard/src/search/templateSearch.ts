@@ -369,6 +369,100 @@ function createIndex(resources?: SearchResources, cjk = true) {
   })
 }
 
+/** one query word as MiniSearch runs it (internal): its matches and their scores by document */
+interface TermQuery {
+  term: string
+  fuzzy: number | boolean
+  prefix: boolean
+  termBoost: number
+}
+type TermHits = Map<number, { score: number; terms: string[]; match: Record<string, string[]> }>
+interface MiniSearchInternals {
+  _options: { searchOptions: Record<string, unknown> }
+  _index: TermTree
+  executeQuerySpec: (query: TermQuery, options: Record<string, unknown>) => TermHits
+}
+/** MiniSearch's radix tree of the indexed words (internal) */
+interface TermTree {
+  /** the root node: edge → child node */
+  _tree: Map<string, unknown>
+  /** the words within `maxDistance` edits of `term` */
+  fuzzyGet: (term: string, maxDistance: number) => Map<string, unknown>
+}
+
+/** documents kept over all the remembered words of an index: 12 bytes each */
+const TERM_MEMO_DOCS = 200_000
+/** the search options that change a word's scores, always the index's own in this module */
+const SCORING_OPTIONS = ['fields', 'boost', 'weights', 'maxFuzzy', 'bm25', 'boostDocument']
+
+/**
+ * A word without CJK looks for its typos among the words without CJK only: a coded CJK
+ * word shares no character with it, so it is at least the word's length away, more than
+ * the edits a typo may make. The coded CJK words, more than half of the full index's
+ * tree, were half the time of each typo search.
+ */
+function typosWithoutCjk(tree: TermTree) {
+  const fuzzyGet = tree.fuzzyGet.bind(tree)
+  // the same tree less the root's edges into coded CJK words (no edge leads to both)
+  const withoutCjk = new (tree.constructor as new (root: Map<string, unknown>) => TermTree)(
+    new Map([...tree._tree].filter(([edge]) => !CJK_CODED_RE.test(edge))),
+  )
+  const typos = withoutCjk.fuzzyGet.bind(withoutCjk)
+  tree.fuzzyGet = (term, maxDistance) =>
+    (CJK_CODED_RE.test(term) ? fuzzyGet : typos)(term, maxDistance)
+}
+
+/**
+ * Looks each query word up once in a finished index (no document is added after it) and
+ * remembers its documents and scores, the most recently used first. Finding a word's
+ * typos walks the radix tree of every word in every language, and scoring a common word
+ * ("day", "de") reads thousands of documents; together they were nearly all of a
+ * search's time, and the same words come back: from each key typed, from the
+ * all-but-one-word retries, and from the lexicon's concepts (every language's name for
+ * an occasion stands for the same English words). The results are the same, in the same
+ * order: MiniSearch combines the remembered scores as it would the computed ones. Only
+ * the documents and scores are kept, which is all `search` reads (a match's `terms` and
+ * `match` stay empty).
+ */
+function memoizeTerms(mini: MiniSearch<IndexedTemplate>): MiniSearch<IndexedTemplate> {
+  const inner = mini as unknown as MiniSearchInternals
+  typosWithoutCjk(inner._index)
+  const run = inner.executeQuerySpec.bind(inner)
+  const own = inner._options.searchOptions
+  const memo = new Map<string, { ids: Int32Array; scores: Float64Array }>()
+  let kept = 0
+  inner.executeQuerySpec = (query, options) => {
+    if (SCORING_OPTIONS.some((name) => name in options && options[name] !== own[name]))
+      return run(query, options)
+    const key = `${query.fuzzy} ${query.prefix} ${query.termBoost} ${query.term}`
+    let hit = memo.get(key)
+    if (hit) memo.delete(key)
+    else {
+      const hits = run(query, options)
+      if (hits.size > TERM_MEMO_DOCS) return hits
+      hit = { ids: new Int32Array(hits.size), scores: new Float64Array(hits.size) }
+      let i = 0
+      for (const [id, { score }] of hits) {
+        hit.ids[i] = id
+        hit.scores[i++] = score
+      }
+      kept += hits.size
+    }
+    memo.set(key, hit)
+    for (const [oldest, { ids }] of memo) {
+      if (kept <= TERM_MEMO_DOCS) break
+      memo.delete(oldest)
+      kept -= ids.length
+    }
+    // fresh entries, in the computed order: MiniSearch adds the other words' scores into them
+    const out: TermHits = new Map()
+    for (let i = 0; i < hit.ids.length; i++)
+      out.set(hit.ids[i]!, { score: hit.scores[i]!, terms: [query.term], match: {} })
+    return out
+  }
+  return mini
+}
+
 /** the index for a query: with the CJK words when the query has CJK */
 type Indexes = (cjk: boolean) => MiniSearch<IndexedTemplate>
 
@@ -482,6 +576,7 @@ export function buildTemplateSearch(
 ): TemplateSearch {
   const mini = createIndex(resources)
   mini.addAll(metas.map((m) => toIndexed(m, resources?.extras?.[m.id])))
+  memoizeTerms(mini)
   return searcher(
     () => mini,
     resources,
@@ -519,7 +614,7 @@ export function lazyTemplateSearch(
     if (ready) return ready
     const mini = createIndex(resources, withCjk)
     mini.addAll(docs)
-    return built(withCjk, mini)
+    return built(withCjk, memoizeTerms(mini))
   }
   const prepare = async (query: string) => {
     const withCjk = wanted(CJK_RE.test(query))
@@ -527,7 +622,9 @@ export function lazyTemplateSearch(
     let pending = building.get(withCjk)
     if (!pending) {
       const mini = createIndex(resources, withCjk)
-      pending = mini.addAllAsync(docs, { chunkSize: 200 }).then(() => void built(withCjk, mini))
+      pending = mini
+        .addAllAsync(docs, { chunkSize: 200 })
+        .then(() => void built(withCjk, memoizeTerms(mini)))
       building.set(withCjk, pending)
     }
     await pending

@@ -255,6 +255,71 @@ describe('lazyTemplateSearch', () => {
       expect(lazy.search('harbour')).toEqual(full.search('harbour'))
     })
   })
+
+  // docs/spec/editors.md, Templates: a query word is looked up once
+  it('looks a query word up once and answers the same', async () => {
+    const metas = [
+      ['harbour', 'Harbour Lights', ['harbour', 'night']],
+      ['market', 'Night Market', ['market', 'night', 'food']],
+      ['tea', 'Tea House', ['tea', 'poster']],
+    ].map(([id, name, tags]) => ({
+      id,
+      name,
+      category: 'poster',
+      tags,
+      width: 1,
+      height: 1,
+      palette: [],
+    })) as never
+    const resources = { lexicon: { harbour: ['puerto'] } }
+    // the class of MiniSearch's term tree, whose fuzzyGet finds the words within a typo:
+    // called once per word looked up
+    const tree = Object.getPrototypeOf(
+      (new MiniSearch({ fields: ['x'] }) as never as { _index: object })._index,
+    ) as { fuzzyGet: () => unknown }
+    const fuzzyGet = vi.spyOn(tree, 'fuzzyGet')
+    const queries = ['harbor', 'nigt market', 'harbor lights', 'nigt', 'teas house']
+    const lazy = lazyTemplateSearch(metas, resources)
+    await lazy.prepare('x')
+    const first = queries.map((q) => lazy.search(q))
+    const looked = fuzzyGet.mock.calls.length
+    expect(looked).toBeGreaterThan(0)
+    expect(queries.map((q) => lazy.search(q))).toEqual(first)
+    expect(fuzzyGet.mock.calls.length).toBe(looked)
+    // 'harbor' and 'nigt' are looked up once though two queries have each
+    const words = fuzzyGet.mock.calls.map((call) => (call as unknown[])[0])
+    expect(words.filter((w) => w === 'harbor')).toHaveLength(1)
+    expect(first).toEqual(queries.map((q) => buildTemplateSearch(metas, resources).search(q)))
+    expect(first[0]).toEqual(['harbour'])
+    fuzzyGet.mockRestore()
+  })
+
+  // docs/spec/editors.md, Templates: a word without CJK looks for its typos among the words without CJK
+  it('looks for typos without walking the CJK words', () => {
+    const metas = [
+      { id: 'tea', name: 'Tea House', i18n: { zh: { name: '茶馆海报' } } },
+      { id: 'market', name: 'Night Market', i18n: { ja: { name: '夜市' } } },
+    ].map((m) => ({
+      ...m,
+      category: 'poster',
+      tags: [],
+      width: 1,
+      height: 1,
+      palette: [],
+    })) as never
+    const tree = Object.getPrototypeOf(
+      (new MiniSearch({ fields: ['x'] }) as never as { _index: object })._index,
+    ) as { fuzzyGet: () => unknown }
+    const fuzzyGet = vi.spyOn(tree, 'fuzzyGet')
+    const search = buildTemplateSearch(metas, { lexicon: {} })
+    expect(search.search('hous')).toEqual(['tea'])
+    expect(search.search('茶馆')).toEqual(['tea'])
+    const walked = fuzzyGet.mock.contexts as { _tree: Map<string, unknown> }[]
+    expect(walked.length).toBeGreaterThan(0)
+    for (const t of walked)
+      expect([...t._tree.keys()].some((edge) => /^[\x80-\x9f]/.test(edge))).toBe(false)
+    fuzzyGet.mockRestore()
+  })
 })
 
 describe('natural-language queries', () => {
