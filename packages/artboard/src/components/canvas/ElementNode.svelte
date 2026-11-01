@@ -10,7 +10,8 @@
   import MediaBody from './MediaBody.svelte'
   import TextBody from './TextBody.svelte'
   import MotionParts from './MotionParts.svelte'
-  import { hasParts } from '../../animation/parts'
+  import { effectParams, hasParts } from '../../animation/parts'
+  import { getContext, setContext } from 'svelte'
   import { pageNumber } from './pageNumber'
   import { withPageNumber } from '../../text/field'
   import { promptsShown } from './prompts'
@@ -36,6 +37,21 @@
       : undefined,
   )
   const reflection = $derived(fx?.reflection)
+
+  /**
+   * A hover fill lies under the text (docs/spec/motion.md, 9.32): a text with one is its own
+   * stacking context, its box colour drawn by this box and the fill between the two; a
+   * group's fill lies under every text inside it (they are lifted over it).
+   */
+  const LIFT = 'artboard-hover-fill-lift'
+  const lifted = getContext<(() => boolean) | undefined>(LIFT)
+  const hoverFill = $derived(!!effectParams(el, 'hover-fill'))
+  setContext(LIFT, () => (el.type === 'group' && hoverFill) || !!lifted?.())
+  const filledText = $derived(el.type === 'text' && hoverFill)
+  const lift = $derived(el.type === 'text' && !!lifted?.())
+  /** a text drawn without its box colour (the box above draws it) */
+  const bare = <T extends CanvasElement>(t: T): T =>
+    filledText && t.type === 'text' && t.backgroundColor ? { ...t, backgroundColor: undefined } : t
 </script>
 
 {#if !el.hidden}
@@ -57,6 +73,9 @@
     style:transform={el.rotation ? `rotate(${el.rotation}deg)` : undefined}
     style:opacity={el.opacity}
     style:filter={glow}
+    style:isolation={filledText ? 'isolate' : undefined}
+    style:background-color={filledText && el.type === 'text' ? el.backgroundColor : undefined}
+    style:z-index={lift ? '1' : undefined}
   >
     {#if reflection && fx}
       <!-- the reflection: the element mirrored below itself, fading out -->
@@ -82,7 +101,7 @@
         <TextBody el={{ ...el, text: t(PROMPTS[el.placeholder]) }} />
       </div>
     {:else if el.type === 'text'}
-      <TextBody el={el.field ? withPageNumber(el, number?.()) : el} />
+      <TextBody el={bare(el.field ? withPageNumber(el, number?.()) : el)} />
     {:else if el.type === 'image' || el.type === 'shape'}
       <div
         style:width="100%"

@@ -889,13 +889,39 @@ function sanitizeExtras(doc: ArtboardDocument) {
       Object.fromEntries(
         SCHEME_ROLES.map((r) => [r, ((v as Record<string, string>)[r] ?? '').toLowerCase()]),
       )
+    // the other set's colours written out: only #rrggbb pairs under page, element and kind
+    const obj = (v: unknown): v is Record<string, unknown> =>
+      !!v && typeof v === 'object' && !Array.isArray(v)
+    const map = (v: unknown) => {
+      if (!obj(v)) return null
+      const out: Record<string, Record<string, Record<string, Record<string, string>>>> = {}
+      for (const [page, els] of Object.entries(v)) {
+        if (!obj(els)) continue
+        for (const [id, kinds] of Object.entries(els)) {
+          if (!obj(kinds)) continue
+          for (const kind of ['text', 'fill', 'panel']) {
+            const pairs = kinds[kind]
+            if (!obj(pairs)) continue
+            for (const [from, to] of Object.entries(pairs))
+              if (hex(from) && hex(to))
+                (((out[page] ??= {})[id] ??= {})[kind] ??= {})[from.toLowerCase()] = (
+                  to as string
+                ).toLowerCase()
+          }
+        }
+      }
+      return Object.keys(out).length ? out : null
+    }
     if (!cs || !set(cs.light) || !set(cs.dark)) delete raw.colorScheme
-    else
+    else {
+      const written = map(cs.map)
       raw.colorScheme = {
         light: pick(cs.light),
         dark: pick(cs.dark),
         ...(cs.shown === 'dark' ? { shown: 'dark' } : {}),
+        ...(written ? { map: written } : {}),
       }
+    }
   }
   if (raw.guides !== undefined) {
     const guides = Array.isArray(raw.guides)

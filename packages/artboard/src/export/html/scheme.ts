@@ -7,8 +7,19 @@
  */
 import type { CanvasElement, ColorScheme, Page, SchemeName, SchemeRole } from '../../types'
 import { SCHEME_ROLES } from '../../types'
-import { formatColor, parseColor } from '../../utils/color'
-import { pageInScheme, roleOfColour, shownSet, type RoleMaps } from '../../utils/scheme'
+import { colorKey, contrastRatio, formatColor, parseColor } from '../../utils/color'
+import {
+  backdropOf,
+  firstColour,
+  isPanel,
+  pageInScheme,
+  placedElements,
+  roleOfColour,
+  shownSet,
+  type ColourPairs,
+  type PaintKind,
+  type RoleMaps,
+} from '../../utils/scheme'
 
 /** the variable of a role */
 const cssVar = (role: SchemeRole) => `--gc-${role}`
@@ -28,27 +39,95 @@ function propertyAt(text: string, offset: number, prop?: string): string {
   return text.slice(start, text.indexOf(':', start)).trim()
 }
 
+/** the variable (`--gc-…`) a colour (`#rrggbb`) of a kind is written as, or none */
+type Lookup = (kind: PaintKind, key: string) => string | undefined
+
 /**
  * CSS text with each role colour of `roles` written as its variable (an ink's role in
- * `color`, a fill's elsewhere); `prop` names the property of a lone value.
+ * `color`, a fill's elsewhere); `prop` names the property of a lone value. `lookup` names
+ * the variable of an element's own colours first (`SchemeVars.lookup`).
  */
 export function schemeCss(
   text: string,
   roles: RoleMaps,
   prop?: string,
   fill: 'fill' | 'panel' = 'fill',
+  lookup?: Lookup,
 ): string {
   return text.replace(TOKEN, (match: string, colour: string | undefined, offset: number) => {
     if (!colour) return match
     const c = parseColor(colour)
     if (!c) return match
     const kind = INK.test(propertyAt(text, offset, prop)) ? 'text' : fill
-    const role = roles[kind].get(formatColor({ ...c, a: 1 }))
-    if (!role) return match
+    const key = formatColor({ ...c, a: 1 })
+    const role = roles[kind].get(key)
+    const name = lookup?.(kind, key) ?? (role && cssVar(role))
+    if (!name) return match
     return c.a >= 1
-      ? `var(${cssVar(role)})`
-      : `color-mix(in srgb, var(${cssVar(role)}) ${Math.round(c.a * 1000) / 10}%, transparent)`
+      ? `var(${name})`
+      : `color-mix(in srgb, var(${name}) ${Math.round(c.a * 1000) / 10}%, transparent)`
   })
+}
+
+/**
+ * The colours of a page that differ between the schemes and are not a role's (Every other
+ * colour, Readable in both): per element, the shown colour → the other set's
+ * (`schemePairs`); each distinct pair becomes a variable `--gc-x<n>` with both values.
+ */
+export class SchemeVars {
+  readonly #names = new Map<string, string>()
+  readonly #pairs: [string, string][] = []
+  constructor(
+    readonly scheme: ColorScheme,
+    readonly pairs: ColourPairs,
+  ) {}
+
+  /** the variables of the element `id`'s colours (null: no element) */
+  lookup(id: string | null): Lookup | undefined {
+    const own = this.pairs.get(id ?? '')
+    if (!own) return undefined
+    const shown = shownSet(this.scheme)
+    const other: SchemeName = shown === 'light' ? 'dark' : 'light'
+    const roles = roleOfColour(this.scheme)
+    return (kind, key) => {
+      const order: PaintKind[] = [kind, ...(['text', 'fill', 'panel'] as const).filter((k) => k !== kind)]
+      for (const k of order) {
+        const to = own[k].get(key)
+        if (!to) continue
+        const role = roles[k].get(key)
+        if (role && this.scheme[other][role] === to) return cssVar(role)
+        return this.#name(key, to)
+      }
+      return undefined
+    }
+  }
+
+  #name(from: string, to: string): string {
+    const k = `${from}>${to}`
+    let name = this.#names.get(k)
+    if (!name) {
+      name = `--gc-x${this.#pairs.length}`
+      this.#names.set(k, name)
+      this.#pairs.push([from, to])
+    }
+    return name
+  }
+
+  /** the variables' two values, held where the roles' are */
+  css(): string {
+    if (!this.#pairs.length) return ''
+    const shown = shownSet(this.scheme)
+    const of = (set: SchemeName) =>
+      this.#pairs
+        .map(([from, to], i) => `--gc-x${i}:${set === shown ? from : to}`)
+        .join(';')
+    const dark = of('dark')
+    return (
+      `:root{${of('light')}}` +
+      `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${dark}}}` +
+      `:root[data-theme="dark"]{${dark}}`
+    )
+  }
 }
 
 /** SVG paint that can take a variable once it is a style property */
@@ -65,23 +144,32 @@ export function schemeMarkup(
   roles: RoleMaps,
   kept: ReadonlySet<string> = new Set(),
   panels: ReadonlySet<string> = new Set(),
+  vars?: SchemeVars,
 ): string {
   const tpl = document.createElement('template')
   tpl.innerHTML = html
   const owner = (el: Element) => el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? ''
   const fillOf = (el: Element) => (panels.has(owner(el)) ? 'panel' : 'fill')
+  const lookup = (el: Element) => vars?.lookup(owner(el) || null)
   for (const style of Array.from(tpl.content.querySelectorAll('style')))
     if (!kept.has(owner(style)))
-      style.textContent = schemeCss(style.textContent ?? '', roles, undefined, fillOf(style))
+      style.textContent = schemeCss(
+        style.textContent ?? '',
+        roles,
+        undefined,
+        fillOf(style),
+        lookup(style),
+      )
   for (const el of Array.from(tpl.content.querySelectorAll('*'))) {
     if (kept.has(owner(el))) continue
     const fill = fillOf(el)
+    const own = lookup(el)
     const style = el.getAttribute('style')
-    let next = style === null ? null : schemeCss(style, roles, undefined, fill)
+    let next = style === null ? null : schemeCss(style, roles, undefined, fill, own)
     for (const prop of PAINT) {
       const value = el.getAttribute(prop)
       if (value === null) continue
-      const written = schemeCss(value, roles, prop, fill)
+      const written = schemeCss(value, roles, prop, fill, own)
       if (written === value) continue
       // a style that sets the property already wins over the attribute
       if (next && new RegExp(`(^|;)\\s*${prop}\\s*:`, 'i').test(next)) continue
@@ -174,9 +262,63 @@ export interface SchemeExport {
   css: string
   /** the head script */
   script: string
-  /** the toggle button */
+  /** the toggle button (placed in its row by `schemeRow`) */
   toggle: string
 }
+
+/**
+ * The style of the toggle's row on `page` (`width` × `height`): the footer's colours, the
+ * fill of the lowest shape that spans the page's width and reaches its bottom (else the
+ * page background), the icon in the colour of a text on it (else the text role, or black or
+ * white on a colour that stays), each written as the scheme writes it.
+ */
+export function schemeRowStyle(
+  page: Page,
+  width: number,
+  height: number,
+  scheme: SchemeExport,
+  kept: ReadonlySet<string>,
+  vars?: SchemeVars,
+): string {
+  const all = placedElements(page.elements)
+  let footer: { id: string; fill: string; panel: boolean } | null = null
+  all.forEach(({ el, x, y }) => {
+    if (el.type !== 'shape' || el.hidden || (el.opacity ?? 1) < 1) return
+    const c = parseColor(firstColour(el.fill))
+    if (!c || c.a < 1 || typeof el.fill !== 'string') return
+    if (x <= 1 && x + el.width >= width - 1 && y + el.height >= height - 1)
+      footer = { id: el.id, fill: el.fill, panel: isPanel(el) }
+  })
+  const f = footer as { id: string; fill: string; panel: boolean } | null
+  const fill = f?.fill ?? (typeof page.background === 'string' ? page.background : '#ffffff')
+  const fillKept = f ? kept.has(f.id) : !colorKey(fill) || !scheme.roles.panel.has(colorKey(fill)!)
+  const background = fillKept
+    ? `background:${fill}`
+    : schemeCss(`background:${fill}`, scheme.roles, undefined, f && !f.panel ? 'fill' : 'panel', vars?.lookup(f?.id ?? null))
+  // the icon: a text that lies on the footer
+  const text = f
+    ? all.find(({ el }, i) => el.type === 'text' && !el.hidden && el.text.trim() && backdropOf(all, i)?.id === f.id)?.el
+    : undefined
+  const ink = text?.type === 'text' && colorKey(text.color) ? text.color : null
+  const solid = colorKey(fill) ?? '#ffffff'
+  const contrast = contrastRatio(solid, '#ffffff') >= contrastRatio(solid, '#000000') ? '#ffffff' : '#000000'
+  const color =
+    ink && text
+      ? kept.has(text.id)
+        ? `color:${ink}`
+        : schemeCss(`color:${ink}`, scheme.roles, undefined, 'fill', vars?.lookup(text.id))
+      : fillKept
+        ? `color:${contrast}`
+        : 'color:var(--gc-text)'
+  return `${background};${color}`
+}
+
+/**
+ * The toggle's row after the page (Web export): `style` gives the footer's colours, already
+ * written with the scheme's variables.
+ */
+export const schemeRow = (toggle: string, style: string) =>
+  `<div class="gc-scheme-row" style="${style.replace(/"/g, '&quot;')}">${toggle}</div>`
 
 /** What a page of a website or app needs for both schemes; `label` names the toggle. */
 export function schemeExport(scheme: ColorScheme, label: string): SchemeExport {
@@ -190,11 +332,15 @@ export function schemeExport(scheme: ColorScheme, label: string): SchemeExport {
     `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${dark}}` +
     `${icons(':root:not([data-theme="light"])')}}` +
     `:root[data-theme="dark"]{${dark}}${icons(':root[data-theme="dark"]')}` +
-    `.gc-scheme{position:fixed;left:12px;bottom:12px;z-index:30;width:36px;height:36px;padding:0;` +
-    `border:1px solid var(--gc-line);border-radius:18px;background:var(--gc-surface);color:var(--gc-text);` +
-    `display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.9}` +
-    `.gc-scheme:hover{opacity:1}.gc-scheme:focus-visible{outline:2px solid var(--gc-primary);outline-offset:2px}` +
-    `.gc-scheme .gc-sun{display:none}@media print{.gc-scheme{display:none}}` +
+    // the toggle's row after the page, in the footer's colours (its style, `schemeRow`)
+    `.gc-scheme-row{display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;` +
+    `flex:0 0 100%;width:100%;padding:8px 16px}` +
+    `.gc-scheme{width:44px;height:44px;padding:0;margin:0;flex:none;` +
+    `border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:22px;` +
+    `background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;` +
+    `cursor:pointer}.gc-scheme:hover{border-color:currentColor}` +
+    `.gc-scheme:focus-visible{outline:2px solid currentColor;outline-offset:2px}` +
+    `.gc-scheme .gc-sun{display:none}@media print{.gc-scheme-row{display:none}}` +
     TILE_SETS
   const text = label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
   return {
