@@ -11,6 +11,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ## Alpha release
 
 ### Not started
+- [ ] Slow test: `search.multilingual.test.ts` "an occasion's name in any language and its date find its templates" takes 195 s on an idle machine (over its 180 s limit; slower since the 2026-11-01 occasion dates and lexicon round); find why and speed it up rather than raise the limit (2026-11-01)
 - [x] Package G: make the 74 rows of the package's `production-list.json` that Dot did not deliver (Dot stopped after G02; `dot-handoff-20261031-g/pkg/production-list.json`, every style needs a website and a presentation) (2026-11-01)
 - [x] Search lexicon: `scripts/lexicon-concepts.mjs` finds 232 new tag concepts from the imports since the last lexicon run (and drops `ikebana`); prepare and merge a lexicon job for them (`jobs.mjs prepare lexicon`) (2026-11-01); done 2026-11-01: by the run 262 new concepts in `concepts.json` (`ikebana` dropped), 237 of them needed terms (25 already had them); names and search terms in 25 languages from the lexicon job (Codex gpt-6.1-sol xhigh, 25 shards, 0 problems), zh-TW generated, coverage 100 % per language, shards rebuilt — spec: docs/spec/template-semantics.md — branch: feat/lexicon-232
 
@@ -64,6 +65,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### In progress
 
 ### Waiting on the owner
+- [ ] Give the owner a checklist of every request of 2026-10-31 and 2026-11-01 (status, commit, where to see it) once he says the current round is finished (owner, 2026-11-01)
 
 - [ ] Publish the `gladoffice` npm package under the `alpha` dist-tag, needed for `npx gladoffice setup` (2026-10-28) — spec: docs/spec/architecture.md#releases-and-version-numbers
 - [ ] Listen to classical batch 2 (87 ready encodings now imported; owner verdicts can follow, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
