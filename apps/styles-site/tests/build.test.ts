@@ -338,12 +338,12 @@ describe.skipIf(!built)("the built home's static pages", () => {
 })
 
 describe.skipIf(!built)("today's style in the build", () => {
-  it('Home and the calendar carry the small today table inline, each theme is its own stylesheet, and only the calendar loads its dates', async () => {
+  it('every page but a style page carries the small today table inline, each theme is its own stylesheet, and only the calendar loads its dates', async () => {
     const { gzipSync } = await import('node:zlib')
     let head = ''
     for (const lang of SITE_LANGS) {
       const prefix = lang === 'en' ? '' : `${lang}/`
-      for (const file of [`${prefix}index.html`, `${prefix}calendar.html`]) {
+      for (const file of [`${prefix}index.html`, `${prefix}calendar.html`, `${prefix}404.html`]) {
         const html = read(file)
         const inHead = html.slice(0, html.indexOf('<body'))
         const script = [...inHead.matchAll(/<script>([\s\S]*?)<\/script>/g)]

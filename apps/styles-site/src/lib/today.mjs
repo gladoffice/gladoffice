@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Today's style (docs/spec/styles-site.md, Today's style): which occasion a day shows, the
- * small table and script inlined in the head of Home and the calendar, each occasion's theme
+ * small table and script inlined in the head of every page but a style page, each occasion's theme
  * stylesheet, and the calendar's data.
  *
  * `pickToday` and `start` run in the browser: the build writes their source into the inline
@@ -188,19 +188,20 @@ const SHAPE_VARS = {
   },
 }
 
-/** a CSS string that JSON reads back (the line's script parses it) */
+/** a CSS string that JSON reads back (lib/occasion.svelte.ts parses it) */
 const cssString = (/** @type {string} */ text) => JSON.stringify(text)
 
 /**
  * An occasion's theme stylesheet, `/styles/t/<hash>/<id>.css` (and `<MMDD>.css` for a
  * fixed date): the faces from the font site,
  * the `--s-*` variables in both schemes (as a style page's), the shape language's `--today-*`
- * and, for the occasion line, its template, thumbnail and name in every site language.
+ * and, for the occasion menu, its id, template and name in every site language, and the
+ * template's first style with its names (when the style has a page).
  * @param {{
  *   theme: { light: Record<string, string>, dark: Record<string, string>, display: { weight: number },
  *     body: { weight: number }, radius: number, control: number, line: number, shape: string },
- *   id: string, display: string, body: string, fonts: string[], template: string, thumb: boolean,
- *   names: Record<string, string>
+ *   id: string, display: string, body: string, fonts: string[], template: string,
+ *   names: Record<string, string>, style?: string, styleNames?: Record<string, string>
  * }} o
  */
 export function themeSheet(o) {
@@ -213,13 +214,19 @@ export function themeSheet(o) {
   const names = Object.entries(o.names)
     .map(([lang, name]) => `--today-name-${lang}:${cssString(name)};`)
     .join('')
+  const style = o.style
+    ? `--today-style:${cssString(o.style)};` +
+      Object.entries(o.styleNames ?? {})
+        .map(([lang, name]) => `--today-style-name-${lang}:${cssString(name)};`)
+        .join('')
+    : ''
   return (
     o.fonts.map((url) => `@import url(${JSON.stringify(url)});\n`).join('') +
     `:root{--s-font-display:${o.display};--s-weight-display:${t.display.weight};` +
     `--s-font-body:${o.body};--s-weight-body:${t.body.weight};--s-radius:${t.radius}px;` +
     `--s-control:${t.control}px;--s-line-w:${t.line}px;--s-rule:${t.line}px solid;` +
     `--s-rule-width:${t.line}px;--s-rule-style:solid;--today-shape:${t.shape};${shape}` +
-    `--today-id:${cssString(o.id)};--today-template:${cssString(o.template)};--today-thumb:${o.thumb ? 1 : 0};${names}` +
+    `--today-id:${cssString(o.id)};--today-template:${cssString(o.template)};${names}${style}` +
     `${set(t.light)}color-scheme:light}\n` +
     `@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${set(t.dark)}color-scheme:dark}}\n` +
     `:root[data-theme=dark]{${set(t.dark)}color-scheme:dark}\n`
@@ -230,94 +237,68 @@ export function themeSheet(o) {
 // T: { b: the theme stylesheets' folder (`<id>.css` per occasion, `<MMDD>.css` per fixed
 //      date), m: { year: { MMDD: id } }, the movable occasions of the build's year and the next }
 
+/** the visitor's choice (Today's style, The visitor's choice); `start` spells it out itself */
+export const CHOICE_KEY = 'gladoffice-styles-occasion'
+
 /**
- * The stylesheet a page shows, by its name: `?occasion=<id>` (chosen), else the local day's
- * (`?today=YYYY-MM-DD` for another day): a movable occasion's id, else the fixed date's MMDD.
- * @returns {{ key: string, chosen: boolean }}
+ * @typedef {{ key: string, chosen: boolean, date: string, today: string, day: string,
+ *   store?: string }} Pick
+ * `key` the sheet shown ('' the default look), `chosen` whether it was chosen and `date` the
+ * day it was chosen from ('' when unknown), `today` the day's own sheet and `day` the day
+ * (YYYY-MM-DD), `store` what to store (an address's choice)
  */
-export function pickToday(T, now, search) {
-  var asked = /[?&]occasion=([a-z0-9-]{1,80})(?:&|$)/.exec(search)
-  if (asked) return { key: asked[1], chosen: true }
+
+/**
+ * The sheet a page shows (The visitor's choice): `?occasion=<id>` or `none` (to be stored),
+ * else the stored choice (`none` or `<id>|<YYYY-MM-DD>`), else the local day's: a movable
+ * occasion's id, else the fixed date's MMDD (`?today=YYYY-MM-DD` for another day).
+ * @returns {Pick}
+ */
+export function pickToday(T, now, search, stored) {
   var day = /[?&]today=(\d{4})-(\d\d)-(\d\d)/.exec(search)
   if (day) now = new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]))
   var m = now.getMonth() + 1
   var d = now.getDate()
-  var key = (m < 10 ? '0' : '') + m + (d < 10 ? '0' : '') + d
+  var md = (m < 10 ? '0' : '') + m + (d < 10 ? '0' : '') + d
   var row = T.m[now.getFullYear()]
-  return { key: row && row[key] ? row[key] : key, chosen: false }
+  var today = row && row[md] ? row[md] : md
+  var out = { key: today, chosen: false, date: '', today: today }
+  out.day = now.getFullYear() + '-' + md.slice(0, 2) + '-' + md.slice(2)
+  var asked = /[?&]occasion=([a-z0-9-]{1,80})(?:&|$)/.exec(search)
+  var choice = asked ? (asked[1] === 'none' ? 'none' : asked[1] + '|') : stored
+  if (asked) out.store = choice
+  var c = /^([a-z0-9-]{1,80})\|(\d{4}-\d\d-\d\d)?$/.exec(choice || '')
+  if (choice === 'none') out.key = ''
+  else if (c) {
+    out.key = c[1]
+    out.chosen = true
+    out.date = c[2] || ''
+  }
+  return out
 }
 
 /**
  * Applies the pick before the first paint: `data-today` on <html> and the theme's
- * stylesheet written into the head, so the page waits for it; gives the page
- * `gladofficeToday` (`show` swaps to another occasion once its sheet has loaded, `band`
- * fills the occasion line from the sheet's variables, or takes `data-today` away when no
- * sheet answered: an unknown occasion, a day without a theme).
+ * stylesheet written into the head, so the page waits for it; stores an address's choice and
+ * leaves the pick in `gladofficeToday` for the islands (lib/occasion.svelte.ts).
  */
 function start(T, w) {
-  var d = w.document
-  var r = d.documentElement
-  var api = { T: T, id: null, chosen: false }
-  api.band = function () {
-    var band = d.querySelector('.today')
-    if (!band || !api.id) return
-    var s = w.getComputedStyle(r)
-    var read = function (name) {
-      var raw = s.getPropertyValue(name).trim()
-      try {
-        return raw ? JSON.parse(raw) : ''
-      } catch (e) {
-        return ''
-      }
-    }
-    var id = read('--today-id')
-    var name = read('--today-name-' + band.getAttribute('data-lang')) || read('--today-name-en')
-    var template = read('--today-template')
-    if (!id || !name || !template) {
-      r.removeAttribute('data-today')
-      api.id = null
-      return
-    }
-    r.setAttribute('data-today', id)
-    api.id = id
-    var pattern = band.getAttribute(api.chosen ? 'data-showing' : 'data-today-is')
-    band.querySelector('.today-name').textContent = pattern.replace('{name}', name)
-    var ref = encodeURIComponent(template)
-    band.querySelector('.today-preview').href = band.getAttribute('data-preview').replace('ID', ref)
-    band.querySelector('.today-use').href = band.getAttribute('data-use').replace('ID', ref)
-    var pic = band.querySelector('.today-pic')
-    var thumb = s.getPropertyValue('--today-thumb').trim() === '1'
-    if (pic) {
-      pic.hidden = !thumb
-      if (thumb) pic.src = band.getAttribute('data-thumbs') + template + '.webp'
-    }
-    band.hidden = false
-  }
-  var mark = function (key, chosen) {
-    api.id = key
-    api.chosen = chosen
-    r.setAttribute('data-today', key)
-  }
-  api.show = function (id, chosen) {
-    var old = d.getElementById('today-theme')
-    var link = d.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = T.b + id + '.css'
-    link.onload = function () {
-      if (old) old.parentNode.removeChild(old)
-      link.id = 'today-theme'
-      mark(id, !!chosen)
-      api.band()
-    }
-    link.onerror = function () {
-      link.parentNode.removeChild(link)
-    }
-    d.head.appendChild(link)
-  }
-  w.gladofficeToday = api
-  var pick = pickToday(T, new Date(), w.location.search)
-  mark(pick.key, pick.chosen)
-  d.write('<link rel="stylesheet" id="today-theme" href="' + T.b + pick.key + '.css">')
+  var s = null
+  var stored = null
+  try {
+    s = w.localStorage
+    stored = s.getItem('gladoffice-styles-occasion')
+  } catch (e) {}
+  var p = pickToday(T, new Date(), w.location.search, stored)
+  if (p.store)
+    try {
+      s.setItem('gladoffice-styles-occasion', p.store)
+    } catch (e) {}
+  p.b = T.b
+  w.gladofficeToday = p
+  if (!p.key) return
+  w.document.documentElement.setAttribute('data-today', p.key)
+  w.document.write('<link rel="stylesheet" id="today-theme" href="' + T.b + p.key + '.css">')
 }
 
 /** the inline head script: the table and the functions above */
@@ -332,6 +313,3 @@ export function todayHead(T) {
     ',window)}catch(e){}})()'
   )
 }
-
-/** the inline script after the occasion line: fills it before the first paint */
-export const TODAY_BAND = 'window.gladofficeToday&&window.gladofficeToday.band()'

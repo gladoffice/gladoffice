@@ -7,7 +7,6 @@ import Page from '../layouts/Page.astro'
 import Browse from './Browse.svelte'
 import Pager from './Pager.astro'
 import StyleCard from './StyleCard.astro'
-import TodayLine from './TodayLine.astro'
 import {
   FAMILIES,
   PICTURE_SITE_LIST,
@@ -17,12 +16,13 @@ import {
   absolute,
   familyStartPage,
   homeOrder,
+  occasionLinks,
   pickerLabels,
   pictureUrl,
   type SiteLang,
 } from '../lib/data'
 import { pageOf, runs } from '../lib/browse'
-import { fill, plural, stringsFor } from '../lib/strings'
+import { fill, occasionStrings, plural, stringsFor } from '../lib/strings'
 import { collectionJsonLd } from '../lib/seo'
 import { familyLink, langRoot, listPath, pageCount, pagePath, site } from '../lib/urls'
 
@@ -62,7 +62,6 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
   description={description}
   bodyClass="home"
   home
-  today
   image={firstStill && absolute(pictureUrl(firstStill.name))}
   jsonLd={jsonLd}
   prev={page > 1 ? listPath(lang, page - 1) : undefined}
@@ -70,10 +69,7 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
 >
   {
     page === 1 ? (
-      <>
-        <h1 class="sr">{s.homeTitle}</h1>
-        <TodayLine lang={lang} more />
-      </>
+      <h1 class="sr">{s.homeTitle}</h1>
     ) : (
       <section class="home-top home-top-page">
         <h1 class="home-title home-title-page">{s.allFamilies}</h1>
@@ -89,6 +85,8 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
     index={site(`browse-${lang}.json`)}
     search={site(`search-${lang}.json`)}
     pictureSites={PICTURE_SITE_LIST}
+    occasionStrings={occasionStrings(s)}
+    occasionLinks={occasionLinks(lang)}
     strings={{
       searchLabel: s.searchLabel,
       searchPlaceholder: s.searchPlaceholder,

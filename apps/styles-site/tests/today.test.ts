@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { contrast } from '../../../packages/stylepick/src/core/color'
 import {
+  CHOICE_KEY,
   FIRST_DATE_ONLY,
   calendarData,
   movableDates,
@@ -43,7 +44,7 @@ function table(movable: Record<string, Record<string, string[]>>, years: [number
 }
 const T = table(MOVABLE, [2026, 2030])
 /** the sheet a day shows: a movable occasion's id, else the date's MMDD */
-const id = (now: Date, search = '', t = T) => pickToday(t, now, search).key
+const id = (now: Date, search = '', t = T) => pickToday(t, now, search, null).key
 /** a date as the browser reads it locally; its UTC parts say another day */
 const local = (y: number, m: number, d: number) =>
   ({
@@ -99,19 +100,60 @@ describe("today's occasion", () => {
 
   it('an occasion in the address wins over today, and ?today picks another day', () => {
     const now = local(2026, 1, 14)
-    expect(pickToday(T, now, '')).toEqual({ key: '0114', chosen: false })
-    expect(pickToday(T, now, '?occasion=christmas&month=2026-12')).toEqual({
+    const key = (search: string, stored?: string) => pickToday(T, now, search, stored).key
+    expect(pickToday(T, now, '')).toMatchObject({ key: '0114', chosen: false, today: '0114' })
+    expect(pickToday(T, now, '?occasion=christmas&month=2026-12')).toMatchObject({
+      key: 'christmas',
+      chosen: true,
+      today: '0114',
+    })
+    expect(key('?month=2026-12&occasion=easter')).toBe('easter')
+    // not an id: ignored (an unknown id loads no sheet, and the islands take data-today away)
+    expect(key('?occasion=../x')).toBe('0114')
+    expect(pickToday(T, now, '?today=2026-04-05')).toMatchObject({
+      key: 'easter',
+      chosen: false,
+      day: '2026-04-05',
+    })
+    expect(pickToday(T, now, '?today=soon')).toMatchObject({ key: '0114', day: '2026-01-14' })
+  })
+
+  it('the address wins over the stored choice, which wins over today, and none is the default look', () => {
+    const now = local(2026, 1, 14)
+    expect(pickToday(T, now, '', 'halloween|2026-10-31')).toMatchObject({
+      key: 'halloween',
+      chosen: true,
+      date: '2026-10-31',
+      today: '0114',
+    })
+    expect(pickToday(T, now, '?occasion=christmas', 'halloween|2026-10-31')).toMatchObject({
       key: 'christmas',
       chosen: true,
     })
-    expect(pickToday(T, now, '?month=2026-12&occasion=easter')).toEqual({
-      key: 'easter',
-      chosen: true,
+    expect(pickToday(T, now, '', 'none')).toMatchObject({ key: '', chosen: false, today: '0114' })
+    expect(pickToday(T, now, '?occasion=none', 'halloween|2026-10-31')).toMatchObject({
+      key: '',
+      store: 'none',
     })
-    // not an id: ignored (an unknown id loads no sheet, and the line takes data-today away)
-    expect(pickToday(T, now, '?occasion=../x')).toEqual({ key: '0114', chosen: false })
-    expect(pickToday(T, now, '?today=2026-04-05')).toEqual({ key: 'easter', chosen: false })
-    expect(pickToday(T, now, '?today=soon')).toEqual({ key: '0114', chosen: false })
+    expect(pickToday(T, now, '?occasion=easter', 'none').key).toBe('easter')
+    expect(pickToday(T, now, '', null as unknown as string).key).toBe('0114')
+  })
+
+  it('an occasion in the address is stored, with no day', () => {
+    const now = local(2026, 1, 14)
+    expect(pickToday(T, now, '?occasion=christmas')).toMatchObject({
+      store: 'christmas|',
+      date: '',
+    })
+    expect(pickToday(T, now, '', 'christmas|')).toMatchObject({ key: 'christmas', date: '' })
+    expect(pickToday(T, now, '').store).toBeUndefined()
+    expect(pickToday(T, now, '', 'halloween|2026-10-31').store).toBeUndefined()
+  })
+
+  it('a stored choice that is not an occasion and a day is ignored', () => {
+    const now = local(2026, 1, 14)
+    for (const bad of ['', 'halloween', '../x|2026-01-01', 'halloween|soon', 'NONE', '|'])
+      expect(pickToday(T, now, '', bad), bad).toMatchObject({ key: '0114', chosen: false })
   })
 
   it('the movable dates come from one adapter that takes a per-year dataset', () => {
@@ -142,7 +184,7 @@ describe("today's occasion", () => {
     expect(cal.d.ramadan![2030 - 1901]).toBe('0105,1226')
   })
 
-  it("an occasion's stylesheet sets the style variables in both schemes and the line's data", () => {
+  it("an occasion's stylesheet sets the style variables in both schemes and the menu's data", () => {
     const set = (hex: string) =>
       Object.fromEntries(
         ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line'].map((r) => [
@@ -166,38 +208,79 @@ describe("today's occasion", () => {
       fonts: ['/styles/f/inter.css'],
       id: 'halloween',
       template: 'website-x',
-      thumb: true,
       names: { en: 'Halloween', fr: 'Halloween « fête »', zh: '万圣节' },
+      style: 'adire',
+      styleNames: { en: 'Adire', zh: '阿迪雷' },
     })
     expect(css.startsWith('@import url("/styles/f/inter.css");')).toBe(true)
     expect(css).toContain('--s-font-display:"Inter", system-ui, sans-serif')
     expect(css).toContain('--s-control:999px')
     expect(css).toContain('--today-shadow:4px 4px 0 var(--t);')
-    expect(css).toContain('--today-id:"halloween";--today-template:"website-x";--today-thumb:1;')
+    expect(css).toContain('--today-id:"halloween";--today-template:"website-x";--today-name-en:')
     expect(css).toContain('--today-name-zh:"万圣节";')
+    // the template's first style, for the menu's link to its page
+    expect(css).toContain('--today-style:"adire";--today-style-name-en:"Adire";')
     expect(css).toContain(':root[data-theme=dark]{--s-ground:#000000')
     expect(css).toContain('@media (prefers-color-scheme:dark){:root:not([data-theme=light])')
   })
+
+  /** runs the head script on a fake window; `storage` throws when it is 'refused' */
+  function runHead(search: string, storage: Record<string, string> | 'refused') {
+    const written: string[] = []
+    const marks: string[] = []
+    const fake: Record<string, unknown> = {
+      location: { search },
+      document: {
+        documentElement: { setAttribute: (k: string, v: string) => marks.push(`${k}=${v}`) },
+        write: (html: string) => written.push(html),
+      },
+    }
+    if (storage === 'refused')
+      Object.defineProperty(fake, 'localStorage', {
+        get: () => {
+          throw new Error('SecurityError')
+        },
+      })
+    else
+      fake.localStorage = {
+        getItem: (k: string) => storage[k] ?? null,
+        setItem: (k: string, v: string) => (storage[k] = v),
+      }
+    new Function('window', todayHead(T))(fake)
+    return { written, marks, pick: fake.gladofficeToday as Record<string, unknown> }
+  }
 
   it('the head script is small and writes the theme stylesheet before the body', () => {
     expect(new TextEncoder().encode(todayHead(T)).length).toBeLessThan(4096)
     const script = todayHead(T)
     expect(script).not.toContain('</script')
-    const written: string[] = []
-    const marks: string[] = []
-    const fake = {
-      location: { search: '?today=2027-01-14' },
-      document: {
-        documentElement: { setAttribute: (k: string, v: string) => marks.push(`${k}=${v}`) },
-        write: (html: string) => written.push(html),
-      },
-    } as Record<string, unknown>
-    new Function('window', script)(fake)
+    const { written, marks, pick } = runHead('?today=2027-01-14', {})
     expect(marks).toEqual(['data-today=0114'])
     expect(written).toEqual([
       '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/0114.css">',
     ])
-    expect((fake.gladofficeToday as { id: string }).id).toBe('0114')
+    expect(pick).toMatchObject({ key: '0114', today: '0114', day: '2027-01-14', b: T.b })
+  })
+
+  it('the head script reads and stores the choice in try/catch', () => {
+    expect(todayHead(T)).toContain(`'${CHOICE_KEY}'`)
+    // stored: shown
+    const chosen = runHead('?today=2027-01-14', { [CHOICE_KEY]: 'halloween|2026-10-31' })
+    expect(chosen.written).toEqual([
+      '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/halloween.css">',
+    ])
+    expect(chosen.pick).toMatchObject({ chosen: true, date: '2026-10-31', today: '0114' })
+    // the default look: no sheet, no mark
+    const none = runHead('', { [CHOICE_KEY]: 'none' })
+    expect(none.written).toEqual([])
+    expect(none.marks).toEqual([])
+    // the address's choice is stored
+    const store: Record<string, string> = { [CHOICE_KEY]: 'none' }
+    runHead('?occasion=christmas', store)
+    expect(store[CHOICE_KEY]).toBe('christmas|')
+    // storage refused: today's, or the address's
+    expect(runHead('?today=2027-01-14', 'refused').written).toHaveLength(1)
+    expect(runHead('?occasion=easter', 'refused').marks).toEqual(['data-today=easter'])
   })
 })
 

@@ -47,3 +47,38 @@ it('the Use titles name GladOffice untranslated', async () => {
     expect(dictionary.useWebsiteTemplate, lang).toContain('GladOffice')
   }
 })
+
+/** "Template in use:" ends with the colon as each language writes it */
+const END_COLON: Record<string, RegExp> = {
+  fr: /[^\s]\u00a0:$/,
+  zh: /[^\s]：$/,
+  'zh-TW': /[^\s]：$/,
+  ja: /[^\s]：$/,
+}
+/** the short status: the occasion's name in the language's quotation marks */
+const QUOTED: Record<string, string> = {
+  en: '“{name}”',
+  fr: '«\u00a0{name}\u00a0»',
+  zh: '“{name}”',
+  'zh-TW': '「{name}」',
+  ja: '「{name}」',
+}
+
+it('the occasion strings put the colon and the quotes as each language writes them', async () => {
+  for (const lang of SITE_LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.occasionStyle, lang).toMatch(COLON[lang]!)
+    expect(dictionary.occasionInUse, lang).toMatch(END_COLON[lang] ?? /[^\s:：]:$/)
+    if (QUOTED[lang]) expect(dictionary.occasionShort, lang).toBe(QUOTED[lang])
+    for (const key of ['occasionPreview', 'occasionUse'])
+      expect(dictionary[key], `${lang} ${key}`).toContain('GladOffice')
+    // CJK: no space beside the full-width punctuation or the name
+    if (['zh', 'zh-TW', 'ja'].includes(lang))
+      for (const [key, text] of Object.entries(dictionary).filter(([k]) =>
+        k.startsWith('occasion'),
+      ))
+        expect(text, `${lang} ${key}`).not.toMatch(
+          / [“”「」：（）]|[“”「」：（）] |\{name\} | \{name\}/,
+        )
+  }
+})

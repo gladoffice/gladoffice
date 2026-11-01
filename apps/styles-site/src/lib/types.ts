@@ -113,6 +113,8 @@ export interface SiteData {
       id: string
       template: string
       theme: number
+      /** the template's first style (Today's style, The occasion menu) */
+      style?: string
       /** a fixed date, `MM-DD` */
       date?: string
       names: Record<SiteLang, string>
