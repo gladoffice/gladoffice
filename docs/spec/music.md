@@ -825,6 +825,12 @@ Auto tracks follow the chord timeline and their effective pattern in each bar:
   to the bar; `steps` has one entry per 16th of the global time signature; steps past a
   shorter bar are not played.
 
+The arranger runs in near-linear time in the number of notes: the per-note lookups
+(dynamic level, accent, pizzicato, pedal, slurs, paired-tremolo partners) are binary
+searches over sorted marks, not scans of the whole track, so a long orchestral piece
+(Ode to Joy, about 48,000 events) arranges in a fraction of a second. Its output is
+unchanged by this: `music arrange output of library pieces is unchanged` pins it.
+
 ## Synthesizer
 
 Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
