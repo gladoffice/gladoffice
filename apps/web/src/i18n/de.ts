@@ -278,9 +278,6 @@ export default {
   sortByName: 'Name',
   tabMoved: '{name}: Tab {n} von {count}',
   searchTemplates: 'Vorlagen suchen',
-  copyTemplateLink: 'Link kopieren',
-  linkCopied: 'Link kopiert.',
-  copyLinkFailed: 'Der Link konnte nicht kopiert werden: {link}',
   templateNotFound:
     'Dieser Vorlagenlink führt ins Leere. Die Vorlage wurde möglicherweise entfernt.',
   aboutGladOffice: 'Über GladOffice',

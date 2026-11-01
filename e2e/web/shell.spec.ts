@@ -488,28 +488,20 @@ test('the gallery has its address: a category in it, Back closes it', async ({ p
   await expect(page).toHaveURL(/#\/home$/)
 })
 
-test('a template link opens its preview, and Copy link gives it back', async ({
-  page,
-  context,
-  browserName,
-}) => {
+test('a template link opens its preview', async ({ page }) => {
   const [summary] = JSON.parse(
     await readFile(resolve(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
   ) as { id: string }[]
   const first = JSON.parse(
     await readFile(resolve(repoRoot, `packages/templates/templates/${summary!.id}.json`), 'utf8'),
   ) as { id: string; name: string }
-  if (browserName === 'chromium')
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto(`/#/templates/${first!.id}`)
   const preview = page.getByRole('dialog', { name: first!.name })
   await expect(preview).toBeVisible({ timeout: 15_000 })
-  await preview.getByRole('button', { name: 'Copy link' }).click()
-  await expect(preview.getByRole('button', { name: 'Link copied.' })).toBeVisible()
-  if (browserName === 'chromium')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
-      new RegExp(`#/templates/${first!.id}$`),
-    )
+  await expect(preview.getByRole('button', { name: 'Use this template' })).toBeVisible()
+  // no Copy link and no note under Use this template: the address bar holds the link
+  await expect(preview.getByRole('button', { name: 'Copy link' })).toHaveCount(0)
+  await expect(preview).not.toContainText('Opens as your own copy')
   await preview.getByRole('button', { name: 'Close' }).click()
   await expect(preview).toBeHidden()
   await expect(page).toHaveURL(/#\/home$/)
@@ -552,24 +544,9 @@ test("the preview's language list redraws the template and opens it in that lang
   )
 })
 
-/** Copy link writes here instead of the system clipboard, on every engine. */
-async function recordCopies(page: Page) {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        writeText: async (text: string) => {
-          ;(window as unknown as { copied?: string }).copied = text
-        },
-      },
-    })
-  })
-  return () => page.evaluate(() => (window as unknown as { copied?: string }).copied)
-}
-
 test("a template card opens its preview at the template's address, and Back closes it", async ({
   page,
 }) => {
-  const copied = await recordCopies(page)
   await page.goto('/')
   const card = page.locator('.templates-section').getByTestId('template-card').first()
   await expect(card).toBeVisible({ timeout: 15_000 })
@@ -586,10 +563,6 @@ test("a template card opens its preview at the template's address, and Back clos
   await expect(preview.getByRole('button', { name: 'Use this template' })).toBeVisible()
   await expect(page).toHaveURL(/#\/templates\/[^/?]+$/)
   const address = page.url()
-  // Copy link gives the preview's own address
-  await preview.getByRole('button', { name: 'Copy link' }).click()
-  await expect(preview.getByRole('button', { name: 'Link copied.' })).toBeVisible()
-  expect(await copied()).toBe(address)
   await page.goBack()
   await expect(preview).toBeHidden()
   await expect(page).toHaveURL(/#\/home$|\/$/)
@@ -603,7 +576,6 @@ test("a template card opens its preview at the template's address, and Back clos
 })
 
 test("a gallery card's preview returns to the gallery on Back", async ({ page }) => {
-  const copied = await recordCopies(page)
   await page.goto('/#/templates?category=poster')
   const gallery = page.locator('#template-gallery')
   await expect(gallery).toBeVisible({ timeout: 15_000 })
@@ -618,8 +590,6 @@ test("a gallery card's preview returns to the gallery on Back", async ({ page })
   const preview = gallery.getByRole('dialog', { name })
   await expect(preview).toBeVisible()
   await expect(page).toHaveURL(/#\/templates\/[^/?]+$/)
-  await preview.getByRole('button', { name: 'Copy link' }).click()
-  expect(await copied()).toBe(page.url())
   await page.goBack()
   await expect(preview).toBeHidden()
   await expect(gallery).toBeVisible()

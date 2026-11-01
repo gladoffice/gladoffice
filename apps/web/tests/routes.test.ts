@@ -30,7 +30,7 @@ it('template routes name a template or the gallery', () => {
   // Home's gallery links are the gallery's own addresses
   expect(galleryRoute('social-post')).toBe(galleryHref({ category: 'social-post' }))
   expect(galleryRoute()).toBe(galleryHref())
-  // a preview's address, which Copy link gives too
+  // a preview's address
   expect(templateHref('a b')).toBe('#/templates/a%20b')
   expect(route(templateHref('a b'))).toEqual({ id: 'a b' })
   expect(route('#/templates?other=1')).toEqual({ params: 'other=1' })

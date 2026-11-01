@@ -361,8 +361,6 @@ export default {
   Language: '言語',
   'Photos to add': '追加する写真',
   'None — ready to edit': 'なし（そのまま編集できます）',
-  'Opens as your own copy — the template stays untouched.':
-    '自分用のコピーとして開くため、元のテンプレートは変更されません。',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, other {#件のテンプレート}}をすべて表示（{styles, plural, other {#種類のスタイル}}）',
   'See all': 'すべて表示',

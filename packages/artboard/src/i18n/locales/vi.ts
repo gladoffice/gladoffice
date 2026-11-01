@@ -359,8 +359,6 @@ export default {
   Language: 'Ngôn ngữ',
   'Photos to add': 'Ảnh cần thêm',
   'None — ready to edit': 'Không — sẵn sàng chỉnh sửa',
-  'Opens as your own copy — the template stays untouched.':
-    'Mở dưới dạng bản sao của riêng bạn — mẫu gốc không bị thay đổi.',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Xem tất cả {templates, plural, other {# mẫu}} ({styles, plural, other {# phong cách}})',
   'See all': 'Xem tất cả',

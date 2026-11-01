@@ -361,8 +361,6 @@ export default {
   Language: 'Lingua',
   'Photos to add': 'Foto da aggiungere',
   'None — ready to edit': 'Nessuna — pronto da modificare',
-  'Opens as your own copy — the template stays untouched.':
-    'Si apre come tua copia — il modello resta intatto.',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Vedi {templates, plural, one {# modello} many {tutti i # modelli} other {tutti i # modelli}} ({styles, plural, one {# stile} many {# stili} other {# stili}})',
   'See all': 'Vedi tutti',

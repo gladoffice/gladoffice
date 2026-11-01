@@ -358,8 +358,6 @@ export default {
   Language: 'Bahasa',
   'Photos to add': 'Foto untuk ditambah',
   'None — ready to edit': 'Tiada — sedia untuk diedit',
-  'Opens as your own copy — the template stays untouched.':
-    'Dibuka sebagai salinan anda sendiri — templat asal tidak diubah.',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Lihat semua {templates, plural, other {# templat}} ({styles, plural, other {# gaya}})',
   'See all': 'Lihat semua',

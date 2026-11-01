@@ -271,9 +271,6 @@ export default {
   sortByName: 'Nama',
   tabMoved: '{name}: tab {n} dari {count}',
   searchTemplates: 'Cari template',
-  copyTemplateLink: 'Salin tautan',
-  linkCopied: 'Tautan disalin.',
-  copyLinkFailed: 'Tautan tidak dapat disalin: {link}',
   templateNotFound:
     'Tautan ini tidak mengarah ke template mana pun. Template mungkin telah dihapus.',
   aboutGladOffice: 'Tentang GladOffice',

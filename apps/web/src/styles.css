@@ -1555,13 +1555,6 @@ a.card-templates {
   height: 30px;
   cursor: pointer;
 }
-.template-link-button {
-  padding: 7px 12px;
-}
-.template-link-button .icon {
-  width: 15px;
-  height: 15px;
-}
 
 /* Home layout controls share the shell's theme and focus treatment. */
 .home-layout-bar {

@@ -72,7 +72,6 @@
   let linked = $state<TemplateMeta>()
   /** whether opening the preview added the history entry its address is in */
   let previewEntry = false
-  let copied = $state<string>()
   /** the gallery's Style filter (docs/spec/shell.md, Home › Templates › Gallery filters) */
   let stylePicker = $state.raw<StylePickerService>()
   void stylePickerService().then((service) => (stylePicker = service))
@@ -212,39 +211,7 @@
     event.preventDefault()
     seeAll({ query: search.trim() })
   }
-
-  async function copyLink(meta: TemplateMeta): Promise<void> {
-    const link = `${location.origin}${location.pathname}${templateHref(meta.id)}`
-    try {
-      await navigator.clipboard.writeText(link)
-      copied = meta.id
-      setTimeout(() => {
-        if (copied === meta.id) copied = undefined
-      }, 2000)
-    } catch {
-      notify(() => t('copyLinkFailed', { link }), true)
-    }
-  }
 </script>
-
-{#snippet linkButton(meta: TemplateMeta)}
-  <button type="button" class="quiet-button template-link-button" onclick={() => copyLink(meta)}
-    ><svg
-      class="icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.6"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-      ><path
-        d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
-      /></svg
-    ><span aria-live="polite">{copied === meta.id ? t('linkCopied') : t('copyTemplateLink')}</span
-    ></button
-  >
-{/snippet}
 
 {#snippet templatePreview(meta: TemplateMeta)}
   {#key meta.id}
@@ -255,7 +222,6 @@
           library={templateLibrary}
           onOpen={open}
           onClose={closePreview}
-          actions={linkButton}
           {stylePicker}
         />
       {/if}
