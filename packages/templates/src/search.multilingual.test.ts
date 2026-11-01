@@ -297,15 +297,17 @@ describe('occasions (real catalog)', () => {
       `${q} → ${id}`,
     ).toBe(true)
 
-  // one search per tagged occasion and language: the time grows with every occasion templates use
+  // one search per tagged occasion and language: the time grows with every occasion templates
+  // use. An occasion's languages are searched one after another: every name stands for the
+  // same English words, whose typo matches the engine then looks up once
   it(
     "an occasion's name in any language and its date find its templates",
     { timeout: 180_000 },
     () => {
       const tagged = [...new Set(index.flatMap((m) => m.occasions ?? []))]
       expect(tagged).toEqual(expect.arrayContaining(['halloween', 'mid-autumn-festival']))
-      for (const lang of Object.keys(names))
-        for (const id of tagged) {
+      for (const id of tagged)
+        for (const lang of Object.keys(names)) {
           const q = names[lang]![id]?.[0]
           if (q) withOccasion(q, id)
         }

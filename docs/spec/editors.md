@@ -1403,6 +1403,20 @@ catalogue's search index has more than 1,000 children`, `the index without CJK w
 answers every other query like the full index`
     (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon shards
 while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+  - A finished index looks each query word up once (`memoizeTerms`) and remembers its
+    documents and scores, the most recently used first, up to 200,000 documents over
+    all its words (12 bytes each). Finding a word's typos walks the radix tree of every
+    word in every language, and scoring a common word ("day", "de") reads thousands of
+    documents; together they were nearly all of a search's time, and the same words come
+    back: from each key typed, from the all-but-one-word retries, and from the lexicon's
+    concepts (every language's name for an occasion stands for the same English words).
+    The results are the same, in the same order. A word without CJK also looks for its
+    typos among the words without CJK only: a coded CJK word shares no character with
+    it, so it is at least the word's length away, more than a typo's edits. Over the
+    test catalogue's 10,800 occasion-name searches (2026-11-01, a loaded machine) a
+    search took 8.3 ms instead of 44 ms, with the same ranked list for every query.
+    Acceptance: `looks a query word up once and answers the same`, `looks for typos
+without walking the CJK words` (`packages/artboard/src/search/templateSearch.test.ts`).
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
