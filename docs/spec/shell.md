@@ -759,14 +759,17 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       shown, which is the catalogue's own or its translation). They keep their look, with
       a hover state and a pointer cursor. Following one closes the preview and opens the
       gallery on that address; Back returns to the preview. The template's styles
-      (`styles`) share a row with Made with: the styles at the inline start, under the
+      (`styles`) share a row with Made with, laid out on the facts' two-column grid: the
+      styles in the first column, under the
       label Style and named in the interface language as the Style filter names them
       (the style picker's data, once loaded; the id without it), each a link to
-      the gallery on that style (`style=<id>`); Made with sits at the inline end. A template
+      the gallery on that style (`style=<id>`); Made with in the second column, aligned at
+      the inline start like every other fact (owner request, 2026-11-01). A template
       without a style shows no style. Acceptance: `the preview names the template's styles
-as gallery links, with the author at the end`, `a template without a style shows no
-style, and Made with stays at the end`, `the size, author
-and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
+as gallery links, with the author in the facts' second column`, `a template without a style shows no
+style, and Made with stays in the second column`, `the size, author
+and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`);
+      `Made with lines up with the facts' second column at 1400 px` and `at 390 px` (`e2e/web/shell.spec.ts`).
 - **Music** (owner, 2026-10-31). Below Templates by default, a section titled "Music"
   with the same Move up, Move down and Hide heading buttons as Recent files and Templates
   (Home choices). The heading row ends, like Templates', with a search box and a link at

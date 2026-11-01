@@ -511,6 +511,29 @@ test('a template link opens its preview', async ({ page }) => {
   await expect(page).toHaveURL(/#\/home$/)
 })
 
+// docs/spec/shell.md, Home › Templates › Preview facts link to the gallery
+for (const width of [1400, 390]) {
+  test(`Made with lines up with the facts' second column at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/#/templates/website-taipei-studio-ledger-g8195')
+    const preview = page.getByRole('dialog', { name: /Taipei/ })
+    await expect(preview).toBeVisible({ timeout: 15_000 })
+    const madeWith = preview.locator('[data-made-with]')
+    await expect(madeWith).toBeVisible()
+    const box = (selector: string) =>
+      preview.locator(selector).evaluate((e) => ({
+        left: Math.round(e.getBoundingClientRect().left),
+        align: getComputedStyle(e).textAlign,
+      }))
+    const secondFact = await box('dl > div:nth-child(2) dt')
+    const label = await box('[data-made-with] > div')
+    const value = await box('[data-made-with] > a')
+    expect(label).toEqual(secondFact)
+    expect(value.left).toBe(secondFact.left)
+    expect(value.align).toBe(secondFact.align)
+  })
+}
+
 // docs/spec/shell.md, Home › Templates › Preview language
 test("the preview's language list redraws the template and opens it in that language", async ({
   page,

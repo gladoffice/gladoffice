@@ -239,6 +239,9 @@
 .gladoffice-artboard .collapse {
     visibility: collapse;
   }
+.gladoffice-artboard .invisible {
+    visibility: hidden;
+  }
 .gladoffice-artboard .visible {
     visibility: visible;
   }
@@ -420,6 +423,9 @@
   }
 .gladoffice-artboard .col-span-2 {
     grid-column: span 2 / span 2;
+  }
+.gladoffice-artboard .col-start-2 {
+    grid-column-start: 2;
   }
 .gladoffice-artboard .container {
     width: 100%;
@@ -1561,11 +1567,20 @@
 .gladoffice-artboard .py-12 {
     padding-block: calc(var(--spacing) * 12);
   }
+.gladoffice-artboard .ps-2 {
+    padding-inline-start: calc(var(--spacing) * 2);
+  }
 .gladoffice-artboard .ps-3 {
     padding-inline-start: calc(var(--spacing) * 3);
   }
+.gladoffice-artboard .ps-7 {
+    padding-inline-start: calc(var(--spacing) * 7);
+  }
 .gladoffice-artboard .pe-1 {
     padding-inline-end: var(--spacing);
+  }
+.gladoffice-artboard .pe-2 {
+    padding-inline-end: calc(var(--spacing) * 2);
   }
 .gladoffice-artboard .pt-0\.5 {
     padding-top: calc(var(--spacing) * 0.5);
