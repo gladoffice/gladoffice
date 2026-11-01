@@ -271,10 +271,13 @@ test('the music library searches, filters, previews and opens a piece', async ({
   })
   await expect(first.getByRole('button', { name: `Play ${firstName}` })).toBeVisible()
   expect(fetched.filter((path) => path.includes('/music/pieces/')).length).toBe(2)
-  // the whole piece took over from its first seconds
+  // sound starts with a one-second chunk, and longer ones follow it back to back
+  expect((await starts(page))[0]).toBeCloseTo(1, 1)
   await expect
-    .poll(async () => Math.max(...(await starts(page))), { timeout: 30_000 })
-    .toBeGreaterThan(30)
+    .poll(async () => (await starts(page)).reduce((sum, seconds) => sum + seconds, 0), {
+      timeout: 30_000,
+    })
+    .toBeGreaterThan(14)
 
   // Open: a copy in a new music tab, and the library is gone
   await second

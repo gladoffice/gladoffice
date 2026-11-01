@@ -379,6 +379,10 @@ describe('library view', () => {
   it('▶ previews a row and another row switches the preview', async () => {
     const { player } = await mount()
     const [first, second] = rows()
+    // pointing at ▶ gets the piece ready without playing it
+    await fireEvent.pointerEnter(first!.querySelector('.ml-play')!)
+    expect(player.prepared).toEqual([popular[0]!.id])
+    expect(player.calls).toEqual([])
     await fireEvent.click(first!.querySelector('.ml-play')!)
     expect(player.calls).toEqual([popular[0]!.id])
     await waitFor(() =>

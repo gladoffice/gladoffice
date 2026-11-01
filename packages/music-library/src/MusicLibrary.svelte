@@ -118,7 +118,7 @@
       dialog?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
     load()
   })
-  onDestroy(() => player.stop())
+  onDestroy(() => player.dispose())
 
   // strings and the piece names of the interface language
   $effect(() => {
@@ -390,6 +390,10 @@
   function preview(piece: LibraryPiece): void {
     message = null
     player.toggle(piece.id, () => files.piece(piece.id))
+  }
+  /** the pointer or the focus is on a row's ▶: get the piece ready, without sound */
+  function prepare(piece: LibraryPiece): void {
+    player.prepare(piece.id, () => files.piece(piece.id))
   }
   $effect(() => {
     const error = player.error
@@ -694,6 +698,8 @@
                     : state === 'loading'
                       ? t('preparing', { name })
                       : t('stop', { name })}
+                  onpointerenter={() => prepare(piece)}
+                  onfocus={() => prepare(piece)}
                   onclick={() => preview(piece)}>{@render playIcon(state)}</button
                 >
                 <span class="ml-name"
