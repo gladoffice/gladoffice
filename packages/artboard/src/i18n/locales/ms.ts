@@ -1522,7 +1522,7 @@ export default {
   'No styles found': 'Tiada gaya ditemui',
   '1 style': '1 gaya',
   '{count} styles': '{count} gaya',
-  'More like this': 'Lagi seperti ini',
+  'More styles like this': 'Lebih banyak gaya seperti ini',
   'More like {name}': 'Lagi seperti {name}',
   'Add to favorites': 'Tambah ke kegemaran',
   'Remove from favorites': 'Alih keluar daripada kegemaran',

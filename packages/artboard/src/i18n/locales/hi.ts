@@ -1521,7 +1521,7 @@ export default {
   'No styles found': 'कोई स्टाइल नहीं मिला',
   '1 style': '1 स्टाइल',
   '{count} styles': '{count} स्टाइल',
-  'More like this': 'इस जैसे और',
+  'More styles like this': 'इस जैसे और स्टाइल',
   'More like {name}': '{name} जैसे और',
   'Add to favorites': 'पसंदीदा में जोड़ें',
   'Remove from favorites': 'पसंदीदा से हटाएँ',

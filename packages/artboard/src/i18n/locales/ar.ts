@@ -1513,7 +1513,7 @@ export default {
   'No styles found': 'لم يتم العثور على أنماط',
   '1 style': 'نمط واحد',
   '{count} styles': '{count} نمط',
-  'More like this': 'أنماط مشابهة',
+  'More styles like this': 'المزيد من الأنماط المشابهة',
   'More like {name}': 'أنماط مشابهة لـ {name}',
   'Add to favorites': 'إضافة إلى المفضلة',
   'Remove from favorites': 'إزالة من المفضلة',

@@ -1520,7 +1520,7 @@ export default {
   'No styles found': 'スタイルが見つかりません',
   '1 style': '1件のスタイル',
   '{count} styles': '{count}件のスタイル',
-  'More like this': '似たスタイルを表示',
+  'More styles like this': '似たスタイルをもっと見る',
   'More like {name}': '{name}に似たスタイルを表示',
   'Add to favorites': 'お気に入りに追加',
   'Remove from favorites': 'お気に入りから削除',

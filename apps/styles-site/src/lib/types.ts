@@ -26,7 +26,7 @@ export const PICKER_KEYS = [
   'Clear filters',
   'No styles found',
   'Copy prompt',
-  'More like this',
+  'More styles like this',
   'Search styles',
 ] as const
 export type PickerLabels = Record<(typeof PICKER_KEYS)[number], string>

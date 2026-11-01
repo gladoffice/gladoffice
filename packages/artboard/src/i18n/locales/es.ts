@@ -1528,7 +1528,7 @@ export default {
   'No styles found': 'No se encontraron estilos',
   '1 style': '1 estilo',
   '{count} styles': '{count} estilos',
-  'More like this': 'Más como este',
+  'More styles like this': 'Más estilos como este',
   'More like {name}': 'Más como {name}',
   'Add to favorites': 'Añadir a favoritos',
   'Remove from favorites': 'Quitar de favoritos',

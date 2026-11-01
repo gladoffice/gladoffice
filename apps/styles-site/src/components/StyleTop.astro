@@ -36,7 +36,7 @@ const heroName = hero ? templateName(hero, lang) : ''
 /** the languages of the live preview and the one shown first (Languages of the preview) */
 const previewLangs = hero && style.hero?.kind === 'site' ? previewLangsReady(style.hero) : []
 const shownLang = defaultPreviewLang(previewLangs, lang)
-/** "Use this template" follows a chosen translation; the original and the default keep the page's language */
+/** Use follows a chosen translation; the original and the default keep the page's language */
 const useFor = (l: string) =>
   hero ? useLink(hero.id, l === previewLangs[0] || l === shownLang ? lang : (l as typeof lang)) : ''
 const caption: Record<string, string> = {
@@ -92,7 +92,7 @@ const words = name.split(/\s+/)
       <figure class="top-preview live">
         <div class="frame">
           <div class="frame-bar">
-            <span class="frame-name">{heroName}</span>
+            <span class="frame-name">{fill(s.websiteTemplateName, { name: heroName })}</span>
             {
               previewLangs.length > 1 && (
                 <span class="frame-lang-wrap" hidden>
@@ -179,8 +179,8 @@ const words = name.split(/\s+/)
               href={useLink(hero.id, lang)}
               target="_blank"
               rel="noopener noreferrer"
-              title={s.useTemplate}
-              aria-label={`${s.useTemplate} (${s.newTab})`}
+              title={s.useWebsiteTemplate}
+              aria-label={`${s.useWebsiteTemplate} (${s.newTab})`}
             >
               {s.useShort}
             </a>

@@ -1530,7 +1530,7 @@ export default {
   'No styles found': 'Nenhum estilo encontrado',
   '1 style': '1 estilo',
   '{count} styles': '{count} estilos',
-  'More like this': 'Mais como este',
+  'More styles like this': 'Mais estilos como este',
   'More like {name}': 'Mais como {name}',
   'Add to favorites': 'Adicionar aos favoritos',
   'Remove from favorites': 'Remover dos favoritos',

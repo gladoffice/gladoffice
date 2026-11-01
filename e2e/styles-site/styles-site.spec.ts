@@ -52,7 +52,7 @@ test('a template card links to its preview and its Use link opens the template',
   await expect(card).toHaveAttribute('href', `/?lang=en#/templates/${id}`)
   await expect(card).toHaveAttribute('title', 'Go to template preview')
   await expect(use).toHaveAttribute('href', `/new?template=${id}&lang=en`)
-  await expect(use).toHaveAttribute('title', 'Use this template')
+  await expect(use).toHaveAttribute('title', 'Use this template in GladOffice')
   await expect(use).toHaveText('Use')
   for (const link of [card, use]) {
     await expect(link).toHaveAttribute('target', '_blank')
@@ -733,6 +733,7 @@ test('the template, prompt and similar-styles sections come in order with headin
     .evaluateAll((list) => list.map((h) => getComputedStyle(h).fontSize))
   expect(sizes).toHaveLength(3)
   expect(new Set(sizes).size).toBe(1)
+  await expect(page.locator('section.similar h2')).toHaveText('More styles like this')
 })
 
 test('the home page opens with the browser, without a hero', async ({ page }) => {
@@ -932,9 +933,11 @@ test('the preview bar shows icons with their words as tooltips', async ({ page }
   await expect(full).toHaveAccessibleName('Full screen')
   expect((await full.innerText()).trim()).toBe('')
   const use = frame.locator('.frame-use')
-  await expect(use).toHaveAttribute('title', 'Use this template')
+  await expect(use).toHaveAttribute('title', 'Use this website template in GladOffice')
   expect((await use.innerText()).trim()).toBe('Use')
-  await expect(use).toHaveAccessibleName(/^Use this template/)
+  await expect(use).toHaveAccessibleName(/^Use this website template in GladOffice/)
+  // the name says what the preview is (owner decision, 2026-11-01)
+  await expect(frame.locator('.frame-name')).toHaveText(/^Website template: \S/)
   // the language picker is the translate icon over a native select of language names
   const picker = frame.locator('.frame-lang-wrap')
   await expect(picker.locator('svg')).toBeVisible()

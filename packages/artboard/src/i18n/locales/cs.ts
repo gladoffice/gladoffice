@@ -1518,7 +1518,7 @@ export default {
   'No styles found': 'Žádné styly nenalezeny',
   '1 style': '1 styl',
   '{count} styles': 'Stylů: {count}',
-  'More like this': 'Další podobné styly',
+  'More styles like this': 'Další podobné styly',
   'More like {name}': 'Styly podobné stylu {name}',
   'Add to favorites': 'Přidat k oblíbeným',
   'Remove from favorites': 'Odebrat z oblíbených',

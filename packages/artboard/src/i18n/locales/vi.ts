@@ -1519,7 +1519,7 @@ export default {
   'No styles found': 'Không tìm thấy phong cách',
   '1 style': '1 phong cách',
   '{count} styles': '{count} phong cách',
-  'More like this': 'Phong cách tương tự',
+  'More styles like this': 'Thêm phong cách tương tự',
   'More like {name}': 'Phong cách tương tự {name}',
   'Add to favorites': 'Thêm vào yêu thích',
   'Remove from favorites': 'Xóa khỏi yêu thích',

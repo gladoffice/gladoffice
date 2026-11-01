@@ -1563,7 +1563,7 @@ export const en = {
   'No styles found': 'No styles found',
   '1 style': '1 style',
   '{count} styles': '{count} styles',
-  'More like this': 'More like this',
+  'More styles like this': 'More styles like this',
   'More like {name}': 'More like {name}',
   'Add to favorites': 'Add to favorites',
   'Remove from favorites': 'Remove from favorites',
