@@ -3,6 +3,7 @@
 // thumbnail sites are other origins: their requests are answered empty here, and any request
 // to an origin that is not ours fails the test.
 import { expect, test, type Page } from '@playwright/test'
+import zhStyles from '../../apps/styles-site/src/i18n/zh'
 import zhSite from '../../apps/web/site/zh'
 
 const OURS = /^https:\/\/(?:[a-z0-9-]+\.)?gladoffice\.com\//
@@ -1068,14 +1069,16 @@ test('the top bar names the style site and holds its search, folding to an icon 
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/styles/zh/rubberhose')
   const bar = page.locator('header.shell-bar')
-  // the logo, then "/ Styles" to the style site's home
-  const section = bar.locator('a.shell-section')
+  // the logo, then "/ Styles", in one link to the style site's home
+  const brand = bar.locator('a.brand')
+  await expect(brand).toHaveCount(1)
+  await expect(brand).toHaveAttribute('href', '/styles/zh/')
+  const section = brand.locator('.shell-section')
   await expect(section).toHaveText(zhSite.navStyles)
-  await expect(section).toHaveAttribute('href', '/styles/zh/')
-  const logo = (await bar.locator('a.brand').boundingBox())!
+  const logo = (await brand.locator('.gladoffice-logo').boundingBox())!
   const s = (await section.boundingBox())!
   expect(s.x).toBeGreaterThan(logo.x + logo.width)
-  await expect(bar.locator('.shell-section-slash')).toHaveText('/')
+  await expect(brand.locator('.shell-section-slash')).toHaveText('/')
   // the search box is in the bar, and the old bar is gone
   const box = bar.getByRole('combobox')
   await expect(box).toBeVisible()
@@ -1086,7 +1089,7 @@ test('the top bar names the style site and holds its search, folding to an icon 
   await expect.poll(async () => (await bar.boundingBox())!.y).toBe(0)
   // Home: "/ Styles" is the current page; the browser keeps its own search box
   await page.goto('/styles/')
-  await expect(bar.locator('a.shell-section')).toHaveAttribute('aria-current', 'page')
+  await expect(bar.locator('a.brand')).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('#browse-q')).toBeVisible()
   // a phone: the search is a 32 px field until focused, then it spans the bar
   for (const width of [375, 320]) {
@@ -1099,6 +1102,7 @@ test('the top bar names the style site and holds its search, folding to an icon 
       '#language-button',
       '#theme-button',
       '#about-button',
+      '#github-link',
       '.site-navigation-button',
     ])
       await expect(bar.locator(control), control).toBeVisible()
@@ -1113,6 +1117,45 @@ test('the top bar names the style site and holds its search, folding to an icon 
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
     await expect.poll(async () => (await field.boundingBox())!.width).toBeLessThanOrEqual(40)
+  }
+  expect(foreign).toEqual([])
+})
+
+test("the brand link goes to the style site's home in the page language", async ({ page }) => {
+  const foreign = await guard(page)
+  for (const [width, path, home, name] of [
+    [1280, '/styles/zh/rubberhose', '/styles/zh/', zhStyles.siteName],
+    [1280, '/styles/bauhaus', '/styles/', 'GladOffice Styles'],
+    [320, '/styles/zh/woodcut', '/styles/zh/', zhStyles.siteName],
+    [280, '/styles/rubberhose', '/styles/', 'GladOffice Styles'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 700 })
+    await page.goto(path)
+    const brand = page.locator('header.shell-bar').getByRole('link', { name, exact: true })
+    await expect(brand, path).toHaveAttribute('title', /^GladOffice /)
+    await expect(brand, path).not.toHaveAttribute('aria-current', 'page')
+    // one unit: the logo's mark, the slash and "Styles" all show, side by side
+    for (const part of ['.brand-logo', '.shell-section-slash', '.shell-section'])
+      await expect(brand.locator(part), `${path} ${part}`).toBeVisible()
+    // one focus ring and one hover background around the whole link
+    await brand.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(brand).toBeFocused()
+    expect(await brand.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid')
+    await brand.locator('.shell-section').hover()
+    await expect
+      .poll(() => brand.evaluate((el) => getComputedStyle(el).backgroundColor))
+      .not.toBe('rgba(0, 0, 0, 0)')
+    await brand.click()
+    await expect.poll(() => new URL(page.url()).pathname, path).toBe(home)
+    await expect(page.locator('header.shell-bar a.brand')).toHaveAttribute('aria-current', 'page')
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow, `${width} ${path}`).toBeLessThanOrEqual(0)
+    // the GitHub link never folds away
+    await expect(page.locator('#github-link'), `${width}`).toBeVisible()
   }
   expect(foreign).toEqual([])
 })

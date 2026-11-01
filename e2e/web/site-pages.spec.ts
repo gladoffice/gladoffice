@@ -465,7 +465,8 @@ test('static page themes paint correctly before content and work from local file
 test('the shared top bar fits desktop and phone widths in both themes and text directions', async ({
   page,
 }) => {
-  for (const width of [1280, 390]) {
+  // every control, GitHub too, stays in the bar down to 320 px (shell.md, Header)
+  for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme })
@@ -690,6 +691,32 @@ test('static navigation works without JavaScript on desktop and phones', async (
   await context.close()
 })
 
+test('the GitHub link stays in the top bar at every width, with touch-size targets on phones', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ hasTouch: true })
+  const page = await context.newPage()
+  for (const width of [390, 320, 280]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const path of ['/', '/about', '/zh/privacy']) {
+      await page.goto(`${baseURL}${path}`)
+      const github = page.locator('header #github-link')
+      await expect(github, `${width} ${path}`).toBeVisible()
+      const box = (await github.boundingBox())!
+      expect(box.x + box.width, `${width} ${path}`).toBeLessThanOrEqual(width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      // a coarse pointer: 44 px tall, and from 320 px no narrower than a mouse screen's 32 px
+      if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
+        expect(Math.round(box.height), `${width} ${path}`).toBeGreaterThanOrEqual(44)
+        if (width >= 320)
+          expect(Math.round(box.width), `${width} ${path}`).toBeGreaterThanOrEqual(32)
+      }
+    }
+  }
+  await context.close()
+})
+
 // The style site under /styles/ wears this top bar (docs/spec/styles-site.md, Top bar); a
 // preview without the style site merged in (tools/add-styles-site.mjs) skips this.
 test('the style site wears the static top bar and shares the theme choice', async ({ page }) => {
@@ -707,7 +734,7 @@ test('the style site wears the static top bar and shares the theme choice', asyn
       const style = getComputedStyle(header)
       return {
         controls: [
-          '.brand',
+          '.brand .gladoffice-logo',
           '#language-button',
           '#theme-button',
           '#about-button',

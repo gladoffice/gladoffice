@@ -806,6 +806,8 @@ export async function siteChrome(options: {
   version: string
   langs: readonly Lang[]
   labels: (lang: Lang) => NavLabels
+  /** the accessible name of the logo and "/ Styles" link, "GladOffice Styles" */
+  sectionName: (lang: Lang) => string
 }): Promise<SiteChrome> {
   const components = await loadShellComponents()
   const pageLangs = siteLangs()
@@ -820,7 +822,13 @@ export async function siteChrome(options: {
         version: options.version,
         links,
         languages: options.langs.map((code) => ({ code, href: languagePlaceholder(code) })),
-        section: { label: links.navStyles, href: `/${stylesPath(lang)}`, current: home },
+        section: {
+          label: links.navStyles,
+          name: options.sectionName(lang),
+          href: `/${stylesPath(lang)}`,
+          fileHref: `${lang === 'en' ? '' : '../'}${stylesPath(lang)}index.html`,
+          current: home,
+        },
         search: home ? undefined : searchSlot,
       })
     bars[lang] = {

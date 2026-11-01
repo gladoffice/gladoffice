@@ -22,8 +22,12 @@ From the start of the line to the end:
   is active (see Agent dock);
 - AI settings;
 - About GladOffice (an info icon), which opens the About dialog;
-- the GitHub link (https://github.com/gladoffice/gladoffice), left out at 380 px and
-  narrower, where the buttons would not fit (the About dialog links the source).
+- the GitHub link (https://github.com/gladoffice/gladoffice), shown at every width
+  (owner decision, 2026-11-01): on narrow screens the bar makes room by tightening its
+  padding and gaps, never by hiding the link. On touch screens (`pointer: coarse`) the
+  bar's icon buttons are 44 px tall and up to 44 px wide, narrowing only as far as the
+  bar needs and never below the 32 px of a mouse screen from 320 px up; no page scrolls
+  sideways from 320 px (280 px best effort).
 
 In right-to-left languages the order mirrors.
 
@@ -50,8 +54,9 @@ modified click (Ctrl, ⌘, Shift, middle) and a page without JavaScript still en
 app, where Home activates and opens the dialog on initial load or hash navigation.
 Ordinary app actions stay unchanged.
 Two optional props serve the style site (styles-site.md, Top bar; owner decision
-2026-10-31): `section`, a link drawn after the logo as "/ Styles", and `search`, a
-snippet placed after it for the style site's search box. Home and the static pages pass
+2026-10-31): `section`, which turns the logo into one link to the style site's home drawn
+as "logo / Styles" (its own `href`, `fileHref` and accessible `name`, owner decision
+2026-11-01), and `search`, a snippet placed after it for the style site's search box. Home and the static pages pass
 neither and render as before.
 Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in place`,
 `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,

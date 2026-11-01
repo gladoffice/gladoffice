@@ -35,6 +35,7 @@ const chrome = await siteChrome({
       opensInNewTab: s.newTab,
     }
   },
+  sectionName: (lang) => dictionaries[lang as keyof typeof dictionaries]!.siteName,
 })
 /** the scripts' code, which the pages inline themselves (the CSP allows each by its hash) */
 const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')

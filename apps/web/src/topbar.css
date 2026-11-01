@@ -339,11 +339,65 @@ summary.language-button::-webkit-details-marker {
   overflow-x: auto;
   scrollbar-width: thin;
 }
-/* The narrowest phones have no room for every header button: the GitHub link goes, and
-   the About dialog still links the source (docs/spec/shell.md, Header). */
+/* The GitHub link stays at every width: the narrowest phones tighten the bar and let its
+   icon buttons narrow instead (docs/spec/shell.md, Header; owner decision 2026-11-01). */
 @media (max-width: 380px) {
-  #github-link {
-    display: none;
+  .shell-bar {
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .shell-tools {
+    gap: 0;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .shell-tools > :is(.icon-button, details) {
+    flex-shrink: 1;
+    min-width: 26px;
+  }
+  .shell-tools > details {
+    width: 32px;
+  }
+  .shell-tools > details > .icon-button {
+    width: 100%;
+  }
+}
+/* touch: icon buttons 44 px tall and up to 44 px wide, narrowing only as far as the bar
+   needs */
+@media (pointer: coarse) {
+  .shell-tools {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .shell-tools > :is(.icon-button, details) {
+    flex: 0 1 44px;
+    width: 44px;
+    min-width: 28px;
+  }
+  .shell-tools > .icon-button,
+  .shell-tools > details > .icon-button {
+    height: 44px;
+  }
+  .shell-tools > details > .icon-button {
+    width: 100%;
+  }
+}
+/* best effort below 320 px: the logo shows its mark only, the icon buttons narrow further */
+@media (max-width: 300px) {
+  .shell-bar {
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .brand:not(.brand-section) {
+    box-sizing: content-box;
+    width: 21px;
+    overflow: hidden;
+  }
+  .brand:not(.brand-section) .gladoffice-logo {
+    flex: none;
+  }
+  .shell-tools > :is(.icon-button, details) {
+    min-width: 24px;
   }
 }
 

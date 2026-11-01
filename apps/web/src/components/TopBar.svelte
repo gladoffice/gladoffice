@@ -37,26 +37,36 @@
 </script>
 
 <header class="shell-bar">
-  <a
-    class="brand"
-    role="button"
-    onkeydown={(event) => {
-      if (event.key === ' ') {
-        event.preventDefault()
-        event.currentTarget.click()
-      }
-    }}
-    href={homeHref}
-    data-file-href={homeFileHref}
-    aria-label={labels.brandHome}
-    title="GladOffice {version}"
-    aria-current={homeActive ? 'page' : undefined}
-    onclick={(event) => plainClick(event) && onHome?.(event)}>{@html gladofficeLogo}</a
-  >
   {#if section}
-    <span class="shell-section-slash" aria-hidden="true">/</span>
-    <a class="shell-section" href={section.href} aria-current={section.current ? 'page' : undefined}
-      >{section.label}</a
+    <!-- the style site: logo, slash and section are one link to the section's home -->
+    <a
+      class="brand brand-section"
+      href={section.href}
+      data-file-href={section.fileHref}
+      aria-label={section.name}
+      title="GladOffice {version}"
+      aria-current={section.current ? 'page' : undefined}
+      ><span class="brand-logo">{@html gladofficeLogo}</span><span
+        class="shell-section-slash"
+        aria-hidden="true">/</span
+      ><span class="shell-section">{section.label}</span></a
+    >
+  {:else}
+    <a
+      class="brand"
+      role="button"
+      onkeydown={(event) => {
+        if (event.key === ' ') {
+          event.preventDefault()
+          event.currentTarget.click()
+        }
+      }}
+      href={homeHref}
+      data-file-href={homeFileHref}
+      aria-label={labels.brandHome}
+      title="GladOffice {version}"
+      aria-current={homeActive ? 'page' : undefined}
+      onclick={(event) => plainClick(event) && onHome?.(event)}>{@html gladofficeLogo}</a
     >
   {/if}
   {#if search}
