@@ -6,7 +6,7 @@ are not seeds. Original license and copyright texts follow unchanged.
 The inventory includes Rust code-generation dependencies conservatively; it
 does not claim every build-time crate is statically linked.
 
-Components: 868
+Components: 867
 
 ==============================================================================
 Font: Abril Fatface (design fonts)
