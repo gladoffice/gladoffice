@@ -184,7 +184,7 @@ One line each; the details are in the spec named, and the open questions are in
   text; it fits when the export at 1280, 768 and 390 px shows no overflow or clipping.
 - 2026-10-25: licences for users: templates and code are MIT plus an additional permission that
   works made with GladOffice's templates, pictures, icons, music and sounds may be used
-  for any purpose, including commercial use, without attribution or licence notices; pictures CC0 (55 TheGallery pictures MIT); icons MIT (Phosphor);
+  for any purpose, including commercial use, without attribution or licence notices; pictures CC0; icons MIT (Phosphor);
   fonts OFL or Apache; music pieces (original and classical) CC0. A Licences & credits page
   (`/licenses`) states this and names GenOffice (by Genspark) as attribution. The former
   brand and the internal names GladOffice PDF and Artboard never appear in public

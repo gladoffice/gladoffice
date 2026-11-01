@@ -709,22 +709,17 @@ const HOSTED_FONTS = (
 ).families
 /**
  * The axes a variable text moves through (7.12): `from` for axis-morph (the family's
- * narrowest width with its lightest weight, or Recursive's casual 0) and the lens's (its
- * widest and heaviest); null when the text's family is not hosted with such an axis
+ * narrowest width with its lightest weight) and the lens's (its widest and heaviest);
+ * null when the text's family is not hosted with a width axis
  */
 export function textAxes(el: CanvasElement): { from: string; lens: string } | null {
   if (el.type !== 'text') return null
   const f = HOSTED_FONTS[el.fontFamily]
-  if (!f?.axes) return null
-  const light = Math.min(...f.weights)
-  const heavy = Math.max(...f.weights)
-  if (f.axes.wdth)
-    return {
-      from: `wdth ${f.axes.wdth[0]}, wght ${light}`,
-      lens: `wght ${heavy}, wdth ${f.axes.wdth[1]}`,
-    }
-  if (f.axes.CASL) return { from: 'CASL 0', lens: `wght ${heavy}, CASL 1` }
-  return null
+  if (!f?.axes?.wdth) return null
+  return {
+    from: `wdth ${f.axes.wdth[0]}, wght ${Math.min(...f.weights)}`,
+    lens: `wght ${Math.max(...f.weights)}, wdth ${f.axes.wdth[1]}`,
+  }
 }
 const HEX = /^#[0-9a-f]{6}$/
 /** a shader background's colours (7.12): the shape's own fill, then the template's palette */

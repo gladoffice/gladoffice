@@ -58,13 +58,9 @@ export default {
   templatesHeading: 'Modèles',
   templatesText:
     'Les modèles de GladOffice sont réalisés par ses contributeurs avec l’aide de l’IA.',
-  templatesGallery:
-    'Les modèles de sites de la collection TheGallery sont adaptés de TheGallery de Kyle Provost (licence MIT, copyright 2026 Kyle Provost), également réalisé avec l’aide de l’IA. Tous les modèles sont sous licence MIT, avec l’autorisation supplémentaire ci-dessus pour les créations que vous réalisez à partir de ces modèles.',
   picturesHeading: 'Images',
   picturesText:
     'Les images de GladOffice sont réalisées par ses contributeurs avec l’aide de l’IA et dédiées au domaine public sous CC0 1.0 Universal.',
-  picturesGallery:
-    'Les images des modèles de sites TheGallery proviennent du code même de ces sites et sont sous licence MIT : TheGallery, copyright 2026 Kyle Provost. Merci. L’attribution et la licence complètes figurent dans {notice}.',
   iconsHeading: 'Icônes',
   iconsText:
     'Phosphor Icons est une bibliothèque d’icônes tierce sous licence MIT. Sa licence complète figure dans {notices}.',

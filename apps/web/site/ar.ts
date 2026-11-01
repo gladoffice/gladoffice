@@ -55,13 +55,9 @@ export default {
     'يتعلق هذا الإذن بأعمالك. تحتفظ الخطوط ومكونات الجهات الخارجية بتراخيصها الخاصة.',
   templatesHeading: 'قوالب',
   templatesText: 'ينشئ المساهمون في GladOffice قوالبه بمساعدة الذكاء الاصطناعي.',
-  templatesGallery:
-    'قوالب مواقع الويب في مجموعة TheGallery مقتبسة من TheGallery من إعداد Kyle Provost (ترخيص MIT، حقوق النشر 2026 Kyle Provost)، وقد أنشئت أيضا بمساعدة الذكاء الاصطناعي. جميع القوالب مرخصة بموجب MIT، مع الإذن الإضافي المذكور أعلاه للأعمال التي تنشئها باستخدامها.',
   picturesHeading: 'الصور',
   picturesText:
     'ينشئ المساهمون في GladOffice صوره بمساعدة الذكاء الاصطناعي، وقد وضعت في الملكية العامة بموجب CC0 1.0 Universal.',
-  picturesGallery:
-    'صور قوالب مواقع الويب في TheGallery مأخوذة من الكود الخاص بالمواقع نفسها ومرخصة بموجب MIT: TheGallery، حقوق النشر 2026 Kyle Provost. شكرا لكم. ترد بيانات النسب الكاملة والترخيص في {notice}.',
   iconsHeading: 'الأيقونات',
   iconsText:
     'Phosphor Icons مكتبة أيقونات تابعة لجهة خارجية بموجب ترخيص MIT. يرد ترخيصها الكامل في {notices}.',

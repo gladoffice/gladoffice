@@ -170,8 +170,7 @@ The app's own routes are hash routes, so they never reach it.
 `licenses.html`, `zh/licenses.html` and generated `zh-TW/licenses.html` use the same
 head, theme, language fallback and navigation as About and Privacy. The page has these
 short sections: open source (MIT, LICENSE and repository), ownership of users' files,
-additional permission, templates, pictures (17,833 CC0 and 55 MIT pictures credited to
-TheGallery / Kyle Provost), Phosphor icons (MIT), 409 font families (OFL or Apache,
+additional permission, templates, pictures (CC0), Phosphor icons (MIT), 408 font families (OFL or Apache,
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
 upstream and third-party credits, source offers, trademarks and copyright contact.
 
@@ -201,8 +200,7 @@ Latin names next to Chinese text, and links only the first mention of each desti
 in a paragraph, list item or heading. Existing anchors and their contents stay intact.
 External anchors use `target="_blank" rel="noopener noreferrer"`.
 Official destinations are checked against installed package metadata and NOTICE or
-THIRD-PARTY-NOTICES where possible. TheGallery links to its official GitHub repository;
-Kyle Provost links only if an official personal page can be verified.
+THIRD-PARTY-NOTICES where possible.
 
 The build keeps the page `licenses.html` alongside the `licenses/` directory, without
 an `index.html` inside that directory. Cloudflare Pages serves a matching HTML file at

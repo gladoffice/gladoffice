@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The variable-axis text effects (docs/spec/motion.md, 2.14 and 9.14), after TheGallery's
-// glyphaus specimen. `axis-morph`: the text's weight, width and axes move from `from` to its
-// own while it fades in (as a loop: it breathes to `from` and back). `axis-lens`: letters
-// swell near a lens that follows the pointer, or drifts on a seeded path as a loop
-// (lens.ts).
+// The variable-axis text effects (docs/spec/motion.md, 2.14 and 9.14). `axis-morph`: the
+// text's weight, width and axes move from `from` to its own while it fades in (as a loop: it
+// breathes to `from` and back). `axis-lens`: letters swell near a lens that follows the
+// pointer, or drifts on a seeded path as a loop (lens.ts).
 import { cssEasing } from '../easing'
 import type { MotionEffect } from '../registry'
 import { mulberry32 } from '../random'

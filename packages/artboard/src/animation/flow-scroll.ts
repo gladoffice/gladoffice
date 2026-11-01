@@ -56,7 +56,6 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
       text,
       was: text?.data ?? '',
       fixed: !!b && getComputedStyle(b).position === 'fixed',
-      anchors: s.anchors?.map(([id, p]) => ({ n: node(id), p })),
       y: b ? +(b.getAttribute('data-al-y') || 0) : 0,
     }
   })
@@ -109,22 +108,6 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
       let p = 0
       if ((s.over === 'page' || s.count?.over === 'page') && pageBox) {
         p = clamp(pageScroll / Math.max(1, pageBox.height - vh))
-        if (it.anchors?.length) {
-          const anchors = it.anchors
-            .filter((a) => a.n)
-            .map((a) => {
-              const r = a.n!.getBoundingClientRect()
-              return { y: r.top + r.height / 2 - vh * 0.55, p: a.p }
-            })
-          const next = anchors.findIndex((a) => a.y >= 0)
-          if (next === 0) p = anchors[0]!.p
-          else if (next < 0) p = anchors.at(-1)!.p
-          else {
-            const a = anchors[next - 1]!,
-              b = anchors[next]!
-            p = a.p + (b.p - a.p) * clamp(-a.y / (b.y - a.y))
-          }
-        }
       } else if (s.pin != null && wraps[s.pin]) {
         // a pin's slice: how far the wrapper has scrolled past its sticky section
         const wrap = wraps[s.pin]!.getBoundingClientRect()

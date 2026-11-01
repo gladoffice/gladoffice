@@ -64,8 +64,6 @@ export interface Step {
   count?: { number: string; frames: string[]; over?: 'page' }
   /** scrubbed motion over the live page's scroll range */
   over?: 'page'
-  /** element centres and their normalized readings in a whole-page instrument */
-  anchors?: [string, number][]
   /** what the effect does (registry.ts) */
   kind?: MotionKind
   /** keyframes relative to the target at rest, with explicit ends (frame.ts) */

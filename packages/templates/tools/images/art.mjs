@@ -6,11 +6,10 @@
  * or a standalone SVG) is kept in assets/src so the image stays reproducible/editable.
  *   node tools/images/art.mjs <source.html|source.svg> --name <slug> --size 1600x1000 \
  *     --kind illustration --author "<model>" [--keep-svg] [--description "…"] [--force] \
- *     [--scale 1.5] [--transparent] [--license MIT --credit "<source> (MIT, Copyright …)"]
+ *     [--scale 1.5] [--transparent]
  * HTML sources must draw at the given viewport size and set window.__artReady = true when done.
  * --scale renders at that device scale (a 1440×900 page at 1.5 gives 2160×1350 pixels);
  * --transparent keeps the page's transparent ground as alpha (a layer or a cut-out).
- * --license MIT needs --credit: code adapted from an MIT source (IMAGES.md §9).
  */
 import { copyFileSync, readFileSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
@@ -36,11 +35,6 @@ if (!src || !a.name || !a.size || !a.kind || !a.author) {
 }
 const [w, h] = String(a.size).split('x').map(Number)
 const scale = Number(a.scale ?? 1)
-const license = a.license ?? 'CC0-1.0'
-if (license !== 'CC0-1.0' && !a.credit) {
-  console.error('--license other than CC0-1.0 needs --credit (IMAGES.md §9)')
-  process.exit(2)
-}
 const ext = extname(src).slice(1)
 const keepSvg = ext === 'svg' && a['keep-svg']
 const name = `${a.name}.${keepSvg ? 'svg' : 'webp'}`
@@ -76,8 +70,7 @@ const entry = registerAsset(
     method: 'code',
     generator: `code-art (${ext}) rendered in Chromium`,
     author: a.author,
-    license,
-    ...(a.credit ? { credit: String(a.credit) } : {}),
+    license: 'CC0-1.0',
     createdAt: today(),
     source: sourceRel,
     ...(a.description ? { description: a.description } : {}),

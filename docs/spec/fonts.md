@@ -166,8 +166,8 @@ name only `wght` and no italics, so every other axis sat at its default and ital
 was the upright face slanted by the browser. Since 2026-10-22 it hosts more, by rule:
 
 - **Italics** of a family whose template text is italic (a box's `italic` or a run's),
-  and of the families in `GALLERY_ITALICS` (TheGallery's sites, before their import
-  lands). The request is `ital,wght@0,…;1,…` with the italic weights Google has for the
+  and of the families in `KEPT_ITALICS` (hosted since the 2026-10-22 refresh, so a
+  refresh keeps them). The request is `ital,wght@0,…;1,…` with the italic weights Google has for the
   family (`iw` in `catalog.json`). An italic file is its own face: `italic: true` in
   `faces.json`, `font-style:italic` in every rule written from it, and `italic: true` on
   the family in the manifest. Other families keep the slanted upright face.
@@ -175,8 +175,7 @@ was the upright face slanted by the browser. Since 2026-10-22 it hosts more, by 
   script families (fallbacks, never chosen for a width): the face carries
   `stretch: [lo, hi]` (percent) and its rules `font-stretch:lo% hi%`, so CSS
   `font-stretch` selects a width inside the range.
-- **Other axes** of the families in `AXIS_FAMILIES`, where TheGallery sets them:
-  Recursive (`CASL`, `CRSV`, `MONO`, `slnt`), Fraunces (`opsz`, `SOFT`, `WONK`),
+- **Other axes** of the families in `AXIS_FAMILIES`: Fraunces (`opsz`, `SOFT`, `WONK`),
   Bodoni Moda, Newsreader, Playfair and Big Shoulders (`opsz`).
 
 The manifest records the hosted axes other than `wght` per family
@@ -189,17 +188,18 @@ Optical size is never automatic. Every text box sets `font-optical-sizing:none`,
 family hosted with `opsz` draws its default optical size, as it did when Google pinned
 the axis, unless `fontVariation.opsz` names one; PDF subsets are pinned to the same
 instance. An import that wants a browser's automatic optical sizes writes `opsz` equal
-to the font size in px. A Recursive face's `font-style: oblique 0deg 15deg` is hosted
-as upright (`slnt` stays an axis); italic text in it is slanted like any upright face.
+to the font size in px. A face whose `font-style` is an oblique range (`oblique 0deg 15deg`,
+a `slnt` axis) is hosted as upright (`slnt` stays an axis); italic text in it is slanted like
+any upright face.
 
 The hosted files are Google's own, unchanged; only more of them are kept. Big Shoulders
 Display, a family name Google retired, is Big Shoulders at `opsz` 72.
 
-The 2026-10-22 refresh (with TheGallery families below) hosts italics for 42 families,
+The 2026-10-22 refresh (with the families below) hosts italics for 42 families,
 the width axis for 16 (Anek Devanagari, Anybody, Archivo, Bricolage Grotesque, Cabin,
 Fredoka, IBM Plex Sans, Instrument Sans, League Gothic, Martian Mono, Nunito Sans,
-Open Sans, Playfair, Roboto, Saira, Tektur) and other axes for the six above. Refreshing
-48 hosted families added 247 files and 8,011,628 bytes; the font site grew from 15,621
+Open Sans, Playfair, Roboto, Saira, Tektur) and other axes for six families (the five
+above and Recursive, removed 2026-11-01). Refreshing 48 hosted families added 247 files and 8,011,628 bytes; the font site grew from 15,621
 to 16,060 files (budget 20,000) and from 358,800,896 to 370,190,108 bytes of WOFF2. A
 selected refresh keeps the scripts a family already hosts, so no subset is dropped.
 
@@ -225,19 +225,16 @@ which ones are needed. The first fetch added 833 files (11.8 MiB).
 WOFF2 (61,248 bytes; Latin, Latin Extended, Cyrillic and Greek) is served unchanged as a
 single face, so the reserved name stays. Kose is already hosted as Xiaolai SC (below).
 
-### TheGallery families
+### Website families (2026-10-22)
 
-TheGallery's 50 sites (MIT, imported as website templates) name 69 families; 46 were
-hosted. `GALLERY_FAMILIES` in the fetcher hosts the other Google families before any
-template uses them, with the weights the sites use (2026-10-22): Alegreya SC, Alegreya
-Sans, Anybody, Archivo Narrow, B612, B612 Mono, Besley, Bevan, Cardo, Chivo Mono,
-Cormorant SC, Cormorant Unicase, Cutive Mono, Fragment Mono, League Gothic, Michroma,
-Recursive, Sorts Mill Goudy, Spline Sans, Spline Sans Mono and Syncopate. Glyphaus
-names three faces after a fictional foundry: Kolosse VF is Anybody, Falter VF is
-Playfair and Betrieb VF is Recursive; templates use the real names. Big Shoulders
-Display is Big Shoulders (above). The sites' own WOFF2 copies are never used. The 21
-families add 150 files and 3,377,584 bytes; all are OFL-1.1 without a Reserved Font
-Name except Syncopate (Apache-2.0).
+Twenty Google families were hosted on 2026-10-22 for website templates, before any
+template used them: Alegreya SC, Alegreya Sans, Anybody, Archivo Narrow, B612, B612 Mono,
+Besley, Bevan, Cardo, Chivo Mono, Cormorant SC, Cormorant Unicase, Cutive Mono, Fragment
+Mono, League Gothic, Michroma, Sorts Mill Goudy, Spline Sans, Spline Sans Mono and
+Syncopate. Templates use all of them now, so the fetcher keeps them as it keeps any
+template family. All are OFL-1.1 without a Reserved Font Name except Syncopate
+(Apache-2.0). Recursive, hosted at the same time, was removed on 2026-11-01 when no
+template used it.
 
 ### Slicing non-Google families
 

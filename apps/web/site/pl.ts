@@ -57,13 +57,9 @@ export default {
     'To zezwolenie dotyczy Twoich utworów. Czcionki i komponenty stron trzecich zachowują własne licencje.',
   templatesHeading: 'Szablony',
   templatesText: 'Szablony GladOffice są tworzone przez współtwórców projektu z pomocą AI.',
-  templatesGallery:
-    'Szablony witryn z kolekcji TheGallery są adaptacją projektu TheGallery (autor: Kyle Provost; licencja MIT, prawa autorskie 2026 Kyle Provost), który również powstał z pomocą AI. Wszystkie szablony są udostępniane na licencji MIT, z opisanym powyżej dodatkowym zezwoleniem dotyczącym utworów, które z nich tworzysz.',
   picturesHeading: 'Obrazy',
   picturesText:
     'Obrazy GladOffice są tworzone przez współtwórców projektu z pomocą AI i przekazywane do domeny publicznej na podstawie CC0 1.0 Universal.',
-  picturesGallery:
-    'Obrazy w szablonach witryn TheGallery pochodzą z kodu samych witryn i są udostępniane na licencji MIT: TheGallery, prawa autorskie 2026 Kyle Provost. Dziękujemy. Pełne informacje o autorstwie i licencja znajdują się w dokumencie „{notice}”.',
   iconsHeading: 'Ikony',
   iconsText:
     'Phosphor Icons to biblioteka ikon strony trzeciej udostępniana na licencji MIT. Jej pełna licencja znajduje się w dokumencie „{notices}”.',

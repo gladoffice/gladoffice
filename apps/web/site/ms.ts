@@ -57,13 +57,9 @@ export default {
     'Kebenaran ini berkaitan dengan karya anda. Fon dan komponen pihak ketiga mengekalkan lesen masing-masing.',
   templatesHeading: 'Templat',
   templatesText: 'Templat GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI.',
-  templatesGallery:
-    'Templat laman web dalam koleksi TheGallery diadaptasi daripada TheGallery hasil karya Kyle Provost (lesen MIT, hak cipta 2026 Kyle Provost), yang juga dihasilkan dengan bantuan AI. Semua templat dilesenkan di bawah MIT, dengan kebenaran tambahan di atas untuk karya yang anda hasilkan menggunakannya.',
   picturesHeading: 'Gambar',
   picturesText:
     'Gambar GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI dan diserahkan kepada domain awam di bawah CC0 1.0 Universal.',
-  picturesGallery:
-    'Gambar dalam templat laman web TheGallery diambil daripada kod laman-laman itu sendiri dan dilesenkan di bawah MIT: TheGallery, hak cipta 2026 Kyle Provost. Terima kasih. Butiran penghargaan dan lesen selengkapnya terdapat dalam {notice}.',
   iconsHeading: 'Ikon',
   iconsText:
     'Phosphor Icons ialah pustaka ikon pihak ketiga di bawah lesen MIT. Lesen penuhnya terdapat dalam {notices}.',

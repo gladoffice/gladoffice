@@ -2093,8 +2093,7 @@ Esc`, `the annotate button shows only while an AI is reachable`
 
 Variable fonts draw more than a weight: a family hosted with a width axis draws any
 width in its range, and a few hosted families have other axes (fonts.md, Italics and
-variable axes). TheGallery's sites need both (Archivo at 125 % in BÉTON BRUT, Recursive's
-casual and mono axes in Glyphaus).
+variable axes), such as Archivo at 125 % or Fraunces' optical size.
 
 - **Model** (`TextElement`, `.glad` schema 3, no schema change since both are optional):
   - `fontStretch?: number`: the width in percent of the face's normal width, 50–200

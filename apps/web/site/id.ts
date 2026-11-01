@@ -58,13 +58,9 @@ export default {
     'Izin ini berkaitan dengan karya Anda. Font dan komponen pihak ketiga tetap menggunakan lisensinya masing-masing.',
   templatesHeading: 'Template',
   templatesText: 'Template GladOffice dibuat oleh para kontributornya dengan bantuan AI.',
-  templatesGallery:
-    'Template situs web dalam koleksi TheGallery diadaptasi dari TheGallery karya Kyle Provost (lisensi MIT, hak cipta 2026 Kyle Provost), yang juga dibuat dengan bantuan AI. Semua template berlisensi MIT, dengan izin tambahan di atas untuk karya yang Anda buat dengannya.',
   picturesHeading: 'Gambar',
   picturesText:
     'Gambar GladOffice dibuat oleh para kontributornya dengan bantuan AI dan didedikasikan ke domain publik berdasarkan CC0 1.0 Universal.',
-  picturesGallery:
-    'Gambar dalam template situs web TheGallery diambil dari kode situs itu sendiri dan berlisensi MIT: TheGallery, hak cipta 2026 Kyle Provost. Terima kasih. Atribusi dan lisensi lengkapnya ada di {notice}.',
   iconsHeading: 'Ikon',
   iconsText:
     'Phosphor Icons adalah pustaka ikon pihak ketiga dengan lisensi MIT. Lisensi lengkapnya ada di {notices}.',

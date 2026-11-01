@@ -58,13 +58,9 @@ export default {
     'この許諾は、あなたの作品を対象としています。フォントとサードパーティー製コンポーネントには、それぞれのライセンスが引き続き適用されます。',
   templatesHeading: 'テンプレート',
   templatesText: 'GladOfficeのテンプレートは、貢献者がAIの支援を受けて作成しています。',
-  templatesGallery:
-    'TheGalleryコレクションのWebサイトテンプレートは、Kyle ProvostによるTheGallery（MITライセンス、copyright 2026 Kyle Provost）を改変したものです。原作もAIの支援を受けて作成されています。すべてのテンプレートはMITライセンスで提供され、それらで作成した作品には上記の追加許諾も適用されます。',
   picturesHeading: '画像',
   picturesText:
     'GladOfficeの画像は、貢献者がAIの支援を受けて作成し、CC0 1.0 Universalに基づいてパブリックドメインに提供しています。',
-  picturesGallery:
-    'TheGalleryのWebサイトテンプレートの画像は、各サイト自体のコードから取得したもので、MITライセンスです：TheGallery、copyright 2026 Kyle Provost。感謝申し上げます。完全なクレジットとライセンスは{notice}に記載されています。',
   iconsHeading: 'アイコン',
   iconsText:
     'Phosphor Iconsは、MITライセンスのサードパーティー製アイコンライブラリです。ライセンス全文は{notices}に記載されています。',

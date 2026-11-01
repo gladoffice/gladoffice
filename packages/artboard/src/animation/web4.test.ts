@@ -56,16 +56,8 @@ describe('scrubbed effects take their own parameters', () => {
         over: 'page',
       },
     })
-    tape.animation.anchors = [
-      ['start', 0],
-      ['end', 1],
-    ]
     const step = buildTimeline(page([tape]), CTX).scrub![0]!
     expect(step.over).toBe('page')
-    expect(step.anchors).toEqual([
-      ['start', 0],
-      ['end', 1],
-    ])
     expect(step.w).toEqual([0, 0, 4000, -1])
     expect(step.kf![0]?.y).toBe(230)
     expect(step.kf!.at(-1)?.y).toBe(0)
@@ -96,20 +88,6 @@ describe('scrubbed effects take their own parameters', () => {
     expect(right.kf).toEqual(own.kf)
     // the window keeps its own from and to
     right.w!.forEach((n, i) => expect(n).toBeCloseTo([1000, -1, 1720, -0.2][i]!, 6))
-  })
-
-  it('of- is read as of.', () => {
-    const dot = buildTimeline(
-      page([section('s', 1000, 900, [pic({ of: 'wipe', 'of.from': 'bottom', to: 0.8 })])]),
-      CTX,
-    ).scrub![0]!
-    const dash = buildTimeline(
-      page([section('s', 1000, 900, [pic({ of: 'wipe', 'of-from': 'bottom', to: 0.8 })])]),
-      CTX,
-    ).scrub![0]!
-    expect(dash.kf).toEqual(dot.kf)
-    expect(dash.kf![0]!.inset).toEqual([100, 0, 0, 0])
-    expect(dash.w).toEqual(dot.w)
   })
 
   it('old files read from and to as the window', () => {

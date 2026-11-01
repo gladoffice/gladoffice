@@ -132,7 +132,6 @@ const creditDestinations = [
   ['LibreOffice', 'https://www.libreoffice.org/'],
   ['MicroType Express', 'https://github.com/umanwizard/libeot'],
   ['Phosphor Icons', 'https://phosphoricons.com/'],
-  ['TheGallery', 'https://github.com/GuyWithTwoCats/TheGallery'],
   ['OpenScore', 'https://github.com/OpenScore'],
   ['PDMX', 'https://github.com/pnlong/PDMX'],
   ['Mutopia', 'https://www.mutopiaproject.org/'],
@@ -540,7 +539,6 @@ describe('site pages', () => {
       'Cloudflare',
       'Web Analytics',
       'IndexedDB',
-      'Kyle Provost',
       'CC0 1.0 Universal',
       'Mozilla Public License 2.0',
       'Apache 2.0',
@@ -698,13 +696,13 @@ describe('site pages', () => {
           ...en,
           openSourceText: 'MIT & <React> "Svelte" {license} {github}',
           licenseLink: 'MIT Svelte',
-          templatesGallery: 'TheGallery, TheGallery; MIT, MIT.',
+          templatesText: 'OpenScore, OpenScore; MIT, MIT.',
           builtOnSvelte: 'Svelte SvelteKit xSvelte Svelte2 _Svelte Svelte.',
           builtOnDocs: 'Tiptap Tiptap; ProseMirror ProseMirror.',
           builtOnSheets: 'React Reactivity; MIT MIT Apache License 2.0 Apache-2.0.',
           builtOnCode: 'CodeMirror; marked unmarked; PDFxjs PDF.js opentypeXjs opentype.js.',
           builtOnLayout: 'SIL Open Font License (OFL); MPL 2.0 MPL-2.0.',
-          aboutIntro: 'Svelte MIT TheGallery',
+          aboutIntro: 'Svelte MIT OpenScore',
         },
       },
     })
@@ -718,7 +716,7 @@ describe('site pages', () => {
       `<a href="${GITHUB}" target="_blank" rel="noopener noreferrer">${GITHUB.replace('https://', '')}</a>`,
     )
     expect(html).toContain(
-      '<p><a href="https://github.com/GuyWithTwoCats/TheGallery" target="_blank" rel="noopener noreferrer">TheGallery</a>, TheGallery; <a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT</a>, MIT.</p>',
+      '<p><a href="https://github.com/OpenScore" target="_blank" rel="noopener noreferrer">OpenScore</a>, OpenScore; <a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT</a>, MIT.</p>',
     )
     expect(html).toContain(
       '<li><a href="https://svelte.dev/" target="_blank" rel="noopener noreferrer">Svelte</a> SvelteKit xSvelte Svelte2 _Svelte Svelte.</li>',
@@ -737,7 +735,7 @@ describe('site pages', () => {
     )
     expect(html).toContain('opentypeXjs <a href="https://github.com/opentypejs/opentype.js"')
     expect(html).not.toMatch(/<React>|<a\b[^>]*>[^<]*<a\b/)
-    expect(rendered['about.html']).toContain('<p class="site-lead">Svelte MIT TheGallery</p>')
+    expect(rendered['about.html']).toContain('<p class="site-lead">Svelte MIT OpenScore</p>')
   })
 
   it('the Licences page offers the MTX and LibreOffice sources', () => {
@@ -921,8 +919,6 @@ describe('site pages', () => {
         'MIT',
         'CC0 1.0',
         '.gladmusic',
-        'TheGallery',
-        'Kyle Provost',
         'Phosphor Icons',
         'OpenScore',
         'PDMX',

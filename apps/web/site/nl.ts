@@ -57,13 +57,9 @@ export default {
     'Deze toestemming gaat over jouw werken. Lettertypen en componenten van derden behouden hun eigen licenties.',
   templatesHeading: 'Sjablonen',
   templatesText: 'De sjablonen van GladOffice worden door de bijdragers gemaakt met hulp van AI.',
-  templatesGallery:
-    'De websitesjablonen uit de collectie TheGallery zijn bewerkingen van TheGallery van Kyle Provost (licentie MIT, copyright 2026 Kyle Provost), ook gemaakt met hulp van AI. Alle sjablonen vallen onder MIT, met de bovenstaande aanvullende toestemming voor de werken die je ermee maakt.',
   picturesHeading: 'Afbeeldingen',
   picturesText:
     'De afbeeldingen van GladOffice worden door de bijdragers gemaakt met hulp van AI en onder CC0 1.0 Universal in het publieke domein gebracht.',
-  picturesGallery:
-    'De afbeeldingen van de websitesjablonen van TheGallery zijn afkomstig uit de eigen code van de sites en vallen onder MIT: TheGallery, copyright 2026 Kyle Provost. Bedankt. De volledige naamsvermelding en licentie staan in {notice}.',
   iconsHeading: 'Pictogrammen',
   iconsText:
     'Phosphor Icons is een bibliotheek met pictogrammen van derden onder de licentie MIT. De volledige licentie staat in {notices}.',

@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './gladoffice-file'
 import { pageToSvg } from './svg'
 import {
@@ -28,38 +25,6 @@ describe('.glad round trip', () => {
     expect(parsed.name).toBe('My Poster')
     expect(parsed.width).toBe(800)
     expect(parsed.pages[0].elements).toHaveLength(2)
-  })
-
-  it('a saved site preserves valid instrument anchors and drops malformed anchors', () => {
-    const doc = createDocument({ width: 1440, height: 900 })
-    doc.kind = 'site'
-    const depth = createText({ text: '200.0' })
-    depth.animation = {
-      effect: 'scroll-value',
-      duration: 800,
-      delay: 0,
-      trigger: 'scroll',
-      order: 0,
-      params: { from: 0, over: 'page' },
-      anchors: [
-        ['entry-card', 0.75],
-        ['credits', 1],
-      ],
-    }
-    doc.pages[0].elements.push(depth)
-    const directory = mkdtempSync(join(tmpdir(), 'gladoffice-instruments-'))
-    try {
-      const file = join(directory, 'benthica.glad')
-      writeFileSync(file, serializeDoc(doc))
-      expect(
-        parseGladOfficeFile(readFileSync(file, 'utf8')).pages[0].elements[0].animation?.anchors,
-      ).toEqual(depth.animation.anchors)
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-    }
-    const raw = JSON.parse(serializeDoc(doc))
-    raw.pages[0].elements[0].animation.anchors = [['entry-card', 'bad']]
-    expect(parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0].animation).toBeUndefined()
   })
 
   it('every page transition, Morph included, survives saving and reopening', () => {

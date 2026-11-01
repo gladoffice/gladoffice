@@ -7,6 +7,15 @@ import type { ArtboardDocument, CanvasElement, Template } from '../../packages/a
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { pageSlugs } from '../../packages/artboard/src/export/html/assets'
 
+declare global {
+  interface Window {
+    __exportHtml: (
+      template: Template,
+      options?: { responsive?: boolean },
+    ) => Promise<{ kind: string; pages: string[] }>
+  }
+}
+
 const exportFolder = () => `flow-export/${test.info().testId.replace(/[^a-z0-9-]/gi, '-')}`
 test.afterEach(() =>
   rmSync(join(process.cwd(), 'dist', exportFolder()), { recursive: true, force: true }),
@@ -45,12 +54,12 @@ async function openExport(page: Page, doc: ArtboardDocument) {
   return page
 }
 
-test('reduced motion removes desktop pin gaps and sticking while readers scroll Kiln', async ({
+test('reduced motion removes desktop pin gaps and sticking while readers scroll Four Weathers', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  const shown = await openExport(page, await documentFrom('website-kiln-tg27'))
+  const shown = await openExport(page, await documentFrom('website-four-weathers-tea-room-g30406'))
   const pins = shown.locator('.al-pin')
   expect(await pins.count()).toBeGreaterThan(0)
   for (const pin of await pins.all()) {
@@ -82,12 +91,12 @@ test('reduced motion removes desktop pin gaps and sticking while readers scroll 
   await expect(last).toBeInViewport()
 })
 
-test('always motion keeps Kiln pinned on desktop when reduced motion is preferred', async ({
+test('always motion keeps Four Weathers pinned on desktop when reduced motion is preferred', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  const doc = await documentFrom('website-kiln-tg27')
+  const doc = await documentFrom('website-four-weathers-tea-room-g30406')
   doc.motion = { policy: 'always' }
   const shown = await openExport(page, doc)
   await expect(shown.locator('.al-pinned').first()).toHaveCSS('position', 'sticky')
@@ -249,9 +258,7 @@ test('a masked picture keeps its shape and border at 1280 and 390', async ({ pag
   }
 })
 
-test('a picture section with no content keeps its proportions at 672 and 390', async ({
-  page,
-}) => {
+test('a picture section with no content keeps its proportions at 672 and 390', async ({ page }) => {
   // the converter's section: its design height a floor that tablet drops, a ground picture
   const doc = createDocument({ name: 'Ground', width: 1440, height: 1200 })
   doc.kind = 'site'
