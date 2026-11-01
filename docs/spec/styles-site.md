@@ -491,6 +491,10 @@ Light and dark follow the system until the reader chooses with the top bar's the
 this origin, and set before the first paint by the static pages' theme script, in
 try/catch). Pages read well from 320 px wide, every button and link has
 a pointer cursor, and the brand is GladOffice: internal project names never appear.
+No page scrolls sideways at any width, in any language: text in narrow columns (the
+facts, the fonts, the palette) wraps and hyphenates in the page's language (`lang` on
+`<html>`, `hyphens: auto`) instead of widening its column, and the facts put their label
+above the value when their column is narrow (a container query).
 
 ## Acceptance (test names)
 
@@ -555,6 +559,7 @@ port 4263 at `/styles/`):
 - `a style page reads without JavaScript and switches language`
 - `the theme toggle switches the style's light and dark colours`
 - `pages fit a 320 px wide screen`
+- `long words never widen a page, in any language, from 390 to 1440 px`
 - `the preview bar switches the preview's colour scheme`
 - `the preview goes full screen with its bar and back`
 - `a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work`

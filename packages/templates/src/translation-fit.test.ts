@@ -148,6 +148,37 @@ describe('translation fit in real exports', () => {
     expect(size).toBeLessThan(40)
   }, 60_000)
 
+  it('fix-sizes turns a stacked vertical box whose Latin word is wider than the column', async () => {
+    const template = fixture('poster')
+    delete (template.pages[0] as { autoLayout?: unknown }).autoLayout
+    Object.assign(template.pages[0]!.elements[0]!, {
+      text: '日\n曜\n定\n休',
+      x: 100,
+      width: 30,
+      height: 120,
+      fontSize: 20,
+      fontFamily: 'Noto Serif JP',
+      layout: undefined,
+    })
+    // two lines: thicker than the 30 px column once turned, within twice its width
+    const opts = store(template, 'Closed\nSundays')
+    const [before] = await check(opts)
+    expect(before.remaining).toEqual([
+      expect.objectContaining({ key: 'p1/title', problem: expect.stringContaining('wider than') }),
+    ])
+    const [after] = await check({ ...opts, fixSizes: true })
+    expect(after.remaining).toEqual([])
+    expect(after.fixed).toEqual([{ key: 'p1/title', turned: true }])
+    const stored = JSON.parse(readFileSync(opts.path, 'utf8'))
+    expect(stored.turns).toEqual(['p1/title'])
+    expect(stored.sizes).toBeUndefined()
+    // short words that fit the column keep it
+    writeFileSync(opts.path, JSON.stringify({ texts: { 'p1/title': 'S\nU\nN' } }))
+    const [words] = await check({ ...opts, fixSizes: true })
+    expect(words.remaining).toEqual([])
+    expect(JSON.parse(readFileSync(opts.path, 'utf8')).turns).toBeUndefined()
+  }, 60_000)
+
   it('absolute-layout translations keep the original height limit', async () => {
     const template = fixture()
     delete (template.pages[0] as { autoLayout?: unknown }).autoLayout

@@ -857,6 +857,13 @@ body:not(.home) > .shell-bar {
 .top-about {
   grid-area: about;
   min-width: 0;
+  /* a long word (German) breaks rather than widens the page */
+  overflow-wrap: break-word;
+}
+/* the narrow columns hyphenate in the page's language (lang on <html>) */
+.facts,
+.palette {
+  hyphens: auto;
 }
 .top-pictures {
   grid-area: pics;
@@ -909,20 +916,35 @@ body:not(.home) > .shell-bar {
   display: grid;
   gap: 0;
   margin: 0 0 22px;
+  container-type: inline-size;
 }
 .facts > div {
   display: grid;
-  grid-template-columns: minmax(90px, 0.35fr) 1fr;
+  grid-template-columns: minmax(90px, 0.35fr) minmax(0, 1fr);
   gap: 12px;
   padding: 10px 0;
   border-top: 1px var(--s-rule-style, solid) var(--l);
 }
+/* a narrow column (phones, the screen composition's side panel): the label above its value */
+@container (max-width: 360px) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
 .facts dt {
   font-weight: 650;
+  min-width: 0;
 }
 .facts dd {
   margin: 0;
+  min-width: 0;
   color: var(--m);
+}
+/* a font's name is a name: never hyphenated */
+.font-display,
+.font-body {
+  hyphens: manual;
 }
 .font-display {
   font-family: var(--fd);
@@ -948,6 +970,7 @@ body:not(.home) > .shell-bar {
   padding: 12px 14px;
   border-radius: var(--r);
   border: 1px solid var(--hair);
+  container-type: inline-size;
 }
 .ink-light {
   background: var(--light-ground, transparent);
@@ -964,6 +987,12 @@ body:not(.home) > .shell-bar {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* too narrow for two colours side by side: one colour to a row */
+@container (max-width: 190px) {
+  .ink ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .chip {
   display: flex;
@@ -1812,10 +1841,6 @@ body:not(.home) > .shell-bar {
   .v-specimen .ink + .ink {
     border-left: 0;
     border-top: 1px solid var(--t);
-  }
-  .facts > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
   }
   .template-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));

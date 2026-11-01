@@ -18,8 +18,10 @@ import {
   MIN_SCALE,
   TRANSLATED_LANGS,
   applyTranslation,
+  canTurn,
   fontsFor,
   hasLanguage,
+  isStackedVertical,
   mapFont,
   needsFont,
   shardOf,
@@ -135,6 +137,82 @@ describe('applying a translation', () => {
     expect((out as { lang?: string }).lang).toBe('zh')
     // the source stays as it was (it is shared by every card)
     expect(textElements(t)[0]!.el.text).toBe('Spring Fair')
+  })
+
+  /** a template whose page holds one stacked vertical box (one character per line) */
+  const stacked = (extra: Record<string, unknown> = {}) => ({
+    ...fixture(),
+    pages: [
+      {
+        id: 'p1',
+        background: '#fff',
+        elements: [
+          text('v', '日\n曜\n定\n休', { x: 100, y: 40, width: 16, height: 58, ...extra }),
+          text('h', '日曜定休', { x: 200, y: 40, width: 120, height: 20 }),
+        ],
+      },
+    ],
+  })
+  const elOf = (t: unknown, key: string) =>
+    textElements(t as Parameters<typeof textElements>[0]).find((e) => e.key === key)!.el
+
+  it('a Latin translation of a stacked vertical box runs along the column, turned a quarter', () => {
+    const turned = { texts: { 'p1/v': 'Closed\nSun' }, turns: ['p1/v'] }
+    for (const lang of ['en', 'fr', 'es']) {
+      // the same centre (108, 69), width and height swapped, a quarter turn clockwise,
+      // its height fixed and its lines centred on the column
+      expect(elOf(applyTranslation(stacked(), turned, lang), 'p1/v'), lang).toMatchObject({
+        text: 'Closed\nSun',
+        x: 79,
+        y: 61,
+        width: 58,
+        height: 16,
+        rotation: 90,
+        autoHeight: false,
+        verticalAlign: 'middle',
+      })
+    }
+    // an already turned column turns on from its own angle
+    expect(elOf(applyTranslation(stacked({ rotation: 350 }), turned, 'en'), 'p1/v').rotation).toBe(
+      80,
+    )
+    // the source stays as it was
+    expect(elOf(stacked(), 'p1/v')).toMatchObject({ width: 16, height: 58, rotation: 0 })
+    // only check --fix-sizes turns a box: Latin text in a stacked vertical one
+    const [v, h] = textElements(stacked()).map(({ el }) => el)
+    expect(canTurn(v!, 'Closed Sundays', 'en')).toBe(true)
+    expect(canTurn(v!, '周\n日', 'zh')).toBe(false)
+    expect(canTurn(v!, '日\n曜', 'en')).toBe(false)
+    expect(canTurn(h!, 'Closed Sundays', 'en')).toBe(false)
+    expect(isStackedVertical(text('w', '日\n曜', { width: 120, height: 60 }))).toBe(false)
+  })
+
+  it('a stacked vertical box stays a column unless its translation turns it', () => {
+    // short words stacked to fit the column, as translators wrote them
+    const words = applyTranslation(stacked(), { texts: { 'p1/v': 'Old\nCity' } }, 'en')
+    expect(elOf(words, 'p1/v')).toMatchObject({ width: 16, height: 58, rotation: 0 })
+    // a turn named for a horizontal box changes nothing
+    const h = applyTranslation(stacked(), { texts: { 'p1/h': 'Closed' }, turns: ['p1/h'] }, 'en')
+    expect(elOf(h, 'p1/h')).toMatchObject({ width: 120, height: 20, rotation: 0 })
+  })
+
+  it('re-translating a turned text drops its turn, other turns stay', () => {
+    const t = stacked()
+    t.pages[0]!.elements.push(text('v2', '月\n曜', { x: 300, width: 16, height: 40 }))
+    const previous = {
+      texts: { 'p1/v': 'Closed Sundays', 'p1/v2': 'Mondays' },
+      turns: ['p1/v', 'p1/v2'],
+      source: {},
+    }
+    const job = {
+      id: t.id,
+      targetLang: 'en',
+      mode: 'stale',
+      items: [{ key: 'p1/v', text: '日\n曜\n定\n休', translation: 'Closed on Sundays' }],
+    }
+    // tools/translations.mjs is untyped JavaScript: `previous` defaults to null
+    const { translation } = translationFromJob(job, t, families, previous as never)
+    expect((translation as TemplateTranslation).turns).toEqual(['p1/v2'])
   })
 
   it('names an English translation with the template’s own name', () => {
@@ -1071,6 +1149,9 @@ describe('shipped translations', () => {
       }
       for (const [key, size] of Object.entries(tr.sizes ?? {}))
         expect(size, key).toBeGreaterThanOrEqual(els.get(key)!.fontSize * MIN_SCALE - 0.01)
+      // a turned box is a stacked vertical one with a Latin translation
+      for (const key of tr.turns ?? [])
+        expect(canTurn(els.get(key)!, tr.texts[key] ?? '', lang), key).toBe(true)
       // the catalogue lists it, and the template is not in that language itself
       expect(byId.get(id)?.tr, id).toContain(lang)
       expect(byId.get(id)?.lang).not.toBe(lang)
