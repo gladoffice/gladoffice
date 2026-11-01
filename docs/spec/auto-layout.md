@@ -390,6 +390,17 @@ keeps a converted page's design boxes`.
   phone writes the change into that breakpoint's override (the UI agent's operations
   call `setOverride(el, bp, patch)` in `layout/breakpoints.ts`, which drops values equal to
   the inherited ones).
+- A change the relayout undoes is no change: when the document after `relayoutPage` equals
+  the one before (a measured text height below the box's `layout.minHeight`, which the
+  layout raises back), the store keeps its document, so the canvas does not redraw and
+  measure again in a loop.
+  Acceptance: `store/editorStore.test.ts`, `a text height the layout's minimum height
+  overrides leaves the document as it was`.
+- A hugging page stores its height in whole pixels, and the layout places its absolute
+  children (a background stretched `top-bottom`) in that rounded box, so a relayout of an
+  unchanged page changes nothing (else each one moved them by the rounding, and the canvas
+  redrew and measured forever). Acceptance: `components/responsive/ops.test.ts`, `keeps a
+  stretched background still on a second relayout when its height is not whole pixels`.
 - Selection, snapping and drag inside an auto-layout group reorder children (drop index)
   instead of moving them; that is UI work.
 

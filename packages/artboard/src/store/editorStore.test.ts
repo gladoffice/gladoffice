@@ -426,3 +426,41 @@ describe('guides', () => {
     expect(store().doc.guides![1]).toEqual({ orient: 'h', pos: 300 })
   })
 })
+
+describe('auto layout', () => {
+  it("a text height the layout's minimum height overrides leaves the document as it was", () => {
+    const text = createText({
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 40,
+      autoHeight: true,
+      layout: { width: 'fixed', height: 'hug', minHeight: 40 },
+    })
+    const group: GroupElement = {
+      id: 'al-group',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 40,
+      rotation: 0,
+      opacity: 1,
+      children: [text],
+      autoLayout: {
+        direction: 'column',
+        gap: 0,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
+      layout: { width: 'fixed', height: 'hug' },
+    }
+    store().addElements([group])
+    const before = store().doc
+    // the canvas measures 20 px of lines; the layout keeps the box at its 40 px minimum
+    store().updateElements([text.id], { height: 20 }, { noHistory: true })
+    expect((findElement(store().doc.pages[0], text.id) as TextElement).height).toBe(40)
+    expect(store().doc).toBe(before)
+  })
+})
