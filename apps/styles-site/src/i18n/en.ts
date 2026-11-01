@@ -75,12 +75,20 @@ export default {
   useShort: 'Use',
   useTemplateNamed: 'Use the template {name}',
   templatePreview: 'Go to template preview',
-  // Home's line on today's occasion (Home, Today's style)
-  todayIs: 'Today is {name}',
-  showingOccasion: 'Currently showing the {name} template',
-  todayMore: 'More',
-  previewShort: 'Preview',
-  previewWebsiteTemplate: 'Preview this website template in GladOffice',
+  // the occasion menu and the calendar's block (Today's style, The occasion menu)
+  occasionMenu: 'Occasion templates',
+  occasionUsingToday: 'Using today’s template “{name}”',
+  occasionUsing: 'Using the “{name}” template',
+  occasionShort: '“{name}”',
+  occasionUseNone: 'Use the default look (no occasion)',
+  occasionBackToToday: 'Back to today’s template “{name}”',
+  occasionCalendar: 'Calendar: choose another occasion’s template',
+  occasionPreview: 'Preview in GladOffice',
+  occasionUse: 'Use in GladOffice',
+  occasionTemplate: '“{name}” website template',
+  occasionStyle: 'Style of this template: {name}',
+  occasionInUse: 'Template in use:',
+  occasionNoneInUse: 'The default look is in use (no occasion).',
   // the calendar of occasions (Today's style, The calendar)
   calendarTitle: 'Calendar of occasions',
   calendarDescription:
@@ -91,7 +99,7 @@ export default {
   calendarToday: 'Today',
   calendarMonth: 'Month',
   calendarYear: 'Year',
-  calendarShow: 'Show the {name} template on this page',
+  calendarShow: 'Use the “{name}” template on this site',
   templateCardPreview: '{name}, {category}: go to the template preview',
   openGladOffice: 'Open GladOffice',
   // the main site's top bar links, for languages without the app's static pages (pt, it)

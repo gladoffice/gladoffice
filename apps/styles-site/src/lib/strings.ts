@@ -2,6 +2,7 @@
 // The site's strings in each language (docs/spec/styles-site.md, Languages).
 /// <reference types="astro/client" />
 import type { Strings } from '../i18n/types'
+import type { OccasionStrings } from './occasion.svelte'
 import type { SiteLang } from './types'
 
 const dictionaries = import.meta.glob<{ default: Strings }>('../i18n/*.ts', { eager: true })
@@ -25,3 +26,21 @@ export function plural(
   const form = new Intl.PluralRules(lang).select(count) === 'one' ? 'one' : 'other'
   return fill(s[`${key}_${form}`], { count: count.toLocaleString(lang) })
 }
+
+/** the occasion menu's and the calendar block's strings (Today's style, The occasion menu) */
+export const occasionStrings = (s: Strings): OccasionStrings => ({
+  menu: s.occasionMenu,
+  usingToday: s.occasionUsingToday,
+  using: s.occasionUsing,
+  short: s.occasionShort,
+  useNone: s.occasionUseNone,
+  backToToday: s.occasionBackToToday,
+  calendar: s.occasionCalendar,
+  preview: s.occasionPreview,
+  use: s.occasionUse,
+  template: s.occasionTemplate,
+  style: s.occasionStyle,
+  inUse: s.occasionInUse,
+  noneInUse: s.occasionNoneInUse,
+  newTab: s.newTab,
+})

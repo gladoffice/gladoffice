@@ -1,27 +1,28 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   // The calendar of occasions (docs/spec/styles-site.md, Today's style, The calendar): a
-  // month of the occasions that have templates, 1901-2100; pressing one shows its template's
-  // style on the page (the today script's `show`) and puts it in the address.
+  // month of the occasions that have templates, 1901-2100; pressing one makes it the site's
+  // choice (lib/occasion.svelte.ts) with its day. Above the month, the template in use and
+  // what can be done with it (OccasionActions).
   import { onMount } from 'svelte'
+  import { occasion, type OccasionLinks, type OccasionStrings } from '../lib/occasion.svelte'
+  import OccasionActions from './OccasionActions.svelte'
 
   interface Props {
     lang: string
     /** `/styles/t/calendar-<hash>.json`: the movable dates (`calendarData`, lib/today.mjs) */
     data: string
     strings: Record<'previous' | 'next' | 'today' | 'month' | 'year' | 'show', string>
+    occasionStrings: OccasionStrings
+    links: OccasionLinks
   }
-  const { lang, data, strings }: Props = $props()
+  const { lang, data, strings, occasionStrings: os, links }: Props = $props()
 
   const FIRST = 1901
   const LAST = 2100
 
   /** [id, name in the page language, MMDD of a fixed date or ""] */
   type Occasion = [string, string, string]
-  interface Today {
-    id: string | null
-    show: (id: string, chosen: boolean) => void
-  }
   /** the language's calendar data (`calendarData` and the occasions, lib/data.ts) */
   interface Movable {
     y0: number
@@ -30,11 +31,9 @@
     o: Occasion[]
   }
 
-  let api = $state.raw<Today | undefined>()
   let movable = $state.raw<Movable | undefined>()
   let year = $state(new Date().getFullYear())
   let month = $state(new Date().getMonth())
-  let current = $state<string | null>(null)
 
   const pad = (n: number) => String(n).padStart(2, '0')
   const monthNames = Array.from({ length: 12 }, (_, m) =>
@@ -74,15 +73,44 @@
     return out
   })
   const lead = $derived((new Date(year, month, 1).getDay() + 6) % 7)
-  const now = new Date()
+  /** a YYYY-MM-DD as a local date */
+  const dateOf = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number)
+    return new Date(y!, m! - 1, d)
+  }
+  /** today: the head's day (`?today=` for another), else the browser's */
+  const now = $derived(occasion.day ? dateOf(occasion.day) : new Date())
+  const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`
   const isToday = (d: number) =>
     year === now.getFullYear() && month === now.getMonth() && d === now.getDate()
 
-  function address(occasion?: string) {
+  /** the first date of an occasion in a year, from the calendar data */
+  function firstDate(id: string, y: number): string {
+    const row = movable?.o.find((x) => x[0] === id)
+    if (!row) return ''
+    const md = row[2] || movable!.d[id]?.[y - movable!.y0]?.split(',')[0] || ''
+    return md ? `${y}-${md.slice(0, 2)}-${md.slice(2)}` : ''
+  }
+  /** the day of the template in use: today for today's, the day it was chosen from, else its first date this year */
+  const inUseDay = $derived(
+    !occasion.current
+      ? ''
+      : occasion.mode === 'today'
+        ? occasion.day
+        : occasion.date || firstDate(occasion.current.id, now.getFullYear()),
+  )
+  const longDate = (iso: string) =>
+    new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(
+      dateOf(iso),
+    )
+  /** the occasion pressed in a day cell: the one in use, on its day */
+  const pressed = (id: string, d: number) =>
+    occasion.current?.id === id && inUseDay === iso(year, month, d)
+
+  function address() {
     const params = new URLSearchParams(location.search)
     params.set('month', `${year}-${pad(month + 1)}`)
-    if (occasion) params.set('occasion', occasion)
-    history.replaceState(null, '', `${location.pathname}?${params}`)
+    history.replaceState(history.state, '', `${location.pathname}?${params}`)
   }
   function goTo(y: number, m: number) {
     const t = y * 12 + m
@@ -93,18 +121,22 @@
     month = clamped % 12
     address()
   }
-  function choose(id: string) {
-    if (!api) return
-    api.show(id, true)
-    current = id
-    address(id)
+  function choose(id: string, d: number) {
+    void occasion.choose(id, iso(year, month, d))
   }
+  /** an unmodified primary click on a link that moves the calendar */
+  const plain = (e: MouseEvent) =>
+    !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && (e.preventDefault(), true)
 
   onMount(() => {
-    api = (window as unknown as { gladofficeToday?: Today }).gladofficeToday
-    current = api?.id ?? null
     const asked = /^(\d{4})-(\d\d)$/.exec(new URLSearchParams(location.search).get('month') ?? '')
     if (asked) goTo(Number(asked[1]), Number(asked[2]) - 1)
+    // without a month asked for, today's (the head's day)
+    void occasion.init(lang).then(() => {
+      if (asked) return
+      year = now.getFullYear()
+      month = now.getMonth()
+    })
     fetch(data)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: Movable) => (movable = d))
@@ -112,7 +144,26 @@
   })
 </script>
 
-{#if api}
+{#if occasion.ready}
+  <section class="today" aria-live="polite">
+    {#if occasion.current}
+      <p class="today-line">
+        <span class="today-label">{os.inUse}</span>
+        <strong class="today-name">{occasion.current.name}</strong>
+        {#if inUseDay}
+          {@const [y, m] = inUseDay.split('-').map(Number)}
+          <a
+            class="today-date"
+            href={`?month=${inUseDay.slice(0, 7)}`}
+            onclick={(e) => plain(e) && goTo(y!, m! - 1)}>{longDate(inUseDay)}</a
+          >
+        {/if}
+      </p>
+    {:else}
+      <p class="today-line">{os.noneInUse}</p>
+    {/if}
+    <OccasionActions strings={os} {links} />
+  </section>
   <div class="calendar">
     <div class="calendar-bar">
       <h2 class="calendar-heading" aria-live="polite">{heading}</h2>
@@ -154,7 +205,10 @@
         <button
           type="button"
           class="calendar-today"
-          onclick={() => goTo(now.getFullYear(), now.getMonth())}>{strings.today}</button
+          onclick={() => {
+            goTo(now.getFullYear(), now.getMonth())
+            occasion.backToToday()
+          }}>{strings.today}</button
         >
       </div>
     </div>
@@ -178,9 +232,9 @@
                   <button
                     type="button"
                     class="calendar-occasion"
-                    aria-pressed={current === o[0]}
+                    aria-pressed={pressed(o[0], d.day)}
                     title={strings.show.replace('{name}', o[1])}
-                    onclick={() => choose(o[0])}>{o[1]}</button
+                    onclick={() => choose(o[0], d.day)}>{o[1]}</button
                   >
                 </li>
               {/each}

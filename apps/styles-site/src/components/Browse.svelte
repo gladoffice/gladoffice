@@ -4,6 +4,8 @@
   // filters and pages over `browse-<lang>.json`, the view in the address. It replaces the
   // static list once its index has loaded; without it the static pages stay.
   import { onMount } from 'svelte'
+  import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
+  import OccasionMenu from './OccasionMenu.svelte'
   import {
     filterRows,
     known,
@@ -35,6 +37,9 @@
     index: string
     search: string
     pictureSites: string[]
+    /** the occasion status and menu beside the search box (Today's style, The occasion menu) */
+    occasionStrings: OccasionStrings
+    occasionLinks: OccasionLinks
     strings: Record<
       | 'searchLabel'
       | 'searchPlaceholder'
@@ -60,7 +65,8 @@
       string
     >
   }
-  let { lang, defs, index, search, pictureSites, strings }: Props = $props()
+  let { lang, defs, index, search, pictureSites, occasionStrings, occasionLinks, strings }: Props =
+    $props()
 
   const fill = (text: string, values: Record<string, string | number>) =>
     text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all))
@@ -125,19 +131,11 @@
     return read
   }
 
-  /** the view's address, keeping the occasion the page shows (Today's style) */
-  function addressOf(state: BrowseState) {
-    const url = browseUrl(lang, state)
-    const occasion = new URLSearchParams(location.search).get('occasion')
-    if (!occasion) return url
-    return `${url}${url.includes('?') ? '&' : '?'}occasion=${encodeURIComponent(occasion)}`
-  }
-
   /** a new view: page 1 unless only the page changed; one history entry per change */
   function go(next: BrowseState, options: { push?: boolean; scroll?: boolean } = {}) {
     view = next
     if (next.q) loadSearch()
-    const url = addressOf(next)
+    const url = browseUrl(lang, next)
     if (url !== location.pathname + location.search) {
       if (options.push === false) history.replaceState(null, '', url)
       else history.pushState(null, '', url)
@@ -167,7 +165,7 @@
     const first = fromAddress()
     // an address with filters opens the panel on a phone, and loses the static page's anchor
     panelOpen = active > 0
-    if (isFiltering(first)) history.replaceState(null, '', addressOf(first))
+    if (isFiltering(first)) history.replaceState(null, '', browseUrl(lang, first))
     const onPop = () => {
       typing = false
       fromAddress()
@@ -241,6 +239,7 @@
         >
         {strings.filters}{#if active}<span class="browse-badge">{num(active)}</span>{/if}
       </button>
+      <OccasionMenu {lang} strings={occasionStrings} links={occasionLinks} />
     </div>
 
     <aside class="browse-side" aria-label={strings.filters}>

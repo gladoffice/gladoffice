@@ -3,11 +3,10 @@
 // The calendar of occasions (docs/spec/styles-site.md, Today's style, The calendar): one page
 // per language, the month drawn by an island over the today script's data.
 import Calendar from '../../components/Calendar.svelte'
-import TodayLine from '../../components/TodayLine.astro'
 import Page from '../../layouts/Page.astro'
-import { SITE_LANGS, absolute, calendarDataUrl, type SiteLang } from '../../lib/data'
+import { SITE_LANGS, absolute, calendarDataUrl, occasionLinks, type SiteLang } from '../../lib/data'
 import { hreflangOf } from '../../lib/seo'
-import { stringsFor } from '../../lib/strings'
+import { occasionStrings, stringsFor } from '../../lib/strings'
 import { calendarPath } from '../../lib/urls'
 
 export const getStaticPaths = () =>
@@ -24,7 +23,7 @@ const title = `${s.calendarTitle} · GladOffice`
   title={title}
   description={s.calendarDescription}
   bodyClass="calendar-page"
-  today
+  calendar
   jsonLd={[
     {
       '@context': 'https://schema.org',
@@ -36,7 +35,6 @@ const title = `${s.calendarTitle} · GladOffice`
     },
   ]}
 >
-  <TodayLine lang={lang} />
   <section class="calendar-top">
     <h1 class="calendar-title">{s.calendarTitle}</h1>
     <noscript><p class="calendar-noscript">{s.calendarNoScript}</p></noscript>
@@ -53,5 +51,7 @@ const title = `${s.calendarTitle} · GladOffice`
       year: s.calendarYear,
       show: s.calendarShow,
     }}
+    occasionStrings={occasionStrings(s)}
+    links={occasionLinks(lang, true)}
   />
 </Page>

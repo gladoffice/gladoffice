@@ -470,6 +470,7 @@ function buildTodayData(hosted: (family: string) => boolean): SiteData['today'] 
       id: row.id,
       template: id,
       theme: index,
+      ...(template.styles?.[0] ? { style: template.styles[0] } : {}),
       ...(row.date ? { date: row.date } : {}),
       names: perLang((lang) =>
         lang === 'en'

@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { cardColours, cardPicture, orderStyles, pictureAt, rowOf, type Row } from './browse'
 import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
 import { calendarData, movableDays, themeSheet, todayHead } from './today.mjs'
-import { PAGE_SIZE, pagePath, site } from './urls'
+import { PAGE_SIZE, calendarPath, pagePath, site } from './urls'
 import {
   SITE_LANGS,
   type Hero,
@@ -169,6 +169,13 @@ export const useLink = (id: string, lang: SiteLang) =>
   `/new?template=${encodeURIComponent(id)}&lang=${lang}`
 export const previewLink = (id: string, lang: SiteLang) =>
   `/?lang=${lang}#/templates/${encodeURIComponent(id)}`
+/** the occasion menu's links, `__ID__` for the template or style (Today's style, The occasion menu) */
+export const occasionLinks = (lang: SiteLang, onCalendar = false) => ({
+  preview: previewLink('__ID__', lang),
+  use: useLink('__ID__', lang),
+  style: pagePath(lang, '__ID__'),
+  ...(onCalendar ? {} : { calendar: calendarPath(lang) }),
+})
 export const thumbUrl = (id: string) => `${THUMBS_URL}${id}.webp`
 
 /** the languages the render script made a site hero's preview in, its own first */
@@ -206,6 +213,9 @@ let todayCache: { head: string; files: Map<string, string> } | undefined
  * occasion's theme stylesheet, in a folder named by their content, and each language's
  * calendar data.
  */
+/** a style that has a page here */
+const styleOf = (id: string | undefined) => PAGE_STYLES.find((st) => st.id === id)
+
 function todayBuild() {
   if (todayCache) return todayCache
   const { themes, occasions, movable } = data.today
@@ -223,8 +233,8 @@ function todayBuild() {
         body: fontStack(t.body.family),
         fonts: fonts.map((slug) => site(`f/${slug}.css`)),
         template: o.template,
-        thumb: thumbReady(o.template),
         names: o.names,
+        ...(styleOf(o.style) && { style: o.style!, styleNames: styleOf(o.style)!.names }),
       }),
     )
   }
@@ -253,10 +263,8 @@ function todayBuild() {
 }
 /** the files under /styles/t/ */
 export const todayFiles = () => todayBuild().files
-/** the inline script in the head of Home and the calendar */
+/** the inline script in the head of every page but a style page */
 export const todayHeadScript = () => todayBuild().head
 /** a language's calendar data (The calendar) */
 export const calendarDataUrl = (lang: SiteLang) =>
   site(`t/${[...todayFiles().keys()].find((name) => name.startsWith(`calendar-${lang}-`))!}`)
-/** the thumbnail site's address, for the occasion line's picture */
-export const THUMBS_BASE = THUMBS_URL
