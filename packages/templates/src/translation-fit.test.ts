@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { check, checkTemplate } from '../tools/translations.mjs'
+import { check, checkTemplate, newCollisions } from '../tools/translations.mjs'
 import { inlineAssetsForRender, withRenderPage } from '../tools/lib/browser.mjs'
 import { readFamilies, readTemplate, readerTranslation } from '../scripts/build-translations.mjs'
 import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
@@ -215,6 +215,77 @@ describe('translation fit in real exports', () => {
       expect.objectContaining({ key: 'p1/title', problem: expect.stringContaining('taller than') }),
     ])
   }, 60_000)
+
+  it('the fit check flags a translated text that runs into a picture or another text', async () => {
+    // a one-line title above a picture and a subtitle, as on a cover slide
+    const template = fixture('presentation')
+    delete (template.pages[0] as { autoLayout?: unknown }).autoLayout
+    Object.assign(template, { width: 1920, height: 1080 })
+    Object.assign(template.pages[0]!.elements[0]!, {
+      text: 'A place to land.',
+      width: 1720,
+      height: 372,
+      fontSize: 155,
+      autoHeight: false,
+    })
+    const elements = template.pages[0]!.elements as Record<string, unknown>[]
+    elements.push(
+      {
+        ...elements[0]!,
+        id: 'lead',
+        role: 'subtitle',
+        text: 'A small entry.',
+        y: 240,
+        height: 60,
+        fontSize: 46,
+      },
+      {
+        id: 'pic',
+        type: 'image',
+        role: 'picture',
+        src: '',
+        x: 1500,
+        y: 180,
+        width: 400,
+        height: 400,
+        rotation: 0,
+        opacity: 1,
+      },
+    )
+    // the source's own overlaps (the title's box over the subtitle) are by design
+    const fits = await check(store(template, 'Un lugar.'))
+    expect(fits[0].remaining).toEqual([])
+    const opts = store(template, 'Un lugar donde llegar al fin.')
+    const [before] = await check(opts)
+    expect(before.remaining).toEqual([
+      expect.objectContaining({
+        key: 'p1/title',
+        problem: expect.stringMatching(/^runs into (lead|pic)/),
+      }),
+    ])
+    const [after] = await check({ ...opts, fixSizes: true })
+    expect(after.fixed).toEqual([expect.objectContaining({ key: 'p1/title' })])
+    expect(after.remaining).toEqual([])
+  }, 60_000)
+
+  it('a collision is blamed on the text that ran into its neighbour, not designed overlaps', () => {
+    const text = (...rects: number[][]) => ({ text: true, rects })
+    const source = {
+      title: text([0, 0, 500, 100]),
+      lead: text([0, 150, 300, 200]),
+      photo: { text: false, rects: [[0, 300, 1000, 700]] },
+      caption: text([100, 400, 400, 450]),
+    }
+    const translated = {
+      ...source,
+      // the title wraps onto the lead; the caption, set on the photo, grows along it
+      title: text([0, 0, 500, 100], [0, 120, 400, 220]),
+      caption: text([100, 400, 700, 450]),
+    }
+    const found = newCollisions(translated, source, ['title', 'lead', 'caption'])
+    expect(Object.keys(found)).toEqual(['title'])
+    expect(found.title.map((o: { id: string }) => o.id)).toEqual(['lead'])
+  })
 
   it('exported CTA copies report their source text', async () => {
     const template = fixture()

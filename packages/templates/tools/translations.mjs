@@ -665,11 +665,187 @@ function measureInPage(ids) {
   return out
 }
 
-async function renderAndMeasure(page, template, index, elementIds) {
+/**
+ * Where the rendered page puts ink (run in the page): each shown text's line boxes, a
+ * sixth of their height off the top and the bottom (a glyph rarely fills its line box),
+ * the box of each shown shape, line, chart and table, 4 px wider all round (a stroke is
+ * drawn across the edge), and the opaque parts of each shown picture; `{ id: { text, rects: [[left, top, right, bottom]…] } }`.
+ */
+function inkInPage() {
+  // a picture's opaque parts (alpha 50% or more), in runs of cells of a 96-column grid,
+  // within the element's box and turned with it (null when its pixels cannot be read)
+  const opaqueRects = (node, img) => {
+    const turn = node.style.transform
+    node.style.transform = 'none'
+    const box = node.getBoundingClientRect()
+    const ir = img.getBoundingClientRect()
+    node.style.transform = turn
+    const deg = Number(/rotate\((-?[\d.]+)deg\)/.exec(turn)?.[1] ?? 0)
+    const cos = Math.cos((deg * Math.PI) / 180)
+    const sin = Math.sin((deg * Math.PI) / 180)
+    const cx = (box.left + box.right) / 2
+    const cy = (box.top + box.bottom) / 2
+    const turned = (l, t, r, b) => {
+      const xs = []
+      const ys = []
+      for (const [x, y] of [
+        [l, t],
+        [r, t],
+        [l, b],
+        [r, b],
+      ]) {
+        xs.push(cx + (x - cx) * cos - (y - cy) * sin)
+        ys.push(cy + (x - cx) * sin + (y - cy) * cos)
+      }
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+    }
+    const cols = 96
+    const rows = Math.max(1, Math.round((cols * ir.height) / ir.width))
+    const canvas = document.createElement('canvas')
+    canvas.width = cols
+    canvas.height = rows
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    let alpha
+    try {
+      ctx.drawImage(img, 0, 0, cols, rows)
+      alpha = ctx.getImageData(0, 0, cols, rows).data
+    } catch {
+      return null
+    }
+    const opaque = (x, y) => alpha[(y * cols + x) * 4 + 3] >= 128
+    const cw = ir.width / cols
+    const ch = ir.height / rows
+    const out = []
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < cols; x++) {
+        if (!opaque(x, y)) continue
+        let end = x
+        while (end + 1 < cols && opaque(end + 1, y)) end++
+        const l = Math.max(box.left, ir.left + x * cw)
+        const t = Math.max(box.top, ir.top + y * ch)
+        const r = Math.min(box.right, ir.left + (end + 1) * cw)
+        const b = Math.min(box.bottom, ir.top + (y + 1) * ch)
+        if (r > l && b > t) out.push(deg ? turned(l, t, r, b) : [l, t, r, b])
+        x = end
+      }
+    return out
+  }
+  const out = {}
+  const types = ['text', 'image', 'shape', 'line', 'chart', 'table']
+  for (const node of document.querySelectorAll(types.map((t) => `[data-el-type="${t}"]`).join())) {
+    if (!node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    const text = node.dataset.elType === 'text'
+    let rects
+    if (text) {
+      // the text nodes' own boxes (a range over the element would add its blocks' boxes)
+      rects = []
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const range = document.createRange()
+        range.selectNodeContents(n)
+        for (const r of range.getClientRects())
+          if (r.width > 0.5 && r.height > 0.5)
+            rects.push([r.left, r.top + r.height / 6, r.right, r.bottom - r.height / 6])
+      }
+    } else {
+      // 4 px round the box: a stroke is drawn across its edge
+      const r = node.getBoundingClientRect()
+      rects =
+        r.width > 0.5 && r.height > 0.5 ? [[r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]] : []
+      const img = node.dataset.elType === 'image' && node.querySelector('img')
+      if (rects.length && img?.complete && img.naturalWidth) rects = opaqueRects(node, img) ?? rects
+    }
+    if (rects.length) out[node.dataset.elId] = { text, rects }
+  }
+  return out
+}
+
+async function renderAndMeasure(page, template, index, elementIds, ink = null) {
   const { viewportOf } = await import('./lib/browser.mjs')
   await page.setViewportSize(viewportOf(template, index))
   await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx), [template, index])
+  if (ink) Object.assign(ink, await page.evaluate(inkInPage))
   return page.evaluate(measureInPage, elementIds)
+}
+
+/**
+ * The area a text's line boxes `as` share with rectangles `bs`, line by line; an overlap
+ * less than a quarter of the line deep is a near miss and does not count.
+ */
+const shared = (as, bs) => {
+  let area = 0
+  for (const [l, t, r, b] of as) {
+    let line = 0
+    let top = Infinity
+    let bottom = -Infinity
+    for (const [l2, t2, r2, b2] of bs) {
+      const w = Math.min(r, r2) - Math.max(l, l2)
+      const h = Math.min(b, b2) - Math.max(t, t2)
+      if (w <= 0 || h <= 0) continue
+      line += w * h
+      top = Math.min(top, Math.max(t, t2))
+      bottom = Math.max(bottom, Math.min(b, b2))
+    }
+    // rectangles of the other may overlap each other: never more than the line itself
+    if (bottom - top >= (b - t) / 4) area += Math.min(line, (r - l) * (b - t))
+  }
+  return area
+}
+const areaOf = (rects) => rects.reduce((n, [l, t, r, b]) => n + (r - l) * (b - t), 0)
+const bounds = (rects) =>
+  rects.reduce(
+    (a, r) => [
+      Math.min(a[0], r[0]),
+      Math.min(a[1], r[1]),
+      Math.max(a[2], r[2]),
+      Math.max(a[3], r[3]),
+    ],
+    [Infinity, Infinity, -Infinity, -Infinity],
+  )
+
+/** The least share of a text's ink newly on another element that counts as a collision. */
+const MIN_COLLISION = 0.01
+
+/**
+ * Collisions a translation brings (template-semantics.md, Translations, Collisions): for
+ * each of the `ids` (translated texts), the other elements its ink runs into in the
+ * translated render (`ink`) beyond what it shared with them in the source's (`sourceInk`,
+ * inkInPage): more than 1% of its ink area more, on the other element both where it is
+ * and where it was (a text is not blamed for a neighbour that moved into it). A text set
+ * on another element by design (half its ink or more on it in the source) never counts,
+ * and a text counts only where its ink reaches past the source's (2 px slack). Returns
+ * `{ id: [{ id, more }…] }` for the colliding texts only (`more`: the share of the text's
+ * ink area newly on the other element).
+ */
+export function newCollisions(ink, sourceInk, ids) {
+  const out = {}
+  for (const id of ids) {
+    const mine = ink[id]
+    const was = sourceInk[id]
+    if (!mine || !was) continue
+    const [l, t, r, b] = bounds(mine.rects)
+    const [l0, t0, r0, b0] = bounds(was.rects)
+    if (l >= l0 - 2 && t >= t0 - 2 && r <= r0 + 2 && b <= b0 + 2) continue
+    const area = areaOf(mine.rects)
+    const area0 = areaOf(was.rects)
+    const hit = []
+    for (const other of Object.keys(ink)) {
+      if (other === id) continue
+      if (!sourceInk[other]) continue
+      const then = sourceInk[other].rects
+      const before = shared(was.rects, then)
+      if (before >= 0.5 * area0) continue
+      // where the other is now and where it was: a text is not blamed for one that moved
+      // into it
+      const now = Math.min(shared(mine.rects, ink[other].rects), shared(mine.rects, then))
+      const more = (now - before) / area
+      // a small text under a big one: a tenth of the small one's ink covered counts too
+      const covered = ink[other].text ? (now - before) / areaOf(ink[other].rects) : 0
+      if (more > MIN_COLLISION || covered > 0.1) hit.push({ id: other, more })
+    }
+    if (hit.length) out[id] = hit
+  }
+  return out
 }
 
 /** Why a measured text overflows (null when it fits); `original` is the source's measure. */
@@ -831,7 +1007,13 @@ export async function checkTemplate(
         if (turns.has(key)) delete el.verticalAlign
       return translated
     }
-    const render = async () => renderAndMeasure(page, inline(measurable()), index, elementIds)
+    // where the source and the translation put ink, for the collision check
+    let ink = {}
+    let sourceInk = null
+    const render = async () => {
+      ink = {}
+      return renderAndMeasure(page, inline(measurable()), index, elementIds, ink)
+    }
     const flowRender = async (capture = false) => {
       if (!exportedPages) {
         const translated = inline(applyTranslation(template, shown(), lang))
@@ -877,6 +1059,37 @@ export async function checkTemplate(
         }
         if (problem) out.set(key, problem)
       }
+      if (!sourceInk) {
+        sourceInk = {}
+        await renderAndMeasure(page, inline(template), index, [], sourceInk)
+        // not counted: a drawn path, whose box is mostly empty (a text near the line is
+        // not on it), and a background, a picture or shape over half the page
+        const { height = template.height, elements } = template.pages[index]
+        const half = (template.width * height) / 2
+        const skip = (els) => {
+          for (const el of els) {
+            if (el.type === 'shape' && el.path) delete sourceInk[el.id]
+            if (el.type !== 'text' && el.width * el.height >= half) delete sourceInk[el.id]
+            if (el.type === 'group') skip(el.children)
+          }
+        }
+        skip(elements)
+      }
+      for (const [id, others] of Object.entries(
+        newCollisions(
+          ink,
+          sourceInk,
+          // a turned box runs across its column by design
+          elementIds.filter((id) => !turns.has(keyOf.get(id))),
+        ),
+      )) {
+        const key = keyOf.get(id)
+        if (!out.has(key))
+          out.set(
+            key,
+            `runs into ${others.map((o) => `${o.id} (${Math.round(o.more * 100)}% of its ink)`).join(', ')}`,
+          )
+      }
       return out
     }
     let over = await problems()
@@ -907,6 +1120,12 @@ export async function checkTemplate(
       if (!flow) measured = await render()
       over = await problems()
     }
+    // a collision that 70% does not clear is not the size's to fix: the text keeps its size
+    for (const [key, problem] of over)
+      if (problem.startsWith('runs into') && sizes[key] !== translation.sizes?.[key]) {
+        if (translation.sizes?.[key] === undefined) delete sizes[key]
+        else sizes[key] = translation.sizes[key]
+      }
     for (const [key, problem] of over)
       remaining.push({
         key,
@@ -951,20 +1170,8 @@ export async function check({
   const families = readFamilies()
   const results = []
   if (shots) mkdirSync(shots, { recursive: true })
-  // pictures matter only for the screenshots; measuring text needs none
-  const inline = shots
-    ? inlineAssetsForRender
-    : (t) => {
-        const copy = JSON.parse(JSON.stringify(t))
-        const strip = (els) => {
-          for (const el of els) {
-            if (el.type === 'image') el.src = ''
-            else if (el.type === 'group') strip(el.children)
-          }
-        }
-        for (const p of copy.pages) strip(p.elements)
-        return copy
-      }
+  // pictures are drawn: a cut-out's transparent margin is no collision (inkInPage)
+  const inline = inlineAssetsForRender
   await withRenderPage(
     async (firstPage) => {
       const context = await firstPage
