@@ -2229,7 +2229,6 @@ export default {
   Off: '关闭',
   'Turn auto layout on or off at the design width.': '请在设计宽度下开启或关闭自动布局。',
   // ── layout frames (a group with auto layout)
-  'Layout frame': '布局框',
   'Remove auto layout': '移除自动布局',
   'Add auto layout': '添加自动布局',
   'Removes auto layout; every element stays where it is': '移除自动布局，所有元素保持原位',

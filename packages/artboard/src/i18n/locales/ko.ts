@@ -2309,7 +2309,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     '디자인 너비에서 자동 레이아웃을 켜거나 끄세요.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': '레이아웃 프레임',
   'Remove auto layout': '자동 레이아웃 제거',
   'Add auto layout': '자동 레이아웃 추가',
   'Removes auto layout; every element stays where it is':

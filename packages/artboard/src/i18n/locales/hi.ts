@@ -2318,7 +2318,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'डिज़ाइन की चौड़ाई पर स्वचालित लेआउट चालू या बंद करें।',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'लेआउट फ़्रेम',
   'Remove auto layout': 'स्वचालित लेआउट हटाएँ',
   'Add auto layout': 'स्वचालित लेआउट जोड़ें',
   'Removes auto layout; every element stays where it is':

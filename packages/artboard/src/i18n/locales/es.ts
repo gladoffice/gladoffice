@@ -2360,7 +2360,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Activa o desactiva el diseño automático en el ancho del diseño.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Marco de diseño',
   'Remove auto layout': 'Quitar diseño automático',
   'Add auto layout': 'Añadir diseño automático',
   'Removes auto layout; every element stays where it is':

@@ -2349,7 +2349,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Włącz lub wyłącz układ automatyczny przy szerokości projektu.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Ramka układu',
   'Remove auto layout': 'Usuń układ automatyczny',
   'Add auto layout': 'Dodaj układ automatyczny',
   'Removes auto layout; every element stays where it is':

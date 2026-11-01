@@ -460,17 +460,14 @@
 .gladoffice-artboard .mx-1 {
     margin-inline: var(--spacing);
   }
-.gladoffice-artboard .mx-2 {
-    margin-inline: calc(var(--spacing) * 2);
-  }
 .gladoffice-artboard .mx-auto {
     margin-inline: auto;
   }
-.gladoffice-artboard .-my-px {
-    margin-block: -1px;
-  }
 .gladoffice-artboard .my-1 {
     margin-block: var(--spacing);
+  }
+.gladoffice-artboard .my-2 {
+    margin-block: calc(var(--spacing) * 2);
   }
 .gladoffice-artboard .ms-3 {
     margin-inline-start: calc(var(--spacing) * 3);
@@ -838,6 +835,9 @@
 .gladoffice-artboard .max-w-\[80ch\] {
     max-width: 80ch;
   }
+.gladoffice-artboard .max-w-\[240px\] {
+    max-width: 240px;
+  }
 .gladoffice-artboard .max-w-\[420px\] {
     max-width: 420px;
   }
@@ -910,6 +910,10 @@
   }
 .gladoffice-artboard .-translate-y-1\/2 {
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+.gladoffice-artboard .-translate-y-px {
+    --tw-translate-y: -1px;
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
 .gladoffice-artboard .scale-110 {
@@ -1591,6 +1595,9 @@
 .gladoffice-artboard .pt-1 {
     padding-top: var(--spacing);
   }
+.gladoffice-artboard .pt-1\.5 {
+    padding-top: calc(var(--spacing) * 1.5);
+  }
 .gladoffice-artboard .pt-2 {
     padding-top: calc(var(--spacing) * 2);
   }
@@ -2118,6 +2125,9 @@
 .gladoffice-artboard .group-focus-visible\:bg-on-brand:is(:where(.group):focus-visible *) {
     background-color: var(--color-on-brand);
   }
+.gladoffice-artboard .group-focus-visible\:opacity-100:is(:where(.group):focus-visible *) {
+    opacity: 100%;
+  }
 .gladoffice-artboard .group-focus-visible\:ring-2:is(:where(.group):focus-visible *) {
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2514,6 +2524,20 @@
 .gladoffice-artboard .rtl\:-scale-x-100:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
     --tw-scale-x: calc(100% * -1);
     scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+@media (pointer: coarse) {
+    .gladoffice-artboard .pointer-coarse\:h-9 {
+      height: calc(var(--spacing) * 9);
+    }
+    .gladoffice-artboard .pointer-coarse\:w-7 {
+      width: calc(var(--spacing) * 7);
+    }
+    .gladoffice-artboard .pointer-coarse\:w-9 {
+      width: calc(var(--spacing) * 9);
+    }
+    .gladoffice-artboard .pointer-coarse\:opacity-100 {
+      opacity: 100%;
+    }
   }
 @media (hover:hover) {
     .gladoffice-artboard .\[\@media\(hover\:hover\)\]\:grid {
@@ -3048,6 +3072,15 @@
   white-space: nowrap;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
+}
+
+/* drag to reorder in auto layout: where the dragged child will land */
+.gladoffice-artboard .artboard-flow-insert {
+  position: absolute;
+  background: var(--ab-accent);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 5;
 }
 
 .gladoffice-artboard .artboard-snapline {

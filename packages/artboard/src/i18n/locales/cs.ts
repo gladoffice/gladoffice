@@ -2324,7 +2324,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Automatické rozvržení zapnete nebo vypnete při šířce návrhu.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Rámeček rozvržení',
   'Remove auto layout': 'Odebrat automatické rozvržení',
   'Add auto layout': 'Přidat automatické rozvržení',
   'Removes auto layout; every element stays where it is':

@@ -2311,7 +2311,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'オートレイアウトのオン／オフはデザイン時の幅で切り替えます。',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'レイアウトフレーム',
   'Remove auto layout': 'オートレイアウトを削除',
   'Add auto layout': 'オートレイアウトを追加',
   'Removes auto layout; every element stays where it is':

@@ -2335,7 +2335,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Включать и выключать автокомпоновку можно при исходной ширине макета.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Рамка компоновки',
   'Remove auto layout': 'Удалить автокомпоновку',
   'Add auto layout': 'Добавить автокомпоновку',
   'Removes auto layout; every element stays where it is':

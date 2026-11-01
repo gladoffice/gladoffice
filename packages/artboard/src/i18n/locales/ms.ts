@@ -2348,7 +2348,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Hidupkan atau matikan susun atur automatik pada lebar reka bentuk.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Bingkai susun atur',
   'Remove auto layout': 'Buang susun atur automatik',
   'Add auto layout': 'Tambah susun atur automatik',
   'Removes auto layout; every element stays where it is':

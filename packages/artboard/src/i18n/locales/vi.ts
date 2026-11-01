@@ -2313,7 +2313,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Bật hoặc tắt bố cục tự động ở chiều rộng thiết kế.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Khung bố cục',
   'Remove auto layout': 'Xóa bố cục tự động',
   'Add auto layout': 'Thêm bố cục tự động',
   'Removes auto layout; every element stays where it is':

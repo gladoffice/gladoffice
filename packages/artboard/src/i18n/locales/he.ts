@@ -2260,7 +2260,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'הפעלה או כיבוי של פריסה אוטומטית ברוחב העיצוב.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'מסגרת פריסה',
   'Remove auto layout': 'הסרת פריסה אוטומטית',
   'Add auto layout': 'הוספת פריסה אוטומטית',
   'Removes auto layout; every element stays where it is':

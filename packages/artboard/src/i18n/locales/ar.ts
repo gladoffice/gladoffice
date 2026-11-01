@@ -2273,7 +2273,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'فعّل التخطيط التلقائي أو عطّله عند عرض التصميم.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'إطار تخطيط',
   'Remove auto layout': 'إزالة التخطيط التلقائي',
   'Add auto layout': 'إضافة التخطيط التلقائي',
   'Removes auto layout; every element stays where it is':

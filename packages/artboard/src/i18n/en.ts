@@ -2333,7 +2333,6 @@ export const en = {
   'Turn auto layout on or off at the design width.':
     'Turn auto layout on or off at the design width.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Layout frame',
   'Remove auto layout': 'Remove auto layout',
   'Removes auto layout; every element stays where it is':
     'Removes auto layout; every element stays where it is',

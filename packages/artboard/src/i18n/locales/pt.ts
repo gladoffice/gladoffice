@@ -2352,7 +2352,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Ative ou desative o layout automático na largura do design.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Moldura de layout',
   'Remove auto layout': 'Remover layout automático',
   'Add auto layout': 'Adicionar layout automático',
   'Removes auto layout; every element stays where it is':

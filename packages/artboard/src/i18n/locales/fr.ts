@@ -2365,7 +2365,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Activez ou désactivez la disposition automatique à la largeur de la maquette.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Cadre de disposition',
   'Remove auto layout': 'Supprimer la disposition automatique',
   'Add auto layout': 'Ajouter une disposition automatique',
   'Removes auto layout; every element stays where it is':

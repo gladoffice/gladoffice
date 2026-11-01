@@ -2344,7 +2344,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Aktifkan atau nonaktifkan tata letak otomatis pada lebar desain.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Bingkai tata letak',
   'Remove auto layout': 'Hapus tata letak otomatis',
   'Add auto layout': 'Tambahkan tata letak otomatis',
   'Removes auto layout; every element stays where it is':

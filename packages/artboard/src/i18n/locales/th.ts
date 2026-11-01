@@ -2278,7 +2278,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'เปิดหรือปิดเค้าโครงอัตโนมัติที่ความกว้างของดีไซน์',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'กรอบเค้าโครง',
   'Remove auto layout': 'นำเค้าโครงอัตโนมัติออก',
   'Add auto layout': 'เพิ่มเค้าโครงอัตโนมัติ',
   'Removes auto layout; every element stays where it is':

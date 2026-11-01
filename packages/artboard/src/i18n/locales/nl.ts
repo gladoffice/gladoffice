@@ -2347,7 +2347,6 @@ export default {
   'Turn auto layout on or off at the design width.':
     'Schakel de automatische indeling in of uit op de ontwerpbreedte.',
   // ── layout frames (a group with auto layout)
-  'Layout frame': 'Indelingskader',
   'Remove auto layout': 'Automatische indeling verwijderen',
   'Add auto layout': 'Automatische indeling toevoegen',
   'Removes auto layout; every element stays where it is':
