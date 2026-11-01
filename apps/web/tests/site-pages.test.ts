@@ -36,6 +36,19 @@ import shellDe from '../src/i18n/de'
 import shellEs from '../src/i18n/es'
 import shellJa from '../src/i18n/ja'
 import shellKo from '../src/i18n/ko'
+import shellPt from '../src/i18n/pt'
+import shellIt from '../src/i18n/it'
+import shellRu from '../src/i18n/ru'
+import shellAr from '../src/i18n/ar'
+import shellHi from '../src/i18n/hi'
+import shellId from '../src/i18n/id'
+import shellVi from '../src/i18n/vi'
+import shellTh from '../src/i18n/th'
+import shellNl from '../src/i18n/nl'
+import shellPl from '../src/i18n/pl'
+import shellCs from '../src/i18n/cs'
+import shellMs from '../src/i18n/ms'
+import shellHe from '../src/i18n/he'
 import { gladofficeLogo } from '../src/logo'
 import { sitePagePath } from '../src/site-links'
 
@@ -44,7 +57,9 @@ function mockScheme(window: DOMWindow): void {
 }
 
 const options = { version: '1.2.3 (abc1234)', siteUrl: 'https://gladoffice.com/' }
-const approvedLangs: Lang[] = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko']
+// the menu puts Bahasa Indonesia and Bahasa Melayu in its last column (LanguageMenu.svelte)
+const swap = { id: 'vi', vi: 'id', ms: 'he', he: 'ms' } as Record<string, Lang>
+const menuOrder = LANGS.map((lang) => swap[lang] ?? lang)
 const shellStrings = {
   en: shellEn,
   fr: shellFr,
@@ -54,6 +69,19 @@ const shellStrings = {
   es: shellEs,
   ja: shellJa,
   ko: shellKo,
+  pt: shellPt,
+  it: shellIt,
+  ru: shellRu,
+  ar: shellAr,
+  hi: shellHi,
+  id: shellId,
+  vi: shellVi,
+  th: shellTh,
+  nl: shellNl,
+  pl: shellPl,
+  cs: shellCs,
+  ms: shellMs,
+  he: shellHe,
 }
 const fileLang = (file: string) =>
   (file.includes('/') ? file.split('/')[0] : 'en') as keyof typeof shellStrings
@@ -122,11 +150,11 @@ const creditDestinations = [
 ] as const
 
 describe('site pages', () => {
-  it('site pages ship only the eight approved languages in app menu order', () => {
-    expect(siteLangs()).toEqual(approvedLangs)
-    expect(Object.keys(files)).toHaveLength(32)
-    expect(Object.keys(notFound)).toHaveLength(8)
-    for (const lang of approvedLangs) {
+  it('site pages ship in all 21 languages in app menu order', () => {
+    expect(siteLangs()).toEqual(LANGS)
+    expect(Object.keys(files)).toHaveLength(84)
+    expect(Object.keys(notFound)).toHaveLength(21)
+    for (const lang of LANGS) {
       const prefix = lang === 'en' ? '' : `${lang}/`
       for (const page of [...SITE_PAGES, '404'] as const) {
         const dom = new JSDOM((page === '404' ? notFound : files)[`${prefix}${page}.html`]!)
@@ -138,7 +166,7 @@ describe('site pages', () => {
         )
         expect(
           [...doc.querySelectorAll('.language-list a')].map((a) => a.getAttribute('lang')),
-        ).toEqual(approvedLangs.map(htmlLang))
+        ).toEqual(menuOrder.map(htmlLang))
         dom.window.close()
       }
     }
@@ -523,7 +551,26 @@ describe('site pages', () => {
       'gladoffice.com',
       'Sound effects analysed from recordings',
     ]
-    for (const lang of ['fr', 'de', 'es', 'ja', 'ko'] as const) {
+    for (const lang of [
+      'fr',
+      'de',
+      'es',
+      'ja',
+      'ko',
+      'pt',
+      'it',
+      'ru',
+      'ar',
+      'hi',
+      'id',
+      'vi',
+      'th',
+      'nl',
+      'pl',
+      'cs',
+      'ms',
+      'he',
+    ] as const) {
       const strings = SITE_DICTIONARIES[lang]!
       expect(strings.builtOnMusic, `${lang}.builtOnMusic`).toContain('Music')
       for (const key of Object.keys(en) as (keyof SiteStrings)[])
@@ -749,9 +796,9 @@ describe('site pages', () => {
       expect(
         links.map((a) => a.hreflang),
         file,
-      ).toEqual(approvedLangs.map((lang) => (lang === 'zh' ? 'zh-CN' : lang)))
+      ).toEqual(menuOrder.map((lang) => (lang === 'zh' ? 'zh-CN' : lang)))
       const page = file.split('/').pop()!
-      for (const [index, other] of siteLangs().entries()) {
+      for (const [index, other] of menuOrder.entries()) {
         const target = `${other === 'en' ? '' : `${other}/`}${page}`
         expect(new URL(links[index]!.href).pathname, file).toBe(`/${target}`)
         expect(allFiles[target], `${file} -> ${target}`).toBeDefined()
@@ -822,7 +869,7 @@ describe('site pages', () => {
       })
       const links = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('.language-list a')]
       expect(links, file).toHaveLength(siteLangs().length)
-      for (const [index, other] of siteLangs().entries()) {
+      for (const [index, other] of menuOrder.entries()) {
         const target = `${other === 'en' ? '' : `${other}/`}404.html`
         expect(html, file).toContain(`href="/${target}"`)
         expect(links[index]!.href, file).toBe(`file:///site/${target}`)
@@ -833,12 +880,6 @@ describe('site pages', () => {
 
   it('the site language dropdown supports all app languages and both text directions', async () => {
     const dictionaries = Object.fromEntries(LANGS.map((lang) => [lang, en]))
-    // the menu puts Bahasa Indonesia and Bahasa Melayu in its last column
-    const swap = { id: 'vi', vi: 'id', ms: 'he', he: 'ms' } as Record<
-      string,
-      (typeof LANGS)[number]
-    >
-    const menuOrder = LANGS.map((lang) => swap[lang] ?? lang)
     const pages = {
       ...(await sitePageFiles({ ...options, dictionaries })),
       ...(await notFoundFiles({ ...options, dictionaries })),
@@ -956,9 +997,9 @@ describe('site pages', () => {
       npm: 'npx gladoffice setup',
       remove: 'npx gladoffice setup --remove',
     })
-    for (const lang of approvedLangs) {
+    for (const lang of LANGS) {
       const strings = SITE_DICTIONARIES[lang]!
-      const file = `${sitePagePath('connector', lang, approvedLangs)}.html`
+      const file = `${sitePagePath('connector', lang, LANGS)}.html`
       const dom = new JSDOM(files[file]!)
       const main = dom.window.document.querySelector('main')!
       expect(main.querySelector('h1')!.textContent, file).toBe(strings.connectorTitle)
@@ -982,14 +1023,14 @@ describe('site pages', () => {
       dom.window.close()
     }
     // the commands are never inside a translated string
-    for (const lang of approvedLangs)
+    for (const lang of LANGS)
       for (const [key, text] of Object.entries(SITE_DICTIONARIES[lang]!))
         expect(text, `${lang}.${key}`).not.toMatch(/npx |curl |install\.(?:sh|ps1)/)
   })
 
   it('the connector page links open in a new tab', () => {
-    for (const lang of approvedLangs) {
-      const file = `${sitePagePath('connector', lang, approvedLangs)}.html`
+    for (const lang of LANGS) {
+      const file = `${sitePagePath('connector', lang, LANGS)}.html`
       const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
       const links = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('main a')]
       expect(
@@ -1016,11 +1057,11 @@ describe('site pages', () => {
         file,
       ).not.toContainEqual(expect.stringContaining('connector'))
     }
-    for (const lang of approvedLangs) {
-      const file = `${sitePagePath('about', lang, approvedLangs)}.html`
+    for (const lang of LANGS) {
+      const file = `${sitePagePath('about', lang, LANGS)}.html`
       const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
       const link = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('main a')].find(
-        (a) => new URL(a.href).pathname === `/${sitePagePath('connector', lang, approvedLangs)}`,
+        (a) => new URL(a.href).pathname === `/${sitePagePath('connector', lang, LANGS)}`,
       )
       expect(link?.textContent, file).toBe(SITE_DICTIONARIES[lang]!.connectorTitle)
       dom.window.close()
@@ -1037,12 +1078,12 @@ describe('site pages', () => {
       `<time datetime="${PRIVACY_UPDATED}">October 26, 2026</time>`,
     )
     expect(last(files['zh/privacy.html']!)).toContain('2026年10月26日')
-    for (const lang of approvedLangs) {
+    for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',
         timeZone: 'UTC',
       }).format(new Date(`${PRIVACY_UPDATED}T00:00:00Z`))
-      expect(last(files[`${sitePagePath('privacy', lang, approvedLangs)}.html`]!)).toContain(
+      expect(last(files[`${sitePagePath('privacy', lang, LANGS)}.html`]!)).toContain(
         `<time datetime="${PRIVACY_UPDATED}">${date}</time>`,
       )
     }
@@ -1051,8 +1092,8 @@ describe('site pages', () => {
 
   it('the privacy page names no decision service in any page language', () => {
     expect(files['privacy.html']).not.toMatch(/decision service/i)
-    for (const lang of approvedLangs)
-      expect(files[`${sitePagePath('privacy', lang, approvedLangs)}.html`], lang).not.toContain(
+    for (const lang of LANGS)
+      expect(files[`${sitePagePath('privacy', lang, LANGS)}.html`], lang).not.toContain(
         'OpenRouter',
       )
   })
@@ -1061,7 +1102,7 @@ describe('site pages', () => {
     for (const lang of LANGS)
       for (const page of SITE_PAGES)
         expect(sitePagePath(page, lang, siteLangs()), `${lang}/${page}`).toBe(
-          approvedLangs.includes(lang) && lang !== 'en' ? `${lang}/${page}` : page,
+          LANGS.includes(lang) && lang !== 'en' ? `${lang}/${page}` : page,
         )
   })
 

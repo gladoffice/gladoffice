@@ -115,10 +115,10 @@ The app's own routes are hash routes, so they never reach it.
   to the list in `apps/web/site/index.ts` and the translated shell labels in
   `apps/web/config/site-pages.ts`. The owner approved the English and Simplified
   Chinese source text (2026-10-26). About, Privacy, Licences & credits and 404 ship
-  only in English, French, Simplified Chinese, generated Traditional Chinese,
-  German, Spanish, Japanese and Korean, in that menu order. Their clean URLs follow
-  the same pattern, for example `/fr/privacy` and `/ko/licenses`. The other 13 app
-  languages (pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he) are deferred to Beta.
+  in all 21 app languages (generated Traditional Chinese included), in the app's menu
+  order. Their clean URLs follow the same pattern, for example `/fr/privacy` and
+  `/ko/licenses`. pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms and he were translated
+  by Dot (2026-11-01).
   Each dictionary satisfies the English shape and preserves its placeholders,
   markup, URLs, email addresses, product, project, company and licence names.
   Privacy and Licences preserve the approved source's legal meaning.
@@ -127,7 +127,7 @@ The app's own routes are hash routes, so they never reach it.
   border, shadow, three columns on desktop and two on phones, hover/focus feedback and
   the current language highlighted. Colours come from the shared theme tokens; the
   menu fits a 320 px viewport in light/dark themes and in both text directions,
-  including Arabic and Hebrew when dictionaries are added. The compact site navigation
+  including Arabic and Hebrew. The compact site navigation
   keeps each label on one line. Every interactive control
   has a pointer cursor. A native `details`/`summary` contains real links to the same
   page in every page language, in the app's language order and each language's own
@@ -252,7 +252,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 
 - `every page language has every English key with the same placeholders`
 - `new site translations preserve product, project, company and licence names`
-- `site pages ship only the eight approved languages in app menu order`
+- `site pages ship in all 21 languages in app menu order`
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
 - `pages link only to official credit destinations and existing site contacts without loading third-party resources`
@@ -282,7 +282,7 @@ Browser (`e2e/web/site-pages.spec.ts`):
 
 - `built site pages keep every external link safe and describe the new tab`
 - `following a static external link opens a new tab and keeps the page in place`
-- `About, Privacy and Licences open in every approved page language with no third-party request`
+- `About, Privacy and Licences open in every page language with no third-party request`
 - `the About dialog links all three pages in the interface language`
 - `the Home panel's footer links all four pages in the interface language`
 - `the header's About button opens the About dialog`
