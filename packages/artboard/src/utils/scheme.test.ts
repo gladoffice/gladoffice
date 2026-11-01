@@ -358,4 +358,29 @@ describe('light and dark colours', () => {
     const back = await parseGladOfficeFile(await serializeDoc(doc))
     expect(back.colorScheme!.map).toEqual({ p1: { body: { text: { '#111111': '#eeeeee' } } } })
   })
+
+  it('a gradient stays on one side and the text on it reads against every stop', () => {
+    // a pink the same in both sets, at the end of a white-to-pink card
+    const pink: ColorScheme = {
+      light: { ...scheme.light, primary: '#f4b6d6', surface: '#ffffff' },
+      dark: { ...scheme.dark, primary: '#f4b6d6', surface: '#2a2126' },
+    }
+    const doc = sample()
+    doc.pages[0]!.elements = [
+      createShape({
+        id: 'card',
+        x: 0, y: 0, width: 400, height: 200,
+        fill: { type: 'linear', angle: 90, stops: [{ offset: 0, color: '#ffffff' }, { offset: 1, color: '#f4b6d6' }] } as ShapeElement['fill'],
+      }),
+      createText({ id: 'price', text: '120 kr', color: '#111111', fontSize: 16, x: 20, y: 80, width: 200, height: 30 }),
+    ]
+    const dark = pageInScheme(doc.pages[0]!, pink, 'dark')
+    const card = dark.elements[0] as ShapeElement
+    const stops = (card.fill as Exclude<ShapeElement['fill'], string>).stops.map((x) => x.color)
+    expect(stops[0]).toBe('#101418')
+    // the pink took the curve: dark, as the white end
+    expect(hexToOklch(stops[1]!)[0]).toBeLessThan(0.5)
+    const ink = (dark.elements[1] as TextElement).color
+    for (const stop of stops) expect(contrastRatio(ink, stop)).toBeGreaterThanOrEqual(4.5)
+  })
 })

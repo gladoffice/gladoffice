@@ -71,7 +71,11 @@ export function roleOfColour(scheme: ColorScheme, set: SchemeName = shownSet(sch
  * Role colours of one set (`#rrggbb`) → the same roles' colours of the other; `curve` the
  * colour every other colour becomes (Every other colour), absent: it stays.
  */
-type SchemeMaps = Record<PaintKind, Map<string, string>> & { curve?: (c: string) => string }
+type SchemeMaps = Record<PaintKind, Map<string, string>> & {
+  curve?: (c: string) => string
+  /** the curve all the way, for a gradient's stops that would split it (`oneSided`) */
+  full?: (c: string) => string
+}
 
 /** each role colour of `from` → the same role's colour in `to`, for inks and for fills */
 export function schemeMap(scheme: ColorScheme, from: SchemeName, to: SchemeName): SchemeMaps {
@@ -128,6 +132,8 @@ export function otherColour(
   scheme: ColorScheme,
   from: SchemeName,
   to: SchemeName,
+  /** every colour all the way, roles' and vivid ones too (a gradient made one-sided) */
+  full = false,
 ): (c: string) => string {
   const pts = CURVE_ROLES.map((r) => [lightness(scheme[from][r]), lightness(scheme[to][r])] as const)
   // the points in the ground-to-text order of both sets: each one further from the ground
@@ -153,12 +159,12 @@ export function otherColour(
   return (value: string) => {
     const c = parseColor(value)
     if (!c) return value
-    if (roles.has(formatColor({ ...c, a: 1 }))) return value
+    if (!full && roles.has(formatColor({ ...c, a: 1 }))) return value
     const key = formatColor(c)
     const hit = memo.get(key)
     if (hit) return hit === key ? value : hit
     const [l, ch, h] = hexToOklch(key)
-    const share = Math.min(1, Math.max(0, (0.12 - ch) / 0.08))
+    const share = full ? 1 : Math.min(1, Math.max(0, (0.12 - ch) / 0.08))
     const next = share ? oklchToHex([l + (at(l) - l) * share, ch, h]) : key.slice(0, 7)
     const rgb = parseColor(next)!
     const res = formatColor({ ...rgb, a: c.a })
@@ -191,12 +197,16 @@ const SKIP = new Set([
 /** keys whose colours are a shadow's or a glow's */
 const SHADOW_KEYS = new Set(['shadow', 'glow'])
 
-function walk<T>(value: T, maps: SchemeMaps, kind: PaintKind, shadow = false): T {
+/** the kind of the colours under key `k` of an object of `kind` (a gradient's stops are a fill's) */
+const kindAt = (k: string, kind: PaintKind, stops: boolean): PaintKind =>
+  !stops && TEXT_KEYS.has(k) ? 'text' : kind
+
+function walk<T>(value: T, maps: SchemeMaps, kind: PaintKind, shadow = false, stops = false): T {
   if (typeof value === 'string') return swapColour(value, maps[kind], maps.curve, shadow) as T
   if (Array.isArray(value)) {
     let changed = false
     const out = value.map((v) => {
-      const w = walk(v, maps, kind, shadow)
+      const w = walk(v, maps, kind, shadow, stops)
       if (w !== v) changed = true
       return w
     })
@@ -206,7 +216,7 @@ function walk<T>(value: T, maps: SchemeMaps, kind: PaintKind, shadow = false): T
     let out: Record<string, unknown> | null = null
     for (const [k, v] of Object.entries(value)) {
       if (SKIP.has(k)) continue
-      const w = walk(v, maps, TEXT_KEYS.has(k) ? 'text' : kind, shadow || SHADOW_KEYS.has(k))
+      const w = walk(v, maps, kindAt(k, kind, stops), shadow || SHADOW_KEYS.has(k), k === 'stops')
       if (w !== v) (out ??= { ...(value as Record<string, unknown>) })[k] = w
     }
     return (out ?? value) as T
@@ -319,8 +329,12 @@ export function keptElements(
         : bare
     ) {
       kept.add(el.id)
-      // a band in a colour of its own stays with what lies on it
-      if (b?.type === 'shape' && own(b.fill, isPanel(b) ? 'panel' : 'fill')) kept.add(b.id)
+      // a band in a colour of its own, or a gradient that stays, stays with what lies on it
+      if (
+        b?.type === 'shape' &&
+        (own(b.fill, isPanel(b) ? 'panel' : 'fill') || typeof b.fill !== 'string')
+      )
+        kept.add(b.id)
     }
   })
   return kept
@@ -399,6 +413,48 @@ const retextured = <T extends object>(
   return copy as T
 }
 
+/**
+ * A gradient whose stops were all light (or all dark) and would come out split, some
+ * flipped and some left as they were (a role the same in both sets): those take the full curve, so the gradient stays on one side and what lies on it can read.
+ */
+/** `c` moved in OKLCH lightness (hue and chroma kept) until it is dark (or light): its
+ * contrast with white (or black) at least 4.5, as a ground the other side's text reads on */
+function sideOf(c: string, dark: boolean): string {
+  const p = parseColor(c)
+  if (!p) return c
+  const end = dark ? '#ffffff' : '#000000'
+  if (contrastRatio(c, end) >= 4.5) return c
+  const [l, ch, h] = hexToOklch(formatColor({ ...p, a: 1 }))
+  for (let n = 1; n <= 40; n++) {
+    const x = oklchToHex([l + ((dark ? 0 : 1) - l) * (n / 40), ch, h])
+    if (contrastRatio(x, end) >= 4.5) return formatColor({ ...parseColor(x)!, a: p.a })
+  }
+  return dark ? '#000000' : '#ffffff'
+}
+
+function oneSided(
+  before: Fill,
+  after: Fill,
+  full: ((c: string) => string) | undefined,
+  /** the role colours the swap sends to another colour: those stay as mapped */
+  mapped: Map<string, string>,
+): Fill {
+  if (!full || typeof before === 'string' || typeof after === 'string') return after
+  const was = before.stops.map((s) => isDark(s.color))
+  if (was.some((d) => d !== was[0])) return after
+  const now = after.stops.map((s) => isDark(s.color))
+  if (now.every((d) => d === now[0])) return after
+  return {
+    ...after,
+    stops: after.stops.map((s, i) =>
+      // a stop no role sent elsewhere (a role the same in both sets, a colour of its own)
+      now[i] === was[i] && !mapped.has(colorKey(before.stops[i]!.color) ?? '')
+        ? { ...s, color: sideOf(full(before.stops[i]!.color), !was[0]) }
+        : s,
+    ),
+  }
+}
+
 function swapElement(el: CanvasElement, maps: SchemeMaps, kept: Set<string>): CanvasElement {
   if (el.type === 'media') return el
   if (el.type !== 'group' && kept.has(el.id)) return el
@@ -418,8 +474,11 @@ function swapElement(el: CanvasElement, maps: SchemeMaps, kept: Set<string>): Ca
   }
   const kind = isPanel(el) ? 'panel' : 'fill'
   let out = walk(el, maps, kind)
-  if (out.type === 'shape' && el.type === 'shape')
+  if (out.type === 'shape' && el.type === 'shape') {
+    const fill = oneSided(el.fill, out.fill, maps.full, maps[kind])
+    if (fill !== out.fill) out = { ...out, fill }
     out = retextured(out, 'fillImage', el.fill, out.fill, maps[kind])
+  }
   if (out !== el && out.type === 'image' && out.generated) {
     // the icon's picture is drawn from its recipe
     const icon = { ...out }
@@ -495,6 +554,41 @@ function behind(all: Placed[], index: number, base: string | null): string | nul
   return painted && textured(painted, b.fillImage, opacity)
 }
 
+/**
+ * The colours behind the element at `index`, one per stop of a gradient backdrop (each over
+ * what lies under it), else `behind`'s one; null when a picture shows through.
+ */
+function behindStops(all: Placed[], index: number, base: string | null): string[] | null {
+  const b = backdropOf(all, index)
+  if (!b || b.type !== 'shape' || typeof b.fill === 'string' || isPicture(b)) {
+    const one = behind(all, index, base)
+    return one ? [one] : null
+  }
+  const under = behind(
+    all,
+    all.findIndex((p) => p.el === b),
+    base,
+  )
+  if (!under) return null
+  const out: string[] = []
+  for (const stop of b.fill.stops) {
+    const c = over(stop.color, under, b.opacity ?? 1)
+    const t = c && textured(c, b.fillImage, b.opacity ?? 1)
+    if (!t) return null
+    out.push(t)
+  }
+  return out.length ? out : null
+}
+
+/** the colours behind a text's letters (one per gradient stop), its box colour over them */
+function behindTextAll(all: Placed[], index: number, base: string | null): string[] | null {
+  const bgs = behindStops(all, index, base)
+  const el = all[index]!.el
+  return bgs && el.type === 'text' && el.backgroundColor
+    ? bgs.map((bg) => over(el.backgroundColor!, bg) ?? bg)
+    : bgs
+}
+
 /** the colour behind a text's letters: what lies under it, its own box colour over that */
 function behindText(all: Placed[], index: number, base: string | null): string | null {
   const bg = behind(all, index, base)
@@ -548,6 +642,35 @@ function readableInk(ink: string, bg: string, need: number): string {
     else lo = mid
   }
   return at(hi)
+}
+
+/**
+ * `ink` readable on every colour of `bgs` (a gradient's stops): moved in OKLCH lightness
+ * towards white or black, hue kept, the least step that reaches `need` on all of them; when
+ * neither end does, the step that reads best on the worst of them.
+ */
+function readableOnAll(ink: string, bgs: string[], need: number): string {
+  if (bgs.length === 1) return readableInk(ink, bgs[0]!, need)
+  const c = parseColor(ink)
+  if (!c) return ink
+  const [l, ch, h] = hexToOklch(formatColor({ ...c, a: 1 }))
+  const least = (x: string) => Math.min(...bgs.map((bg) => inkContrast(x, bg)))
+  /** the least step that passes, else the step that reads best */
+  let pass: { t: number; x: string } | null = null
+  let fallback = { r: least(ink), x: ink }
+  for (const end of [1, 0])
+    for (let n = 1; n <= 40; n++) {
+      const t = n / 40
+      const rgb = parseColor(oklchToHex([l + (end - l) * t, ch * (1 - t), h]))!
+      const x = formatColor({ ...rgb, a: t >= 1 ? 1 : c.a })
+      const r = least(x)
+      if (r >= need) {
+        if (!pass || t < pass.t) pass = { t, x }
+        break
+      }
+      if (r > fallback.r) fallback = { r, x }
+    }
+  return pass?.x ?? fallback.x
 }
 
 /** the page with `fn` applied to each element (groups' children too); itself when none changes */
@@ -606,20 +729,29 @@ function readableTexts<P extends Page>(shown: P, other: P, kept: Set<string>): P
   b.forEach(({ el }, i) => {
     const was = a[i]!.el
     if (!readable(el) || !readable(was) || kept.has(el.id)) return
-    const bgA = behindText(a, i, baseA)
-    const bgB = behindText(b, i, baseB)
-    if (!bgA || !bgB) return
+    const bgsA = behindTextAll(a, i, baseA)
+    const bgsB = behindTextAll(b, i, baseB)
+    if (!bgsA || !bgsB) return
     const need = isLarge(el) ? 3 : 4.5
     const before = inksOf(was)
+    /** the least contrast `ink` has on any of `bgs`, and that colour */
+    const worst = (ink: string, bgs: string[]) =>
+      bgs.reduce(
+        (w, bg) => {
+          const r = inkContrast(ink, bg)
+          return r < w.r ? { r, bg } : w
+        },
+        { r: Infinity, bg: bgs[0]! },
+      )
     inksOf(el).forEach((ink, k) => {
       if (!ink || !before[k]) return
-      const target = Math.min(need, inkContrast(before[k]!, bgA))
-      if (inkContrast(ink, bgB) >= target - 0.01) return
+      const target = Math.min(need, worst(before[k]!, bgsA).r)
+      if (worst(ink, bgsB).r >= target - 0.01) return
       const key = colorKey(ink)
       if (!key) return
       const swap = fixes.get(el.id) ?? new Map<string, string>()
       const aim = target >= need ? need + MARGIN : target
-      if (!swap.has(key)) swap.set(key, colorKey(readableInk(key, bgB, aim))!)
+      if (!swap.has(key)) swap.set(key, colorKey(readableOnAll(key, bgsB, aim))!)
       fixes.set(el.id, swap)
     })
   })
@@ -757,7 +889,13 @@ export function hoverReadable<P extends Page>(page: P): P {
 export type ColourPairs = Map<string, Record<PaintKind, Map<string, string>>>
 
 /** the colours of `a` paired with those `b` has in their places (`b`: `a` swapped) */
-function pairColours(a: unknown, b: unknown, kind: PaintKind, out: Record<PaintKind, Map<string, string>>) {
+function pairColours(
+  a: unknown,
+  b: unknown,
+  kind: PaintKind,
+  out: Record<PaintKind, Map<string, string>>,
+  stops = false,
+) {
   if (typeof a === 'string' && typeof b === 'string') {
     if (a === b || !colourLike(a)) return
     const x = colorKey(a)
@@ -766,13 +904,13 @@ function pairColours(a: unknown, b: unknown, kind: PaintKind, out: Record<PaintK
     return
   }
   if (Array.isArray(a) && Array.isArray(b)) {
-    a.forEach((v, i) => pairColours(v, b[i], kind, out))
+    a.forEach((v, i) => pairColours(v, b[i], kind, out, stops))
     return
   }
   if (a && b && typeof a === 'object' && typeof b === 'object' && a !== b)
     for (const [k, v] of Object.entries(a)) {
       if (SKIP.has(k) || k === 'children') continue
-      pairColours(v, (b as Record<string, unknown>)[k], TEXT_KEYS.has(k) ? 'text' : kind, out)
+      pairColours(v, (b as Record<string, unknown>)[k], kindAt(k, kind, stops), out, k === 'stops')
     }
 }
 
@@ -844,7 +982,11 @@ export function pageInScheme<P extends Page>(page: P, scheme: ColorScheme, to: S
   const from = shownSet(scheme)
   if (from === to) return page
   const kept = keptElements(page, scheme, from)
-  const maps = { ...schemeMap(scheme, from, to), curve: otherColour(scheme, from, to) }
+  const maps = {
+    ...schemeMap(scheme, from, to),
+    curve: otherColour(scheme, from, to),
+    full: otherColour(scheme, from, to, true),
+  }
   return hoverReadable(readableTexts(page, swapPage(page, maps, kept), kept))
 }
 

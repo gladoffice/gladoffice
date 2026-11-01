@@ -2893,16 +2893,17 @@ replaces, and only colours switch.
   same role of the other set; alpha is kept. Where a colour is decides which roles it can
   stand for: a text's ink (its colour, run and bullet colours) text, muted, primary, accent,
   accent2 or ground; a card's or ground's fill (and the page background) ground or surface;
-  any other fill ground, surface, primary, accent, accent2 or line. Two roles with one colour:
+  any other fill ground, surface, primary, accent, accent2 or line (a gradient's stops are
+  its fill's colours, never inks). Two roles with one colour:
   the first in that order wins. So a band filled with the text colour, or a card in an accent
   colour, is not a role and stays. Pictures, clips, QR codes and colours inside a picture
   never change, and neither does anything that lies on what stays (`keptElements`): an
   element whose backdrop (the topmost picture or clip painted before it that holds it whole,
   or at least half opaque shape that holds its centre; a cut-out's box is mostly not
-  picture, so a text beside its subject is not on it) is a picture, a fill that is not a role colour (that
-  fill stays too), a role whose colour is dark (or light) in both sets (white text on an
-  accent that stays dark), or an element that keeps its colours; on the page itself, when
-  the page background stays.
+  picture, so a text beside its subject is not on it) is a picture, a fill that is not a
+  role colour (that fill stays too, as does a gradient that stays), a role whose colour is
+  dark (or light) in both sets (white text on an accent that stays dark), or an element
+  that keeps its colours; on the page itself, when the page background stays.
 - **Every other colour** (owner decision, 2026-11-01; the website QA scan found nav hovers,
   hover fills, borders and greys left as they were, pale on pale in the other scheme): a
   colour not tied to a role, on what does not keep its colours, follows the scheme's
@@ -2915,10 +2916,15 @@ replaces, and only colours switch.
   So a pale grey on a dark page becomes a dark grey on the light one, a border keeps its
   place between ground and text, a translucent dark tint becomes a light tint, and a
   gradient's stops, shadows, nav-state accents and hover fills move with everything else.
+  A shadow's colour moves only where it darkens (a shadow stays a shadow); the page's own
+  colour is a role's or stays. A role's colour where it stands for no role stays itself. A
+  gradient whose stops were all light (or all dark) and would come out split, because some
+  stops stayed as they were (a role the same in both sets), stays on one side: those stops
+  take the curve all the way, whatever their chroma.
 - **Readable in both** (`readableTexts`, `utils/scheme.ts`): after the swap, every text that
   does not keep its colours is checked against the colour behind it (its backdrop's fill
   and texture over what lies under that, as the design critic measures, stylepick.md
-  5.10; text on a picture is skipped): an ink below AA (4.5:1, 3:1 for large text) in the
+  5.10; on a gradient, every stop; text on a picture is skipped): an ink below AA (4.5:1, 3:1 for large text) in the
   other set, where it met AA in the shown one, or below its shown contrast where it did not,
   moves in OKLCH lightness away from that colour, keeping its hue, until it passes. Hover
   fills and nav-state accents are held to the same (motion.md, 9.32).
@@ -3000,7 +3006,8 @@ follows the colour under it in the other scheme and the designed tile stays`, `w
 a picture fill keeps its colours`, `the colour map written out is what the export works out,
 the same every time, and is dropped when the sets change`, `a .glad file keeps a colour map
 of #rrggbb pairs and drops the rest`, `a neutral colour outside the roles follows the lightness
-curve and a vivid one stays`, `a text that met AA in the shown set meets it in the other`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+curve and a vivid one stays`, `a text that met AA in the shown set meets it in the other`,
+`a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
 writes role colours as variables with both sets`, `the dark set applies by
 prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
 paint attributes become styles that use the variables`, `colours not tied to a role follow

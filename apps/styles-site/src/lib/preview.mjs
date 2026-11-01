@@ -10,7 +10,7 @@ import { templateLanguages } from '../../../../packages/templates/scripts/transl
 /** sets the export's own `data-theme` from `{ type: 'gladoffice-scheme', scheme }` sent by the parent */
 const PREVIEW_SCHEME = `(function(){var r=document.documentElement;addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||d.type!=='gladoffice-scheme')return;if(d.scheme==='light'||d.scheme==='dark')r.setAttribute('data-theme',d.scheme)})})()`
 
-const INJECT = `<style data-preview-bar>.gc-scheme{display:none!important}</style><script data-preview-bar>${PREVIEW_SCHEME}</script>`
+const INJECT = `<style data-preview-bar>.gc-scheme-row,.gc-scheme{display:none!important}</style><script data-preview-bar>${PREVIEW_SCHEME}</script>`
 
 /**
  * The exported website with the bar's listener first in its <head>; once only.
