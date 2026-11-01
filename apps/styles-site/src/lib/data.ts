@@ -3,10 +3,12 @@
  * What the pages read (docs/spec/styles-site.md): the site data `scripts/data.ts` gathered, and
  * the addresses of this build (build-time variables, production defaults).
  */
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { cardColours, cardPicture, orderStyles, pictureAt, rowOf, type Row } from './browse'
 import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
+import { SHAPES, calendarData, movableDays, todayScript } from './today.mjs'
 import { PAGE_SIZE, pagePath, site } from './urls'
 import {
   SITE_LANGS,
@@ -191,3 +193,78 @@ const renderedThumbs = new Set(
 )
 /** whether a template has its thumbnail (a card without one shows its name on the style's surface) */
 export const thumbReady = (id: string) => renderedThumbs.has(id)
+
+// --- today's style (Today's style, Delivery) -----------------------------------------------
+
+const ROLE_ORDER = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line']
+const hex6 = (c: string | undefined) => {
+  const h = (c ?? '#888888').replace('#', '').toLowerCase()
+  return h.length === 3 ? h.replace(/(.)/g, '$1$1') : h.slice(0, 6).padEnd(6, '0')
+}
+/** Home's movable days: the build's year minus one to plus ten */
+const TODAY_YEARS: [number, number] = [new Date().getFullYear() - 1, new Date().getFullYear() + 10]
+
+/** the data of a language's today script (`D` in lib/today.mjs) */
+function todayData(lang: SiteLang) {
+  const { themes, occasions, movable } = data.today
+  const fonts: [string, string][] = []
+  const fontIndex = new Map<string, number>()
+  const font = (family: string) => {
+    let i = fontIndex.get(family)
+    if (i === undefined) {
+      fontIndex.set(family, (i = fonts.length))
+      fonts.push([fontStack(family), fontSlug(family) ?? ''])
+    }
+    return i
+  }
+  const ids = occasions.map((o) => o.id)
+  return {
+    l: lang,
+    b: site(),
+    u: THUMBS_URL,
+    p: previewLink('ID', lang),
+    s: useLink('ID', lang),
+    F: fonts,
+    t: themes.map((t) => [
+      ROLE_ORDER.map((r) => hex6(t.light[r])).join(''),
+      ROLE_ORDER.map((r) => hex6(t.dark[r])).join(''),
+      font(t.display.family),
+      t.display.weight,
+      font(t.body.family),
+      t.body.weight,
+      t.radius,
+      t.control,
+      t.line,
+      SHAPES.indexOf(t.shape),
+    ]),
+    o: occasions.map((o) => [
+      o.id,
+      o.names[lang],
+      o.template,
+      o.theme,
+      o.date ? o.date.replace('-', '') : '',
+      thumbReady(o.template) ? 1 : 0,
+    ]),
+    m: movableDays(movable, ids, TODAY_YEARS),
+  }
+}
+
+const hashOf = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 10)
+let todayFileMap: Map<string, string> | undefined
+/** the files under /styles/t/: each language's today script and the calendar's dates */
+export function todayFiles(): Map<string, string> {
+  if (!todayFileMap) {
+    todayFileMap = new Map()
+    for (const lang of SITE_LANGS) {
+      const body = todayScript(todayData(lang))
+      todayFileMap.set(`today-${lang}-${hashOf(body)}.js`, body)
+    }
+    const calendar = `${JSON.stringify(calendarData(data.today.movable))}\n`
+    todayFileMap.set(`calendar-${hashOf(calendar)}.json`, calendar)
+  }
+  return todayFileMap
+}
+const todayFile = (prefix: string) =>
+  site(`t/${[...todayFiles().keys()].find((name) => name.startsWith(prefix))!}`)
+export const todayScriptUrl = (lang: SiteLang) => todayFile(`today-${lang}-`)
+export const calendarDataUrl = () => todayFile('calendar-')

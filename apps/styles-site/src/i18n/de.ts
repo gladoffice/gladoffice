@@ -75,6 +75,24 @@ export default {
   useShort: 'Verwenden',
   useTemplateNamed: 'Die Vorlage {name} verwenden',
   templatePreview: 'Zur Vorlagenvorschau',
+  // Home's line on today's occasion (Home, Today's style)
+  todayIs: 'Heute: {name}',
+  showingOccasion: 'Aktuell angezeigte Vorlage: {name}',
+  todayMore: 'Mehr',
+  previewShort: 'Vorschau',
+  previewWebsiteTemplate: 'Diese Website-Vorlage in GladOffice in der Vorschau anzeigen',
+  // the calendar of occasions (Today's style, The calendar)
+  calendarTitle: 'Kalender der Fest- und Gedenktage',
+  calendarDescription:
+    'Feiertage, Feste und Welttage nach Datum geordnet, jeweils mit einer GladOffice-Website-Vorlage: Wählen Sie einen Anlass, um die Website in seinem Stil zu sehen.',
+  calendarNoScript:
+    'Der Kalender benötigt JavaScript. Ohne JavaScript bleibt diese Seite im Standardstil.',
+  calendarPreviousMonth: 'Vorheriger Monat',
+  calendarNextMonth: 'Nächster Monat',
+  calendarToday: 'Heute',
+  calendarMonth: 'Monat',
+  calendarYear: 'Jahr',
+  calendarShow: 'Die Vorlage „{name}“ auf dieser Seite anzeigen',
   templateCardPreview: '{name}, {category}: zur Vorlagenvorschau',
   openGladOffice: 'GladOffice öffnen',
   navAbout: 'Über',

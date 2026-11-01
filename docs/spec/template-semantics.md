@@ -253,6 +253,21 @@ language and by its date.
   date with the runtime's locale data (`Intl.DateTimeFormat`: the numeric, short and long
   month-day forms of each lexicon language, plus `MM-DD`), as search terms of the occasion in
   every language. Movable occasions have no date terms (their date changes every year).
+- **Movable dates, 1901-2100** (owner decisions, 2026-11-01). `occasions/calendars/` holds
+  compact tables and their decoders (`src/calendars/*.ts`): the Chinese lunisolar calendar
+  1901-2100 (`chinese-lunar-1901-2100.json`: month lengths and leap months by the GB/T 33661
+  rules, verified day by day against the Hong Kong Observatory tables, whose files are not
+  shipped), the official Umm al-Qura calendar 1356-1500 AH, 1937-2077
+  (`hijri-umalqura-1356-1500.json`, from the KACST converter; no Hijri dates outside it), and
+  the dates of 28 movable occasions in every year 1901-2100 (`occasion-dates-1901-2100.json`:
+  the Chinese festivals, Qingming and the solstices, the Islamic and Jewish feasts, Easter
+  western and orthodox, Thanksgiving of the United States and Canada and the weekday rules),
+  which agree with the vocabulary's 2026-2030 `dates`. Holi, Diwali, Sharad Navratri, Makar
+  Sankranti, Vesak, Loy Krathong and Earth Hour need official lists and keep only the
+  vocabulary's dates. Each table has test vectors (`occasions/calendars/vectors/`). Tests:
+  `the Chinese lunisolar calendar matches its vectors both ways`, `the Umm al-Qura calendar
+matches its vectors both ways and has no dates outside 1356-1500`, `the movable occasion
+dates match their vectors and the vocabulary` (`src/calendars/calendars.test.ts`).
 - **Templates.** `occasions` (after `looks`) lists 0-2 ids; the validator accepts only ids of
   the vocabulary. A template made for an occasion lists it; an existing template that fully
   fits an occasion gets it too instead of a new template.
@@ -264,8 +279,12 @@ language and by its date.
   Sock Memorial Day, Dance Like a Chicken Day, Tell a Joke Day, International Strange Music
   Day, International Talk Like a Pirate Day, Festivus). On other occasions they, and other
   styles that miss the day's theme or culture, make only secondary templates of the same
-  occasion. The production rows record the role (`occasionRole: primary|secondary`). Test:
-  `marks the humorous occasions, which may take a novelty style as their primary website`
+  occasion. The production rows record the role (`occasionRole: primary|secondary`), and
+  `packages/templates/occasions/primaries.json` (`{ "<occasion id>": "<template id>" }`) names
+  each occasion's primary website in the repository (the style site's Today's style reads
+  it; styles-site.md). Tests:
+  `marks the humorous occasions, which may take a novelty style as their primary website`,
+  `every occasion names its primary website, a website template that lists it`
   (`packages/templates/src/occasions.test.ts`).
 - **Pictures and motif of an occasion template** (owner decisions, 2026-10-30). A style's
   showcase pictures (`asset:<style>--still.webp`, `--scene`, `--person`) are never the first

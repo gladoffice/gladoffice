@@ -139,13 +139,16 @@ for (const id of new Set(styles.filter((s) => s.hero?.kind === 'render').map((s)
   copyFileSync(source, join(OUT, 'hero', `${id}.webp`))
   heroBytes += statSync(source).size
 }
-// thumbnails of every template a page lists
+// thumbnails of every template a page lists, and of every occasion's (Today's style)
 const thumbDir = THUMBS_SITE ? THUMB_OUT : join(OUT, 'thumb')
 rmSync(THUMB_OUT, { recursive: true, force: true })
 mkdirSync(thumbDir, { recursive: true })
 let thumbs = 0
 let thumbBytes = 0
-for (const id of new Set(styles.flatMap((s) => s.templates))) {
+for (const id of new Set([
+  ...styles.flatMap((s) => s.templates),
+  ...data.today.occasions.map((o) => o.template),
+])) {
   const source = join(CACHE, 'thumbs', `${id}.webp`)
   if (!existsSync(source)) {
     missing.push(`thumb ${id}`)
@@ -190,7 +193,7 @@ for (const file of htmlFiles) {
   const html = readFileSync(file, 'utf8')
   // inline scripts but data (JSON-LD), which the browser never runs
   for (const match of html.matchAll(
-    /<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>([\s\S]*?)<\/script>/g,
+    /<script(?![^>]*\b(?:src=|type="application\/(?:ld\+)?json"))[^>]*>([\s\S]*?)<\/script>/g,
   ))
     if (match[1]) hashes.add(`'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`)
 }
@@ -239,6 +242,10 @@ writeFileSync(
     '  ! Cross-Origin-Embedder-Policy',
     `  Content-Security-Policy: ${csp}`,
     '/styles/_astro/*',
+    '  ! Cache-Control',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    // today's scripts and the calendar's dates, named by their content (Today's style)
+    '/styles/t/*',
     '  ! Cache-Control',
     '  Cache-Control: public, max-age=31536000, immutable',
     ...(PREVIEWS_SITE

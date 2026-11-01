@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { occasionDateTerms, readOccasions } from '../scripts/occasion-names.mjs'
 
@@ -77,6 +79,21 @@ describe('occasions (template-semantics.md, Occasions)', () => {
       'lost-sock-memorial-day',
       'tell-a-joke-day',
     ])
+  })
+
+  it('every occasion names its primary website, a website template that lists it', () => {
+    const dir = join(__dirname, '..')
+    const primaries = JSON.parse(
+      readFileSync(join(dir, 'occasions', 'primaries.json'), 'utf8'),
+    ) as Record<string, string>
+    expect(Object.keys(primaries).sort()).toEqual(rows.map((r) => r.id).sort())
+    for (const [occasion, id] of Object.entries(primaries)) {
+      const file = join(dir, 'templates', `${id}.json`)
+      expect(existsSync(file), `${occasion}: ${id}`).toBe(true)
+      const t = JSON.parse(readFileSync(file, 'utf8')) as { category: string; occasions?: string[] }
+      expect(t.category, id).toBe('website')
+      expect(t.occasions, id).toContain(occasion)
+    }
   })
 
   it('writes the date of an occasion as each language writes it', () => {

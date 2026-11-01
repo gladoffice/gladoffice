@@ -125,11 +125,19 @@
     return read
   }
 
+  /** the view's address, keeping the occasion the page shows (Today's style) */
+  function addressOf(state: BrowseState) {
+    const url = browseUrl(lang, state)
+    const occasion = new URLSearchParams(location.search).get('occasion')
+    if (!occasion) return url
+    return `${url}${url.includes('?') ? '&' : '?'}occasion=${encodeURIComponent(occasion)}`
+  }
+
   /** a new view: page 1 unless only the page changed; one history entry per change */
   function go(next: BrowseState, options: { push?: boolean; scroll?: boolean } = {}) {
     view = next
     if (next.q) loadSearch()
-    const url = browseUrl(lang, next)
+    const url = addressOf(next)
     if (url !== location.pathname + location.search) {
       if (options.push === false) history.replaceState(null, '', url)
       else history.pushState(null, '', url)
@@ -159,7 +167,7 @@
     const first = fromAddress()
     // an address with filters opens the panel on a phone, and loses the static page's anchor
     panelOpen = active > 0
-    if (isFiltering(first)) history.replaceState(null, '', browseUrl(lang, first))
+    if (isFiltering(first)) history.replaceState(null, '', addressOf(first))
     const onPop = () => {
       typing = false
       fromAddress()

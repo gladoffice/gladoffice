@@ -73,6 +73,23 @@ export default {
   useShort: '使用',
   useTemplateNamed: '使用模板{name}',
   templatePreview: '前往模板预览',
+  // Home's line on today's occasion (Home, Today's style)
+  todayIs: '今天是{name}',
+  showingOccasion: '当前显示的模板：{name}',
+  todayMore: '更多',
+  previewShort: '预览',
+  previewWebsiteTemplate: '在GladOffice中预览此网站模板',
+  // the calendar of occasions (Today's style, The calendar)
+  calendarTitle: '节日与纪念日日历',
+  calendarDescription:
+    '按日期浏览节日、庆典和世界日，每项都有对应的GladOffice网站模板，选择一项即可让本站呈现相应风格。',
+  calendarNoScript: '日历需要JavaScript。未启用JavaScript时，此页面将保持默认风格。',
+  calendarPreviousMonth: '上个月',
+  calendarNextMonth: '下个月',
+  calendarToday: '今天',
+  calendarMonth: '月',
+  calendarYear: '年',
+  calendarShow: '在此页面显示“{name}”模板',
   templateCardPreview: '{name}，{category}：前往模板预览',
   openGladOffice: '打开GladOffice',
   navAbout: '关于',

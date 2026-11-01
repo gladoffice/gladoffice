@@ -75,6 +75,24 @@ export default {
   useShort: 'Usar',
   useTemplateNamed: 'Usar la plantilla {name}',
   templatePreview: 'Ir a la vista previa de la plantilla',
+  // Home's line on today's occasion (Home, Today's style)
+  todayIs: 'Hoy: {name}',
+  showingOccasion: 'Plantilla actual: {name}',
+  todayMore: 'Más',
+  previewShort: 'Vista previa',
+  previewWebsiteTemplate: 'Previsualizar esta plantilla web en GladOffice',
+  // the calendar of occasions (Today's style, The calendar)
+  calendarTitle: 'Calendario de celebraciones',
+  calendarDescription:
+    'Fiestas, festivales y días mundiales por fecha, cada uno con una plantilla web de GladOffice: elige una celebración para ver el sitio con su estilo.',
+  calendarNoScript:
+    'El calendario necesita JavaScript. Sin JavaScript, esta página mantiene el estilo predeterminado.',
+  calendarPreviousMonth: 'Mes anterior',
+  calendarNextMonth: 'Mes siguiente',
+  calendarToday: 'Hoy',
+  calendarMonth: 'Mes',
+  calendarYear: 'Año',
+  calendarShow: 'Mostrar la plantilla «{name}» en esta página',
   templateCardPreview: '{name}, {category}: ir a la vista previa de la plantilla',
   openGladOffice: 'Abrir GladOffice',
   navAbout: 'Acerca de',

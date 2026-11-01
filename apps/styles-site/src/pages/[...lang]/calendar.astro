@@ -1,0 +1,57 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The calendar of occasions (docs/spec/styles-site.md, Today's style, The calendar): one page
+// per language, the month drawn by an island over the today script's data.
+import Calendar from '../../components/Calendar.svelte'
+import TodayLine from '../../components/TodayLine.astro'
+import Page from '../../layouts/Page.astro'
+import { SITE_LANGS, absolute, calendarDataUrl, type SiteLang } from '../../lib/data'
+import { hreflangOf } from '../../lib/seo'
+import { stringsFor } from '../../lib/strings'
+import { calendarPath } from '../../lib/urls'
+
+export const getStaticPaths = () =>
+  SITE_LANGS.map((lang) => ({ params: { lang: lang === 'en' ? undefined : lang }, props: { lang } }))
+
+const { lang } = Astro.props as { lang: SiteLang }
+const s = stringsFor(lang)
+const title = `${s.calendarTitle} · GladOffice`
+---
+
+<Page
+  lang={lang}
+  pathIn={(l) => calendarPath(l)}
+  title={title}
+  description={s.calendarDescription}
+  bodyClass="calendar-page"
+  today
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: title,
+      description: s.calendarDescription,
+      url: absolute(calendarPath(lang)),
+      inLanguage: hreflangOf(lang),
+    },
+  ]}
+>
+  <TodayLine lang={lang} />
+  <section class="calendar-top">
+    <h1 class="calendar-title">{s.calendarTitle}</h1>
+    <noscript><p class="calendar-noscript">{s.calendarNoScript}</p></noscript>
+  </section>
+  <Calendar
+    client:load
+    lang={lang}
+    data={calendarDataUrl()}
+    strings={{
+      previous: s.calendarPreviousMonth,
+      next: s.calendarNextMonth,
+      today: s.calendarToday,
+      month: s.calendarMonth,
+      year: s.calendarYear,
+      show: s.calendarShow,
+    }}
+  />
+</Page>

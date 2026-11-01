@@ -335,3 +335,30 @@ describe.skipIf(!built)("the built home's static pages", () => {
     }
   })
 })
+
+describe.skipIf(!built)("today's style in the build", () => {
+  it("Home and the calendar load their language's today script in the head, and only the calendar its dates", async () => {
+    const { gzipSync } = await import('node:zlib')
+    for (const lang of SITE_LANGS) {
+      const prefix = lang === 'en' ? '' : `${lang}/`
+      for (const file of [`${prefix}index.html`, `${prefix}calendar.html`]) {
+        const html = read(file)
+        const head = html.slice(0, html.indexOf('<body'))
+        const src = new RegExp(`<script src="/styles/t/(today-${lang}-[0-9a-f]{10}\\.js)">`).exec(
+          head,
+        )?.[1]
+        expect(src, file).toBeTruthy()
+        const script = readFileSync(join(OUT, 't', src!))
+        // a blocking script: kept small (about 36 KB compressed for 400 occasions)
+        expect(gzipSync(script).length, src).toBeLessThan(48_000)
+        expect(html.includes('/styles/t/calendar-'), file).toBe(file.endsWith('calendar.html'))
+      }
+    }
+    // a style page carries none of it
+    const style = files.find(
+      (f) =>
+        /^[a-z0-9-]+\.html$/.test(f) && !['index.html', 'calendar.html', '404.html'].includes(f),
+    )
+    if (style) expect(read(style)).not.toContain('/styles/t/')
+  })
+})

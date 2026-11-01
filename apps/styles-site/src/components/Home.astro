@@ -7,6 +7,7 @@ import Page from '../layouts/Page.astro'
 import Browse from './Browse.svelte'
 import Pager from './Pager.astro'
 import StyleCard from './StyleCard.astro'
+import TodayLine from './TodayLine.astro'
 import {
   FAMILIES,
   PICTURE_SITE_LIST,
@@ -61,6 +62,7 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
   description={description}
   bodyClass="home"
   home
+  today
   image={firstStill && absolute(pictureUrl(firstStill.name))}
   jsonLd={jsonLd}
   prev={page > 1 ? listPath(lang, page - 1) : undefined}
@@ -68,7 +70,10 @@ const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lan
 >
   {
     page === 1 ? (
-      <h1 class="sr">{s.homeTitle}</h1>
+      <>
+        <h1 class="sr">{s.homeTitle}</h1>
+        <TodayLine lang={lang} more />
+      </>
     ) : (
       <section class="home-top home-top-page">
         <h1 class="home-title home-title-page">{s.allFamilies}</h1>
