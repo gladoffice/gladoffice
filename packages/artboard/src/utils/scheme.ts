@@ -153,24 +153,16 @@ export function otherColour(
     const [x1, y1] = out[i + 1]!
     return Math.min(1, Math.max(0, y0 + ((l - x0) * (y1 - y0)) / (x1 - x0)))
   }
-  const memo = new Map<string, string>()
   // a role's colour where it stands for no role (a band in the text colour) stays itself
   const roles = new Set(SCHEME_ROLE_LIST.map((r) => colorKey(scheme[from][r])))
   return (value: string) => {
     const c = parseColor(value)
-    if (!c) return value
-    if (!full && roles.has(formatColor({ ...c, a: 1 }))) return value
-    const key = formatColor(c)
-    const hit = memo.get(key)
-    if (hit) return hit === key ? value : hit
+    const key = c && formatColor({ ...c, a: 1 })
+    if (!c || !key || (!full && roles.has(key))) return value
     const [l, ch, h] = hexToOklch(key)
     const share = full ? 1 : Math.min(1, Math.max(0, (0.12 - ch) / 0.08))
-    const next = share ? oklchToHex([l + (at(l) - l) * share, ch, h]) : key.slice(0, 7)
-    const rgb = parseColor(next)!
-    const res = formatColor({ ...rgb, a: c.a })
-    const same = colorKey(next) === colorKey(key)
-    memo.set(key, same ? key : res)
-    return same ? value : res
+    const next = share ? oklchToHex([l + (at(l) - l) * share, ch, h]) : key
+    return next === key ? value : formatColor({ ...parseColor(next)!, a: c.a })
   }
 }
 
@@ -417,19 +409,12 @@ const retextured = <T extends object>(
  * A gradient whose stops were all light (or all dark) and would come out split, some
  * flipped and some left as they were (a role the same in both sets): those take the full curve, so the gradient stays on one side and what lies on it can read.
  */
-/** `c` moved in OKLCH lightness (hue and chroma kept) until it is dark (or light): its
- * contrast with white (or black) at least 4.5, as a ground the other side's text reads on */
-function sideOf(c: string, dark: boolean): string {
-  const p = parseColor(c)
-  if (!p) return c
+/** `c` dark (or light) enough for the other side's text: 4.5 with white (or black) */
+const sideOf = (c: string, dark: boolean): string => {
   const end = dark ? '#ffffff' : '#000000'
-  if (contrastRatio(c, end) >= 4.5) return c
-  const [l, ch, h] = hexToOklch(formatColor({ ...p, a: 1 }))
-  for (let n = 1; n <= 40; n++) {
-    const x = oklchToHex([l + ((dark ? 0 : 1) - l) * (n / 40), ch, h])
-    if (contrastRatio(x, end) >= 4.5) return formatColor({ ...parseColor(x)!, a: p.a })
-  }
-  return dark ? '#000000' : '#ffffff'
+  return contrastRatio(c, end) >= 4.5
+    ? c
+    : (towards(c, dark ? 0 : 1, (x) => contrastRatio(x, end) >= 4.5, false) ?? (dark ? '#000000' : '#ffffff'))
 }
 
 function oneSided(
@@ -589,14 +574,9 @@ function behindTextAll(all: Placed[], index: number, base: string | null): strin
     : bgs
 }
 
-/** the colour behind a text's letters: what lies under it, its own box colour over that */
-function behindText(all: Placed[], index: number, base: string | null): string | null {
-  const bg = behind(all, index, base)
-  const el = all[index]!.el
-  return bg && el.type === 'text' && el.backgroundColor
-    ? (over(el.backgroundColor, bg) ?? bg)
-    : bg
-}
+/** the colour behind a text's letters (a gradient's first stop) */
+const behindText = (all: Placed[], index: number, base: string | null) =>
+  behindTextAll(all, index, base)?.[0] ?? null
 
 /** a large text: 24 px, or 18.66 px from weight 700 (WCAG) */
 const isLarge = (el: TextElement) => {
@@ -621,56 +601,39 @@ const inkContrast = (ink: string, bg: string) => {
 }
 
 /**
- * `ink` moved in OKLCH lightness away from `bg` (towards white or black, whichever reads
- * more), hue and chroma kept, the least step that reaches `need`; alpha kept.
+ * `c` moved in OKLCH lightness towards white (`end` 1) or black (0), hue kept and chroma
+ * fading with it when `fade`, by the least of 40 steps `ok` accepts; alpha kept (opaque at
+ * the end). Null when no step does.
  */
-function readableInk(ink: string, bg: string, need: number): string {
-  const c = parseColor(ink)
-  if (!c) return ink
-  const [l, ch, h] = hexToOklch(formatColor({ ...c, a: 1 }))
-  const end = contrastRatio('#ffffff', bg) >= contrastRatio('#000000', bg) ? 1 : 0
-  const at = (t: number) => {
-    const rgb = parseColor(oklchToHex([l + (end - l) * t, ch * (1 - t), h]))!
-    return formatColor({ ...rgb, a: t >= 1 ? 1 : c.a })
+function towards(c: string, end: number, ok: (x: string) => boolean, fade = true): string | null {
+  const p = parseColor(c)
+  if (!p) return null
+  const [l, ch, h] = hexToOklch(formatColor({ ...p, a: 1 }))
+  for (let n = 1; n <= 40; n++) {
+    const t = n / 40
+    const x = formatColor({
+      ...parseColor(oklchToHex([l + (end - l) * t, fade ? ch * (1 - t) : ch, h]))!,
+      a: t >= 1 ? 1 : p.a,
+    })
+    if (ok(x)) return x
   }
-  if (inkContrast(at(1), bg) < need) return at(1)
-  let lo = 0
-  let hi = 1
-  for (let i = 0; i < 16; i++) {
-    const mid = (lo + hi) / 2
-    if (inkContrast(at(mid), bg) >= need) hi = mid
-    else lo = mid
-  }
-  return at(hi)
+  return null
 }
 
 /**
- * `ink` readable on every colour of `bgs` (a gradient's stops): moved in OKLCH lightness
- * towards white or black, hue kept, the least step that reaches `need` on all of them; when
- * neither end does, the step that reads best on the worst of them.
+ * `ink` readable on every colour of `bgs` (a gradient's stops: one colour, else each): moved
+ * towards white or black, the least step that reaches `need` on all of them (towards
+ * whichever end reads more first); when neither end does, the end that reads best.
  */
 function readableOnAll(ink: string, bgs: string[], need: number): string {
-  if (bgs.length === 1) return readableInk(ink, bgs[0]!, need)
-  const c = parseColor(ink)
-  if (!c) return ink
-  const [l, ch, h] = hexToOklch(formatColor({ ...c, a: 1 }))
   const least = (x: string) => Math.min(...bgs.map((bg) => inkContrast(x, bg)))
-  /** the least step that passes, else the step that reads best */
-  let pass: { t: number; x: string } | null = null
-  let fallback = { r: least(ink), x: ink }
-  for (const end of [1, 0])
-    for (let n = 1; n <= 40; n++) {
-      const t = n / 40
-      const rgb = parseColor(oklchToHex([l + (end - l) * t, ch * (1 - t), h]))!
-      const x = formatColor({ ...rgb, a: t >= 1 ? 1 : c.a })
-      const r = least(x)
-      if (r >= need) {
-        if (!pass || t < pass.t) pass = { t, x }
-        break
-      }
-      if (r > fallback.r) fallback = { r, x }
-    }
-  return pass?.x ?? fallback.x
+  if (least(ink) >= need) return ink
+  const ends = least('#ffffff') >= least('#000000') ? [1, 0] : [0, 1]
+  for (const end of ends) {
+    const x = towards(ink, end, (y) => least(y) >= need)
+    if (x) return x
+  }
+  return ends[0] ? '#ffffff' : '#000000'
 }
 
 /** the page with `fn` applied to each element (groups' children too); itself when none changes */
@@ -833,7 +796,7 @@ export function hoverReadable<P extends Page>(page: P): P {
       if (bg) {
         const target = Math.min(isLarge(el) ? 3 : 4.5, inkContrast(el.color, bg))
         if (inkContrast(accent, bg) < target)
-          navs.set(el.id, readableInk(accent, bg, Math.min(target + MARGIN, inkContrast(el.color, bg))))
+          navs.set(el.id, readableOnAll(accent, [bg], Math.min(target + MARGIN, inkContrast(el.color, bg))))
       }
     }
   })
