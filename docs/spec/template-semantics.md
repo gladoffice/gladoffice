@@ -259,15 +259,28 @@ language and by its date.
   rules, verified day by day against the Hong Kong Observatory tables, whose files are not
   shipped), the official Umm al-Qura calendar 1356-1500 AH, 1937-2077
   (`hijri-umalqura-1356-1500.json`, from the KACST converter; no Hijri dates outside it), and
-  the dates of 28 movable occasions in every year 1901-2100 (`occasion-dates-1901-2100.json`:
-  the Chinese festivals, Qingming and the solstices, the Islamic and Jewish feasts, Easter
-  western and orthodox, Thanksgiving of the United States and Canada and the weekday rules),
-  which agree with the vocabulary's 2026-2030 `dates`. Holi, Diwali, Sharad Navratri, Makar
-  Sankranti, Vesak, Loy Krathong and Earth Hour need official lists and keep only the
-  vocabulary's dates. Each table has test vectors (`occasions/calendars/vectors/`). Tests:
+  the dates of 35 occasions (`occasion-dates-1901-2100.json`): 28 in every year
+  1901-2100 (the Chinese festivals, Qingming and the solstices, the Islamic and Jewish feasts,
+  Easter western and orthodox, Thanksgiving of the United States and Canada and the weekday
+  rules) and seven from official lists and their calendars, each only in the years that can
+  be established reliably (owner rule, 2026-11-01: accuracy before coverage; a year without a
+  date is `_`, so an occasion's first year is its "since"): Holi, Diwali (Lakshmi Puja),
+  Sharad Navratri (Ghatasthapana) and Makar Sankranti 1901-2100 from a drik panchang for New
+  Delhi (Lahiri ayanamsa; the day-selection rules are in `plans/calendars/scripts/hindu.py`
+  and agree with every Government of India list 2008-2027 for Holi and Diwali; for Makar
+  Sankranti the panchang's observance day, which the Government lists' conventional
+  14 January does not always follow); Loy Krathong 1914-2100 from the Thai lunar calendar's
+  year types (MyHora tables; every official date 2012-2026 matches), without the nine years
+  whose extra month is in doubt (1944, 2042, 2061, 2066, 2074, 2077, 2082, 2085, 2096); Vesak
+  on the date the United Nations lists (one date a year, owner rule: the most international
+  date), 2003-2026 where a UN document gives it, no later years until the UN publishes them;
+  Earth Hour on WWF's dates, 2007 (the first, Sydney) to 2030 (WWF's published list). The
+  vocabulary's `dates` agree with the data in every year up to an occasion's last year in it.
+  Each table has test vectors (`occasions/calendars/vectors/`). Tests:
   `the Chinese lunisolar calendar matches its vectors both ways`, `the Umm al-Qura calendar
 matches its vectors both ways and has no dates outside 1356-1500`, `the movable occasion
-dates match their vectors and the vocabulary` (`src/calendars/calendars.test.ts`).
+dates match their vectors and the vocabulary`, `the seven occasions from official lists start in
+their first year and leave doubtful years out` (`src/calendars/calendars.test.ts`).
 - **Templates.** `occasions` (after `looks`) lists 0-2 ids; the validator accepts only ids of
   the vocabulary. A template made for an occasion lists it; an existing template that fully
   fits an occasion gets it too instead of a new template.

@@ -392,16 +392,16 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   (major feasts first: Easter, Eid al-Fitr, Eid al-Adha, Chinese New Year, Diwali, …), then
   the vocabulary's order. Where an occasion falls on two dates in a year for two traditions,
   the site (Home and the calendar) uses only the first, the most international
-  (`FIRST_DATE_ONLY`: Western Easter, the United States' Thanksgiving, Vesak as the data's
-  rule lists it first); occasions that truly come twice in a Gregorian year (Ramadan, the
+  (`FIRST_DATE_ONLY`: Western Easter, the United States' Thanksgiving, and Vesak, whose
+  data has one date a year, the United Nations'); occasions that truly come twice in a Gregorian year (Ramadan, the
   Eids) keep both. A year without movable dates has only the fixed-date occasions. An
   occasion without a primary website, or with a theme that cannot be made, leaves the day in
   the default look.
 - **Movable dates, 1901-2100** come from one adapter (`movableDates`): the calendar tables
   of `packages/templates/occasions/calendars/` (template-semantics.md, Occasions, Movable
-  dates), decoded at build time; an occasion they lack keeps `occasions.json`'s `dates`
-  (2026-2030) and has no date outside them (Holi, Diwali, Sharad Navratri, Makar Sankranti,
-  Vesak, Loy Krathong and Earth Hour, until official lists are added).
+  dates), decoded at build time, for every movable occasion; a year without a date in them
+  (before an occasion's first year, or a year left out as not reliable) has no date, and
+  `occasions.json`'s `dates` are used only for an occasion the tables lack.
 - **Delivery, without a flash** (owner decision, 2026-11-01: a small head, one small sheet
   per theme). Each occasion's theme is its own stylesheet, `/styles/t/<hash>/<id>.css`, and
   a fixed-date occasion's also `/styles/t/<hash>/<MMDD>.css` (`themeSheet`; the folder is
