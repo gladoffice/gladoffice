@@ -47,6 +47,7 @@ import {
   fontsFor,
   canTurn,
   hasLanguage,
+  isStackedVertical,
   placeholders,
   scaledSize,
   textElements,
@@ -639,11 +640,24 @@ function measureInPage(ids) {
       .filter(Boolean)
     const padding = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
     const widest = Math.max(0, ...words.map((w) => ctx.measureText(w).width))
+    // Latin words the browser set on more than one line (one client rect per line)
+    const broken = []
+    const walker = document.createTreeWalker(inner, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode())
+      for (const match of n.data.matchAll(/[^\s\-‐]{2,}/g)) {
+        if (CJK.test(match[0])) continue
+        const range = document.createRange()
+        range.setStart(n, match.index)
+        range.setEnd(n, match.index + match[0].length)
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5)
+        if (rects.length > 1) broken.push(match[0])
+      }
     out[id] = {
       boxW: node.clientWidth - padding,
       boxH: node.clientHeight,
       contentH: inner.scrollHeight,
       widest: Math.round(widest * 10) / 10,
+      broken,
       nowrap: cs.whiteSpace === 'pre',
       lineW: cs.whiteSpace === 'pre' ? inner.scrollWidth : 0,
     }
@@ -842,6 +856,14 @@ export async function checkTemplate(
         const key = keyOf.get(id)
         const size = sizes[key] ?? byKey.get(key).el.fontSize
         let problem = overflowOf(m, null, size)
+        // a stacked vertical column sets a Latin word letter by letter (Stacked vertical boxes)
+        if (
+          !problem?.startsWith('word') &&
+          m.broken?.length &&
+          LATIN_LANGS.includes(lang) &&
+          isStackedVertical(byKey.get(key).el)
+        )
+          problem = `word ${JSON.stringify(m.broken[0])} broken across lines`
         // a turned box's lines spread across the column, centred, up to twice its width
         if (problem?.startsWith('text') && turns.has(key))
           problem =

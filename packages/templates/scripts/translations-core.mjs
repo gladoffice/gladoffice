@@ -50,13 +50,14 @@ export function textElements(template) {
 
 /**
  * A stacked vertical box (template-semantics.md, Stacked vertical boxes in Latin
- * languages): two lines or more, each a single character, one at least Chinese, Japanese
- * or Korean, in a box taller than wide.
+ * languages): two lines or more, each a single character or blank (a gap), one at least
+ * Chinese, Japanese or Korean, in a box taller than wide.
  */
 export function isStackedVertical(el) {
   const lines = String(el.text)
     .split('\n')
     .map((line) => line.trim())
+    .filter(Boolean)
   return (
     lines.length >= 2 &&
     el.height > el.width &&

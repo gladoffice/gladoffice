@@ -1032,9 +1032,12 @@ its letters`.
   the design in that one (shell.md, Home › Templates › Preview language).
 - **Stacked vertical boxes in Latin languages** (2026-11-01): CJK templates often set a
   vertical line as a narrow box with one character per line, a stacked vertical box (two
-  lines or more, each a single character, one at least Chinese, Japanese or Korean, in a
-  box taller than wide). A Latin translation written as short words, one to a line, may still
-  fit that column (`Old\nCities\nTour`) and keeps it. Where a word is wider than the
+  lines or more, each a single character or blank (a gap), one at least Chinese, Japanese
+  or Korean, in a box taller than wide). A Latin translation written as short words, one to a line, may still
+  fit that column (`Old\nCities\nTour`) and keeps it. The fit check counts a Latin word
+  the browser breaks across lines in such a box (`a\nm` for `am`, `Tit` and `.`), which
+  the word-width estimate can miss by a fraction of a pixel, as a word wider than the
+  column. Where a word is wider than the
   column, `check --fix-sizes` in en, fr or es turns the box instead of breaking the word:
   it adds the key to the translation's `turns` (a list of keys, written by the tool, never
   by a translator, like `sizes`), then shrinks the size as for any text if the turned
@@ -1055,7 +1058,8 @@ vertical box runs along the column, turned a quarter`, `a stacked vertical box s
 column unless its translation turns it`, `re-translating a turned text drops its turn,
 other turns stay`, and `shipped translations name existing texts, …` (a turned key is a
   stacked vertical box with a Latin translation); (`src/translation-fit.test.ts`)
-  `fix-sizes turns a stacked vertical box whose Latin word is wider than the column`.
+  `fix-sizes turns a stacked vertical box whose Latin word is wider than the column`,
+  `the fit check flags a Latin word broken across lines in a stacked vertical box`.
 - **Making translations** (`tools/translations.mjs`; AUTHORING.md, Translating):
   - `extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir>` writes one job file per
     template that is not in that language and has no translation yet (`--all` includes

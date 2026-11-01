@@ -179,6 +179,32 @@ describe('translation fit in real exports', () => {
     expect(JSON.parse(readFileSync(opts.path, 'utf8')).turns).toBeUndefined()
   }, 60_000)
 
+  it('the fit check flags a Latin word broken across lines in a stacked vertical box', async () => {
+    // the business card g2238's opening hours: "am" fits by the word estimate, yet the
+    // browser sets it letter by letter in the 16 px column
+    const template = fixture('card')
+    delete (template.pages[0] as { autoLayout?: unknown }).autoLayout
+    Object.assign(template.pages[0]!.elements[0]!, {
+      text: '営\n業\n \n十\n一\n時',
+      x: 254,
+      y: 30,
+      width: 16,
+      height: 160,
+      fontSize: 10.5,
+      lineHeight: 1.12,
+      align: 'center',
+      fontFamily: 'Source Serif 4',
+      layout: undefined,
+    })
+    const opts = store(template, '11\nam\n–\n7\npm')
+    const [before] = await check(opts)
+    expect(before.remaining).toEqual([
+      expect.objectContaining({ key: 'p1/title', problem: expect.stringContaining('broken') }),
+    ])
+    const [after] = await check({ ...opts, fixSizes: true })
+    expect(after.fixed).toContainEqual({ key: 'p1/title', turned: true })
+  }, 60_000)
+
   it('absolute-layout translations keep the original height limit', async () => {
     const template = fixture()
     delete (template.pages[0] as { autoLayout?: unknown }).autoLayout

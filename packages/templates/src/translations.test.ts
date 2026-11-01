@@ -185,6 +185,10 @@ describe('applying a translation', () => {
     expect(canTurn(v!, '日\n曜', 'en')).toBe(false)
     expect(canTurn(h!, 'Closed Sundays', 'en')).toBe(false)
     expect(isStackedVertical(text('w', '日\n曜', { width: 120, height: 60 }))).toBe(false)
+    // a blank line is a gap in the column; whole words are not a column of characters
+    const gap = text('g', '営\n業\n \n十\n一', { width: 16, height: 80 })
+    expect(isStackedVertical(gap)).toBe(true)
+    expect(isStackedVertical(text('o', 'Old\nCity', { width: 16, height: 80 }))).toBe(false)
   })
 
   it('a stacked vertical box stays a column unless its translation turns it', () => {
