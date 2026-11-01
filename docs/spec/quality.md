@@ -280,6 +280,23 @@ with an oversized XML part is refused before import`
 (`packages/pptx-artboard/tests/xml-part-limit.test.ts`); `an mxl with an oversized XML part
 is refused` (`packages/music-core/tests/mxl-part-limit.test.ts`).
 
+## Narrow screens
+
+Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
+
+| Width         | Requirement                                                                                                                                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 320 px and up | Required everywhere: every page and editor is usable, with no sideways scrolling of the page, no clipped or overlapping controls, and every action reachable. Labels may shorten (with a `title` or `aria-label` that reads them in full). This is WCAG 2.1 SC 1.4.10 (Reflow). |
+| 360–430 px    | The phone design target: layouts are designed and polished here (most phones). Screenshots and E2E phone runs use 390 px.                                                                                                                                                       |
+| 280–319 px    | Best effort: site pages (Home, the template library, the style site, the About, Privacy and Licences pages) have no sideways scrolling and stay readable and tappable (older folding phones' cover screens, split screen). Editors only have to open and not break.             |
+| below 280 px  | Not supported.                                                                                                                                                                                                                                                                  |
+
+- Layouts are fluid (no fixed minimum widths above the viewport); content that is wide by
+  nature (a sheet grid, a slide canvas, a code line) scrolls inside its own frame, never the
+  page.
+- Phone screenshots for UI work include 320 px; site-page work also checks 280 px.
+- `hscroll` findings of the language layout matrix are checked at 320 px as well.
+
 ## Language layout matrix
 
 A release check (Release process, step 1): every interface language on a desktop
