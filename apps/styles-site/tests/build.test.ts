@@ -335,3 +335,45 @@ describe.skipIf(!built)("the built home's static pages", () => {
     }
   })
 })
+
+describe.skipIf(!built)("today's style in the build", () => {
+  it('Home and the calendar carry the small today table inline, each theme is its own stylesheet, and only the calendar loads its dates', async () => {
+    const { gzipSync } = await import('node:zlib')
+    let head = ''
+    for (const lang of SITE_LANGS) {
+      const prefix = lang === 'en' ? '' : `${lang}/`
+      for (const file of [`${prefix}index.html`, `${prefix}calendar.html`]) {
+        const html = read(file)
+        const inHead = html.slice(0, html.indexOf('<body'))
+        const script = [...inHead.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+          .map((m) => m[1]!)
+          .find((text) => text.includes('pickToday'))
+        expect(script, file).toBeTruthy()
+        // the same table on every page, at most 4 KB compressed
+        head ||= script!
+        expect(script, file).toBe(head)
+        expect(html.includes('/styles/t/calendar-'), file).toBe(file.endsWith('calendar.html'))
+      }
+    }
+    expect(gzipSync(head).length).toBeLessThan(4096)
+    // one stylesheet per occasion, in one folder named by their content
+    const sheets = files.filter((f) => /^t\/[0-9a-f]{10}\/[a-z0-9-]+\.css$/.test(f))
+    // under its id, and a fixed date's under its MMDD too
+    expect(sheets.length).toBe(
+      data!.today.occasions.length + data!.today.occasions.filter((o) => o.date).length,
+    )
+    expect(head).toContain(`/styles/${sheets[0]!.slice(0, 13)}`)
+    for (const sheet of sheets.slice(0, 20)) {
+      const css = read(sheet)
+      expect(css, sheet).toContain('--s-surface:')
+      expect(css, sheet).toContain('--today-name-zh-TW:')
+      expect(gzipSync(css).length, sheet).toBeLessThan(2048)
+    }
+    // a style page carries none of it
+    const style = files.find(
+      (f) =>
+        /^[a-z0-9-]+\.html$/.test(f) && !['index.html', 'calendar.html', '404.html'].includes(f),
+    )
+    if (style) expect(read(style)).not.toContain('/styles/t/')
+  })
+})

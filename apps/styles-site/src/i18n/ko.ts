@@ -74,6 +74,24 @@ export default {
   useShort: '사용',
   useTemplateNamed: '{name} 템플릿 사용',
   templatePreview: '템플릿 미리 보기로 이동',
+  // Home's line on today's occasion (Home, Today's style)
+  todayIs: '오늘: {name}',
+  showingOccasion: '현재 표시 중인 템플릿: {name}',
+  todayMore: '더 보기',
+  previewShort: '미리 보기',
+  previewWebsiteTemplate: 'GladOffice에서 이 웹사이트 템플릿 미리 보기',
+  // the calendar of occasions (Today's style, The calendar)
+  calendarTitle: '기념일 달력',
+  calendarDescription:
+    '명절, 축제, 세계 기념일을 날짜별로 살펴보세요. 각 항목에는 GladOffice 웹사이트 템플릿이 있으며, 하나를 선택하면 사이트가 해당 스타일로 표시됩니다.',
+  calendarNoScript:
+    '달력을 사용하려면 JavaScript가 필요합니다. JavaScript가 비활성화되어 있으면 이 페이지는 기본 스타일을 유지합니다.',
+  calendarPreviousMonth: '이전 달',
+  calendarNextMonth: '다음 달',
+  calendarToday: '오늘',
+  calendarMonth: '월',
+  calendarYear: '연도',
+  calendarShow: '{name} 템플릿을 이 페이지에 표시',
   templateCardPreview: '{name}, {category}: 템플릿 미리 보기로 이동',
   openGladOffice: 'GladOffice 열기',
   navAbout: '소개',

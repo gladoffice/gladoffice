@@ -75,6 +75,23 @@ export default {
   useShort: 'Use',
   useTemplateNamed: 'Use the template {name}',
   templatePreview: 'Go to template preview',
+  // Home's line on today's occasion (Home, Today's style)
+  todayIs: 'Today is {name}',
+  showingOccasion: 'Currently showing the {name} template',
+  todayMore: 'More',
+  previewShort: 'Preview',
+  previewWebsiteTemplate: 'Preview this website template in GladOffice',
+  // the calendar of occasions (Today's style, The calendar)
+  calendarTitle: 'Calendar of occasions',
+  calendarDescription:
+    'Holidays, festivals and world days by date, each with a GladOffice website template: pick one to see the site in its style.',
+  calendarNoScript: 'The calendar needs JavaScript. Without it this page keeps the default style.',
+  calendarPreviousMonth: 'Previous month',
+  calendarNextMonth: 'Next month',
+  calendarToday: 'Today',
+  calendarMonth: 'Month',
+  calendarYear: 'Year',
+  calendarShow: 'Show the {name} template on this page',
   templateCardPreview: '{name}, {category}: go to the template preview',
   openGladOffice: 'Open GladOffice',
   // the main site's top bar links, for languages without the app's static pages (pt, it)

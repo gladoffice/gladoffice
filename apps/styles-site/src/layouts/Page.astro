@@ -8,7 +8,15 @@ import '../../../web/src/topbar.css'
 import '../../../web/src/dialog.css'
 import '../../../web/site/chrome.css'
 import Search from '../components/Search.svelte'
-import { CHROME, SITE_LANGS, absolute, fontSlug, pagePath, type SiteLang } from '../lib/data'
+import {
+  CHROME,
+  SITE_LANGS,
+  absolute,
+  fontSlug,
+  pagePath,
+  todayHeadScript,
+  type SiteLang,
+} from '../lib/data'
 import { hreflangOf, jsonLdHtml, ogLocale } from '../lib/seo'
 import { stringsFor } from '../lib/strings'
 import { site } from '../lib/urls'
@@ -33,6 +41,8 @@ interface Props {
   jsonLd?: object[]
   /** Home has its own search box: its bar has none, and "/ Styles" is current */
   home?: boolean
+  /** the page wears today's style (Today's style): Home and the calendar */
+  today?: boolean
 }
 const {
   lang,
@@ -48,6 +58,7 @@ const {
   image,
   jsonLd = [],
   home: isHome = false,
+  today = false,
 } = Astro.props
 const s = stringsFor(lang)
 const htmlLang = hreflangOf(lang)
@@ -69,6 +80,7 @@ const canonical = absolute(pathIn(lang))
   <head>
     <meta charset="utf-8" />
     <script is:inline set:html={CHROME.theme} />
+    {today && <script is:inline set:html={todayHeadScript()} />}
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>

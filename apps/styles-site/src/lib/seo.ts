@@ -2,7 +2,7 @@
 // What search engines and link previews read (docs/spec/styles-site.md, Search engines): the
 // sitemaps, the JSON-LD and the sharing data. Pure: the pages and scripts/sitemaps.ts use it.
 import { SITE_LANGS, type SiteLang } from './types'
-import { listPath, pageCount, pagePath } from './urls'
+import { calendarPath, listPath, pageCount, pagePath } from './urls'
 
 /** the `hreflang` of a page language (the pages' and the sitemaps' alike) */
 export const hreflangOf = (lang: SiteLang) =>
@@ -106,7 +106,7 @@ const xml = (text: string) =>
 
 /**
  * The sitemap of one language (`sitemap-styles-<lang>.xml`): its home, its list pages and
- * every style page, each with its alternates in every language and `x-default` (English).
+ * the calendar and every style page, each with its alternates in every language and `x-default` (English).
  * `site` is the main site's origin with a trailing slash; `listPages`, Home's pages.
  */
 export function styleSitemap(
@@ -129,6 +129,7 @@ export function styleSitemap(
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[
   ...pages.map((n) => entry((l) => listPath(l, n))),
+  entry((l) => calendarPath(l)),
   ...styleIds.map((id) => entry((l) => pagePath(l, id))),
 ].join('')}</urlset>
 `

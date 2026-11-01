@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest'
 import { contrast } from '../../../packages/stylepick/src/core/color'
 import { promptData } from '../../../packages/stylepick/tools/prompts/data'
-import { readable } from '../src/lib/build-data'
+import { readable } from '../src/lib/readable'
 import { readStyles } from '../src/lib/paths.mjs'
 
 it('style text colours meet contrast in both schemes', () => {

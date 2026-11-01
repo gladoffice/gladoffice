@@ -74,6 +74,24 @@ export default {
   useShort: '使う',
   useTemplateNamed: 'テンプレート{name}を使う',
   templatePreview: 'テンプレートのプレビューへ移動',
+  // Home's line on today's occasion (Home, Today's style)
+  todayIs: '今日は{name}',
+  showingOccasion: '表示中のテンプレート：{name}',
+  todayMore: 'もっと見る',
+  previewShort: 'プレビュー',
+  previewWebsiteTemplate: 'このWebサイトテンプレートをGladOfficeでプレビューする',
+  // the calendar of occasions (Today's style, The calendar)
+  calendarTitle: '記念日カレンダー',
+  calendarDescription:
+    '祝日、祭り、国際デーを日付順に紹介。それぞれにGladOfficeのWebサイトテンプレートがあり、選ぶとそのスタイルでこのサイトを表示できます。',
+  calendarNoScript:
+    'カレンダーにはJavaScriptが必要です。JavaScriptが無効の場合、このページは初期設定のスタイルで表示されます。',
+  calendarPreviousMonth: '前の月',
+  calendarNextMonth: '次の月',
+  calendarToday: '今日',
+  calendarMonth: '月',
+  calendarYear: '年',
+  calendarShow: 'このページに「{name}」のテンプレートを表示',
   templateCardPreview: '{name}、{category}：テンプレートのプレビューへ移動',
   openGladOffice: 'GladOfficeを開く',
   navAbout: '概要',

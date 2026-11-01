@@ -4,11 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { SITEMAP_BYTES, SITEMAP_URLS, jsonLdHtml, styleJsonLd, styleSitemap } from '../src/lib/seo'
 
 describe('search engines', () => {
-  it('a language sitemap lists its home, list pages and styles with every alternate', () => {
+  it('a language sitemap lists its home, list pages, calendar and styles with every alternate', () => {
     const ids = Array.from({ length: 1200 }, (_, i) => `style-${i}`)
     const xml = styleSitemap('zh', 'https://gladoffice.com/', ids)
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-    expect(locs.length).toBe(25 + 1200)
+    expect(locs.length).toBe(25 + 1 + 1200)
+    expect(locs).toContain('https://gladoffice.com/styles/zh/calendar')
     expect(locs[0]).toBe('https://gladoffice.com/styles/zh/')
     expect(locs[1]).toBe('https://gladoffice.com/styles/zh/page/2')
     expect(locs).toContain('https://gladoffice.com/styles/zh/style-7')

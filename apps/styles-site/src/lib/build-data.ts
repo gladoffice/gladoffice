@@ -6,7 +6,6 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ensureContrast } from '../../../../packages/stylepick/src/core/color'
 import { browse } from '../../../../packages/stylepick/src/picker/browse'
 import { packBrowse } from '../../../../packages/stylepick/src/picker/pack'
 import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
@@ -14,10 +13,17 @@ import { stylePrompt, type StylePromptData } from '../../../../packages/stylepic
 import { browseData } from '../../../../packages/stylepick/tools/picker/data'
 import { promptData } from '../../../../packages/stylepick/tools/prompts/data'
 import { TEMPLATE_CATEGORIES } from '../../../../packages/templates/src/categories'
+import {
+  occasionDates,
+  type OccasionData,
+} from '../../../../packages/templates/src/calendars/occasion-dates'
 import { toTraditional } from '../../../../tools/zh-tw.mjs'
-import { STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from './paths.mjs'
+import { SITE_ROOT, STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from './paths.mjs'
 import { previewLangs } from './preview.mjs'
 import { pickHeroes } from './select.mjs'
+import { readable } from './readable'
+import { movableDates } from './today.mjs'
+import { todayTheme, type TemplateJson, type ThemeOverride, type TodayTheme } from './today-theme'
 import {
   PICKER_KEYS,
   PROMPT_LANGS,
@@ -50,17 +56,6 @@ interface Named {
 }
 const nameIn = (n: Named | undefined, lang: SiteLang) =>
   n ? (inLang(n.name, lang) ?? n.name.en ?? n.id) : ''
-
-/** Text on the ground and on surfaces passes 4.5:1, accents 3:1 (styles-site.md, Theme). */
-export function readable(set: Record<string, string>): Record<string, string> {
-  const out = { ...set }
-  for (const role of ['text', 'muted']) {
-    out[role] = ensureContrast(out[role]!, out.ground!, 4.5)
-    out[role] = ensureContrast(out[role]!, out.surface!, 4.5)
-  }
-  for (const role of ['primary', 'accent']) out[role] = ensureContrast(out[role]!, out.ground!, 3)
-  return out
-}
 
 const face = (s: string) => {
   const match = /^(.*)\s(\d{3})$/.exec(s)
@@ -373,6 +368,15 @@ export async function buildSiteData(): Promise<SiteData> {
       if (!set) weights.set(f.family, (set = new Set()))
       set.add(f.weight)
     }
+  // today's themes, and their faces from the font site (Today's style)
+  const today = buildTodayData((family) => !!hosted[family])
+  for (const theme of today.themes)
+    for (const f of [theme.display, theme.body, { ...theme.body, weight: 700 }]) {
+      if (!hosted[f.family]) continue
+      let set = weights.get(f.family)
+      if (!set) weights.set(f.family, (set = new Set()))
+      set.add(f.weight)
+    }
   const fonts: SiteData['fonts'] = {}
   for (const [family, set] of weights) {
     const info = hosted[family]!
@@ -393,7 +397,110 @@ export async function buildSiteData(): Promise<SiteData> {
     templates,
     categoryLabels,
     fonts,
+    today,
   }
+}
+
+// --- today's style -------------------------------------------------------------------------
+
+interface OccasionRow {
+  id: string
+  date?: string
+  dates?: Record<string, string[]>
+  en: string
+  zh: string
+}
+
+/** a design for a template whose first style the prompt data does not know */
+const NEUTRAL_DESIGN: Design = {
+  light: {},
+  dark: {},
+  lead: 'light',
+  display: { family: 'Inter', weight: 700 },
+  body: { family: 'Inter', weight: 400 },
+  radius: 8,
+  outlined: false,
+  shadow: false,
+  line: { px: 1 },
+}
+
+/**
+ * Every occasion's theme from its primary website (styles-site.md, Today's style): the
+ * occasions with their names in each site language, template and theme (deduplicated), and
+ * the movable dates (`movableDates`, the adapter a per-year dataset replaces).
+ */
+function buildTodayData(hosted: (family: string) => boolean): SiteData['today'] {
+  const dir = join(TEMPLATES, 'occasions')
+  const rows = readJson<OccasionRow[]>(join(dir, 'occasions.json'))
+  const primaries = readJson<Record<string, string>>(join(dir, 'primaries.json'))
+  const overrides =
+    readIf<Record<string, ThemeOverride>>(join(SITE_ROOT, 'today-overrides.json')) ?? {}
+  const names = new Map<string, Record<string, string[]>>()
+  for (const lang of SITE_LANGS)
+    if (!['en', 'zh', 'zh-TW'].includes(lang))
+      names.set(lang, readIf(join(dir, 'i18n', `${lang}.json`)) ?? {})
+  const themes: TodayTheme[] = []
+  const themeKeys = new Map<string, number>()
+  const occasions: SiteData['today']['occasions'] = []
+  for (const row of rows) {
+    const fix = overrides[row.id] ?? {}
+    const id = fix.template ?? primaries[row.id]
+    const file = id && join(TEMPLATES, 'templates', `${id}.json`)
+    if (!file || !existsSync(file)) continue
+    const template = readJson<TemplateJson>(file)
+    let design = NEUTRAL_DESIGN
+    try {
+      if (template.styles?.[0]) design = designOf(template.styles[0])
+    } catch {
+      // not in the prompt data: the neutral design fills in
+    }
+    let theme: TodayTheme
+    try {
+      theme = todayTheme(template, design, hosted, fix)
+    } catch {
+      continue
+    }
+    const key = JSON.stringify(theme)
+    let index = themeKeys.get(key)
+    if (index === undefined) {
+      themeKeys.set(key, (index = themes.length))
+      themes.push(theme)
+    }
+    occasions.push({
+      id: row.id,
+      template: id,
+      theme: index,
+      ...(row.date ? { date: row.date } : {}),
+      names: perLang((lang) =>
+        lang === 'en'
+          ? row.en
+          : lang === 'zh'
+            ? row.zh
+            : lang === 'zh-TW'
+              ? toTraditional(row.zh)
+              : (names.get(lang)?.[row.id]?.[0] ?? row.en),
+      ),
+    })
+  }
+  return { themes, occasions, movable: movableDates(rows, datasetDates(dir)) }
+}
+
+/**
+ * The movable dates of 1901-2100 (`occasions/calendars/occasion-dates-1901-2100.json`), as
+ * `{ id: { year: ["MM-DD", …] } }`; the occasions it lacks keep occasions.json's dates.
+ */
+function datasetDates(dir: string): Record<string, Record<string, string[]>> {
+  const data = readJson<OccasionData>(join(dir, 'calendars', 'occasion-dates-1901-2100.json'))
+  const out: Record<string, Record<string, string[]>> = {}
+  for (const id of Object.keys(data.occasions)) {
+    const years: Record<string, string[]> = {}
+    for (let y = data.from; y <= data.to; y++) {
+      const list = occasionDates(data, id, y)
+      if (list.length) years[y] = list
+    }
+    out[id] = years
+  }
+  return out
 }
 
 function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string) {

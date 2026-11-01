@@ -106,6 +106,20 @@ export interface SiteData {
   styles: Style[]
   templates: Record<string, TemplateCard>
   categoryLabels: Record<SiteLang, Record<string, string>>
+  /** today's style: every occasion's theme from its primary website (Today's style) */
+  today: {
+    themes: import('./today-theme').TodayTheme[]
+    occasions: {
+      id: string
+      template: string
+      theme: number
+      /** a fixed date, `MM-DD` */
+      date?: string
+      names: Record<SiteLang, string>
+    }[]
+    /** `{ id: { year: ["MM-DD", …] } }` */
+    movable: Record<string, Record<string, string[]>>
+  }
   /** hosted families: slug, CSS stack, `@font-face` rules with `{FONTS}` for the font site */
   fonts: Record<string, { slug: string; stack: string; css: string }>
 }

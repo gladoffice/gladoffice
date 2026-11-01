@@ -62,7 +62,7 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
     `dist-styles-preview/` as sites of their own when they exist, failing either above 20,000
     (`a style site without its thumbnail and preview sites counts those folders as their own
 sites`). A deploy build of 2026-10-31, with both sites set, has 13,526 files in `dist`
-    (1,635 of the app, 11,891 of the style site, 384 of them prompt buckets), 10,652 in
+    (1,635 of the app, 11,891 of the style site, 384 of them prompt buckets); today's style adds 776 files to the style site (766 theme sheets, ten calendar files), well within the limit, 10,652 in
     `dist-styles-thumb` and 7,612 in `dist-styles-preview` (237 previews not rendered yet).
     Without the two sites the style site's thumbnails and previews add 18,263 files, which a
     check that counted them with the main site reported as `dist has 31,552 files`.
@@ -192,14 +192,17 @@ and sharing data of Search engines, below.
     style page wears its own style), hover and pressed fills the text colour mixed into the
     surface (12 % and 20 %), the current link and the hovered link the text colour, a
     bottom rule in the style's `primary`, and the menus that drop from it (site links,
-    language list, search results) on the style's `ground` with its `text`. Home keeps the
-    neutral GladOffice bar.
-- **Home** (`/styles/`, `/styles/zh/`…), in the neutral GladOffice look
-  (`packages/ui/src/tokens.css`), full width (no max-width; the side gutters only). There is
-  no hero (owner decision, 2026-10-31): the first page opens straight with the browser
+    language list, search results) on the style's `ground` with its `text`. Home and the calendar keep the
+    neutral GladOffice bar without JavaScript and wear today's style with it (Today's style).
+- **Home** (`/styles/`, `/styles/zh/`…), full width (no max-width; the side gutters only).
+  Read without JavaScript it wears the neutral GladOffice look (`packages/ui/src/tokens.css`);
+  with JavaScript it wears today's style (Today's style, below). There is
+  no hero (owner decision, 2026-10-31): the first page opens with the occasion line (Today's
+  style), then the browser
   (Browsing the styles, below), a sidebar column of filters on the left and the results on
   the right, its heading (`homeTitle`) for screen readers and search engines only; the
   further pages (`/styles/page/<n>`) keep a compact heading with "page n of m" above it.
+- **Calendar** (`/styles/calendar`, `/styles/zh/calendar`…; Today's style, The calendar).
 - **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
   matches the style's name and other names in the page's language and in English, folded
   for case and accents, and shows the matches as links. On a style page it sits in the top
@@ -346,6 +349,117 @@ A style whose temperament is loud (high energy, boldness or intensity) takes the
 arrangement of its variant (bigger type, pictures overlapping); a quiet one the calmer.
 Light depth (soft short shadows, tape) only where the style's shapes have shadows.
 
+### Today's style
+
+Owner decisions, 2026-11-01. Every day Home takes on the style of the day's occasion: the
+primary website template of the occasion (template-semantics.md, Occasions,
+`packages/templates/occasions/primaries.json`) lends the whole page its colours, fonts, line
+weights, corner radii, buttons, link styling and its own picture. There are no pages per
+occasion and no occasion descriptions; the calendar page (below) lists the occasions by date.
+
+- **The theme of a template** (`todayTheme`, `apps/styles-site/src/lib/today-theme.ts`), made
+  at build time from the template's own JSON, its first style's design (stylepick prompt
+  data, as a style page's) filling what the template does not say:
+  - _colours_: the template's light and dark sets, `doc.colorScheme` or the scheme the
+    engine reads from its colours (`schemeOf`, stylepick.md 5.10), the sets the live
+    preview shows, then made readable as a style page's (`readable`: text and muted 4.5:1 on
+    ground and surface, primary and accent 3:1 on the ground);
+  - _fonts_: the heading face is the family and weight most used (by characters) by its
+    title, heading, brand, stat and quote texts, the body face that of every other text; a
+    family the font site does not host falls back to the style's face, then to the system's;
+  - _line weight_: the median stroke of its lines and dividers, else of its outlined cards,
+    else the style's (1 to 4 px);
+  - _corner radii_: the median radius of its cards (`rect` 0 or its `radius`, `rounded-rect`
+    12 % of the shorter side, `pill` round) and of its buttons (the plate of a linked group
+    with a `cta` or `button` text), capped at 28 px; a pill button is round;
+  - _shape language_: the nearest of stylepick's nine (`packages/stylepick/data/shapes.json`,
+    `SHAPE_CSS`: sharp, soft, pill, ink, brutal, paper, sketchy, pixel, glass) by card radius,
+    button radius, border width and shadow (none, soft, hard offset); drawn strokes
+    (`strokeKind` hand-drawn, chalk, brush) make it sketchy, stitched or cut ones (stitch,
+    sashiko, woodcut, cotton-cord) paper, a pixel face pixel, translucent cards glass. The
+    shape language gives what the measures do not: shadows, borders and the link style.
+  - _link style_ per shape language: sharp and paper a thin underline, soft and pill none until
+    hover, ink a thick underline, brutal a bold underline and a highlight on hover, sketchy a
+    wavy underline, pixel a dotted one, glass a faint one that firms on hover.
+  - _picture_: the template's thumbnail (Renders), the banner beside the occasion line; none
+    when it is not rendered. No ornaments are redrawn.
+  - _hand fixes_: `apps/styles-site/today-overrides.json`, `{ "<occasion id>": { "template"?,
+"shape"?, "display"?, "body"? ("Family 700"), "radius"?, "control"?, "line"? } }`, applied
+    over the derived theme.
+- **Which occasion is today** (`todayOf`, `apps/styles-site/src/lib/today.mjs`), for the
+  visitor's local date (the browser's calendar day, not UTC): a movable occasion on that date
+  wins over the day's fixed-date occasion; of two movable ones the earlier in `MOVABLE_ORDER`
+  (major feasts first: Easter, Eid al-Fitr, Eid al-Adha, Chinese New Year, Diwali, …), then
+  the vocabulary's order. Where an occasion falls on two dates in a year for two traditions,
+  the site (Home and the calendar) uses only the first, the most international
+  (`FIRST_DATE_ONLY`: Western Easter, the United States' Thanksgiving, Vesak as the data's
+  rule lists it first); occasions that truly come twice in a Gregorian year (Ramadan, the
+  Eids) keep both. A year without movable dates has only the fixed-date occasions. An
+  occasion without a primary website, or with a theme that cannot be made, leaves the day in
+  the default look.
+- **Movable dates, 1901-2100** come from one adapter (`movableDates`): the calendar tables
+  of `packages/templates/occasions/calendars/` (template-semantics.md, Occasions, Movable
+  dates), decoded at build time; an occasion they lack keeps `occasions.json`'s `dates`
+  (2026-2030) and has no date outside them (Holi, Diwali, Sharad Navratri, Makar Sankranti,
+  Vesak, Loy Krathong and Earth Hour, until official lists are added).
+- **Delivery, without a flash** (owner decision, 2026-11-01: a small head, one small sheet
+  per theme). Each occasion's theme is its own stylesheet, `/styles/t/<hash>/<id>.css`, and
+  a fixed-date occasion's also `/styles/t/<hash>/<MMDD>.css` (`themeSheet`; the folder is
+  named by the sheets' content and `/styles/t/*` is cached as immutable): it imports the two
+  faces' `/styles/f/<font>.css` (`font-display: swap`, from the font site), sets the theme's
+  `--s-*` variables (light and dark sets, as a style page's `styleVars`), the shape
+  language's `--today-*` variables, and for the occasion line `--today-id`, `--today-template`,
+  `--today-thumb` and `--today-name-<lang>` in every site language. 766 sheets of about
+  1.6 KB (0.8 KB compressed). Home and the calendar inline one small script in `<head>`
+  (`todayHead`, the same on every page, about 4.3 KB, 1.7 KB compressed): the sheets' folder
+  and the movable occasions of the build's year and the next (`{ year: { MMDD: id } }`), and
+  the code that picks the day's sheet (`pickToday`: a movable occasion's id, else the date's
+  `MMDD`), sets `data-today` on `<html>` and writes the sheet's `<link>` into the head with
+  `document.write`, so it is parser-inserted and render-blocking: the first frame already
+  wears the theme. The line's inline script runs after the sheet (scripts wait for the
+  sheets before them), reads its variables, sets `data-today` to the occasion's id and fills
+  the line; when no sheet answered (an unknown `?occasion=`, a day without a theme) it takes
+  `data-today` away and the page keeps the default look. Without JavaScript none of it
+  happens: the default look, and no occasion line. The address `?occasion=<id>` shows that
+  occasion's sheet instead of today's (shareable; Home and the calendar both honour it, and
+  Home's browser keeps it when it rewrites the address); the calendar applies an occasion in
+  place by adding its sheet and, once it has loaded, removing the old one.
+  `?today=YYYY-MM-DD` picks another day as "today", for checking; it is harmless and left in.
+  The site is rebuilt with every deploy; a build left a year and more old shows only the
+  fixed-date occasions until the next.
+- **The occasion line.** On Home's first page and the calendar, above the content, a band on
+  the theme's surface: "Today is <occasion>" (`todayIs`), or for an occasion chosen by
+  address or in the calendar "Currently showing the <occasion> template" (`showingOccasion`);
+  on Home a **More** link (`todayMore`) to the calendar after it. Then two buttons: **Preview**
+  (`previewShort`, title `previewWebsiteTemplate` "Preview this website template in
+  GladOffice", to `/?lang=<lang>#/templates/<id>`) and **Use** (`useShort`, title
+  `useWebsiteTemplate`, to `/new?template=<id>&lang=<lang>`), opening in a new tab as the
+  template cards' links do, and the template's picture as a banner (beside the line from
+  768 px, under it on a phone). The band is in the page hidden and filled by a small inline
+  script right after it, before the first paint.
+- **The whole page wears it.** All site CSS already reads the `--s-*` variables (Each style
+  page wears its own style); under `[data-today]` the top bar wears the theme as a style
+  page's does, headings take the display face, the family tabs, search box, filter panel,
+  buttons, pager and cards take the shape language's radius, border and shadow, links its
+  link style. Style cards keep their own styles' colours.
+
+#### The calendar
+
+`/styles/calendar` in every site language, one static page (no page per month): without
+JavaScript a short note (`calendarNoScript`) in the default look. With JavaScript a Svelte
+island (`Calendar.svelte`) draws a month: weekday heads and month names from
+`Intl.DateTimeFormat` in the page language, the week starting on Sunday in English, Japanese,
+Korean, Portuguese and Traditional Chinese and on Monday elsewhere, previous and next month,
+a month and a year select (1901-2100) and **Today**. Each day lists every occasion on it that
+has a template: the fixed-date occasions every year and every date of the movable ones
+(`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving), each a button. Pressing one applies that occasion's
+theme to the page in place, as today's is applied, changes the line to "Currently showing
+the <occasion> template" with its Preview and Use, and puts `?occasion=<id>` in the address
+(the month shown is kept as `?month=YYYY-MM`). The movable dates for the whole range are
+fetched on the calendar only, from `/styles/t/calendar-<lang>-<hash>.json` (`calendarData`:
+per occasion one entry per year, `"MMDD"` or `"MMDD,MMDD"`, and the occasions with their
+names in the language and fixed dates; about 64 KB, 11 KB compressed), never on Home.
+
 ### Live preview
 
 At the top of every style page, a website made in the style plays live: one website
@@ -474,7 +588,8 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
 - **Head data.** Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
   canonical address), `og:locale`, `og:site_name` (GladOffice) and `og:image`, and a
   Twitter `summary_large_image` card; a style page's image is its still-life picture (from
-  the picture site), Home's the still life of the first style in Home's order that has one.
+  the picture site), Home's the still life of the first style in Home's order that has one; the calendar's
+  Home's.
 - **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
   the GladOffice styles set: `name` in the page language, `alternateName` the other names,
@@ -541,6 +656,21 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `the previews go to their own site when it is set, else under preview/`
 - `the preview site's policy lets only the main site frame it`
 
+Today's style (`apps/styles-site/tests/today.test.ts`, `today-theme.test.ts`):
+
+- `today is the visitor's local date, not UTC`
+- `a movable occasion wins over the fixed one, and the major movable one over another`
+- `only the first date counts for an occasion kept on two dates by two traditions`
+- `outside the movable data only the fixed-date occasion is shown`
+- `an occasion in the address wins over today, and ?today picks another day`
+- `the movable dates come from one adapter that takes a per-year dataset`
+- `the theme of a template takes its own colours, fonts, lines and radii`
+- `the theme maps to the nearest shape language`
+- `the theme's text colours meet contrast in both schemes`
+- `the overrides file corrects a derived theme`
+- `an occasion's stylesheet sets the style variables in both schemes and the line's data`
+- `the head script is small and writes the theme stylesheet before the body`
+
 Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
 port 4263 at `/styles/`):
 
@@ -573,5 +703,10 @@ port 4263 at `/styles/`):
 - `a style page's facts link to Home with their filter`
 - `a style page notes that its defaults and its templates can be changed`
 - `a style page shows its prompt, copies it, and links similar styles`
+- `Home wears today's style before the first paint, with the occasion line and its links`
+- `without JavaScript Home and the calendar keep the default look and no occasion line`
+- `the calendar lists the occasions of a month and applies one in place, in the address`
 
-Build, also: `every preview language is copied with the preview bar`.
+Build, also: `every preview language is copied with the preview bar`, `Home and the calendar
+carry the small today table inline, each theme is its own stylesheet, and only the calendar
+loads its dates` (the head script under 4 KB compressed, every sheet under 2 KB compressed).

@@ -329,8 +329,10 @@ body:not(.home) > .shell-bar {
   }
 }
 
-/* a style page's top bar wears the style (Top bar, The bar wears the style) */
-.style-page .shell-bar {
+/* a style page's top bar wears the style (Top bar, The bar wears the style), and Home's and
+   the calendar's wear today's (Today's style) */
+.style-page .shell-bar,
+:root[data-today] .shell-bar {
   --chrome-bg: var(--s-surface);
   --text: var(--s-text);
   --text-secondary: var(--s-muted);
@@ -341,10 +343,12 @@ body:not(.home) > .shell-bar {
   --surface: var(--s-ground);
   border-bottom: 2px solid var(--s-primary);
 }
-.style-page .shell-bar :is(.icon-button, .shell-section):active {
+.style-page .shell-bar :is(.icon-button, .shell-section):active,
+:root[data-today] .shell-bar :is(.icon-button, .shell-section):active {
   background: color-mix(in srgb, var(--s-text) 20%, var(--s-surface));
 }
-.style-page .shell-bar .site-nav a[aria-current='page'] {
+.style-page .shell-bar .site-nav a[aria-current='page'],
+:root[data-today] .shell-bar .site-nav a[aria-current='page'] {
   color: var(--s-text);
 }
 
@@ -2132,4 +2136,306 @@ body:not(.home) > .shell-bar {
 .prompt-text:focus-visible {
   outline: 3px solid var(--a2);
   outline-offset: 2px;
+}
+
+/* --- today's style (Today's style): the occasion's theme stylesheet sets the --s-* and
+   --today-* variables (its shape language's borders, shadows and link style); these are the
+   defaults it overrides, of no specificity --------------------------------------------- */
+:where(:root[data-today]) {
+  --today-line: var(--s-line-w, 1px);
+  --today-border: var(--today-line) solid var(--t);
+  --today-shadow: none;
+  --today-control: var(--s-control, 999px);
+  --today-radius: var(--s-radius, 14px);
+  --today-link: underline;
+  --today-link-thickness: 1px;
+  --today-link-style: solid;
+  --today-link-color: currentColor;
+  --today-hover-bg: transparent;
+  --today-hover-fg: currentColor;
+  --today-tab-hover-shadow: none;
+  --today-band-bg: var(--p);
+  --today-blur: none;
+}
+
+/* the page in the theme: faces, controls and cards */
+:root[data-today] :is(.family h2, .calendar-title, .home-title) {
+  font-family: var(--fd);
+  font-weight: var(--wd);
+}
+:root[data-today]
+  :is(.family-tab, .browse-search input, .browse-toggle, .browse-clear, .pager a, .pager-step) {
+  border: var(--today-border);
+  border-radius: var(--today-sketch-radius, var(--today-control));
+}
+:root[data-today] :is(.browse-field select, .calendar select) {
+  border-radius: min(var(--today-control), 12px);
+}
+:root[data-today] .style-card {
+  border-radius: var(--today-radius);
+  box-shadow: var(--today-shadow);
+}
+:root[data-today] .style-card img {
+  border-radius: max(0px, calc(var(--today-radius) - 5px));
+}
+:root[data-today] .family-tab:hover {
+  box-shadow: var(--today-tab-hover-shadow);
+}
+:root[data-today] :is(.today, .calendar-day) {
+  border-radius: var(--today-sketch-radius, var(--today-radius));
+}
+:root[data-today] .today-button {
+  border-radius: var(--today-sketch-radius, var(--today-control));
+}
+/* links in the shape language's manner */
+:root[data-today] :is(.today-more, .foot a, .calendar-noscript a) {
+  text-decoration-line: var(--today-link);
+  text-decoration-thickness: var(--today-link-thickness);
+  text-decoration-style: var(--today-link-style);
+  text-underline-offset: 0.22em;
+}
+:root[data-today] :is(.today-more, .foot a):hover {
+  text-decoration-line: underline;
+}
+:root[data-today] :is(.today-more, .foot a) {
+  text-decoration-color: var(--today-link-color);
+}
+:root[data-today] :is(.today-more, .foot a):hover {
+  background: var(--today-hover-bg);
+  color: var(--today-hover-fg);
+  text-decoration-color: currentColor;
+}
+
+/* the occasion line */
+.today {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  margin: 18px 0 6px;
+  padding: clamp(16px, 2.4vw, 28px);
+  background: var(--p);
+  color: var(--t);
+  border: var(--today-border, 1px solid var(--hair));
+  border-inline-start: max(4px, calc(var(--today-line, 1px) * 3)) solid var(--a);
+  border-radius: var(--today-radius, 14px);
+  box-shadow: var(--today-shadow, none);
+}
+.today[hidden] {
+  display: none;
+}
+:root[data-today] .today {
+  background: var(--today-band-bg);
+  backdrop-filter: var(--today-blur);
+}
+.today-line {
+  margin: 0;
+  font-family: var(--fd);
+  font-weight: var(--wd);
+  font-size: clamp(24px, 3.4vw, 44px);
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.today-more {
+  margin-inline-start: 0.4em;
+  font-family: var(--fb);
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--t);
+}
+.today-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+.today-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: max(1.5px, var(--today-line, 1px)) solid var(--t);
+  border-radius: var(--today-control, 999px);
+  color: var(--t);
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.today-button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--today-shadow, none);
+}
+.today-use {
+  background: var(--t);
+  color: var(--g);
+}
+.today-pic {
+  width: clamp(220px, 26vw, 360px);
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  border: var(--today-border, 1px solid var(--hair));
+  border-radius: max(0px, calc(var(--today-radius, 14px) - 4px));
+  background: var(--g);
+}
+@media (max-width: 767px) {
+  .today {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .today-pic {
+    order: -1;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+  }
+}
+
+/* --- the calendar (Today's style, The calendar) ------------------------------------------ */
+.calendar-page main {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 40px;
+}
+.calendar-top {
+  padding: clamp(20px, 3vw, 36px) 0 8px;
+}
+.calendar-title {
+  font-size: clamp(32px, 5vw, 64px);
+}
+.calendar-noscript {
+  max-width: 60ch;
+  color: var(--m);
+}
+.calendar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+}
+.calendar-heading {
+  font-size: clamp(24px, 3vw, 36px);
+}
+.calendar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.calendar-nav select,
+.calendar-step,
+.calendar-today {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--t);
+  border-radius: var(--today-control, 999px);
+  background: var(--g);
+  color: var(--t);
+  font: inherit;
+}
+.calendar-step {
+  min-width: 40px;
+  font-size: 22px;
+  line-height: 1;
+}
+.calendar-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.calendar-today {
+  font-weight: 650;
+}
+.calendar-weekdays,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calendar-weekdays li {
+  padding: 4px 8px;
+  color: var(--m);
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.calendar-day {
+  min-height: 110px;
+  padding: 8px;
+  background: var(--p);
+  border: 1px solid var(--hair);
+  border-radius: min(var(--today-radius, 12px), 12px);
+}
+.calendar-day:first-child {
+  grid-column-start: calc(var(--lead) + 1);
+}
+.calendar-day.empty {
+  background: transparent;
+}
+.calendar-day.is-today {
+  outline: 3px solid var(--a);
+  outline-offset: -1px;
+}
+.calendar-date {
+  font-weight: 750;
+  font-size: 15px;
+}
+.calendar-items {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.calendar-occasion {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--l);
+  border-radius: min(var(--today-control, 8px), 8px);
+  background: var(--g);
+  color: var(--t);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.calendar-occasion:hover {
+  border-color: var(--t);
+}
+.calendar-occasion[aria-pressed='true'] {
+  background: var(--t);
+  color: var(--g);
+  border-color: var(--t);
+}
+/* a phone: the days with occasions as a list */
+@media (max-width: 640px) {
+  .calendar-weekdays {
+    display: none;
+  }
+  .calendar-days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calendar-day:first-child {
+    grid-column-start: auto;
+  }
+  .calendar-day {
+    display: grid;
+    grid-template-columns: 2.4em minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+  }
+  .calendar-day.empty {
+    display: none;
+  }
+  .calendar-items {
+    margin: 0;
+  }
 }

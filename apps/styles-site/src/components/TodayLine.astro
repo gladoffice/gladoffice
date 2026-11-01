@@ -1,0 +1,55 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The occasion line (docs/spec/styles-site.md, Today's style): "Today is <occasion>" or the
+// occasion chosen, its Preview and Use and the template's picture. Hidden in the page and
+// filled by the today script; without JavaScript it stays hidden.
+import { TODAY_BAND } from '../lib/today.mjs'
+import { stringsFor } from '../lib/strings'
+import { calendarPath } from '../lib/urls'
+import { THUMBS_BASE, previewLink, useLink } from '../lib/data'
+import type { SiteLang } from '../lib/types'
+
+interface Props {
+  lang: SiteLang
+  /** Home links the calendar after the line */
+  more?: boolean
+}
+const { lang, more = false } = Astro.props
+const s = stringsFor(lang)
+---
+
+<section
+  class="today"
+  hidden
+  data-lang={lang}
+  data-today-is={s.todayIs}
+  data-showing={s.showingOccasion}
+  data-preview={previewLink('ID', lang)}
+  data-use={useLink('ID', lang)}
+  data-thumbs={THUMBS_BASE}
+>
+  <div class="today-text">
+    <p class="today-line">
+      <span class="today-name"></span>
+      {more && <a class="today-more" href={calendarPath(lang)}>{s.todayMore}</a>}
+    </p>
+    <p class="today-actions">
+      <a
+        class="today-button today-preview"
+        title={s.previewWebsiteTemplate}
+        target="_blank"
+        rel="noopener noreferrer"
+        >{s.previewShort}<span class="sr"> ({s.newTab})</span></a
+      >
+      <a
+        class="today-button today-use"
+        title={s.useWebsiteTemplate}
+        target="_blank"
+        rel="noopener noreferrer"
+        >{s.useShort}<span class="sr"> ({s.newTab})</span></a
+      >
+    </p>
+  </div>
+  <img class="today-pic" alt="" hidden decoding="async" width="360" height="225" />
+</section>
+<script is:inline set:html={TODAY_BAND} />

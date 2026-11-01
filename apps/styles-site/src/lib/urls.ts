@@ -18,6 +18,9 @@ export const langRoot = (lang: string) => site(lang === 'en' ? '' : `${lang}/`)
 export const pagePath = (lang: string, style?: string) =>
   style ? `${langRoot(lang)}${style}` : langRoot(lang)
 
+/** the calendar of occasions (Today's style, The calendar) */
+export const calendarPath = (lang: string) => `${langRoot(lang)}calendar`
+
 /** Home's page `n` (1: Home itself) */
 export const listPath = (lang: string, n: number) =>
   n <= 1 ? langRoot(lang) : `${langRoot(lang)}page/${n}`
