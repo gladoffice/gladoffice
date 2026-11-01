@@ -117,13 +117,13 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
   ```
 
-- `e2e/web/flow-export*` and `e2e/web/gallery-benthica*` need the artboard render
+- `e2e/web/flow-export*` needs the artboard render
   harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
 
   ```bash
   (cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1 &)
   GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
-    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts e2e/web/gallery-benthica.spec.ts
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts
   ```
 
 - Keep runs short: `--max-failures`, one project first, then the other engines.
