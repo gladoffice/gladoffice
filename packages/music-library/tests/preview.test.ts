@@ -1,54 +1,275 @@
 // SPDX-License-Identifier: Apache-2.0
-// The preview's renders (docs/spec/music-library.md, Library view › Preview).
+// The preview's render and player (docs/spec/music-library.md, Library view › Preview).
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { parseMusicFile } from '@gladoffice/music-core'
+import { describe, expect, it, vi } from 'vitest'
+import { parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import { dataFilesFor, registerData } from '@gladoffice/music-core/data'
+import { MusicRenderer } from '@gladoffice/music-core/engine'
 import type { LibraryCatalog } from '../src/catalog'
-import { HEAD_SECONDS, headOf, renderParts, type RenderPart } from '../src/preview-render'
+import {
+  AHEAD_SECONDS,
+  FIRST_CHUNK_SECONDS,
+  LONGEST_CHUNK_SECONDS,
+  previewService,
+  type PreviewReply,
+  type PreviewRequest,
+} from '../src/preview-render'
+import { PREVIEW_SAMPLE_RATE, PreviewPlayer, type Connect } from '../src/preview.svelte'
 
 const root = join(import.meta.dirname, '..', 'library')
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
 const models = join(import.meta.dirname, '..', '..', 'music-core', 'models')
 /** the data files a piece's presets need, as the preview Worker loads them */
-const withData = <T extends Parameters<typeof dataFilesFor>[0]>(doc: T): T => {
+const loadData = async (doc: MusicDoc) => {
   for (const file of dataFilesFor(doc)) registerData(file, readFileSync(join(models, file)))
-  return doc
 }
+const piece = (id: string) => parseMusicFile(readFileSync(join(root, 'pieces', `${id}.gladmusic`)))
+// the shortest piece of several chunks, to render whole in a test
+const shortPiece = catalog.pieces
+  .filter((p) => !p.collection && p.seconds >= 15)
+  .sort((a, b) => a.seconds - b.seconds)[0]!
 
-describe('preview', () => {
-  it("the preview's head render equals the start of the full render", () => {
-    // a piece of several sections
-    const piece = catalog.pieces.find((p) => !p.collection && p.seconds > 40 && p.seconds < 70)!
-    const doc = withData(
-      parseMusicFile(readFileSync(join(root, 'pieces', `${piece.id}.gladmusic`))),
-    )
-    const head = headOf(doc)!
-    expect(head.seconds).toBeGreaterThanOrEqual(HEAD_SECONDS)
-    expect(head.doc.form.length).toBeLessThan(doc.form.length)
-    const parts: RenderPart[] = []
-    renderParts(doc, (part) => parts.push(part))
-    expect(parts.map((p) => p.part)).toEqual(['head', 'full'])
-    const [first, whole] = parts as [RenderPart, RenderPart]
-    expect(first.valid).toBe(head.seconds)
-    const n = Math.floor(first.valid * first.sampleRate)
-    let worst = 0
-    for (let i = 0; i < n; i++)
-      worst = Math.max(
-        worst,
-        Math.abs(first.left[i]! - whole.left[i]!),
-        Math.abs(first.right[i]! - whole.right[i]!),
-      )
-    expect(worst).toBeLessThan(1e-6)
-    expect(whole.left.length / whole.sampleRate).toBeGreaterThan(piece.seconds)
+const SAMPLE_RATE = new MusicRenderer().sampleRate
+type Chunk = Extract<PreviewReply, { kind: 'chunk' }>
+/** a clock on which a minute passes between readings: the render never rests */
+const racing = () => {
+  let ms = 0
+  return () => (ms += 60_000)
+}
+const seconds = (replies: PreviewReply[], id: number) =>
+  replies.reduce((n, r) => (r.id === id && r.kind === 'chunk' ? n + r.left.length : n), 0) /
+  SAMPLE_RATE
+
+describe('preview render', () => {
+  it("the preview's chunks join into the full render sample for sample", async () => {
+    const doc = piece(shortPiece.id)
+    const replies: PreviewReply[] = []
+    await previewService(
+      loadData,
+      (reply) => replies.push(reply),
+      racing(),
+    )({
+      type: 'play',
+      id: 1,
+      key: 'a',
+      doc,
+    })
+    expect(replies[0]).toMatchObject({ kind: 'begin', sampleRate: SAMPLE_RATE })
+    expect(replies.at(-1)).toEqual({ id: 1, kind: 'done' })
+    const whole = new MusicRenderer().update(doc)
+    const chunks = replies.filter((r): r is Chunk => r.kind === 'chunk')
+    let at = 0
+    for (const chunk of chunks) {
+      expect(chunk.from).toBe(at)
+      for (let i = 0; i < chunk.left.length; i++) {
+        if (chunk.left[i] !== whole.left[at + i] || chunk.right[i] !== whole.right[at + i])
+          throw new Error(`sample ${at + i} differs`)
+      }
+      at += chunk.left.length
+    }
+    expect(at).toBe(whole.left.length)
   })
 
-  it('a piece shorter than the head renders once', () => {
-    const doc = withData(
-      parseMusicFile(readFileSync(join(root, 'pieces', `${catalog.pieces[0]!.id}.gladmusic`))),
+  it("the preview's first chunk is one second and the next ones double up to eight", async () => {
+    const doc = piece(shortPiece.id)
+    const sizes: number[] = []
+    await previewService(
+      loadData,
+      (reply) => {
+        if (reply.kind === 'chunk') sizes.push(reply.left.length / SAMPLE_RATE)
+      },
+      racing(),
+    )({ type: 'play', id: 1, key: 'a', doc })
+    expect(FIRST_CHUNK_SECONDS).toBe(1)
+    expect(LONGEST_CHUNK_SECONDS).toBe(8)
+    expect(sizes.slice(0, 5)).toEqual([1, 2, 4, 8, 8])
+    // the audio context runs at the render's rate, so the chunks join on its samples
+    expect(PREVIEW_SAMPLE_RATE).toBe(SAMPLE_RATE)
+  })
+
+  it('switching pieces reuses the preview worker and drops the old render', async () => {
+    const first = piece(shortPiece.id)
+    const second = piece(catalog.pieces[0]!.id)
+    const replies: PreviewReply[] = []
+    // no time passes: the render rests once it is far enough ahead of the sound
+    const handle = previewService(
+      loadData,
+      (reply) => replies.push(reply),
+      () => 1000,
     )
-    const short = { ...doc, form: doc.form.slice(0, 1) }
-    expect(headOf(short)).toBeNull()
+    const playing = handle({ type: 'play', id: 1, key: 'a', doc: first })
+    await vi.waitFor(() => expect(seconds(replies, 1)).toBe(1 + 2 + 4 + 8))
+    expect(AHEAD_SECONDS).toBe(12)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(seconds(replies, 1)).toBe(15)
+    // the switch is taken up at once, and the first piece sends nothing more
+    const dropped = replies.length
+    const switched = handle({ type: 'play', id: 2, key: 'b', doc: second })
+    await vi.waitFor(() => expect(seconds(replies, 2)).toBeGreaterThan(0), { timeout: 5000 })
+    await Promise.all([playing, switched, handle({ type: 'stop', id: 3 })])
+    expect(replies.slice(dropped).every((r) => r.id === 2)).toBe(true)
+    expect(replies.some((r) => r.kind === 'done')).toBe(false)
+
+    // the player opens one channel (Worker) for both pieces
+    const post = vi.fn<(request: PreviewRequest) => void>()
+    const connect = vi.fn<Connect>(() => ({ post, dispose: vi.fn() }))
+    const player = new PreviewPlayer(connect)
+    player.toggle('a', async () => JSON.stringify(first))
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1))
+    player.toggle('b', async () => JSON.stringify(second))
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(3))
+    expect(connect).toHaveBeenCalledTimes(1)
+    expect(post.mock.calls.map(([request]) => request.type)).toEqual(['play', 'stop', 'play'])
+    player.dispose()
+  })
+
+  it('a prepared piece plays from the render begun while pointing at it', async () => {
+    const doc = piece(shortPiece.id)
+    const replies: PreviewReply[] = []
+    const handle = previewService(loadData, (reply) => replies.push(reply), racing())
+    const progressive = vi.spyOn(MusicRenderer.prototype, 'progressive')
+    await handle({ type: 'prepare', key: 'a', doc })
+    expect(progressive).toHaveBeenCalledTimes(1)
+    // nothing is sent until it plays
+    expect(replies).toEqual([])
+    await handle({ type: 'play', id: 1, key: 'a', doc })
+    expect(progressive).toHaveBeenCalledTimes(1)
+    const whole = new MusicRenderer().update(doc)
+    const chunks = replies.filter((r): r is Chunk => r.kind === 'chunk')
+    expect(chunks[0]!.left.length).toBe(FIRST_CHUNK_SECONDS * SAMPLE_RATE)
+    expect(chunks.reduce((n, c) => n + c.left.length, 0)).toBe(whole.left.length)
+    expect(chunks[1]!.left[0]).toBe(whole.left[chunks[1]!.from])
+    // a second play renders afresh
+    await handle({ type: 'play', id: 2, key: 'a', doc })
+    expect(progressive).toHaveBeenCalledTimes(2)
+    progressive.mockRestore()
+  })
+})
+
+/** An audio context whose clock the test sets, recording when each source starts. */
+class FakeContext {
+  currentTime = 0
+  sampleRate = SAMPLE_RATE
+  destination = {}
+  starts: { at: number; seconds: number; source: FakeSource }[] = []
+  resume = async () => {}
+  close = async () => {}
+  createBuffer(_channels: number, length: number, sampleRate: number) {
+    return { duration: length / sampleRate, copyToChannel() {} }
+  }
+  createBufferSource() {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const context = this
+    const source: FakeSource = {
+      buffer: null,
+      onended: null,
+      connect() {},
+      disconnect() {},
+      stop() {},
+      start(at: number) {
+        context.starts.push({ at, seconds: source.buffer!.duration, source })
+      },
+    }
+    return source
+  }
+}
+interface FakeSource {
+  buffer: { duration: number } | null
+  onended: (() => void) | null
+  connect(): void
+  disconnect(): void
+  stop(): void
+  start(at: number): void
+}
+
+/** A player on a fake context and a channel the test answers. */
+function harness() {
+  const context = new FakeContext()
+  vi.stubGlobal('AudioContext', function () {
+    return context
+  })
+  const posts: PreviewRequest[] = []
+  let receive: (reply: PreviewReply) => void = () => {}
+  const player = new PreviewPlayer((r) => {
+    receive = r
+    return { post: (request) => posts.push(request), dispose() {} }
+  })
+  const playId = () => (posts.filter((p) => p.type === 'play').at(-1) as { id: number }).id
+  const chunk = (from: number, seconds: number) =>
+    receive({
+      id: playId(),
+      kind: 'chunk',
+      from: from * SAMPLE_RATE,
+      left: new Float32Array(seconds * SAMPLE_RATE),
+      right: new Float32Array(seconds * SAMPLE_RATE),
+    })
+  return { context, posts, player, playId, chunk, reply: (r: PreviewReply) => receive(r) }
+}
+
+describe('preview player', () => {
+  it('the preview plays the first chunk at once and the next ones back to back', async () => {
+    const { context, posts, player, playId, chunk, reply } = harness()
+    player.toggle('a', async () => JSON.stringify(piece(shortPiece.id)))
+    expect(player.status).toBe('loading')
+    await vi.waitFor(() => expect(posts.some((p) => p.type === 'play')).toBe(true))
+    reply({ id: playId(), kind: 'begin', length: 7 * SAMPLE_RATE, sampleRate: SAMPLE_RATE })
+    context.currentTime = 0.2
+    chunk(0, 1)
+    expect(player.status).toBe('playing')
+    const zero = context.starts[0]!.at
+    // on a sample of the context's clock, a little ahead
+    expect(zero).toBeGreaterThan(0.2)
+    expect(zero).toBeLessThan(0.25)
+    expect(Math.abs(zero * SAMPLE_RATE - Math.round(zero * SAMPLE_RATE))).toBeLessThan(1e-6)
+    context.currentTime = 0.6
+    chunk(1, 2)
+    context.currentTime = 1.5
+    chunk(3, 4)
+    expect(context.starts.map((s) => s.at - zero)).toEqual([0, 1, 3])
+    reply({ id: playId(), kind: 'done' })
+    expect(player.status).toBe('playing')
+    for (const { source } of context.starts) source.onended?.()
+    expect(player.status).toBe('idle')
+    expect(player.current).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('a late chunk waits and the preview goes on from where it stopped', async () => {
+    const { context, posts, player, chunk } = harness()
+    player.toggle('a', async () => JSON.stringify(piece(shortPiece.id)))
+    await vi.waitFor(() => expect(posts.some((p) => p.type === 'play')).toBe(true))
+    chunk(0, 1)
+    const zero = context.starts[0]!.at
+    // the second chunk comes half a second after the first one ran out
+    context.currentTime = zero + 1.5
+    chunk(1, 2)
+    const late = context.starts[1]!.at
+    expect(late).toBeGreaterThan(context.currentTime)
+    expect(late).toBeLessThan(context.currentTime + 0.05)
+    // and the next one joins on it
+    context.currentTime = late + 0.5
+    chunk(3, 4)
+    expect(context.starts[2]!.at - late).toBeCloseTo(2, 9)
+    player.stop()
+    expect(player.status).toBe('idle')
+    vi.unstubAllGlobals()
+  })
+
+  it('pointing at ▶ prepares the piece without sound and the click reuses it', async () => {
+    const { context, posts, player } = harness()
+    const text = JSON.stringify(piece(shortPiece.id))
+    const load = vi.fn(async () => text)
+    player.prepare('a', load)
+    player.prepare('a', load)
+    await vi.waitFor(() => expect(posts.map((p) => p.type)).toEqual(['prepare']))
+    expect(player.status).toBe('idle')
+    expect(context.starts).toEqual([])
+    const again = vi.fn(async () => text)
+    player.toggle('a', again)
+    await vi.waitFor(() => expect(posts.at(-1)?.type).toBe('play'))
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(again).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })

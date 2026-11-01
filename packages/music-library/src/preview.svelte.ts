@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The library's preview player (docs/spec/music-library.md, Library view › Preview): one
- * piece at a time, rendered in a Worker by the music editor's synthesizer. The head plays
- * as soon as it is ready; the whole piece then takes over at the same moment.
+ * piece at a time, rendered by the music editor's synthesizer in one Worker that lives as
+ * long as the player. Sound starts with the render's first chunk; each next chunk is
+ * scheduled right after the one before, on the same sample.
  */
 import type { MusicDoc } from '@gladoffice/music-core'
 import { loadPreviewData } from './data-source'
-import { renderParts, type RenderPart } from './preview-render'
-import type { PreviewReply, PreviewRequest } from './preview-worker'
+import { previewService, type PreviewReply, type PreviewRequest } from './preview-render'
 
 export type PreviewStatus = 'idle' | 'loading' | 'playing'
 
@@ -18,54 +18,53 @@ export interface PreviewControl {
   readonly error: string | null
   /** play `id` (stopping another), or stop it when it is the one playing */
   toggle(id: string, load: () => Promise<string>): void
+  /** get `id` ready to play (the pointer is on its ▶), without sound */
+  prepare(id: string, load: () => Promise<string>): void
   stop(): void
   dispose(): void
 }
 
-/** Renders a score in parts; returns a function that drops what is still to come. */
-type PartRenderer = (doc: MusicDoc, emit: (part: RenderPart) => void) => () => void
+/** Where requests go and replies come from: the Worker, or the same service on this thread. */
+export interface PreviewChannel {
+  post(request: PreviewRequest): void
+  dispose(): void
+}
+export type Connect = (receive: (reply: PreviewReply) => void) => PreviewChannel
 
-/** A module Worker per render; terminating it is how a switch drops an old render. */
-function workerRenderer(): PartRenderer | null {
+/** music-core's `SAMPLE_RATE`, without loading the synthesizer on this thread */
+export const PREVIEW_SAMPLE_RATE = 44_100
+/** seconds between scheduling a source and its start, so it starts on its sample */
+const SCHEDULE_AHEAD = 0.03
+/** a chunk due sooner than this is late: the piece goes on from where it stopped */
+const LATE = 0.005
+
+/** Without Workers (tests): the same service on this thread, after a turn of the loop. */
+export const inThread: Connect = (receive) => {
+  const handle = previewService(loadPreviewData, receive)
+  return { post: (request) => void setTimeout(() => void handle(request), 0), dispose() {} }
+}
+
+function workerConnect(): Connect | null {
   if (typeof Worker === 'undefined') return null
-  return (doc, emit) => {
+  return (receive) => {
     let worker: Worker
     try {
       worker = new Worker(new URL('./preview-worker.ts', import.meta.url), { type: 'module' })
     } catch {
-      return inThread(doc, emit)
+      return inThread(receive)
     }
-    worker.addEventListener('message', (event: MessageEvent<PreviewReply>) => {
-      const reply = event.data
-      if ('error' in reply) {
-        worker.terminate()
-        emit({
-          part: 'full',
-          left: new Float32Array(0),
-          right: new Float32Array(0),
-          sampleRate: 1,
-          valid: 0,
-        })
-        return
-      }
-      emit(reply)
-      if (reply.part === 'full') worker.terminate()
-    })
-    worker.postMessage({ id: 1, doc } satisfies PreviewRequest)
-    return () => worker.terminate()
+    worker.addEventListener('message', (event: MessageEvent<PreviewReply>) => receive(event.data))
+    return { post: (request) => worker.postMessage(request), dispose: () => worker.terminate() }
   }
 }
 
-/** Without Workers (tests): the same renders on this thread, after a turn of the loop. */
-const inThread: PartRenderer = (doc, emit) => {
-  let cancelled = false
-  setTimeout(() => {
-    if (cancelled) return
-    void loadPreviewData(doc).then(() => {
-      if (!cancelled) renderParts(doc, (part) => !cancelled && emit(part))
-    })
-  }, 0)
-  return () => (cancelled = true)
+/** At the render's rate, so chunks join sample for sample; the default rate otherwise. */
+function createContext(): AudioContext {
+  try {
+    return new AudioContext({ sampleRate: PREVIEW_SAMPLE_RATE })
+  } catch {
+    return new AudioContext()
+  }
 }
 
 export class PreviewPlayer implements PreviewControl {
@@ -73,34 +72,62 @@ export class PreviewPlayer implements PreviewControl {
   status = $state<PreviewStatus>('idle')
   error = $state<string | null>(null)
   private context: AudioContext | null = null
-  private source: AudioBufferSourceNode | null = null
-  /** when the piece's second 0 was (or would have been) on the context's clock */
-  private zero = 0
-  private cancel: (() => void) | null = null
+  private channel: PreviewChannel | null = null
+  private readonly connect: Connect
+  /** the latest request; replies to older ones are dropped */
   private request = 0
-  private readonly render: PartRenderer
+  /** the render's sample rate */
+  private sampleRate = PREVIEW_SAMPLE_RATE
+  /** when the piece's sample 0 is (or would have been) on the context's clock */
+  private zero = 0
+  private readonly sources = new Set<AudioBufferSourceNode>()
+  /** every chunk of the playing render has come */
+  private complete = false
+  /** the last piece fetched (prepared or played), so a click after pointing reuses it */
+  private piece: { id: string; text: Promise<string> } | null = null
 
-  constructor(render?: PartRenderer) {
-    this.render = render ?? workerRenderer() ?? inThread
+  constructor(connect?: Connect) {
+    this.connect = connect ?? workerConnect() ?? inThread
+  }
+
+  private send(request: PreviewRequest): void {
+    this.channel ??= this.connect((reply) => this.receive(reply))
+    this.channel.post(request)
+  }
+
+  private text(id: string, load: () => Promise<string>): Promise<string> {
+    if (this.piece?.id === id) return this.piece.text
+    const text = load()
+    const piece = { id, text }
+    this.piece = piece
+    // a failed fetch is tried again next time
+    text.catch(() => {
+      if (this.piece === piece) this.piece = null
+    })
+    return text
+  }
+
+  prepare(id: string, load: () => Promise<string>): void {
+    if (this.piece?.id === id) return
+    this.text(id, load)
+      .then((text) => this.send({ type: 'prepare', key: id, doc: JSON.parse(text) as MusicDoc }))
+      .catch(() => {})
   }
 
   toggle(id: string, load: () => Promise<string>): void {
     if (this.current === id && this.status !== 'idle') return this.stop()
     this.stop()
     // created in the click itself, so the browser lets it play
-    if (!this.context && typeof AudioContext !== 'undefined') this.context = new AudioContext()
+    if (!this.context && typeof AudioContext !== 'undefined') this.context = createContext()
     void this.context?.resume()
     const request = ++this.request
     this.current = id
     this.status = 'loading'
     this.error = null
-    load()
+    this.text(id, load)
       .then((text) => {
         if (request !== this.request) return
-        const doc = JSON.parse(text) as MusicDoc
-        this.cancel = this.render(doc, (part) => {
-          if (request === this.request) this.receive(part)
-        })
+        this.send({ type: 'play', id: request, key: id, doc: JSON.parse(text) as MusicDoc })
       })
       .catch((error: unknown) => {
         if (request !== this.request) return
@@ -109,67 +136,70 @@ export class PreviewPlayer implements PreviewControl {
       })
   }
 
-  private receive(part: RenderPart): void {
-    const context = this.context
-    if (!context || !part.left.length) {
-      if (part.part === 'full') {
-        this.error = context ? 'render failed' : null
-        this.status = 'idle'
-      }
-      return
+  private receive(reply: PreviewReply): void {
+    if (reply.id !== this.request || this.current === null) return
+    if (reply.kind === 'begin') this.sampleRate = reply.sampleRate
+    else if (reply.kind === 'chunk') this.schedule(reply.from, reply.left, reply.right)
+    else if (reply.kind === 'done') {
+      this.complete = true
+      if (!this.sources.size) this.finish()
+    } else {
+      this.error = reply.error
+      this.stop()
     }
-    const buffer = context.createBuffer(2, part.left.length, part.sampleRate)
-    buffer.copyToChannel(part.left as Float32Array<ArrayBuffer>, 0)
-    buffer.copyToChannel(part.right as Float32Array<ArrayBuffer>, 1)
+  }
+
+  /** Plays the samples from `from` right after what is scheduled, or now when it ran out. */
+  private schedule(from: number, left: Float32Array, right: Float32Array): void {
+    const context = this.context
+    if (!context || !left.length) return
+    const sr = this.sampleRate
+    const buffer = context.createBuffer(2, left.length, sr)
+    buffer.copyToChannel(left as Float32Array<ArrayBuffer>, 0)
+    buffer.copyToChannel(right as Float32Array<ArrayBuffer>, 1)
     const source = context.createBufferSource()
     source.buffer = buffer
     source.connect(context.destination)
-    const previous = this.source
-    // a little ahead, so the old and new sources change over on the same sample
-    const at = context.currentTime + 0.05
-    if (!previous) {
-      this.zero = at
-      source.start(at)
-    } else {
-      const offset = at - this.zero
-      if (offset < part.valid) source.start(at, offset)
-      else {
-        // the head ran out before the whole was ready: go on from where it stopped
-        this.zero = at - Math.min(offset, buffer.duration)
-        source.start(at, Math.min(offset, buffer.duration))
-      }
-      previous.onended = null
-      previous.stop(at)
+    const offset = from / sr
+    // the first chunk starts the piece; a late one starts again where the sound stopped
+    if (this.status !== 'playing' || this.zero + offset < context.currentTime + LATE) {
+      const soonest =
+        Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
+      this.zero = soonest - offset
     }
-    // the head stops where its bars end: what follows them is only their echo
-    if (part.part === 'head') source.stop(this.zero + part.valid)
+    source.start(this.zero + offset)
+    this.sources.add(source)
     source.onended = () => {
-      if (this.source !== source || part.part !== 'full') return
-      this.source = null
-      this.status = 'idle'
-      this.current = null
+      this.sources.delete(source)
+      if (this.complete && !this.sources.size) this.finish()
     }
-    this.source = source
     this.status = 'playing'
+  }
+
+  private finish(): void {
+    this.complete = false
+    this.status = 'idle'
+    this.current = null
   }
 
   stop(): void {
     this.request++
-    this.cancel?.()
-    this.cancel = null
-    const source = this.source
-    this.source = null
-    if (source) {
+    this.channel?.post({ type: 'stop', id: this.request })
+    for (const source of this.sources) {
       source.onended = null
       source.stop()
       source.disconnect()
     }
+    this.sources.clear()
+    this.complete = false
     this.status = 'idle'
     this.current = null
   }
 
   dispose(): void {
     this.stop()
+    this.channel?.dispose()
+    this.channel = null
     void this.context?.close()
     this.context = null
   }

@@ -348,11 +348,21 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   script without spaces (Chinese, Japanese, Thai) matches anywhere. Results are ranked:
   name before style and place, before tags, before description; ties keep the catalogue
   order.
-- **Preview** plays in the browser with the music editor's synthesizer, in a Worker
-  (`MusicRenderer`): the first section(s), at least 6 s, render first and start playing,
-  then the whole piece replaces them at the same moment (a render of the first bars
-  equals the start of the full render). A spinner shows until sound starts. ▶ becomes ■
-  on the playing row; another row's ▶ switches to it; closing the view stops it.
+- **Preview** plays in the browser with the music editor's synthesizer (`MusicRenderer`),
+  in one Worker that lives as long as the view: its data files and loaded instrument
+  models stay in memory from piece to piece, and a switch cancels the old render inside it
+  between chunks. A piece renders progressively from its start, as the editor does
+  (`MusicRenderer.progressive`): a first chunk of 1 s, each next one twice as long up to 8
+  s, and no more than 12 s ahead of the sound, so a switch is taken up at once. Sound
+  starts with the first chunk, about a second after the click; each next chunk is
+  scheduled right after the one before, on the same sample (the audio runs at the render's
+  sample rate), and the chunks together equal the full render sample for sample. A chunk
+  that comes too late waits, and the piece goes on from where it stopped. Pointing at or
+  focusing a row's ▶ gets that piece ready without sound, as the editor renders a score on
+  opening: it fetches the piece, and the Worker loads its data files, arranges it and
+  renders its first chunk; the click then starts from there. A spinner shows until sound
+  starts. ▶ becomes ■ on the playing row; another row's ▶ switches to it; closing the view
+  stops it.
 - **Open** fetches the piece and opens a copy in a new music tab, named after the
   piece, not yet saved anywhere (its first save asks where, as a template does).
 - **Look:** theme tokens only, the music kind colour for accents; no movement on hover;
@@ -692,8 +702,13 @@ Report titles (`tools/tests/check-english-comments.test.mjs`):
 
 Preview (`packages/music-library/tests/preview.test.ts`):
 
-- `the preview's head render equals the start of the full render`
-- `a piece shorter than the head renders once`
+- `the preview's chunks join into the full render sample for sample`
+- `the preview's first chunk is one second and the next ones double up to eight`
+- `switching pieces reuses the preview worker and drops the old render`
+- `the preview plays the first chunk at once and the next ones back to back`
+- `a late chunk waits and the preview goes on from where it stopped`
+- `pointing at ▶ prepares the piece without sound and the click reuses it`
+- `a prepared piece plays from the render begun while pointing at it`
 
 View (`packages/music-library/tests/view.test.ts`, jsdom):
 

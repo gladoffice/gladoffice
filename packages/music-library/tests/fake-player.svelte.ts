@@ -6,6 +6,7 @@ export class FakePlayer implements PreviewControl {
   current = $state<string | null>(null)
   status = $state<PreviewStatus>('idle')
   error = $state<string | null>(null)
+  prepared: string[] = []
   calls: string[] = []
   loaded: string[] = []
   toggle(id: string, load: () => Promise<string>): void {
@@ -17,6 +18,9 @@ export class FakePlayer implements PreviewControl {
       this.loaded.push(text)
       if (this.current === id) this.status = 'playing'
     })
+  }
+  prepare(id: string): void {
+    this.prepared.push(id)
   }
   stop(): void {
     this.current = null

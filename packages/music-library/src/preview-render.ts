@@ -1,47 +1,117 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A preview's renders (docs/spec/music-library.md, Library view › Preview): the first
- * section(s), at least `HEAD_SECONDS` long, then the whole piece. A render of the first
- * bars equals the start of the full render, and the second render reuses the first one's
- * segments (`MusicRenderer` caches them), so the head costs little extra.
+ * The preview's render service (docs/spec/music-library.md, Library view › Preview): one
+ * per Worker, kept for the view's life, so data files and instrument models loaded for
+ * one piece stay for the next. A piece renders progressively from its start, as the music
+ * editor's render Worker does: a first chunk of `FIRST_CHUNK_SECONDS`, each next one twice
+ * as long up to `LONGEST_CHUNK_SECONDS`. A newer request drops an older render between
+ * chunks. Preparing a piece (the pointer is on its ▶) loads its data files and makes its
+ * first chunk ahead, as the editor renders a score on opening; playing it then starts there.
  */
 // the engine alone, without the op and file schemas (zod)
-import { MusicRenderer } from '@gladoffice/music-core/engine'
+import {
+  MusicRenderer,
+  type ProgressiveRender,
+  type RenderChunk,
+} from '@gladoffice/music-core/engine'
 import type { MusicDoc } from '@gladoffice/music-core'
 
-export const HEAD_SECONDS = 6
+export const FIRST_CHUNK_SECONDS = 1
+export const LONGEST_CHUNK_SECONDS = 8
+/** seconds rendered ahead of the sound at most: past them the render rests, so a switch
+ * is taken up at once instead of after a long chunk nobody may hear */
+export const AHEAD_SECONDS = 12
 
-export interface RenderPart {
-  part: 'head' | 'full'
-  left: Float32Array
-  right: Float32Array
+export type PreviewRequest =
+  /** get piece `key` ready, without sound: its data files and its first chunk */
+  | { type: 'prepare'; key: string; doc: MusicDoc }
+  /** render piece `key` as request `id`, dropping any older render */
+  | { type: 'play'; id: number; key: string; doc: MusicDoc }
+  /** drop any render older than `id` */
+  | { type: 'stop'; id: number }
+
+export type PreviewReply =
+  /** a render starts: `length` samples at `sampleRate`; chunks follow */
+  | { id: number; kind: 'begin'; length: number; sampleRate: number }
+  /** the samples from `from`, equal to the same slice of the full render */
+  | { id: number; kind: 'chunk'; from: number; left: Float32Array; right: Float32Array }
+  /** every sample has been sent */
+  | { id: number; kind: 'done' }
+  | { id: number; kind: 'error'; error: string }
+
+/** Hands a request to the service; resolves once it has handled it (or dropped it). */
+type PreviewService = (request: PreviewRequest) => Promise<void>
+
+/** After `ms` (a turn of the event loop at least), so newer requests come in between chunks. */
+const after = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/** A piece's render begun ahead of its play. */
+interface Begun {
+  key: string
+  pass: ProgressiveRender
   sampleRate: number
-  /** seconds of the render that equal the full piece's start (the head's bars) */
-  valid: number
+  first: RenderChunk | null
 }
 
-/** The first form entries lasting at least `HEAD_SECONDS`, or null when that is the whole form. */
-export function headOf(doc: MusicDoc): { doc: MusicDoc; seconds: number } | null {
-  const bars = new Map(doc.sections.map((section) => [section.id, section.bars.length]))
-  // a bar's quarter beats (music-core's barBeats), without importing the file schemas
-  const [upper, lower] = doc.global.timeSig
-  const barSeconds = (((upper * 4) / lower) * 60) / doc.global.bpm
-  let seconds = 0
-  for (let i = 0; i < doc.form.length - 1; i++) {
-    seconds += (bars.get(doc.form[i]!) ?? 0) * barSeconds
-    if (seconds >= HEAD_SECONDS) return { doc: { ...doc, form: doc.form.slice(0, i + 1) }, seconds }
-  }
-  return null
-}
-
-/** Renders the head (when shorter than the piece) and then the whole, handing each over. */
-export function renderParts(doc: MusicDoc, emit: (part: RenderPart) => void): void {
+/** A renderer per piece, so a dropped render leaves nothing behind; its first chunk made. */
+function begin(key: string, doc: MusicDoc): Begun {
   const renderer = new MusicRenderer()
-  const head = headOf(doc)
-  if (head) {
-    const { left, right, sampleRate } = renderer.update(head.doc)
-    emit({ part: 'head', left, right, sampleRate, valid: head.seconds })
+  const sampleRate = renderer.sampleRate
+  const pass = renderer.progressive(doc, 0)
+  return { key, pass, sampleRate, first: pass.next(FIRST_CHUNK_SECONDS * sampleRate) }
+}
+
+export function previewService(
+  /** loads the data files a piece's presets need (each file once) */
+  loadData: (doc: MusicDoc) => Promise<void>,
+  post: (reply: PreviewReply, transfer?: Transferable[]) => void,
+  /** milliseconds on a steady clock (tests set it) */
+  now: () => number = () => performance.now(),
+): PreviewService {
+  let latest = 0
+  /** the latest piece prepared, and its render once begun */
+  let preparing = ''
+  let ready: Begun | null = null
+  return async (request) => {
+    if (request.type === 'prepare') {
+      const { key, doc } = request
+      preparing = key
+      try {
+        await loadData(doc)
+        if (preparing === key && ready?.key !== key) ready = begin(key, doc)
+      } catch {
+        // a failed preparation is reported by the play that needs it
+      }
+      return
+    }
+    if (request.id < latest) return
+    latest = request.id
+    if (request.type === 'stop') return
+    const { id, key, doc } = request
+    try {
+      await loadData(doc)
+      if (id !== latest) return
+      const begun = ready?.key === key ? ready : begin(key, doc)
+      if (ready === begun) ready = null
+      const { pass, sampleRate: sr } = begun
+      post({ id, kind: 'begin', length: pass.length, sampleRate: sr })
+      let size = FIRST_CHUNK_SECONDS * sr
+      /** when the sound started, about: the first chunk plays as it arrives */
+      let started = 0
+      for (let chunk = begun.first; chunk; chunk = pass.next(size)) {
+        const { from, left, right } = chunk
+        post({ id, kind: 'chunk', from, left, right }, [left.buffer, right.buffer])
+        started ||= now()
+        size = Math.min(size * 2, LONGEST_CHUNK_SECONDS * sr)
+        // a late chunk only holds the sound back, so this errs on rendering more
+        const ahead = pass.position / sr - (now() - started) / 1000
+        await after(Math.max(0, (ahead - AHEAD_SECONDS) * 1000))
+        if (id !== latest) return
+      }
+      post({ id, kind: 'done' })
+    } catch (error) {
+      if (id === latest)
+        post({ id, kind: 'error', error: error instanceof Error ? error.message : String(error) })
+    }
   }
-  const { left, right, sampleRate } = renderer.update(doc)
-  emit({ part: 'full', left, right, sampleRate, valid: left.length / sampleRate })
 }
