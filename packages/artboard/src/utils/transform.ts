@@ -117,16 +117,3 @@ export function deltaToLocal(dx: number, dy: number, ancestorRotation: number) {
   const sin = Math.sin(rad)
   return { dx: dx * cos - dy * sin, dy: dx * sin + dy * cos }
 }
-
-/** Top-level element that contains (or is) the given id */
-export function topLevelAncestorId(page: Page, id: string): string | null {
-  const contains = (el: CanvasElement): boolean => {
-    if (el.id === id) return true
-    if (el.type === 'group') return el.children.some(contains)
-    return false
-  }
-  for (const el of page.elements) {
-    if (contains(el)) return el.id
-  }
-  return null
-}
