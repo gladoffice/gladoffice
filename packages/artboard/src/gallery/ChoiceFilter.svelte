@@ -4,13 +4,14 @@
   import { t } from '../i18n'
   import { foldDiacritics } from '../search/templateSearch'
   import FilterPopover from './FilterPopover.svelte'
-  import type { LookChoice } from './looks'
+  import type { UseChoice } from './uses'
 
   /**
-   * A gallery filter of several choices, the Looks and the model filters (docs/spec/shell.md,
+   * A gallery filter of several choices, the Looks, Use and model filters (docs/spec/shell.md,
    * Home › Templates › Gallery filters): a button that opens the choices in scope as
    * checkboxes with their template counts (a sheet on phones), a search box, Clear and Done.
-   * Nothing chosen is the default.
+   * A choice marked `group` heads the choices below it (the Use filter's groups). Nothing
+   * chosen is the default.
    */
   let {
     label,
@@ -22,6 +23,7 @@
     selected = $bindable([]),
     onOpen,
     header,
+    search,
   }: {
     /** the button's and the list's name, translated */
     label: string
@@ -32,7 +34,7 @@
     /** translated: the search box, and the list while loading, failed or empty */
     texts: { search: string; loading?: string; failed?: string; empty: string }
     /** the choices to offer; null while their names load */
-    choices: LookChoice[] | null
+    choices: UseChoice[] | null
     failed?: boolean
     /** the chosen ids */
     selected?: string[]
@@ -40,6 +42,8 @@
     onOpen?: () => void
     /** the host's controls above the list */
     header?: Snippet
+    /** the choices a search shows; by default those whose name holds it */
+    search?: (choices: UseChoice[], query: string) => UseChoice[]
   } = $props()
 
   let open = $state(false)
@@ -49,10 +53,13 @@
   })
 
   const shown = $derived.by(() => {
+    if (search) return search(choices ?? [], query)
     const fold = (s: string) => foldDiacritics(s).toLowerCase()
     const q = fold(query.trim())
     return q ? (choices ?? []).filter((c) => fold(c.name).includes(q)) : (choices ?? [])
   })
+
+  const hasGroups = $derived(!!choices?.some((choice) => choice.group))
 
   function toggle(id: string, on: boolean) {
     selected = on ? [...selected, id] : selected.filter((x) => x !== id)
@@ -106,8 +113,13 @@
         <legend class="sr-only">{label}</legend>
         {#each shown as choice (choice.id)}
           <label
-            class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-800 hover:bg-ink-50"
+            class="flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pe-2 text-sm hover:bg-ink-50 {choice.group
+              ? 'ps-2 font-semibold text-ink-900'
+              : hasGroups
+                ? 'ps-7 text-ink-800'
+                : 'ps-2 text-ink-800'}"
             {...{ [`data-${item}`]: choice.id }}
+            data-group={choice.group ? '' : undefined}
           >
             <input
               type="checkbox"

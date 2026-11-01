@@ -20,6 +20,8 @@
   import { sizeOptions, withSize } from './sizes'
   import { countIds, lookChoices, withLooks, withStyle, withTag } from './looks'
   import { authorChoices, isOldAuthor, withAuthors } from './models'
+  import { countUses, searchUseChoices, useChoices, withUses } from './uses'
+  import type { UseNames } from '../types'
   import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
   import { promptKindFor } from '../stylepicker/prompt-kind'
   import { docKindFor } from '../utils/pages'
@@ -28,7 +30,7 @@
 
   /**
    * The full template gallery: category list, search, the host's choice of facet
-   * filters (see facets.ts), the size, Style, Looks and Tag filters and an endlessly growing
+   * filters (see facets.ts), the size, Style, Looks, Use and Tag filters and an endlessly growing
    * grid of cards. Templates are always shown as designed. Every filter is in `filters`, which
    * the host binds to keep them in its address (galleryUrl.ts).
    */
@@ -164,7 +166,7 @@
     return list
   })
 
-  // ── the size, Style, Looks and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
+  // ── the size, Style, Looks, Use and Tag filters (docs/spec/shell.md, Home › Templates › Gallery
   // filters): none by default; a template matches the size, the style, any of the looks, the
   // tag and everything else
   const style = $derived(filters.style)
@@ -222,7 +224,36 @@
     }
   })
   const tagged = $derived(withTag(matched, filters.tag, translatedTags))
-  const searching = $derived(loading || pending || tagsPending)
+
+  // the use names load when the Use filter first opens or an address names a use, and again
+  // for a new UI language; ids the vocabulary does not know are ignored
+  let wantUseNames = $state(false)
+  let names = $state.raw<UseNames | null>(null)
+  let useNamesFailed = $state(false)
+  $effect(() => {
+    const load = library.loadUseNames
+    if (!(wantUseNames || filters.uses.length) || !load) return
+    const lang = locale.current
+    let alive = true
+    useNamesFailed = false
+    load(lang).then(
+      (loaded) => alive && (names = loaded),
+      () => alive && (useNamesFailed = true),
+    )
+    return () => {
+      alive = false
+    }
+  })
+  const uses = $derived.by(() => {
+    const known = names
+    return known
+      ? filters.uses.filter((id) => id in known.uses || id in known.groups)
+      : filters.uses
+  })
+  const usesPending = $derived(
+    !!filters.uses.length && !!library.loadUseNames && !names && !useNamesFailed,
+  )
+  const searching = $derived(loading || pending || tagsPending || usesPending)
 
   // the model filter: the authors in scope; an address's unknown author is ignored
   const scopeAuthors = $derived([
@@ -233,7 +264,8 @@
   const newAuthors = $derived(scopeAuthors.filter((author) => !isOldAuthor(author)).sort())
   const chosenAre = (group: string[]) =>
     group.length > 0 && [...authors].sort().join('\n') === group.join('\n')
-  const byModel = $derived(withAuthors(tagged, authors))
+  const byUse = $derived(withUses(tagged, uses, names))
+  const byModel = $derived(withAuthors(byUse, authors))
 
   const results = $derived(withSize(withLooks(withStyle(byModel, style), looks), size))
   // each filter's counts follow every other filter
@@ -241,10 +273,24 @@
   const lookCounts = $derived(countIds(withSize(withStyle(byModel, style), size), 'looks'))
   const sizeChoices = $derived(sizeOptions(withLooks(withStyle(byModel, style), looks), size))
   const modelOptions = $derived(
-    authorChoices(withSize(withLooks(withStyle(tagged, style), looks), size), authors),
+    authorChoices(withSize(withLooks(withStyle(byUse, style), looks), size), authors),
+  )
+  const useOptions = $derived(
+    names
+      ? useChoices(
+          countUses(
+            withSize(withLooks(withStyle(withAuthors(tagged, authors), style), looks), size),
+            names,
+          ),
+          names,
+          locale.current,
+          uses,
+        )
+      : null,
   )
   const hasStyles = $derived(index.some((meta) => meta.styles?.length))
   const hasLooks = $derived(index.some((meta) => meta.looks?.length))
+  const hasUses = $derived(index.some((meta) => meta.uses?.length))
 
   // the look names load when the filter first opens, and again for a new UI language
   let wantLookNames = $state(false)
@@ -375,7 +421,7 @@
         </div>
       </div>
 
-      <!-- the size, the host's facets in its order, then Made with, Style and Looks -->
+      <!-- the size, the host's facets in its order, then Made with, Style, Looks and Use -->
       <div class="mt-2 flex flex-wrap items-center gap-2">
         <SizeFilter
           options={sizeChoices}
@@ -475,9 +521,27 @@
             onOpen={() => (wantLookNames = true)}
           />
         {/if}
+        {#if library.loadUseNames && (hasUses || uses.length)}
+          <ChoiceFilter
+            label={t('Use|what a template is for')}
+            name="uses"
+            item="use"
+            texts={{
+              search: t('Search uses'),
+              loading: t('Loading uses…'),
+              failed: t('Could not load uses'),
+              empty: t('No uses found'),
+            }}
+            choices={useOptions}
+            failed={useNamesFailed}
+            search={searchUseChoices}
+            bind:selected={() => uses, (selected) => set({ uses: selected })}
+            onOpen={() => (wantUseNames = true)}
+          />
+        {/if}
       </div>
 
-      {#if style || looks.length || filters.tag || authors.length}
+      {#if style || looks.length || uses.length || filters.tag || authors.length}
         <!-- the chosen tag, models, style and looks, each removable -->
         <div class="mt-2 flex flex-wrap items-center gap-1.5" data-filter-chips>
           {#snippet chip(label: string, clear: () => void, kind: string)}
@@ -517,6 +581,13 @@
               lookNames?.[id] ?? id,
               () => set({ looks: looks.filter((x) => x !== id) }),
               'look',
+            )}
+          {/each}
+          {#each uses as id (id)}
+            {@render chip(
+              names?.groups[id] ?? names?.uses[id]?.[0] ?? id,
+              () => set({ uses: uses.filter((x) => x !== id) }),
+              'use',
             )}
           {/each}
         </div>

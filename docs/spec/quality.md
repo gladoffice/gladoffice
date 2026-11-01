@@ -361,7 +361,7 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   compressed, cached and reused on its own. The ceilings, Brotli quality 11, each file
   alone (`CATALOGUE_BUDGETS` in `packages/templates/scripts/catalog-files.mjs`): a category
   catalogue or names file below 500 KiB (512,000 bytes), a category search file below
-  1,024 KiB, a per-language shard (`search/lexicon.<lang>.<n>.json`, `search/looks.<lang>.json`) below
+  1,024 KiB, a per-language shard (`search/lexicon.<lang>.<n>.json`, `search/looks.<lang>.json`, `search/uses.<lang>.json`) below
   128 KiB, and the global summary with the Home shelf candidates below 250 KiB together.
   The category ceilings are sized for the planned 2,000 presentations, the largest
   category: about 110 bytes of catalogue and 450 bytes of search data each (owner,

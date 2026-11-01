@@ -3,7 +3,7 @@
 // Modified by GladOffice.
 import { createContext } from 'svelte'
 import type { AgentImage } from '@gladoffice/platform'
-import type { ArtboardDocument, DocKind, Template, TemplateMeta } from '../types'
+import type { ArtboardDocument, DocKind, Template, TemplateMeta, UseNames } from '../types'
 import type { SearchResources } from '../search/templateSearch'
 import type { SemanticRequest } from '../export/semantic'
 
@@ -34,6 +34,11 @@ export interface TemplateLibrary {
    * filter; the filter is hidden without it
    */
   loadLookNames?: (lang: string) => Promise<Record<string, string>>
+  /**
+   * the use vocabulary's group and use-case names in `lang` (English where it has none), for
+   * the gallery's Use filter; the filter is hidden without it
+   */
+  loadUseNames?: (lang: string) => Promise<UseNames>
   /**
    * template id → name in `lang` for one category, for languages whose names are not
    * in the metadata's `i18n`; cards show them once loaded

@@ -32,6 +32,9 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    style-picker ids from `styles/styles.json` (the medium or genre you drew), and `looks`,
    0–2 ids from `looks/looks.json` (layout and visual traits: `full-bleed`,
    `editorial-layout`, `still-life`…), right after `styles`. A look never goes in `styles`.
+   Then the REQUIRED `uses` (AUTHORING.md "Uses"): 0–3 ids from `uses/uses.json`, what the
+   template is made for, most fitting first (`cafe`, `resume`, `concert-gig`…; `[]` when
+   none fits), after `occasions`/`looks`.
 4. **Look** — `node tools/render.mjs <slug>`; Read every PNG; fix; re-render. At least 2 rounds.
    (`--pages 1,3` renders a subset; `--scale 0.5` makes lighter PNGs for quick passes.)
    Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.

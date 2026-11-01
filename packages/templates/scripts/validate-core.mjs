@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
+import { readUses } from './use-names.mjs'
 import { paletteGaps } from '../tools/import-delivery-core.mjs'
 import { createdProblem } from '../tools/lib/created.mjs'
 import {
@@ -76,8 +77,26 @@ export function loadCatalog() {
     LOOKS,
     // the days of the year a template is made for (template-semantics.md, Occasions)
     OCCASIONS: new Set(readOccasions().map((o) => o.id)),
+    // what it is made for (template-semantics.md, Uses)
+    USES: new Set(readUses().map((u) => u.id)),
     ASSETS: loadAssets(),
   }
+}
+
+/**
+ * Why a template's `uses` breaks the rules (template-semantics.md, Uses): required, 0-3 ids
+ * of the use vocabulary (`known`), no repeats.
+ */
+export function usesProblems(uses, known = new Set()) {
+  const hint = 'use 0-3 ids from uses/uses.json, [] when none fits'
+  if (uses === undefined) return [`uses required: ${hint}`]
+  if (!Array.isArray(uses) || uses.length > 3)
+    return [`uses must be an array of 0-3 use ids: ${hint}`]
+  const errors = []
+  if (new Set(uses).size !== uses.length) errors.push('uses repeats an id')
+  for (const id of uses)
+    if (!known.has(id)) errors.push(`unknown use "${id}": use an id from uses/uses.json`)
+  return errors
 }
 
 /** reasoning efforts an author string may end with; `unknown` marks one to fill in later */
@@ -173,6 +192,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
         if (!cat.OCCASIONS?.has(id))
           errors.push(`unknown occasion "${id}": use an id from occasions/occasions.json`)
   }
+  errors.push(...usesProblems(t.uses, cat.USES))
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     errors.push('bad dimensions')
   if (!Array.isArray(t.palette) || t.palette.length < 2)

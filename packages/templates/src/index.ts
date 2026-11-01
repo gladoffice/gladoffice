@@ -7,6 +7,7 @@ import type {
   Template,
   TemplateLibrary,
   TemplateMeta,
+  UseNames,
 } from '@gladoffice/artboard'
 import { catalogCategories } from '@gladoffice/artboard/template-search'
 import metas from './index.json'
@@ -271,6 +272,38 @@ export async function loadLookNames(lang: string): Promise<Record<string, string
   return { ...en, ...own }
 }
 
+const useNames = new Map<string, Promise<UseNames>>()
+
+/** one language's use names (`search/uses.<lang>.json`), or none */
+function useFile(lang: string): Promise<UseNames> {
+  let pending = useNames.get(lang)
+  if (!pending) {
+    pending = (
+      import.meta.env.GLADOFFICE_TEMPLATES_URL
+        ? readCategoryFile<UseNames>(`search/uses.${lang}.json`)
+        : import('./catalog-bundled').then((m) => m.useNames(lang))
+    ).catch(() => {
+      // a language without names falls back to English; a failed fetch tries again later
+      useNames.delete(lang)
+      return { groups: {}, uses: {} }
+    })
+    useNames.set(lang, pending)
+  }
+  return pending
+}
+
+/**
+ * Group and use-case names for the gallery's Use filter (template-semantics.md, Uses):
+ * `lang`'s, English where it has none.
+ */
+export async function loadUseNames(lang: string): Promise<UseNames> {
+  const [en, own] = await Promise.all([
+    useFile('en'),
+    lang === 'en' ? { groups: {}, uses: {} } : useFile(lang),
+  ])
+  return { groups: { ...en.groups, ...own.groups }, uses: { ...en.uses, ...own.uses } }
+}
+
 /**
  * The picture library (docs/spec/editors.md, Library pictures): its module and index
  * load on the first call, never with the catalogue index.
@@ -298,6 +331,7 @@ export const templateLibrary: TemplateLibrary = {
   categoryLabel,
   loadSearchResources,
   loadLookNames,
+  loadUseNames,
   loadNames,
   lexiconShards: LEXICON_SHARDS,
   loadLexicon,

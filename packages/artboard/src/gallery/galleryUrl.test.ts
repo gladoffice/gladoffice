@@ -18,6 +18,7 @@ const every: GalleryFilters = {
   authors: ['GPT 6 Astra xhigh', 'Opus 4.8 max O'],
   style: 'photo-lowkey',
   looks: ['full-bleed', 'split-layout'],
+  uses: ['cafe', 'wedding-celebration'],
   language: 'all',
 }
 
@@ -27,7 +28,7 @@ describe('gallery addresses', () => {
     expect(encoded).toBe(
       'q=night+caf%C3%A9&category=business-card&tag=true+crime&size=525x300' +
         '&model=GPT+6+Astra+xhigh&model=Opus+4.8+max+O&style=photo-lowkey&look=full-bleed' +
-        '&look=split-layout&language=all',
+        '&look=split-layout&use=cafe&use=wedding-celebration&language=all',
     )
     expect(decodeGalleryFilters(encoded)).toEqual(every)
     expect(decodeGalleryFilters(`?${encoded}`)).toEqual(every)

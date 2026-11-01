@@ -109,3 +109,45 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
     .click()
   expect(await count(gallery)).toBe(all)
 })
+
+test('the gallery filters by use and keeps it in the address', async ({ page }) => {
+  await page
+    .locator('.templates-section')
+    .getByRole('link', { name: 'Website', exact: true })
+    .click()
+  const gallery = page.getByRole('dialog', { name: 'Template library' })
+  const all = await count(gallery)
+  const button = gallery.getByRole('button', { name: 'Use', exact: true })
+  await button.click()
+  const panel = gallery.getByRole('dialog', { name: 'Use' })
+  // the groups head their use cases; the first row is the group with most templates
+  const group = panel.locator('[data-use][data-group]').first()
+  await expect(group).toBeVisible({ timeout: 20_000 })
+  const groupId = (await group.getAttribute('data-use'))!
+  const groupCount = Number((await group.textContent())!.trim().split(/\s+/).pop())
+  // a use case under it
+  const useRow = panel.locator('[data-use]:not([data-group])').first()
+  const useId = (await useRow.getAttribute('data-use'))!
+  const useCount = Number((await useRow.textContent())!.trim().split(/\s+/).pop())
+  expect(useCount).toBeLessThanOrEqual(groupCount)
+  await useRow.getByRole('checkbox').check()
+  expect(await count(gallery)).toBe(useCount)
+  await expect(page).toHaveURL(new RegExp(`[?&]use=${useId}(&|$)`))
+  await expect(gallery.locator('[data-filter-chip="use"]')).toHaveCount(1)
+  // the search box narrows the list to matching names, keyboard only
+  const search = panel.getByRole('searchbox')
+  await search.focus()
+  await page.keyboard.type('zzzzqqq')
+  await expect(panel.locator('[data-use]')).toHaveCount(0)
+  await search.fill('')
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  // a reload keeps the filter
+  await page.reload()
+  const again = page.getByRole('dialog', { name: 'Template library' })
+  expect(await count(again)).toBe(useCount)
+  // the chip's ✕ brings every template back
+  await again.locator('[data-filter-chip="use"] button').click()
+  expect(await count(again)).toBe(all)
+  expect(groupId).toBeTruthy()
+})

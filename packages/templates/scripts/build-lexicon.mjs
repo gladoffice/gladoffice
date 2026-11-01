@@ -11,7 +11,8 @@
  * lowercased, with the names of styles/i18n and looks/i18n (scripts/style-names.mjs);
  * their English search terms beyond the name make an `en` language. Every occasion is one as
  * well (occasions/occasions.json and occasions/i18n), with the date of a fixed-date occasion
- * as every language writes it (scripts/occasion-names.mjs).
+ * as every language writes it (scripts/occasion-names.mjs). Every use case is one too
+ * (uses/uses.json and uses/i18n, scripts/use-names.mjs).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -19,6 +20,7 @@ import { fileURLToPath } from 'node:url'
 import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
 import { readLookNames, readLooks, readStyleNames, readStyles } from './style-names.mjs'
 import { occasionDateTerms, readOccasionNames, readOccasions } from './occasion-names.mjs'
+import { readUseNames, readUses, writeUseLabels } from './use-names.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const dir = join(here, '..', 'lexicon')
@@ -75,6 +77,7 @@ export function buildLexicon() {
     ['styles', readStyles(), readStyleNames()],
     ['looks', readLooks(), readLookNames()],
     ['occasions', readOccasions(), readOccasionNames()],
+    ['uses', readUses(), readUseNames()],
   ]) {
     if (!rows.length) continue
     for (const [lang, table] of Object.entries(names)) {
@@ -121,4 +124,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeCatalog(root, metas, extras, buildLexicon(), readNames(root))
   const { writeLookLabels } = await import('./style-names.mjs')
   writeLookLabels(root)
+  writeUseLabels(root)
 }

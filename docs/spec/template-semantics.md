@@ -286,6 +286,61 @@ occasion as each language writes it` (`packages/templates/src/occasions.test.ts`
 occasion's name in any language and its date find its templates`
   (`packages/templates/src/search.multilingual.test.ts`).
 
+## Uses
+
+What a template is made for (owner decision, 2026-11-01; Alpha): a wedding invitation, a café
+website, a résumé, a quarterly review. `uses` lists the ids of those use cases, from the
+templates' use vocabulary, so the gallery's Use filter (shell.md, Home › Templates › Gallery
+filters) and search find the template by its purpose in any language.
+
+- **The vocabulary** is `packages/templates/uses/uses.json`, one row per use case:
+  `{ id, group, en, zh, definition }` (`definition` = one English sentence saying what it
+  covers; 281 use cases on 2026-11-01). `group` is one of the 14 groups of stylepick's style
+  `uses` (`packages/stylepick/data/taxonomy.json` › `uses`: business, education, children…),
+  in that file's order; the group names come from there in every interface language
+  (Traditional Chinese generated). Holidays and other days of the year are `occasions`, not
+  uses; sports are out of scope. `uses/i18n/<lang>.json` (`{ "<id>": ["name", "search term",
+…] }`) names them in the other lexicon languages; `en.json` and `zh.json` add search terms
+  to the vocabulary's names, as for looks and occasions. The names are translated by Codex
+  Sol (AGENTS.md, Who does what); Traditional Chinese is generated. A use case's id never
+  equals a group id.
+- **A style's uses and a template's uses** differ: a style's `uses` (one of the 14 groups) say
+  what a look suits, a template's `uses` say what this template is for. Only 38 % of the
+  templates' first use case falls in a group their styles list (2026-11-01), so the one is
+  never derived from the other.
+- **Templates.** `uses` (after `occasions`, else after `looks`, else after `styles`) lists 0-3
+  use-case ids, the most fitting first, and is required: `[]` says that no use case fits (a
+  Christmas card that is only a Christmas card). The validator rejects a missing `uses`, more
+  than three ids, repeats and ids outside the vocabulary. Label the purpose, not the subject
+  or the look: a café website is `cafe`, a chef's résumé is `resume`, a jazz-night poster is
+  `concert-gig`.
+- **Labelling.** The author writes `uses` when making a template. A batch without them (a
+  delivery, an older branch) is labelled by Codex: `node tools/uses.mjs prepare --ids <file>
+--out <dir>` writes shards of 400 templates (name, category, description, tags, occasions,
+  compact JSONL), the vocabulary as text and the rules (`tools/delivery/prompts/uses.md`);
+  a Codex run per shard writes `output.jsonl` (`{"id", "u": [ids]}`); `node tools/uses.mjs
+apply <output.jsonl>…` checks every line (known template, known ids, at most three) and
+  writes `uses` into each template in the file's own formatting, changing nothing else. The
+  library was labelled this way on 2026-11-01 (Codex `gpt-6-astra` xhigh, 27 shards).
+- **Search.** As for occasions: the catalogue build adds every use case to the search lexicon
+  as a concept (its English name lowercased) with its names and search terms in every
+  language, and a template's search data carries the English names of its use cases with
+  the weight of descriptions (`d`), lower than tags: a use case must not outrank the category
+  or the tags a query names ("flyer for a bakery" still finds a flyer first). The catalogue
+  entry lists the ids (`uses`).
+- **In the gallery** the names come from `search/uses.<lang>.json`
+  (`{ "groups": { "<group>": "name" }, "uses": { "<id>": ["name", "<group>"] } }`, English
+  where a language has no name), fetched when the Use filter first opens or an address names
+  a use.
+- Tests: `template uses come from the use vocabulary, 0-3 and required`
+  (`packages/templates/src/elements-validate.test.ts`), `every use case has a group of the
+style taxonomy, a definition and names in every lexicon language`, `writes uses after the
+last of occasions, looks and styles in the file's own formatting`, `apply rejects unknown
+templates and ids and more than three uses` (`packages/templates/src/uses.test.ts`), `a use
+case's name in any language finds its templates` (`packages/templates/src/search.multilingual.test.ts`),
+  `the catalogue carries uses and the gallery's use names per language`
+  (`packages/templates/src/catalog.test.ts`).
+
 ## Visual styles
 
 Owner decision, 2026-10-20 (the stylepick plan, step 3): a pure engine

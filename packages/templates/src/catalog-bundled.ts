@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Only dev servers and tests use module loaders; builds fetch category JSON files.
-import type { SearchResources, TemplateMeta } from '@gladoffice/artboard'
+import type { SearchResources, TemplateMeta, UseNames } from '@gladoffice/artboard'
 // Raw JSON avoids turning multilingual dictionaries into thousands of JavaScript
 // object properties during the development server's module transform.
 const catalogues = import.meta.glob<string>('./catalog/*.json', {
@@ -17,6 +17,8 @@ export const lexicon = async (lang: string, shard: number): Promise<Record<strin
   JSON.parse(await searches[`./search/lexicon.${lang}.${shard}.json`]!())
 export const lookNames = async (lang: string): Promise<Record<string, string>> =>
   JSON.parse((await searches[`./search/looks.${lang}.json`]?.()) ?? '{}')
+export const useNames = async (lang: string): Promise<UseNames> =>
+  JSON.parse((await searches[`./search/uses.${lang}.json`]?.()) ?? '{"groups":{},"uses":{}}')
 /** `<category>.<lang>` names; a category without names in that language has none */
 export const names = async (key: string): Promise<Record<string, string>> =>
   JSON.parse((await catalogues[`./catalog/${key}.json`]?.()) ?? '{}')
