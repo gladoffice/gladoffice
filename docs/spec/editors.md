@@ -2094,7 +2094,7 @@ and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
   PowerPoint export hands them over: the first child takes each effect as it was and the
   others start with it (delay 0); an effect that plays on the group's members (motion.md
   9.13) gives each child its own part, at the time it played. Effects that followed the
-  group (`sync`, `anchors`), links to it and a page's call-to-action bar now name its
+  group (`sync`), links to it and a page's call-to-action bar now name its
   first child. The group's link goes to children without one.
 - **Undo** restores the group exactly, in one step.
 - **The ungroup sweep** (`utils/ungroup-sweep.test.ts`, run with `UNGROUP_SWEEP=<file of
