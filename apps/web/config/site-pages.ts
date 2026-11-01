@@ -498,7 +498,8 @@ function renderPage(
           p(text('aboutApps')),
           list(['aboutNoAccount', 'aboutOffline', 'aboutLocal', 'aboutFormats', 'aboutAi']),
           h2('versionHeading'),
-          p(text('version', { version: escape(options.version) })),
+          // the version reads left to right inside Arabic and Hebrew text
+          p(text('version', { version: `<bdi dir="ltr">${escape(options.version)}</bdi>` })),
           p(text('licensesPointer', { licenses: link(here('licenses'), strings.licensesTitle) })),
           p(
             text('connectorPointer', {

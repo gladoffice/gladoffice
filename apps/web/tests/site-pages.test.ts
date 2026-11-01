@@ -767,7 +767,7 @@ describe('site pages', () => {
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
       )
     }
-    expect(files['about.html']).toContain('Version 1.2.3 (abc1234)')
+    expect(files['about.html']).toContain('Version <bdi dir="ltr">1.2.3 (abc1234)</bdi>')
   })
 
   it("the site language dropdown uses Home's icon and links to the same page in every page language", () => {
@@ -1064,6 +1064,24 @@ describe('site pages', () => {
         (a) => new URL(a.href).pathname === `/${sitePagePath('connector', lang, LANGS)}`,
       )
       expect(link?.textContent, file).toBe(SITE_DICTIONARIES[lang]!.connectorTitle)
+      dom.window.close()
+    }
+  })
+
+  it('the About page and dialog isolate the version as left-to-right text in every page language', () => {
+    for (const lang of LANGS) {
+      const file = `${sitePagePath('about', lang, LANGS)}.html`
+      const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
+      const doc = dom.window.document
+      // the page's version line and the About dialog's: an isolate holding exactly the version
+      const isolates = [...doc.querySelectorAll('main bdi, #about-version bdi')]
+      expect(
+        isolates.map((b) => [b.getAttribute('dir'), b.textContent]),
+        file,
+      ).toEqual([
+        ['ltr', options.version],
+        ['ltr', options.version],
+      ])
       dom.window.close()
     }
   })

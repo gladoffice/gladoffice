@@ -36,6 +36,8 @@
   const text = (key: ShellKey, params?: Params) =>
     site ? format(site.strings[key], params) : t(key, params)
   const shown = $derived(site?.version ?? version)
+  /** the label around the version, which is isolated left to right (Arabic and Hebrew) */
+  const versionLabel = $derived(text('versionLabel', { version: '\u0000' }).split('\u0000'))
   const link = (target: keyof AboutSite['links']): AboutLink =>
     site?.links[target] ?? {
       href:
@@ -72,7 +74,7 @@
     >
   </div>
   <p class="about-version" id="about-version">
-    {text('versionLabel', { version: shown })}
+    {versionLabel[0]}<bdi dir="ltr">{shown}</bdi>{versionLabel[1]}
     {#if releaseName(shown)}<span class="about-release" id="about-release"
         >{releaseName(shown)}</span
       >{/if}

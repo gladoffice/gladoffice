@@ -151,7 +151,9 @@ The app's own routes are hash routes, so they never reach it.
   spreadsheets, presentations, PDF, design, web and app mockups, code and text; no
   account; works offline; files stay on the device; opens and saves Word, Excel,
   PowerPoint and PDF files; optional AI with the user's own provider), the version with
-  its build commit, the contact address and a link to Privacy. The former source and
+  its build commit (inserted as a left-to-right isolate, `<bdi dir="ltr">`, so Arabic and
+  Hebrew show `1.0.0-alpha.1 (…)` in order; the same in the About dialog; 2026-11-01), the
+  contact address and a link to Privacy. The former source and
   licence section becomes one short sentence linking to Licences & credits; converter
   attribution and source offers move there too.
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
@@ -274,6 +276,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `static page external text links have a decorative icon and all external links have a localized new-tab hint`
 - `external-link decoration preserves same-origin and mailto navigation`
 - `the privacy page ends with its date in the page language`
+- `the About page and dialog isolate the version as left-to-right text in every page language`
 - `the privacy page names no decision service in any page language`
 - `the app links a page in the interface language or else in English`
 - `each page language has a 404 page with root-absolute links home and noindex`
