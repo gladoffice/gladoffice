@@ -1232,6 +1232,23 @@ script fallbacks`.
 shrinking in website and app exports`, `translation fit checks every export width and
 reports clipped or offscreen text`, `fix-sizes repairs horizontal overflow in auto-layout
 exports`, `absolute-layout translations keep the original height limit`.
+    **Collisions** (2026-11-01): on absolute-layout pages a translated text that stays
+    inside its own box can still run into a picture or into another text (a title
+    that wraps onto its subtitle, a line under a cut-out). `check` also renders the
+    source and reports a translated text whose ink (its line boxes, a sixth of their
+    height off the top and bottom) reaches past the source's and covers more of the
+    box of a shown shape (not a drawn path), line, chart or table (4 px wider all
+    round), the opaque parts of a shown picture (alpha 50% or more, on a 96-column
+    grid, turned with the picture), or another text's ink, than in the source (a
+    picture or shape over half the page is a background and never counts; an overlap
+    less than a quarter of a line deep is a near miss): more than 1% of its own ink area more (or a tenth of the other text's),
+    counted where the other element is and where it was, so a text is not blamed for
+    a neighbour that moved into it (`runs into <ids>`). A text set on another element
+    by design (half its ink or more on it in the source) never counts. `--fix-sizes` steps such a text down like an overflowing one; when 70%
+    does not clear the collision, the text keeps its size and the collision is reported
+    (a layout or wording fix). Auto-layout pages are not checked this way: their sections grow
+    with their content. Acceptance (`src/translation-fit.test.ts`): `the fit check
+flags a translated text that runs into a picture or another text`.
     Exported CTA copies report their original element's key too. Acceptance:
     `exported CTA copies report their source text`.
     Every auto-layout page is checked, including pages whose text stays unchanged
