@@ -50,6 +50,7 @@ after the effort`, `requires the old mark exactly on templates made before the m
   "styles": ["naive-doodle"],            // 1-3 picker styles from styles/styles.json (see Styles and looks)
   "looks": ["shaped-pictures"],          // 0-2 looks from looks/looks.json (see Styles and looks)
   "occasions": ["christmas"],            // 0-2 days from occasions/occasions.json (see Occasions)
+  "uses": ["holiday-party"],             // REQUIRED: 0-3 use cases from uses/uses.json, [] if none (see Uses)
   "i18n": {
     "zh": { "name": "<Chinese name>", "tags": ["<≥3 Chinese tags>"], "description": "<one Chinese sentence>" },
     "fr": { "name": "Nom français", "tags": ["≥3 tags français"], "description": "Une phrase française." }
@@ -106,6 +107,18 @@ the days of the year a template is made for (Christmas, World Book and Copyright
 docs/spec/template-semantics.md, Occasions). Search finds the template by the occasion's name
 in every language and by its date (`12-25`, `Dec 25`, and the local forms of each language). Only for a template made for
 that day: a winter design is not a Christmas template.
+
+### Uses
+
+`uses` (after `occasions`, else after `looks`) is **required**: 0-3 ids of
+[`uses/uses.json`](uses/uses.json), the use cases the template is made for, the most fitting
+first (docs/spec/template-semantics.md, Uses). Each line there has an id, its group, an English
+name and a one-sentence definition. Label the purpose, not the subject or the look: a café
+website is `cafe`, a chef's résumé is `resume` (not `restaurant`), a jazz-night poster is
+`concert-gig`, a small shop's logo is that kind of shop (else `small-business-generic`).
+Holidays stay in `occasions` and sports are out of scope: write `[]` when nothing fits (a
+Christmas card that is only a Christmas card). The gallery's Use filter and search in every
+language find the template by these ids; the validator rejects a missing `uses` and unknown ids.
 
 ## Fill / colors
 
@@ -1193,6 +1206,7 @@ only the buckets their terms need. Never raise the ceiling to fit more concepts.
       `GLADOFFICE_RENDER_BROWSER=firefox` or `webkit`)
 - [ ] `styles` holds 1-3 picker styles from `styles/styles.json` and `looks` 0-2 looks from
       `looks/looks.json`; shaped pictures, hand-drawn type and doodles as TASTE.md §11 asks
+- [ ] `uses` holds 0-3 use cases from `uses/uses.json` (what the template is for; `[]` if none)
 - [ ] `node tools/audit.mjs <slug>` → every warning fixed
 - [ ] new templates use at least 1 `asset:` image; presentation, website and mobile-app templates at least 2
 - [ ] websites: 1440 wide, every page named and 2400–4500 tall, the same nav/footer on every page,

@@ -24,5 +24,5 @@ export type {
   PictureSlotText,
   TemplateLibrary,
 } from './components/config'
-export type { CanvasElement, Page, Template, TemplateMeta } from './types'
+export type { CanvasElement, Page, Template, TemplateMeta, UseNames } from './types'
 export type { SearchResources } from './search/templateSearch'

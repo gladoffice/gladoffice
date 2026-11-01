@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The gallery's Style and Looks filters (docs/spec/shell.md, Home › Templates › Gallery
+// The gallery's Style, Looks and Use filters (docs/spec/shell.md, Home › Templates › Gallery
 // filters), with the test picker standing in for stylepick's.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -311,6 +311,87 @@ describe('the gallery filters', () => {
     const again = await screen.findByRole('dialog', { name: 'A4 / A5 portrait' })
     await fireEvent.click(again.querySelector<HTMLInputElement>('[data-size="all"] input')!)
     await waitFor(() => expect(count()).toBe('2 templates'))
+  })
+
+  it('the Use filter lists groups and use cases in scope with counts, keeps templates with any chosen one and combines with the other filters', async () => {
+    const used = [
+      { ...meta('a', ['woodcut'], ['still-life']), uses: ['cafe', 'bakery'] },
+      { ...meta('b', ['woodcut'], []), uses: ['bakery'] },
+      { ...meta('c', ['ink-wash'], ['still-life']), uses: ['annual-report'] },
+      { ...meta('d', [], []), uses: [] },
+    ]
+    render(GalleryHost, {
+      library: {
+        ...library,
+        index: used,
+        loadCategory: async () => used,
+        loadUseNames: async () => ({
+          groups: { 'food-drink': 'Food and drink', business: 'Business', children: 'Children' },
+          uses: {
+            cafe: ['Café', 'food-drink'],
+            bakery: ['Bakery', 'food-drink'],
+            'annual-report': ['Annual report', 'business'],
+            'toy-shop': ['Toy shop', 'children'],
+          },
+        }),
+      },
+      onPreview: vi.fn(),
+      filters: { ...GALLERY_DEFAULTS, uses: ['nothing-known'] },
+    })
+    // an id the vocabulary does not know is ignored
+    await waitFor(() => expect(count()).toBe('4 templates'))
+    const button = screen.getByRole('button', { name: 'Use' })
+    await fireEvent.click(button)
+    const panel = await screen.findByRole('dialog', { name: 'Use' })
+    const rows = () =>
+      [...panel.querySelectorAll<HTMLElement>('[data-use]')].map(
+        (l) => `${'group' in l.dataset ? '# ' : ''}${l.textContent!.replace(/\s+/g, ' ').trim()}`,
+      )
+    // groups most first, each followed by its use cases; Children has no template in scope
+    await waitFor(() =>
+      expect(rows()).toEqual([
+        '# Food and drink 2',
+        'Bakery 2',
+        'Café 1',
+        '# Business 1',
+        'Annual report 1',
+      ]),
+    )
+    const box = (id: string) =>
+      panel.querySelector<HTMLInputElement>(`[data-use="${id}"] input[type="checkbox"]`)!
+    // a group keeps the templates with any of its use cases
+    await fireEvent.click(box('food-drink'))
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    // OR with a use case of another group
+    await fireEvent.click(box('annual-report'))
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    expect(screen.getByTestId('address').textContent).toBe('use=annual-report&use=food-drink')
+    expect(
+      [...document.querySelectorAll('[data-filter-chip="use"]')].map((c) => c.textContent?.trim()),
+    ).toEqual(['Food and drink ✕', 'Annual report ✕'])
+    // the search shows a matching use case under its group
+    await fireEvent.input(panel.querySelector('input[type="search"]')!, {
+      target: { value: 'cafe' },
+    })
+    expect(rows()).toEqual(['# Food and drink 2', 'Café 1'])
+    await fireEvent.input(panel.querySelector('input[type="search"]')!, { target: { value: '' } })
+    // combined with Looks: the counts follow it (ties by name)
+    await fireEvent.keyDown(window, { key: 'Escape' })
+    await fireEvent.click(screen.getByRole('button', { name: 'Looks' }))
+    const looks = await screen.findByRole('dialog', { name: 'Looks' })
+    await waitFor(() => expect(looks.querySelector('[data-look="still-life"]')).toBeTruthy())
+    await fireEvent.click(
+      looks.querySelector<HTMLInputElement>('[data-look="still-life"] input[type="checkbox"]')!,
+    )
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    await fireEvent.keyDown(window, { key: 'Escape' })
+    await fireEvent.click(button)
+    const again = await screen.findByRole('dialog', { name: 'Use' })
+    await waitFor(() =>
+      expect(
+        [...again.querySelectorAll<HTMLElement>('[data-use]')].map((l) => l.dataset.use),
+      ).toEqual(['business', 'annual-report', 'food-drink', 'bakery', 'cafe']),
+    )
   })
 
   it('the gallery restores its filters from the address and reports changes', async () => {

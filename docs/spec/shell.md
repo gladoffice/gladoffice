@@ -466,15 +466,15 @@ categories by catalogue counts, keeping canonical ties`
 counts while recommendation cards keep their order`
     (`apps/web/tests/components/template-shelf.test.ts`), `category lists follow catalogue
 counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec.ts`).
-  - **Gallery filters: size, Style and Looks** (owner decisions, 2026-10-20;
-    template-semantics.md, Styles and looks). The gallery never restyles: every card shows
+  - **Gallery filters: size, Style, Looks and Use** (owner decisions, 2026-10-20 and
+    2026-11-01; template-semantics.md, Styles and looks, Uses). The gallery never restyles: every card shows
     its template as designed. These filters start at "all" each time the gallery opens
     (unless its address names them: Links, below),
     like its other filters, are never part of the search text, and combine with the
     category, the other filters and the search (AND); each one's counts follow all the
     others. Each is a button opening a popover (a sheet on phones; Escape or a press
     outside closes it, `FilterPopover.svelte`). The row reads: size, the host's facets, Made with (Model,
-    below), Style, Looks (owner request, 2026-10-31).
+    below), Style, Looks (owner request, 2026-10-31), Use (2026-11-01).
     - **Size:** one choice in three tiers: **All sizes** (the default); by orientation,
       Portrait, Landscape and Square (the width over the height above 1.05, below 0.95, or
       between); then named formats grouped by use and aspect, not exact pixels
@@ -501,6 +501,28 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
       counts, most first then by name (a chosen look stays listed at 0), Clear and Done.
       A template matches when it has any chosen look (OR). Each chosen look is a chip with
       ✕. The names (`loadLookNames`) load when the popover first opens.
+    - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with
+      the number chosen) opens the same popover as Looks (`ChoiceFilter.svelte`): a search box,
+      then the 14 groups of the use vocabulary, each a checkbox row in bold with its use cases
+      indented below it as checkbox rows, each row with its number of templates. Groups and
+      the use cases within a group are ordered most templates first, then by name; a group
+      or use case without templates in scope is hidden unless chosen. A group's count is its
+      templates with any of its use cases. Choosing a group keeps the templates with any use
+      case of that group; groups and use cases combine with OR, like looks. The search box
+      matches the names of groups and use cases (ignoring case and accents): a matching group
+      shows with all its use cases, a matching use case with its group above it. Each chosen
+      group or use case is a chip with ✕. The names (`loadUseNames`, `search/uses.<lang>.json`)
+      load when the popover first opens or an address names a use; until then a chosen use
+      counts as still searching. Ids the vocabulary does not know are ignored. Acceptance:
+      `a template matches any chosen use case or any use case of a chosen group; none chosen
+keeps every template`, `lists the groups with templates, most first, each followed by its
+use cases with counts, and keeps chosen ones at 0`, `the use search shows a matching group
+with its use cases and a matching use case under its group`
+      (`packages/artboard/src/gallery/uses.test.ts`), `the Use filter lists groups and use
+cases in scope with counts, keeps templates with any chosen one and combines with the
+other filters` (`packages/artboard/src/gallery/filters.test.ts`); end to end (Chromium,
+      `e2e/web/template-filters.spec.ts`): `the gallery filters by use and keeps it in the
+address`.
     - **Model** (owner request, 2026-10-29; replaces the Made with dropdown): a "Made
       with" button (with the number chosen) opens the same popover as Looks (one
       component, `ChoiceFilter.svelte`): a search box over the authors, the authors in
@@ -707,9 +729,10 @@ preview's language list redraws the template and opens it in that language`
       | `model`    | Made with, repeated      | an author as the catalogue writes it (`GPT 6 Astra xhigh`)                              |
       | `style`    | Style                    | a style id                                                                              |
       | `look`     | Looks, repeated per look | a look id                                                                               |
+      | `use`      | Use, repeated per use    | a use-case or group id                                                                  |
       | `language` | language order           | `all` (no language first) or a language code (only designs in it); default: mine first  |
 
-      A list (`model`, `look`) is one parameter per value, sorted, without repeats; a
+      A list (`model`, `look`, `use`) is one parameter per value, sorted, without repeats; a
       comma also separates values, so `model=A,B` is `model=A&model=B`. The preview's
       author link names one model. For example `#/templates?category=business-card&tag=noir&size=525x300&model=GPT+6+Astra+xhigh&look=split-layout`.
       Opening such an address (a link, Back, Forward, an edited address or a reload)

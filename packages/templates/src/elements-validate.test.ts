@@ -221,6 +221,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     const template = {
       id: 'poster-device-font',
       created: '2026-10-08T14:03:22Z',
+      uses: [],
       name: 'Device font',
       category: 'poster',
       tags: ['a', 'b', 'c'],
@@ -265,6 +266,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     const template = {
       id: 'poster-styles',
       created: '2026-10-08T14:03:22Z',
+      uses: [],
       name: 'Styles',
       category: 'poster',
       tags: ['a', 'b', 'c'],
@@ -309,6 +311,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     const template = {
       id: 'poster-occasions',
       created: '2026-10-08T14:03:22Z',
+      uses: [],
       name: 'Occasions',
       category: 'poster',
       tags: ['a', 'b', 'c'],
@@ -329,7 +332,9 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     }
     const withOccasions = { ...cat, OCCASIONS: new Set(['christmas', 'diwali', 'pi-day']) }
     const check = (occasions: unknown) =>
-      validateTemplate({ ...template, occasions }, 'poster-occasions.json', withOccasions).join('\n')
+      validateTemplate({ ...template, occasions }, 'poster-occasions.json', withOccasions).join(
+        '\n',
+      )
     expect(check(['christmas', 'diwali'])).toBe('')
     expect(check(undefined)).toBe('')
     expect(check(['xmas'])).toMatch(/unknown occasion "xmas"/)
@@ -337,6 +342,43 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(check('christmas')).toMatch(/array of 0-2 occasion ids/)
     // the real vocabulary knows Christmas
     expect(cat.OCCASIONS.has('christmas')).toBe(true)
+  })
+
+  it('template uses come from the use vocabulary, 0-3 and required', () => {
+    const template = {
+      id: 'poster-uses',
+      created: '2026-10-08T14:03:22Z',
+      name: 'Uses',
+      category: 'poster',
+      tags: ['a', 'b', 'c'],
+      width: 1080,
+      height: 1350,
+      palette: ['#000000', '#ffffff', '#111111'],
+      i18n: {
+        zh: { name: '用途', tags: ['一', '二', '三'] },
+        fr: { name: 'Usages', tags: ['a', 'b', 'c'] },
+      },
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [text('Inter'), { ...text('Inter'), id: 'txt2', y: 400 }],
+        },
+      ],
+    }
+    const withUses = { ...cat, USES: new Set(['cafe', 'bakery', 'resume', 'recipe']) }
+    const check = (uses: unknown) =>
+      validateTemplate({ ...template, uses }, 'poster-uses.json', withUses).join('\n')
+    expect(check(['cafe', 'bakery', 'resume'])).toBe('')
+    // none fits: an empty list, which must still be written
+    expect(check([])).toBe('')
+    expect(check(undefined)).toMatch(/uses required/)
+    expect(check(['tea'])).toMatch(/unknown use "tea"/)
+    expect(check(['cafe', 'cafe'])).toMatch(/repeats/)
+    expect(check(['cafe', 'bakery', 'resume', 'recipe'])).toMatch(/0-3 use ids/)
+    expect(check('cafe')).toMatch(/array of 0-3 use ids/)
+    // the real vocabulary knows a café
+    expect(cat.USES.has('cafe')).toBe(true)
   })
 
   it('a self-hosted font in a deck still has to cover the text', () => {
@@ -388,7 +430,12 @@ describe('validator: text that wraps', () => {
     ])
     // a text that hugs its lines in auto layout grows to them, whatever its stored height
     expect(
-      layout({ text: paragraph, autoHeight: false, height: 40, layout: { width: 'fixed', height: 'hug' } }),
+      layout({
+        text: paragraph,
+        autoHeight: false,
+        height: 40,
+        layout: { width: 'fixed', height: 'hug' },
+      }),
     ).toEqual([])
     // Chinese breaks between any two characters
     expect(layout({ text: '同意实际的问题、负责的组织者和范围。'.repeat(4) })).toEqual([])

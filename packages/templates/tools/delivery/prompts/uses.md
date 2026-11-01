@@ -1,0 +1,26 @@
+# Task: label design templates with use cases
+
+You label GladOffice design templates with the USE CASES they serve (what a person would be
+making it for; docs/spec/template-semantics.md, Uses).
+
+Files in this directory:
+
+- `vocab.txt`: the use-case vocabulary, one per line: `id [group] Name: definition`. ONLY these ids are valid.
+- `input.jsonl`: one template per line: `id`, `c` (category: website, presentation, poster, social-post, card, resume …), `n` (English name), `d` (description), `t` (tags), optionally `o` (dated occasions/holidays it was made for).
+
+Write `output.jsonl`: exactly one line per input line, same order, compact JSON:
+`{"id":"<template id>","u":["use-case-id", ...]}`
+
+Rules:
+
+- 0 to 3 use-case ids per template, most fitting first. Use [] when nothing fits well.
+- Work through ALL lines in batches of about 50, reading each batch and writing its labels. Judge each template yourself from its name, category, description and tags. Do NOT write a keyword-matching script; read and decide like an editor would. (A small script just to write the output file or check it is fine.)
+- Label the PURPOSE the template is for, not its subject or visual style: a café website -> `cafe`; a poster for a jazz night -> `concert-gig`; a résumé for a chef -> `resume` (not `restaurant`); a quarterly sales deck -> `quarterly-review`. A small-business logo/business card -> that business type, else `small-business-generic`.
+- Holidays and dated occasions are out of scope (they have their own `o` field): a Christmas card gets [] unless it is also e.g. a `holiday-party` invitation or a `sale-promotion`. A Mother's Day brunch menu at a restaurant -> `restaurant`.
+- `holiday-party` is only for generic end-of-year, office or seasonal parties; a page about a named holiday or awareness day gets the use case of what it actually does (e.g. `awareness-campaign`, `neighbourhood-event`) or [].
+- Sports clubs, matches and races are out of scope ([] unless another use case fits; gyms and yoga studios ARE in scope).
+- Event-type use cases (concert-gig, fundraising-event, craft-workshop …) apply to posters/flyers/posts/sites promoting that event.
+- Generic content templates (motivational quote, photo collage of a trip, planner page) use the generic ids (`motivational-quote`, `travel-journal`, `personal-planner` …).
+- Prefer the more specific id over the generic one; add the generic one second only if it really also applies.
+
+When done, check: line count equals input, every id is in vocab.txt, ids match the input in order. Then stop. Print only a one-line summary.

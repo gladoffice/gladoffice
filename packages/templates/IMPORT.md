@@ -117,6 +117,20 @@ and rebuilds the index. Steps that change nothing never fail a rerun.
 Total without tests: 30 s for the dry run; about 6–10 minutes for 1,400 templates, mostly
 moving gigabytes.
 
+**Uses.** Every template carries `uses`, 0-3 ids of `uses/uses.json` (`[]` when none fits;
+template-semantics.md, Uses); Dot's workers write it with `styles` and `looks`, and the
+validate step rejects a template without it (`uses required`). For a delivery that lacks
+them, label the new templates before going on, then rerun the import:
+
+```bash
+node tools/uses.mjs prepare --ids <work>/new-ids.txt --out <work>/uses
+for d in <work>/uses/uses-*; do
+  codex exec -m gpt-6-astra -c model_reasoning_effort=xhigh -s workspace-write \
+    --skip-git-repo-check -C "$d" "$(cat "$d/prompt.md")" < /dev/null
+done
+node tools/uses.mjs apply <work>/uses/uses-*/output.jsonl
+```
+
 **Collisions.** A delivered template id, picture or manifest key that already exists with
 other contents stops the copy step before anything is written. That means Dot changed a
 base file or reused a name. `--skip-collisions` imports the rest and lists the collisions

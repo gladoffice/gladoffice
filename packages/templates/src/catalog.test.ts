@@ -93,7 +93,9 @@ describe('category catalogue', () => {
     const summary = (json('./index.json') as { id: string }[]).map((m) => m.id)
     expect(summary).toEqual(expected)
     // each category file keeps the same order
-    for (const category of new Set((json('./index.json') as { category: string }[]).map((m) => m.category))) {
+    for (const category of new Set(
+      (json('./index.json') as { category: string }[]).map((m) => m.category),
+    )) {
       const ids = (json(`./catalog/${category}.json`) as { id: string }[]).map((m) => m.id)
       const rank = new Map(summary.map((id, i) => [id, i]))
       expect(ids, category).toEqual([...ids].sort((a, b) => rank.get(a)! - rank.get(b)!))
@@ -161,6 +163,7 @@ describe('category catalogue', () => {
     expect(categoryFileBudget('search/lexicon.zh-TW.0.json')).toBe(128 * 1024)
     expect(categoryFileBudget('search/lexicon.th.12.json')).toBe(128 * 1024)
     expect(categoryFileBudget('search/looks.en.json')).toBe(128 * 1024)
+    expect(categoryFileBudget('search/uses.zh-TW.json')).toBe(128 * 1024)
     expect(categoryFileBudget('library/photo.json')).toBeUndefined()
   })
 })
@@ -286,4 +289,31 @@ it('Home shelf candidates carry only what a card needs', () => {
     expect((meta.palette as string[]).length).toBeLessThanOrEqual(2)
     for (const entry of Object.values(meta.i18n ?? {})) expect(Object.keys(entry)).toEqual(['name'])
   }
+})
+
+it("the catalogue carries uses and the gallery's use names per language", () => {
+  const catalogue = readdirSync(new URL('./catalog/', import.meta.url))
+    .filter((file) => /^[a-z-]+\.json$/.test(file))
+    .flatMap((file) => JSON.parse(read(`./catalog/${file}`).toString()) as { uses?: string[] }[])
+  const names = (lang: string) =>
+    JSON.parse(read(`./search/uses.${lang}.json`).toString()) as {
+      groups: Record<string, string>
+      uses: Record<string, [string, string]>
+    }
+  const en = names('en')
+  // most templates have a use; every id the catalogue lists has a name and a group
+  expect(catalogue.filter((m) => m.uses?.length).length / catalogue.length).toBeGreaterThan(0.9)
+  for (const m of catalogue)
+    for (const id of m.uses ?? []) {
+      expect(en.uses[id], id).toBeDefined()
+      expect(en.groups[en.uses[id]![1]], id).toBeDefined()
+    }
+  expect(Object.keys(en.groups)).toHaveLength(14)
+  // every interface language has its names, Traditional Chinese generated
+  for (const lang of ['zh', 'zh-TW', 'fr', 'ja', 'ar', 'he', 'hi', 'ms']) {
+    const table = names(lang)
+    expect(Object.keys(table.uses), lang).toEqual(Object.keys(en.uses))
+    expect(Object.keys(table.groups), lang).toEqual(Object.keys(en.groups))
+  }
+  expect(names('zh-TW').groups['real-estate-architecture']).toBe('地產與建築')
 })

@@ -1565,6 +1565,17 @@ export interface TemplateMeta {
   looks?: string[]
   /** ids of the days of the year it is made for (template-semantics.md, Occasions) */
   occasions?: string[]
+  /** ids of the use cases it is made for, most fitting first (template-semantics.md, Uses) */
+  uses?: string[]
+}
+
+/**
+ * The use vocabulary's names in one language (`search/uses.<lang>.json`): group id → name,
+ * use-case id → [name, group id]
+ */
+export interface UseNames {
+  groups: Record<string, string>
+  uses: Record<string, [string, string]>
 }
 
 export interface Template extends TemplateMeta {

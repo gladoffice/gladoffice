@@ -12,6 +12,7 @@ import {
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'
+import { readUseNames } from '../scripts/use-names.mjs'
 
 const index = TEST_INDEX
 const engine = buildTemplateSearch(index, { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS })
@@ -297,19 +298,55 @@ describe('occasions (real catalog)', () => {
     ).toBe(true)
 
   // one search per tagged occasion and language: the time grows with every occasion templates use
-  it("an occasion's name in any language and its date find its templates", { timeout: 180_000 }, () => {
-    const tagged = [...new Set(index.flatMap((m) => m.occasions ?? []))]
-    expect(tagged).toEqual(expect.arrayContaining(['halloween', 'mid-autumn-festival']))
+  it(
+    "an occasion's name in any language and its date find its templates",
+    { timeout: 180_000 },
+    () => {
+      const tagged = [...new Set(index.flatMap((m) => m.occasions ?? []))]
+      expect(tagged).toEqual(expect.arrayContaining(['halloween', 'mid-autumn-festival']))
+      for (const lang of Object.keys(names))
+        for (const id of tagged) {
+          const q = names[lang]![id]?.[0]
+          if (q) withOccasion(q, id)
+        }
+      // a fixed date as people type it
+      for (const q of [
+        '10-31',
+        '10/31',
+        'oct 31',
+        'October 31',
+        '31 octobre',
+        '31.10.',
+        '10月31日',
+        '10월 31일',
+      ])
+        withOccasion(q, 'halloween')
+      for (const q of ['07-07', 'july 7', '7 juillet', '7月7日'])
+        withOccasion(q, 'world-chocolate-day')
+      // an English search term beyond the name
+      withOccasion('moon festival', 'mid-autumn-festival')
+    },
+  )
+})
+
+describe('uses (real catalog)', () => {
+  const names = readUseNames() as Record<string, Record<string, string[]>>
+  // the use cases templates have most, by their number of templates
+  const counts = new Map<string, number>()
+  for (const m of index) for (const id of m.uses ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
+  const common = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([id]) => id)
+
+  it("a use case's name in any language finds its templates", { timeout: 120_000 }, () => {
     for (const lang of Object.keys(names))
-      for (const id of tagged) {
-        const q = names[lang]![id]?.[0]
-        if (q) withOccasion(q, id)
+      for (const id of common) {
+        const q = names[lang]![id]![0]!
+        expect(
+          top(q, 40).some((m) => m.uses?.includes(id)),
+          `${lang}: ${q} → ${id}`,
+        ).toBe(true)
       }
-    // a fixed date as people type it
-    for (const q of ['10-31', '10/31', 'oct 31', 'October 31', '31 octobre', '31.10.', '10月31日', '10월 31일'])
-      withOccasion(q, 'halloween')
-    for (const q of ['07-07', 'july 7', '7 juillet', '7月7日']) withOccasion(q, 'world-chocolate-day')
-    // an English search term beyond the name
-    withOccasion('moon festival', 'mid-autumn-festival')
   })
 })
