@@ -248,6 +248,27 @@ describe('alignment & ordering', () => {
     store().setElementOrder([c.id, a.id, b.id])
     expect(store().doc.pages[0].elements.map((e) => e.id)).toEqual([c.id, a.id, b.id])
   })
+
+  it("setElementOrder orders a group's children", () => {
+    const a = createShape({})
+    const b = createShape({})
+    const c = createShape({})
+    const top = createShape({})
+    store().addElements([a, b, c, top])
+    store().select([a.id, b.id, c.id])
+    store().groupSelection()
+    const groupId = store().selection[0]!
+    const steps = store().past.length
+    store().setElementOrder([c.id, a.id, b.id], groupId)
+    const group = findElement(store().doc.pages[0], groupId) as GroupElement
+    expect(group.children.map((e) => e.id)).toEqual([c.id, a.id, b.id])
+    // the top level is untouched, and it is one undo step
+    expect(store().doc.pages[0].elements.map((e) => e.id)).toEqual([groupId, top.id])
+    expect(store().past.length - steps).toBe(1)
+    // a parent that is not a group changes nothing
+    store().setElementOrder([b.id], top.id)
+    expect(store().past.length - steps).toBe(1)
+  })
 })
 
 describe('pages', () => {

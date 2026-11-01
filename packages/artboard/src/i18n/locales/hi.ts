@@ -410,6 +410,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'किसी भी वेबसाइट से जोड़ता है — लिंक टूलबार में बदलें',
   'No elements yet': 'अभी कोई तत्व नहीं',
+  'Layout frame': 'लेआउट फ़्रेम',
   Show: 'दिखाएँ',
   Hide: 'छिपाएँ',
   'Page {n}': 'पेज {n}',

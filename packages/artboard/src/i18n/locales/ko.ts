@@ -409,6 +409,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     '모든 웹사이트로 연결됩니다 — 도구 모음에서 링크를 편집하세요',
   'No elements yet': '아직 요소가 없습니다',
+  'Layout frame': '레이아웃 프레임',
   Show: '표시',
   Hide: '숨기기',
   'Page {n}': '페이지 {n}',

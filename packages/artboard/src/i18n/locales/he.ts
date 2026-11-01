@@ -407,6 +407,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'מקשר לכל אתר — ערוך את הקישור בסרגל הכלים',
   'No elements yet': 'אין אלמנטים עדיין',
+  'Layout frame': 'מסגרת פריסה',
   Show: 'הצגה',
   Hide: 'הסתרה',
   'Page {n}': 'עמוד {n}',

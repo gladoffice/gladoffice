@@ -412,6 +412,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Ведёт на любой сайт — измените ссылку на панели инструментов',
   'No elements yet': 'Элементов пока нет',
+  'Layout frame': 'Фрейм компоновки',
   Show: 'Показать',
   Hide: 'Скрыть',
   'Page {n}': 'Страница {n}',
