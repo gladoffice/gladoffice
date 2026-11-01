@@ -6,7 +6,7 @@ import Calendar from '../../components/Calendar.svelte'
 import Page from '../../layouts/Page.astro'
 import { SITE_LANGS, absolute, calendarDataUrl, occasionLinks, type SiteLang } from '../../lib/data'
 import { hreflangOf } from '../../lib/seo'
-import { occasionStrings, stringsFor } from '../../lib/strings'
+import { dayStrings, occasionStrings, stringsFor } from '../../lib/strings'
 import { calendarPath } from '../../lib/urls'
 
 export const getStaticPaths = () =>
@@ -46,11 +46,15 @@ const title = `${s.calendarTitle} · GladOffice`
     strings={{
       previous: s.calendarPreviousMonth,
       next: s.calendarNextMonth,
-      today: s.calendarToday,
+      thisMonth: s.calendarThisMonth,
       month: s.calendarMonth,
       year: s.calendarYear,
       show: s.calendarShow,
+      card: s.dayCard,
+      also: s.dayAlso,
+      on: s.dayOn,
     }}
+    dayStrings={dayStrings(s)}
     occasionStrings={occasionStrings(s)}
     links={occasionLinks(lang, true)}
   />

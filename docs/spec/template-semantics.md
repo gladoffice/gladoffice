@@ -275,10 +275,18 @@ language and by its date.
   date), 2003-2026 where a UN document gives it, no later years until the UN publishes them;
   Earth Hour on WWF's dates, 2007 (the first, Sydney) to 2030 (WWF's published list). The
   vocabulary's `dates` agree with the data in every year up to an occasion's last year in it.
+  The 24 solar terms 1901-2100 on China Standard Time days (`solar-terms-1901-2100.json`, one
+  digit per term and year over each term's earliest day of the month, about 5 KB, 0.6 KB
+  compressed; for the style site's calendar) come from ahcal in the same historical mode as the
+  lunar data and agree with the Hong Kong Observatory tables on all 4,800 terms; the one
+  near-midnight term where the computation and the tables fall on two days (1979's Major Cold,
+  23:59:55 CST on 20 January by ahcal and by the Swiss Ephemeris) keeps its published day, 21
+  January (`plans/calendars/scripts/solar-terms.mjs`).
   Each table has test vectors (`occasions/calendars/vectors/`). Tests:
   `the Chinese lunisolar calendar matches its vectors both ways`, `the Umm al-Qura calendar
 matches its vectors both ways and has no dates outside 1356-1500`, `the movable occasion
-dates match their vectors and the vocabulary`, `the seven occasions from official lists start in
+dates match their vectors and the vocabulary`, `the solar terms match their vectors and no other
+day is a term day`, `the seven occasions from official lists start in
 their first year and leave doubtful years out` (`src/calendars/calendars.test.ts`).
 - **Templates.** `occasions` (after `looks`) lists 0-2 ids; the validator accepts only ids of
   the vocabulary. A template made for an occasion lists it; an existing template that fully

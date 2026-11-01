@@ -974,12 +974,14 @@ test('the home page opens with the browser, without a hero', async ({ page }) =>
   await expect(h1).toHaveCount(1)
   expect((await h1.boundingBox())!.width).toBeLessThanOrEqual(1)
   // the search box and the filters start right under the top bar, no occasion band
-  await expect(page.locator('section.today')).toHaveCount(0)
+  await expect(page.locator('.day-card')).toHaveCount(0)
   const bar = (await page.locator('header.shell-bar').boundingBox())!
   const search = (await page.locator('#browse-q').boundingBox())!
   expect(search.y).toBeLessThan(bar.y + bar.height + 40)
-  // not the full width: the occasion status and its gear to its right
-  const gear = (await page.getByRole('button', { name: 'Occasion templates' }).boundingBox())!
+  // not the full width: the occasion status and its calendar icon to its right
+  const gear = (await page
+    .getByRole('link', { name: /Occasion templates — open the calendar$/ })
+    .boundingBox())!
   expect(gear.x).toBeGreaterThan(search.x + search.width)
   expect(Math.abs(gear.y + gear.height / 2 - (search.y + search.height / 2))).toBeLessThan(6)
   // the further pages keep their compact heading
@@ -1230,7 +1232,11 @@ test("Home wears today's style before the first paint, with the occasion status 
 
   const status = page.locator('.occasion-long')
   await expect(status).toHaveText('Using today’s template “World Logic Day”')
-  const gear = page.getByRole('button', { name: 'Occasion templates' })
+  // the status and its calendar icon: one link to the calendar
+  const gear = page.getByRole('link', { name: /Occasion templates — open the calendar$/ })
+  await expect(gear).toHaveAttribute('href', '/styles/calendar')
+  await expect(gear).toContainText('Using today’s template “World Logic Day”')
+  await expect(gear.locator('svg')).toBeVisible()
   await expect(gear).toHaveAttribute('aria-expanded', 'false')
   // hover opens it; the items that apply
   await gear.hover()
@@ -1251,16 +1257,33 @@ test("Home wears today's style before the first paint, with the occasion status 
   // Escape closes it, even opened by hovering
   await page.keyboard.press('Escape')
   await expect(gear).toHaveAttribute('aria-expanded', 'false')
-  // the default look: the theme goes, the status too
-  await gear.click()
+  // the default look: the theme goes, the status too, the icon alone stays the link
+  await page.mouse.move(0, 400)
+  await gear.hover()
   await menu.getByRole('menuitem', { name: 'Use the default look (no occasion)' }).click()
   await expect(root).not.toHaveAttribute('data-today')
   await expect(status).toHaveCount(0)
   await page.reload()
   await expect(root).not.toHaveAttribute('data-today')
-  await gear.click()
+  await expect(gear).toHaveText('Occasion templates — open the calendar')
+  await page.mouse.move(0, 400)
+  await gear.hover()
   await menu.getByRole('menuitem', { name: /^Back to today’s template/ }).click()
   await expect(root).toHaveAttribute('data-today', 'world-logic-day')
+  // keyboard focus opens the menu; Enter follows the link to the calendar
+  await page.mouse.move(0, 400)
+  await page.keyboard.press('Escape')
+  await gear.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(gear).toBeFocused()
+  await expect(gear).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('ArrowDown')
+  await expect(menu.getByRole('menuitem').first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(gear).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/styles\/calendar/)
 
   // an unknown occasion leaves the default look
   await page.goto('/styles/?occasion=no-such-day')
@@ -1276,7 +1299,7 @@ test("Home wears today's style before the first paint, with the occasion status 
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/styles/?today=2026-04-05')
     await expect(gear).toBeVisible()
-    await gear.click()
+    await gear.focus()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     )
@@ -1289,20 +1312,23 @@ test('a choice in the menu holds on every page but a style page', async ({ page 
   await page.goto('/styles/?occasion=halloween&today=2027-01-14')
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-today', 'halloween')
-  // the calendar and a missing page wear it, the bar's gear says it
+  // the calendar and a missing page wear it, the bar's calendar icon says it
   for (const path of ['/styles/calendar?today=2027-01-14', '/styles/no-such-style']) {
     await page.goto(path)
     await expect(root).toHaveAttribute('data-today', 'halloween')
     const gear = page
       .locator('header.shell-bar')
-      .getByRole('button', { name: 'Occasion templates' })
-    await gear.click()
+      .getByRole('link', { name: /Occasion templates — open the calendar$/ })
+    await expect(gear).toHaveAttribute('href', '/styles/calendar')
+    await gear.hover()
     await expect(page.locator('.occasion-head')).toHaveText('Using the “Halloween” template')
   }
   // a style page wears its own style, without the occasion
   await page.goto('/styles/woodcut')
   await expect(root).not.toHaveAttribute('data-today')
-  await expect(page.getByRole('button', { name: 'Occasion templates' })).toHaveCount(0)
+  await expect(
+    page.getByRole('link', { name: /Occasion templates — open the calendar$/ }),
+  ).toHaveCount(0)
 })
 
 test('without JavaScript Home and the calendar keep the default look and no occasion menu', async ({
@@ -1325,7 +1351,7 @@ test('without JavaScript Home and the calendar keep the default look and no occa
   await context.close()
 })
 
-test("the calendar lists the occasions of a month and makes one the site's choice; Today restores today's", async ({
+test("the calendar lists the occasions of a month and makes one the site's choice; the day card shows its day; This month only moves the month", async ({
   page,
 }) => {
   await guard(page)
@@ -1347,10 +1373,23 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await expect(
     page.locator('.calendar-day').nth(11).locator('.calendar-occasion', { hasText: 'Easter' }),
   ).toHaveCount(0)
-  // the block: today's template, its date
-  const block = page.locator('section.today')
-  await expect(block.locator('.today-name')).toHaveText('Easter')
-  await expect(block.locator('.today-date')).toHaveText('April 5, 2026')
+  // the day card: today's template, its day
+  const block = page.locator('.day-card')
+  await expect(block.locator('.day-name')).toHaveText('Easter')
+  await expect(block.locator('.day-number')).toHaveText('5')
+  await expect(block.locator('.day-month')).toHaveText('April 2026')
+  await expect(block.locator('.day-weekday')).toHaveText('Sunday')
+  // beside the month, in view (under the top bar) while the month scrolls
+  const cardBox = (await block.boundingBox())!
+  const monthBox = (await page.locator('.calendar').boundingBox())!
+  expect(cardBox.x).toBeGreaterThan(monthBox.x + monthBox.width)
+  await page.setViewportSize({ width: 1280, height: 640 })
+  await page.mouse.move(400, 400)
+  await page.mouse.wheel(0, 200)
+  const bar = (await page.locator('header.shell-bar').boundingBox())!
+  await expect.poll(async () => Math.round((await block.boundingBox())!.y - bar.height)).toBe(16)
+  await page.mouse.wheel(0, -200)
+  await page.setViewportSize({ width: 1280, height: 900 })
   // a year far from the vocabulary's 2026-2030: Chinese New Year 1950 on 17 February
   await page.goto('/styles/calendar?month=1950-02')
   await expect(
@@ -1370,8 +1409,9 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   expect(chosen).not.toBeNull()
   await expect(first).toHaveAttribute('aria-pressed', 'true')
   await expect(page).not.toHaveURL(/occasion=/)
-  await expect(block.locator('.today-name')).toHaveText(name)
-  await expect(block.locator('.today-date')).toHaveText('April 1, 2026')
+  await expect(block.locator('.day-name')).toHaveText(name)
+  await expect(block.locator('.day-number')).toHaveText('1')
+  await expect(block.locator('.day-weekday')).toHaveText('Wednesday')
   await expect(
     block.getByRole('button', { name: /^Back to today’s template “Easter”/ }),
   ).toBeVisible()
@@ -1379,20 +1419,45 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await page.goto('/styles/?today=2026-04-05')
   await expect(page.locator('html')).toHaveAttribute('data-today', chosen!)
   await expect(page.locator('.occasion-long')).toHaveText(`Using the “${name}” template`)
-  // the date moves the calendar to its month
+  // "Show this occasion's month" moves the calendar to the card's day
   await page.goto('/styles/calendar?month=1950-05&today=2026-04-05')
-  await block.locator('.today-date').click()
+  await block.getByRole('link', { name: 'Show this occasion’s month' }).click()
   await expect(page.locator('.calendar-heading')).toHaveText('April 2026')
-  // the next month, the year select and Today, which restores today's template
+  await expect(block.getByRole('link', { name: 'Show this occasion’s month' })).toHaveCount(0)
+  // the next month, the year select and This month, which keeps the choice
   await page.getByRole('button', { name: 'Next month' }).click()
   await expect(page.locator('.calendar-heading')).toHaveText('May 2026')
   await page.locator('#calendar-year').selectOption('1950')
   await expect(page.locator('.calendar-heading')).toHaveText('May 1950')
-  await page.getByRole('button', { name: 'Today', exact: true }).click()
+  await page.getByRole('button', { name: 'This month', exact: true }).click()
   await expect(page.locator('.calendar-heading')).toHaveText('April 2026')
+  await expect(page.locator('html')).toHaveAttribute('data-today', chosen!)
+  await expect(block.locator('.day-name')).toHaveText(name)
+  // back to today's template, from the card
+  await block.getByRole('button', { name: /^Back to today’s template “Easter”/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-today', 'easter')
-  await expect(block.locator('.today-name')).toHaveText('Easter')
+  await expect(block.locator('.day-name')).toHaveText('Easter')
   expect(await page.evaluate(() => localStorage.getItem('gladoffice-styles-occasion'))).toBeNull()
+  // the day in other calendars: Easter 2026 is 18 Nisan 5786, 17 Shawwal 1447, the second month's 18th
+  await expect(block.locator('.day-row', { hasText: 'Hebrew' }).locator('dd')).toHaveText(
+    /Nisan 5786/,
+  )
+  await expect(
+    block.locator('.day-row', { hasText: 'Islamic (Umm al-Qura)' }).locator('dd'),
+  ).toHaveText('Shawwal 17, 1447')
+  await expect(block.locator('.day-row', { hasText: 'Chinese calendar' }).locator('dd')).toHaveText(
+    'Month 2, day 18',
+  )
+  // narrow: the card above the month, nothing sideways
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    const card = (await block.boundingBox())!
+    const month = (await page.locator('.calendar').boundingBox())!
+    expect(card.y + card.height).toBeLessThanOrEqual(month.y)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
 })
 
 test('the preview bar shows icons with their words as tooltips', async ({ page }) => {
