@@ -719,8 +719,9 @@ templates in the template cache and serves them offline`). The files under
     (`reports/codex-d-picture-renames.json`), and the 113 pictures of the 20 Sonnet-sprint
     templates (2026-10-30) after them. The 995 pictures of the next 135 codex-d templates and
     the showcase replacements (2026-10-31) followed (the 4 of the old g33501 page were
-    deleted), then the 111 of 22 more codex-d templates and the 9 of g33848 (2026-10-31);
-    `img1` now has 8,696 pictures. Acceptance:
+    deleted), then the 111 of 22 more codex-d templates and the 9 of g33848 (2026-10-31)
+    and the 361 of the 74 G-row templates (2026-11-01); `img1` now has 9,347 pictures.
+    Acceptance:
     `every picture site holds at most 20,000 files`
     (`packages/templates/src/template-site.test.ts`),
     `moves pictures to another site, renaming only names` (`src/move-to-site.test.ts`),
